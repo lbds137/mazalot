@@ -42,8 +42,9 @@ def transit_lines(events, tz):
 
 def ingress_line(ev, tz):
     """One sidereal sign entry: forward crossings enter, retrograde ones re-enter,
-    each naming the sign left."""
-    if ev.retro:
+    each naming the sign left. The mean node is the exception: it is always
+    retrograde, so its sign changes are its normal motion and read as entries."""
+    if ev.retro and ev.body != "N.Node":
         text = f"{ev.body} retrogrades back into {E.SIGNS[ev.to_sign]} (from {E.SIGNS[ev.from_sign]})"
     else:
         text = f"{ev.body} enters {E.SIGNS[ev.to_sign]} (from {E.SIGNS[ev.from_sign]})"
@@ -97,13 +98,16 @@ def main():
             chart = E.with_tz(chart, args.tz)
     except ValueError as e:
         sys.exit(f"--tz: {e}")
+    tz = chart.tzinfo
+    year_no = args.year if args.year is not None else datetime.now(tz).year
+    try:
+        jd0 = E.jd_of(datetime(year_no, 1, 1, 0, 0, tzinfo=tz))
+        days = (date(year_no + 1, 1, 1) - date(year_no, 1, 1)).days
+    except ValueError as e:
+        sys.exit(f"--year: {e}")
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./year), it fetches them.")
 
-    tz = chart.tzinfo
-    year_no = args.year if args.year is not None else datetime.now(tz).year
-    jd0 = E.jd_of(datetime(year_no, 1, 1, 0, 0, tzinfo=tz))
-    days = (date(year_no + 1, 1, 1) - date(year_no, 1, 1)).days
     moving = E.movers(args.fast)
 
     try:

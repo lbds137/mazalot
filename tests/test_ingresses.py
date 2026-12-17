@@ -96,6 +96,34 @@ def test_every_crossing_adjacent_signs():
                 or (ev.from_sign - ev.to_sign) % 12 == 1), (ev.body, ev.from_sign, ev.to_sign)
 
 
+def test_retro_matches_crossing_direction():
+    # the walked direction is the ground truth: every crossing into the next sign
+    # is direct, every one back into the previous sign is retrograde
+    evs = E.ingresses(JD0_2027, E.movers(True), YEAR_DAYS)
+    assert evs
+    for ev in evs:
+        if (ev.to_sign - ev.from_sign) % 12 == 1:
+            assert not ev.retro, (ev.body, ev.from_sign, ev.to_sign)
+        if (ev.to_sign - ev.from_sign) % 12 == 11:
+            assert ev.retro, (ev.body, ev.from_sign, ev.to_sign)
+
+
+def test_retro_derived_from_direction_not_speed(monkeypatch):
+    # the discriminating pin: a backward crossing whose speed samples POSITIVE
+    # (float noise beside a station) must still read retrograde — the crossing's
+    # direction decides, not the speed at the bisected moment
+    def fake_position(jd, body):
+        return (95.0 - 10.0 * (jd - JD0_2027), 0.5)   # backward: sign 3 -> 2, speed +0.5
+
+    monkeypatch.setattr(E, "position", fake_position)
+    monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
+    evs = E.ingresses(JD0_2027, [("Fake", 99)], 2)
+    assert len(evs) == 1
+    ev = evs[0]
+    assert (ev.from_sign, ev.to_sign) == (3, 2)
+    assert ev.retro is True
+
+
 def test_default_movers_exclude_moon():
     evs = E.ingresses(JD0_2027, E.movers(False), YEAR_DAYS)
     assert evs

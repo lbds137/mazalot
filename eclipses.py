@@ -117,15 +117,15 @@ def main():
             chart = E.with_tz(chart, args.tz)
         except ValueError as e:
             sys.exit(f"--tz: {e}")
-    if not E.ephe_ready():
-        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./eclipses), it fetches them.")
-
     tz = chart.tzinfo
     try:
         when = (datetime.strptime(args.date, "%Y-%m-%d").replace(tzinfo=tz)
                 if args.date else datetime.now(tz))
     except ValueError as e:
         sys.exit(f"--date: not YYYY-MM-DD: {e}")
+    if not E.ephe_ready():
+        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./eclipses), it fetches them.")
+
     jd0 = E.jd_of(when)
 
     print(f"Eclipses from {E.date_of(jd0)} to {E.date_of(jd0 + args.days)} (next {args.days} days) "

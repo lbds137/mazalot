@@ -44,6 +44,15 @@ def test_retro_ingress_wording():
     assert "Jupiter retrogrades back into Can (from Leo)" in line
 
 
+def test_node_ingress_wording():
+    # the mean node is always retrograde: its sign changes are its normal motion,
+    # so they read as entries, not re-entries
+    ev = E.Ingress(jd=JD, body="N.Node", retro=True, from_sign=1, to_sign=0)
+    line = year.ingress_line(ev, UTC)
+    assert "N.Node enters Ari (from Tau)" in line
+    assert "retrogrades" not in line
+
+
 def test_station_line():
     ev = E.TransitEvent(jd=JD, kind="station", body="Saturn", retro=True, lon=354.0)
     assert year.transit_line(ev) == "Saturn stations retrograde at 24°00' Pis"

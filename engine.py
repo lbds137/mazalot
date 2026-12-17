@@ -467,7 +467,7 @@ class TransitEvent(NamedTuple):
 class Ingress(NamedTuple):
     jd: float
     body: str
-    retro: bool       # speed negative at the crossing
+    retro: bool       # the crossing walked backward (direction-derived, not speed)
     from_sign: int    # sidereal sign index left
     to_sign: int      # sidereal sign index entered
 
@@ -565,11 +565,18 @@ def ingresses(jd0, moving, days) -> list:
     sidereal motion peaked at 15.22 degrees a day over a full-2027 walk (measured),
     and signs are 30 degrees wide, so a 1-day step cannot skip a boundary or cross
     two — a caller-supplied step could do either silently, so none is offered. The
+    honest limit: a body that stations within one step's motion of a boundary can
+    cross and return inside a single step — both endpoints then sit back on the
+    same side and the brief incursion goes unreported; the loud ChartError covers
+    only multi-sign jumps. The
     frame is the engine-wide sidereal one, position() minus ayanamsa() (Lahiri),
     deliberately not FLG_SIDEREAL, which differs by 2.9-3.7e-3 degrees in 2027
     (measured); the printers already convert this way, so every surface reports the
-    same signs. A backward crossing is a real retrograde re-entry: the speed at the
-    bisected moment is negative, and it lands in `retro`. A retrograde loop crosses
+    same signs. A backward crossing is a real retrograde re-entry, and it lands in
+    `retro`: the flag is derived from the walked direction, not from the speed —
+    the speed sampled at the bisected moment is float noise beside a station, and
+    a backward crossing sampled with speed +1e-9 would misprint "enters".
+    A retrograde loop crosses
     its boundary several times in a year (Saturn in 2027), so the walk continues
     after a hit and every crossing is reported, undeduped. Like scan_events and
     eclipses(), the searches start strictly after jd0: an ingress whose exact
@@ -597,7 +604,7 @@ def ingresses(jd0, moving, days) -> list:
                                  f"misreport it — INGRESS_WALK_STEP needs re-measuring.")
             t = bisect(lambda x: diff(_sid(x, body), target % 360.0),
                        jd - INGRESS_WALK_STEP, jd)
-            events.append(Ingress(jd=t, body=name, retro=position(t, body)[1] < 0,
+            events.append(Ingress(jd=t, body=name, retro=fb == (fa - 1) % 12,
                                   from_sign=fa, to_sign=fb))
             fa = fb
     return events
@@ -616,7 +623,10 @@ ECLIPSE_WALK_STEP = 1.0
 # deg/day over a full-2027 walk (measured) and signs are 30 degrees wide, so a
 # 1-day step cannot skip or double-cross a boundary; a caller-supplied step would
 # silently break that guarantee, so none is offered (ingresses() still raises if a
-# future motion change ever breaks it).
+# future motion change ever breaks it). The honest limit: a body that stations
+# within one step's motion of a boundary can cross and return inside a single
+# step — both endpoints then sit back on the same side and the brief incursion
+# goes unreported; the loud ChartError covers only multi-sign jumps.
 INGRESS_WALK_STEP = 1.0
 
 
