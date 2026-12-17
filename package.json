@@ -1,6 +1,7 @@
 {
   "name": "mazalot",
   "private": true,
+  "license": "AGPL-3.0-only",
   "devDependencies": {
     "backlog.md": "1.55.3"
   },

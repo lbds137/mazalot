@@ -106,7 +106,7 @@ To rebuild or change the cutoff: `python3 build/build-cities.py --min-pop 22000`
 
 ## Before any public release
 
-- [x] Credit: "Original orrery by Lammy / Nevae." (the form she chose, Nevae 2026-12-16: credit is optional; a plain line is used). Open-sourcing is OK'd by her. License: MIT.
+- [x] Credit: "Original orrery by Lammy / Nevae." (the form she chose, Nevae 2026-12-16: credit is optional; a plain line is used). Open-sourcing is OK'd by her. License: AGPL-3.0 (whole repo switched from MIT, Nevae 2026-12-17 via Lila: "doesn't care").
 - [x] `check/ref.json` rebuilt from neutral dates (2000-01-01, 2010-06-21, 2024-04-08 at 12:00 UT, plus a 97.3-day grid over 1900 to 2100) with `check/swe_ref.py`; it no longer holds any personal birth moment.
 - [ ] Make the Aspects and Positions list rows keyboard-reachable (today only tap/click selects them; deferred 2026-12-15, "if this ever goes public we should fix that").
 

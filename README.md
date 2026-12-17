@@ -44,4 +44,13 @@ On the cloud VM the same suite runs from `.claude/cloud/suite.md` (setup: `.clau
 
 ## License
 
-MIT, see `LICENSE`. Astronomy Engine (Don Cross) is MIT; the orrery's place list is GeoNames (CC BY 4.0).
+AGPL-3.0-only, see `LICENSE`. The tools use Swiss Ephemeris (pyswisseph and its
+`.se1` data files) under Swiss Ephemeris's AGPL option; its copyright and licence
+notice is preserved verbatim in `SWISS_EPHEMERIS_NOTICE`. Astronomy Engine
+(Don Cross) is MIT, notice kept in its script block in `orrery/orrery.html`; the
+orrery's place list is GeoNames (CC BY 4.0).
+
+Swiss Ephemeris's AGPL option asks a program offered over a network to give its
+users the source of the version they run (AGPL section 13). If you host mazalot
+or the orrery, publish your modified source and link it from the hosted page,
+the way [machloket-client](https://github.com/lbds137/machloket-client) does.
