@@ -3,7 +3,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "devDependencies": {
-    "backlog.md": "1.55.3"
+    "backlog.md": "1.57.4"
   },
   "scripts": {
     "backlog": "backlog"
