@@ -67,6 +67,10 @@ def fmt(lon) -> str:
 
 # The mean node: the one tracked body that is always retrograde.
 NODE_NAME = "N.Node"
+# Chiron's range: valid roughly 675–4650 CE in the seed data (JD
+# 1967601.5–3419437.5); with the fetched seas_18.se1 the practical range is
+# roughly 1800–2400. Outside either, position() raises ChartError naming the
+# JD limit or the missing seas_XX file.
 BODIES = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
     ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
@@ -79,7 +83,8 @@ POINTS = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
     ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
     ("Uranus", swe.URANUS), ("Neptune", swe.NEPTUNE), ("Pluto", swe.PLUTO),
-    ("Chiron", swe.CHIRON), ("N.Node (mean)", swe.MEAN_NODE), ("N.Node (true)", swe.TRUE_NODE),
+    ("Chiron", swe.CHIRON),  # range note: see BODIES
+    ("N.Node (mean)", swe.MEAN_NODE), ("N.Node (true)", swe.TRUE_NODE),
     ("Lilith (mean)", swe.MEAN_APOG), ("Lilith (interp.)", swe.INTP_APOG), ("Lilith (true)", swe.OSCU_APOG),
     ("Asteroid 1181 Lilith", swe.AST_OFFSET + 1181),  # needs ast1/se01181s.se1 (ephe.scryr.io/ephe/ast1/)
 ]
