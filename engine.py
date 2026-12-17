@@ -621,7 +621,11 @@ def _matched_local(jd_max, geo, loc_fn, what) -> Optional[tuple]:
     match window cannot land on the wrong one. loc_fn returns a different (later)
     eclipse when this one is not observable from geo, and the observable criterion is
     the search's own, not recomputed here. The return flag carries SE's visibility
-    bits; the time match, not they, decides visibility, so they are dropped."""
+    bits; the time match, not they, decides visibility, so they are dropped. The
+    forward search can outrun the ephemeris files' covered range when an eclipse is
+    not observable nearby, raising ChartError there — kept loud on purpose, so a real
+    failure never reads as "not observable" — and each unobservable event costs one
+    search to the next observable one, up to years."""
     tret, attr = _swe(what, loc_fn, jd_max - 0.5, geo, swe.FLG_SWIEPH)[1:]
     if abs(tret[0] - jd_max) > 0.4:
         return None
@@ -706,7 +710,7 @@ def eclipses(jd0, days, geo=None) -> list:
                              partial=partial, totality=totality, penumbral=penumbral,
                              local=None if geo is None else _lunar_local(tret[0], geo)))
         jd = tret[0] + ECLIPSE_WALK_STEP
-    return sorted(found)
+    return sorted(found, key=lambda e: e.jd)
 
 
 # ---------------------------------------------------------------- vedic divisions

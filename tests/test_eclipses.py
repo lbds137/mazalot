@@ -46,13 +46,13 @@ def test_2027_eclipses_types_and_times():
 
 def test_max_longitudes_sit_on_the_luminaries():
     # at a solar maximum the Moon stands on the Sun; at a lunar one, opposite it.
-    # dist() on |diff| because diff() is signed: an opposition comes back as -180+x.
-    # The lunar pin stays wide: greatest eclipse is not exact opposition — the Moon's
-    # latitude offsets the longitude (≤0.14° measured on 2027's three penumbraals).
+    # |diff| because diff() is signed: an opposition comes back as -180+x. The lunar
+    # pin stays wide: greatest eclipse is not exact opposition — the Moon's
+    # latitude offsets the longitude (≤0.14° measured on 2027's three penumbras).
     for e in E.eclipses(E.julday((2027, 1, 1, 0)), 365):
         d = abs(E.diff(e.moon_lon, e.sun_lon))
         assert d == pytest.approx(0.0 if e.kind == "solar" else 180.0,
-                                  abs=0.1 if e.kind == "solar" else 2.0)
+                                  abs=0.1 if e.kind == "solar" else 0.5)
 
 
 def test_penumbral_only_year_shape():
