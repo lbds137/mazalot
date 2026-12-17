@@ -16,7 +16,10 @@ from zoneinfo import ZoneInfo
 
 import swisseph as swe
 
-EPHE_PATH = os.path.expanduser("~/.local/share/swisseph")
+# The ephemeris files' directory; MAZALOT_EPHE_PATH moves it. Read once at import, so
+# set it in the environment before Python starts — changing it after engine is
+# imported does nothing (the path is already handed to Swiss Ephemeris below).
+EPHE_PATH = os.environ.get("MAZALOT_EPHE_PATH") or os.path.expanduser("~/.local/share/swisseph")
 swe.set_ephe_path(EPHE_PATH)
 # Every ayanamsa in mazalot is Lahiri, so the sidereal mode is set once here rather than
 # threaded through every call. Change it here if a chart ever needs another zodiac.
@@ -386,9 +389,20 @@ BISECT_TIME_EPS = 1e-6
 
 
 def position(jd, body):
-    """(longitude, speed) of `body` at Julian day `jd`."""
+    """(longitude, speed) of `body` at Julian day `jd`.
+
+    Raises ChartError when Swiss Ephemeris fell back to its built-in Moshier
+    ephemeris, so no caller ever silently gets lower-precision positions.
+    """
     what = f"Computing the position of {BODY_NAMES.get(body, f'body {body}')}"
-    res, _ = _swe(what, swe.calc_ut, jd, body, FLAGS)
+    res, retflag = _swe(what, swe.calc_ut, jd, body, FLAGS)
+    if not retflag & swe.FLG_SWIEPH:
+        raise ChartError(
+            f"{what}: the positions come from Swiss Ephemeris's built-in Moshier "
+            f"ephemeris — the data files in {EPHE_PATH} are missing or incomplete. "
+            f"Run the wrapper (./transits) to fetch them, or point MAZALOT_EPHE_PATH "
+            f"at a complete set."
+        )
     return res[0], res[3]
 
 

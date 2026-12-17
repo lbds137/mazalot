@@ -49,6 +49,8 @@ def main():
         sys.exit(str(e))
     if args.tz:
         chart = E.with_tz(chart, args.tz)
+    if not E.ephe_ready():
+        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./natal), it fetches them.")
 
     ayan, cusps, pts, node = E.natal_chart(chart)
     p = dict(pts)
