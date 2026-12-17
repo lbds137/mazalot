@@ -26,4 +26,6 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] CI (optional): a concurrency group on assign-author.yml.
 - [x] engine: birth_sensitivity and sky_data catch any ChartError from hora and natal.py prints a fixed "circumpolar" phrase, so another failure is mislabelled; carry the reason through or add a CircumpolarError (PR #14) — both halves shipped in PR #15: CircumpolarError is the only downlabelled subclass, and any other hora failure carries its reason to the printers (hora_note) so the report survives with an honest note.
 - [x] engine: _checked_polar_system prints the limit with .2f, which can round past the rejected latitude; use .3f or floor it (PR #14) — shipped in PR #15: the displayed limit floors to three decimals, pinned with a controlled obliquity.
+- [ ] natal printer tests: nothing runs natal.main() through the hora_note day/hour line or the hour cell — only the circumpolar branch is smoked; add a unit test monkeypatching hora to raise a plain ChartError and checking the note in both spots (PR #15).
+- [ ] natal printer: the raw ChartError text sits in a Markdown table cell — a | or newline breaks the table, the note repeats in every shifted row, and the day/hour line assumes the note ends with a period; short cell ("no hour (see note)"), full reason once (PR #15).
 <!-- SECTION:DESCRIPTION:END -->
