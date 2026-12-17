@@ -21,6 +21,21 @@ swe.set_ephe_path(EPHE_PATH)
 # threaded through every call. Change it here if a chart ever needs another zodiac.
 swe.set_sid_mode(swe.SIDM_LAHIRI)
 
+
+class ChartError(ValueError):
+    """A chart or calculation failure a user can act on: a bad chart field, or Swiss
+    Ephemeris refusing a request (a house system that cannot work at that latitude, a
+    missing data file). Callers catch this one type; anything else escaping the engine
+    is a bug in mazalot, not bad input."""
+
+
+def _swe(what, fn, *args):
+    """Run a Swiss Ephemeris call, wrapping its Error into a ChartError that names it."""
+    try:
+        return fn(*args)
+    except swe.Error as e:
+        raise ChartError(f"{what} failed: {e}") from e
+
 SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
 BODIES = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
@@ -134,14 +149,14 @@ def _checked_coord(value, name, lo, hi) -> float:
     here too."""
     if isinstance(value, bool):
         # a bool would happily float() to 0.0/1.0
-        raise ValueError(f"{name} must be a number, got {value!r}.")
+        raise ChartError(f"{name} must be a number, got {value!r}.")
     try:
         v = float(value)
     except (TypeError, ValueError, OverflowError) as e:
         # OverflowError: an int too large for a float (e.g. 10**400)
-        raise ValueError(f"{name} must be a number, got {value!r}.") from e
+        raise ChartError(f"{name} must be a number, got {value!r}.") from e
     if not lo <= v <= hi:
-        raise ValueError(f"{name} must be between {lo} and {hi}, got {v}.")
+        raise ChartError(f"{name} must be between {lo} and {hi}, got {v}.")
     return v
 
 
@@ -160,7 +175,7 @@ def _checked_house(value) -> str:
     if len(word) == 1 and word.upper() in HOUSE_NAMES:
         return word.upper()
     valid = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items())
-    raise ValueError(f"Unsupported house system {value!r}; use one of: {valid} (names or single letters).")
+    raise ChartError(f"Unsupported house system {value!r}; use one of: {valid} (names or single letters).")
 
 
 def _checked_zone(tz) -> str:
@@ -168,7 +183,7 @@ def _checked_zone(tz) -> str:
     try:
         ZoneInfo(tz)
     except (KeyError, ValueError, TypeError) as e:
-        raise ValueError(f"Unknown time zone {tz!r}; pass an IANA zone name like Asia/Kolkata.") from e
+        raise ChartError(f"Unknown time zone {tz!r}; pass an IANA zone name like Asia/Kolkata.") from e
     return tz
 
 
@@ -182,21 +197,21 @@ def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -
     letter; tz takes an IANA zone; coordinates are degrees, east/north positive, and
     numeric strings are accepted."""
     if not isinstance(datetime_utc, str):
-        raise ValueError(f"datetime_utc must be an ISO 8601 string, got {datetime_utc!r}.")
+        raise ChartError(f"datetime_utc must be an ISO 8601 string, got {datetime_utc!r}.")
     iso = datetime_utc.strip()
     if iso.endswith(("Z", "z")):
         iso = iso[:-1] + "+00:00"
     try:
         dt = datetime.fromisoformat(iso)
     except (ValueError, TypeError) as e:
-        raise ValueError(f"datetime_utc is not an ISO 8601 timestamp: {datetime_utc!r} ({e}).") from e
+        raise ChartError(f"datetime_utc is not an ISO 8601 timestamp: {datetime_utc!r} ({e}).") from e
     try:
         if dt.tzinfo is not None:
             dt = dt.astimezone(timezone.utc)  # an offset-bearing wall clock reads as UT
     except OverflowError as e:
         # an offset that would push the moment past the representable calendar
         # (e.g. 0001-01-01T00:00+05:00) — same user-facing shape as any bad field
-        raise ValueError(f"datetime_utc {datetime_utc!r} is outside the representable calendar.") from e
+        raise ChartError(f"datetime_utc {datetime_utc!r} is outside the representable calendar.") from e
     return Chart(name="" if name is None else str(name),
                  birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600),
                  lat=_checked_coord(lat, "latitude", -90, 90),
@@ -213,24 +228,24 @@ def load_chart(path=None) -> Chart:
     """
     path = path or os.environ.get("MAZALOT_CHART")
     if not path:
-        raise ValueError("No chart: pass --chart PATH or set MAZALOT_CHART (see examples/chart.example.json).")
+        raise ChartError("No chart: pass --chart PATH or set MAZALOT_CHART (see examples/chart.example.json).")
     try:
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
     except (OSError, ValueError, TypeError) as e:
         # ValueError: malformed JSON (JSONDecodeError); TypeError: the JSON root is not an object.
-        raise ValueError(f"Cannot read chart file {path}: {e!r}") from e
+        raise ChartError(f"Cannot read chart file {path}: {e!r}") from e
     if not isinstance(raw, dict):
-        raise ValueError(f"Cannot read chart file {path}: the file's JSON root is not an object.")
+        raise ChartError(f"Cannot read chart file {path}: the file's JSON root is not an object.")
     try:
         return chart_from_args(name=raw.get("name", ""), datetime_utc=raw["datetime_utc"],
                                lat=raw["lat"], lon=raw["lon"],
                                house_system=raw.get("house_system"), tz=raw.get("tz", "UTC"))
     except KeyError as e:
-        raise ValueError(f"Cannot read chart file {path}: missing {e} in the chart file.") from e
+        raise ChartError(f"Cannot read chart file {path}: missing {e} in the chart file.") from e
     except ValueError as e:
         # the validation messages already say what to fix; the file name is context
-        raise ValueError(f"Cannot read chart file {path}: {e}") from e
+        raise ChartError(f"Cannot read chart file {path}: {e}") from e
 
 
 def with_tz(chart, tz) -> Chart:
@@ -296,7 +311,7 @@ def bisect(f, lo, hi) -> float:
 
 def position(jd, body):
     """(longitude, speed) of `body` at Julian day `jd`."""
-    res, _ = swe.calc_ut(jd, body, FLAGS)
+    res, _ = _swe(f"Computing the position of body {body}", swe.calc_ut, jd, body, FLAGS)
     return res[0], res[3]
 
 
@@ -306,7 +321,9 @@ def natal_points(chart) -> list:
     The list transit comparison uses: names match movers().
     """
     pts = [(name, position(chart.jd, body)[0]) for name, body in BODIES]
-    _, ascmc = swe.houses(chart.jd, chart.lat, chart.lon, chart.house_system.encode())
+    _, ascmc = _swe(f"Computing houses ({HOUSE_NAMES.get(chart.house_system, chart.house_system)}) "
+                    f"at latitude {chart.lat}", swe.houses, chart.jd, chart.lat, chart.lon,
+                    chart.house_system.encode())
     pts += [("Asc", ascmc[0]), ("MC", ascmc[1])]
     return pts
 
@@ -321,8 +338,10 @@ class NatalChart(NamedTuple):
 def natal_chart(chart) -> NatalChart:
     """Tropical natal data: ayanamsa, house cusps, all listed points, mean node longitude."""
     jd = chart.jd
-    ayan = swe.get_ayanamsa_ut(jd)
-    cusps, ascmc = swe.houses(jd, chart.lat, chart.lon, chart.house_system.encode())
+    ayan = _swe("Computing the ayanamsa", swe.get_ayanamsa_ut, jd)
+    cusps, ascmc = _swe(f"Computing houses ({HOUSE_NAMES.get(chart.house_system, chart.house_system)}) "
+                        f"at latitude {chart.lat}", swe.houses, jd, chart.lat, chart.lon,
+                        chart.house_system.encode())
     pts = [(n, position(jd, b)[0]) for n, b in POINTS]
     node = dict(pts)["N.Node (mean)"]
     pts.insert(12, ("S.Node (mean)", (node + 180) % 360))
@@ -543,7 +562,8 @@ def vimshottari(moon_sid, birth_jd, now_jd) -> Vimshottari:
 def hora(chart, ut) -> tuple:
     """(weekday ruler from sunrise, planetary hour ruler) at the chart's place for the time `ut`."""
     jd = swe.julday(*ut)
-    event = lambda start, kind: swe.rise_trans(start, swe.SUN, kind, chart.geo)[1][0]
+    event = lambda start, kind: _swe("Finding a sunrise or sunset", swe.rise_trans,
+                                     start, swe.SUN, kind, chart.geo)[1][0]
     rise = event(jd - 1, swe.CALC_RISE)
     if event(rise + 0.01, swe.CALC_RISE) <= jd:
         rise = event(rise + 0.01, swe.CALC_RISE)
@@ -644,22 +664,32 @@ def sky_data(chart) -> SkyData:
     """The sky at the birth moment: Algol's position and eclipse phase, the planetary day and
     hour, Venus's elongation and last conjunction, and what stood above the horizon."""
     jd = chart.jd
-    alt = lambda xx, t=jd: swe.azalt(t, swe.ECL2HOR, chart.geo, 0, 10, xx[:3])[1]
-    star = swe.fixstar2_ut("Algol", jd, 0)[0]
-    peak = max(range(-720, 721), key=lambda m: alt(swe.fixstar2_ut("Algol", jd + m / 1440, 0)[0], jd + m / 1440))
+    alt = lambda xx, t=jd: _swe("Computing an altitude", swe.azalt, t, swe.ECL2HOR,
+                                chart.geo, 0, 10, xx[:3])[1]
+    star = _swe("Reading Algol's position", swe.fixstar2_ut, "Algol", jd, 0)
+    algol_lon = star[0]
+    peak = max(range(-720, 721),
+               key=lambda m: alt(_swe("Reading Algol's position", swe.fixstar2_ut,
+                                      "Algol", jd + m / 1440, 0), jd + m / 1440))
     phase = (jd - ALGOL_EPOCH) % ALGOL_PERIOD
     from_min = min(phase, ALGOL_PERIOD - phase)
-    trop = {n: swe.calc_ut(jd, b)[0] for n, b in POINTS[:10]}
-    near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()), key=lambda t: t[1])
+    trop = {n: _swe("Computing a planet position", swe.calc_ut, jd, b)[0] for n, b in POINTS[:10]}
+    near, sep = min(((n, abs((xx[0] - algol_lon + 180) % 360 - 180)) for n, xx in trop.items()),
+                    key=lambda t: t[1])
     day, hour = hora(chart, chart.birth_ut)
     utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
     civil = utc.astimezone(chart.tzinfo).weekday()  # the date on the chart's local clock
     sun, venus = trop["Sun"], trop["Venus"]
     elong = (venus[0] - sun[0] + 180) % 360 - 180
+
+    def venus_sun(t):
+        return (_swe("Computing a planet position", swe.calc_ut, t, swe.VENUS)[0][0]
+                - _swe("Computing a planet position", swe.calc_ut, t, swe.SUN)[0][0])
+
     t = jd
-    while ((swe.calc_ut(t, swe.VENUS)[0][0] - swe.calc_ut(t, swe.SUN)[0][0] + 180) % 360 - 180) * elong > 0:
+    while ((venus_sun(t) + 180) % 360 - 180) * elong > 0:
         t -= 1
-    superior = swe.calc_ut(t, swe.VENUS)[0][2] > 1
+    superior = _swe("Computing a planet position", swe.calc_ut, t, swe.VENUS)[0][2] > 1
     up = sorted(((n, alt(xx)) for n, xx in trop.items() if alt(xx) > 0), key=lambda t: -t[1])
     return SkyData(star[0], alt(star), peak / 60, near, sep, phase, ALGOL_PERIOD, from_min > 0.25,
                    day, hour, civil, elong, superior, t, jd - t, up)
