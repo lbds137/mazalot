@@ -666,15 +666,14 @@ def sky_data(chart) -> SkyData:
     jd = chart.jd
     alt = lambda xx, t=jd: _swe("Computing an altitude", swe.azalt, t, swe.ECL2HOR,
                                 chart.geo, 0, 10, xx[:3])[1]
-    star = _swe("Reading Algol's position", swe.fixstar2_ut, "Algol", jd, 0)
-    algol_lon = star[0]
+    star = _swe("Reading Algol's position", swe.fixstar2_ut, "Algol", jd, 0)[0]
     peak = max(range(-720, 721),
                key=lambda m: alt(_swe("Reading Algol's position", swe.fixstar2_ut,
-                                      "Algol", jd + m / 1440, 0), jd + m / 1440))
+                                      "Algol", jd + m / 1440, 0)[0], jd + m / 1440))
     phase = (jd - ALGOL_EPOCH) % ALGOL_PERIOD
     from_min = min(phase, ALGOL_PERIOD - phase)
     trop = {n: _swe("Computing a planet position", swe.calc_ut, jd, b)[0] for n, b in POINTS[:10]}
-    near, sep = min(((n, abs((xx[0] - algol_lon + 180) % 360 - 180)) for n, xx in trop.items()),
+    near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()),
                     key=lambda t: t[1])
     day, hour = hora(chart, chart.birth_ut)
     utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
