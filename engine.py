@@ -73,6 +73,10 @@ HOUSE_NAMES = {"P": "Placidus", "K": "Koch", "O": "Porphyry", "R": "Regiomontanu
 # instead of a compute-time error. The exact limit moves with the birth date —
 # obliquity drifts about 0.013 degrees per century.
 POLAR_HOUSE_MARGIN = 0.01
+# The standard sunrise altitude: the Sun's upper limb plus refraction, the horizon
+# rise_trans uses. The circumpolar pre-check must match it, or it rejects short days
+# that have a real rise (near 67 degrees north at the winter solstice).
+SUNRISE_ALTITUDE = -0.833
 
 NAKSHATRAS = [
     ("Ashwini", "Ashvins"), ("Bharani", "Yama"), ("Krittika", "Agni"), ("Rohini", "Prajapati"),
@@ -613,8 +617,14 @@ def hora(chart, ut) -> tuple:
     jd = swe.julday(*ut)
     lam, _ = position(jd, swe.SUN)
     eps = math.radians(_true_obliquity(jd))
-    decl = math.degrees(math.asin(math.sin(eps) * math.sin(math.radians(lam))))
-    cos_h0 = -math.tan(math.radians(chart.lat)) * math.tan(math.radians(decl))
+    decl = math.asin(math.sin(eps) * math.sin(math.radians(lam)))
+    phi = math.radians(chart.lat)
+    if abs(math.cos(phi)) < 1e-9:
+        raise ChartError("At the pole the Sun stays on one side of the horizon for "
+                         f"months around this date; the planetary hour has no answer here.")
+    # the standard sunrise formula (h0 = SUNRISE_ALTITUDE): rise_trans's own horizon
+    cos_h0 = (math.sin(math.radians(SUNRISE_ALTITUDE)) - math.sin(phi) * math.sin(decl)) \
+        / (math.cos(phi) * math.cos(decl))
     if cos_h0 >= 1:
         raise ChartError(f"The Sun never rises at latitude {chart.lat} on this date "
                          f"(polar night); the planetary hour has no answer here.")
@@ -627,9 +637,11 @@ def hora(chart, ut) -> tuple:
         rise = event(rise + 0.01, swe.CALC_RISE)
     sset = event(rise, swe.CALC_SET)
     nxt = event(sset, swe.CALC_RISE)
-    if not 0 < sset - rise < 1.2 or not 0 < nxt - rise < 1.2:
+    if (not 0 < sset - rise < 1.2 or not 0 < nxt - rise < 1.2
+            or not rise <= jd < nxt):
         # rise_trans's grazing band can "succeed" with garbage (a day ruler weeks off
-        # and an hour number in the millions) instead of failing
+        # and an hour number in the millions) instead of failing; the anchor check is
+        # the invariant the hour math below assumes
         raise ChartError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
                          f"latitude {chart.lat} on this date; the planetary hour has no "
                          f"answer here.")

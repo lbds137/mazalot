@@ -114,3 +114,46 @@ def test_transits_cli_end_to_end(capsys, monkeypatch):
     assert "Transits for 2026-06-01 12:00 UTC" in out
     for section in ("Positions", "In orb now", "Exact hits and stations, next 3 days"):
         assert section in out, f"transits output lost section {section!r}"
+
+
+# hora's real-ephemeris behaviour around the polar circles. All dates made up.
+
+def test_hora_rejects_polar_night():
+    """Inside the Arctic Circle in winter the Sun never rises; the planetary hour has
+    no answer and must say so before rise_trans is even asked."""
+    c = E.chart_from_args("T", "2026-12-21T12:00", 70.0, 0.0, "E", "UTC")
+    with pytest.raises(E.ChartError, match="never rises.*polar night"):
+        E.hora(c, (2026, 12, 21, 12.0))
+
+
+def test_hora_rejects_midnight_sun():
+    """Midsummer inside the Arctic Circle the Sun never sets — rise_trans's own
+    circumpolar flag is not trusted for this (it fires late and its grazing band
+    returns garbage); the geometry pre-check answers first."""
+    c = E.chart_from_args("T", "2026-06-21T12:00", 70.0, 0.0, "E", "UTC")
+    with pytest.raises(E.ChartError, match="never sets.*midnight sun"):
+        E.hora(c, (2026, 6, 21, 12.0))
+
+
+def test_hora_rejects_at_the_pole():
+    """The horizon formula divides by cos(latitude), so the pole needs its own
+    answer: the Sun there is permanently circumpolar."""
+    c = E.chart_from_args("T", "2026-06-21T12:00", 90.0, 0.0, "E", "UTC")
+    with pytest.raises(E.ChartError, match="At the pole"):
+        E.hora(c, (2026, 6, 21, 12.0))
+
+
+def test_hora_works_below_the_grazing_band():
+    """The control the garbage bug broke: at 65N on the June solstice (a Sunday in
+    2026) the day ruler is the Sun, not whatever rise_trans hallucinated."""
+    c = E.chart_from_args("T", "2026-06-21T12:00", 65.0, 0.0, "E", "UTC")
+    assert E.hora(c, (2026, 6, 21, 12.0)) == ("Sun", "Jupiter")
+
+
+def test_hora_works_in_the_southern_winter_band():
+    """The mirror band must not over-reject: 66.2S on the June solstice is southern
+    winter — a short, ordinary day with a real rise and set."""
+    c = E.chart_from_args("T", "2026-06-21T12:00", -66.2, 0.0, "E", "UTC")
+    assert E.hora(c, (2026, 6, 21, 12.0)) == ("Sun", "Jupiter")
+
+

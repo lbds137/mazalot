@@ -161,7 +161,7 @@ def test_zoneinfo_oserror_is_user_facing(monkeypatch):
     def boom(*args):
         raise OSError("no tz database")
     monkeypatch.setattr(E, "ZoneInfo", boom)
-    with pytest.raises(ValueError, match="Unknown time zone"):
+    with pytest.raises(E.ChartError, match="Unknown time zone"):
         E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "P", "UTC")
 
 

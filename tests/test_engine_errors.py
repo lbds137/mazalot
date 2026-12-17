@@ -109,21 +109,16 @@ def test_seam_polar_limit_follows_obliquity():
     assert E.chart_from_args("T", "2000-06-01T12:00", 66.5, 0.0, "P").lat == 66.5
 
 
-def test_hora_rejects_polar_night():
-    """Inside the Arctic Circle in winter the Sun never rises; the planetary hour has
-    no answer and must say so (all fixture data made up)."""
-    c = chart(70.0, "E")
-    with pytest.raises(E.ChartError, match="never rises.*polar night"):
-        E.hora(c, (2026, 12, 21, 12.0))
-
-
-def test_hora_rejects_midnight_sun():
-    """Midsummer inside the Arctic Circle the Sun never sets — rise_trans's own
-    circumpolar flag is not trusted for this (it fires late and its grazing band
-    returns garbage); the geometry pre-check answers first."""
-    c = chart(70.0, "E")
-    with pytest.raises(E.ChartError, match="never sets.*midnight sun"):
-        E.hora(c, (2026, 6, 21, 12.0))
+def test_seam_margin_sits_below_the_real_swisseph_edge():
+    """The accept-side pin for the obliquity-following seam limit: the engine's own
+    margin must leave room below swe.houses' true failure edge, so a latitude just
+    under the limit still computes twelve cusps at a year-1000 moment. Called the
+    way natal_chart calls it; natal_chart itself needs Chiron, whose asteroid file
+    only covers 1800-2399."""
+    jd = E.julday((1000, 6, 1, 12.0))
+    lat = 90 - E._true_obliquity(jd) - E.POLAR_HOUSE_MARGIN - 0.005
+    cusps, _ = E._swe("Computing houses", swe.houses, jd, lat, 0.0, b"P")
+    assert len(cusps) == 12
 
 
 def test_hora_checks_rise_trans_failure_flag(monkeypatch):
@@ -139,32 +134,32 @@ def test_hora_checks_rise_trans_failure_flag(monkeypatch):
 
 def test_hora_rejects_implausible_rise_trans(monkeypatch):
     """rise_trans's grazing band near a solstice can 'succeed' with garbage — without
-    this guard a June birth at 66N produced the Mars day ruler and an hour number in
-    the millions."""
-    garbage = swe.julday(2026, 1, 1, 12.0) + 500.0
-
-    def wrong(start, body, kind, geo):
-        return 0, [garbage]
-    monkeypatch.setattr(swe, "rise_trans", wrong)
-    c = chart(66.2, "E")
+    these guards a June birth at 66N produced the Mars day ruler and an hour number
+    in the millions. The mock's events span nothing, tripping the span check."""
+    monkeypatch.setattr(swe, "rise_trans", lambda *args: (0, [100.5]))
+    c = chart(0.0, "E")
     with pytest.raises(E.ChartError, match="implausible sunrise or sunset"):
         E.hora(c, (2026, 6, 21, 12.0))
 
 
-def test_hora_works_below_the_grazing_band():
-    """The control the garbage bug broke: at 65N on the June solstice (a Sunday in
-    2026) the day ruler is the Sun, not whatever rise_trans hallucinated."""
-    day, hour = E.hora(chart(65.0, "E"), (2026, 6, 21, 12.0))
-    assert day == "Sun"
-    assert hour == "Jupiter"
+def test_hora_rejects_rise_set_far_from_the_chart(monkeypatch):
+    """The guard's anchor: three events that agree with each other (every span inside
+    1.2 days) but anchored 500 days from the chart moment must still be rejected —
+    the hour math assumes rise <= jd < nxt."""
+    def coherent_but_far(start, body, kind, geo):
+        base = swe.julday(2026, 6, 21, 12.0) - 500.0
+        if kind == swe.CALC_SET:
+            return 0, [base + 0.33]
+        if start < base + 0.1:          # the advance query from that rise: next rise far ahead
+            return 0, [base + 501.0]
+        if start < base + 1.0:          # the next-rise search from the sunset
+            return 0, [base + 1.1]
+        return 0, [base]                # the first rise search from jd - 1
 
-
-def test_hora_works_in_the_southern_winter_band():
-    """The mirror band must not over-reject: 66.2S on the June solstice is southern
-    winter — a short, ordinary day with a real rise and set."""
-    day, hour = E.hora(chart(-66.2, "E"), (2026, 6, 21, 12.0))
-    assert day == "Sun"
-    assert hour in E.CHALDEAN
+    monkeypatch.setattr(swe, "rise_trans", coherent_but_far)
+    c = chart(0.0, "E")
+    with pytest.raises(E.ChartError, match="implausible sunrise or sunset"):
+        E.hora(c, (2026, 6, 21, 12.0))
 
 
 def test_load_chart_wraps_as_chart_error(tmp_path):
