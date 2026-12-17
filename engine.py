@@ -1,0 +1,576 @@
+#!/usr/bin/env python3
+"""Shared engine for mazalot: every calculation takes a Chart and returns data.
+
+No printing and no module-level chart state: the CLI tools (transits.py, natal.py) and,
+later, the MCP server are thin printers and servers over this module. Formatted strings
+belong to the printers; here everything comes back as numbers, tuples and names.
+"""
+import json
+import os
+import time
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
+from typing import NamedTuple, Optional
+from zoneinfo import ZoneInfo
+
+import swisseph as swe
+
+EPHE_PATH = os.path.expanduser("~/.local/share/swisseph")
+swe.set_ephe_path(EPHE_PATH)
+# Every ayanamsa in mazalot is Lahiri, so the sidereal mode is set once here rather than
+# threaded through every call. Change it here if a chart ever needs another zodiac.
+swe.set_sid_mode(swe.SIDM_LAHIRI)
+
+SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
+BODIES = [
+    ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
+    ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
+    ("Uranus", swe.URANUS), ("Neptune", swe.NEPTUNE), ("Pluto", swe.PLUTO),
+    ("Chiron", swe.CHIRON), ("N.Node", swe.MEAN_NODE),
+    ("Lilith(mean)", swe.MEAN_APOG), ("Lilith(true)", swe.OSCU_APOG),
+    ("Ceres", swe.CERES), ("Pallas", swe.PALLAS), ("Juno", swe.JUNO), ("Vesta", swe.VESTA),
+]
+POINTS = [
+    ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
+    ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
+    ("Uranus", swe.URANUS), ("Neptune", swe.NEPTUNE), ("Pluto", swe.PLUTO),
+    ("Chiron", swe.CHIRON), ("N.Node (mean)", swe.MEAN_NODE), ("N.Node (true)", swe.TRUE_NODE),
+    ("Lilith (mean)", swe.MEAN_APOG), ("Lilith (interp.)", swe.INTP_APOG), ("Lilith (true)", swe.OSCU_APOG),
+    ("Asteroid 1181 Lilith", swe.AST_OFFSET + 1181),  # needs ast1/se01181s.se1 (ephe.scryr.io/ephe/ast1/)
+]
+FAST = {"Sun", "Moon", "Mercury", "Venus"}
+# The true (osculating) apogee swings by degrees within a month; it is listed, not tracked.
+UNTRACKED = {"Lilith(true)"}
+ASPECTS = [("conj", 0), ("sext", 60), ("sqr", 90), ("trine", 120), ("opp", 180)]
+FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
+HOUSE_NAMES = {"P": "Placidus", "K": "Koch", "O": "Porphyry", "R": "Regiomontanus", "C": "Campanus",
+               "E": "equal", "W": "whole sign", "B": "Alcabitius", "T": "topocentric"}
+
+NAKSHATRAS = [
+    ("Ashwini", "Ashvins"), ("Bharani", "Yama"), ("Krittika", "Agni"), ("Rohini", "Prajapati"),
+    ("Mrigashira", "Soma"), ("Ardra", "Rudra"), ("Punarvasu", "Aditi"), ("Pushya", "Brihaspati"),
+    ("Ashlesha", "Nagas"), ("Magha", "Pitris"), ("P.Phalguni", "Bhaga"), ("U.Phalguni", "Aryaman"),
+    ("Hasta", "Savitar"), ("Chitra", "Tvashtar"), ("Swati", "Vayu"), ("Vishakha", "Indra-Agni"),
+    ("Anuradha", "Mitra"), ("Jyeshtha", "Indra"), ("Mula", "Nirriti"), ("P.Ashadha", "Apas"),
+    ("U.Ashadha", "Vishvadevas"), ("Shravana", "Vishnu"), ("Dhanishta", "Vasus"),
+    ("Shatabhisha", "Varuna"), ("P.Bhadrapada", "Aja Ekapada"), ("U.Bhadrapada", "Ahirbudhnya"),
+    ("Revati", "Pushan"),
+]
+NAK_LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"]
+# D20 (vimshamsha): BPHS 6.18-21. Odd signs: 6.18-19; 6.18 as printed at enjoylearningsanskrit.com
+# drops Jaya (third name), which the metre needs.
+# Even signs: 6.20-21. Counted from Aries (movable), Sagittarius (fixed), Leo (dual).
+D20_ODD = ("Kali Gauri Jaya Lakshmi Vijaya Vimala Sati Tara Jwalamukhi Shveta Lalita Bagalamukhi "
+           "Pratyangira Shachi Raudri Bhavani Varada Jaya Tripura Sumukhi").split()
+D20_EVEN = ("Daya Medha Chinnamasta Pishachini Dhumavati Matangi Bala Bhadra Aruna Anala Pingala "
+            "Chuchuka Ghora Varahi Vaishnavi Sita Bhuvaneshvari Bhairavi Mangala Aparajita").split()
+# D60 (shashtiamsha), BPHS 6.33-41: in order for odd signs, reversed for even. Translations differ, so
+# both lists are printed. A: Santhanam's, as listed at barbarapijan.com/bpa/Varga/D60_Shashtyamsha.htm
+# (its typos Kindara and Dhannayudha written Kinnara and Dandayudha).
+# B: en.wikipedia.org/wiki/Shashtyamsha, with its natures.
+D60_A = ("Ghora Rakshasa Deva Kubera Yaksha Kinnara Bhrashta Kulaghna Garala Vahni Maya Purishaka "
+         "Apampathi Marutwan Kaala Sarpa Amrita Indu Mridu Komala Heramba Brahma Vishnu Maheshwara Deva "
+         "Ardra Kalinasa Kshiteesa Kamalakara Gulika Mrityu Kaala Davagni Ghora Yama Kantaka Sudha Amrita "
+         "Purnachandra Vishadagdha Kulanasa Vamshakshaya Utpata Kaala Saumya Komala Sheetala Karaladamshtra "
+         "Chandramukhi Praveena Kaalpavaka Dandayudha Nirmala Saumya Krura Atisheetala Amrita Payodhi "
+         "Brahmana Indurekha").split()
+D60_B = [(n, "benefic" if c == "b" else "malefic") for n, c in (w.split(":") for w in (
+    "Ghoransh:m Rakshasa:m Deva:b Kuber:b Rakshogana:b Kinnar:b Bhrshta:m Kulaghna:m Garala:m Agni:m "
+    "Maya:m Yama:m Varuna:b Indra:b Kala:m Ahibhaga:b Amrtanshu:b Chandra:b Madu:b Komala:b Padma:b "
+    "Vishnu:b Vagash:b Dingchar:b Dava:b Ardra:b Kalanasha:m Kshitish:b Kamalakar:b Manda:m Mrtyu:m "
+    "Kala:m Davagni:m Ghora:m Maya:m Kantaka:m Sudha:b Amrta:b Poornachandra:b Vishpradima:m "
+    "Kulanasha:m Mukhya:b Vanshakshya:m Utpata:m Kalroopa:b Saomaya:b Mrdu:b Sheetala:b Danshtrakara:m "
+    "Indumukha:m Praveena:b Kalagni:m Dandayudha:b Nirmala:b Shubha:b Ashubha:b Atisheeta:b Sudhayoga:b "
+    "Bhramana:m Indurekha:b").split())]  # spellings as on the page, diacritics dropped
+# Jaimini's ishta devata from the 12th from the karakamsa: Upadesa Sutras 1.2.72-79 as quoted by
+# secondary sources (primary text not seen); Mars has variants (Hanuman, Narasimha).
+ISHTA = {"Sun": "Shiva", "Moon": "Gauri", "Mars": "Skanda", "Mercury": "Vishnu", "Venus": "Lakshmi",
+         "Saturn": "Vishnu"}
+SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
+              "Saturn", "Jupiter"]
+# Algol primary minima: HJD 2445641.5135 + 2.86730431 E (TIDAK ephemeris, Jetsu 2021, arXiv 2005.13360;
+# observed minima stay within -0.24/+0.15 d of it over 236 years). The eclipse lasts about 10 hours.
+ALGOL_EPOCH, ALGOL_PERIOD = 2445641.5135, 2.86730431
+CHALDEAN = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"]
+DAY_RULERS = ["Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun"]  # swe.day_of_week: 0 = Monday
+KARAKAS = ["Atmakaraka (soul)", "Amatyakaraka (career)", "Bhratrikaraka (allies, teachers)",
+           "Matrikaraka (mother)", "Putrakaraka (children, students)", "Gnatikaraka (rivals)",
+           "Darakaraka (partner)"]
+# Pancha Mahapurusha: the planet in its own or exaltation sign (sidereal) in a kendra from the lagna.
+MAHAPURUSHA = {"Mars": ("Ruchaka", {0, 7}, 9), "Mercury": ("Bhadra", {2, 5}, 5),
+               "Jupiter": ("Hamsa", {8, 11}, 3), "Venus": ("Malavya", {1, 6}, 11),
+               "Saturn": ("Shasha", {9, 10}, 6)}
+DASHA_YEARS = {"Ketu": 7, "Venus": 20, "Sun": 6, "Moon": 10, "Mars": 7, "Rahu": 18, "Jupiter": 16,
+               "Saturn": 19, "Mercury": 17}
+
+
+@dataclass(frozen=True)
+class Chart:
+    """A birth chart's inputs. birth_ut is (year, month, day, decimal hour) in UT."""
+    name: str
+    birth_ut: tuple
+    lat: float
+    lon: float
+    house_system: str  # one Swiss Ephemeris house-system letter, e.g. "P"
+    tz: str = "UTC"
+
+    @property
+    def tzinfo(self) -> ZoneInfo:
+        return ZoneInfo(self.tz)
+
+    @property
+    def jd(self) -> float:
+        return julday(self.birth_ut)
+
+    @property
+    def geo(self) -> tuple:
+        """(lon, lat, height), the order Swiss Ephemeris wants."""
+        return (self.lon, self.lat, 0)
+
+
+def load_chart(path=None) -> Chart:
+    """Read the chart file (path, else $MAZALOT_CHART) into a Chart.
+
+    Raises ValueError with a user-facing message when the path is missing or unreadable;
+    the caller decides how to show it.
+    """
+    path = path or os.environ.get("MAZALOT_CHART")
+    if not path:
+        raise ValueError("No chart: pass --chart PATH or set MAZALOT_CHART (see examples/chart.example.json).")
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = json.load(f)
+        dt = datetime.fromisoformat(raw["datetime_utc"])
+        lat, lon = float(raw["lat"]), float(raw["lon"])
+    except (OSError, ValueError, KeyError) as e:
+        raise ValueError(f"Cannot read chart file {path}: {e!r}") from e
+    hs = str(raw.get("house_system", "P"))[:1].upper() or "P"
+    return Chart(name=raw.get("name", ""), lat=lat, lon=lon, house_system=hs,
+                 tz=raw.get("tz", "UTC"),
+                 birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600))
+
+
+def ephe_ready() -> bool:
+    """True when the main ephemeris file is in place (the wrapper fetches them)."""
+    return os.path.exists(os.path.join(EPHE_PATH, "seas_18.se1"))
+
+
+# ---------------------------------------------------------------- time and angles
+
+
+def julday(ut) -> float:
+    """Julian day of (year, month, day, decimal hour) in UT."""
+    return swe.julday(*ut)
+
+
+def jd_of(dt) -> float:
+    """Julian day of an aware datetime."""
+    u = dt.astimezone(timezone.utc)
+    return swe.julday(u.year, u.month, u.day, u.hour + u.minute / 60 + u.second / 3600)
+
+
+def dt_of(jd, tz) -> datetime:
+    """Aware datetime of a Julian day, in the zone `tz`."""
+    y, m, d, h = swe.revjul(jd)
+    return (datetime(y, m, d, tzinfo=timezone.utc) + timedelta(hours=h)).astimezone(tz)
+
+
+def date_of(jd) -> str:
+    """`YYYY-MM-DD` of a Julian day."""
+    return "%04d-%02d-%02d" % swe.revjul(jd)[:3]
+
+
+def now_jd() -> float:
+    """Julian day of today, UT midnight basis (as the dasha tables use)."""
+    return swe.julday(*time.gmtime()[:3], 0)
+
+
+def diff(a, b) -> float:
+    """Signed angle a - b in (-180, 180]."""
+    return (a - b + 180) % 360 - 180
+
+
+def bisect(f, lo, hi) -> float:
+    flo = f(lo)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        fm = f(mid)
+        if (fm > 0) == (flo > 0):
+            lo, flo = mid, fm
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+# ---------------------------------------------------------------- positions
+
+
+def position(jd, body):
+    """(longitude, speed) of `body` at Julian day `jd`."""
+    res, _ = swe.calc_ut(jd, body, FLAGS)
+    return res[0], res[3]
+
+
+def natal_points(chart) -> list:
+    """[(name, longitude)] of the tracked bodies plus Asc and MC at the birth moment.
+
+    The list transit comparison uses: names match movers().
+    """
+    pts = [(name, position(chart.jd, body)[0]) for name, body in BODIES]
+    _, ascmc = swe.houses(chart.jd, chart.lat, chart.lon, chart.house_system.encode())
+    pts += [("Asc", ascmc[0]), ("MC", ascmc[1])]
+    return pts
+
+
+class NatalChart(NamedTuple):
+    ayan: float        # Lahiri ayanamsa
+    cusps: tuple       # twelve house cusps, tropical
+    points: list       # [(name, longitude)] — angles first, then bodies, S.Node after N.Node (mean)
+    mean_node: float
+
+
+def natal_chart(chart) -> NatalChart:
+    """Tropical natal data: ayanamsa, house cusps, all listed points, mean node longitude."""
+    jd = chart.jd
+    ayan = swe.get_ayanamsa_ut(jd)
+    cusps, ascmc = swe.houses(jd, chart.lat, chart.lon, chart.house_system.encode())
+    pts = [(n, position(jd, b)[0]) for n, b in POINTS]
+    node = dict(pts)["N.Node (mean)"]
+    pts.insert(12, ("S.Node (mean)", (node + 180) % 360))
+    return NatalChart(ayan, cusps, [("Ascendant", ascmc[0]), ("Midheaven", ascmc[1])] + pts, node)
+
+
+# ---------------------------------------------------------------- transits
+
+
+def movers(fast=False) -> list:
+    """[(name, body id)] the transit report tracks: everything but the untracked true apogee,
+    and without the fast personal points unless `fast`."""
+    return [(n, b) for n, b in BODIES if n not in UNTRACKED and (fast or n not in FAST)]
+
+
+class AspectHit(NamedTuple):
+    mover: str
+    aspect: str
+    natal: str
+    orb: float        # absolute orb in degrees
+    applying: bool
+    retro: bool
+
+
+def aspects_now(jd, moving, natal, orb) -> list:
+    """AspectHits within `orb` degrees at Julian day `jd`.
+
+    `moving` is a movers() list, `natal` a natal_points() list. Unsorted.
+    """
+    hits = []
+    for tname, body in moving:
+        lon, speed = position(jd, body)
+        for nname, nlon in natal:
+            for aname, angle in ASPECTS:
+                for sgn in ((1,) if angle in (0, 180) else (1, -1)):
+                    d = diff(lon, nlon + sgn * angle)
+                    if abs(d) <= orb:
+                        # applying = the gap is closing
+                        hits.append(AspectHit(tname, aname, nname, abs(d),
+                                              applying=(d < 0) == (speed > 0), retro=speed < 0))
+    return hits
+
+
+class TransitEvent(NamedTuple):
+    jd: float
+    kind: str          # "exact" or "station"
+    body: str
+    retro: bool
+    lon: float = 0.0   # station longitude
+    aspect: str = ""   # exact hits only
+    natal: str = ""
+    natal_lon: float = 0.0
+
+
+def scan_events(jd0, moving, natal, days, step=0.25) -> list:
+    """Exact hits and stations in the `days` after Julian day `jd0`.
+
+    Walks forward in `step`-day increments and bisects each crossing — the resolution the
+    CLI has always used. Ordered by body, then time; sort by jd for display.
+    """
+    events = []
+    n = int(days / step)
+    for tname, body in moving:
+        prev_lon, prev_speed = position(jd0, body)
+        for i in range(1, n + 1):
+            jd = jd0 + i * step
+            lon, speed = position(jd, body)
+            if (speed > 0) != (prev_speed > 0) and tname not in ("N.Node", "Lilith(mean)"):
+                t = bisect(lambda x: position(x, body)[1], jd - step, jd)
+                events.append(TransitEvent(jd=t, kind="station", body=tname,
+                                           retro=not (speed > 0), lon=position(t, body)[0]))
+            for nname, nlon in natal:
+                for aname, angle in ASPECTS:
+                    for sgn in ((1,) if angle in (0, 180) else (1, -1)):
+                        target = nlon + sgn * angle
+                        a, b = diff(prev_lon, target), diff(lon, target)
+                        if (a > 0) != (b > 0) and abs(a) < 10 and abs(b) < 10:
+                            t = bisect(lambda x: diff(position(x, body)[0], target), jd - step, jd)
+                            events.append(TransitEvent(jd=t, kind="exact", body=tname,
+                                                       retro=position(t, body)[1] < 0,
+                                                       aspect=aname, natal=nname, natal_lon=nlon))
+            prev_lon, prev_speed = lon, speed
+    return events
+
+
+# ---------------------------------------------------------------- vedic divisions
+
+
+def navamsa_sign(sid) -> int:
+    """D9 (navamsa) sign index of a sidereal longitude."""
+    sign, pada = int(sid // 30), int(sid % 30 // (30 / 9))
+    start = (sign, sign + 8, sign + 4)[sign % 3]
+    return (start + pada) % 12
+
+
+def nakshatra_of(sid) -> tuple:
+    """(name, pada, lord, deity) of a sidereal longitude."""
+    i = int(sid // (360 / 27))
+    pada = int(sid % (360 / 27) // (360 / 108)) + 1
+    name, deity = NAKSHATRAS[i]
+    return name, pada, NAK_LORDS[i % 9], deity
+
+
+def edge_of(sid, width) -> float:
+    """Arcminutes to the nearer boundary of a division `width` degrees wide."""
+    off = sid % 30 % width
+    return min(off, width - off) * 60
+
+
+def d20_of(sid) -> tuple:
+    """(D20 sign index, goddess, arcminutes to the nearer boundary)."""
+    sign, part = int(sid // 30), int(sid % 30 // 1.5)
+    start = (0, 8, 4)[sign % 3]  # movable from Aries, fixed from Sagittarius, dual from Leo
+    return (start + part) % 12, (D20_ODD if sign % 2 == 0 else D20_EVEN)[part], edge_of(sid, 1.5)
+
+
+def d60_of(sid) -> tuple:
+    """(D60 sign index, list-A deity, (list-B deity, nature), arcminutes to the nearer boundary)."""
+    sign, part = int(sid // 30), int(sid % 30 * 2)
+    k = part if sign % 2 == 0 else 59 - part
+    return (sign + part) % 12, D60_A[k], D60_B[k], edge_of(sid, 0.5)
+
+
+def placidus_house(lon, cusps):
+    for h in range(12):
+        a, b = cusps[h], cusps[(h + 1) % 12]
+        if (lon - a) % 360 < (b - a) % 360:
+            return h + 1
+
+
+def shown(sid) -> list:
+    """[(name, sidereal lon)] the divisional tables list: everything but the true node,
+    with Ketu named."""
+    return [("Ketu (mean)" if n == "S.Node (mean)" else "Rahu (mean)" if n == "N.Node (mean)" else n, s)
+            for n, s in sid.items() if n != "N.Node (true)"]
+
+
+def serpent_points(sid) -> list:
+    """[(name, sidereal lon)] of points in nakshatras ruled by Rahu or Ketu, or presided over
+    by serpents (Ashlesha: the Nagas; U.Bhadrapada: Ahirbudhnya). Skips the Midheaven and the nodes."""
+    rows = []
+    for n, s in sid.items():
+        if n == "Midheaven" or "Node" in n:
+            continue
+        i = int(s // (360 / 27))
+        if NAK_LORDS[i % 9] in ("Rahu", "Ketu") or NAKSHATRAS[i][0] in ("Ashlesha", "U.Bhadrapada"):
+            rows.append((n, s))
+    return rows
+
+
+def gandanta_points(sid) -> list:
+    """[(name, sidereal lon)] in the broad gandanta band: the last 3°20' of a water sign or the
+    first 3°20' of a fire sign (stricter definitions use about a degree)."""
+    rows = []
+    for n, s in sid.items():
+        if n == "Midheaven" or "Node" in n:
+            continue
+        sign, deg = int(s // 30), s % 30
+        if (sign in (3, 7, 11) and deg >= 30 - 10 / 3) or (sign in (0, 4, 8) and deg < 10 / 3):
+            rows.append((n, s))
+    return rows
+
+
+def near_bendings(points, mean_node, within=3.0) -> list:
+    """[(name, degrees from exact)] of points within `within` of a square to the mean nodal axis."""
+    hits = [(n, abs((lon - mean_node) % 180 - 90)) for n, lon in points if "Node" not in n]
+    return [(n, off) for n, off in hits if off <= within]
+
+
+def chara_karakas(sid) -> list:
+    """The seven classical planets ranked by degree within their sidereal sign, highest first."""
+    classical = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
+    return sorted(classical, key=lambda n: -(sid[n] % 30))
+
+
+# ---------------------------------------------------------------- dasha, hora, liberation, sky
+
+
+class DashaPeriod(NamedTuple):
+    lord: str
+    start: float
+    end: float
+    current: bool
+
+
+class Vimshottari(NamedTuple):
+    mahas: list              # [DashaPeriod] all nine mahadashas
+    current_md: Optional[str]
+    current_start: float
+    antars: list             # [DashaPeriod] the current mahadasha's antardashas, [] if none is current
+
+
+def vimshottari(moon_sid, birth_jd, now_jd) -> Vimshottari:
+    """Vimshottari periods from a sidereal Moon. 365.25-day years, good to a few days."""
+    i = int(moon_sid // (360 / 27))
+    first = i % 9
+    start = birth_jd - (moon_sid % (360 / 27)) / (360 / 27) * DASHA_YEARS[NAK_LORDS[first]] * 365.25
+    mahas = []
+    current_md = current_start = None
+    for k in range(9):
+        md = NAK_LORDS[(first + k) % 9]
+        end = start + DASHA_YEARS[md] * 365.25
+        mahas.append(DashaPeriod(md, start, end, start <= now_jd < end))
+        if start <= now_jd < end:
+            current_md, current_start = md, start
+        start = end
+    antars = []
+    if current_md:
+        a = current_start
+        for k in range(9):
+            ad = NAK_LORDS[(NAK_LORDS.index(current_md) + k) % 9]
+            e = a + DASHA_YEARS[current_md] * DASHA_YEARS[ad] / 120 * 365.25
+            antars.append(DashaPeriod(ad, a, e, a <= now_jd < e))
+            a = e
+    return Vimshottari(mahas, current_md, current_start or 0.0, antars)
+
+
+def hora(chart, ut) -> tuple:
+    """(weekday ruler from sunrise, planetary hour ruler) at the chart's place for the time `ut`."""
+    jd = swe.julday(*ut)
+    event = lambda start, kind: swe.rise_trans(start, swe.SUN, kind, chart.geo)[1][0]
+    rise = event(jd - 1, swe.CALC_RISE)
+    if event(rise + 0.01, swe.CALC_RISE) <= jd:
+        rise = event(rise + 0.01, swe.CALC_RISE)
+    sset = event(rise, swe.CALC_SET)
+    nxt = event(sset, swe.CALC_RISE)
+    day = DAY_RULERS[swe.day_of_week(rise)]
+    if jd < sset:
+        n = int((jd - rise) / ((sset - rise) / 12))
+    else:
+        n = 12 + int((jd - sset) / ((nxt - sset) / 12))
+    return day, CHALDEAN[(CHALDEAN.index(day) + n) % 7]
+
+
+class BirthSensitivity(NamedTuple):
+    asc_tropical: float
+    asc_sidereal: float
+    lagna: int          # sidereal lagna sign index
+    d9_lagna: int
+    d20_sign: int
+    d20_goddess: str
+    yogas: list         # [(yoga name, planet, sign index, house)]
+    day_ruler: str
+    hour_ruler: str
+
+
+def birth_sensitivity(chart, ut) -> BirthSensitivity:
+    """What depends on the birth time, at `ut` (which need not be the chart's birth moment):
+    the ascendant in each system, Mahapurusha yogas and the planetary hour."""
+    nc = natal_chart(replace(chart, birth_ut=ut))
+    sid = {n: (lon - nc.ayan) % 360 for n, lon in nc.points}
+    lagna = int(sid["Ascendant"] // 30)
+    yogas = []
+    for planet, (yoga, signs, exalt) in MAHAPURUSHA.items():
+        s = int(sid[planet] // 30)
+        house = (s - lagna) % 12 + 1
+        if house in (1, 4, 7, 10) and (s in signs or s == exalt):
+            yogas.append((yoga, planet, s, house))
+    d20_sign, goddess, _ = d20_of(sid["Ascendant"])
+    day, hour = hora(chart, ut)
+    return BirthSensitivity(dict(nc.points)["Ascendant"], sid["Ascendant"], lagna,
+                            navamsa_sign(sid["Ascendant"]), d20_sign, goddess, yogas, day, hour)
+
+
+class LiberationData(NamedTuple):
+    ak_sign: int              # Atmakaraka's sidereal sign index
+    twelfth: int              # sign index of the 12th from the karakamsa
+    twelfth_occupants: list   # [display name] — nodes named Rahu/Ketu
+    twelfth_lord: str
+    ishta_choices: list       # [(display name, ishta devata or None)]
+    ketu_in_twelfth: bool
+    rahu_nak: tuple           # nakshatra_of(rahu)
+    moksha_houses: dict       # {house: [display names]} for houses 4, 8, 12
+    vimala_lord: str          # lord of the 12th from the lagna
+    vimala_lord_house: int
+    ketu_d9_house: int
+
+
+def liberation_markers(sid, ak, kk, lagna) -> LiberationData:
+    """Jaimini's moksha markers: the 12th from the karakamsa and its ishta devata, Ketu's part
+    in it, the moksha houses, Vimala yoga and Ketu's D9 house."""
+    graha = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "N.Node (mean)", "S.Node (mean)"]
+    name = lambda n: {"N.Node (mean)": "Rahu", "S.Node (mean)": "Ketu"}.get(n, n)
+    twelfth = (SIGNS.index(kk) - 1) % 12
+    there = [name(n) for n in graha if navamsa_sign(sid[n]) == twelfth]
+    lord = SIGN_LORDS[twelfth]
+    source = there or [lord]
+    vimala_lord = SIGN_LORDS[(lagna + 11) % 12]
+    ketu_d9 = (navamsa_sign(sid["S.Node (mean)"]) - navamsa_sign(sid["Ascendant"])) % 12 + 1
+    house = lambda n: (int(sid[n] // 30) - lagna) % 12 + 1
+    moksha = {h: [name(n) for n in graha if house(n) == h] for h in (4, 8, 12)}
+    return LiberationData(
+        ak_sign=int(sid[ak] // 30), twelfth=twelfth, twelfth_occupants=there, twelfth_lord=lord,
+        ishta_choices=[(p, ISHTA.get(p)) for p in source], ketu_in_twelfth=navamsa_sign(sid["S.Node (mean)"]) == twelfth,
+        rahu_nak=nakshatra_of(sid["N.Node (mean)"]), moksha_houses=moksha,
+        vimala_lord=vimala_lord, vimala_lord_house=house(vimala_lord), ketu_d9_house=ketu_d9)
+
+
+class SkyData(NamedTuple):
+    algol_lon: float
+    algol_alt: float
+    algol_peak_h: float          # culmination relative to the birth; + = after
+    algol_nearest: str
+    algol_nearest_sep: float
+    algol_phase_days: float      # since a primary minimum
+    algol_period_days: float
+    algol_bright: bool
+    day_ruler: str
+    hour_ruler: str
+    civil_weekday: int           # Python weekday() of the chart's local calendar date
+    venus_elong: float           # signed; + = east of the Sun
+    venus_superior: bool
+    venus_conj_jd: float
+    venus_days_since_conj: float
+    above_horizon: list          # [(name, altitude degrees)] highest first
+
+
+def sky_data(chart) -> SkyData:
+    """The sky at the birth moment: Algol's position and eclipse phase, the planetary day and
+    hour, Venus's elongation and last conjunction, and what stood above the horizon."""
+    jd = chart.jd
+    alt = lambda xx, t=jd: swe.azalt(t, swe.ECL2HOR, chart.geo, 0, 10, xx[:3])[1]
+    star = swe.fixstar2_ut("Algol", jd, 0)[0]
+    peak = max(range(-720, 721), key=lambda m: alt(swe.fixstar2_ut("Algol", jd + m / 1440, 0)[0], jd + m / 1440))
+    phase = (jd - ALGOL_EPOCH) % ALGOL_PERIOD
+    from_min = min(phase, ALGOL_PERIOD - phase)
+    trop = {n: swe.calc_ut(jd, b)[0] for n, b in POINTS[:10]}
+    near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()), key=lambda t: t[1])
+    day, hour = hora(chart, chart.birth_ut)
+    utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
+    civil = utc.astimezone(chart.tzinfo).weekday()  # the date on the chart's local clock
+    sun, venus = trop["Sun"], trop["Venus"]
+    elong = (venus[0] - sun[0] + 180) % 360 - 180
+    t = jd
+    while ((swe.calc_ut(t, swe.VENUS)[0][0] - swe.calc_ut(t, swe.SUN)[0][0] + 180) % 360 - 180) * elong > 0:
+        t -= 1
+    superior = swe.calc_ut(t, swe.VENUS)[0][2] > 1
+    up = sorted(((n, alt(xx)) for n, xx in trop.items() if alt(xx) > 0), key=lambda t: -t[1])
+    return SkyData(star[0], alt(star), peak / 60, near, sep, phase, ALGOL_PERIOD, from_min > 0.25,
+                   day, hour, civil, elong, superior, t, jd - t, up)

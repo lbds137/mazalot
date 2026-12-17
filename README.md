@@ -9,6 +9,7 @@ Original orrery by Lammy / Nevae.
 - `orrery/orrery.html`: a single-file, offline chart page. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers. Nothing leaves the page. See `orrery/README.md` (rebuild with `node orrery/build/build.js`).
 - `transits`: transits to a natal chart: planet positions, aspects within orb now, and exact hits and stations over the next N days.
 - `natal`: a natal chart in every system side by side (tropical, sidereal Lahiri with nakshatras, D9, draconic, Jaimini karakas, Vimshottari dasha, D20, D60 and more), printed as Markdown.
+- `engine.py`: the shared calculation engine both tools print from — every function takes a chart and returns data; no printing, no global chart state. The planned MCP server sits on it too.
 - `orrery/check/`: accuracy harness comparing the orrery's engine with Swiss Ephemeris.
 
 ## Running transits and natal
