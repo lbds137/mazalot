@@ -128,11 +128,83 @@ class Chart:
         return (self.lon, self.lat, 0)
 
 
+def _checked_coord(value, name, lo, hi) -> float:
+    """float(value) when it lies in [lo, hi]; ValueError naming the range otherwise.
+    NaN and infinities fail the range test, so they land here too."""
+    if isinstance(value, bool):
+        # a bool would happily float() to 0.0/1.0
+        raise ValueError(f"{name} must be a number, got {value!r}.")
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a number, got {value!r}.") from None
+    if not lo <= v <= hi:
+        raise ValueError(f"{name} must be between {lo} and {hi}, got {v}.")
+    return v
+
+
+def _checked_house(value) -> str:
+    """The Swiss Ephemeris house-system letter from a chart arg: a house-system name or
+    its letter, case-insensitive, absent/empty meaning Placidus. ValueError for letters
+    outside HOUSE_NAMES — swe.houses would silently fall back to Placidus for them, and
+    first-letter cutting lands the wrong system for some names (Porphyry starts with P)."""
+    word = str(value or "").strip().lower()
+    for letter, house_name in HOUSE_NAMES.items():
+        if house_name.lower() == word:
+            return letter
+    letter = word[:1].upper() or "P"
+    if letter not in HOUSE_NAMES:
+        valid = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items())
+        raise ValueError(f"Unsupported house system {value!r} (letter {letter!r}); supported: {valid}.")
+    return letter
+
+
+def _checked_zone(tz) -> str:
+    """The tz string back, after a ZoneInfo sanity check. ValueError when unusable."""
+    try:
+        ZoneInfo(tz)
+    except (KeyError, ValueError, TypeError) as e:
+        raise ValueError(f"Unknown time zone {tz!r}.") from e
+    return tz
+
+
+def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -> Chart:
+    """A Chart from external tool arguments (the seam an MCP server will call): every
+    field is validated and the birth moment converted to UT, raising ValueError with a
+    message that says what to fix. datetime_utc follows the chart-file rule: an
+    offset-bearing wall clock is converted to UT, a naive one reads as UT, and a
+    trailing "Z" counts as UTC (fromisoformat rejects it on Python 3.10). house_system
+    takes a name or letter; tz takes an IANA zone; coordinates are degrees, east/north
+    positive."""
+    if not isinstance(datetime_utc, str):
+        raise ValueError(f"datetime_utc must be an ISO 8601 string, got {datetime_utc!r}.")
+    iso = datetime_utc.strip()
+    if iso.endswith(("Z", "z")):
+        iso = iso[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(iso)
+    except (ValueError, TypeError) as e:
+        raise ValueError(f"datetime_utc is not an ISO 8601 timestamp: {datetime_utc!r} ({e}).") from e
+    try:
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(timezone.utc)  # an offset-bearing wall clock reads as UT
+    except OverflowError as e:
+        # an offset that would push the moment past the representable calendar
+        # (e.g. 0001-01-01T00:00+05:00) — same user-facing shape as any bad field
+        raise ValueError(f"datetime_utc {datetime_utc!r} is outside the representable calendar.") from e
+    return Chart(name=str(name),
+                 birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600),
+                 lat=_checked_coord(lat, "latitude", -90, 90),
+                 lon=_checked_coord(lon, "longitude", -180, 180),
+                 house_system=_checked_house(house_system),
+                 tz=_checked_zone(tz))
+
+
 def load_chart(path=None) -> Chart:
     """Read the chart file (path, else $MAZALOT_CHART) into a Chart.
 
-    Raises ValueError with a user-facing message when the path is missing or unreadable;
-    the caller decides how to show it.
+    Raises ValueError with a user-facing message when the path is missing or unreadable,
+    or when a chart field fails validation; the caller decides how to show it.
     """
     path = path or os.environ.get("MAZALOT_CHART")
     if not path:
@@ -140,32 +212,26 @@ def load_chart(path=None) -> Chart:
     try:
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
-        dt = datetime.fromisoformat(raw["datetime_utc"])
-        if dt.tzinfo is not None:
-            dt = dt.astimezone(timezone.utc)  # an offset-bearing wall clock reads as UT
-        lat, lon = float(raw["lat"]), float(raw["lon"])
-    except (OSError, ValueError, TypeError, KeyError, OverflowError) as e:
-        # OverflowError: an offset that would push a datetime past the representable
-        # calendar (e.g. 0001-01-01T00:00+05:00) — same user-facing shape.
+    except (OSError, ValueError, TypeError) as e:
+        # ValueError: malformed JSON (JSONDecodeError); TypeError: the JSON root is not an object.
         raise ValueError(f"Cannot read chart file {path}: {e!r}") from e
-    hs = str(raw.get("house_system") or "P")[:1].upper() or "P"
-    tz = raw.get("tz", "UTC")
+    if not isinstance(raw, dict):
+        raise ValueError(f"Cannot read chart file {path}: the file's JSON root is not an object.")
     try:
-        ZoneInfo(tz)
-    except (KeyError, ValueError, TypeError) as e:
-        raise ValueError(f"Unknown time zone {tz!r} in chart file {path}.") from e
-    return Chart(name=raw.get("name", ""), lat=lat, lon=lon, house_system=hs, tz=tz,
-                 birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600))
+        return chart_from_args(name=raw.get("name", ""), datetime_utc=raw["datetime_utc"],
+                               lat=raw["lat"], lon=raw["lon"],
+                               house_system=raw.get("house_system"), tz=raw.get("tz", "UTC"))
+    except KeyError as e:
+        raise ValueError(f"Cannot read chart file {path}: missing {e} in the chart file.") from e
+    except ValueError as e:
+        # the validation messages already say what to fix; the file name is context
+        raise ValueError(f"Cannot read chart file {path}: {e}") from e
 
 
 def with_tz(chart, tz) -> Chart:
     """The chart with its display zone overridden. Raises ValueError for an unknown zone,
     before the caller has printed anything."""
-    try:
-        ZoneInfo(tz)
-    except (KeyError, ValueError, TypeError) as e:
-        raise ValueError(f"Unknown time zone {tz!r}.") from e
-    return replace(chart, tz=tz)
+    return replace(chart, tz=_checked_zone(tz))
 
 
 def ephe_ready() -> bool:

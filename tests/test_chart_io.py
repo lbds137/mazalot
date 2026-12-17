@@ -1,5 +1,6 @@
-"""load_chart and with_tz: every error path raises a user-facing ValueError, the
-time/house-system defaults hold, and charts are immutable."""
+"""Chart construction: load_chart, with_tz and the chart_from_args arg seam. Every
+error path raises a user-facing ValueError, the time/house-system defaults hold,
+external tool arguments are validated, and charts are immutable."""
 import json
 from dataclasses import FrozenInstanceError
 from datetime import datetime
@@ -115,7 +116,7 @@ def test_non_string_tz_is_a_user_facing_error(tmp_path, bad_tz):
 
 @pytest.mark.parametrize("raw_hs, expected", [
     (None, "P"),      # JSON null -> Placidus (the 190cf92 fix)
-    ("placidus", "P"),  # words are cut to the Swiss Ephemeris letter
+    ("placidus", "P"),  # matched by name (first-letter cutting would land P anyway)
     ("k", "K"),
     ("", "P"),
 ])
@@ -150,3 +151,118 @@ def test_with_tz_rejects_unknown():
         E.with_tz(chart, "Nowhere/Nothing")
     with pytest.raises(ValueError, match="Unknown time zone"):
         E.with_tz(chart, 5)  # non-string: TypeError from ZoneInfo, same user-facing shape
+
+
+# ---------------------------------------------------------------- chart_from_args:
+# the seam external tools (the MCP server) call with raw arguments
+
+def test_chart_from_args_full():
+    """Offset-bearing wall clock converts to UT; geo is (lon, lat, height), swe's order."""
+    chart = E.chart_from_args(name="T", datetime_utc="2000-01-01T17:00+05:00",
+                              lat=12.5, lon=-70.2, house_system="k", tz="Asia/Kolkata")
+    assert chart.birth_ut == (2000, 1, 1, 12.0)
+    assert chart.geo == (-70.2, 12.5, 0)
+    assert chart.house_system == "K" and chart.tz == "Asia/Kolkata"
+
+
+def test_chart_from_args_naive_reads_as_ut():
+    """A naive datetime_utc keeps the documented read-as-UT behaviour."""
+    chart = E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0)
+    assert chart.birth_ut == (2000, 1, 1, 12.0)
+    assert chart.house_system == "P" and chart.tz == "UTC"
+
+
+def test_chart_from_args_z_suffix():
+    """Trailing Z counts as UTC — fromisoformat rejects it on Python 3.10, so the seam
+    normalizes it before parsing."""
+    chart = E.chart_from_args("T", "2000-01-01T12:00:00Z", 0.0, 0.0)
+    assert chart.birth_ut == (2000, 1, 1, 12.0)
+
+
+def test_chart_from_args_rejects_non_string_datetime():
+    """A bare number must not be coerced into a parseable date (20000101 would read as
+    2000-01-01, silently reinterpreting the caller's meaning)."""
+    with pytest.raises(ValueError, match="ISO 8601 string"):
+        E.chart_from_args("T", 20000101, 0.0, 0.0)
+
+
+def test_chart_from_args_rejects_unparseable_datetime():
+    with pytest.raises(ValueError, match="not an ISO 8601 timestamp"):
+        E.chart_from_args("T", "midsummer", 0.0, 0.0)
+
+
+def test_chart_from_args_calendar_overflow():
+    with pytest.raises(ValueError, match="representable calendar"):
+        E.chart_from_args("T", "0001-01-01T00:00+05:00", 0.0, 0.0)
+
+
+@pytest.mark.parametrize("field, value", [
+    ("lat", 90.5), ("lat", -90.5), ("lat", float("nan")), ("lat", float("inf")),
+    ("lon", 180.5), ("lon", -180.5),
+])
+def test_chart_from_args_rejects_out_of_range_coords(field, value):
+    coords = {"lat": 0.0, "lon": 0.0, field: value}
+    with pytest.raises(ValueError, match="between"):
+        E.chart_from_args("T", "2000-01-01T12:00", **coords)
+
+
+def test_chart_from_args_edge_coords_accepted():
+    """The range edges are legal: the poles and the antimeridian are real places."""
+    chart = E.chart_from_args("T", "2000-01-01T12:00", lat=90.0, lon=-180.0)
+    assert chart.lat == 90.0 and chart.lon == -180.0
+
+
+def test_chart_from_args_rejects_non_numeric_coords():
+    with pytest.raises(ValueError, match="latitude must be a number"):
+        E.chart_from_args("T", "2000-01-01T12:00", lat="north", lon=0.0)
+
+
+def test_chart_from_args_rejects_bool_coords():
+    """A JSON true/false would happily float() to 1.0/0.0 — rejected instead."""
+    with pytest.raises(ValueError, match="latitude must be a number"):
+        E.chart_from_args("T", "2000-01-01T12:00", lat=True, lon=0.0)
+
+
+def test_chart_from_args_house_name_or_letter():
+    """Names match HOUSE_NAMES by value, so the cut cannot land the wrong system."""
+    assert E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "Koch").house_system == "K"
+    assert E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "porphyry").house_system == "O"
+    assert E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, " whole sign ").house_system == "W"
+    assert E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "alcabitius").house_system == "B"
+
+
+def test_chart_from_args_rejects_off_whitelist_house():
+    """swe.houses silently falls back to Placidus for an unknown letter; the seam must
+    not — and the error lists the supported letters so the caller can self-correct."""
+    with pytest.raises(ValueError, match="Unsupported house system") as e:
+        E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "Q")
+    assert "Placidus" in str(e.value)
+
+
+def test_chart_from_args_rejects_unknown_tz():
+    with pytest.raises(ValueError, match="Unknown time zone"):
+        E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "P", "Mars/Olympus_Mons")
+
+
+# load_chart delegates to chart_from_args: the same validation, with the file named
+
+def test_load_chart_rejects_out_of_range_coords(tmp_path):
+    with pytest.raises(ValueError, match="latitude must be between -90 and 90"):
+        E.load_chart(write_chart(tmp_path, dict(EXAMPLE, lat=95.0)))
+
+
+def test_load_chart_rejects_off_whitelist_house(tmp_path):
+    with pytest.raises(ValueError, match="Unsupported house system"):
+        E.load_chart(write_chart(tmp_path, dict(EXAMPLE, house_system="Q")))
+
+
+def test_load_chart_z_suffix(tmp_path):
+    raw = dict(EXAMPLE, datetime_utc="2000-01-01T12:00:00Z")
+    assert E.load_chart(write_chart(tmp_path, raw)).birth_ut == (2000, 1, 1, 12.0)
+
+
+def test_load_chart_json_root_not_an_object(tmp_path):
+    p = tmp_path / "chart.json"
+    p.write_text("[1, 2]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON root is not an object"):
+        E.load_chart(p)

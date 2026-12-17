@@ -22,7 +22,7 @@ Make a chart file (copy `examples/chart.example.json`; keep private ones in `cha
 {"name": "Example", "datetime_utc": "2000-01-01T12:00", "lat": 51.4779, "lon": 0.0, "house_system": "P", "tz": "UTC"}
 ```
 
-`datetime_utc` is the birth moment in UT — a value carrying a UTC offset is accepted and converted — `lon` is east-positive, `house_system` is a Swiss Ephemeris letter, and `tz` (optional, default UTC) is the zone used to display dates.
+`datetime_utc` is the birth moment in UT — a value carrying a UTC offset is accepted and converted, and a trailing `Z` counts as UTC — `lon` is east-positive. Coordinates, `house_system` (a Swiss Ephemeris house-system name or letter) and `tz` (an IANA zone, default UTC) are validated, with a clear error for anything out of range or unrecognized.
 
 ```
 ./transits --chart charts/me.json [--date YYYY-MM-DD] [--days 60] [--fast] [--tz Europe/London]
