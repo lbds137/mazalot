@@ -32,15 +32,32 @@ def test_load_chart_time_components(tmp_path):
     assert chart.birth_ut == pytest.approx((2000, 1, 1, 12 + 30 / 60 + 15 / 3600))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="seed bug (PR #1 ledger): an offset-bearing datetime_utc is "
-                          "read as wall-clock UT; the offset is dropped")
 def test_load_chart_offset_converted_to_ut(tmp_path):
-    """Strict xfail: passes (and fails the suite as an XPASS) once the fix from the
-    PR #1 deferred ledger lands, prompting promotion to a plain test."""
+    """An offset-bearing datetime_utc is converted to UT, not read as wall-clock."""
     raw = dict(EXAMPLE, datetime_utc="2000-01-01T17:00+05:00")  # 12:00 UT
     chart = E.load_chart(write_chart(tmp_path, raw))
     assert chart.birth_ut == (2000, 1, 1, 12.0)
+
+
+def test_load_chart_offset_negative_and_fractional(tmp_path):
+    """The conversion holds for west-of-UTC offsets too (made-up values)."""
+    raw = dict(EXAMPLE, datetime_utc="2000-01-01T09:30:15-04:30")  # 14:00:15 UT
+    chart = E.load_chart(write_chart(tmp_path, raw))
+    assert chart.birth_ut == (2000, 1, 1, 14.0 + 15 / 3600)
+
+
+def test_load_chart_offset_rolls_over_midnight(tmp_path):
+    """00:30+05:00 is 1999-12-31 19:30 UT - the date itself moves, not just the hour."""
+    raw = dict(EXAMPLE, datetime_utc="2000-01-01T00:30+05:00")
+    chart = E.load_chart(write_chart(tmp_path, raw))
+    assert chart.birth_ut == (1999, 12, 31, 19.5)
+
+
+def test_load_chart_calendar_overflow_is_user_facing(tmp_path):
+    """An offset pushing the moment off the calendar reads as the normal chart error."""
+    raw = dict(EXAMPLE, datetime_utc="0001-01-01T00:00+05:00")  # year 0 does not exist
+    with pytest.raises(ValueError, match="Cannot read chart file"):
+        E.load_chart(write_chart(tmp_path, raw))
 
 
 def test_no_path_at_all(monkeypatch):

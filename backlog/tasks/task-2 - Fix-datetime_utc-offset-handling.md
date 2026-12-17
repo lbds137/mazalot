@@ -1,9 +1,10 @@
 ---
 id: TASK-2
 title: Fix datetime_utc offset handling
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:02:00Z'
+updated_date: '2026-12-17T17:23:00Z'
 labels:
   - engine
   - tests

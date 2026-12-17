@@ -141,8 +141,12 @@ def load_chart(path=None) -> Chart:
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
         dt = datetime.fromisoformat(raw["datetime_utc"])
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(timezone.utc)  # an offset-bearing wall clock reads as UT
         lat, lon = float(raw["lat"]), float(raw["lon"])
-    except (OSError, ValueError, TypeError, KeyError) as e:
+    except (OSError, ValueError, TypeError, KeyError, OverflowError) as e:
+        # OverflowError: an offset that would push a datetime past the representable
+        # calendar (e.g. 0001-01-01T00:00+05:00) — same user-facing shape.
         raise ValueError(f"Cannot read chart file {path}: {e!r}") from e
     hs = str(raw.get("house_system") or "P")[:1].upper() or "P"
     tz = raw.get("tz", "UTC")
