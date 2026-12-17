@@ -90,7 +90,9 @@ def test_scan_events_skips_node_stations(monkeypatch):
 
 
 def patch_rise_set(monkeypatch, rises, sets):
-    """swe.rise_trans answers with the next event of `kind` at or after `start`."""
+    """swe.rise_trans answers with the next event of `kind` at or after `start`; the
+    sun sits at longitude 0 (declination 0), keeping hora's circumpolar pre-check far
+    from its edges."""
     def fake_rise_trans(start, body, kind, geo, *args, **kwargs):
         times = rises if kind == swe.CALC_RISE else sets
         nxt = next((t for t in times if t >= start), None)
@@ -99,6 +101,7 @@ def patch_rise_set(monkeypatch, rises, sets):
 
     monkeypatch.setattr(E.swe, "rise_trans", fake_rise_trans)
     monkeypatch.setattr(E.swe, "day_of_week", lambda jd: 0)  # Monday -> Moon
+    monkeypatch.setattr(E, "position", lambda jd, body: (0.0, 0.0))
 
 
 RISES = [99.25, 100.25, 101.25]
