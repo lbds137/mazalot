@@ -185,11 +185,27 @@ def test_scan_events_rejects_a_step_coarser_than_the_window():
 
 
 def test_scan_events_accepts_a_fine_step_under_the_steps_cap(monkeypatch):
-    """The inclusive side of the steps cap, at a fine sampling: 1/8192 is exact
-    in binary, so the ratio lands on 8192 steps, under the cap."""
+    """A fine-resolution acceptance pin: 1/8192 is exact in binary, so the ratio
+    lands on 8192 steps, well under the cap. The next test pins the cap itself."""
     patch_positions(monkeypatch, {})
     assert E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)],
                          days=1, step=1 / 8192) == []
+
+
+def test_scan_events_stops_at_the_last_full_step(monkeypatch):
+    """The documented early end: days=1 at step=0.3 walks three full steps, and the
+    walk's last position call lands on 0.9 — never past the truncated window."""
+    jd0 = 2460000.0
+    calls = []
+
+    def fake_position(t, body):
+        calls.append(t)
+        return 200.0, 0.05
+
+    monkeypatch.setattr(E, "position", fake_position)
+    assert E.scan_events(jd0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=0.3) == []
+    assert calls == [pytest.approx(v) for v in
+                     (jd0, jd0 + 0.3, jd0 + 2 * 0.3, jd0 + 3 * 0.3)]
 
 
 def test_scan_events_accepts_the_steps_cap_boundary(monkeypatch):

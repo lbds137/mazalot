@@ -479,9 +479,11 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     """Exact hits and stations in the `days` after Julian day `jd0`.
 
     Walks forward in `step`-day increments and bisects each crossing — the resolution the
-    CLI has always used. The walk covers `int(days / step)` full steps: a window that
-    `step` does not divide ends early, so pass a step that divides `days` for exact
-    coverage. A step that contains a station is split at the station time
+    CLI has always used. The walk covers `int(days / step)` full steps: a window `step`
+    does not divide exactly (in floating point — 0.1 into 0.3 truncates to 2) ends
+    early, and the guards compare exactly too, so a step an ulp over `days` is refused.
+    The CLI's integer days over 0.25-day steps always divide. A step that contains a
+    station is split at the station time
     before the aspect scan: the approach and the retreat can each cross an aspect angle
     while the step's endpoints sit on the same side, which the endpoint test alone would
     miss. A touch exactly at the station turns into a shared boundary zero — but only
