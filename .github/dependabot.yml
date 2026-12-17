@@ -10,8 +10,9 @@ updates:
       time: '09:00'
       timezone: 'America/New_York'
     open-pull-requests-limit: 5
-    # These PRs merge on green checks with no review, so wait out the days in which a
-    # hijacked release is usually caught. Security updates ignore the cooldown.
+    # Wait out the days in which a hijacked release is usually caught (security
+    # updates ignore the cooldown). Merging on green checks needs the fleet
+    # automerge job, which lands with the fleet CI/review template PRs, not here.
     cooldown:
       default-days: 3
     # One PR for every action bump: separate PRs that rewrite the same workflow file collide,

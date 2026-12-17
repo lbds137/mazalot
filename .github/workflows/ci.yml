@@ -40,11 +40,17 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-pip-v1-${{ matrix.python-version }}-
 
-    # Shared with the cloud VM setup: venv at .venv, ephemeris files fetched
+    # Build .venv on the matrix interpreter FIRST: setup.sh reuses an existing
+    # .venv, so this pins each leg to its own Python even if uv (which would
+    # force 3.11) ever appears on the runner image.
+    - name: Build venv on the matrix interpreter
+      run: python -m venv .venv
+
+    # Shared with the cloud VM setup: ephemeris files fetched
     # (ast1/se01181s.se1 from this repo's ephe-ast1 branch via the checkout's
     # persisted credentials). The host guard inside only blocks running it on
     # the author's own machine, which a runner is not.
-    - name: Set up venv and ephemeris files
+    - name: Set up ephemeris files
       run: bash .claude/cloud/setup.sh
 
     - name: Test with pytest
