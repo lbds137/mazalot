@@ -52,11 +52,23 @@ def _true_obliquity(jd) -> float:
 
 
 SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
+
+
+def fmt(lon) -> str:
+    """One longitude as `12°34' Ari`, the printers' shared display form."""
+    lon %= 360
+    sign = int(lon // 30)
+    deg = lon - 30 * sign
+    return f"{int(deg):2d}°{int((deg - int(deg)) * 60):02d}' {SIGNS[sign]}"
+
+
+# The mean node: the one tracked body that is always retrograde.
+NODE_NAME = "N.Node"
 BODIES = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
     ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
     ("Uranus", swe.URANUS), ("Neptune", swe.NEPTUNE), ("Pluto", swe.PLUTO),
-    ("Chiron", swe.CHIRON), ("N.Node", swe.MEAN_NODE),
+    ("Chiron", swe.CHIRON), (NODE_NAME, swe.MEAN_NODE),
     ("Lilith(mean)", swe.MEAN_APOG), ("Lilith(true)", swe.OSCU_APOG),
     ("Ceres", swe.CERES), ("Pallas", swe.PALLAS), ("Juno", swe.JUNO), ("Vesta", swe.VESTA),
 ]
@@ -523,7 +535,7 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
             jd = jd0 + i * step
             lon, speed = position(jd, body)
             windows = [(jd - step, prev_lon)]
-            if (speed > 0) != (prev_speed > 0) and tname not in ("N.Node", "Lilith(mean)"):
+            if (speed > 0) != (prev_speed > 0) and tname not in (NODE_NAME, "Lilith(mean)"):
                 t = bisect(lambda x: position(x, body)[1], jd - step, jd)
                 s_lon = position(t, body)[0]
                 windows.append((t, s_lon))
@@ -561,15 +573,11 @@ def ingresses(jd0, moving, days) -> list:
     """Sidereal sign ingresses of `moving` in the `days` after Julian day `jd0`.
 
     Walks each body one INGRESS_WALK_STEP at a time and bisects every boundary the
-    step's endpoints straddle. The step is fixed, not a parameter: the Moon's
-    sidereal motion peaked at 15.22 degrees a day over a full-2027 walk (measured),
-    and signs are 30 degrees wide, so a 1-day step cannot skip a boundary or cross
-    two — a caller-supplied step could do either silently, so none is offered. The
-    honest limit: a body that stations within one step's motion of a boundary can
-    cross and return inside a single step — both endpoints then sit back on the
-    same side and the brief incursion goes unreported; the loud ChartError covers
-    only multi-sign jumps. The
-    frame is the engine-wide sidereal one, position() minus ayanamsa() (Lahiri),
+    step's endpoints straddle. The step is fixed, not a parameter — see the
+    INGRESS_WALK_STEP comment for the measured rationale and the near-station
+    single-step limit; the one-line consequence: no step knob is offered, and a
+    supplied step could skip or double-cross a boundary silently. The frame is the
+    engine-wide sidereal one, position() minus ayanamsa() (Lahiri),
     deliberately not FLG_SIDEREAL, which differs by 2.9-3.7e-3 degrees in 2027
     (measured); the printers already convert this way, so every surface reports the
     same signs. A backward crossing is a real retrograde re-entry, and it lands in
@@ -581,7 +589,10 @@ def ingresses(jd0, moving, days) -> list:
     after a hit and every crossing is reported, undeduped. Like scan_events and
     eclipses(), the searches start strictly after jd0: an ingress whose exact
     moment sits on jd0 is not reported. The window rules of check_scan_window
-    apply; there is no step knob to guard. Ordered by body, then time like
+    apply. The walk covers
+    `int(days / INGRESS_WALK_STEP)` full steps, so a fractional trailing window
+    is not searched — scan_events truncates the same way, and the CLI always
+    passes whole days. Ordered by body, then time like
     scan_events; sort by jd for display.
     """
     check_scan_window(days)

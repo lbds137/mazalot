@@ -18,11 +18,7 @@ from datetime import datetime
 import engine as E
 
 
-def fmt(lon):
-    lon %= 360
-    sign = int(lon // 30)
-    deg = lon - 30 * sign
-    return f"{int(deg):2d}°{int((deg - int(deg)) * 60):02d}' {E.SIGNS[sign]}"
+fmt = E.fmt
 
 
 def main():

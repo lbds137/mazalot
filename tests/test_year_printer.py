@@ -2,7 +2,7 @@
 TransitEvent/Ingress/Eclipse rows, no ephemeris files and therefore no skip
 logic. ayanamsa is fixed to a constant so the sidereal sign an eclipse line
 reports is decided by the test, not by the sky. All fixture data is made up."""
-from datetime import timezone
+from datetime import datetime, timezone
 
 import pytest
 
@@ -98,6 +98,16 @@ def test_header_names_year_chart_place():
     assert "2028-01-01" in h          # the covered range's end
     assert "Made-up (made-up data)" in h
     assert "51.50" in h and "0.00" in h
+
+
+def test_header_local_dates_eastern_zone():
+    chart = E.Chart(name="Made-up (made-up data)", birth_ut=(2000, 1, 1, 12.0),
+                    lat=51.5, lon=0.0, house_system="P")
+    chart = E.with_tz(chart, "Asia/Kolkata")
+    jd0 = E.jd_of(datetime(2027, 1, 1, 0, 0, tzinfo=chart.tzinfo))
+    h = year.header(2027, jd0, 365, chart)
+    assert "2027-01-01" in h          # the covered range opens at local midnight
+    assert "2028-01-01" in h          # and closes on local New Year's Eve's end
 
 
 def test_empty_section_prints_nothing(capsys):

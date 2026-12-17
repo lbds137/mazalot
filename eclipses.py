@@ -19,11 +19,7 @@ from datetime import datetime
 import engine as E
 
 
-def fmt(lon):
-    lon %= 360
-    sign = int(lon // 30)
-    deg = lon - 30 * sign
-    return f"{int(deg):2d}°{int((deg - int(deg)) * 60):02d}' {E.SIGNS[sign]}"
+fmt = E.fmt
 
 
 def nak_str(sid):
@@ -128,7 +124,7 @@ def main():
 
     jd0 = E.jd_of(when)
 
-    print(f"Eclipses from {E.date_of(jd0)} to {E.date_of(jd0 + args.days)} (next {args.days} days) "
+    print(f"Eclipses from {E.dt_of(jd0, tz):%Y-%m-%d} to {E.dt_of(jd0 + args.days, tz):%Y-%m-%d} (next {args.days} days) "
           f"for {chart.name or 'chart'} at {chart.lat:.2f}, {chart.lon:.2f}")
     try:
         evs = E.eclipses(jd0, args.days, geo=chart.geo)

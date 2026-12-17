@@ -19,11 +19,7 @@ from datetime import date, datetime
 import engine as E
 
 
-def fmt(lon):
-    lon %= 360
-    sign = int(lon // 30)
-    deg = lon - 30 * sign
-    return f"{int(deg):2d}°{int((deg - int(deg)) * 60):02d}' {E.SIGNS[sign]}"
+fmt = E.fmt
 
 
 def transit_line(ev):
@@ -44,7 +40,7 @@ def ingress_line(ev, tz):
     """One sidereal sign entry: forward crossings enter, retrograde ones re-enter,
     each naming the sign left. The mean node is the exception: it is always
     retrograde, so its sign changes are its normal motion and read as entries."""
-    if ev.retro and ev.body != "N.Node":
+    if ev.retro and ev.body != E.NODE_NAME:
         text = f"{ev.body} retrogrades back into {E.SIGNS[ev.to_sign]} (from {E.SIGNS[ev.from_sign]})"
     else:
         text = f"{ev.body} enters {E.SIGNS[ev.to_sign]} (from {E.SIGNS[ev.from_sign]})"
@@ -68,8 +64,10 @@ def eclipse_line(ev, tz):
 
 
 def header(year_no, jd0, days, chart):
-    """The report's first line: the year, its covered date range, chart and place."""
-    return (f"Year events for {year_no} ({E.date_of(jd0)} to {E.date_of(jd0 + days)}) "
+    """The report's first line: the year, its covered date range (in the chart's
+    local time), chart and place."""
+    return (f"Year events for {year_no} "
+            f"({E.dt_of(jd0, chart.tzinfo):%Y-%m-%d} to {E.dt_of(jd0 + days, chart.tzinfo):%Y-%m-%d}) "
             f"for {chart.name or 'chart'} at {chart.lat:.2f}, {chart.lon:.2f}")
 
 

@@ -109,9 +109,10 @@ def test_bad_year_exits_with_message(monkeypatch, tmp_path):
         assert str(y) in str(e.value.code), y
 
 
-@pytest.mark.skipif(not HAS_EPHE, reason=EPHE_REASON)
+@pytest.mark.skipif(not HAS_EPHE and os.environ.get("MAZALOT_EPHE_REQUIRED") != "1",
+                    reason=EPHE_REASON)
 def test_year_main_smoke(monkeypatch, tmp_path, capsys):
-    if os.environ.get("MAZALOT_EPHE_REQUIRED") == "1" and not HAS_EPHE:
+    if not HAS_EPHE:
         pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
     chart = made_up_chart(tmp_path)
     monkeypatch.delenv("MAZALOT_CHART", raising=False)
