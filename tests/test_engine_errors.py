@@ -66,7 +66,7 @@ def test_seam_raises_chart_error():
 def test_seam_rejects_polar_houses(house):
     """Placidus and Koch are undefined above the polar circles; the seam rejects them
     before any calculation, by letter or by name."""
-    with pytest.raises(E.ChartError, match=r"polar circles \(past 66\.\d{3} degrees"):
+    with pytest.raises(E.ChartError, match=r"polar circles \(past 66\.55\d degrees"):
         chart(80.0, house)
 
 

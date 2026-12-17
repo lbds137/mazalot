@@ -459,23 +459,37 @@ class TransitEvent(NamedTuple):
     natal_lon: float = 0.0
 
 
+# Upper bound for scan_events' window: the walk is linear in days/step, so a bad
+# argument could otherwise set the ephemeris walking for years of steps. Ten years
+# is far past any window a person reads (the CLI default is 60 days).
+MAX_SCAN_DAYS = 3660
+
+
 def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     """Exact hits and stations in the `days` after Julian day `jd0`.
 
     Walks forward in `step`-day increments and bisects each crossing — the resolution the
     CLI has always used. A step that contains a station is split at the station time
     before the aspect scan: the approach and the retreat can each cross an aspect angle
-    (or touch it exactly) while the step's endpoints sit on the same side, which the
-    endpoint test alone would miss. The station time itself is known only to bisect's
-    precision, so a crossing inside that gap of the station may land in the neighbouring
-    half — inside the dedupe window, so no output changes. Assumes at most one station
-    per step. Ordered by body, then time; sort by jd for display.
+    while the step's endpoints sit on the same side, which the endpoint test alone would
+    miss. A touch exactly at the station turns into a shared boundary zero — but only
+    when the station's distance to the angle is exactly 0.0 in floating point; a station
+    an ulp off the angle reports no exact there. The station time itself is known only to
+    bisect's precision, so a crossing inside that gap of the station may land in the
+    neighbouring half — inside the dedupe window, so no output changes. Assumes at most
+    one station per step. Ordered by body, then time; sort by jd for display.
     """
+    if days <= 0:
+        raise ChartError(f"days must be positive, got {days}.")
+    if days > MAX_SCAN_DAYS:
+        raise ChartError(f"days must not exceed the scan cap of {MAX_SCAN_DAYS}, got {days}.")
+    if step <= 0:
+        raise ChartError(f"step must be positive, got {step}.")
     events = []
     n = int(days / step)
     for tname, body in moving:
         prev_lon, prev_speed = position(jd0, body)
-        last_hit = {}   # target longitude -> last recorded exact time, for BISECT_TIME_EPS
+        last_hit = {}   # (natal, aspect, sign) -> last recorded exact time, for BISECT_TIME_EPS
         for i in range(1, n + 1):
             jd = jd0 + i * step
             lon, speed = position(jd, body)
@@ -495,11 +509,12 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
                             a, b = diff(lon_a, target), diff(lon_b, target)
                             if (a > 0) != (b > 0) and abs(a) < 10 and abs(b) < 10:
                                 t = bisect(lambda x: diff(position(x, body)[0], target), t_a, t_b)
-                                prev = last_hit.get(target)
+                                key = (nname, aname, sgn)
+                                prev = last_hit.get(key)
                                 if prev is not None and abs(t - prev) < BISECT_TIME_EPS:
                                     continue   # a touch exactly at the station (or a step
                                     # boundary) fires on both sides of the shared endpoint
-                                last_hit[target] = t
+                                last_hit[key] = t
                                 events.append(TransitEvent(jd=t, kind="exact", body=tname,
                                                            retro=position(t, body)[1] < 0,
                                                            aspect=aname, natal=nname, natal_lon=nlon))

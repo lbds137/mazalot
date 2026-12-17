@@ -30,10 +30,13 @@ def main():
     ap.add_argument("--chart", help="natal chart JSON file (default: $MAZALOT_CHART)")
     ap.add_argument("--tz", help="IANA zone for displayed dates (default: the chart's tz, else UTC)")
     ap.add_argument("--date", help="local date YYYY-MM-DD (default: now)")
-    ap.add_argument("--days", type=int, default=60, help="how far ahead to list exact hits (default 60)")
+    ap.add_argument("--days", type=int, default=60,
+                    help=f"how far ahead to list exact hits, 1..{E.MAX_SCAN_DAYS} (default 60)")
     ap.add_argument("--orb", type=float, default=1.5, help="orb in degrees for 'in orb now' (default 1.5)")
     ap.add_argument("--fast", action="store_true", help="include Sun, Moon, Mercury, Venus transits")
     args = ap.parse_args()
+    if args.days <= 0 or args.days > E.MAX_SCAN_DAYS:
+        sys.exit(f"--days must be between 1 and {E.MAX_SCAN_DAYS}, got {args.days}.")
 
     try:
         chart = E.load_chart(args.chart)

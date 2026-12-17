@@ -134,6 +134,44 @@ def test_scan_events_skips_node_stations(monkeypatch):
     assert E.scan_events(jd0, [("N.Node", swe.MEAN_NODE)], [("Sun", 200.0)], days=1) == []
 
 
+def test_scan_events_rejects_non_positive_days():
+    with pytest.raises(E.ChartError, match=r"days must be positive, got 0"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=0)
+    with pytest.raises(E.ChartError, match=r"days must be positive, got -3"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=-3)
+
+
+def test_scan_events_rejects_a_window_past_the_cap(monkeypatch):
+    """The cap bounds the sweep, and the engine refuses rather than silently
+    scanning a shorter window than the caller asked for."""
+    patch_positions(monkeypatch, {})
+    with pytest.raises(E.ChartError, match=r"scan cap of 3660"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=3661)
+
+
+def test_scan_events_rejects_a_non_positive_step():
+    with pytest.raises(E.ChartError, match=r"step must be positive, got 0"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=0)
+
+
+def test_scan_events_reports_two_natal_points_sharing_a_target(monkeypatch):
+    """Two natal points whose aspect targets coincide as floats (35 + 60 == 155 - 60)
+    are two distinct labelled hits; the boundary dedupe keys on the hit's identity,
+    not on the shared target longitude."""
+    jd0 = 2460000.0
+
+    def fake_position(t, body):
+        if body == swe.MARS:
+            return 104.0 - (t - jd0) * 20.0, -20.0   # crosses 95° at t = jd0 + 0.45
+        return 999.0, 0.1
+
+    monkeypatch.setattr(E, "position", fake_position)
+    events = E.scan_events(jd0, [("Mars", swe.MARS)], [("Sun", 35.0), ("Moon", 155.0)], days=1)
+    exacts = [e for e in events if e.kind == "exact"]
+    assert [(e.natal, e.aspect) for e in exacts] == [("Sun", "sext"), ("Moon", "sext")]
+    assert all(e.jd == pytest.approx(jd0 + 0.45, abs=1e-6) for e in exacts)
+
+
 def patch_rise_set(monkeypatch, rises, sets):
     """swe.rise_trans answers with the next event of `kind` at or after `start`; the
     sun sits at longitude 0 (declination 0), keeping hora's circumpolar pre-check far
