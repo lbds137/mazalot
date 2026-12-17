@@ -18,6 +18,10 @@ mkdir -p "$ephe"
 for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
   [ -s "$ephe/$f" ] || curl -fsSL -o "$ephe/$f" "https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/$f"
 done
+# Asteroid 1181 (Lilith) — natal needs it (engine.POINTS); aloistr's GitHub does not
+# carry the ast1 tree, ephe.scryr.io does.
+mkdir -p "$ephe/ast1"
+[ -s "$ephe/ast1/se01181s.se1" ] || curl -fsSL -o "$ephe/ast1/se01181s.se1" "https://ephe.scryr.io/ephe/ast1/se01181s.se1"
 
 if ! box "$venv/bin/python" -c 'import swisseph' >/dev/null 2>&1; then
   echo "Setting up Swiss Ephemeris in the tools box (about a minute, first run only)..." >&2

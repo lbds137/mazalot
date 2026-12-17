@@ -62,16 +62,34 @@ for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
   fi
 done
 # Asteroid 1181 (Lilith) is in engine.POINTS, so natal_chart needs it; aloistr's
-# GitHub does not carry the ast1 files — engine.py names ephe.scryr.io for them.
+# GitHub does not carry the ast1 files, and ephe.scryr.io (engine.py's named source)
+# 403s datacenter IPs. First choice is this repo's own ephe-ast1 branch (the VM's
+# clone is already authenticated); scryr is the fallback for machines it serves.
+# Either way the downloaded bytes must match the hash recorded on that branch.
 ast1="$ephe/ast1/se01181s.se1"
+ast1_sha=cbc77938627e92358320f4fb3cd260f9d08585e41a559ce490a6f9d10f034dd6
+mkdir -p "$ephe/ast1"
 if [ -s "$ast1" ]; then
   echo "ephe: ok (existing ast1/se01181s.se1)"
-elif command -v curl >/dev/null 2>&1 && mkdir -p "$ephe/ast1" && curl -fsSL -o "$ast1" \
-    "https://ephe.scryr.io/ephe/ast1/se01181s.se1" && [ -s "$ast1" ]; then
-  echo "ephe: fetched ast1/se01181s.se1"
 else
-  echo "ephe: FAILED ast1/se01181s.se1 (curl missing or download failed)"
-  rc=1
+  got=""
+  if git fetch --depth 1 origin ephe-ast1 >/dev/null 2>&1 && git show FETCH_HEAD:se01181s.se1 > "$ast1"; then
+    got="from origin branch ephe-ast1"
+  elif command -v curl >/dev/null 2>&1 && curl -fsSL -o "$ast1" \
+      "https://ephe.scryr.io/ephe/ast1/se01181s.se1"; then
+    got="from ephe.scryr.io"
+  fi
+  if [ -n "$got" ]; then
+    if echo "$ast1_sha  $ast1" | sha256sum -c - >/dev/null 2>&1; then
+      echo "ephe: fetched ast1/se01181s.se1 $got (sha256 ok)"
+    else
+      echo "ephe: FAILED ast1/se01181s.se1 (sha256 mismatch)"
+      rc=1
+    fi
+  else
+    echo "ephe: FAILED ast1/se01181s.se1 (origin fetch and scryr both unreachable)"
+    rc=1
+  fi
 fi
 [ "$rc" -eq 0 ] || exit 1
 
