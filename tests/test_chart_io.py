@@ -155,6 +155,16 @@ def test_with_tz_rejects_unknown():
         E.with_tz(chart, 5)  # non-string: TypeError from ZoneInfo, same user-facing shape
 
 
+def test_zoneinfo_oserror_is_user_facing(monkeypatch):
+    """Some older CPython builds raise OSError from ZoneInfo for an unknown zone; it
+    must meet the same user-facing ChartError."""
+    def boom(*args):
+        raise OSError("no tz database")
+    monkeypatch.setattr(E, "ZoneInfo", boom)
+    with pytest.raises(ValueError, match="Unknown time zone"):
+        E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "P", "UTC")
+
+
 # ---------------------------------------------------------------- chart_from_args:
 # the seam external tools (the MCP server) call with raw arguments
 

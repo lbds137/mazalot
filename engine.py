@@ -6,6 +6,7 @@ later, the MCP server are thin printers and servers over this module. Formatted 
 belong to the printers; here everything comes back as numbers, tuples and names.
 """
 import json
+import math
 import os
 import time
 from dataclasses import dataclass, replace
@@ -36,6 +37,11 @@ def _swe(what, fn, *args):
     except swe.Error as e:
         raise ChartError(f"{what} failed: {e}") from e
 
+
+def _true_obliquity(jd) -> float:
+    """The true obliquity at jd, in degrees. calc_ut's ECL_NUT needs no ephemeris files."""
+    return _swe("Computing the obliquity", swe.calc_ut, jd, swe.ECL_NUT)[0][0]
+
 SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
 BODIES = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
@@ -60,11 +66,13 @@ ASPECTS = [("conj", 0), ("sext", 60), ("sqr", 90), ("trine", 120), ("opp", 180)]
 FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 HOUSE_NAMES = {"P": "Placidus", "K": "Koch", "O": "Porphyry", "R": "Regiomontanus", "C": "Campanus",
                "E": "equal", "W": "whole sign", "B": "Alcabitius", "T": "topocentric"}
-# Placidus and Koch are undefined above the polar circles: swe.houses raises from about
-# 66.56 degrees latitude (measured between 66.555 and 66.562; every other supported
-# system computes fine at 89.9). The seam rejects past 66.55 for margin, so the failure
-# surfaces as a clear rejection instead of a compute-time error.
-POLAR_HOUSE_LAT = 66.55
+# Placidus and Koch are undefined above the polar circles: swe.houses raises past
+# 90 degrees minus the true obliquity (the failure edge was measured between 66.555
+# and 66.562 for the modern era; every other supported system computes fine at 89.9).
+# The seam rejects with a small margin so the failure surfaces as a clear rejection
+# instead of a compute-time error. The exact limit moves with the birth date —
+# obliquity drifts about 0.013 degrees per century.
+POLAR_HOUSE_MARGIN = 0.01
 
 NAKSHATRAS = [
     ("Ashwini", "Ashvins"), ("Bharani", "Yama"), ("Krittika", "Agni"), ("Rohini", "Prajapati"),
@@ -192,17 +200,22 @@ def _checked_house(value) -> str:
     raise ChartError(f"Unsupported house system {value!r}; use one of: {valid} (names or single letters).")
 
 
-def _checked_polar_system(house_system, lat) -> str:
-    """The house letter back, rejecting Placidus and Koch above the polar circles
-    (abs(lat) > POLAR_HOUSE_LAT), where swe.houses raises. The rejection belongs at
-    the seam, where the caller can still fix the request; raw-constructed Charts
-    bypass it, and natal_chart's wrap stays the backstop there. Every other supported
-    system works at any latitude (all seven probed at 89.9), so the error names them."""
-    if house_system in ("P", "K") and abs(lat) > POLAR_HOUSE_LAT:
-        others = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items() if k not in ("P", "K"))
-        raise ChartError(f"{HOUSE_NAMES[house_system]} houses are undefined above "
-                         f"{POLAR_HOUSE_LAT} degrees latitude (the polar circles), got {lat}; "
-                         f"every other supported system works there: {others}.")
+def _checked_polar_system(house_system, lat, jd) -> str:
+    """The house letter back, rejecting Placidus and Koch above the polar circles,
+    where swe.houses raises. The limit follows the birth date: swe.houses fails past
+    90 degrees minus the true obliquity, and the obliquity drifts with the date, so
+    the check runs against the chart's own obliquity rather than a fixed latitude.
+    The rejection belongs at the seam, where the caller can still fix the request;
+    raw-constructed Charts bypass it, and natal_chart's wrap stays the backstop
+    there. Every other supported system works at any latitude (all seven probed at
+    89.9), so the error names them."""
+    if house_system in ("P", "K"):
+        limit = 90 - _true_obliquity(jd) - POLAR_HOUSE_MARGIN
+        if abs(lat) > limit:
+            others = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items() if k not in ("P", "K"))
+            raise ChartError(f"{HOUSE_NAMES[house_system]} houses are undefined above the "
+                             f"polar circles (past {limit:.2f} degrees at this birth moment), "
+                             f"got {lat}; every other supported system works there: {others}.")
     return house_system
 
 
@@ -242,12 +255,12 @@ def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -
         # an offset that would push the moment past the representable calendar
         # (e.g. 0001-01-01T00:00+05:00) — same user-facing shape as any bad field
         raise ChartError(f"datetime_utc {datetime_utc!r} is outside the representable calendar.") from e
+    ut = (dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600)
     lat_v = _checked_coord(lat, "latitude", -90, 90)
     lon_v = _checked_coord(lon, "longitude", -180, 180)
-    house = _checked_polar_system(_checked_house(house_system), lat_v)
+    house = _checked_polar_system(_checked_house(house_system), lat_v, julday(ut))
     return Chart(name="" if name is None else str(name),
-                 birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600),
-                 lat=lat_v, lon=lon_v, house_system=house, tz=_checked_zone(tz))
+                 birth_ut=ut, lat=lat_v, lon=lon_v, house_system=house, tz=_checked_zone(tz))
 
 
 def load_chart(path=None) -> Chart:
@@ -589,21 +602,55 @@ def vimshottari(moon_sid, birth_jd, now_jd) -> Vimshottari:
 
 
 def hora(chart, ut) -> tuple:
-    """(weekday ruler from sunrise, planetary hour ruler) at the chart's place for the time `ut`."""
+    """(weekday ruler from sunrise, planetary hour ruler) at the chart's place for the time `ut`.
+
+    The planetary hours need a sunrise to anchor on, so a circumpolar place/date has no
+    answer: near the polar circles this raises ChartError. rise_trans itself cannot be
+    trusted there — its circumpolar flag only fires deep inside the zone, and its grazing
+    band (about 65.8-67 near a solstice) returns implausible rise/set values or demands
+    wide-range ephemeris files (seplm48/semom48) that make the results worse, not better —
+    so the geometry is checked here first and the results are sanity-checked after."""
     jd = swe.julday(*ut)
-    event = lambda start, kind: _swe("Finding a sunrise or sunset", swe.rise_trans,
-                                     start, swe.SUN, kind, chart.geo)[1][0]
+    lam, _ = position(jd, swe.SUN)
+    eps = math.radians(_true_obliquity(jd))
+    decl = math.degrees(math.asin(math.sin(eps) * math.sin(math.radians(lam))))
+    cos_h0 = -math.tan(math.radians(chart.lat)) * math.tan(math.radians(decl))
+    if cos_h0 >= 1:
+        raise ChartError(f"The Sun never rises at latitude {chart.lat} on this date "
+                         f"(polar night); the planetary hour has no answer here.")
+    if cos_h0 <= -1:
+        raise ChartError(f"The Sun never sets at latitude {chart.lat} on this date "
+                         f"(midnight sun); the planetary hour has no answer here.")
+    event = lambda start, kind: _rise_event(chart, start, kind)
     rise = event(jd - 1, swe.CALC_RISE)
     if event(rise + 0.01, swe.CALC_RISE) <= jd:
         rise = event(rise + 0.01, swe.CALC_RISE)
     sset = event(rise, swe.CALC_SET)
     nxt = event(sset, swe.CALC_RISE)
+    if not 0 < sset - rise < 1.2 or not 0 < nxt - rise < 1.2:
+        # rise_trans's grazing band can "succeed" with garbage (a day ruler weeks off
+        # and an hour number in the millions) instead of failing
+        raise ChartError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
+                         f"latitude {chart.lat} on this date; the planetary hour has no "
+                         f"answer here.")
     day = DAY_RULERS[swe.day_of_week(rise)]
     if jd < sset:
         n = int((jd - rise) / ((sset - rise) / 12))
     else:
         n = 12 + int((jd - sset) / ((nxt - sset) / 12))
     return day, CHALDEAN[(CHALDEAN.index(day) + n) % 7]
+
+
+def _rise_event(chart, start, kind) -> float:
+    """The rise/set Julian day from swe.rise_trans, checking its failure flag: a
+    circumpolar search returns res == -2 with tret[0] == 0.0 instead of raising."""
+    res, tret = _swe("Finding a sunrise or sunset", swe.rise_trans,
+                     start, swe.SUN, kind, chart.geo)
+    if res < 0 or not tret[0]:
+        raise ChartError(f"No sunrise or sunset found at latitude {chart.lat} "
+                         f"(the Sun is circumpolar there around this date); the "
+                         f"planetary hour has no answer here.")
+    return tret[0]
 
 
 class BirthSensitivity(NamedTuple):

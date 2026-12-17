@@ -22,7 +22,7 @@ Make a chart file (copy `examples/chart.example.json`; keep private ones in `cha
 {"name": "Example", "datetime_utc": "2000-01-01T12:00", "lat": 51.4779, "lon": 0.0, "house_system": "P", "tz": "UTC"}
 ```
 
-`datetime_utc` is the birth moment in UT — a value carrying a UTC offset is accepted and converted, and a trailing `Z` counts as UTC — `lon` is east-positive. Coordinates, `house_system` (a Swiss Ephemeris house-system name or letter) and `tz` (an IANA zone, default UTC) are validated, with a clear error for anything out of range or unrecognized. Placidus and Koch are rejected above the polar circles (|lat| > 66.55°), where their formulas are undefined; the other seven systems work at any latitude.
+`datetime_utc` is the birth moment in UT — a value carrying a UTC offset is accepted and converted, and a trailing `Z` counts as UTC — `lon` is east-positive. Coordinates, `house_system` (a Swiss Ephemeris house-system name or letter) and `tz` (an IANA zone, default UTC) are validated, with a clear error for anything out of range or unrecognized. Placidus and Koch are rejected above the polar circles (just past 66.5°; the exact limit follows the birth date's obliquity), where their formulas are undefined; the other seven systems work at any latitude, and the planetary hour likewise has no answer for a circumpolar place and date.
 
 ```
 ./transits --chart charts/me.json [--date YYYY-MM-DD] [--days 60] [--fast] [--tz Europe/London]

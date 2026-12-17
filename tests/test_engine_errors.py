@@ -66,7 +66,7 @@ def test_seam_raises_chart_error():
 def test_seam_rejects_polar_houses(house):
     """Placidus and Koch are undefined above the polar circles; the seam rejects them
     before any calculation, by letter or by name."""
-    with pytest.raises(E.ChartError, match="houses are undefined above 66.55 degrees"):
+    with pytest.raises(E.ChartError, match=r"polar circles \(past 66\.55 degrees"):
         chart(80.0, house)
 
 
@@ -98,6 +98,73 @@ def test_seam_rejects_above_the_polar_circles(lat):
 def test_seam_polar_rejection_is_system_specific():
     """Not an over-rejection: other systems construct fine at polar latitudes."""
     assert chart(80.0, "E").house_system == "E"
+
+
+def test_seam_polar_limit_follows_obliquity():
+    """The failure edge is 90 degrees minus the true obliquity, which drifts with the
+    date: latitude 66.5 sits above the limit for a year-1000 chart but below it for
+    year 2000."""
+    with pytest.raises(E.ChartError, match="polar circles"):
+        E.chart_from_args("T", "1000-06-01T12:00", 66.5, 0.0, "P")
+    assert E.chart_from_args("T", "2000-06-01T12:00", 66.5, 0.0, "P").lat == 66.5
+
+
+def test_hora_rejects_polar_night():
+    """Inside the Arctic Circle in winter the Sun never rises; the planetary hour has
+    no answer and must say so (all fixture data made up)."""
+    c = chart(70.0, "E")
+    with pytest.raises(E.ChartError, match="never rises.*polar night"):
+        E.hora(c, (2026, 12, 21, 12.0))
+
+
+def test_hora_rejects_midnight_sun():
+    """Midsummer inside the Arctic Circle the Sun never sets — rise_trans's own
+    circumpolar flag is not trusted for this (it fires late and its grazing band
+    returns garbage); the geometry pre-check answers first."""
+    c = chart(70.0, "E")
+    with pytest.raises(E.ChartError, match="never sets.*midnight sun"):
+        E.hora(c, (2026, 6, 21, 12.0))
+
+
+def test_hora_checks_rise_trans_failure_flag(monkeypatch):
+    """rise_trans signals 'no event' by returning a negative flag with a zero jd
+    instead of raising; hora must not read the zero as a time."""
+    def no_event(start, body, kind, geo):
+        return -2, [0.0]
+    monkeypatch.setattr(swe, "rise_trans", no_event)
+    c = chart(0.0)
+    with pytest.raises(E.ChartError, match="No sunrise or sunset found"):
+        E.hora(c, (2026, 6, 21, 12.0))
+
+
+def test_hora_rejects_implausible_rise_trans(monkeypatch):
+    """rise_trans's grazing band near a solstice can 'succeed' with garbage — without
+    this guard a June birth at 66N produced the Mars day ruler and an hour number in
+    the millions."""
+    garbage = swe.julday(2026, 1, 1, 12.0) + 500.0
+
+    def wrong(start, body, kind, geo):
+        return 0, [garbage]
+    monkeypatch.setattr(swe, "rise_trans", wrong)
+    c = chart(66.2, "E")
+    with pytest.raises(E.ChartError, match="implausible sunrise or sunset"):
+        E.hora(c, (2026, 6, 21, 12.0))
+
+
+def test_hora_works_below_the_grazing_band():
+    """The control the garbage bug broke: at 65N on the June solstice (a Sunday in
+    2026) the day ruler is the Sun, not whatever rise_trans hallucinated."""
+    day, hour = E.hora(chart(65.0, "E"), (2026, 6, 21, 12.0))
+    assert day == "Sun"
+    assert hour == "Jupiter"
+
+
+def test_hora_works_in_the_southern_winter_band():
+    """The mirror band must not over-reject: 66.2S on the June solstice is southern
+    winter — a short, ordinary day with a real rise and set."""
+    day, hour = E.hora(chart(-66.2, "E"), (2026, 6, 21, 12.0))
+    assert day == "Sun"
+    assert hour in E.CHALDEAN
 
 
 def test_load_chart_wraps_as_chart_error(tmp_path):
