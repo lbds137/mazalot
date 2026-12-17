@@ -66,7 +66,7 @@ def test_seam_raises_chart_error():
 def test_seam_rejects_polar_houses(house):
     """Placidus and Koch are undefined above the polar circles; the seam rejects them
     before any calculation, by letter or by name."""
-    with pytest.raises(E.ChartError, match=r"polar circles \(past 66\.55 degrees"):
+    with pytest.raises(E.ChartError, match=r"polar circles \(past 66\.\d{3} degrees"):
         chart(80.0, house)
 
 
@@ -80,6 +80,16 @@ def test_seam_polar_message_names_the_alternatives():
     for alt_name in ("Porphyry", "Regiomontanus", "Campanus", "equal", "whole sign",
                      "Alcabitius", "topocentric"):
         assert alt_name in msg
+
+
+def test_seam_polar_limit_display_floors(monkeypatch):
+    """.2f rounds the limit up (66.5556 displays as 'past 66.56'),
+    which can read above the latitude the check just rejected ('past 66.56 ... got
+    66.5557'). The displayed limit floors to three decimals so it can never exceed
+    the rejected latitude."""
+    monkeypatch.setattr(E, "_true_obliquity", lambda jd: 23.4344)   # limit = 66.5556
+    with pytest.raises(E.ChartError, match=r"past 66\.555 degrees .*got 66\.5557;"):
+        E.chart_from_args("T", "2000-01-01T12:00", 66.5557, 0.0, "P", "UTC")
 
 
 @pytest.mark.parametrize("lat", [66.54, -66.54])
@@ -189,8 +199,8 @@ def test_birth_sensitivity_survives_a_circumpolar_hora(monkeypatch):
     the rulers instead of aborting the report. natal_chart is faked so the pin stays
     ephemeris-free; the real path runs in the smoke tier."""
     def circumpolar(c, ut):
-        raise E.ChartError("The Sun never rises at latitude 70.0 on this date "
-                           "(polar night); the planetary hour has no answer here.")
+        raise E.CircumpolarError("The Sun never rises at latitude 70.0 on this date "
+                                 "(polar night); the planetary hour has no answer here.")
     monkeypatch.setattr(E, "hora", circumpolar)
     pts = [("Ascendant", 0.0)] + [(n, 0.0) for n, _ in E.POINTS]
     monkeypatch.setattr(E, "natal_chart", lambda c: E.NatalChart(0.0, (), pts, 0.0))
@@ -198,6 +208,19 @@ def test_birth_sensitivity_survives_a_circumpolar_hora(monkeypatch):
     assert b.day_ruler is None
     assert b.hour_ruler is None
     assert isinstance(b.yogas, list)  # the rest of the row is intact
+
+
+def test_birth_sensitivity_lets_other_hora_failures_propagate(monkeypatch):
+    """The other half of the downlabelling rule: a plain ChartError from hora (a missing
+    ephemeris file, say) must escape birth_sensitivity — downlabelling it as
+    'no hour (circumpolar)' would print a malfunction as an astronomical claim."""
+    def broken(c, ut):
+        raise E.ChartError("Finding a sunrise or sunset failed: ephemeris file missing.")
+    monkeypatch.setattr(E, "hora", broken)
+    pts = [("Ascendant", 0.0)] + [(n, 0.0) for n, _ in E.POINTS]
+    monkeypatch.setattr(E, "natal_chart", lambda c: E.NatalChart(0.0, (), pts, 0.0))
+    with pytest.raises(E.ChartError, match="ephemeris file missing"):
+        E.birth_sensitivity(chart(0.0, "E"), (2026, 12, 21, 12.0))
 
 
 def test_sky_data_wraps_fixstar2_ut(monkeypatch):

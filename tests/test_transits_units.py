@@ -79,6 +79,51 @@ def test_scan_events_station(monkeypatch):
     assert ev.lon == pytest.approx(50.25, abs=1e-6)
 
 
+def test_scan_events_station_on_the_aspect_reports_the_exact(monkeypatch):
+    """A station exactly ON an aspect angle within one step: the parabola touches
+    the target at its vertex and both step endpoints sit on the same side, so a
+    sign test on the endpoints alone has no flip to find. The scan splits such a
+    step at the station time, which turns the touch into a visible endpoint flip.
+    The half-windows share that boundary zero, so one target must not record twice."""
+    jd0 = 2460000.0
+
+    def fake_position(t, body):
+        d = t - (jd0 + 0.375)
+        return 90.0 + 4.0 * d * d, 8.0 * d   # station at exactly 90 at t = jd0 + 0.375
+
+    monkeypatch.setattr(E, "position", fake_position)
+    events = E.scan_events(jd0, [("Mars", swe.MARS)], [("Sun", 90.0)], days=1)
+    exacts = [e for e in events if e.kind == "exact"]
+    assert len(exacts) == 1
+    ev = exacts[0]
+    assert (ev.body, ev.aspect, ev.natal) == ("Mars", "conj", "Sun")
+    assert ev.jd == pytest.approx(jd0 + 0.375, abs=1e-6)
+    assert len([e for e in events if e.kind == "station"]) == 1
+
+
+def test_scan_events_double_crossing_inside_a_station_step(monkeypatch):
+    """The real-world shape: the mover dips past the aspect angle around its
+    station, crossing the exact angle twice inside one 0.25-day step while both
+    endpoints sit on the same (positive) side. Both crossings must report."""
+    jd0 = 2460000.0
+
+    def fake_position(t, body):
+        d = t - (jd0 + 0.375)
+        return 90.0 + 4.0 * d * d - 0.02, 8.0 * d   # dips 0.02 degrees past 90
+
+    monkeypatch.setattr(E, "position", fake_position)
+    events = E.scan_events(jd0, [("Mars", swe.MARS)], [("Sun", 90.0)], days=1)
+    exacts = [e for e in events if e.kind == "exact"]
+    assert len(exacts) == 2
+    half = 0.02 ** 0.5 / 2   # 4d^2 = 0.02 at d = +-0.07071
+    assert exacts[0].jd == pytest.approx(jd0 + 0.375 - half, abs=1e-6)
+    assert exacts[1].jd == pytest.approx(jd0 + 0.375 + half, abs=1e-6)
+    assert exacts[0].retro is True and exacts[1].retro is False
+    stations = [e for e in events if e.kind == "station"]
+    assert len(stations) == 1
+    assert stations[0].jd == pytest.approx(jd0 + 0.375, abs=1e-6)
+
+
 def test_scan_events_skips_node_stations(monkeypatch):
     jd0 = 2460000.0
 

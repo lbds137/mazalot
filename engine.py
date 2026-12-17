@@ -30,6 +30,13 @@ class ChartError(ValueError):
     is a bug in mazalot, not bad input."""
 
 
+class CircumpolarError(ChartError):
+    """The circumpolar family of hora failures: "no planetary hour" is the astronomical
+    answer there, not a malfunction, so the printers may downlabel it to empty rulers.
+    Only these may downlabel — any other ChartError from hora propagates, so a missing
+    ephemeris file can never print as an astronomical claim."""
+
+
 def _swe(what, fn, *args):
     """Run a Swiss Ephemeris call, wrapping its Error into a ChartError that names it."""
     try:
@@ -218,8 +225,9 @@ def _checked_polar_system(house_system, lat, jd) -> str:
         limit = 90 - _true_obliquity(jd) - POLAR_HOUSE_MARGIN
         if abs(lat) > limit:
             others = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items() if k not in ("P", "K"))
+            shown = math.floor(limit * 1000) / 1000   # floor: never display above the rejected latitude
             raise ChartError(f"{HOUSE_NAMES[house_system]} houses are undefined above the "
-                             f"polar circles (past {limit:.2f} degrees at this birth moment), "
+                             f"polar circles (past {shown:.3f} degrees at this birth moment), "
                              f"got {lat}; every other supported system works there: {others}.")
     return house_system
 
@@ -447,7 +455,11 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     """Exact hits and stations in the `days` after Julian day `jd0`.
 
     Walks forward in `step`-day increments and bisects each crossing — the resolution the
-    CLI has always used. Ordered by body, then time; sort by jd for display.
+    CLI has always used. A step that contains a station is split at the station time
+    before the aspect scan: the approach and the retreat can each cross an aspect angle
+    (or touch it exactly) while the step's endpoints sit on the same side, which the
+    endpoint test alone would miss. Assumes at most one station per step. Ordered by
+    body, then time; sort by jd for display.
     """
     events = []
     n = int(days / step)
@@ -456,20 +468,30 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
         for i in range(1, n + 1):
             jd = jd0 + i * step
             lon, speed = position(jd, body)
+            windows = [(jd - step, prev_lon)]
             if (speed > 0) != (prev_speed > 0) and tname not in ("N.Node", "Lilith(mean)"):
                 t = bisect(lambda x: position(x, body)[1], jd - step, jd)
+                s_lon = position(t, body)[0]
+                windows.append((t, s_lon))
                 events.append(TransitEvent(jd=t, kind="station", body=tname,
-                                           retro=not (speed > 0), lon=position(t, body)[0]))
+                                           retro=not (speed > 0), lon=s_lon))
+            windows.append((jd, lon))
             for nname, nlon in natal:
                 for aname, angle in ASPECTS:
                     for sgn in ((1,) if angle in (0, 180) else (1, -1)):
                         target = nlon + sgn * angle
-                        a, b = diff(prev_lon, target), diff(lon, target)
-                        if (a > 0) != (b > 0) and abs(a) < 10 and abs(b) < 10:
-                            t = bisect(lambda x: diff(position(x, body)[0], target), jd - step, jd)
-                            events.append(TransitEvent(jd=t, kind="exact", body=tname,
-                                                       retro=position(t, body)[1] < 0,
-                                                       aspect=aname, natal=nname, natal_lon=nlon))
+                        found = []
+                        for (t_a, lon_a), (t_b, lon_b) in zip(windows, windows[1:]):
+                            a, b = diff(lon_a, target), diff(lon_b, target)
+                            if (a > 0) != (b > 0) and abs(a) < 10 and abs(b) < 10:
+                                t = bisect(lambda x: diff(position(x, body)[0], target), t_a, t_b)
+                                if any(abs(t - u) < 1e-6 for u in found):
+                                    continue   # a touch exactly at the station fires in both half-windows;
+                                    # bisect stalls a few 1e-7 short of it at jd magnitudes (measured 1.5e-7)
+                                found.append(t)
+                                events.append(TransitEvent(jd=t, kind="exact", body=tname,
+                                                           retro=position(t, body)[1] < 0,
+                                                           aspect=aname, natal=nname, natal_lon=nlon))
             prev_lon, prev_speed = lon, speed
     return events
 
@@ -610,7 +632,8 @@ def hora(chart, ut) -> tuple:
     """(weekday ruler from sunrise, planetary hour ruler) at the chart's place for the time `ut`.
 
     The planetary hours need a sunrise to anchor on, so a circumpolar place/date has no
-    answer: near the polar circles this raises ChartError. rise_trans itself cannot be
+    answer: near the polar circles this raises CircumpolarError (the subclass the
+    printers may downlabel). rise_trans itself cannot be
     trusted there — its circumpolar flag only fires deep inside the zone, and its grazing
     band (about 65.8-67 near a solstice) returns implausible rise/set values or demands
     wide-range ephemeris files (seplm48/semom48) that make the results worse, not better —
@@ -621,7 +644,7 @@ def hora(chart, ut) -> tuple:
     decl = math.asin(math.sin(eps) * math.sin(math.radians(lam)))
     phi = math.radians(chart.lat)
     if abs(math.cos(phi)) < 1e-9:
-        raise ChartError("At the pole the Sun stays on one side of the horizon for "
+        raise CircumpolarError("At the pole the Sun stays on one side of the horizon for "
                          "months around this date; the planetary hour has no answer here.")
     # The standard sunrise formula (h0 = SUNRISE_ALTITUDE): rise_trans's own horizon.
     # The declination is read at jd, but the sunrise anchoring the hour can be up to a
@@ -631,10 +654,10 @@ def hora(chart, ut) -> tuple:
     cos_h0 = (math.sin(math.radians(SUNRISE_ALTITUDE)) - math.sin(phi) * math.sin(decl)) \
         / (math.cos(phi) * math.cos(decl))
     if cos_h0 >= 1:
-        raise ChartError(f"The Sun never rises at latitude {chart.lat} on this date "
+        raise CircumpolarError(f"The Sun never rises at latitude {chart.lat} on this date "
                          f"(polar night); the planetary hour has no answer here.")
     if cos_h0 <= -1:
-        raise ChartError(f"The Sun never sets at latitude {chart.lat} on this date "
+        raise CircumpolarError(f"The Sun never sets at latitude {chart.lat} on this date "
                          f"(midnight sun); the planetary hour has no answer here.")
     event = lambda start, kind: _rise_event(chart, start, kind)
     rise = event(jd - 1, swe.CALC_RISE)
@@ -647,7 +670,7 @@ def hora(chart, ut) -> tuple:
         # rise_trans's grazing band can "succeed" with garbage (a day ruler weeks off
         # and an hour number in the millions) instead of failing; the anchor check is
         # the invariant the hour math below assumes
-        raise ChartError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
+        raise CircumpolarError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
                          f"latitude {chart.lat} on this date; the planetary hour has no "
                          f"answer here.")
     day = DAY_RULERS[swe.day_of_week(rise)]
@@ -664,10 +687,20 @@ def _rise_event(chart, start, kind) -> float:
     res, tret = _swe("Finding a sunrise or sunset", swe.rise_trans,
                      start, swe.SUN, kind, chart.geo)
     if res < 0 or not tret[0]:
-        raise ChartError(f"No sunrise or sunset found at latitude {chart.lat} "
+        raise CircumpolarError(f"No sunrise or sunset found at latitude {chart.lat} "
                          f"(the Sun is circumpolar there around this date); the "
                          f"planetary hour has no answer here.")
     return tret[0]
+
+
+def _rulers_or_none(chart, ut) -> tuple:
+    """hora's (day ruler, hour ruler), or (None, None) at a circumpolar place/date.
+    The single downlabelling seam for both printers: only a CircumpolarError counts
+    as the astronomical answer; any other hora failure propagates."""
+    try:
+        return hora(chart, ut)
+    except CircumpolarError:
+        return None, None
 
 
 class BirthSensitivity(NamedTuple):
@@ -695,12 +728,7 @@ def birth_sensitivity(chart, ut) -> BirthSensitivity:
         if house in (1, 4, 7, 10) and (s in signs or s == exalt):
             yogas.append((yoga, planet, s, house))
     d20_sign, goddess, _ = d20_of(sid["Ascendant"])
-    try:
-        day, hour = hora(chart, ut)
-    except ChartError:
-        # a circumpolar birth has no planetary hour; the printers mark it rather
-        # than losing the rest of the row
-        day = hour = None
+    day, hour = _rulers_or_none(chart, ut)   # None pair only for a circumpolar birth
     return BirthSensitivity(dict(nc.points)["Ascendant"], sid["Ascendant"], lagna,
                             navamsa_sign(sid["Ascendant"]), d20_sign, goddess, yogas, day, hour)
 
@@ -773,11 +801,7 @@ def sky_data(chart) -> SkyData:
     trop = {n: _swe("Computing a planet position", swe.calc_ut, jd, b)[0] for n, b in POINTS[:10]}
     near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()),
                     key=lambda t: t[1])
-    try:
-        day, hour = hora(chart, chart.birth_ut)
-    except ChartError:
-        # same as birth_sensitivity: the sky section keeps everything but the rulers
-        day = hour = None
+    day, hour = _rulers_or_none(chart, chart.birth_ut)   # None pair only when circumpolar
     utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
     civil = utc.astimezone(chart.tzinfo).weekday()  # the date on the chart's local clock
     sun, venus = trop["Sun"], trop["Venus"]
