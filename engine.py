@@ -130,33 +130,37 @@ class Chart:
 
 def _checked_coord(value, name, lo, hi) -> float:
     """float(value) when it lies in [lo, hi]; ValueError naming the range otherwise.
-    NaN and infinities fail the range test, so they land here too."""
+    Numeric strings are accepted; NaN and infinities fail the range test, so they land
+    here too."""
     if isinstance(value, bool):
         # a bool would happily float() to 0.0/1.0
         raise ValueError(f"{name} must be a number, got {value!r}.")
     try:
         v = float(value)
-    except (TypeError, ValueError):
-        raise ValueError(f"{name} must be a number, got {value!r}.") from None
+    except (TypeError, ValueError, OverflowError) as e:
+        # OverflowError: an int too large for a float (e.g. 10**400)
+        raise ValueError(f"{name} must be a number, got {value!r}.") from e
     if not lo <= v <= hi:
         raise ValueError(f"{name} must be between {lo} and {hi}, got {v}.")
     return v
 
 
 def _checked_house(value) -> str:
-    """The Swiss Ephemeris house-system letter from a chart arg: a house-system name or
-    its letter, case-insensitive, absent/empty meaning Placidus. ValueError for letters
-    outside HOUSE_NAMES — swe.houses would silently fall back to Placidus for them, and
-    first-letter cutting lands the wrong system for some names (Porphyry starts with P)."""
-    word = str(value or "").strip().lower()
+    """The Swiss Ephemeris house-system letter from a chart arg: a house-system name
+    (matched by value) or a single letter, case-insensitive, absent/empty meaning
+    Placidus. ValueError for anything else — swe.houses would silently fall back to
+    Placidus for unknown letters, and first-letter cutting lands the wrong system for
+    some inputs ("Polich-Page" would cut to P, "Krusinski" to K)."""
+    word = "" if value is None else str(value).strip().lower()
+    if not word:
+        return "P"
     for letter, house_name in HOUSE_NAMES.items():
         if house_name.lower() == word:
             return letter
-    letter = word[:1].upper() or "P"
-    if letter not in HOUSE_NAMES:
-        valid = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items())
-        raise ValueError(f"Unsupported house system {value!r} (letter {letter!r}); supported: {valid}.")
-    return letter
+    if len(word) == 1 and word.upper() in HOUSE_NAMES:
+        return word.upper()
+    valid = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items())
+    raise ValueError(f"Unsupported house system {value!r}; use one of: {valid} (names or single letters).")
 
 
 def _checked_zone(tz) -> str:
@@ -164,7 +168,7 @@ def _checked_zone(tz) -> str:
     try:
         ZoneInfo(tz)
     except (KeyError, ValueError, TypeError) as e:
-        raise ValueError(f"Unknown time zone {tz!r}.") from e
+        raise ValueError(f"Unknown time zone {tz!r}; pass an IANA zone name like Asia/Kolkata.") from e
     return tz
 
 
@@ -173,9 +177,10 @@ def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -
     field is validated and the birth moment converted to UT, raising ValueError with a
     message that says what to fix. datetime_utc follows the chart-file rule: an
     offset-bearing wall clock is converted to UT, a naive one reads as UT, and a
-    trailing "Z" counts as UTC (fromisoformat rejects it on Python 3.10). house_system
-    takes a name or letter; tz takes an IANA zone; coordinates are degrees, east/north
-    positive."""
+    trailing "Z" counts as UTC (fromisoformat rejects it on Python 3.10); sub-second
+    precision is dropped (the tuple keeps whole seconds). house_system takes a name or
+    letter; tz takes an IANA zone; coordinates are degrees, east/north positive, and
+    numeric strings are accepted."""
     if not isinstance(datetime_utc, str):
         raise ValueError(f"datetime_utc must be an ISO 8601 string, got {datetime_utc!r}.")
     iso = datetime_utc.strip()
@@ -192,7 +197,7 @@ def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -
         # an offset that would push the moment past the representable calendar
         # (e.g. 0001-01-01T00:00+05:00) — same user-facing shape as any bad field
         raise ValueError(f"datetime_utc {datetime_utc!r} is outside the representable calendar.") from e
-    return Chart(name=str(name),
+    return Chart(name="" if name is None else str(name),
                  birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600),
                  lat=_checked_coord(lat, "latitude", -90, 90),
                  lon=_checked_coord(lon, "longitude", -180, 180),

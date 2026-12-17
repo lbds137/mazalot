@@ -166,17 +166,19 @@ def test_chart_from_args_full():
 
 
 def test_chart_from_args_naive_reads_as_ut():
-    """A naive datetime_utc keeps the documented read-as-UT behaviour."""
+    """A naive datetime_utc keeps the documented read-as-UT behaviour; a date-only
+    string parses as midnight."""
     chart = E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0)
     assert chart.birth_ut == (2000, 1, 1, 12.0)
     assert chart.house_system == "P" and chart.tz == "UTC"
+    assert E.chart_from_args("T", "2000-01-01", 0.0, 0.0).birth_ut == (2000, 1, 1, 0.0)
 
 
 def test_chart_from_args_z_suffix():
-    """Trailing Z counts as UTC — fromisoformat rejects it on Python 3.10, so the seam
-    normalizes it before parsing."""
-    chart = E.chart_from_args("T", "2000-01-01T12:00:00Z", 0.0, 0.0)
-    assert chart.birth_ut == (2000, 1, 1, 12.0)
+    """Trailing Z (any case) counts as UTC — fromisoformat rejects it on Python 3.10,
+    so the seam normalizes it before parsing."""
+    assert E.chart_from_args("T", "2000-01-01T12:00:00Z", 0.0, 0.0).birth_ut == (2000, 1, 1, 12.0)
+    assert E.chart_from_args("T", "2000-01-01T12:00:00z", 0.0, 0.0).birth_ut == (2000, 1, 1, 12.0)
 
 
 def test_chart_from_args_rejects_non_string_datetime():
@@ -189,6 +191,13 @@ def test_chart_from_args_rejects_non_string_datetime():
 def test_chart_from_args_rejects_unparseable_datetime():
     with pytest.raises(ValueError, match="not an ISO 8601 timestamp"):
         E.chart_from_args("T", "midsummer", 0.0, 0.0)
+    with pytest.raises(ValueError, match="not an ISO 8601 timestamp"):
+        E.chart_from_args("T", "2000-02-30T12:00", 0.0, 0.0)  # an impossible day
+
+
+def test_chart_from_args_none_name_is_empty():
+    """A null name means no name, not the string \"None\"."""
+    assert E.chart_from_args(None, "2000-01-01T12:00", 0.0, 0.0).name == ""
 
 
 def test_chart_from_args_calendar_overflow():
@@ -202,8 +211,21 @@ def test_chart_from_args_calendar_overflow():
 ])
 def test_chart_from_args_rejects_out_of_range_coords(field, value):
     coords = {"lat": 0.0, "lon": 0.0, field: value}
-    with pytest.raises(ValueError, match="between"):
+    name = "latitude" if field == "lat" else "longitude"
+    with pytest.raises(ValueError, match=f"{name} must be between"):
         E.chart_from_args("T", "2000-01-01T12:00", **coords)
+
+
+def test_chart_from_args_rejects_unrepresentable_coord():
+    """An int too large for a float raised a raw OverflowError before this was caught."""
+    with pytest.raises(ValueError, match="latitude must be a number"):
+        E.chart_from_args("T", "2000-01-01T12:00", lat=10**400, lon=0.0)
+
+
+def test_chart_from_args_numeric_string_coords():
+    """Numeric strings stay accepted, as the chart-file path always allowed."""
+    chart = E.chart_from_args("T", "2000-01-01T12:00", lat="12.5", lon="-70.2")
+    assert chart.lat == 12.5 and chart.lon == -70.2
 
 
 def test_chart_from_args_edge_coords_accepted():
@@ -233,10 +255,19 @@ def test_chart_from_args_house_name_or_letter():
 
 def test_chart_from_args_rejects_off_whitelist_house():
     """swe.houses silently falls back to Placidus for an unknown letter; the seam must
-    not — and the error lists the supported letters so the caller can self-correct."""
+    not — and the error lists the supported systems so the caller can self-correct."""
     with pytest.raises(ValueError, match="Unsupported house system") as e:
         E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, "Q")
     assert "Placidus" in str(e.value)
+
+
+def test_chart_from_args_rejects_house_near_misses():
+    """Words with no exact name match are rejected, not cut to a first letter that
+    lands the wrong system (Polich-Page is topocentric, Krusinski is not Koch); a
+    falsy non-empty value (False, 0) is rejected too, not read as the default."""
+    for bad in ("Polich-Page", "Krusinski", "Optimal", False, 0):
+        with pytest.raises(ValueError, match="Unsupported house system"):
+            E.chart_from_args("T", "2000-01-01T12:00", 0.0, 0.0, bad)
 
 
 def test_chart_from_args_rejects_unknown_tz():
@@ -261,8 +292,9 @@ def test_load_chart_z_suffix(tmp_path):
     assert E.load_chart(write_chart(tmp_path, raw)).birth_ut == (2000, 1, 1, 12.0)
 
 
-def test_load_chart_json_root_not_an_object(tmp_path):
+@pytest.mark.parametrize("root", ["[1, 2]", '"a string"', "5", "null"])
+def test_load_chart_json_root_not_an_object(tmp_path, root):
     p = tmp_path / "chart.json"
-    p.write_text("[1, 2]", encoding="utf-8")
+    p.write_text(root, encoding="utf-8")
     with pytest.raises(ValueError, match="JSON root is not an object"):
         E.load_chart(p)
