@@ -2,6 +2,7 @@
 example chart, and both CLIs run end to end. Runs wherever the ephemeris files are
 fetched (the wrapper and .claude/cloud/setup.sh both do it); skips, with the reason
 named, where they are not."""
+import json
 import os
 from pathlib import Path
 
@@ -157,3 +158,37 @@ def test_hora_works_in_the_southern_winter_band():
     assert E.hora(c, (2026, 6, 21, 12.0)) == ("Sun", "Jupiter")
 
 
+def test_hora_rejects_southern_polar_night():
+    """The pre-check formula is symmetric: -70 in June is deep southern winter and
+    must reject the same way the northern December case does."""
+    c = E.chart_from_args("T", "2026-06-21T12:00", -70.0, 0.0, "E", "UTC")
+    with pytest.raises(E.ChartError, match="polar night"):
+        E.hora(c, (2026, 6, 21, 12.0))
+
+
+def test_polar_precheck_answers_before_rise_trans(monkeypatch):
+    """The geometric pre-check settles a circumpolar birth without ever asking
+    rise_trans; if it did ask, the mock fails the test."""
+    def explode(*args):
+        raise AssertionError("rise_trans must not be called once the pre-check rejected")
+    monkeypatch.setattr(swe, "rise_trans", explode)
+    c = E.chart_from_args("T", "2026-12-21T12:00", 70.0, 0.0, "E", "UTC")
+    with pytest.raises(E.ChartError, match="polar night"):
+        E.hora(c, (2026, 12, 21, 12.0))
+
+
+def test_natal_cli_survives_a_circumpolar_birth(capsys, tmp_path, monkeypatch):
+    """The full report keeps its sections and marks the hour on a chart the seam
+    accepts but whose planetary hour has no answer (70N in December, Equal houses);
+    it must not die with a traceback."""
+    chart_file = tmp_path / "circumpolar.json"
+    chart_file.write_text(json.dumps({
+        "name": "Made-up circumpolar birth", "datetime_utc": "2026-12-21T12:00",
+        "lat": 70.0, "lon": 0.0, "house_system": "E", "tz": "UTC"}))
+    monkeypatch.setattr("sys.argv", ["natal", "--chart", str(chart_file)])
+    natal.main()
+    out = capsys.readouterr().out
+    for section in ("## The sky at birth", "## What depends on the birth time"):
+        assert section in out, f"natal output lost section {section!r}"
+    assert "circumpolar" in out
+    assert "no hour (circumpolar)" in out

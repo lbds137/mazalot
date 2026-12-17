@@ -183,6 +183,23 @@ def test_hora_wraps_rise_trans(monkeypatch):
         E.hora(chart(0.0), (2000, 1, 1, 12.0))
 
 
+def test_birth_sensitivity_survives_a_circumpolar_hora(monkeypatch):
+    """A chart the seam accepts can still have no planetary hour (70N in December,
+    Equal houses, is a valid chart): birth_sensitivity hands the printers None for
+    the rulers instead of aborting the report. natal_chart is faked so the pin stays
+    ephemeris-free; the real path runs in the smoke tier."""
+    def circumpolar(c, ut):
+        raise E.ChartError("The Sun never rises at latitude 70.0 on this date "
+                           "(polar night); the planetary hour has no answer here.")
+    monkeypatch.setattr(E, "hora", circumpolar)
+    pts = [("Ascendant", 0.0)] + [(n, 0.0) for n, _ in E.POINTS]
+    monkeypatch.setattr(E, "natal_chart", lambda c: E.NatalChart(0.0, (), pts, 0.0))
+    b = E.birth_sensitivity(chart(70.0, "E"), (2026, 12, 21, 12.0))
+    assert b.day_ruler is None
+    assert b.hour_ruler is None
+    assert isinstance(b.yogas, list)  # the rest of the row is intact
+
+
 def test_sky_data_wraps_fixstar2_ut(monkeypatch):
     def boom(*args):
         raise swe.Error("no star file")

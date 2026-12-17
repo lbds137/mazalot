@@ -42,6 +42,7 @@ def _true_obliquity(jd) -> float:
     """The true obliquity at jd, in degrees. calc_ut's ECL_NUT needs no ephemeris files."""
     return _swe("Computing the obliquity", swe.calc_ut, jd, swe.ECL_NUT)[0][0]
 
+
 SIGNS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
 BODIES = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
@@ -621,8 +622,12 @@ def hora(chart, ut) -> tuple:
     phi = math.radians(chart.lat)
     if abs(math.cos(phi)) < 1e-9:
         raise ChartError("At the pole the Sun stays on one side of the horizon for "
-                         f"months around this date; the planetary hour has no answer here.")
-    # the standard sunrise formula (h0 = SUNRISE_ALTITUDE): rise_trans's own horizon
+                         "months around this date; the planetary hour has no answer here.")
+    # The standard sunrise formula (h0 = SUNRISE_ALTITUDE): rise_trans's own horizon.
+    # The declination is read at jd, but the sunrise anchoring the hour can be up to a
+    # day earlier: a birth late on the last day before polar night (or midnight sun)
+    # can be rejected although that day had a real rise and set. Over-rejection only —
+    # it never yields a wrong hour.
     cos_h0 = (math.sin(math.radians(SUNRISE_ALTITUDE)) - math.sin(phi) * math.sin(decl)) \
         / (math.cos(phi) * math.cos(decl))
     if cos_h0 >= 1:
@@ -673,8 +678,8 @@ class BirthSensitivity(NamedTuple):
     d20_sign: int
     d20_goddess: str
     yogas: list         # [(yoga name, planet, sign index, house)]
-    day_ruler: str
-    hour_ruler: str
+    day_ruler: str | None    # None when the birth is circumpolar on its date
+    hour_ruler: str | None
 
 
 def birth_sensitivity(chart, ut) -> BirthSensitivity:
@@ -690,7 +695,12 @@ def birth_sensitivity(chart, ut) -> BirthSensitivity:
         if house in (1, 4, 7, 10) and (s in signs or s == exalt):
             yogas.append((yoga, planet, s, house))
     d20_sign, goddess, _ = d20_of(sid["Ascendant"])
-    day, hour = hora(chart, ut)
+    try:
+        day, hour = hora(chart, ut)
+    except ChartError:
+        # a circumpolar birth has no planetary hour; the printers mark it rather
+        # than losing the rest of the row
+        day = hour = None
     return BirthSensitivity(dict(nc.points)["Ascendant"], sid["Ascendant"], lagna,
                             navamsa_sign(sid["Ascendant"]), d20_sign, goddess, yogas, day, hour)
 
@@ -738,8 +748,8 @@ class SkyData(NamedTuple):
     algol_phase_days: float      # since a primary minimum
     algol_period_days: float
     algol_bright: bool
-    day_ruler: str
-    hour_ruler: str
+    day_ruler: str | None        # None when the birth is circumpolar on its date
+    hour_ruler: str | None
     civil_weekday: int           # Python weekday() of the chart's local calendar date
     venus_elong: float           # signed; + = east of the Sun
     venus_superior: bool
@@ -763,7 +773,11 @@ def sky_data(chart) -> SkyData:
     trop = {n: _swe("Computing a planet position", swe.calc_ut, jd, b)[0] for n, b in POINTS[:10]}
     near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()),
                     key=lambda t: t[1])
-    day, hour = hora(chart, chart.birth_ut)
+    try:
+        day, hour = hora(chart, chart.birth_ut)
+    except ChartError:
+        # same as birth_sensitivity: the sky section keeps everything but the rulers
+        day = hour = None
     utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
     civil = utc.astimezone(chart.tzinfo).weekday()  # the date on the chart's local clock
     sun, venus = trop["Sun"], trop["Venus"]

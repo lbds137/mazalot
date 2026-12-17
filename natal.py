@@ -189,9 +189,14 @@ def main():
           f"{sd.algol_phase_days:.2f} days after a primary minimum and {sd.algol_period_days - sd.algol_phase_days:.2f} before the next "
           f"(Jetsu's ephemeris, good to about ±0.2 days), so "
           f"{'at full brightness' if sd.algol_bright else 'in or near eclipse'}.")
-    print(f"- **Day and hour:** the planetary day runs from sunrise, so the birth falls on the day of the "
-          f"**{sd.day_ruler}** ({weekdays[E.DAY_RULERS.index(sd.day_ruler)]}, though the calendar says "
-          f"{weekdays[sd.civil_weekday]}), in the planetary hour of **{sd.hour_ruler}**.")
+    if sd.day_ruler is None:
+        print(f"- **Day and hour:** the Sun neither rises nor sets around this birth "
+              f"(circumpolar), so the planetary day and hour have no answer; the calendar "
+              f"says {weekdays[sd.civil_weekday]}.")
+    else:
+        print(f"- **Day and hour:** the planetary day runs from sunrise, so the birth falls on the day of the "
+              f"**{sd.day_ruler}** ({weekdays[E.DAY_RULERS.index(sd.day_ruler)]}, though the calendar says "
+              f"{weekdays[sd.civil_weekday]}), in the planetary hour of **{sd.hour_ruler}**.")
     print(f"- **Venus** {abs(sd.venus_elong):.1f}° {'east' if sd.venus_elong > 0 else 'west'} of the Sun, an "
           f"{'evening' if sd.venus_elong > 0 else 'morning'} star, {sd.venus_days_since_conj:.0f} days after her "
           f"{'superior (behind the Sun)' if sd.venus_superior else 'inferior (between Earth and Sun)'} conjunction "
@@ -209,7 +214,8 @@ def main():
         yogas = ", ".join(f"{yoga} ({planet} in {SIGNS[s]}, house {house})"
                           for yoga, planet, s, house in b.yogas) or "none"
         return (f"| {label} | {fmt(b.asc_tropical)} | {fmt(b.asc_sidereal)} {nak_str(b.asc_sidereal)} | "
-                f"{SIGNS[b.d9_lagna]} | {SIGNS[b.d20_sign]} ({b.d20_goddess}) | {yogas} | {b.hour_ruler} |")
+                f"{SIGNS[b.d9_lagna]} | {SIGNS[b.d20_sign]} ({b.d20_goddess}) | {yogas} | "
+                f"{b.hour_ruler or 'no hour (circumpolar)'} |")
 
     print(row(chart.birth_ut, f"{hm(chart.birth_ut[3])} (chart)"))
     earlier = (*chart.birth_ut[:3], chart.birth_ut[3] - args.shift_minutes / 60)
