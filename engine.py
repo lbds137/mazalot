@@ -464,6 +464,14 @@ class TransitEvent(NamedTuple):
     natal_lon: float = 0.0
 
 
+class Ingress(NamedTuple):
+    jd: float
+    body: str
+    retro: bool       # speed negative at the crossing
+    from_sign: int    # sidereal sign index left
+    to_sign: int      # sidereal sign index entered
+
+
 # Upper bound for scan_events' window: the walk is linear in days/step, so a bad
 # argument could otherwise set the ephemeris walking for years of steps. Ten years
 # is far past any window a person reads (the CLI default is 60 days), and the step
@@ -543,6 +551,58 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     return events
 
 
+def _sid(jd, body):
+    """Sidereal longitude of `body` at Julian day jd: the engine-wide frame
+    (position minus the Lahiri ayanamsa), the one the printers convert with."""
+    return (position(jd, body)[0] - ayanamsa(jd)) % 360
+
+
+def ingresses(jd0, moving, days) -> list:
+    """Sidereal sign ingresses of `moving` in the `days` after Julian day `jd0`.
+
+    Walks each body one INGRESS_WALK_STEP at a time and bisects every boundary the
+    step's endpoints straddle. The step is fixed, not a parameter: the Moon's
+    sidereal motion peaked at 15.22 degrees a day over a full-2027 walk (measured),
+    and signs are 30 degrees wide, so a 1-day step cannot skip a boundary or cross
+    two — a caller-supplied step could do either silently, so none is offered. The
+    frame is the engine-wide sidereal one, position() minus ayanamsa() (Lahiri),
+    deliberately not FLG_SIDEREAL, which differs by 2.9-3.7e-3 degrees in 2027
+    (measured); the printers already convert this way, so every surface reports the
+    same signs. A backward crossing is a real retrograde re-entry: the speed at the
+    bisected moment is negative, and it lands in `retro`. A retrograde loop crosses
+    its boundary several times in a year (Saturn in 2027), so the walk continues
+    after a hit and every crossing is reported, undeduped. Like scan_events and
+    eclipses(), the searches start strictly after jd0: an ingress whose exact
+    moment sits on jd0 is not reported. The window rules of check_scan_window
+    apply; there is no step knob to guard. Ordered by body, then time like
+    scan_events; sort by jd for display.
+    """
+    check_scan_window(days)
+    events = []
+    n = int(days / INGRESS_WALK_STEP)
+    for name, body in moving:
+        fa = int(_sid(jd0, body) // 30)
+        for i in range(1, n + 1):
+            jd = jd0 + i * INGRESS_WALK_STEP
+            fb = int(_sid(jd, body) // 30)
+            if fb == fa:
+                continue
+            if fb == (fa + 1) % 12:          # forward crossing
+                target = 30.0 * (fa + 1)
+            elif fb == (fa - 1) % 12:        # backward crossing
+                target = 30.0 * fa
+            else:
+                raise ChartError(f"{name} moved from sign {fa} to sign {fb} inside one "
+                                 f"{INGRESS_WALK_STEP}-day ingresses step; the walk would "
+                                 f"misreport it — INGRESS_WALK_STEP needs re-measuring.")
+            t = bisect(lambda x: diff(_sid(x, body), target % 360.0),
+                       jd - INGRESS_WALK_STEP, jd)
+            events.append(Ingress(jd=t, body=name, retro=position(t, body)[1] < 0,
+                                  from_sign=fa, to_sign=fb))
+            fa = fb
+    return events
+
+
 # ---------------------------------------------------------------- eclipses
 
 # The step between one same-kind find and the next search in eclipses(): an eclipse's
@@ -550,6 +610,14 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
 # lunation apart (an eclipse needs a new or full moon), so a 1-day step can neither
 # re-find an eclipse nor skip the next one.
 ECLIPSE_WALK_STEP = 1.0
+
+# Step for ingresses()' sign walk, fixed rather than a parameter: a larger step
+# could straddle two sign boundaries. The Moon's sidereal motion peaked at 15.22
+# deg/day over a full-2027 walk (measured) and signs are 30 degrees wide, so a
+# 1-day step cannot skip or double-cross a boundary; a caller-supplied step would
+# silently break that guarantee, so none is offered (ingresses() still raises if a
+# future motion change ever breaks it).
+INGRESS_WALK_STEP = 1.0
 
 
 class EclipseLocal(NamedTuple):

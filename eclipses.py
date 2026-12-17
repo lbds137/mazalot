@@ -113,18 +113,27 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
     if args.tz:
-        chart = E.with_tz(chart, args.tz)
+        try:
+            chart = E.with_tz(chart, args.tz)
+        except ValueError as e:
+            sys.exit(f"--tz: {e}")
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./eclipses), it fetches them.")
 
     tz = chart.tzinfo
-    when = (datetime.strptime(args.date, "%Y-%m-%d").replace(tzinfo=tz)
-            if args.date else datetime.now(tz))
+    try:
+        when = (datetime.strptime(args.date, "%Y-%m-%d").replace(tzinfo=tz)
+                if args.date else datetime.now(tz))
+    except ValueError as e:
+        sys.exit(f"--date: not YYYY-MM-DD: {e}")
     jd0 = E.jd_of(when)
 
     print(f"Eclipses from {E.date_of(jd0)} to {E.date_of(jd0 + args.days)} (next {args.days} days) "
           f"for {chart.name or 'chart'} at {chart.lat:.2f}, {chart.lon:.2f}")
-    evs = E.eclipses(jd0, args.days, geo=chart.geo)
+    try:
+        evs = E.eclipses(jd0, args.days, geo=chart.geo)
+    except E.ChartError as e:
+        sys.exit(str(e))
     for ev in evs:
         body = "Sun" if ev.kind == "solar" else "Moon"
         lum = ev.sun_lon if ev.kind == "solar" else ev.moon_lon

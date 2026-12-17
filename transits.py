@@ -45,13 +45,19 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
     if args.tz:
-        chart = E.with_tz(chart, args.tz)
+        try:
+            chart = E.with_tz(chart, args.tz)
+        except ValueError as e:
+            sys.exit(f"--tz: {e}")
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./transits), it fetches them.")
 
     tz = chart.tzinfo
-    when = (datetime.strptime(args.date, "%Y-%m-%d").replace(hour=12, tzinfo=tz)
-            if args.date else datetime.now(tz))
+    try:
+        when = (datetime.strptime(args.date, "%Y-%m-%d").replace(hour=12, tzinfo=tz)
+                if args.date else datetime.now(tz))
+    except ValueError as e:
+        sys.exit(f"--date: not YYYY-MM-DD: {e}")
     jd0 = E.jd_of(when)
     natal = E.natal_points(chart)
     moving = E.movers(args.fast)

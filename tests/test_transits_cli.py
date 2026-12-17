@@ -1,6 +1,9 @@
-"""The transits and eclipses CLIs' --days check: it exits before any chart file or
-ephemeris access, so these need no fixtures — if the check ever moved below
-load_chart, these would fail with a chart error instead of SystemExit."""
+"""The transits, eclipses and year CLIs' argument error paths: --days checks exit
+before any chart file or ephemeris access, so those need no fixtures — if the
+check ever moved below load_chart, these would fail with a chart error instead of
+SystemExit. The --tz/--date/--year wraps need a valid chart file, built here as
+made-up JSON (field shape of examples/chart.example.json)."""
+import json
 import sys
 
 import pytest
@@ -8,6 +11,21 @@ import pytest
 import eclipses
 import engine as E
 import transits
+import year
+
+
+def made_up_chart(tmp_path):
+    """A made-up chart file: the example chart's field shape, synthetic values."""
+    p = tmp_path / "made-up.json"
+    p.write_text(json.dumps({
+        "name": "Made-up chart (made-up data)",
+        "datetime_utc": "2000-01-01T12:00",
+        "lat": 51.4779,
+        "lon": 0.0,
+        "house_system": "P",
+        "tz": "UTC",
+    }))
+    return str(p)
 
 
 def test_cli_rejects_days_out_of_range(monkeypatch):
@@ -36,3 +54,37 @@ def test_eclipses_cli_rejects_days_out_of_range(monkeypatch):
         eclipses.main()
     assert f"scan cap of {E.MAX_SCAN_DAYS}" in str(e.value.code)
     assert str(E.MAX_SCAN_DAYS + 1) in str(e.value.code)
+
+
+def test_bad_tz_exits_with_message(monkeypatch, tmp_path):
+    chart = made_up_chart(tmp_path)
+    for mod, argv in ((transits, ["transits", "--chart", chart, "--tz", "Not/AZone"]),
+                      (eclipses, ["eclipses", "--chart", chart, "--tz", "Not/AZone"]),
+                      (year, ["year", "--chart", chart, "--tz", "Not/AZone"])):
+        monkeypatch.delenv("MAZALOT_CHART", raising=False)
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(SystemExit) as e:
+            mod.main()
+        assert "--tz" in str(e.value.code), argv
+        assert "Not/AZone" in str(e.value.code), argv
+
+
+def test_bad_date_exits_with_message(monkeypatch, tmp_path):
+    chart = made_up_chart(tmp_path)
+    for mod, argv in ((transits, ["transits", "--chart", chart, "--date", "2027-13-99"]),
+                      (eclipses, ["eclipses", "--chart", chart, "--date", "2027-13-99"])):
+        monkeypatch.delenv("MAZALOT_CHART", raising=False)
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(SystemExit) as e:
+            mod.main()
+        assert "--date" in str(e.value.code), argv
+        assert "not YYYY-MM-DD" in str(e.value.code), argv
+
+
+def test_non_integer_year_exits_through_argparse(monkeypatch):
+    # --year goes through argparse type=int: a non-integer exits before the chart
+    # file is even read
+    monkeypatch.delenv("MAZALOT_CHART", raising=False)
+    monkeypatch.setattr(sys, "argv", ["year", "--year", "twenty"])
+    with pytest.raises(SystemExit):
+        year.main()
