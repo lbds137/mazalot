@@ -33,8 +33,9 @@ class ChartError(ValueError):
 class CircumpolarError(ChartError):
     """The circumpolar family of hora failures: "no planetary hour" is the astronomical
     answer there, not a malfunction, so the printers may downlabel it to empty rulers.
-    Only these may downlabel — any other ChartError from hora propagates, so a missing
-    ephemeris file can never print as an astronomical claim."""
+    It is the only subclass downlabelled that way; any other ChartError from hora
+    reaches the printers as a failure note instead, so a missing ephemeris file can
+    never print as an astronomical claim."""
 
 
 def _swe(what, fn, *args):
@@ -680,9 +681,9 @@ def hora(chart, ut) -> tuple:
         # rise_trans's grazing band can "succeed" with garbage (a day ruler weeks off
         # and an hour number in the millions) instead of failing; the anchor check is
         # the invariant the hour math below assumes
-        raise CircumpolarError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
-                               f"latitude {chart.lat} on this date; the planetary hour has no "
-                               f"answer here.")
+        raise ChartError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
+                         f"latitude {chart.lat} on this date; the planetary hour has no "
+                         f"answer here.")
     day = DAY_RULERS[swe.day_of_week(rise)]
     if jd < sset:
         n = int((jd - rise) / ((sset - rise) / 12))
@@ -703,14 +704,19 @@ def _rise_event(chart, start, kind) -> float:
     return tret[0]
 
 
-def _rulers_or_none(chart, ut) -> tuple:
-    """hora's (day ruler, hour ruler), or (None, None) at a circumpolar place/date.
-    The single downlabelling seam for both printers: only a CircumpolarError counts
-    as the astronomical answer; any other hora failure propagates."""
+def _rulers(chart, ut) -> tuple:
+    """hora's (day ruler, hour ruler, failure note). A CircumpolarError is the
+    astronomical answer: (None, None, None). Any other hora failure — a missing
+    ephemeris file, an implausible rise/set — keeps the report alive with the
+    reason in the note, so one unanswerable cell never aborts the report and no
+    malfunction reads as an astronomical claim."""
     try:
-        return hora(chart, ut)
+        day, hour = hora(chart, ut)
+        return day, hour, None
     except CircumpolarError:
-        return None, None
+        return None, None, None
+    except ChartError as e:
+        return None, None, str(e)
 
 
 class BirthSensitivity(NamedTuple):
@@ -723,6 +729,7 @@ class BirthSensitivity(NamedTuple):
     yogas: list         # [(yoga name, planet, sign index, house)]
     day_ruler: str | None    # None when the birth is circumpolar on its date
     hour_ruler: str | None
+    hora_note: str | None    # why the rulers are None when the cause was NOT circumpolar
 
 
 def birth_sensitivity(chart, ut) -> BirthSensitivity:
@@ -738,9 +745,9 @@ def birth_sensitivity(chart, ut) -> BirthSensitivity:
         if house in (1, 4, 7, 10) and (s in signs or s == exalt):
             yogas.append((yoga, planet, s, house))
     d20_sign, goddess, _ = d20_of(sid["Ascendant"])
-    day, hour = _rulers_or_none(chart, ut)   # None pair only for a circumpolar birth
+    day, hour, note = _rulers(chart, ut)   # note set only when hora failed non-circumpolarly
     return BirthSensitivity(dict(nc.points)["Ascendant"], sid["Ascendant"], lagna,
-                            navamsa_sign(sid["Ascendant"]), d20_sign, goddess, yogas, day, hour)
+                            navamsa_sign(sid["Ascendant"]), d20_sign, goddess, yogas, day, hour, note)
 
 
 class LiberationData(NamedTuple):
@@ -794,6 +801,7 @@ class SkyData(NamedTuple):
     venus_conj_jd: float
     venus_days_since_conj: float
     above_horizon: list          # [(name, altitude degrees)] highest first
+    hora_note: str | None        # why the day/hour rulers are None when the cause was not circumpolar
 
 
 def sky_data(chart) -> SkyData:
@@ -811,7 +819,7 @@ def sky_data(chart) -> SkyData:
     trop = {n: _swe("Computing a planet position", swe.calc_ut, jd, b)[0] for n, b in POINTS[:10]}
     near, sep = min(((n, abs((xx[0] - star[0] + 180) % 360 - 180)) for n, xx in trop.items()),
                     key=lambda t: t[1])
-    day, hour = _rulers_or_none(chart, chart.birth_ut)   # None pair only when circumpolar
+    day, hour, note = _rulers(chart, chart.birth_ut)   # note set only when hora failed non-circumpolarly
     utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
     civil = utc.astimezone(chart.tzinfo).weekday()  # the date on the chart's local clock
     sun, venus = trop["Sun"], trop["Venus"]
@@ -827,4 +835,4 @@ def sky_data(chart) -> SkyData:
     superior = _swe("Computing a planet position", swe.calc_ut, t, swe.VENUS)[0][2] > 1
     up = sorted(((n, alt(xx)) for n, xx in trop.items() if alt(xx) > 0), key=lambda t: -t[1])
     return SkyData(star[0], alt(star), peak / 60, near, sep, phase, ALGOL_PERIOD, from_min > 0.25,
-                   day, hour, civil, elong, superior, t, jd - t, up)
+                   day, hour, civil, elong, superior, t, jd - t, up, note)

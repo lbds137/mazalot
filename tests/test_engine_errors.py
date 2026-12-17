@@ -207,28 +207,50 @@ def test_birth_sensitivity_survives_a_circumpolar_hora(monkeypatch):
     b = E.birth_sensitivity(chart(70.0, "E"), (2026, 12, 21, 12.0))
     assert b.day_ruler is None
     assert b.hour_ruler is None
+    assert b.hora_note is None
     assert isinstance(b.yogas, list)  # the rest of the row is intact
 
 
-def test_birth_sensitivity_lets_other_hora_failures_propagate(monkeypatch):
-    """The other half of the downlabelling rule: a plain ChartError from hora (a missing
-    ephemeris file, say) must escape birth_sensitivity — downlabelling it as
-    'no hour (circumpolar)' would print a malfunction as an astronomical claim."""
+def test_birth_sensitivity_carries_a_non_circumpolar_failure_as_a_note(monkeypatch):
+    """A plain ChartError from hora (a missing ephemeris file, say) must neither
+    abort the row nor read as an astronomical claim: the rulers come back None
+    and the reason rides in hora_note for the printers to show."""
     def broken(c, ut):
         raise E.ChartError("Finding a sunrise or sunset failed: ephemeris file missing.")
     monkeypatch.setattr(E, "hora", broken)
     pts = [("Ascendant", 0.0)] + [(n, 0.0) for n, _ in E.POINTS]
     monkeypatch.setattr(E, "natal_chart", lambda c: E.NatalChart(0.0, (), pts, 0.0))
-    with pytest.raises(E.ChartError, match="ephemeris file missing"):
-        E.birth_sensitivity(chart(0.0, "E"), (2026, 12, 21, 12.0))
+    b = E.birth_sensitivity(chart(0.0, "E"), (2026, 12, 21, 12.0))
+    assert b.day_ruler is None and b.hour_ruler is None
+    assert "ephemeris file missing" in b.hora_note
+    assert isinstance(b.yogas, list)  # the rest of the row is intact
 
 
-def test_rulers_or_none_swallows_only_circumpolar(monkeypatch):
-    """Both printers' downlabelling seam, pinned directly on both paths: the
-    circumpolar family answers (None, None); any other ChartError propagates. A
-    direct pin on the seam stops either caller drifting back to an inline
-    except ChartError."""
+def test_a_missing_ephemeris_file_becomes_a_note_not_a_crash(monkeypatch):
+    """The grazing band takes the real path — the Sun rises and sets, so the
+    geometric pre-check passes and rise_trans runs; when it demands the wide-range
+    files and raises, the wrapped ChartError reaches the caller as a note, not a
+    crash. The rise/set search itself is not faked away."""
+    monkeypatch.setattr(E, "position", lambda jd, body: (0.0, 0.0))
+    def boom(*args):
+        raise swe.Error("file missing: seplm48")
+    monkeypatch.setattr(swe, "rise_trans", boom)
+    pts = [("Ascendant", 0.0)] + [(n, 0.0) for n, _ in E.POINTS]
+    monkeypatch.setattr(E, "natal_chart", lambda c: E.NatalChart(0.0, (), pts, 0.0))
+    b = E.birth_sensitivity(chart(0.0, "E"), (2026, 12, 21, 12.0))
+    assert b.day_ruler is None and b.hour_ruler is None
+    assert "seplm48" in b.hora_note
+
+
+def test_rulers_passes_through_notes_and_downlabels_only_circumpolar(monkeypatch):
+    """Both printers' hour seam, pinned directly on all three paths: a normal hora
+    answer passes through untouched, the circumpolar family answers (None, None, None),
+    and any other ChartError answers (None, None, reason). A direct pin on the seam
+    stops either caller drifting back to an inline except ChartError."""
     c = chart(0.0, "E")
+
+    def working(chart, ut):
+        return "Moon", "Saturn"
 
     def circumpolar(chart, ut):
         raise E.CircumpolarError("polar night")
@@ -236,11 +258,14 @@ def test_rulers_or_none_swallows_only_circumpolar(monkeypatch):
     def broken(chart, ut):
         raise E.ChartError("Finding a sunrise or sunset failed: ephemeris file missing.")
 
+    monkeypatch.setattr(E, "hora", working)
+    assert E._rulers(c, (2026, 12, 21, 12.0)) == ("Moon", "Saturn", None)
     monkeypatch.setattr(E, "hora", circumpolar)
-    assert E._rulers_or_none(c, (2026, 12, 21, 12.0)) == (None, None)
+    assert E._rulers(c, (2026, 12, 21, 12.0)) == (None, None, None)
     monkeypatch.setattr(E, "hora", broken)
-    with pytest.raises(E.ChartError, match="ephemeris file missing"):
-        E._rulers_or_none(c, (2026, 12, 21, 12.0))
+    day, hour, note = E._rulers(c, (2026, 12, 21, 12.0))
+    assert day is None and hour is None
+    assert "ephemeris file missing" in note
 
 
 def test_sky_data_wraps_fixstar2_ut(monkeypatch):
