@@ -142,12 +142,26 @@ def load_chart(path=None) -> Chart:
             raw = json.load(f)
         dt = datetime.fromisoformat(raw["datetime_utc"])
         lat, lon = float(raw["lat"]), float(raw["lon"])
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, TypeError, KeyError) as e:
         raise ValueError(f"Cannot read chart file {path}: {e!r}") from e
-    hs = str(raw.get("house_system", "P"))[:1].upper() or "P"
-    return Chart(name=raw.get("name", ""), lat=lat, lon=lon, house_system=hs,
-                 tz=raw.get("tz", "UTC"),
+    hs = str(raw.get("house_system") or "P")[:1].upper() or "P"
+    tz = raw.get("tz", "UTC")
+    try:
+        ZoneInfo(tz)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"Unknown time zone {tz!r} in chart file {path}.") from e
+    return Chart(name=raw.get("name", ""), lat=lat, lon=lon, house_system=hs, tz=tz,
                  birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600))
+
+
+def with_tz(chart, tz) -> Chart:
+    """The chart with its display zone overridden. Raises ValueError for an unknown zone,
+    before the caller has printed anything."""
+    try:
+        ZoneInfo(tz)
+    except (KeyError, ValueError) as e:
+        raise ValueError(f"Unknown time zone {tz!r}.") from e
+    return replace(chart, tz=tz)
 
 
 def ephe_ready() -> bool:

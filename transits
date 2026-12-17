@@ -15,7 +15,7 @@ uv="$HOME/.local/share/mise/shims/uv"
 box() { distrobox enter tools -- "$@"; }
 
 mkdir -p "$ephe"
-for f in sepl_18.se1 semo_18.se1 seas_18.se1; do
+for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
   [ -s "$ephe/$f" ] || curl -fsSL -o "$ephe/$f" "https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/$f"
 done
 

@@ -16,7 +16,6 @@ the comments beside them.
 """
 import argparse
 import sys
-from dataclasses import replace
 
 import engine as E
 from engine import SIGNS
@@ -49,7 +48,7 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
     if args.tz:
-        chart = replace(chart, tz=args.tz)
+        chart = E.with_tz(chart, args.tz)
 
     ayan, cusps, pts, node = E.natal_chart(chart)
     p = dict(pts)

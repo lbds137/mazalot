@@ -13,7 +13,6 @@ Sun, Moon, Mercury and Venus are left out of the aspect lists unless --fast is g
 """
 import argparse
 import sys
-from dataclasses import replace
 from datetime import datetime
 
 import engine as E
@@ -41,7 +40,7 @@ def main():
     except ValueError as e:
         sys.exit(str(e))
     if args.tz:
-        chart = replace(chart, tz=args.tz)
+        chart = E.with_tz(chart, args.tz)
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./transits), it fetches them.")
 
