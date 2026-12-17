@@ -1,0 +1,36 @@
+# Mazalot
+
+Vedic astrology tools over Swiss Ephemeris: a natal table and a transit scanner.
+All calculations live in `engine.py` behind a frozen `Chart` dataclass;
+`transits.py`/`natal.py` (the `natal` name is a symlink to the `transits` wrapper) are printers.
+`transits.py` drives pyswisseph, compiled inside the `tools` distrobox; ephemeris
+data files live in `~/.local/share/swisseph` and are fetched on first run.
+
+## Hard rule
+
+**No real person's chart data ever enters this repo** — not in fixtures, tests,
+history, commits or prompts. Birth data in examples is made up, and the example
+chart is labelled as such (a test pins the label). Applying an existing chart
+file is fine; committing one is not.
+
+## Tests
+
+```
+uv pip install --python .venv/bin/python -r requirements-dev.txt   # or pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests/ -q
+```
+
+The smoke tier needs the ephemeris files (first `./transits` run fetches them, or
+run `bash .claude/cloud/setup.sh`); without them it skips — and with
+`MAZALOT_EPHE_REQUIRED=1` a missing-ephemeris skip fails instead, which is how
+CI and the cloud suite run it. The cloud suite (`.claude/cloud/suite.md`) is the
+pre-push green stamp: `cloud-test --label tests`, then `cloud-test record RUN`.
+
+## Workflow
+
+- PR-only: branch off `main`, rebase merges only (no merge commits on PR branches).
+- When the repo has an `automerge` CI job, never `gh pr merge` past it — green checks merge it.
+- `depends:` bumps for actions/deps land via Dependabot PRs; every `uses:` in a
+  workflow stays SHA-pinned (`pin-actions --check`).
+- Tracking surface is `backlog/` (backlog.md): `pnpm backlog task list` etc.
+  File found work there instead of fixing silently; every task carries a priority.

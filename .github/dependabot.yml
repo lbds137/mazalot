@@ -1,0 +1,56 @@
+version: 2
+updates:
+  # GitHub Actions pins (checkout, setup-python, cache): weekly bumps keep the
+  # repo on the latest action version. Same schedule as the fleet's other repos.
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/New_York'
+    open-pull-requests-limit: 5
+    # These PRs merge on green checks with no review, so wait out the days in which a
+    # hijacked release is usually caught. Security updates ignore the cooldown.
+    cooldown:
+      default-days: 3
+    # One PR for every action bump: separate PRs that rewrite the same workflow file collide,
+    # and the workflow token can't merge the rebased one (it lacks the workflows permission).
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'chore(ci)'
+      include: 'scope'
+  # Python dependencies in requirements-dev.txt. The pyswisseph/pytest floors (>=) are
+  # already satisfied by the newest releases, so PRs come mostly for tzdata and any
+  # future exact pins. The cooldown is longer than for actions: a PyPI package runs
+  # arbitrary code at install.
+  - package-ecosystem: 'pip'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/New_York'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore(deps)'
+      include: 'scope'
+  # npm exists to pin the backlog.md CLI (the tracking surface tool), nothing else.
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/New_York'
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore(deps)'
+      include: 'scope'
