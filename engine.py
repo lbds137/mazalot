@@ -461,8 +461,18 @@ class TransitEvent(NamedTuple):
 
 # Upper bound for scan_events' window: the walk is linear in days/step, so a bad
 # argument could otherwise set the ephemeris walking for years of steps. Ten years
-# is far past any window a person reads (the CLI default is 60 days).
+# is far past any window a person reads (the CLI default is 60 days), and the step
+# cap keeps a tiny `step` from doing the same damage through the other knob.
 MAX_SCAN_DAYS = 3660
+MAX_SCAN_STEPS = MAX_SCAN_DAYS * 4   # days/step at the default 0.25-day resolution
+
+
+def check_scan_window(days):
+    """Raise ChartError unless `days` names a window scan_events will walk."""
+    if not days > 0:
+        raise ChartError(f"days must be positive, got {days}.")
+    if days > MAX_SCAN_DAYS:
+        raise ChartError(f"days must not exceed the scan cap of {MAX_SCAN_DAYS}, got {days}.")
 
 
 def scan_events(jd0, moving, natal, days, step=0.25) -> list:
@@ -479,12 +489,12 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     neighbouring half — inside the dedupe window, so no output changes. Assumes at most
     one station per step. Ordered by body, then time; sort by jd for display.
     """
-    if days <= 0:
-        raise ChartError(f"days must be positive, got {days}.")
-    if days > MAX_SCAN_DAYS:
-        raise ChartError(f"days must not exceed the scan cap of {MAX_SCAN_DAYS}, got {days}.")
-    if step <= 0:
+    check_scan_window(days)
+    if not step > 0:
         raise ChartError(f"step must be positive, got {step}.")
+    if days / step > MAX_SCAN_STEPS:
+        raise ChartError(f"days/step must stay at or under the scan cap of {MAX_SCAN_STEPS} "
+                         f"steps, got {days}/{step}.")
     events = []
     n = int(days / step)
     for tname, body in moving:

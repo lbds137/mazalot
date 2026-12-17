@@ -139,19 +139,40 @@ def test_scan_events_rejects_non_positive_days():
         E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=0)
     with pytest.raises(E.ChartError, match=r"days must be positive, got -3"):
         E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=-3)
+    with pytest.raises(E.ChartError, match=r"days must be positive, got nan"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=float("nan"))
 
 
-def test_scan_events_rejects_a_window_past_the_cap(monkeypatch):
+def test_scan_events_rejects_a_window_past_the_cap():
     """The cap bounds the sweep, and the engine refuses rather than silently
-    scanning a shorter window than the caller asked for."""
+    scanning a shorter window than the caller asked for. The regex names the
+    constant, so a policy change updates this pin with it."""
+    with pytest.raises(E.ChartError, match=rf"scan cap of {E.MAX_SCAN_DAYS}"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=E.MAX_SCAN_DAYS + 1)
+
+
+def test_scan_events_accepts_a_window_at_the_cap(monkeypatch):
+    """Boundary pin: the cap is inclusive. A coarse step keeps the accepted walk
+    short; the fine walk at the default step belongs to the steps cap."""
     patch_positions(monkeypatch, {})
-    with pytest.raises(E.ChartError, match=r"scan cap of 3660"):
-        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=3661)
+    assert E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)],
+                         days=E.MAX_SCAN_DAYS, step=30.5) == []
 
 
 def test_scan_events_rejects_a_non_positive_step():
     with pytest.raises(E.ChartError, match=r"step must be positive, got 0"):
         E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=0)
+    with pytest.raises(E.ChartError, match=r"step must be positive, got -0.25"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=-0.25)
+    with pytest.raises(E.ChartError, match=r"step must be positive, got nan"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=float("nan"))
+
+
+def test_scan_events_rejects_a_step_count_past_the_cap():
+    """A tiny step drives the same walk through the other knob: days/step, not
+    days alone, is what the cap has to bound."""
+    with pytest.raises(E.ChartError, match=rf"cap of {E.MAX_SCAN_STEPS} "):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=120, step=0.005)
 
 
 def test_scan_events_reports_two_natal_points_sharing_a_target(monkeypatch):
