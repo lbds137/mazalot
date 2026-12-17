@@ -28,4 +28,5 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [x] engine: _checked_polar_system prints the limit with .2f, which can round past the rejected latitude; use .3f or floor it (PR #14) — shipped in PR #15: the displayed limit floors to three decimals, pinned with a controlled obliquity.
 - [ ] natal printer tests: nothing runs natal.main() through the hora_note day/hour line or the hour cell — only the circumpolar branch is smoked; add a unit test monkeypatching hora to raise a plain ChartError and checking the note in both spots (PR #15).
 - [ ] natal printer: the raw ChartError text sits in a Markdown table cell — a | or newline breaks the table, the note repeats in every shifted row, and the day/hour line assumes the note ends with a period; short cell ("no hour (see note)"), full reason once (PR #15).
+- [ ] engine: scan_events' docstring paragraph on FP truncation, guard exactness and the CLI guarantee is dense and wraps oddly ("A step that contains a station" breaks into a short line); reflow it (PR #19 round 1, cosmetic).
 <!-- SECTION:DESCRIPTION:END -->

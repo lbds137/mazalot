@@ -204,8 +204,9 @@ def test_scan_events_stops_at_the_last_full_step(monkeypatch):
 
     monkeypatch.setattr(E, "position", fake_position)
     assert E.scan_events(jd0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=1, step=0.3) == []
-    assert calls == [pytest.approx(v) for v in
-                     (jd0, jd0 + 0.3, jd0 + 2 * 0.3, jd0 + 3 * 0.3)]
+    assert calls == [jd0 + i * 0.3 for i in range(4)]   # exact: the walk computes the
+    # same jd0 + i * step expression, so the truncated endpoint is pinned to the bit
+    assert calls[-1] < jd0 + 1
 
 
 def test_scan_events_accepts_the_steps_cap_boundary(monkeypatch):
