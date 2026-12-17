@@ -102,7 +102,9 @@ def test_non_numeric_lat(tmp_path):
 
 
 def test_unknown_tz(tmp_path):
-    with pytest.raises(ValueError, match="Unknown time zone"):
+    """The re-raised error keeps the file path in front of the validation message,
+    so the caller knows which chart failed."""
+    with pytest.raises(ValueError, match="Cannot read chart file .+Unknown time zone"):
         E.load_chart(write_chart(tmp_path, dict(EXAMPLE, tz="Mars/Olympus_Mons")))
 
 
@@ -229,8 +231,9 @@ def test_chart_from_args_numeric_string_coords():
 
 
 def test_chart_from_args_edge_coords_accepted():
-    """The range edges are legal: the poles and the antimeridian are real places."""
-    chart = E.chart_from_args("T", "2000-01-01T12:00", lat=90.0, lon=-180.0)
+    """The range edges are legal: the poles and the antimeridian are real places.
+    Equal houses, since the polar check rejects Placidus up there."""
+    chart = E.chart_from_args("T", "2000-01-01T12:00", lat=90.0, lon=-180.0, house_system="E")
     assert chart.lat == 90.0 and chart.lon == -180.0
 
 
@@ -285,6 +288,12 @@ def test_load_chart_rejects_out_of_range_coords(tmp_path):
 def test_load_chart_rejects_off_whitelist_house(tmp_path):
     with pytest.raises(ValueError, match="Unsupported house system"):
         E.load_chart(write_chart(tmp_path, dict(EXAMPLE, house_system="Q")))
+
+
+def test_load_chart_rejects_polar_placidus(tmp_path):
+    """The polar rejection fires on the file path too — the same seam underneath."""
+    with pytest.raises(ValueError, match="Placidus houses are undefined"):
+        E.load_chart(write_chart(tmp_path, dict(EXAMPLE, lat=70.0)))
 
 
 def test_load_chart_z_suffix(tmp_path):

@@ -60,6 +60,11 @@ ASPECTS = [("conj", 0), ("sext", 60), ("sqr", 90), ("trine", 120), ("opp", 180)]
 FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 HOUSE_NAMES = {"P": "Placidus", "K": "Koch", "O": "Porphyry", "R": "Regiomontanus", "C": "Campanus",
                "E": "equal", "W": "whole sign", "B": "Alcabitius", "T": "topocentric"}
+# Placidus and Koch are undefined above the polar circles: swe.houses raises from about
+# 66.56 degrees latitude (measured between 66.555 and 66.562; every other supported
+# system computes fine at 89.9). The seam rejects past 66.55 for margin, so the failure
+# surfaces as a clear rejection instead of a compute-time error.
+POLAR_HOUSE_LAT = 66.55
 
 NAKSHATRAS = [
     ("Ashwini", "Ashvins"), ("Bharani", "Yama"), ("Krittika", "Agni"), ("Rohini", "Prajapati"),
@@ -117,6 +122,15 @@ MAHAPURUSHA = {"Mars": ("Ruchaka", {0, 7}, 9), "Mercury": ("Bhadra", {2, 5}, 5),
                "Saturn": ("Shasha", {9, 10}, 6)}
 DASHA_YEARS = {"Ketu": 7, "Venus": 20, "Sun": 6, "Moon": 10, "Mars": 7, "Rahu": 18, "Jupiter": 16,
                "Saturn": 19, "Mercury": 17}
+# For error messages: body id to name. Ids repeat across BODIES and POINTS (the mean node,
+# the Liliths) with different display names; either is fine in a message, first wins.
+BODY_NAMES = {b: n for n, b in reversed(POINTS + BODIES)}
+
+
+def _houses_what(chart) -> str:
+    """The failure label for a chart's swe.houses call, naming the system and latitude."""
+    return (f"Computing houses ({HOUSE_NAMES.get(chart.house_system, chart.house_system)}) "
+            f"at latitude {chart.lat}")
 
 
 @dataclass(frozen=True)
@@ -178,11 +192,26 @@ def _checked_house(value) -> str:
     raise ChartError(f"Unsupported house system {value!r}; use one of: {valid} (names or single letters).")
 
 
+def _checked_polar_system(house_system, lat) -> str:
+    """The house letter back, rejecting Placidus and Koch above the polar circles
+    (abs(lat) > POLAR_HOUSE_LAT), where swe.houses raises. The rejection belongs at
+    the seam, where the caller can still fix the request; raw-constructed Charts
+    bypass it, and natal_chart's wrap stays the backstop there. Every other supported
+    system works at any latitude (all seven probed at 89.9), so the error names them."""
+    if house_system in ("P", "K") and abs(lat) > POLAR_HOUSE_LAT:
+        others = ", ".join(f"{k} ({v})" for k, v in HOUSE_NAMES.items() if k not in ("P", "K"))
+        raise ChartError(f"{HOUSE_NAMES[house_system]} houses are undefined above "
+                         f"{POLAR_HOUSE_LAT} degrees latitude (the polar circles), got {lat}; "
+                         f"every other supported system works there: {others}.")
+    return house_system
+
+
 def _checked_zone(tz) -> str:
-    """The tz string back, after a ZoneInfo sanity check. ValueError when unusable."""
+    """The tz string back, after a ZoneInfo sanity check. ChartError when unusable."""
     try:
         ZoneInfo(tz)
-    except (KeyError, ValueError, TypeError) as e:
+    except (KeyError, ValueError, TypeError, OSError) as e:
+        # OSError: some older CPython builds raise it here, not ZoneInfoNotFoundError
         raise ChartError(f"Unknown time zone {tz!r}; pass an IANA zone name like Asia/Kolkata.") from e
     return tz
 
@@ -195,7 +224,8 @@ def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -
     trailing "Z" counts as UTC (fromisoformat rejects it on Python 3.10); sub-second
     precision is dropped (the tuple keeps whole seconds). house_system takes a name or
     letter; tz takes an IANA zone; coordinates are degrees, east/north positive, and
-    numeric strings are accepted."""
+    numeric strings are accepted. Placidus and Koch are rejected above the polar
+    circles (see _checked_polar_system); every other house system works at any latitude."""
     if not isinstance(datetime_utc, str):
         raise ChartError(f"datetime_utc must be an ISO 8601 string, got {datetime_utc!r}.")
     iso = datetime_utc.strip()
@@ -212,12 +242,12 @@ def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -
         # an offset that would push the moment past the representable calendar
         # (e.g. 0001-01-01T00:00+05:00) — same user-facing shape as any bad field
         raise ChartError(f"datetime_utc {datetime_utc!r} is outside the representable calendar.") from e
+    lat_v = _checked_coord(lat, "latitude", -90, 90)
+    lon_v = _checked_coord(lon, "longitude", -180, 180)
+    house = _checked_polar_system(_checked_house(house_system), lat_v)
     return Chart(name="" if name is None else str(name),
                  birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600),
-                 lat=_checked_coord(lat, "latitude", -90, 90),
-                 lon=_checked_coord(lon, "longitude", -180, 180),
-                 house_system=_checked_house(house_system),
-                 tz=_checked_zone(tz))
+                 lat=lat_v, lon=lon_v, house_system=house, tz=_checked_zone(tz))
 
 
 def load_chart(path=None) -> Chart:
@@ -249,7 +279,7 @@ def load_chart(path=None) -> Chart:
 
 
 def with_tz(chart, tz) -> Chart:
-    """The chart with its display zone overridden. Raises ValueError for an unknown zone,
+    """The chart with its display zone overridden. Raises ChartError for an unknown zone,
     before the caller has printed anything."""
     return replace(chart, tz=_checked_zone(tz))
 
@@ -311,7 +341,8 @@ def bisect(f, lo, hi) -> float:
 
 def position(jd, body):
     """(longitude, speed) of `body` at Julian day `jd`."""
-    res, _ = _swe(f"Computing the position of body {body}", swe.calc_ut, jd, body, FLAGS)
+    what = f"Computing the position of {BODY_NAMES.get(body, f'body {body}')}"
+    res, _ = _swe(what, swe.calc_ut, jd, body, FLAGS)
     return res[0], res[3]
 
 
@@ -321,8 +352,7 @@ def natal_points(chart) -> list:
     The list transit comparison uses: names match movers().
     """
     pts = [(name, position(chart.jd, body)[0]) for name, body in BODIES]
-    _, ascmc = _swe(f"Computing houses ({HOUSE_NAMES.get(chart.house_system, chart.house_system)}) "
-                    f"at latitude {chart.lat}", swe.houses, chart.jd, chart.lat, chart.lon,
+    _, ascmc = _swe(_houses_what(chart), swe.houses, chart.jd, chart.lat, chart.lon,
                     chart.house_system.encode())
     pts += [("Asc", ascmc[0]), ("MC", ascmc[1])]
     return pts
@@ -339,8 +369,7 @@ def natal_chart(chart) -> NatalChart:
     """Tropical natal data: ayanamsa, house cusps, all listed points, mean node longitude."""
     jd = chart.jd
     ayan = _swe("Computing the ayanamsa", swe.get_ayanamsa_ut, jd)
-    cusps, ascmc = _swe(f"Computing houses ({HOUSE_NAMES.get(chart.house_system, chart.house_system)}) "
-                        f"at latitude {chart.lat}", swe.houses, jd, chart.lat, chart.lon,
+    cusps, ascmc = _swe(_houses_what(chart), swe.houses, jd, chart.lat, chart.lon,
                         chart.house_system.encode())
     pts = [(n, position(jd, b)[0]) for n, b in POINTS]
     node = dict(pts)["N.Node (mean)"]
