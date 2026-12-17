@@ -24,6 +24,6 @@ How to use it: a PR that touches one of these areas can take any of its lines. T
 - [ ] CI: after the first Monday run, confirm Dependabot picks up requirements-dev.txt.
 - [ ] CI: assign-author.yml's ready_for_review trigger is redundant; drop it or say why it stays.
 - [ ] CI (optional): a concurrency group on assign-author.yml.
-- [ ] engine: birth_sensitivity and sky_data catch any ChartError from hora and natal.py prints a fixed "circumpolar" phrase, so another failure is mislabelled; carry the reason through or add a CircumpolarError (PR #14).
-- [ ] engine: _checked_polar_system prints the limit with .2f, which can round past the rejected latitude; use .3f or floor it (PR #14).
+- [x] engine: birth_sensitivity and sky_data catch any ChartError from hora and natal.py prints a fixed "circumpolar" phrase, so another failure is mislabelled; carry the reason through or add a CircumpolarError (PR #14) — both halves shipped in PR #15: CircumpolarError is the only downlabelled subclass, and any other hora failure carries its reason to the printers (hora_note) so the report survives with an honest note.
+- [x] engine: _checked_polar_system prints the limit with .2f, which can round past the rejected latitude; use .3f or floor it (PR #14) — shipped in PR #15: the displayed limit floors to three decimals, pinned with a controlled obliquity.
 <!-- SECTION:DESCRIPTION:END -->
