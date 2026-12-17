@@ -2,6 +2,6 @@
 # pyswisseph publishes prebuilt wheels only for CPython <= 3.11; on 3.12+ it builds from source
 # and needs a C compiler, which is why the Deck's .venv (python 3.13) is built inside the
 # `tools` distrobox. The cloud VM venv therefore uses python 3.11.
-pyswisseph>=2.10
+pyswisseph>=2.10.3.2
 pytest>=9.2.0
 tzdata  # zoneinfo fallback: minimal VM images can lack /usr/share/zoneinfo
