@@ -1,8 +1,9 @@
 # Mazalot
 
-Vedic astrology tools over Swiss Ephemeris: a natal table and a transit scanner.
-All calculations live in `engine.py` behind a frozen `Chart` dataclass;
-`transits.py`/`natal.py` (the `natal` name is a symlink to the `transits` wrapper) are printers.
+Vedic astrology tools over Swiss Ephemeris: a natal table, a transit scanner and
+an eclipses report. All calculations live in `engine.py` behind a frozen `Chart`
+dataclass; `transits.py`/`natal.py`/`eclipses.py` (the `natal` and `eclipses`
+names are symlinks to the `transits` wrapper) are printers.
 `transits.py` drives pyswisseph, compiled inside the `tools` distrobox; ephemeris
 data files live in `~/.local/share/swisseph` and are fetched on first run.
 

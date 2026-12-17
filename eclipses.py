@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""
+Solar and lunar eclipses over a window (Swiss Ephemeris).
+
+Run it through the wrapper beside this file:
+  ./eclipses --chart PATH [--date YYYY-MM-DD] [--days N] [--tz ZONE]
+The chart file is a small JSON (see examples/chart.example.json); instead of --chart you can set
+the environment variable MAZALOT_CHART to its path.
+
+Prints every solar and lunar eclipse in the next N days (default 365): the global date and time
+of maximum, the type, the eclipsed body's sidereal sign and nakshatra, and — from the chart's
+place — the local maximum, magnitude and altitude when Swiss Ephemeris finds an observable
+phase of it there.
+"""
+import argparse
+import sys
+from datetime import datetime
+
+import engine as E
+
+
+def fmt(lon):
+    lon %= 360
+    sign = int(lon // 30)
+    deg = lon - 30 * sign
+    return f"{int(deg):2d}°{int((deg - int(deg)) * 60):02d}' {E.SIGNS[sign]}"
+
+
+def nak_str(sid):
+    name, pada, lord, deity = E.nakshatra_of(sid)
+    return f"{name} {pada} ({lord}; {deity})"
+
+
+def hm(jd, tz, day):
+    """Local HH:MM of a Julian day, marked +1d/-1d when it falls on another calendar
+    day than the eclipse maximum (a phase span can cross local midnight)."""
+    t = E.dt_of(jd, tz)
+    mark = "" if t.date() == day else ("+1d" if t.date() > day else "-1d")
+    return f"{t:%H:%M}{mark}"
+
+
+def visibility(ev, tz):
+    """The view from the chart's place: local maximum, the phase spans (solar: the
+    local contacts; lunar: the global spans everyone sees), magnitudes and what cuts
+    the show short here. Swiss Ephemeris zeroes contacts it cannot see, and its
+    observable criterion is its own, so a missing phase is never invented."""
+    loc = ev.local
+    if loc is None:
+        return "not observable from the chart's place"
+    day = E.dt_of(loc.max, tz).date()
+    spans = []
+    if ev.kind == "solar":
+        if loc.tot_begin:
+            spans.append(f"{ev.type} {hm(loc.tot_begin, tz, day)}–{hm(loc.tot_end, tz, day)}")
+        if loc.begin and loc.end:
+            spans.append(f"partial {hm(loc.begin, tz, day)}–{hm(loc.end, tz, day)}")
+        elif loc.begin:
+            spans.append(f"partial from {hm(loc.begin, tz, day)}")
+        elif loc.end:
+            spans.append(f"partial until {hm(loc.end, tz, day)}")
+        if loc.rise:
+            spans.append(f"sunrise {hm(loc.rise, tz, day)} mid-eclipse")
+        if loc.set:
+            spans.append(f"sunset {hm(loc.set, tz, day)} mid-eclipse")
+        if ev.type == "partial":
+            spans.append(f"{loc.magnitude:.0%} of the Sun's diameter covered")
+            if loc.obscuration:
+                spans.append(f"{loc.obscuration:.0%} of the disc")
+        else:
+            spans.append(f"magnitude {loc.magnitude:.2f}")
+        spans.append(f"Sun {loc.alt_max:.0f}° up at max")
+    else:
+        if ev.type == "penumbral":
+            b, e = ev.penumbral
+            if b and e:
+                spans.append(f"penumbral {hm(b, tz, day)}–{hm(e, tz, day)}")
+            spans.append(f"penumbral magnitude {loc.obscuration:.2f}")
+        else:
+            b, e = ev.partial
+            if b and e:
+                spans.append(f"partial {hm(b, tz, day)}–{hm(e, tz, day)}")
+            elif b:
+                spans.append(f"partial from {hm(b, tz, day)}")
+            elif e:
+                spans.append(f"partial until {hm(e, tz, day)}")
+            b, e = ev.totality
+            if b and e:
+                spans.append(f"total {hm(b, tz, day)}–{hm(e, tz, day)}")
+            spans.append(f"umbral magnitude {loc.magnitude:.2f}")
+        if loc.rise:
+            spans.append(f"moonrise {hm(loc.rise, tz, day)} mid-eclipse")
+        if loc.set:
+            spans.append(f"moonset {hm(loc.set, tz, day)} mid-eclipse")
+        spans.append(f"Moon {loc.alt_max:.0f}° up at max")
+    return f"visible here: max {hm(loc.max, tz, day)}, " + ", ".join(spans)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--chart", help="natal chart JSON file (default: $MAZALOT_CHART)")
+    ap.add_argument("--tz", help="IANA zone for displayed times (default: the chart's tz, else UTC)")
+    ap.add_argument("--date", help="window start, local date YYYY-MM-DD (default: now)")
+    ap.add_argument("--days", type=int, default=365,
+                    help=f"how far ahead to list eclipses, 1..{E.MAX_SCAN_DAYS} (default 365)")
+    args = ap.parse_args()
+    try:
+        E.check_scan_window(args.days)
+    except E.ChartError as e:
+        sys.exit(f"--days: {e}")
+
+    try:
+        chart = E.load_chart(args.chart)
+    except ValueError as e:
+        sys.exit(str(e))
+    if args.tz:
+        chart = E.with_tz(chart, args.tz)
+    if not E.ephe_ready():
+        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./eclipses), it fetches them.")
+
+    tz = chart.tzinfo
+    when = (datetime.strptime(args.date, "%Y-%m-%d").replace(hour=12, tzinfo=tz)
+            if args.date else datetime.now(tz))
+    jd0 = E.jd_of(when)
+
+    print(f"Eclipses from {E.date_of(jd0)} to {E.date_of(jd0 + args.days)} (next {args.days} days) "
+          f"for {chart.name or 'chart'} at {chart.lat:.2f}, {chart.lon:.2f}")
+    evs = E.eclipses(jd0, args.days, geo=chart.geo)
+    for ev in evs:
+        body = "Sun" if ev.kind == "solar" else "Moon"
+        lum = ev.sun_lon if ev.kind == "solar" else ev.moon_lon
+        sid = (lum - E.ayanamsa(ev.jd)) % 360
+        t = E.dt_of(ev.jd, tz)
+        pen = " (barely visible — the Moon only grazes the penumbra)" if ev.type == "penumbral" else ""
+        print(f"\n{t:%a %Y-%m-%d %H:%M %Z}  {ev.type} {ev.kind} eclipse{pen}")
+        print(f"  {body} {fmt(lum)} sidereal {fmt(sid)}, nakshatra {nak_str(sid)}")
+        print(f"  {visibility(ev, tz)}")
+    if not evs:
+        print("\n  nothing in this window")
+
+
+if __name__ == "__main__":
+    main()

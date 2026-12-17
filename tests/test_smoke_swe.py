@@ -1,5 +1,5 @@
 """The one tier that touches Swiss Ephemeris for real: natal_chart on the made-up
-example chart, and both CLIs run end to end. Runs wherever the ephemeris files are
+example chart, and the CLIs run end to end. Runs wherever the ephemeris files are
 fetched (the wrapper and .claude/cloud/setup.sh both do it); skips, with the reason
 named, where they are not."""
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import swisseph as swe
 
+import eclipses
 import engine as E
 import natal
 import transits
@@ -115,6 +116,19 @@ def test_transits_cli_end_to_end(capsys, monkeypatch):
     assert "Transits for 2026-06-01 12:00 UTC" in out
     for section in ("Positions", "In orb now", "Exact hits and stations, next 3 days"):
         assert section in out, f"transits output lost section {section!r}"
+
+
+def test_eclipses_cli_end_to_end(capsys, monkeypatch):
+    monkeypatch.setattr("sys.argv", ["eclipses", "--chart", str(EXAMPLE),
+                                     "--date", "2027-01-01", "--days", "365"])
+    eclipses.main()
+    out = capsys.readouterr().out
+    assert "Eclipses from 2027-01-01 to 2028-01-01 (next 365 days)" in out
+    assert "annular solar eclipse" in out and "total solar eclipse" in out
+    assert "penumbral lunar eclipse" in out
+    assert "not observable from the chart's place" in out   # the Feb 6 annular misses Greenwich
+    assert "visible here: max" in out                        # the Aug 2 total is a big partial there
+    assert "nakshatra" in out
 
 
 # hora's real-ephemeris behaviour around the polar circles. All dates made up.

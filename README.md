@@ -9,12 +9,13 @@ Original orrery by Lammy / Nevae.
 - `orrery/orrery.html`: a single-file, offline chart page. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers. Nothing leaves the page. See `orrery/README.md` (rebuild with `node orrery/build/build.js`).
 - `transits`: transits to a natal chart: planet positions, aspects within orb now, and exact hits and stations over the next N days.
 - `natal`: a natal chart in every system side by side (tropical, sidereal Lahiri with nakshatras, D9, draconic, Jaimini karakas, Vimshottari dasha, D20, D60 and more), printed as Markdown.
+- `eclipses`: solar and lunar eclipses over a window — type and global maximum, the eclipsed body's sidereal sign and nakshatra, and what is observable from the chart's place.
 - `engine.py`: the shared calculation engine both tools print from — every function takes a chart and returns data; no printing, no global chart state. The planned MCP server sits on it too.
 - `orrery/check/`: accuracy harness comparing the orrery's engine with Swiss Ephemeris.
 
-## Running transits and natal
+## Running transits, natal and eclipses
 
-Both need `pyswisseph`. The `transits` wrapper (`natal` is a symlink to it) builds a Python environment in `.venv` and fetches the ephemeris files into `~/.local/share/swisseph` on first run; it runs inside a `tools` distrobox, so edit it if you have a different setup.
+All three need `pyswisseph`. The `transits` wrapper (`natal` and `eclipses` are symlinks to it) builds a Python environment in `.venv` and fetches the ephemeris files into `~/.local/share/swisseph` on first run; it runs inside a `tools` distrobox, so edit it if you have a different setup.
 
 Make a chart file (copy `examples/chart.example.json`; keep private ones in `charts/`, which git ignores):
 
@@ -27,6 +28,7 @@ Make a chart file (copy `examples/chart.example.json`; keep private ones in `cha
 ```
 ./transits --chart charts/me.json [--date YYYY-MM-DD] [--days 60] [--fast] [--tz Europe/London]
 ./natal --chart charts/me.json [--shift-minutes 55] > natal-table.md
+./eclipses --chart charts/me.json [--date YYYY-MM-DD] [--days 365] [--tz Europe/London]
 ```
 
 Instead of `--chart` you can set `MAZALOT_CHART=charts/me.json`.

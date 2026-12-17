@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Transit check / natal table. Usage: ./transits --chart PATH [--date YYYY-MM-DD] [--days N] [--fast]   (./natal --chart PATH for the natal table)
+# Transit check / natal table / eclipses report. Usage: ./transits --chart PATH [--date YYYY-MM-DD] [--days N] [--fast]   (./natal --chart PATH for the natal table, ./eclipses --chart PATH for eclipses)
 #
 # Swiss Ephemeris (pyswisseph) has no ready-made build for this machine and SteamOS has no compiler,
 # so it is compiled and run inside the `tools` distrobox. This script sets everything up the first
