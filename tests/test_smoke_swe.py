@@ -1,0 +1,116 @@
+"""The one tier that touches Swiss Ephemeris for real: natal_chart on the made-up
+example chart, and both CLIs run end to end. Runs wherever the ephemeris files are
+fetched (the wrapper and .claude/cloud/setup.sh both do it); skips, with the reason
+named, where they are not."""
+import os
+from pathlib import Path
+
+import pytest
+import swisseph as swe
+
+import engine as E
+import natal
+import transits
+
+REPO = Path(__file__).resolve().parent.parent
+EXAMPLE = REPO / "examples" / "chart.example.json"
+
+HAS_EPHE = (E.ephe_ready()
+            and os.path.exists(os.path.join(E.EPHE_PATH, "sefstars.txt"))
+            and os.path.exists(os.path.join(E.EPHE_PATH, "ast1", "se01181s.se1")))
+
+EPHE_REASON = ("ephemeris files missing from ~/.local/share/swisseph (seas_18.se1, "
+               "sefstars.txt, ast1/se01181s.se1): run ./transits once, its first step "
+               "fetches them")
+
+if os.environ.get("MAZALOT_EPHE_REQUIRED") == "1":
+    # The cloud run: .claude/cloud/setup.sh guarantees these files, so a skipped smoke
+    # tier would hide a broken setup behind a green rc. Fail collection instead.
+    if not HAS_EPHE:
+        pytest.fail(EPHE_REASON + " MAZALOT_EPHE_REQUIRED=1 forbids skipping.")
+else:
+    pytestmark = pytest.mark.skipif(not HAS_EPHE, reason=EPHE_REASON)
+
+
+# Charter: no person's chart data enters this repo. The example file is labelled
+# made-up, and this pins that label so nobody swaps real data in.
+def test_example_chart_is_labelled_madeup():
+    chart = E.load_chart(str(EXAMPLE))
+    assert "made-up" in chart.name
+
+
+def test_natal_chart_structure():
+    chart = E.load_chart(str(EXAMPLE))
+    nc = E.natal_chart(chart)
+    assert 23.0 < nc.ayan < 25.0                      # Lahiri, early 2000s
+    assert len(nc.cusps) == 12
+    assert nc.points[0][0] == "Ascendant" and nc.points[1][0] == "Midheaven"
+    assert nc.cusps[0] == pytest.approx(dict(nc.points)["Ascendant"], abs=1e-6)
+    names = [n for n, _ in nc.points]
+    assert names.index("S.Node (mean)") == 14         # inserted after the 12 POINTS rows
+    by_name = dict(nc.points)
+    assert by_name["S.Node (mean)"] == pytest.approx((by_name["N.Node (mean)"] + 180) % 360)
+    assert all(0.0 <= lon < 360.0 for lon in by_name.values())
+
+
+def test_natal_chart_southern_koch():
+    chart = E.Chart(name="S", birth_ut=(2001, 2, 3, 4.05), lat=-33.87, lon=151.21,
+                    house_system="K")
+    nc = E.natal_chart(chart)
+    assert len(nc.cusps) == 12
+    assert nc.cusps[0] == pytest.approx(dict(nc.points)["Ascendant"], abs=1e-6)
+
+
+def test_position_sun_early_january():
+    chart = E.load_chart(str(EXAMPLE))
+    lon, speed = E.position(chart.jd, swe.SUN)
+    assert 275.0 < lon < 285.0                        # the Sun, ~280° on 1 Jan
+    assert 0.9 < speed < 1.1                          # about a degree a day, direct
+
+
+def test_movers_names_match_natal_points():
+    chart = E.load_chart(str(EXAMPLE))
+    movers_names = {n for n, _ in E.movers(fast=True)}
+    natal_names = {n for n, _ in E.natal_points(chart)}
+    assert movers_names <= natal_names                # the transit comparison's contract
+    assert "Lilith(true)" in natal_names - movers_names  # listed, but not tracked
+
+
+def test_aspects_now_and_scan_sanity():
+    chart = E.load_chart(str(EXAMPLE))
+    natal = E.natal_points(chart)
+    natal_names = {n for n, _ in natal}
+    hits = E.aspects_now(chart.jd, E.movers(False), natal, orb=1.0)
+    for hit in hits:
+        assert hit.orb <= 1.0
+        assert hit.natal in natal_names
+        assert hit.aspect in {a for a, _ in E.ASPECTS}
+    events = E.scan_events(chart.jd, E.movers(False), natal, days=5)
+    for ev in events:
+        assert chart.jd <= ev.jd <= chart.jd + 5
+        assert ev.kind in ("exact", "station")
+
+
+def test_natal_cli_end_to_end(capsys, monkeypatch):
+    monkeypatch.setattr("sys.argv", ["natal", "--chart", str(EXAMPLE)])
+    natal.main()
+    out = capsys.readouterr().out
+    for section in ("# Example (made-up data): every system side by side",
+                    "## Jaimini chara karakas", "## Karakamsa",
+                    "## Rahu, Ketu and serpent nakshatras", "## Gandanta",
+                    "## Vimshottari dasha", "## At the nodal bendings",
+                    "## Worship chart (D20)", "## Past-karma chart (D60)",
+                    "## Liberation markers", "## The sky at birth",
+                    "## What depends on the birth time"):
+        assert section in out, f"natal output lost section {section!r}"
+
+
+def test_transits_cli_end_to_end(capsys, monkeypatch):
+    monkeypatch.setattr("sys.argv", ["transits", "--chart", str(EXAMPLE),
+                                     "--date", "2026-06-01", "--days", "3", "--fast",
+                                     "--tz", "UTC"])
+    transits.main()
+    out = capsys.readouterr().out
+    assert "Transits for 2026-06-01 12:00 UTC" in out
+    for section in ("Positions", "In orb now", "Exact hits and stations, next 3 days"):
+        assert section in out, f"transits output lost section {section!r}"

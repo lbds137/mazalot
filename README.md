@@ -31,6 +31,17 @@ Make a chart file (copy `examples/chart.example.json`; keep private ones in `cha
 
 Instead of `--chart` you can set `MAZALOT_CHART=charts/me.json`.
 
+## Tests
+
+`pytest` runs the suite in `tests/` against the shared `.venv` (all made-up data; every chart fixture is synthetic):
+
+```
+~/.local/share/mise/shims/uv pip install --python .venv/bin/python -r requirements-dev.txt
+.venv/bin/python -m pytest tests/ -q
+```
+
+On the cloud VM the same suite runs from `.claude/cloud/suite.md` (setup: `.claude/cloud/setup.sh`); `cloud-test` drives it and records the green stamp.
+
 ## License
 
 MIT, see `LICENSE`. Astronomy Engine (Don Cross) is MIT; the orrery's place list is GeoNames (CC BY 4.0).

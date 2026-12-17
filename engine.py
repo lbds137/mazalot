@@ -148,7 +148,7 @@ def load_chart(path=None) -> Chart:
     tz = raw.get("tz", "UTC")
     try:
         ZoneInfo(tz)
-    except (KeyError, ValueError) as e:
+    except (KeyError, ValueError, TypeError) as e:
         raise ValueError(f"Unknown time zone {tz!r} in chart file {path}.") from e
     return Chart(name=raw.get("name", ""), lat=lat, lon=lon, house_system=hs, tz=tz,
                  birth_ut=(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60 + dt.second / 3600))
@@ -159,7 +159,7 @@ def with_tz(chart, tz) -> Chart:
     before the caller has printed anything."""
     try:
         ZoneInfo(tz)
-    except (KeyError, ValueError) as e:
+    except (KeyError, ValueError, TypeError) as e:
         raise ValueError(f"Unknown time zone {tz!r}.") from e
     return replace(chart, tz=tz)
 
@@ -200,7 +200,7 @@ def now_jd() -> float:
 
 
 def diff(a, b) -> float:
-    """Signed angle a - b in (-180, 180]."""
+    """Signed angle a - b in [-180, 180): at opposition both orders give -180."""
     return (a - b + 180) % 360 - 180
 
 

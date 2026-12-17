@@ -6,3 +6,4 @@ node_modules/
 charts/*.json
 !charts/*.example.json
 *.chart.json
+.pytest_cache/
