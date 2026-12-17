@@ -10,6 +10,7 @@ import transits
 
 
 def test_cli_rejects_days_out_of_range(monkeypatch):
+    monkeypatch.delenv("MAZALOT_CHART", raising=False)
     monkeypatch.setattr(sys, "argv", ["transits", "--days", "0"])
     with pytest.raises(SystemExit) as e:
         transits.main()

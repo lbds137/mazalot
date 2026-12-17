@@ -479,7 +479,9 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     """Exact hits and stations in the `days` after Julian day `jd0`.
 
     Walks forward in `step`-day increments and bisects each crossing — the resolution the
-    CLI has always used. A step that contains a station is split at the station time
+    CLI has always used. The walk covers `int(days / step)` full steps: a window that
+    `step` does not divide ends early, so pass a step that divides `days` for exact
+    coverage. A step that contains a station is split at the station time
     before the aspect scan: the approach and the retreat can each cross an aspect angle
     while the step's endpoints sit on the same side, which the endpoint test alone would
     miss. A touch exactly at the station turns into a shared boundary zero — but only
@@ -495,6 +497,8 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     if days / step > MAX_SCAN_STEPS:
         raise ChartError(f"days/step must stay at or under the scan cap of {MAX_SCAN_STEPS} "
                          f"steps, got {days}/{step}.")
+    if days / step < 1:
+        raise ChartError(f"step must not be larger than days, got days={days}, step={step}.")
     events = []
     n = int(days / step)
     for tname, body in moving:

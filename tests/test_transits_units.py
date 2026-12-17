@@ -175,6 +175,31 @@ def test_scan_events_rejects_a_step_count_past_the_cap():
         E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=120, step=0.005)
 
 
+def test_scan_events_rejects_a_step_coarser_than_the_window():
+    """A step larger than the window (or an infinite one) leaves no step to walk;
+    the answer must be an error, not a silent empty list."""
+    with pytest.raises(E.ChartError, match=r"step must not be larger than days"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=10, step=30.5)
+    with pytest.raises(E.ChartError, match=r"step must not be larger than days"):
+        E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)], days=10, step=float("inf"))
+
+
+def test_scan_events_accepts_a_fine_step_under_the_steps_cap(monkeypatch):
+    """The inclusive side of the steps cap, at a fine sampling: 1/8192 is exact
+    in binary, so the ratio lands on 8192 steps, under the cap."""
+    patch_positions(monkeypatch, {})
+    assert E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)],
+                         days=1, step=1 / 8192) == []
+
+
+def test_scan_events_accepts_the_steps_cap_boundary(monkeypatch):
+    """days at the window cap and the default step land on exactly MAX_SCAN_STEPS
+    steps — the coarsest walk the scan still accepts at full length."""
+    patch_positions(monkeypatch, {})
+    assert E.scan_events(2460000.0, [("Mars", swe.MARS)], [("Sun", 95.0)],
+                         days=E.MAX_SCAN_DAYS, step=0.25) == []
+
+
 def test_scan_events_reports_two_natal_points_sharing_a_target(monkeypatch):
     """Two natal points whose aspect targets coincide as floats (35 + 60 == 155 - 60)
     are two distinct labelled hits; the boundary dedupe keys on the hit's identity,
