@@ -362,6 +362,13 @@ def bisect(f, lo, hi) -> float:
     return (lo + hi) / 2
 
 
+# Window for calling two crossing times the same event: bisection's 40 iterations stall a
+# few 1e-7 short of their target at Julian-day magnitudes (float spacing ~5e-10 at 2.4e6;
+# measured 1.452e-7 d apart in the station-tangency repro), so an exact touch found from
+# either side of a shared boundary lands that far apart. Far below any separable event pair.
+BISECT_TIME_EPS = 1e-6
+
+
 # ---------------------------------------------------------------- positions
 
 
@@ -458,13 +465,16 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
     CLI has always used. A step that contains a station is split at the station time
     before the aspect scan: the approach and the retreat can each cross an aspect angle
     (or touch it exactly) while the step's endpoints sit on the same side, which the
-    endpoint test alone would miss. Assumes at most one station per step. Ordered by
-    body, then time; sort by jd for display.
+    endpoint test alone would miss. The station time itself is known only to bisect's
+    precision, so a crossing inside that gap of the station may land in the neighbouring
+    half — inside the dedupe window, so no output changes. Assumes at most one station
+    per step. Ordered by body, then time; sort by jd for display.
     """
     events = []
     n = int(days / step)
     for tname, body in moving:
         prev_lon, prev_speed = position(jd0, body)
+        last_hit = {}   # target longitude -> last recorded exact time, for BISECT_TIME_EPS
         for i in range(1, n + 1):
             jd = jd0 + i * step
             lon, speed = position(jd, body)
@@ -480,15 +490,15 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
                 for aname, angle in ASPECTS:
                     for sgn in ((1,) if angle in (0, 180) else (1, -1)):
                         target = nlon + sgn * angle
-                        found = []
                         for (t_a, lon_a), (t_b, lon_b) in zip(windows, windows[1:]):
                             a, b = diff(lon_a, target), diff(lon_b, target)
                             if (a > 0) != (b > 0) and abs(a) < 10 and abs(b) < 10:
                                 t = bisect(lambda x: diff(position(x, body)[0], target), t_a, t_b)
-                                if any(abs(t - u) < 1e-6 for u in found):
-                                    continue   # a touch exactly at the station fires in both half-windows;
-                                    # bisect stalls a few 1e-7 short of it at jd magnitudes (measured 1.5e-7)
-                                found.append(t)
+                                prev = last_hit.get(target)
+                                if prev is not None and abs(t - prev) < BISECT_TIME_EPS:
+                                    continue   # a touch exactly at the station (or a step
+                                    # boundary) fires on both sides of the shared endpoint
+                                last_hit[target] = t
                                 events.append(TransitEvent(jd=t, kind="exact", body=tname,
                                                            retro=position(t, body)[1] < 0,
                                                            aspect=aname, natal=nname, natal_lon=nlon))
@@ -645,7 +655,7 @@ def hora(chart, ut) -> tuple:
     phi = math.radians(chart.lat)
     if abs(math.cos(phi)) < 1e-9:
         raise CircumpolarError("At the pole the Sun stays on one side of the horizon for "
-                         "months around this date; the planetary hour has no answer here.")
+                               "months around this date; the planetary hour has no answer here.")
     # The standard sunrise formula (h0 = SUNRISE_ALTITUDE): rise_trans's own horizon.
     # The declination is read at jd, but the sunrise anchoring the hour can be up to a
     # day earlier: a birth late on the last day before polar night (or midnight sun)
@@ -655,10 +665,10 @@ def hora(chart, ut) -> tuple:
         / (math.cos(phi) * math.cos(decl))
     if cos_h0 >= 1:
         raise CircumpolarError(f"The Sun never rises at latitude {chart.lat} on this date "
-                         f"(polar night); the planetary hour has no answer here.")
+                               f"(polar night); the planetary hour has no answer here.")
     if cos_h0 <= -1:
         raise CircumpolarError(f"The Sun never sets at latitude {chart.lat} on this date "
-                         f"(midnight sun); the planetary hour has no answer here.")
+                               f"(midnight sun); the planetary hour has no answer here.")
     event = lambda start, kind: _rise_event(chart, start, kind)
     rise = event(jd - 1, swe.CALC_RISE)
     if event(rise + 0.01, swe.CALC_RISE) <= jd:
@@ -671,8 +681,8 @@ def hora(chart, ut) -> tuple:
         # and an hour number in the millions) instead of failing; the anchor check is
         # the invariant the hour math below assumes
         raise CircumpolarError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
-                         f"latitude {chart.lat} on this date; the planetary hour has no "
-                         f"answer here.")
+                               f"latitude {chart.lat} on this date; the planetary hour has no "
+                               f"answer here.")
     day = DAY_RULERS[swe.day_of_week(rise)]
     if jd < sset:
         n = int((jd - rise) / ((sset - rise) / 12))
@@ -688,8 +698,8 @@ def _rise_event(chart, start, kind) -> float:
                      start, swe.SUN, kind, chart.geo)
     if res < 0 or not tret[0]:
         raise CircumpolarError(f"No sunrise or sunset found at latitude {chart.lat} "
-                         f"(the Sun is circumpolar there around this date); the "
-                         f"planetary hour has no answer here.")
+                               f"(the Sun is circumpolar there around this date); the "
+                               f"planetary hour has no answer here.")
     return tret[0]
 
 

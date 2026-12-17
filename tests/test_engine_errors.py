@@ -223,6 +223,26 @@ def test_birth_sensitivity_lets_other_hora_failures_propagate(monkeypatch):
         E.birth_sensitivity(chart(0.0, "E"), (2026, 12, 21, 12.0))
 
 
+def test_rulers_or_none_swallows_only_circumpolar(monkeypatch):
+    """Both printers' downlabelling seam, pinned directly on both paths: the
+    circumpolar family answers (None, None); any other ChartError propagates. A
+    direct pin on the seam stops either caller drifting back to an inline
+    except ChartError."""
+    c = chart(0.0, "E")
+
+    def circumpolar(chart, ut):
+        raise E.CircumpolarError("polar night")
+
+    def broken(chart, ut):
+        raise E.ChartError("Finding a sunrise or sunset failed: ephemeris file missing.")
+
+    monkeypatch.setattr(E, "hora", circumpolar)
+    assert E._rulers_or_none(c, (2026, 12, 21, 12.0)) == (None, None)
+    monkeypatch.setattr(E, "hora", broken)
+    with pytest.raises(E.ChartError, match="ephemeris file missing"):
+        E._rulers_or_none(c, (2026, 12, 21, 12.0))
+
+
 def test_sky_data_wraps_fixstar2_ut(monkeypatch):
     def boom(*args):
         raise swe.Error("no star file")
