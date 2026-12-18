@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
+import swisseph as swe
 
 import engine as E
 
@@ -139,6 +140,16 @@ def test_chara_karakas_rank_by_degree():
     assert E.chara_karakas(sid) == ["Moon", "Jupiter", "Mercury", "Venus", "Sun", "Saturn", "Mars"]
 
 
+def test_karakamsa_cotenants_excludes_true_points():
+    # N.Node (true) shares the Sun's D9 sign, but the "true" filter drops it —
+    # this row pins the filter. The Sun sits at 100.5, clear of the 100.0 pada
+    # boundary (10.0 // (30/9) floors to pada 2), so Sun, Moon and the true node
+    # are all in D9 Cancer's third pada (sign 6).
+    sid = {"Ascendant": 10.0, "Sun": 100.5, "Moon": 103.0, "N.Node (true)": 101.0,
+           "Mars": 250.0}
+    assert E.karakamsa_cotenants(sid, "Sun") == ["Moon"]
+
+
 EQUAL_CUSPS = tuple(i * 30.0 for i in range(12))
 
 
@@ -247,3 +258,24 @@ def test_vimshottari_after_the_cycle():
     assert vt.current_start == 0.0
     assert vt.antars == []
     assert not any(m.current for m in vt.mahas)
+
+
+# ---------------------------------------------------------------- name tables and the sid frame
+
+def test_bodies_derived_from_points():
+    """BODIES is derived from POINTS (mover names, minus the table-only rows, plus the
+    four asteroids); the byte-equality pin for that derivation."""
+    assert E.BODIES == [
+        ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
+        ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
+        ("Uranus", swe.URANUS), ("Neptune", swe.NEPTUNE), ("Pluto", swe.PLUTO),
+        ("Chiron", swe.CHIRON), ("N.Node", swe.MEAN_NODE),
+        ("Lilith(mean)", swe.MEAN_APOG), ("Lilith(true)", swe.OSCU_APOG),
+        ("Ceres", swe.CERES), ("Pallas", swe.PALLAS), ("Juno", swe.JUNO), ("Vesta", swe.VESTA),
+    ]
+
+
+def test_natal_chart_sid_property():
+    nc = E.NatalChart(ayan=10.0, cusps=(), points=[("Ascendant", 95.0), ("Moon", 5.0)],
+                      mean_node=0.0)
+    assert nc.sid == {"Ascendant": 85.0, "Moon": 355.0}

@@ -19,15 +19,12 @@ from datetime import date, datetime
 import engine as E
 
 
-fmt = E.fmt
-
-
 def transit_line(ev):
     """The exact-hit / station wording transits.py prints, as a bare line."""
     if ev.kind == "station":
-        return f"{ev.body} {'stations retrograde' if ev.retro else 'stations direct'} at {fmt(ev.lon)}"
+        return f"{ev.body} {'stations retrograde' if ev.retro else 'stations direct'} at {E.fmt(ev.lon)}"
     retro = " (retrograde)" if ev.retro else ""
-    return f"{ev.body} {ev.aspect} natal {ev.natal} ({fmt(ev.natal_lon)}){retro}"
+    return f"{ev.body} {ev.aspect} natal {ev.natal} ({E.fmt(ev.natal_lon)}){retro}"
 
 
 def transit_lines(events, tz):

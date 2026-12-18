@@ -52,9 +52,10 @@ def main():
     if not E.ephe_ready():
         sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./natal), it fetches them.")
 
-    ayan, cusps, pts, node = E.natal_chart(chart)
+    nc = E.natal_chart(chart)
+    ayan, cusps, pts, node = nc
     p = dict(pts)
-    sid = {n: (lon - ayan) % 360 for n, lon in pts}
+    sid = nc.sid
     asc_sign = int(p["Ascendant"] // 30)
     lagna = int(sid["Ascendant"] // 30)
     hname = E.HOUSE_NAMES.get(chart.house_system, chart.house_system)
@@ -90,8 +91,7 @@ def main():
 
     ak = ranked[0]
     kk = SIGNS[E.navamsa_sign(sid[ak])]
-    d9_kk = E.navamsa_sign(sid[ak])
-    there = [n for n in sid if n != ak and "true" not in n and E.navamsa_sign(sid[n]) == d9_kk]
+    there = E.karakamsa_cotenants(sid, ak)
     print("\n## Karakamsa\n")
     print(f"D9 sign of the Atmakaraka ({ak}): **{kk}**. Also in D9 {kk}: {', '.join(there) or 'nothing'}. "
           "The sign holds at either birth time; its D9 house depends on the D9 lagna.")

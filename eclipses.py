@@ -19,9 +19,6 @@ from datetime import datetime
 import engine as E
 
 
-fmt = E.fmt
-
-
 def nak_str(sid):
     name, pada, lord, deity = E.nakshatra_of(sid)
     return f"{name} {pada} ({lord}; {deity})"
@@ -137,7 +134,7 @@ def main():
         t = E.dt_of(ev.jd, tz)
         pen = " (barely visible — the Moon only grazes the penumbra)" if ev.type == "penumbral" else ""
         print(f"\n{t:%a %Y-%m-%d %H:%M %Z}  {ev.type} {ev.kind} eclipse{pen}")
-        print(f"  {body} {fmt(lum)} sidereal {fmt(sid)}, nakshatra {nak_str(sid)}")
+        print(f"  {body} {E.fmt(lum)} sidereal {E.fmt(sid)}, nakshatra {nak_str(sid)}")
         print(f"  {visibility(ev, tz)}")
     if not evs:
         print("\n  nothing in this window")

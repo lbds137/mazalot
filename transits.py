@@ -18,9 +18,6 @@ from datetime import datetime
 import engine as E
 
 
-fmt = E.fmt
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--chart", help="natal chart JSON file (default: $MAZALOT_CHART)")
@@ -65,8 +62,8 @@ def main():
     angles = dict(natal)
     for name, body in E.BODIES:
         lon, speed = E.position(jd0, body)
-        print(f"  {name:13s} {fmt(lon)} {'R' if speed < 0 else ' '}    natal {fmt(angles[name])}")
-    print(f"  {'natal angles':13s} Asc {fmt(angles['Asc'])}, MC {fmt(angles['MC'])}")
+        print(f"  {name:13s} {E.fmt(lon)} {'R' if speed < 0 else ' '}    natal {E.fmt(angles[name])}")
+    print(f"  {'natal angles':13s} Asc {E.fmt(angles['Asc'])}, MC {E.fmt(angles['MC'])}")
 
     print(f"\nIn orb now (within {args.orb}°)")
     rows = []
@@ -83,10 +80,10 @@ def main():
     out = []
     for ev in E.scan_events(jd0, moving, natal, args.days):
         if ev.kind == "station":
-            text = f"{ev.body} {'stations retrograde' if ev.retro else 'stations direct'} at {fmt(ev.lon)}"
+            text = f"{ev.body} {'stations retrograde' if ev.retro else 'stations direct'} at {E.fmt(ev.lon)}"
         else:
             retro = " (retrograde)" if ev.retro else ""
-            text = f"{ev.body} {ev.aspect} natal {ev.natal} ({fmt(ev.natal_lon)}){retro}"
+            text = f"{ev.body} {ev.aspect} natal {ev.natal} ({E.fmt(ev.natal_lon)}){retro}"
         out.append((ev.jd, text))
     for t, text in sorted(out):
         print(f"  {E.dt_of(t, tz):%a %Y-%m-%d %H:%M}  {text}")

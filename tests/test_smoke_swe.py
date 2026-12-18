@@ -55,6 +55,13 @@ def test_natal_chart_structure():
     assert all(0.0 <= lon < 360.0 for lon in by_name.values())
 
 
+def test_natal_chart_sid_matches_tropical_minus_ayan():
+    chart = E.load_chart(str(EXAMPLE))
+    nc = E.natal_chart(chart)
+    for n, lon in nc.points:
+        assert nc.sid[n] == pytest.approx((lon - nc.ayan) % 360, abs=1e-9)
+
+
 def test_natal_chart_southern_koch():
     chart = E.Chart(name="S", birth_ut=(2001, 2, 3, 4.05), lat=-33.87, lon=151.21,
                     house_system="K")

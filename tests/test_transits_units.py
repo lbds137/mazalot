@@ -267,3 +267,15 @@ def test_hora_nighttime(monkeypatch):
     monkeypatch.setattr(E.swe, "julday", lambda *ut: 101.0)
     # 101.0 is 0.42 days past sunset, in a 0.667-day night: hour 12+7=19, Monday+19 -> Venus.
     assert E.hora(CHART, (2000, 1, 1, 12.0)) == ("Moon", "Venus")
+
+
+def test_ingresses_wraps_exact_360_sid(monkeypatch):
+    """-1e-16 sidereal is exactly 360.0 after the % 360, and int(360.0 // 30) is 12 —
+    an out-of-range sign index that used to raise a spurious non-adjacent-sign
+    ChartError. The wrapped index makes 360.0 sign 0: a forward 11 -> 0 crossing."""
+    jd0 = 2460000.0
+    monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
+    monkeypatch.setattr(E, "position",
+                        lambda jd, body: ((-1.0 if jd == jd0 else -1e-16), 0.0))
+    events = E.ingresses(jd0, [("Sun", swe.SUN)], 1)
+    assert [(e.from_sign, e.to_sign) for e in events] == [(11, 0)]

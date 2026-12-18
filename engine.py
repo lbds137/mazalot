@@ -67,18 +67,6 @@ def fmt(lon) -> str:
 
 # The mean node: the one tracked body that is always retrograde.
 NODE_NAME = "N.Node"
-# Chiron's range: valid roughly 675–4650 CE in the seed data (JD
-# 1967601.5–3419437.5); with the fetched seas_18.se1 the practical range is
-# roughly 1800–2400. Outside either, position() raises ChartError naming the
-# JD limit or the missing seas_XX file.
-BODIES = [
-    ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
-    ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
-    ("Uranus", swe.URANUS), ("Neptune", swe.NEPTUNE), ("Pluto", swe.PLUTO),
-    ("Chiron", swe.CHIRON), (NODE_NAME, swe.MEAN_NODE),
-    ("Lilith(mean)", swe.MEAN_APOG), ("Lilith(true)", swe.OSCU_APOG),
-    ("Ceres", swe.CERES), ("Pallas", swe.PALLAS), ("Juno", swe.JUNO), ("Vesta", swe.VESTA),
-]
 POINTS = [
     ("Sun", swe.SUN), ("Moon", swe.MOON), ("Mercury", swe.MERCURY), ("Venus", swe.VENUS),
     ("Mars", swe.MARS), ("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN),
@@ -88,6 +76,22 @@ POINTS = [
     ("Lilith (mean)", swe.MEAN_APOG), ("Lilith (interp.)", swe.INTP_APOG), ("Lilith (true)", swe.OSCU_APOG),
     ("Asteroid 1181 Lilith", swe.AST_OFFSET + 1181),  # needs ast1/se01181s.se1 (ephe.scryr.io/ephe/ast1/)
 ]
+# The transit report's shorter mover names for the bodies the natal table names longer
+# (the mean node and the two Liliths); every other listed name is its own mover name.
+MOVER_NAME = {"N.Node (mean)": NODE_NAME, "Lilith (mean)": "Lilith(mean)",
+              "Lilith (true)": "Lilith(true)"}
+# In the natal table but never tracked as movers: the true node and interp. Lilith (the
+# osculating apogee swings by degrees within a month) and the asteroid (needs the ast1
+# file).
+_TABLE_ONLY = {"N.Node (true)", "Lilith (interp.)", "Asteroid 1181 Lilith"}
+# Tracked in the transit report but not listed in the natal table.
+_MOVER_ONLY = [("Ceres", swe.CERES), ("Pallas", swe.PALLAS), ("Juno", swe.JUNO),
+               ("Vesta", swe.VESTA)]
+# Chiron's range: valid roughly 675–4650 CE in the seed data (JD
+# 1967601.5–3419437.5); with the fetched seas_18.se1 the practical range is
+# roughly 1800–2400. Outside either, position() raises ChartError naming the
+# JD limit or the missing seas_XX file.
+BODIES = [(MOVER_NAME.get(n, n), b) for n, b in POINTS if n not in _TABLE_ONLY] + _MOVER_ONLY
 FAST = {"Sun", "Moon", "Mercury", "Venus"}
 # The true (osculating) apogee swings by degrees within a month; it is listed, not tracked.
 UNTRACKED = {"Lilith(true)"}
@@ -434,6 +438,11 @@ class NatalChart(NamedTuple):
     points: list       # [(name, longitude)] — angles first, then bodies, S.Node after N.Node (mean)
     mean_node: float
 
+    @property
+    def sid(self) -> dict:
+        """{name: sidereal longitude} of points, the engine-wide Lahiri frame."""
+        return {n: (lon - self.ayan) % 360 for n, lon in self.points}
+
 
 def natal_chart(chart) -> NatalChart:
     """Tropical natal data: ayanamsa, house cusps, all listed points, mean node longitude."""
@@ -618,10 +627,10 @@ def ingresses(jd0, moving, days) -> list:
     events = []
     n = int(days / INGRESS_WALK_STEP)
     for name, body in moving:
-        fa = int(_sid(jd0, body) // 30)
+        fa = int(_sid(jd0, body) // 30) % 12
         for i in range(1, n + 1):
             jd = jd0 + i * INGRESS_WALK_STEP
-            fb = int(_sid(jd, body) // 30)
+            fb = int(_sid(jd, body) // 30) % 12
             if fb == fa:
                 continue
             if fb == (fa + 1) % 12:          # forward crossing
@@ -911,6 +920,13 @@ def chara_karakas(sid) -> list:
     return sorted(classical, key=lambda n: -(sid[n] % 30))
 
 
+def karakamsa_cotenants(sid, ak) -> list:
+    """Names in `sid` sharing the Atmakaraka `ak`'s D9 sign, bar `ak` itself and the
+    true (osculating) points."""
+    d9 = navamsa_sign(sid[ak])
+    return [n for n in sid if n != ak and "true" not in n and navamsa_sign(sid[n]) == d9]
+
+
 # ---------------------------------------------------------------- dasha, hora, liberation, sky
 
 
@@ -1050,7 +1066,7 @@ def birth_sensitivity(chart, ut) -> BirthSensitivity:
     """What depends on the birth time, at `ut` (which need not be the chart's birth moment):
     the ascendant in each system, Mahapurusha yogas and the planetary hour."""
     nc = natal_chart(replace(chart, birth_ut=ut))
-    sid = {n: (lon - nc.ayan) % 360 for n, lon in nc.points}
+    sid = nc.sid
     lagna = int(sid["Ascendant"] // 30)
     yogas = []
     for planet, (yoga, signs, exalt) in MAHAPURUSHA.items():
