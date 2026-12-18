@@ -631,7 +631,7 @@ function pointCard(sel, L) {
   if (!n) return ring || overview(L);
   const pl = PL(id);
   let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${noteHTML(pointNote(id)) || NO_NOTES}`);
-  const asp = NATAL_ASPECTS.filter(a => a.p1 === id || a.p2 === id).sort((x, y) => x.orbVal - y.orbVal).map(a => tr([`${a.glyph} ${a.type}`, nm(a.p1 === id ? a.p2 : a.p1), a.orb], `class="click" data-natasp="${a.id}"`));
+  const asp = NATAL_ASPECTS.filter(a => a.p1 === id || a.p2 === id).sort((x, y) => x.orbVal - y.orbVal).map(a => tr([`${a.glyph} ${a.type}`, nm(a.p1 === id ? a.p2 : a.p1), a.orb], `class="click" tabindex="0" data-natasp="${a.id}"`));
   if (asp.length) h += box('Natal aspects', table(['Aspect', 'With', 'Orb'], asp));
   return h;
 }
@@ -662,21 +662,21 @@ function positions(L) {
   const pts = L.outer && L.name !== 'draconic' && L.name !== 'return' ? L.outer : L.inner;
   if (LAYERS[L.name].n) {
     const n = LAYERS[L.name].n;
-    for (const p of L.inner) { const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1; rows.push(tr([glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), SIGNS[v.sign], tu() ? '—' : h, v.deity ? `${esc(v.deity)}` : '', v.edge != null ? v.edge.toFixed(2) + '°' : ''], `class="click" data-key="${p.key}" data-id="${p.id}"`)); }
+    for (const p of L.inner) { const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1; rows.push(tr([glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), SIGNS[v.sign], tu() ? '—' : h, v.deity ? `${esc(v.deity)}` : '', v.edge != null ? v.edge.toFixed(2) + '°' : ''], `class="click" tabindex="0" data-key="${p.key}" data-id="${p.id}"`)); }
     return box(`${L.name} positions`, table(['Point', 'Natal sidereal', `${L.name} sign`, 'House', n >= 12 ? 'Deity' : '', n >= 12 ? 'To edge' : ''], rows) + (n >= 12 ? '<p class="tiny">"To edge" is the distance to the next part: under about 0.1° can move with another ayanamsa; the lagna moves a part in a few minutes of birth time.</p>' : ''));
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
-    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" data-key="${p.key}" data-id="${p.id}"`));
+    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="0" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
   if (L.name === 'return') extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
   return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra;
 }
 function aspectsPane(L) {
-  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
-  const rows = (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
+  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="0" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
+  const rows = (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="0" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>');
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));
   return h;
@@ -946,8 +946,10 @@ function chartRender(app) {
   ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() ? layerBar() : `<nav class="layers">${group('Natal')}${group('Divisional')}${group('Timing')}</nav>`}${controls}${MOB() && S.thrOpen ? threadsPanel() : ''}
   <div class="grid"><div class="card wheelwrap">${chartView(L)}<div class="caption">${S.view === 'diamond' && !tu() ? 'North Indian diamond · whole sign from ' + SIGNS[Math.floor(E.norm(L.asc) / 30)] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${esc(L.caption)} · <span class="muted">${esc(LAYERS[S.layer].desc)}</span></div><div class="legend"><span><span style="color:var(--gold)">━</span> conjunction</span><span><span style="color:var(--rose)">━</span> square · opposition</span><span><span style="color:var(--teal)">━</span> trine</span><span><span style="color:var(--blue)">━</span> sextile</span>${L.outer ? `<span><span style="color:var(--blue)">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : S.layer === 'return' ? 'natal' : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div></div>
   <div class="card"><div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>
-  <footer>Positions: Astronomy Engine (Don Cross), computed live in this page from the birth data you entered. Mean Lilith is the mean lunar apogee projected onto the ecliptic; true Lilith is osculating (typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model). Mean and true nodes; Lahiri ayanamsa; Placidus houses (whole sign near the polar circles, where Placidus is undefined). D12 and D20 deities from Brihat Parashara Hora Shastra. Charts are saved in this browser only. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0).</footer>`;
+  <footer>Positions: Astronomy Engine (Don Cross), computed live in this page from the birth data you entered. Mean Lilith is the mean lunar apogee projected onto the ecliptic; true Lilith is osculating (typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model). Mean and true nodes; Lahiri ayanamsa; Placidus houses (whole sign near the polar circles, where Placidus is undefined). D12 and D20 deities from Brihat Parashara Hora Shastra. Charts are saved in this browser only. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0).${SOURCE}</footer>`;
 }
+// the page's source and licence, shown in both footers (the chart's and the birth form's)
+const SOURCE = ' · <a href="https://github.com/lbds137/mazalot" rel="noopener">Source</a> (AGPL-3.0).';
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); }
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-view],[data-zoom],[data-station],[data-rsub],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],#nowbtn,#allbtn');
@@ -980,6 +982,22 @@ document.addEventListener('click', ev => {
   else if (t.dataset.layerstep) KEEP = '[data-layerstep="' + t.dataset.layerstep + '"]';
   else if (t.dataset.layer) KEEP = '[data-layer="' + t.dataset.layer + '"]';
   persist(); render();
+});
+// Keyboard bridge for the click rows (the tabbable table rows with class "click"): Enter or Space on a focused row
+// does what a click on that row does. It only turns the key into a click; the delegate above still does the routing.
+const ROW_ATTRS = ['asp', 'natasp', 'key']; // the action attributes those rows carry
+const ROW_ACTION = ROW_ATTRS.map(k => '[data-' + k + ']').join(',');
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    const t = ev.target && ev.target.closest && ev.target.closest('.click');
+    if (!t || !t.matches(ROW_ACTION) || ev.target.closest('a,button,input,select,textarea')) return; // links and controls keep their own keys
+    // the click re-renders the page, which drops focus: focus what it produced. The row itself if it is still on the page;
+    // selecting a row normally replaces the list with its card, so then the card's Back button, else its Close button.
+    const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}.click[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
+    ev.preventDefault(); t.click();
+    const to = document.querySelector(again) || document.querySelector('.pane [data-selback]') || document.querySelector('[data-selclose]');
+    if (to) to.focus({ preventScroll: true }); // nothing to focus: focus stays where the render put it
+  }
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
@@ -1144,7 +1162,7 @@ function formHTML() {
     <p id="formerr" class="err" role="alert">${esc(f.err || '')}</p>
     <div class="row"><button class="chip on" type="submit">Save and open</button>${CHARTS.length ? '<button class="chip" type="button" data-act="cancel">Cancel</button>' : ''}<button class="chip" type="button" data-act="import">Import a chart file</button></div>
   </form></div>
-  <footer>Charts you save stay in this browser only. You can also drop a chart file anywhere on this page. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0), stored inside this page.</footer>`;
+  <footer>Charts you save stay in this browser only. You can also drop a chart file anywhere on this page. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0), stored inside this page.${SOURCE}</footer>`;
 }
 // read the form into a record, or an error message
 function readForm(form) {

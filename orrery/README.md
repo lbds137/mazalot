@@ -1,6 +1,6 @@
 # Orrery
 
-`orrery.html` is one self-contained page (about 1.2 MB, most of it the offline place list): open it in a browser, enter any birth data, and it draws the chart wheel with every layer (tropical, sidereal Lahiri, draconic, the divisional charts D2 to D144, transits, secondary progressions, solar return), the Vimshottari dashas, nakshatras and gandanta, Agrippa's lunar mansions and Behenian stars, the Lilith and node threads, natal aspects and houses. It needs no server and no network except an optional web-font link (the page works without it); the place search and everything else work fully offline. Nothing leaves the page: charts are kept in this browser's localStorage.
+`orrery.html` is one self-contained page (about 1.2 MB, most of it the offline place list): open it in a browser, enter any birth data, and it draws the chart wheel with every layer (tropical, sidereal Lahiri, draconic, the divisional charts D2 to D144, transits, secondary progressions, solar return), the Vimshottari dashas, nakshatras and gandanta, Agrippa's lunar mansions and Behenian stars, the Lilith and node threads, natal aspects and houses. It needs no server and no network; the place search and everything else work fully offline. Nothing leaves the page: charts are kept in this browser's localStorage.
 
 ## Provenance
 
@@ -108,7 +108,7 @@ To rebuild or change the cutoff: `python3 build/build-cities.py --min-pop 22000`
 
 - [x] Credit: "Original orrery by Lammy / Nevae." (the form she chose, Nevae 2026-12-16: credit is optional; a plain line is used). Open-sourcing is OK'd by her. License: AGPL-3.0 (whole repo switched from MIT, Nevae 2026-12-17 via Lila: "doesn't care").
 - [x] `check/ref.json` rebuilt from neutral dates (2000-01-01, 2010-06-21, 2024-04-08 at 12:00 UT, plus a 97.3-day grid over 1900 to 2100) with `check/swe_ref.py`; it no longer holds any personal birth moment.
-- [ ] Make the Aspects and Positions list rows keyboard-reachable (today only tap/click selects them; deferred 2026-12-15, "if this ever goes public we should fix that").
+- [x] Make the Aspects and Positions list rows keyboard-reachable (shipped pre-public on 2026-12-17: Tab reaches each row, Enter or Space selects it, and the focused row shows an outline).
 
 ## Ideas
 

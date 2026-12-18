@@ -1,5 +1,7 @@
 
 :focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+/* click rows (list rows that select) take keyboard focus: their ring is drawn just inside the row, not 2px outside it */
+.click:focus-visible{outline:2px solid var(--gold); outline-offset:-2px}
 .formcard{max-width:640px; margin:18px auto; padding:20px 22px}
 .formcard h2{font-family:var(--serif); font-size:26px; margin:0 0 4px}
 .formcard .intro{margin:0 0 6px; color:var(--muted); font-size:14px}
