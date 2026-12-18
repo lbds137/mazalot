@@ -70,6 +70,15 @@ def test_diff_roundtrip_property():
             assert b == (a - d) % 360
 
 
+def test_norm360_wraps_exact_360():
+    # x % 360 of a tiny negative dividend (e.g. -1e-16) rounds to exactly 360.0, which
+    # the producers read back as 0.0; every other longitude passes through untouched.
+    assert E.norm360(360.0) == 0.0
+    assert E.norm360(0.0) == 0.0
+    assert E.norm360(359.999) == 359.999
+    assert E.norm360((-1e-16) % 360) == 0.0
+
+
 def test_bisect_finds_sign_changes():
     assert E.bisect(lambda x: x - 0.7, 0, 1) == pytest.approx(0.7, rel=1e-9)
     assert E.bisect(lambda x: 0.3 - x, 0, 1) == pytest.approx(0.3, rel=1e-9)
@@ -141,10 +150,10 @@ def test_chara_karakas_rank_by_degree():
 
 
 def test_karakamsa_cotenants_excludes_true_points():
-    # N.Node (true) and Lilith (true) share the Sun's D9 sign, but the "true" filter
-    # drops them — these rows pin the filter against both real natal names. The Sun
-    # sits at 100.5, clear of the 100.0 pada boundary (the un-fixed value 100.0's
-    # in-sign offset of 10.0 floors to pada 2 under float 30/9), so Sun, Moon and the
+    # N.Node (true) and Lilith (true) share the Sun's D9 sign, but the filter's set of
+    # true points drops them — these rows pin the filter against both real natal names.
+    # The Sun sits at 100.5, clear of the 100.0 pada boundary (at 100.0 the in-sign
+    # offset of 10.0 floors to pada 2 under float 30/9), so Sun, Moon and the
     # true node all fall in Cancer's fourth navamsa, D9 Libra (sign 6).
     sid = {"Ascendant": 10.0, "Sun": 100.5, "Moon": 103.0, "N.Node (true)": 101.0,
            "Lilith (true)": 101.0, "Mars": 250.0}

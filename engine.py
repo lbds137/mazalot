@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Shared engine for mazalot: every calculation takes a Chart and returns data.
 
-No printing and no module-level chart state: the CLI tools (transits.py, natal.py) and,
-later, the MCP server are thin printers and servers over this module. Formatted strings
+No printing and no module-level chart state: the CLI tools (transits.py, natal.py) and
+the MCP server are thin printers and servers over this module. Formatted strings
 belong to the printers; here everything comes back as numbers, tuples and names.
 """
 import json
@@ -268,7 +268,7 @@ def _checked_zone(tz) -> str:
 
 
 def chart_from_args(name, datetime_utc, lat, lon, house_system=None, tz="UTC") -> Chart:
-    """A Chart from external tool arguments (the seam an MCP server will call): every
+    """A Chart from external tool arguments (the seam the MCP server calls): every
     field is validated and the birth moment converted to UT, raising ValueError with a
     message that says what to fix. datetime_utc follows the chart-file rule: an
     offset-bearing wall clock is converted to UT, a naive one reads as UT, and a
@@ -375,6 +375,12 @@ def diff(a, b) -> float:
     return (a - b + 180) % 360 - 180
 
 
+def norm360(x) -> float:
+    """A longitude mod 360 with the exact-360.0 float corner read as 0.0 (a tiny
+    negative dividend wraps to exactly 360.0)."""
+    return 0.0 if x == 360.0 else x
+
+
 def bisect(f, lo, hi) -> float:
     flo = f(lo)
     for _ in range(40):
@@ -397,12 +403,8 @@ BISECT_TIME_EPS = 1e-6
 # ---------------------------------------------------------------- positions
 
 
-def position(jd, body):
-    """(longitude, speed) of `body` at Julian day `jd`.
-
-    Raises ChartError when Swiss Ephemeris fell back to its built-in Moshier
-    ephemeris, so no caller ever silently gets lower-precision positions.
-    """
+def _position_full(jd, body):
+    """Full calc_ut result with position()'s Moshier-fallback check."""
     what = f"Computing the position of {BODY_NAMES.get(body, f'body {body}')}"
     res, retflag = _swe(what, swe.calc_ut, jd, body, FLAGS)
     if not retflag & swe.FLG_SWIEPH:
@@ -412,7 +414,29 @@ def position(jd, body):
             f"Run the wrapper (./transits) to fetch them, or point MAZALOT_EPHE_PATH "
             f"at a complete set."
         )
+    return res
+
+
+def position(jd, body):
+    """(longitude, speed) of `body` at Julian day `jd`.
+
+    Raises ChartError when Swiss Ephemeris fell back to its built-in Moshier
+    ephemeris, so no caller ever silently gets lower-precision positions.
+    """
+    res = _position_full(jd, body)
     return res[0], res[3]
+
+
+def _azalt(jd, geo, res3) -> float:
+    """Apparent altitude of a body at (lon, lat, dist) `res3` from `geo`
+    ((lon, lat, height)), degrees, negative below the horizon."""
+    return _swe("Computing an altitude", swe.azalt, jd, swe.ECL2HOR, geo, 0, 10, res3)[1]
+
+
+def altitude(jd, body, geo) -> float:
+    """Apparent altitude of `body` at Julian day `jd` from `geo` ((lon, lat, height)),
+    degrees, negative below the horizon."""
+    return _azalt(jd, geo, _position_full(jd, body)[:3])
 
 
 def ayanamsa(jd) -> float:
@@ -441,8 +465,7 @@ class NatalChart(NamedTuple):
     @property
     def sid(self) -> dict:
         """{name: sidereal longitude} of points, the engine-wide Lahiri frame."""
-        return {n: (0.0 if (v := (lon - self.ayan) % 360) == 360.0 else v)
-                for n, lon in self.points}
+        return {n: norm360((lon - self.ayan) % 360) for n, lon in self.points}
 
 
 def natal_chart(chart) -> NatalChart:
@@ -595,8 +618,7 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
 def _sid(jd, body):
     """Sidereal longitude of `body` at Julian day jd: the engine-wide frame
     (position minus the Lahiri ayanamsa), the one the printers convert with."""
-    v = (position(jd, body)[0] - ayanamsa(jd)) % 360
-    return 0.0 if v == 360.0 else v
+    return norm360((position(jd, body)[0] - ayanamsa(jd)) % 360)
 
 
 def ingresses(jd0, moving, days) -> list:
@@ -629,6 +651,8 @@ def ingresses(jd0, moving, days) -> list:
     events = []
     n = int(days / INGRESS_WALK_STEP)
     for name, body in moving:
+        # The % 12 guards are belt-and-braces: redundant with the producer normalization
+        # (_sid's norm360 keeps 360.0 out), kept for the walk's samples.
         fa = int(_sid(jd0, body) // 30) % 12
         for i in range(1, n + 1):
             jd = jd0 + i * INGRESS_WALK_STEP
@@ -776,6 +800,17 @@ def _lunar_local(jd_max, geo) -> Optional[EclipseLocal]:
     tret, attr = got
     return EclipseLocal(tret[2], tret[0], tret[3], tret[4], tret[5],
                         attr[0], attr[1], attr[6], tret[8], tret[9])
+
+
+def eclipse_local(ev, geo) -> Optional[EclipseLocal]:
+    """The local view of the eclipse event `ev` (an Eclipse from eclipses()) from `geo`,
+    dispatching on ev.kind; the same Optional[EclipseLocal]/loud-range-end contract the
+    geo= path has."""
+    if ev.kind == "solar":
+        return _solar_local(ev.jd, geo)
+    if ev.kind == "lunar":
+        return _lunar_local(ev.jd, geo)
+    raise ChartError(f"eclipse_local: unknown eclipse kind {ev.kind!r}.")
 
 
 def eclipses(jd0, days, geo=None) -> list:
@@ -926,7 +961,8 @@ def karakamsa_cotenants(sid, ak) -> list:
     """Names in `sid` sharing the Atmakaraka `ak`'s D9 sign, bar `ak` itself and the
     true (osculating) points."""
     d9 = navamsa_sign(sid[ak])
-    return [n for n in sid if n != ak and "true" not in n and navamsa_sign(sid[n]) == d9]
+    true = {"N.Node (true)", "Lilith (true)"}
+    return [n for n in sid if n != ak and n not in true and navamsa_sign(sid[n]) == d9]
 
 
 # ---------------------------------------------------------------- dasha, hora, liberation, sky
@@ -1140,8 +1176,7 @@ def sky_data(chart) -> SkyData:
     """The sky at the birth moment: Algol's position and eclipse phase, the planetary day and
     hour, Venus's elongation and last conjunction, and what stood above the horizon."""
     jd = chart.jd
-    alt = lambda xx, t=jd: _swe("Computing an altitude", swe.azalt, t, swe.ECL2HOR,
-                                chart.geo, 0, 10, xx[:3])[1]
+    alt = lambda xx, t=jd: _azalt(t, chart.geo, xx[:3])
     star = _swe("Reading Algol's position", swe.fixstar2_ut, "Algol", jd, 0)[0]
     peak = max(range(-720, 721),
                key=lambda m: alt(_swe("Reading Algol's position", swe.fixstar2_ut,

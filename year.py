@@ -50,8 +50,7 @@ def eclipse_line(ev, tz):
     ./eclipses — this line is deliberately short."""
     body = "Sun" if ev.kind == "solar" else "Moon"
     lum = ev.sun_lon if ev.kind == "solar" else ev.moon_lon
-    sid = (lum - E.ayanamsa(ev.jd)) % 360
-    if sid == 360.0: sid = 0.0
+    sid = E.norm360((lum - E.ayanamsa(ev.jd)) % 360)
     pen = " (barely visible — the Moon only grazes the penumbra)" if ev.type == "penumbral" else ""
     if ev.local is None:
         note = "not observable from the chart's place"

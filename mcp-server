@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# MCP stdio server over the engine: four tools (mazalot_natal, mazalot_transits, mazalot_eclipses, mazalot_year) for agent clients. Usage: point an MCP client at this path ({"command": "/path/to/mazalot/mcp-server", "args": []}); it speaks newline-delimited JSON-RPC on stdin and stdout and exits when the client closes stdin
+#
+# Swiss Ephemeris (pyswisseph) has no ready-made build for this machine and SteamOS has no compiler,
+# so it is compiled and run inside the `tools` distrobox. The setup — the first run and the
+# repairs when a piece goes missing — is wrapper-common.sh, shared with the other wrappers: the
+# Python environment (.venv at the repo root, not committed) and the ephemeris data files
+# (~/.local/share/swisseph).
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+repo="$here"
+venv="$repo/.venv"
+ephe="$HOME/.local/share/swisseph"
+uv="$HOME/.local/share/mise/shims/uv"
+box() { distrobox enter tools -- "$@"; }
+
+source "$here/wrapper-common.sh"
+
+box "$venv/bin/python" "$here/mcp_server.py" "$@"

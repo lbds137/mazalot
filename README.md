@@ -11,7 +11,8 @@ Original orrery by Lammy / Nevae.
 - `natal`: a natal chart in every system side by side (tropical, sidereal Lahiri with nakshatras, D9, draconic, Jaimini karakas, Vimshottari dasha, D20, D60 and more), printed as Markdown.
 - `eclipses`: solar and lunar eclipses over a window — type and global maximum, the eclipsed body's sidereal sign and nakshatra, and what is observable from the chart's place.
 - `year`: one calendar year at a glance — every exact transit hit and station, every sidereal sign entry of the tracked bodies (retrograde re-entries included), and every eclipse with what is observable from the chart's place.
-- `engine.py`: the shared calculation engine the tools print from — every function takes a chart and returns data; no printing, no global chart state. The planned MCP server sits on it too.
+- `engine.py`: the shared calculation engine the tools print from — every function takes a chart and returns data; no printing, no global chart state. The MCP server (`mcp-server`) sits on it too.
+- `mcp-server` (`mcp_server.py`): an MCP stdio server with four tools over the engine — the natal chart, transits, eclipses and the year events as JSON, for agent clients. Birth data arrives as tool arguments and is never stored or logged (see "MCP server").
 - `orrery/check/`: accuracy harness comparing the orrery's engine with Swiss Ephemeris.
 
 ## Running transits, natal, eclipses and year
@@ -34,6 +35,23 @@ Make a chart file (copy `examples/chart.example.json`; keep private ones in `cha
 ```
 
 Instead of `--chart` you can set `MAZALOT_CHART=charts/me.json`.
+
+## MCP server
+
+`./mcp-server` serves the same engine to agent clients over MCP (stdio): the client launches it, then calls four tools —
+
+- `mazalot_natal`: the natal chart as facts — ayanamsa, sidereal and tropical longitudes, house cusps, chara karakas, karakamsa.
+- `mazalot_transits`: positions now, aspects within orb, and the exact hits and stations over the next N days.
+- `mazalot_eclipses`: every eclipse in a window, with what is observable from the chart's place.
+- `mazalot_year`: one calendar year of exact transits, sidereal sign ingresses and eclipses.
+
+A client config:
+
+```json
+{"command": "/path/to/mazalot/mcp-server", "args": []}
+```
+
+Each tool takes the birth data as arguments (`datetime_utc`, `lat`, `lon`, optional `house_system` and `tz`, the chart file's fields); no chart file is read, nothing is stored, and the stderr log carries method names and durations only. The server's own error messages never repeat an argument. Sidereal longitudes are Lahiri, the others tropical; times come back as ISO strings in the chart's zone. Built to the seyag `mcp-server` skill (MCP spec revision 2026-07-28).
 
 ## Tests
 
