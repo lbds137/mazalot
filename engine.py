@@ -80,9 +80,9 @@ POINTS = [
 # (the mean node and the two Liliths); every other listed name is its own mover name.
 MOVER_NAME = {"N.Node (mean)": NODE_NAME, "Lilith (mean)": "Lilith(mean)",
               "Lilith (true)": "Lilith(true)"}
-# In the natal table but never tracked as movers: the true node and interp. Lilith (the
-# osculating apogee swings by degrees within a month) and the asteroid (needs the ast1
-# file).
+# In the natal table but not among the tracked movers: the true node and interp. Lilith
+# were never tracked; the asteroid needs the ast1 file. (The true apogee IS tracked, as
+# Lilith(true); UNTRACKED keeps it out of the movers.)
 _TABLE_ONLY = {"N.Node (true)", "Lilith (interp.)", "Asteroid 1181 Lilith"}
 # Tracked in the transit report but not listed in the natal table.
 _MOVER_ONLY = [("Ceres", swe.CERES), ("Pallas", swe.PALLAS), ("Juno", swe.JUNO),
@@ -441,7 +441,8 @@ class NatalChart(NamedTuple):
     @property
     def sid(self) -> dict:
         """{name: sidereal longitude} of points, the engine-wide Lahiri frame."""
-        return {n: (lon - self.ayan) % 360 for n, lon in self.points}
+        return {n: (0.0 if (v := (lon - self.ayan) % 360) == 360.0 else v)
+                for n, lon in self.points}
 
 
 def natal_chart(chart) -> NatalChart:
@@ -594,7 +595,8 @@ def scan_events(jd0, moving, natal, days, step=0.25) -> list:
 def _sid(jd, body):
     """Sidereal longitude of `body` at Julian day jd: the engine-wide frame
     (position minus the Lahiri ayanamsa), the one the printers convert with."""
-    return (position(jd, body)[0] - ayanamsa(jd)) % 360
+    v = (position(jd, body)[0] - ayanamsa(jd)) % 360
+    return 0.0 if v == 360.0 else v
 
 
 def ingresses(jd0, moving, days) -> list:

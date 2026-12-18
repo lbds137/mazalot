@@ -131,6 +131,7 @@ def main():
         body = "Sun" if ev.kind == "solar" else "Moon"
         lum = ev.sun_lon if ev.kind == "solar" else ev.moon_lon
         sid = (lum - E.ayanamsa(ev.jd)) % 360
+        if sid == 360.0: sid = 0.0
         t = E.dt_of(ev.jd, tz)
         pen = " (barely visible — the Moon only grazes the penumbra)" if ev.type == "penumbral" else ""
         print(f"\n{t:%a %Y-%m-%d %H:%M %Z}  {ev.type} {ev.kind} eclipse{pen}")

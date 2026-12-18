@@ -279,3 +279,12 @@ def test_ingresses_wraps_exact_360_sid(monkeypatch):
                         lambda jd, body: ((-1.0 if jd == jd0 else -1e-16), 0.0))
     events = E.ingresses(jd0, [("Sun", swe.SUN)], 1)
     assert [(e.from_sign, e.to_sign) for e in events] == [(11, 0)]
+
+
+def test_sid_returns_normalized_not_360(monkeypatch):
+    """_sid normalizes the exact-360.0 float-mod corner: -1e-16 % 360 is 360.0, not
+    0.0, so _sid must map it back to 0.0 rather than hand any consumer a 360.0
+    longitude."""
+    monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
+    monkeypatch.setattr(E, "position", lambda jd, body: (-1e-16, 0.0))
+    assert E._sid(2460000.0, swe.SUN) == 0.0

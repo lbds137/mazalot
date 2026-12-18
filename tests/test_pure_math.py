@@ -141,12 +141,13 @@ def test_chara_karakas_rank_by_degree():
 
 
 def test_karakamsa_cotenants_excludes_true_points():
-    # N.Node (true) shares the Sun's D9 sign, but the "true" filter drops it —
-    # this row pins the filter. The Sun sits at 100.5, clear of the 100.0 pada
-    # boundary (10.0 // (30/9) floors to pada 2), so Sun, Moon and the true node
-    # are all in D9 Cancer's third pada (sign 6).
+    # N.Node (true) and Lilith (true) share the Sun's D9 sign, but the "true" filter
+    # drops them — these rows pin the filter against both real natal names. The Sun
+    # sits at 100.5, clear of the 100.0 pada boundary (the un-fixed value 100.0's
+    # in-sign offset of 10.0 floors to pada 2 under float 30/9), so Sun, Moon and the
+    # true node all fall in Cancer's fourth navamsa, D9 Libra (sign 6).
     sid = {"Ascendant": 10.0, "Sun": 100.5, "Moon": 103.0, "N.Node (true)": 101.0,
-           "Mars": 250.0}
+           "Lilith (true)": 101.0, "Mars": 250.0}
     assert E.karakamsa_cotenants(sid, "Sun") == ["Moon"]
 
 
@@ -276,6 +277,11 @@ def test_bodies_derived_from_points():
 
 
 def test_natal_chart_sid_property():
-    nc = E.NatalChart(ayan=10.0, cusps=(), points=[("Ascendant", 95.0), ("Moon", 5.0)],
+    nc = E.NatalChart(ayan=10.0, cusps=(),
+                      points=[("Ascendant", 95.0), ("Moon", 5.0),
+                              ("S.Node (mean)", 9.999999999999998)],
                       mean_node=0.0)
-    assert nc.sid == {"Ascendant": 85.0, "Moon": 355.0}
+    # 9.999999999999998 is one ulp below the ayanamsa: the difference is a tiny
+    # negative, and (tiny negative) % 360 rounds to exactly 360.0 — the corner the
+    # normalization maps back to 0.0.
+    assert nc.sid == {"Ascendant": 85.0, "Moon": 355.0, "S.Node (mean)": 0.0}
