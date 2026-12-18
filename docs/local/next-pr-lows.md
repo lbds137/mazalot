@@ -87,6 +87,9 @@ history is in git.)
   Sweep: `git grep -n 'rel="noopener"' orrery/build/src/ui.js` → 3 sites, 3 harmless.
   → SHIPPED in the TASK-15 scrub PR: the attribute is dropped at all three sites
   (zero behavior change; the Source label also moved to the SPDX `AGPL-3.0-only` form).
+- PR #35 review (backlog/lows files): the Inspector element-card header ref corrected to
+  `:804` (in TASK-18 and this file), the ragged wrap above rewrapped, and task-9:29
+  reworded out of backlog voice. → SHIPPED in PR #36.
 - Scrub PR round 1 review (backlog voice): backlog/tasks/task-6:28 and task-7:25 still
   narrate session mechanics ("batched worker dispatch", "the worker also caught a
   regression in my own round-1 spec", "one cloud green stamp on the exact tree") —
@@ -116,13 +119,6 @@ history is in git.)
   exactly `v4.0.0` (upload-pages-artifact) and `v4.0.5` (deploy-pages); write the full
   versions like ci.yml's `# v7.0.1` so the comments stay auditable and Dependabot's
   rewrites precise.
-- PR #35 review (backlog/lows files): fold into the next backlog-area PR — the Inspector
-  element-card header ref is still `~805` where the grep says `:804` (TASK-18:61 and
-  next-pr-lows.md:59; the `~` is approximate, not wrong, but the neighbouring refs are
-  now exact); a ragged wrap at next-pr-lows.md:61-62 ("serve the div once it has a"
-  sits alone on a short line); task-9:29 still narrates "after the owner picked 'reason
-  in the cell' in the structured ask" — the backlog-voice class beyond run labels.
-
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
 shipped in PR #21, all four CLIs parse arguments before the ephemeris gate; PR #21 round
