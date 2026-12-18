@@ -64,6 +64,10 @@ Each tool takes the birth data as arguments (`datetime_utc`, `lat`, `lon`, optio
 
 The same suite runs hosted from `.claude/cloud/suite.md` (setup: `.claude/cloud/setup.sh`); the `cloud-test` tool drives it and records the green stamp.
 
+## AI-assisted development
+
+Development of mazalot is AI-assisted, using several AI models from multiple providers, openly labeled as such. Every change lands by pull request after an automated AI review, the full automated test suite and CI; green checks merge it automatically, and the maintainer decides product and design questions.
+
 ## License
 
 AGPL-3.0-only, see `LICENSE`. The tools use Swiss Ephemeris (pyswisseph and its
