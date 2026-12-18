@@ -56,8 +56,9 @@ history is in git.)
   reader doesn't "fix" the null case back in.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
-  (orrery/build/src/ui.js ~805) and the SVG wheel groups `g.pt[data-key]` /
-  `g.hn[data-house]` (~479, ~524); the keydown bridge would serve the div once it has a
+  (orrery/build/src/ui.js ~805) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
+  `g.hn[data-house]` (:479) and `polygon.hn[data-house]` (:524); the keydown bridge would
+  serve the div once it has a
   tabindex; the SVG groups need their own pattern.
 - TASK-15 worker round 1 (repo): licence label inconsistency — package.json says
   `AGPL-3.0-only`, the orrery page footer and orrery/README say `AGPL-3.0`; align the
@@ -78,8 +79,9 @@ history is in git.)
   arrow-key navigation inside each row table would keep Tab moving between regions.
 - PR #29 round 1 (orrery checks): the pre-public guarantees (no external `<link href>` /
   `<script src>` in the page, `tabindex` on every `class="click"` row, repo URL present)
-  live only in scratch gates — commit a small static check script under `orrery/check/`
-  so a regression (font link returns, an untabbed row added) goes red.
+  live only in scratch gates — extend `orrery/check/` (which already holds the
+  ephemeris-comparison scripts) with a small static check script so a regression (font
+  link returns, an untabbed row added) goes red.
 - PR #29 round 1 (orrery nit): `rel="noopener"` without `target="_blank"` does nothing —
   on the Source link (orrery/build/src/ui.js:952) and both GeoNames links (:949, :1165);
   harmless, consistent with existing usage; drop it or add the target when touched.
@@ -92,8 +94,9 @@ history is in git.)
   reword to the facts when either file is next touched; the same class likely sits in
   other task files (doc-lint exempts task trackers, so gates do not catch it). Filed
   from the scrub unit's cross-family review round; task-5's instance shipped in the
-  same PR. → SHIPPED in PR #34: both lines reworded; the class grep found no other
-  instances.
+  same PR. → task-6/7 shipped in PR #34; its "found no other instances" was wrong — the
+  first sweep's search terms missed cloud run labels in task-5/9/10/14 (and task-6 lost
+  its suite-green sentence in the reword), fixed in PR #35.
 - PR #33 round 1 (pages workflow): the deployed page can go stale against its sources —
   `orrery/orrery.html` is a committed build output of `orrery/build/build.js`
   (`src/*`), and nothing checks a fresh `node build/build.js` reproduces the committed
