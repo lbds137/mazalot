@@ -56,10 +56,9 @@ history is in git.)
   reader doesn't "fix" the null case back in.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
-  (orrery/build/src/ui.js ~805) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
+  (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
   `g.hn[data-house]` (:479) and `polygon.hn[data-house]` (:524); the keydown bridge would
-  serve the div once it has a
-  tabindex; the SVG groups need their own pattern.
+  serve the div once it has a tabindex; the SVG groups need their own pattern.
 - TASK-15 worker round 1 (repo): licence label inconsistency — package.json says
   `AGPL-3.0-only`, the orrery page footer and orrery/README say `AGPL-3.0`; align the
   forms (SPDX expression vs bare name) before the repo goes public. PR #29 round 1
