@@ -92,7 +92,28 @@ history is in git.)
   reword to the facts when either file is next touched; the same class likely sits in
   other task files (doc-lint exempts task trackers, so gates do not catch it). Filed
   from the scrub unit's cross-family review round; task-5's instance shipped in the
-  same PR.
+  same PR. → SHIPPED in PR #34: both lines reworded; the class grep found no other
+  instances.
+- PR #33 round 1 (pages workflow): the deployed page can go stale against its sources —
+  `orrery/orrery.html` is a committed build output of `orrery/build/build.js`
+  (`src/*`), and nothing checks a fresh `node build/build.js` reproduces the committed
+  file; after this PR a forgotten rebuild would quietly serve the old page publicly.
+  Add a freshness check (build + diff) in ci.yml or before the copy in the pages job.
+- PR #33 round 1 (pages workflow): the deploy fires on every push to `main`, including
+  Python/docs/backlog-only changes — harmless but noisy; scope the push trigger with
+  `paths: [orrery/orrery.html, .github/workflows/pages.yml]`, keep workflow_dispatch
+  for manual redeploys.
+- PR #33 round 1 (pages workflow): write-scoped permissions (`pages: write`,
+  `id-token: write`) sit at workflow level; move them under `jobs.deploy.permissions`
+  and keep workflow level at `contents: read` (ci.yml's style), so a job added later
+  cannot inherit OIDC and Pages write.
+- PR #33 round 1 (pages workflow): `actions/checkout` keeps its token in `.git/config`;
+  `persist-credentials: false` is cheap hardening (no later step needs git auth; the
+  upload action only tars `_pages`, so the token is not exposed today).
+- PR #33 round 1 (pages workflow): the pin comments say `# v4` where the SHAs are
+  exactly `v4.0.0` (upload-pages-artifact) and `v4.0.5` (deploy-pages); write the full
+  versions like ci.yml's `# v7.0.1` so the comments stay auditable and Dependabot's
+  rewrites precise.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
