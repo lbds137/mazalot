@@ -22,7 +22,7 @@ A year-at-a-glance events report (transits, ingresses, eclipses) built on the ec
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-DONE: PR #21 merged 2026-12-17 (rebase merge 9b40fd8; the repo's automerge closed it on review round 3's PASS). Three rounds, each BLOCK fixed in one batched worker dispatch, one cloud green stamp on the exact tree before every push (runs tests-87ded43463-, tests-fa4bc4c8f9-, tests-da616fe8c2-).
+DONE: PR #21 merged 2026-12-17 (rebase merge 9b40fd8; the repo's automerge closed it on review round 3's PASS). Three rounds, each round's BLOCK findings fixed in one batch, the suite green on every pushed tree.
 
 Shipped: `E.ingresses(jd0, moving, days)` — typed Ingress rows, fixed 1-day sidereal walk (INGRESS_WALK_STEP, measured 15.22 deg/day Moon peak vs 30° signs), bisect on the signed diff across the 0/360 wrap, loud ChartError on non-adjacent jumps, `retro` derived from the walked crossing direction (not the bisected speed — float noise beside stations; mutation-pinned by test_retro_derived_from_direction_not_speed). `year.py` + the `year` wrapper symlink: Transits / Ingresses / Eclipses sections, headers print the covered range in the chart's local time (UT dates misled eastern zones), every CLI argument parsed before the ephemeris gate in all four tools. `fmt` lives once in engine (E.fmt); NODE_NAME shared by movers, the station exclusion and year's node wording. Real-sky anchors pinned: Makar Sankranti and Mesha wrap 2027, Saturn's full retro loop, Jupiter's retro re-entry, Moon fast-walk 160 ingresses/year.
 
