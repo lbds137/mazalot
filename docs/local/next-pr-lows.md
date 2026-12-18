@@ -48,22 +48,17 @@ history is in git.)
   noon escapes as −32603 at the far edge (start=9999-12-31 in Etc/GMT+12 is midnight next
   UT day; runtime-probed). Fix hour-aware `_need_ut_day` (hour=12 transits, hour=0
   eclipses/year), add the far-edge test row, and correct the falsified "the edge cannot
-  reach it" comment (mcp_server.py:274-278).
+  reach it" comment (mcp_server.py:273-278).
 - PR #28 round 1 (mcp server tests): the id-validity docstrings cite JSON-RPC 2.0 ("an id
   is a string or a number"), but the null refusal is MCP's rule ("the ID MUST NOT be
   null"); base JSON-RPC allows null. Name MCP in handle()'s docstring
-  (mcp_server.py:504-508) and test_invalid_id_is_invalid_request's (:281) so a later
-  reader doesn't "fix" the null case back in.
+  (mcp_server.py:504-507) and test_invalid_id_is_invalid_request's
+  (tests/test_mcp_server.py:281) so a later reader doesn't "fix" the null case back in.
 - TASK-15 worker round 1 (orrery): other click targets stay keyboard-unreachable because
   they are not rows — the Inspector element-card header `<div class="h click" data-key>`
   (orrery/build/src/ui.js:804) and the SVG wheel groups `g.pt[data-key]` (:297, :541),
   `g.hn[data-house]` (:479) and `polygon.hn[data-house]` (:524); the keydown bridge would
   serve the div once it has a tabindex; the SVG groups need their own pattern.
-- TASK-15 worker round 1 (repo): licence label inconsistency — package.json says
-  `AGPL-3.0-only`, the orrery page footer and orrery/README say `AGPL-3.0`; align the
-  forms (SPDX expression vs bare name) before the repo goes public. PR #29 round 1
-  seconded it: use the SPDX form `AGPL-3.0-only` in the footer. → SHIPPED in the
-  TASK-15 scrub PR: footer, orrery/README and the built page all say `AGPL-3.0-only`.
 - PR #29 round 1 (orrery a11y): focusable rows read as plain table rows to screen readers —
   no role or name says "activatable", and `role="button"` on a `tr` would break table
   semantics; options are a real `<button>` in the first cell or an `aria-describedby` hint
@@ -81,15 +76,6 @@ history is in git.)
   live only in scratch gates — extend `orrery/check/` (which already holds the
   ephemeris-comparison scripts) with a small static check script so a regression (font
   link returns, an untabbed row added) goes red.
-- PR #29 round 1 (orrery nit): `rel="noopener"` without `target="_blank"` does nothing —
-  on the Source link (orrery/build/src/ui.js:952) and both GeoNames links (:949, :1165);
-  harmless, consistent with existing usage; drop it or add the target when touched.
-  Sweep: `git grep -n 'rel="noopener"' orrery/build/src/ui.js` → 3 sites, 3 harmless.
-  → SHIPPED in the TASK-15 scrub PR: the attribute is dropped at all three sites
-  (zero behavior change; the Source label also moved to the SPDX `AGPL-3.0-only` form).
-- PR #35 review (backlog/lows files): the Inspector element-card header ref corrected to
-  `:804` (in TASK-18 and this file), the ragged wrap above rewrapped, and task-9:29
-  reworded out of backlog voice. → SHIPPED in PR #36.
 - Scrub PR round 1 review (backlog voice): backlog/tasks/task-6:28 and task-7:25 still
   narrate session mechanics ("batched worker dispatch", "the worker also caught a
   regression in my own round-1 spec", "one cloud green stamp on the exact tree") —
@@ -119,6 +105,7 @@ history is in git.)
   exactly `v4.0.0` (upload-pages-artifact) and `v4.0.5` (deploy-pages); write the full
   versions like ci.yml's `# v7.0.1` so the comments stay auditable and Dependabot's
   rewrites precise.
+
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
 shipped in PR #21, all four CLIs parse arguments before the ephemeris gate; PR #21 round
@@ -128,4 +115,6 @@ norm360 consolidation (with the `% 12` note and fixture-comment reword) and PR #
 round 1's karakamsa explicit set — shipped in PR #27 (TASK-5); PR #27 round 1's seven
 code findings (F1–F7) — shipped in PR #28 (TASK-5 follow-up), F4's allowlist decision
 recorded in its PR body; the TASK-15 worker round 1 licence-label low and PR #29 round
-1's noopener nit — shipped in the TASK-15 scrub PR.)
+1's noopener nit — shipped in the TASK-15 scrub PR; PR #35 review's three doc lows (the
+ui.js `:804` ref in TASK-18 and here, the ragged wrap, the task-9:29 backlog voice) —
+shipped in PR #36.)
