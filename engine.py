@@ -376,8 +376,9 @@ def diff(a, b) -> float:
 
 
 def norm360(x) -> float:
-    """A longitude mod 360 with the exact-360.0 float corner read as 0.0 (a tiny
-    negative dividend wraps to exactly 360.0)."""
+    """A longitude already reduced by the caller's `x % 360`, with that modulo's
+    exact-360.0 result (a tiny negative dividend wraps to exactly 360.0) read as 0.0.
+    The modulo itself stays at the call sites: every one passes `x % 360`."""
     return 0.0 if x == 360.0 else x
 
 

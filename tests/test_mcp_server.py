@@ -14,7 +14,9 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from string import ascii_letters
 from types import SimpleNamespace
+from zoneinfo import available_timezones
 
 import pytest
 import swisseph as swe
@@ -136,9 +138,9 @@ def test_execution_error_shape(monkeypatch):
     assert "./mcp-server" in result["content"][0]["text"]
     # any other engine ChartError passes through as an execution error, with its message
     monkeypatch.setattr(M.E, "ephe_ready", lambda: True)
-    response = call("mazalot_natal", dict(EXAMPLE, tz="Not/AZone"))
+    response = call("mazalot_natal", dict(EXAMPLE, lat=89.9))   # Placidus past the polar circle
     assert "error" not in response and response["result"]["isError"] is True
-    assert "Unknown time zone" in message_of(response)
+    assert "polar circles" in message_of(response)
 
 
 # The spec's bad values, each with a second bad value of the same kind whose repr is
@@ -160,6 +162,13 @@ BAD = [
     # a required argument left out, and a misspelled one (the name is the caller's text too)
     ("mazalot_transits", "lat", _MISSING, _MISSING),
     ("mazalot_transits", "latt", 51.4779, 12.3),
+    # a zone or a house system the engine would refuse by name: judged here, so the engine's
+    # own rejection (which quotes the value) never fires. "Polich-Page" and "Krusinski" are
+    # the names a first-letter cut would land on the wrong system; Z and Q are no letter
+    ("mazalot_natal", "tz", "Not/AZone", "No/Such_Zone"),
+    ("mazalot_natal", "house_system", "Polich-Page", "Krusinski"),
+    ("mazalot_natal", "house_system", "Z", "Q"),
+    ("mazalot_natal", "house_system", " Z ", " Q "),
 ]
 
 
@@ -191,6 +200,109 @@ def test_bad_arguments_error_value_free(tool, arg, bad, twin):
         with pytest.raises(E.ChartError) as info:
             E.chart_from_args(name="", datetime_utc=EXAMPLE["datetime_utc"], lat=999, lon=0.0)
         assert "999" in str(info.value)
+
+
+# house_system and tz, value by value: what the engine takes (E._checked_house, E._checked_zone)
+# the server takes too, and nothing more. The lists are extended, never shrunk.
+HOUSE_OK = [None, "", " ", "  \t ", "P", "p", "Placidus", "placidus", "PLACIDUS", "k", "KOCH",
+            "Regiomontanus", "R", "O", "Campanus", "C", "equal", "E", "whole sign", "W",
+            " Alcabitius ", "B", "topocentric", "T"]
+HOUSE_BAD = ["Polich-Page", "Krusinski", "Z", "Q", "Pl", "PP", "banana", "equal house", "whole-sign",
+             5, 5.0, True, [], {}, "Р"]      # a Cyrillic Er: not R
+TZ_OK = [None, "UTC", "Asia/Kolkata", "America/New_York", "Etc/GMT+5", "America/Argentina/Buenos_Aires"]
+TZ_BAD = ["Not/AZone", "", " ", "utc", "asia/kolkata", "Asia/Kolkata ", "UTC ", "Mars/Olympus", "banana",
+          5, 5.0, True, [], {}]
+
+
+def test_house_and_tz_validation_matches_engine(monkeypatch):
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: False)   # an accepted call stops at the files
+    zones = sorted(available_timezones())
+
+    # None on either side is an absent argument: the server reads a null tz as its default
+    # (UTC, in _chart), so the engine is asked without the key too
+    def engine_takes(**override):
+        args = {key: EXAMPLE[key] for key in ("datetime_utc", "lat", "lon")}
+        override = {key: v for key, v in override.items() if v is not None}
+        try:
+            E.chart_from_args(name="", **{**args, **override})
+        except E.ChartError:
+            return False
+        return True
+
+    def server_takes(**override):
+        args = {key: v for key, v in {**EXAMPLE, **override}.items() if v is not None}   # absent = default
+        return "error" not in call("mazalot_natal", args)
+
+    houses = HOUSE_OK + HOUSE_BAD
+    houses += [form for letter, name in E.HOUSE_NAMES.items()
+               for form in (letter, letter.lower(), name, name.lower(), name.upper(), f" {name} ")]
+    houses += [c for c in ascii_letters if c.upper() not in E.HOUSE_NAMES]   # every letter that is no system
+    zones = TZ_OK + TZ_BAD + zones + [zone[:-1] for zone in zones[::20]]
+    # the oracle discriminates: each list holds values the engine takes and values it refuses
+    assert any(engine_takes(house_system=v) for v in houses) and not all(engine_takes(house_system=v) for v in houses)
+    assert any(engine_takes(tz=v) for v in zones) and not all(engine_takes(tz=v) for v in zones)
+    disagreements = [(arg, repr(v)) for arg, values in (("house_system", houses), ("tz", zones))
+                     for v in values if engine_takes(**{arg: v}) != server_takes(**{arg: v})]
+    assert disagreements == []
+
+
+def test_calendar_edge_rejected_value_free(monkeypatch):
+    """January 1 of year 1 on an east-of-UTC clock is before the first representable moment
+    once converted to UT: jd_of's astimezone raised OverflowError, answered -32603 as though
+    the server had a bug. It is a bad argument, refused with a fixed text."""
+    east = ("Asia/Kolkata", "Asia/Tokyo")
+    year_edges = [("mazalot_year", {"year": 1, "tz": tz}) for tz in east]
+    start_edges = [(tool, {"start": "0001-01-01", "tz": tz})
+                   for tool in ("mazalot_eclipses", "mazalot_transits") for tz in east]
+    for tool, extra in year_edges + start_edges:         # the real engine path: no stub
+        response = call(tool, dict(EXAMPLE, **extra))
+        assert "result" not in response and response["error"]["code"] == -32602, (tool, extra)
+        text = message_of(response)
+        for form in ("Kolkata", "Tokyo", "Asia", "+05", "+09"):
+            assert form not in text, (form, text)
+    texts = {message_of(call(tool, dict(EXAMPLE, **extra))) for tool, extra in year_edges + start_edges}
+    assert texts == {M._MSG_YEAR_TZ, M._MSG_START_TZ}       # one text for year, one for start: never the zone
+    # control: year 1 where the clock is UTC or west of it, and the day after in an east zone,
+    # pass validation still — the engine's own range check owns those. The files are
+    # "missing", so a validated call stops there, before any engine call
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: False)
+    for tool, extra in (("mazalot_year", {"year": 1, "tz": "UTC"}),
+                        ("mazalot_year", {"year": 1, "tz": "America/Los_Angeles"}),
+                        ("mazalot_year", {"year": 2, "tz": "Asia/Kolkata"}),
+                        ("mazalot_eclipses", {"start": "0001-01-01", "tz": "UTC"}),
+                        ("mazalot_eclipses", {"start": "0001-01-02", "tz": "Asia/Kolkata"}),
+                        ("mazalot_transits", {"start": "0001-01-01", "tz": "UTC"})):
+        response = call(tool, dict(EXAMPLE, **extra))
+        assert "error" not in response and response["result"]["isError"] is True, (tool, extra)
+        assert "./mcp-server" in message_of(response)      # past validation: the missing files stopped it
+
+
+def test_invalid_id_is_invalid_request():
+    """JSON-RPC 2.0: an id is a string or a number. A request carrying any other id is
+    invalid — answered as such, under id null, and never run."""
+    for rid in (True, False, None, {}, [], [1], {"a": 1}):
+        for method in ("ping", "tools/list", "mazalot_nothing"):
+            response = M.handle({"jsonrpc": "2.0", "id": rid, "method": method})
+            assert response["error"] == {"code": -32600,
+                                         "message": "Invalid Request: id must be a string or a number."}, (rid, method)
+            assert response["id"] is None and "result" not in response
+        # a notification is never answered, whatever id it was sent with
+        assert M.handle({"jsonrpc": "2.0", "id": rid, "method": "notifications/initialized"}) is None
+    # control: every usable id is answered under that id — 0 and "" are values, not absences
+    for rid in (0, 1, 2.5, "", "abc"):
+        assert M.handle({"jsonrpc": "2.0", "id": rid, "method": "ping"}) == {"jsonrpc": "2.0", "id": rid, "result": {}}
+    assert M.handle({"jsonrpc": "2.0", "method": "ping"}) is None    # no id: a notification
+
+
+def test_missing_ephe_text_names_no_path(monkeypatch):
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: False)   # the files are "missing"
+    text = message_of(call("mazalot_natal", EXAMPLE))
+    assert "./mcp-server" in text
+    # where the files belong is the operator's business (the start log on stderr says it):
+    # no component of the host path reaches the protocol channel
+    for part in Path(E.EPHE_PATH).parts:
+        if part != "/":                                  # "./mcp-server" has a slash of its own
+            assert part not in text, part
 
 
 def test_unsupported_protocol_version():
@@ -245,6 +357,25 @@ def test_discover_and_initialize():
         ["datetime_utc", "days", "fast", "house_system", "lat", "lon", "orb", "start", "tz"],
         ["datetime_utc", "days", "lat", "lon", "start", "tz"],
         ["datetime_utc", "fast", "house_system", "lat", "lon", "tz", "year"]]
+
+
+def test_initialize_echoes_supported_versions_only():
+    """initialize echoes the client's protocol version only when it is one this server
+    serves; anything else — a revision it was not built for, or garbage — is answered with
+    the server's own. A blind echo would tell a client asking for "banana" that the server
+    speaks banana."""
+    supported = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28"}
+    assert M.PROTOCOL_VERSION in supported
+
+    def answered(stated):
+        request = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": stated}}
+        return M.handle(request)["result"]["protocolVersion"]
+
+    for stated in sorted(supported):
+        assert answered(stated) == stated, stated
+    for stated in ("banana", "", "2026-07-28 ", "2025-06-19", "2024-11-04", "2027-01-01",
+                   5, None, True, ["2025-06-18"]):
+        assert answered(stated) == M.PROTOCOL_VERSION, stated
 
 
 def test_local_view_skip_rule(monkeypatch):

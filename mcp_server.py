@@ -18,6 +18,7 @@ import sys
 import time
 import traceback
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 import swisseph as swe
 
@@ -26,6 +27,9 @@ import engine as E
 SERVER_NAME = "mazalot"
 VERSION = "0.1.0"
 PROTOCOL_VERSION = "2026-07-28"
+# The protocol revisions initialize may echo: the legacy ones whose response shapes this
+# server serves, and its own. Anything else a client states gets PROTOCOL_VERSION.
+_SUPPORTED_VERSIONS = frozenset({"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", PROTOCOL_VERSION})
 MAX_DAYS = E.MAX_SCAN_DAYS
 
 # A body at least this far under the horizon at an eclipse's maximum cannot be seen in
@@ -149,6 +153,12 @@ _MSG_HOUSE = ("house_system must be a house-system name or letter like Placidus 
               + ", ".join(E.HOUSE_NAMES.values()) + ").")
 _MSG_TZ = "tz must be an IANA zone name like Asia/Kolkata."
 _MSG_FAST = "fast must be true or false."
+_MSG_YEAR_TZ = ("year must be a calendar year the chart's tz can convert to UT (January 1 of "
+                "year 1 in a zone east of UTC cannot).")
+_MSG_START_TZ = ("start must be a date the chart's tz can convert to UT (0001-01-01 in a zone "
+                 "east of UTC cannot).")
+# what ZoneInfo raises for a key it cannot use — the set engine's _checked_zone catches
+_ZONE_FAILURES = (KeyError, ValueError, TypeError, OSError)
 
 
 class _Invalid(Exception):
@@ -206,12 +216,27 @@ def _need_year(v):
         raise _Invalid(_MSG_YEAR)
 
 
-def _need_text(message):
-    """house_system/tz: a string when present. The engine judges the name itself."""
-    def check(v):
-        if v is not None and not isinstance(v, str):
-            raise _Invalid(message)
-    return check
+def _need_house(v):
+    """house_system: when present, a string the engine's _checked_house accepts — a
+    house-system name or its single letter, in any case, blank meaning Placidus — judged
+    here by the same rule, so the engine's rejection (which quotes the value) cannot fire."""
+    taken = False
+    if isinstance(v, str):
+        word = v.strip().lower()
+        taken = (not word or len(word) == 1 and word.upper() in E.HOUSE_NAMES
+                 or word in (name.lower() for name in E.HOUSE_NAMES.values()))
+    if v is not None and not taken:
+        raise _Invalid(_MSG_HOUSE)
+
+
+def _need_tz(v):
+    """tz: when present, a string ZoneInfo constructs — all the engine's _checked_zone
+    asks — so its rejection (which quotes the value) cannot fire."""
+    if v is not None:
+        try:
+            ZoneInfo(v)
+        except _ZONE_FAILURES:
+            raise _Invalid(_MSG_TZ) from None
 
 
 def _need_flag(v):
@@ -222,7 +247,7 @@ def _need_flag(v):
 _CHART_ARGS = {"datetime_utc": _need_datetime,
                "lat": lambda v: _need_coord(v, _MSG_LAT, -90, 90),
                "lon": lambda v: _need_coord(v, _MSG_LON, -180, 180),
-               "house_system": _need_text(_MSG_HOUSE), "tz": _need_text(_MSG_TZ)}
+               "house_system": _need_house, "tz": _need_tz}
 _VALIDATORS = {
     "mazalot_natal": _CHART_ARGS,
     "mazalot_transits": {**_CHART_ARGS, "start": _need_date,
@@ -245,6 +270,30 @@ def _validate(tool, args):
     for key, check in rules.items():
         if key in _REQUIRED or args.get(key) is not None:   # an absent optional argument is a default
             check(args.get(key))
+    # A date on the chart's clock has to survive the conversion to UT the tools open with
+    # (jd_of): the first day of the calendar in a zone east of UTC lies before the first
+    # representable moment there, and that OverflowError was answered as an internal one.
+    # Checked at hour 0, the earliest the tools read a date — eclipses' midnight.
+    # Transits read noon, strictly inside the day, so the edge cannot reach it; one rule
+    # serves both.
+    if "year" in rules and args.get("year") is not None:
+        _need_ut_day(datetime(args["year"], 1, 1), args.get("tz"), _MSG_YEAR_TZ)
+    elif "start" in rules and args.get("start") is not None:
+        _need_ut_day(datetime.strptime(args["start"], "%Y-%m-%d"), args.get("tz"), _MSG_START_TZ)
+
+
+def _need_ut_day(naive, tz, message):
+    """A calendar day at hour 0 in zone `tz` (None meaning UTC) must convert to UT. The
+    zone was validated already; its construction is guarded anyway."""
+    try:
+        zone = ZoneInfo(tz or "UTC")
+    except _ZONE_FAILURES:
+        raise _Invalid(_MSG_TZ) from None
+    try:
+        naive.replace(tzinfo=zone).astimezone(timezone.utc)
+    except OverflowError:
+        raise _Invalid(message) from None
+
 
 # ---------------------------------------------------------------- tools
 
@@ -370,6 +419,7 @@ _TOOLS = {"mazalot_natal": _tool_natal, "mazalot_transits": _tool_transits,
 # ---------------------------------------------------------------- JSON-RPC
 
 _INVALID_REQUEST = "Invalid Request: expected a JSON-RPC request object with a string method."
+_INVALID_ID = "Invalid Request: id must be a string or a number."
 _VERSIONED = ("tools/list", "tools/call", "server/discover")
 
 
@@ -408,8 +458,10 @@ def _call(rid, params) -> dict:
     except _Invalid as e:
         return _error(rid, -32602, e.args[0])
     if not E.ephe_ready():
-        return _result(rid, _text(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper "
-                                  f"(./mcp-server), it fetches them.", True))
+        # no path here: the protocol channel is the client's, and the start log on stderr
+        # has already told the operator where the files belong
+        return _result(rid, _text("Ephemeris files missing: run the wrapper (./mcp-server), "
+                                  "it fetches them.", True))
     try:
         data = json.dumps(_TOOLS[name](arguments))
     except E.ChartError as e:
@@ -440,7 +492,10 @@ def _dispatch(rid, method, params) -> dict:
         return _result(rid, _server(PROTOCOL_VERSION))
     if method == "initialize":
         stated = params.get("protocolVersion")
-        return _result(rid, _server(stated if isinstance(stated, str) else PROTOCOL_VERSION))
+        # echo only what this server serves: a blind echo would tell a client asking for
+        # "banana" that the server speaks banana
+        version = stated if isinstance(stated, str) and stated in _SUPPORTED_VERSIONS else PROTOCOL_VERSION
+        return _result(rid, _server(version))
     return _error(rid, -32601, "Unknown method: this server answers initialize, server/discover, ping, "
                                "tools/list and tools/call.")
 
@@ -448,14 +503,15 @@ def _dispatch(rid, method, params) -> dict:
 def handle(request):
     """The response for one parsed request, or None when nothing is due: a notification
     (no "id", or any notifications/* method) is never answered, whatever else is wrong
-    with it. Errors carry id null when the request's own id is unusable."""
+    with it. A request that carries an id of any other type than string or number is an
+    Invalid Request — answered under id null, and never run."""
     if not isinstance(request, dict) or not isinstance(request.get("method"), str):
         return _error(None, -32600, _INVALID_REQUEST)
     if "id" not in request or request["method"].startswith("notifications/"):
         return None
     rid = request["id"]
     if isinstance(rid, bool) or not isinstance(rid, (str, int, float)):
-        rid = None
+        return _error(None, -32600, _INVALID_ID)
     params = request.get("params")
     if params is None:
         params = {}

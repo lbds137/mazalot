@@ -13,9 +13,10 @@ mkdir -p "$ephe/ast1"
 
 # The setup sessions read no input — and a distrobox session would otherwise drain the
 # caller's stdin, which mcp-server's client is speaking protocol on. Never leave one
-# inheriting a pipe.
+# inheriting a pipe. Their stdout goes to stderr too: ./mcp-server's client reads the
+# protocol on stdout.
 if ! box "$venv/bin/python" -c 'import swisseph' >/dev/null 2>&1 </dev/null; then
   echo "Setting up Swiss Ephemeris in the tools box (about a minute, first run only)..." >&2
-  [ -x "$venv/bin/python" ] || "$uv" venv --quiet --python 3.13 "$venv" </dev/null
-  box "$uv" pip install --quiet --python "$venv/bin/python" pyswisseph </dev/null
+  [ -x "$venv/bin/python" ] || "$uv" venv --quiet --python 3.13 "$venv" </dev/null >&2
+  box "$uv" pip install --quiet --python "$venv/bin/python" pyswisseph </dev/null >&2
 fi
