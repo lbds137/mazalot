@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 4.43+mazalot.1
+Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
+- Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across. (Nevae, #51)
+- Both footers link the page's source (AGPL-3.0-only). (Nevae, #51)
+
 ## 4.43
 - Phone layout: tabs in a three-column grid, full-width view switch, wrapping chips, text at least 12 px, dense chakra drawings scroll sideways.
 
