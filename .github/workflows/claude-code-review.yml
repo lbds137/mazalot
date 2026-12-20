@@ -128,10 +128,16 @@ jobs:
               gh api --paginate "repos/$REPO/$path?per_page=100" --jq ".[] | $keep"
             done
           } > .review-context/discussion.md
-          gh pr diff "$PR" --repo "$REPO" > .review-context/diff.patch || {
+          gh pr diff "$PR" --repo "$REPO" > .review-context/full.patch || {
             echo "::error::The diff could not be fetched (an API error, or the PR is over GitHub's diff size limit). Re-run the job; if it is too large, review and merge it by hand."
             exit 1
           }
+          # The two built pages are generated from their sources, and ci.yml's freshness jobs
+          # prove each matches a rebuild. Their lines run past 100 KB (embedded data), more than
+          # the reviewer can read, so the diff names them and leaves their hunks out.
+          awk '/^diff --git / { f = $3; sub(/^a\//, "", f); skip = (f == "orrery/orrery.html" || f == "natal-orrery/dist/Natal_Orrery.html"); if (skip) print "# Generated file left out (CI rebuilds it and checks it matches): " f }
+            !skip' .review-context/full.patch > .review-context/diff.patch
+          rm .review-context/full.patch
 
       # The reviewer's only command. It takes no argument and posts one fixed file as a
       # comment on this pull request.
