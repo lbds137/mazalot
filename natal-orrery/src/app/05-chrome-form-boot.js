@@ -156,7 +156,7 @@ function formHTML() {
     <p id="formerr" class="err" role="alert">${esc(f.err || '')}</p>
     <div class="row"><button class="chip on" type="submit">Save and open</button>${CHARTS.length ? '<button class="chip" type="button" data-act="cancel">Cancel</button>' : ''}<button class="chip" type="button" data-act="import">Import a chart file</button><button class="chip" type="button" data-act="paste">Paste JSON</button></div>
   </form></div>
-  <footer>Charts you save stay in this browser only. You can also drop a chart file anywhere on this page. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0), stored inside this page.</footer>`;
+  <footer>Charts you save stay in this browser only. You can also drop a chart file anywhere on this page. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0), stored inside this page.${SOURCE}</footer>`;
 }
 // read the form into a record, or an error message
 function readForm(form) {
