@@ -120,6 +120,32 @@ document.addEventListener('click', ev => {
   else if (t.dataset.layer) KEEP = '[data-layer="' + t.dataset.layer + '"]';
   persist(); render();
 });
+// Keyboard bridge for the click targets (table rows with class "click", SVG and div targets with role="button"): Enter or Space
+// does what a click on the target does, and the arrows, Home and End walk the rows of the table focus sits in.
+// It only turns the key into a click; the delegate above still does the routing.
+const ROW_ATTRS = ['asp', 'natasp', 'key', 'house', 'ring']; // the action attributes those targets carry
+const ROW_ACTION = ROW_ATTRS.map(k => '[data-' + k + ']').join(',');
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    if (ev.repeat) return; // holding the key must not re-fire the action
+    const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
+    if (!t || !t.matches(ROW_ACTION) || ev.target.closest('a,button,input,select,textarea')) return; // links and controls keep their own keys
+    // the click re-renders the page, which drops focus: focus the same target again if the render produced it
+    const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
+    ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
+    const to = document.querySelector(again);
+    if (to) to.focus({ preventScroll: true }); // gone from the page: focus stays where the render put it
+  } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified keys keep their own meanings
+    // roving focus across a row table: the rows share one Tab stop, so the keys walk them
+    const t = ev.target && ev.target.closest && ev.target.closest('tr.click');
+    if (!t || ev.target.closest('a,button,input,select,textarea')) return;
+    const body = t.closest('tbody'); if (!body) return;
+    const rows = [...body.querySelectorAll('tr.click')], i = rows.indexOf(t);
+    const to = ev.key === 'Home' ? rows[0] : ev.key === 'End' ? rows[rows.length - 1] : rows[(i + (ev.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length]; // arrows wrap at both ends; Home and End stop at them
+    if (to && to !== t) { ev.preventDefault(); t.setAttribute('tabindex', '-1'); to.setAttribute('tabindex', '0'); to.focus(); } // roving tabindex moves with focus, and the page scrolls the row into view
+  }
+});
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.dataset && t.dataset.devmap != null && CUR) { const all = store.get('devmap', {}), m = all && typeof all === 'object' ? all : {}; m[CUR.id] = Object.assign({}, m[CUR.id] || {}, { [t.dataset.devmap]: t.value.trim().slice(0, 60) }); store.set('devmap', m); REFOCUS = '[data-devmap="' + t.dataset.devmap + '"]'; render(); return; }
