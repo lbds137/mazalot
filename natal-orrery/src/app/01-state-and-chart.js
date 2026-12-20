@@ -1,5 +1,5 @@
 // ---------- storage ----------
-const store = { get(k, d) { try { const v = localStorage.getItem('orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
+const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
 // ---------- state ----------
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
