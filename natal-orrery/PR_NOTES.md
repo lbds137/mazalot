@@ -63,7 +63,7 @@ The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build join
 - **Public mode:** hides chart notes, the devata map and its extended reading, and the birthplace dot and nearby-lines table on the astrocartography map.
 - **Two export types:** a private export keeps the place and the exact coordinates. A public export drops the place and rounds the coordinates to 0.5°.
 - **AI reading:**
-  - It sends only the written reading text, after removing the name, date, time, time zone, place, coordinates, notes and sealed commentary.
+  - It sends only the written reading text, after removing the name, date, time, time zone, place, coordinates, notes and sealed commentary (the partner's too, in synastry and composite), and every written-out date, such as a solar return date. The planet positions are sent: they are the chart itself, and the page says so.
   - The exact text that will be sent is shown before sending.
   - The request goes straight from the browser to the chosen provider, Anthropic or OpenRouter.
   - The key stays in memory unless the reader ticks "Remember", and it is never written into exported files.

@@ -4303,17 +4303,24 @@ function aiModel() { const P = AI_PROV[aiProv()]; return (store.get(P.modelStore
 function aiScrub(txt) {
   let s = String(txt || '');
   const kill = [];
-  if (CUR) {
-    if (CUR.name && CUR.name.trim().length > 1) kill.push(CUR.name.trim());
-    if (CUR.place) { kill.push(String(CUR.place)); String(CUR.place).split(',').map(x => x.trim()).filter(x => x.length > 2).forEach(x => kill.push(x)); }
-    if (CUR.date) kill.push(CUR.date);
-    if (CUR.time) kill.push(CUR.time);
-    if (CUR.tz) kill.push(CUR.tz);
-    if (BIRTH && BIRTH.date) { try { kill.push(fdate(BIRTH.date)); kill.push(fdt(BIRTH.date)); } catch (e) { } }
-  }
+  // The chart's own record and, in synastry or composite, the partner's: both people's name, place, date, time and zone.
+  const recKill = (rec, date, tz) => {
+    if (!rec) return;
+    if (rec.name && rec.name.trim().length > 1) kill.push(rec.name.trim());
+    if (rec.place) { kill.push(String(rec.place)); String(rec.place).split(',').map(x => x.trim()).filter(x => x.length > 2).forEach(x => kill.push(x)); }
+    if (rec.date) kill.push(rec.date);
+    if (rec.time) kill.push(rec.time);
+    if (rec.tz) kill.push(rec.tz);
+    if (date) { try { kill.push(fdate(date, tz)); kill.push(fdt(date, tz)); } catch (e) { } }
+  };
+  if (CUR) recKill(CUR, BIRTH && BIRTH.date);
+  let pb = null; try { pb = partnerBundle(); } catch (e) { }
+  if (pb) recKill(pb.rec, pb.date, pb.rec.tz);
   kill.filter(Boolean).sort((a, b) => b.length - a.length).forEach(k => { s = s.split(k).join('[withheld]'); });
-  s = s.replace(/-?\d{1,3}\.\d{2,}°?\s*[NSEW]?/g, '[withheld]'); // decimal coordinates
+  s = s.replace(/-?\d{1,3}\.\d{2,}°?\s*[NSEW]?/g, '[withheld]'); // decimal coordinates; also catches two-decimal ages and arcs
   s = s.replace(/\b(1[89]|20|21)\d{2}-\d{2}-\d{2}\b/g, '[date withheld]');
+  // Every date fdate/fdt writes ("Jul 15, 2026", "Jul 15, 2026, 3:42 PM"): a solar return or progression date gives away the birthday.
+  s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}(, \d{1,2}:\d{2}\s?[AP]M)?/g, '[date withheld]');
   return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 function aiSourceText(L) {
@@ -4328,9 +4335,9 @@ const aiOutHTML = () => (AI.text ? aiMd(AI.text) : '') + (AI.err ? `<p class="ro
 function aiPaint() { const o = document.getElementById('aiout'); if (o) o.innerHTML = aiOutHTML(); }
 function aiBox(L) {
   const prov = aiProv(), P = AI_PROV[prov], src = aiSourceText(L), model = aiModel(), remembered = !!store.get(P.keyStore, '');
-  let h = `<p class="small">Sends the written reading above, and nothing else, to the chosen model with your own API key (Anthropic, or OpenRouter for other models), and asks for one flowing interpretation. Your name, birth date, time, place and coordinates are never sent; the exact text that leaves this page is shown below.</p>`;
+  let h = `<p class="small">Sends the written reading above, and nothing else, to the chosen model with your own API key (Anthropic, or OpenRouter for other models), and asks for one flowing interpretation. Your name, birth date, time, place and coordinates are never sent, and in synastry neither are your partner's. The planet positions in the reading are sent, and they are the chart itself: someone with an ephemeris could work back from them to the birth date. The exact text that leaves this page is shown below.</p>`;
   h += `<div class="row"><span class="small">Provider</span>${Object.keys(AI_PROV).map(k => `<button type="button" class="chip ${k === prov ? 'on' : ''}" data-ai="prov:${k}" aria-pressed="${k === prov}">${AI_PROV[k].label}</button>`).join('')}</div>`;
-  h += `<div class="row"><label>${P.label} API key <input type="password" id="aikey" autocomplete="off" spellcheck="false" placeholder="${aiKey() ? 'key set' : P.ph}" value=""></label><label class="small"><input type="checkbox" id="airemember" ${remembered ? 'checked' : ''}> Remember the key in this browser</label>${aiKey() ? '<button type="button" class="chip" data-ai="forget">Forget the key</button>' : ''}</div>`;
+  h += `<div class="row"><label>${P.label} API key <input type="password" id="aikey" autocomplete="off" spellcheck="false" placeholder="${aiKey() ? 'key set' : P.ph}" value=""></label><label class="small"><input type="checkbox" id="airemember" ${remembered ? 'checked' : ''}> Remember the key in this browser</label><span class="tiny muted">A remembered key is stored unencrypted in this browser's local storage, where anyone using this browser profile, or a browser extension, can read it.</span>${aiKey() ? '<button type="button" class="chip" data-ai="forget">Forget the key</button>' : ''}</div>`;
   h += `<div class="row"><label>Model <input type="text" id="aimodel" value="${esc(model)}" spellcheck="false" maxlength="60"></label><button type="button" class="chip on" data-ai="go" ${AI.busy ? 'disabled' : ''}>${AI.busy ? 'Writing…' : 'Write the AI reading'}</button>${AI.busy ? '<button type="button" class="chip" data-ai="stop">Stop</button>' : ''}</div>`;
   h += `<details><summary class="small">Text that will be sent (${src.length.toLocaleString()} characters)</summary><pre class="aisrc">${esc(src)}</pre></details>`;
   h += `<div id="aiout" class="aiout" aria-live="polite">${aiOutHTML()}</div>`;
