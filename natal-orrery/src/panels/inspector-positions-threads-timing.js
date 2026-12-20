@@ -119,9 +119,9 @@ function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
   const ALL_V = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144, 150];
   const sharedV = ALL_V.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
-  const rows = APO_IDS.filter(id => NAT[id]).map(id => {
+  const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
-    return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" data-key="n:${id}" data-id="${id}"`);
+    return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
   });
   const lockSep = orbSec(E.sep(NAT.apo_sun.trop, NAT.lilith_mean.trop));
   return box('Mandocca & Apsidal Gravity Skeleton', `<p class="small"><strong>Solar Apogee – Mean Black Moon Lilith lock:</strong> separated by <span class="mono gold">${lockSep}</span>; co-occupying the same sign in <strong>${sharedV.length} of ${ALL_V.length}</strong> divisional vargas (${sharedV.map(n => 'D' + n).join(', ') || 'none'}).</p>` + table(['Apsis (Mandocca)', 'Tropical', 'Sidereal & star', 'Body dist.'], rows));
@@ -158,11 +158,11 @@ function pointCard(sel, L) {
   const alfNear = ALF_NOW.map(st => [st, E.sep(st.lon, n.trop)]).filter(x => x[1] <= 1.8).sort((a, b) => a[1] - b[1]);
   if (zc || alfNear.length) {
     let ah = zc ? `<p class="small">Classical zodiacal constellation: <a href="#" data-ring="const:${zc.idx}"><strong>${esc(zc.n)}</strong></a> <span class="muted">(${esc(zc.a)} · ${esc(zc.nt)})</span>.</p>` : '';
-    if (alfNear.length) ah += table(['Alfonsine star', 'Constellation & part', 'Nature', 'Orb'], alfNear.map(([st, o]) => tr([`<span class="g ${o <= 1.5 ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong>`, `${esc(ALF_CONST[st.c][0])} · ${esc(st.p)}`, esc(st.nt), orbFmt(o)], `class="click" data-ring="alf:${st.idx}"`)));
+    if (alfNear.length) ah += table(['Alfonsine star', 'Constellation & part', 'Nature', 'Orb'], alfNear.map(([st, o], i) => tr([`<span class="g ${o <= 1.5 ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong>`, `${esc(ALF_CONST[st.c][0])} · ${esc(st.p)}`, esc(st.nt), orbFmt(o)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`)));
     else ah += '<p class="muted small">No cataloged Alfonsine star within 1°48′.</p>';
     h += box('Alfonsine stars & constellation', ah);
   }
-  const asp = NATAL_ASPECTS.filter(a => a.p1 === id || a.p2 === id).sort((x, y) => x.orbVal - y.orbVal).map(a => tr([`${a.glyph} ${a.type}`, nm(a.p1 === id ? a.p2 : a.p1), a.orb], `class="click" data-natasp="${a.id}"`));
+  const asp = NATAL_ASPECTS.filter(a => a.p1 === id || a.p2 === id).sort((x, y) => x.orbVal - y.orbVal).map((a, i) => tr([`${a.glyph} ${a.type}`, nm(a.p1 === id ? a.p2 : a.p1), a.orb], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-natasp="${a.id}"`));
   if (asp.length) h += box('Natal aspects', table(['Aspect', 'With', 'Orb'], asp));
   return h;
 }
@@ -199,7 +199,7 @@ function positions(L) {
       if (hasDei) cells.push(v.deity ? esc(fmtDeity(v.deity, n)) : '');
       if (S.shakta) cells.push(SHAKTA_MAHAVIDYA[p.id] ? esc(SHAKTA_MAHAVIDYA[p.id]) : '');
       cells.push(v.edge != null ? v.edge.toFixed(2) + '°' : '');
-      rows.push(tr(cells, `class="click" data-key="${p.key}" data-id="${p.id}"`));
+      rows.push(tr(cells, `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
     }
     const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [S.shakta ? 'Shakta portion' : 'Deity'] : [], S.shakta ? ['Mahavidya'] : [], ['To edge']);
     return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>');
@@ -207,15 +207,15 @@ function positions(L) {
   for (const p of pts) {
     const nk = E.nak(p.sid);
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
-    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" data-key="${p.key}" data-id="${p.id}"`));
+    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
   return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (S.decans ? decanBox() : '');
 }
 function aspectsPane(L) {
-  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
-  const rows = (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
+  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
+  const rows = (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>');
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));
   return h;

@@ -9,7 +9,7 @@ function decanRing(X, Y, r0, r1) {
   let s = '<g>';
   for (let i = 0; i < 36; i++) {
     const d = decanOf(i), a0 = i * 10, on = S.sel && S.sel.kind === 'decan' && S.sel.i === i;
-    s += `<path data-ring="decan:${i}" style="cursor:pointer" d="${sector(X, Y, a0, a0 + 10, r0, r1)}" fill="${on ? 'color-mix(in srgb, var(--gold) 35%, transparent)' : 'transparent'}" stroke="var(--line2)" stroke-width=".5"><title>${esc(`${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]} (${d.k * 10}°–${d.k * 10 + 10}°): ${d.card}, ${d.title}; ${d.ruler}`)}</title></path>`;
+    s += `<path data-ring="decan:${i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a0 + 10, r0, r1)}" fill="${on ? 'color-mix(in srgb, var(--gold) 35%, transparent)' : 'transparent'}" stroke="var(--line2)" stroke-width=".5"><title>${esc(`${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]} (${d.k * 10}°–${d.k * 10 + 10}°): ${d.card}, ${d.title}; ${d.ruler}`)}</title></path>`;
     s += `<text x="${f1(X(a0 + 5, (r0 + r1) / 2))}" y="${f1(Y(a0 + 5, (r0 + r1) / 2))}" fill="var(--muted)" font-size="7.5" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central" pointer-events="none">${d.short}</text>`;
   }
   return s + '</g>';

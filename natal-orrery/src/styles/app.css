@@ -80,6 +80,10 @@ footer{margin-top:18px; font-size:11px; color:var(--faint)}
 .devo{border-left:3px solid var(--rose); padding:2px 0 2px 12px; margin:10px 0}
 
 :focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+/* click rows take keyboard focus: their ring is drawn just inside the row; SVG targets get a stroke ring, since browsers draw outlines on SVG g inconsistently */
+.click:focus-visible{outline:2px solid var(--gold); outline-offset:-2px}
+g[role="button"]:focus-visible circle[fill="transparent"],polygon[role="button"]:focus-visible,path[role="button"]:focus-visible{stroke:var(--gold);stroke-width:2.5}
+g[role="button"]:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
 .formcard{max-width:640px; margin:18px auto; padding:20px 22px}
 .formcard h2{font-family:var(--serif); font-size:26px; margin:0 0 4px}
 .formcard .intro{margin:0 0 6px; color:var(--muted); font-size:14px}
