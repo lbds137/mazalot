@@ -74,6 +74,10 @@ jobs:
           echo "::error::orrery/orrery.html is stale: a rebuild differs from the committed page. Run 'node orrery/build/build.js' locally and commit the result."
           exit 1
         }
+        test -z "$(git status --porcelain -- orrery)" || {
+          echo "::error::orrery/ has untracked or deleted files after a rebuild: the committed tree must match what the build writes. Run 'node orrery/build/build.js' locally, add or remove the files, and commit the result."
+          exit 1
+        }
 
     - name: Static checks on the built orrery page
       run: node check/static.js
@@ -95,3 +99,10 @@ jobs:
           echo "::error::natal-orrery/dist/Natal_Orrery.html is stale: a rebuild differs from the committed page. Run 'node natal-orrery/build.mjs' and commit the result."
           exit 1
         }
+        test -z "$(git status --porcelain -- natal-orrery/dist)" || {
+          echo "::error::natal-orrery/dist/ has untracked or deleted files after a rebuild: dist/ must hold exactly the files a fresh build writes. Run 'node natal-orrery/build.mjs' and commit the result."
+          exit 1
+        }
+
+    - name: Static checks on the built natal orrery page
+      run: node natal-orrery/check/static.js
