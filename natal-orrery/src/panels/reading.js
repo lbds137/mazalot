@@ -176,6 +176,7 @@ function readingPane(L) {
   return (S.advanced ? nav : '') + (sub === 'all' && S.advanced ? synthesisReading() : chartReading(L) + (S.advanced ? aiBox(L) : ''));
 }
 function elementCard(sel, L) {
+  if (tu()) return ''; // its text is built around the houses, which need the birth time (as readingPane says)
   try { const e = elementsFor(L).find(x => x.key === sel.key || (x.id === sel.id && !sel.key)); if (!e) return ''; return box(`In this chart · ${esc(LAYERS[L.name].label)}`, elementHTML(e, L)); } catch (err) { return ''; }
 }
 // ---------- render ----------
