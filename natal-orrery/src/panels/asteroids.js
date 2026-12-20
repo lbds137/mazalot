@@ -31,7 +31,7 @@ function astInit() {
 function astLoadText(text) {
   const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   const o = JSON.parse(s.slice(a, b + 1)), d = astParse(o);
-  try { localStorage.setItem('orrery.astdata', JSON.stringify(o)); } catch (e) { }
+  try { localStorage.setItem('natal-orrery.astdata', JSON.stringify(o)); } catch (e) { }
   AST_DATA = d; AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
 }
 // apparent geocentric tropical longitude and daily speed, by 4-point Lagrange interpolation
@@ -151,7 +151,7 @@ document.addEventListener('change', ev => {
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
-  try { localStorage.removeItem('orrery.astdata'); } catch (e) { }
+  try { localStorage.removeItem('natal-orrery.astdata'); } catch (e) { }
   astInit(); render();
 });
 astInit();
