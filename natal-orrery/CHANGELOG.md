@@ -8,6 +8,7 @@ Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in t
 - AI reading: the scrubber also withholds the synastry or composite partner's name, place, date, time and zone, and every written-out date (a solar return or progression date gives away the birthday). The note says planet positions are sent, and a remembered key carries a warning that it is stored unencrypted.
 - Alfonsine parans: Behenian stars get their ✶ glyph again. The check read `pr.st`, a field parans do not have, so every star showed ✦.
 - Both footers (the chart's and the birth form's) link to the source repository and name its licence, AGPL-3.0-only.
+- Unknown birth time: houses that came from the 12:00 chart are hidden everywhere the page still showed them. That covers a transit, progressed or solar-arc point's natal house, the inspector's "In this chart" card, the progressed Moon's natal house, and the rising sign named in the sidereal and divisional captions. Moving the age slider no longer draws a diamond in place of its note.
 
 ## 4.43
 - Phone layout: tabs in a three-column grid, full-width view switch, wrapping chips, text at least 12 px, dense chakra drawings scroll sideways.
