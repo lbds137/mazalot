@@ -96,13 +96,13 @@ document.addEventListener('change', ev => {
   const t = ev.target; if (!t) return;
   const p = aiProv(), P = AI_PROV[p];
   if (t.id === 'aikey') { const v = t.value.trim(); AI.keys[p] = v; if (document.getElementById('airemember') && document.getElementById('airemember').checked) store.set(P.keyStore, v); t.value = ''; render(); }
-  else if (t.id === 'airemember') { if (t.checked && AI.keys[p]) store.set(P.keyStore, AI.keys[p]); if (!t.checked) { AI.keys[p] = AI.keys[p] || store.get(P.keyStore, ''); try { localStorage.removeItem('orrery.' + P.keyStore); } catch (e) { } } }
+  else if (t.id === 'airemember') { if (t.checked && AI.keys[p]) store.set(P.keyStore, AI.keys[p]); if (!t.checked) { AI.keys[p] = AI.keys[p] || store.get(P.keyStore, ''); try { localStorage.removeItem('natal-orrery.' + P.keyStore); } catch (e) { } } }
   else if (t.id === 'aimodel') store.set(P.modelStore, t.value.trim() || P.model);
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-ai]'); if (!t) return;
   if (t.dataset.ai === 'go') aiRun(layer());
   else if (t.dataset.ai === 'stop' && AI.ctl) AI.ctl.abort();
-  else if (t.dataset.ai === 'forget') { const P = AI_PROV[aiProv()]; AI.keys[aiProv()] = ''; try { localStorage.removeItem('orrery.' + P.keyStore); } catch (e) { } render(); }
+  else if (t.dataset.ai === 'forget') { const P = AI_PROV[aiProv()]; AI.keys[aiProv()] = ''; try { localStorage.removeItem('natal-orrery.' + P.keyStore); } catch (e) { } render(); }
   else if (t.dataset.ai.startsWith('prov:') && !AI.busy) { const k = t.dataset.ai.slice(5); if (AI_PROV[k]) { store.set('aiprov', k); AI.err = ''; render(); } }
 });
