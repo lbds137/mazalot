@@ -132,10 +132,17 @@ jobs:
             echo "::error::The diff could not be fetched (an API error, or the PR is over GitHub's diff size limit). Re-run the job; if it is too large, review and merge it by hand."
             exit 1
           }
-          # The two built pages are generated from their sources, and ci.yml's freshness jobs
-          # prove each matches a rebuild. Their lines run past 100 KB (embedded data), more than
-          # the reviewer can read, so the diff names them and leaves their hunks out.
-          awk '/^diff --git / { f = $3; sub(/^a\//, "", f); skip = (f == "orrery/orrery.html" || f == "natal-orrery/dist/Natal_Orrery.html"); if (skip) print "# Generated file left out (CI rebuilds it and checks it matches): " f }
+          # The natal page's dist is built only from natal-orrery/src (build.mjs inlines each
+          # include), and ci.yml's natal-orrery-fresh job fails unless a rebuild matches it, so
+          # its hunks repeat src/ changes the reviewer already sees. Its lines run past 100 KB,
+          # more than the reviewer can read, so the diff names it and leaves its hunks out.
+          # Only the exact two-sided header matches: a rename to or from the path, or a path
+          # that merely starts with it, stays in. orrery/orrery.html is NOT left out: its build
+          # copies the CITIES block from the committed page instead of rebuilding it, so no CI
+          # job proves that block. A diff with lines too long to read fails closed below (the
+          # review posts nothing, and the verify step goes red).
+          awk -v h='diff --git a/natal-orrery/dist/Natal_Orrery.html b/natal-orrery/dist/Natal_Orrery.html' '
+            /^diff --git / { skip = ($0 == h); if (skip) print "# Generated file left out (natal-orrery-fresh rebuilds it from natal-orrery/src and checks it matches): natal-orrery/dist/Natal_Orrery.html" }
             !skip' .review-context/full.patch > .review-context/diff.patch
           rm .review-context/full.patch
 
