@@ -67,6 +67,12 @@ history is in git.)
 - PR #46 round 1 (ephe tests, optional nit): the curl stub depends on `base64 -d` (GNU
   coreutils; macOS 13+, older BSD userlands use -D); writing the payload to a fixture file
   the stub `cp`s to the -o target removes the dependency — matters only off Linux/distrobox.
+- PR #49 round 1 (ci, both freshness jobs): `git diff --exit-code -- <dist file>` misses a
+  deleted or renamed committed page (the rebuild writes an untracked file and passes); fail on
+  non-empty `git status --porcelain -- <dist dir>` in `orrery-fresh` and `natal-orrery-fresh`.
+  Fold into the TASK-21 keyboard PR, which touches ci.yml.
+- PR #49 round 1 (ci): `natal-orrery-fresh` runs no static check on the built page, unlike
+  `orrery-fresh`; the TASK-21 keyboard PR adds one modelled on `orrery/check/static.js`.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
