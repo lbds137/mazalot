@@ -1520,7 +1520,8 @@ function layer() {
       out.caption = 'Composite · add or import a second chart to build midpoints';
     }
   }
-  if (tu() && L !== 'composite') { out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null; }
+  // Birth time unknown: the houses and the rising sign come from a 12:00 chart, so hide them, including each point's natal house and the caption's rising sign.
+  if (tu() && L !== 'composite') { out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null; [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; })); out.caption = out.caption.replace(/ · whole sign from \S+$/, ''); }
   CACHE = { key, val: out }; return out;
 }
 function signAspects(ring) {
@@ -2671,7 +2672,7 @@ function timingPane(L) {
   const phaseName = ['New', 'Crescent', 'First quarter', 'Gibbous', 'Full', 'Disseminating', 'Last quarter', 'Balsamic'][Math.floor(pr.elong / 45)];
   const phaseMeaning = { New: 'a new 30-year cycle seeded', Crescent: 'pushing the new against the old', 'First quarter': 'crisis in action, building', Gibbous: 'refining and perfecting', Full: 'fulfillment, seeing clearly', Disseminating: 'sharing what was learned', 'Last quarter': 'crisis in consciousness, reorienting', Balsamic: 'release, surrender and seeding: endings that prepare a new start' };
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
-  if (S.advanced) h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)} (natal house ${pr.pts.Moon.house}); progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
+  if (S.advanced) h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
   return h;
 }
 function findProgPhase(from, target) { target = E.norm(target); let t = from.getTime(); const el = d => E.progElong(BIRTH.date, new Date(d)); let prev = E.norm(el(t) - target); for (let k = 0; k < 140; k++) { const t2 = t + 30 * 864e5; const v = E.norm(el(t2) - target); if (v < prev && prev > 300 && v < 60) { let lo = t, hi = t2; for (let j = 0; j < 25; j++) { const mid = (lo + hi) / 2; E.norm(el(mid) - target) > 180 ? lo = mid : hi = mid; } return new Date(hi); } t = t2; prev = v; } return null; }
@@ -2853,6 +2854,7 @@ function readingPane(L) {
   return (S.advanced ? nav : '') + (sub === 'all' && S.advanced ? synthesisReading() : chartReading(L) + (S.advanced ? aiBox(L) : ''));
 }
 function elementCard(sel, L) {
+  if (tu()) return ''; // its text is built around the houses, which need the birth time (as readingPane says)
   try { const e = elementsFor(L).find(x => x.key === sel.key || (x.id === sel.id && !sel.key)); if (!e) return ''; return box(`In this chart · ${esc(LAYERS[L.name].label)}`, elementHTML(e, L)); } catch (err) { return ''; }
 }
 // ---------- render ----------
@@ -5148,7 +5150,7 @@ document.addEventListener('input', ev => {
     if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     else {
       const wz = document.querySelector('.wzoom');
-      if (wz) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+      if (wz && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); } // with the time unknown the diamond pane holds a note, not a chart
     }
     return;
   }
@@ -5156,7 +5158,7 @@ document.addEventListener('input', ev => {
     S.rectSec = parseInt(ev.target.value, 10) || 0;
     recomputeRectified();
     const wz = document.querySelector('.wzoom');
-    if (wz && !['zenith3d', 'orrery3d'].includes(S.view)) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
     else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     return;
   }
