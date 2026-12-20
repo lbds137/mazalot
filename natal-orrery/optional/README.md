@@ -2,4 +2,4 @@
 
 `Natal_Orrery-asteroids.js` adds Chiron, 1181 Lilith, 4227 Kaali and 100 Hekate (1800 to 2099) to the page. Copy it into the same folder as the built page (for example `dist/`) and reload.
 
-It is derived from the Swiss Ephemeris (Astrodienst AG) and licensed under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is kept apart from the main page so the page keeps its own licence.
+It is derived from the Swiss Ephemeris (Astrodienst AG) and licensed under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is kept apart only because it is optional: the page works without it.

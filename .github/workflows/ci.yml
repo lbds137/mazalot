@@ -78,3 +78,20 @@ jobs:
     - name: Static checks on the built orrery page
       run: node check/static.js
       working-directory: orrery
+
+  natal-orrery-fresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # build.mjs replaces each {{include:path}} in src/index.html with that file,
+    # byte for byte, so dist/ must equal a fresh build of src/.
+    - name: Check the committed natal orrery page rebuilds byte-identical
+      run: |
+        node natal-orrery/build.mjs
+        git diff --exit-code -- natal-orrery/dist/Natal_Orrery.html || {
+          echo "::error::natal-orrery/dist/Natal_Orrery.html is stale: a rebuild differs from the committed page. Run 'node natal-orrery/build.mjs' and commit the result."
+          exit 1
+        }

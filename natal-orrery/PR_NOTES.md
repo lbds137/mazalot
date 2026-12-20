@@ -50,7 +50,7 @@ The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build join
 - **Inter, Cormorant Garamond and JetBrains Mono:** SIL Open Font License 1.1. They are embedded as woff2, with the credit in the `bundled-fonts` style block.
 - **City list:** GeoNames, CC BY 4.0. The credit is in the page.
 - **World land outline:** Natural Earth 1:110m, public domain, taken from world-atlas (ISC).
-- **Optional asteroid file:** this covers Chiron, 1181 Lilith, 4227 Kaali and 100 Hekate from 1800 to 2099. It is derived from the Swiss Ephemeris and licensed under AGPL-3.0-or-later, or a Swiss Ephemeris commercial licence. It is kept apart so the main page keeps its own licence. Including it is the maintainer's call.
+- **Optional asteroid file:** this covers Chiron, 1181 Lilith, 4227 Kaali and 100 Hekate from 1800 to 2099. It is derived from the Swiss Ephemeris and licensed under AGPL-3.0-or-later, or a Swiss Ephemeris commercial licence. It is kept apart only because it is optional.
 - **Worth a look:**
   - The Uranian (Hamburg) points use the orbital elements published in Swiss Ephemeris `seorbel.txt`.
   - The Kota pala table, 28 by 4 planet numbers, matches the one in PyJHora (AGPL-3.0). It is a short factual table from the Jagannatha Hora convention.
