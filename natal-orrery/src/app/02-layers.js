@@ -1,0 +1,224 @@
+// ---------- layers ----------
+const LAYERS = {
+  tropical: { label: 'Tropical', group: 'Natal', desc: 'The birth chart in the tropical zodiac, Placidus houses.' },
+  sidereal: { label: 'Sidereal', group: 'Natal', desc: 'The birth chart in the sidereal zodiac (Lahiri), whole-sign houses from the sidereal rising sign.' },
+  draconic: { label: 'Draconic', group: 'Natal', desc: 'The soul chart: every point measured from the true North Node (0° Aries = the node). Inner ring: draconic; outer ring: natal tropical.' },
+  D2: { label: 'D2', group: 'Divisional', n: 2, desc: 'Hora: the chart of wealth and sustenance. It uses only two signs, Leo (the Sun\'s half, the Devas) and Cancer (the Moon\'s half, the Pitris).' },
+  D3: { label: 'D3', group: 'Divisional', n: 3, desc: 'Drekkana: the chart of courage, effort and siblings. Each sign falls in thirds: the sign itself, then its 5th and 9th.' },
+  D4: { label: 'D4', group: 'Divisional', n: 4, desc: 'Chaturthamsha: the chart of home, property and fortune.' },
+  D5: { label: 'D5', group: 'Divisional', n: 5, desc: 'Panchamsha: the chart of fame, power and authority (Parashara\'s planetary order).' },
+  D6: { label: 'D6', group: 'Divisional', n: 6, desc: 'Shashthamsha: the chart of health and struggle.' },
+  D7: { label: 'D7', group: 'Divisional', n: 7, desc: 'Saptamsha: the chart of children and creation.' },
+  D8: { label: 'D8', group: 'Divisional', n: 8, desc: 'Ashtamsha: the chart of sudden events and longevity.' },
+  D9: { label: 'D9', group: 'Divisional', n: 9, desc: 'Navamsa: the chart of the soul, dharma and commitments.' },
+  D10: { label: 'D10', group: 'Divisional', n: 10, desc: 'Dasamsa: the chart of vocation and public work.' },
+  D11: { label: 'D11', group: 'Divisional', n: 11, desc: 'Rudramsha: the chart of destruction and survival, counted cyclically from Aries (other methods differ).' },
+  D12: { label: 'D12', group: 'Divisional', n: 12, desc: 'Dvadashamsha: the chart of the parents and lineage. Each 2°30′ has a deity: Ganesha, the Ashvini Kumaras, Yama, Ahi (the Serpent).' },
+  D16: { label: 'D16', group: 'Divisional', n: 16, desc: 'Shodashamsha: the chart of comforts and happiness.' },
+  D20: { label: 'D20', group: 'Divisional', n: 20, desc: 'Vimshamsha: the chart of worship and spiritual practice. Each 1°30′ has a goddess (Brihat Parashara Hora Shastra).' },
+  D24: { label: 'D24', group: 'Divisional', n: 24, desc: 'Siddhamsha: the chart of learning, mantra and spiritual attainment. Each 1°15′ has a deity (BPHS). The rising sign changes every few minutes of birth time.' },
+  D27: { label: 'D27', group: 'Divisional', n: 27, desc: 'Bhamsha (nakshatramsha): the chart of innate strengths and weaknesses. Counted from Aries, Cancer, Libra or Capricorn by element.' },
+  D30: { label: 'D30', group: 'Divisional', n: 30, desc: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, read Shakta-wise as parts of the Devi\'s body: Agni her eyes, Vayu her ears, Indra her waist, Kubera her nose, Varuna her shins.' },
+  D40: { label: 'D40', group: 'Divisional', n: 40, desc: 'Khavedamsha: the chart of what flows through the mother\'s line. The rising sign changes every few minutes of birth time.' },
+  D45: { label: 'D45', group: 'Divisional', n: 45, desc: 'Akshavedamsha: the chart of character and the father\'s line. Its rising sign changes within seconds of birth time; the planets are steadier.' },
+  D60: { label: 'D60', group: 'Divisional', n: 60, desc: 'Shashtiamsha: the chart of past karma. Each 30′ has a named deity (BPHS; translations differ on which are benefic). The rising sign changes about every two minutes of birth time, so only the planets are reliable.' },
+  D81: { label: 'D81', group: 'Divisional', n: 81, desc: 'Navanavamsha: the D9 of the D9, the soul of the soul. The rising sign changes within a minute or two; the planets hold.' },
+  D108: { label: 'D108', group: 'Divisional', n: 108, desc: 'Ashtottaramsha: the epilogue chart, read in later and Nadi lineages for where the soul ends up (counted cyclically from Aries). The rising sign changes about every minute; the planets hold.' },
+  D144: { label: 'D144', group: 'Divisional', n: 144, desc: 'Dvadasha-dvadashamsha: the D12 of the D12, the deep lineage. The rising sign changes within a minute; the planets hold.' },
+  D150: { label: 'D150', group: 'Divisional', n: 150, desc: 'Nadi amsha: 150 equal parts of 0°12′ counted cyclically from Aries. Ultra-sensitive to exact seconds of birth time.' },
+  transits: { label: 'Transits', group: 'Timing', desc: 'The sky at the chosen moment and place (outer ring) against the natal chart (inner ring, natal Placidus houses).' },
+  progressed: { label: 'Progressions', group: 'Timing', desc: 'Secondary progressions, one day after birth for each year of life; angles by solar arc. Outer ring: progressed; inner: natal.' },
+  solararc: { label: 'Solar arc', group: 'Timing', desc: 'Solar arc directions: every natal point and angle advanced by the progressed Sun\'s arc (about 1° per year). Outer ring: directed; inner: natal.' },
+  return: { label: 'Solar return', group: 'Timing', desc: 'The chart for the Sun\'s return to its natal degree in the chosen year, at the chosen place. Inner ring: the return with its own houses; outer ring: natal.' },
+  synastry: { label: 'Synastry', group: 'Relationship', desc: 'Bi-wheel comparison: active chart (inner ring) against the chosen partner chart (outer ring), with arcsecond cross-aspects, house overlays, and Vedic karaka / gana locks.' },
+  composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' }
+};
+function partnerRec() {
+  if (!CUR || CHARTS.length < 2) return null;
+  let p = CHARTS.find(c => c.id === S.partnerId && c.id !== CUR.id);
+  if (!p) { p = CHARTS.find(c => c.id !== CUR.id) || null; if (p) S.partnerId = p.id; }
+  return p;
+}
+function partnerBundle() {
+  const rec = partnerRec(); if (!rec) return null;
+  const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
+  if (PARTNER_CACHE.key === key) return PARTNER_CACHE.val;
+  const dt = utcOf(rec), ch = E.chart(dt, rec.lat, rec.lng), ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon;
+  const ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
+  const nat = {};
+  const put = (id, lon, retro) => {
+    const nmx = C.NAMES[id], sid = E.norm(lon - ay);
+    nat[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro };
+  };
+  for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
+  put('snode_mean', E.norm(ch.pts['Mean Node'].lon + 180), false);
+  const val = { rec, date: dt, chart: ch, nat, cusps: ch.cusps.slice(), sidAsc: nat.asc.sid, tu: rec.time == null };
+  PARTNER_CACHE = { key, val };
+  return val;
+}
+function synastryCrossAspects(outerRing, innerRing, useSid) {
+  const res = [];
+  for (const pb of outerRing) {
+    for (const pa of innerRing) {
+      if (pb.id.includes('snode') && pa.id.includes('snode')) continue;
+      if (pb.id.includes('snode') && pa.id.includes('node')) continue;
+      const lum = ['sun', 'moon', 'asc', 'mc'].includes(pb.id) || ['sun', 'moon', 'asc', 'mc'].includes(pa.id);
+      const a = E.aspect(pb.lon, pa.lon, lum ? 6 : 4.5);
+      if (a) res.push({ a: pb.key, aid: pb.id, b: pa.id, type: a.type, glyph: a.glyph, orb: a.orb, orbStr: orbSec(a.orb), cross: true, kind: 'synastry', useSid });
+    }
+  }
+  return res.sort((x, y) => x.orb - y.orb);
+}
+function vargaLon(sid, n) { const v = E.varga(sid, n); return v.sign * 30 + ((E.norm(sid) % 30) * n) % 30; }
+function natalIds() {
+  let out = S.all ? BASE.concat(EXTRA) : BASE.slice();
+  if (S.lots && !tu()) out = out.concat(LOTS_IDS);
+  if (S.apsides) out = out.concat(APO_IDS);
+  return out;
+}
+function vedicIds() {
+  let out = S.all ? VEDIC.slice() : VEDIC.filter(id => id !== 'lilith_interp');
+  if (S.lots && !tu()) out = out.concat(LOTS_IDS);
+  if (S.apsides) out = out.concat(APO_IDS);
+  return out;
+}
+let CACHE = {};
+function engineRing(ch, prefix) {
+  const out = [];
+  for (const k in ch.pts) {
+    const id = ENGINE_ID[k];
+    if (!id) continue;
+    if (tu() && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))) continue;
+    if (EXTRA.includes(id) && !S.all) continue;
+    if (LOTS_IDS.includes(id) && !S.lots) continue;
+    if (APO_IDS.includes(id) && !S.apsides) continue;
+    const P = ch.pts[k];
+    out.push({ id, key: prefix + id, lon: P.lon, sid: P.sid, retro: P.retro, house: P.house, name: nm(id), eng: P });
+  }
+  return out;
+}
+function natalRing(field) {
+  const out = natalIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, key: 'n:' + id, lon: NAT[id][field], sid: NAT[id].sid, name: nm(id) }));
+  if (S.astWheel && AST_DATA) { const A = astNatal(), dOff = NAT.sun.drac - NAT.sun.trop; for (const k of AST_KEYS) { const P = A[k]; if (!P) continue; out.push({ id: k, key: 'n:' + k, lon: field === 'sid' ? P.sid : field === 'drac' ? E.norm(P.trop + dOff) : P.trop, sid: P.sid, retro: P.retro, name: nm(k) }); } }
+  return out;
+}
+function layer() {
+  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
+  if (CACHE.key === key) return CACHE.val;
+  const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, aspects: [], caption: '' };
+  if (L === 'tropical' || L === 'sidereal') {
+    const f = L === 'tropical' ? 'trop' : 'sid';
+    out.inner = natalRing(f); out.asc = L === 'tropical' ? NAT.asc.trop : SID_ASC;
+    out.cusps = L === 'tropical' ? NAT_CUSPS : [...Array(12)].map((_, i) => (Math.floor(SID_ASC / 30) + i) % 12 * 30); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
+    out.aspects = NATAL_ASPECTS.map(a => ({ a: a.p1, b: a.p2, type: a.type, glyph: a.glyph, orb: a.orbVal, orbStr: a.orb, desc: a.desc, natal: a }));
+    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.wholeSign ? 'whole sign (Placidus is undefined at this latitude)' : 'Placidus') : `Natal · sidereal (Lahiri ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
+  } else if (L === 'draconic') {
+    out.inner = natalRing('drac'); out.outer = natalRing('trop').map(p => Object.assign(p, { key: 'o:' + p.id }));
+    out.asc = NAT.asc.drac; out.cusps = DRAC_CUSPS; out.whole = !!natalChart.wholeSign;
+    out.aspects = DRAC_CROSS.map(x => ({ a: x.drac, b: x.natal, type: x.type, glyph: x.glyph, orb: x.orbVal, orbStr: x.orb, desc: x.desc, cross: true }));
+    out.caption = 'Draconic (inner) over natal tropical (outer)';
+  } else if (LAYERS[L].n) {
+    const n = LAYERS[L].n, ids = vedicIds().filter(id => NAT[id]);
+    out.inner = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
+    const lag = E.varga(SID_ASC, n).sign; out.asc = lag * 30 + 15; out.cusps = [...Array(12)].map((_, i) => ((lag + i) % 12) * 30); out.whole = true; out.vlag = lag;
+    out.caption = `${L} · whole sign from ${SIGNS[lag]}`;
+    out.aspects = signAspects(out.inner);
+  } else if (L === 'transits') {
+    const p = place(), ch = E.chart(S.date, p.lat, p.lng);
+    out.chart = ch; out.inner = natalRing('trop'); out.outer = engineRing(ch, 't:').filter(x => !['asc', 'mc'].includes(x.id) || S.all).map(x => { x.house = E.houseOf(x.lon, NAT_CUSPS); return x; }); out.whole = !!natalChart.wholeSign;
+    out.asc = NAT.asc.trop; out.cusps = NAT_CUSPS;
+    out.aspects = crossAspects(out.outer, 'transit'); out.caption = `Transits · ${fdt(S.date)} · ${p.name}`;
+  } else if (L === 'progressed') {
+    const ch = E.progressed(BIRTH.date, BIRTH.lat, BIRTH.lng, S.date, natalChart);
+    out.chart = ch; out.inner = natalRing('trop'); out.outer = engineRing(ch, 'p:').map(x => { x.house = E.houseOf(x.lon, NAT_CUSPS); return x; }); out.whole = !!natalChart.wholeSign;
+    out.asc = NAT.asc.trop; out.cusps = NAT_CUSPS; out.aspects = crossAspects(out.outer, 'progressed');
+    out.caption = `Progressed to ${fdate(S.date)} · age ${ch.age.toFixed(2)} · solar arc ${ch.arc.toFixed(2)}°`;
+  } else if (L === 'solararc') {
+    const ch = E.solarArc(BIRTH.date, BIRTH.lat, BIRTH.lng, S.date, natalChart);
+    out.chart = ch; out.inner = natalRing('trop'); out.outer = engineRing(ch, 'd:').map(x => { x.house = E.houseOf(x.lon, NAT_CUSPS); return x; }); out.whole = !!natalChart.wholeSign;
+    out.asc = NAT.asc.trop; out.cusps = NAT_CUSPS; out.aspects = crossAspects(out.outer, 'solararc');
+    out.caption = `Solar arc to ${fdate(S.date)} · age ${ch.age.toFixed(2)} · arc ${ch.arc.toFixed(2)}°`;
+  } else if (L === 'return') {
+    const p = place(), ch = E.solarReturn(NAT.sun.trop, S.srYear, p.lat, p.lng);
+    out.chart = ch; out.inner = engineRing(ch, 'r:'); out.outer = natalRing('trop').map(x => Object.assign(x, { key: 'o:' + x.id }));
+    out.asc = ch.pts.Ascendant.lon; out.cusps = ch.cusps;
+    out.whole = !!ch.wholeSign; out.internal = internalAspects(out.inner); out.aspects = crossAspects(out.inner, 'return');
+    out.caption = `Solar return ${S.srYear} · ${fdt(ch.date)} · ${p.name}`;
+  } else if (L === 'synastry') {
+    const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
+    out.inner = natalRing(f);
+    out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
+    out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
+    out.whole = S.synSid || !!natalChart.wholeSign;
+    if (PB) {
+      const pIds = natalIds().filter(id => PB.nat[id] && !(PB.tu && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
+      out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${PB.rec.name || 'Partner'} ${nm(id)}` }));
+      out.aspects = synastryCrossAspects(out.outer, out.inner, S.synSid);
+      out.partner = PB;
+      out.caption = `Synastry (${S.synSid ? 'Sidereal Lahiri' : 'Tropical Placidus'}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
+    } else {
+      out.caption = 'Synastry · add or import a second chart to compare';
+    }
+  } else if (L === 'composite') {
+    const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
+    if (PB) {
+      const bothTime = !tu() && !PB.tu;
+      const ids = natalIds().filter(id => NAT[id] && PB.nat[id] && !(!bothTime && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
+      const ayMid = (natalChart.ayanamsa + PB.chart.ayanamsa) / 2;
+      let compHouse = null;
+      if (bothTime) {
+        const mcM = E.midpoint(NAT.mc.trop, PB.nat.mc.trop), ascM = E.midpoint(NAT.asc.trop, PB.nat.asc.trop);
+        compHouse = E.compositePlacidus(mcM, ascM, (CUR.lat + PB.rec.lat) / 2, new Date((BIRTH.date.getTime() + PB.date.getTime()) / 2));
+      }
+      out.inner = ids.map(id => {
+        let tropMid = E.midpoint(NAT[id].trop, PB.nat[id].trop);
+        if (id === 'asc' && compHouse) tropMid = compHouse.asc;
+        if (id === 'mc' && compHouse) tropMid = compHouse.mc;
+        if (id === 'snode_true') tropMid = E.norm(E.midpoint(NAT.node_true.trop, PB.nat.node_true.trop) + 180);
+        if (id === 'snode_mean') tropMid = E.norm(E.midpoint(NAT.node_mean.trop, PB.nat.node_mean.trop) + 180);
+        const sidMid = E.norm(tropMid - ayMid);
+        return { id, key: 'n:' + id, lon: f === 'sid' ? sidMid : tropMid, trop: tropMid, sid: sidMid, name: 'Composite ' + nm(id) };
+      });
+      if (bothTime && compHouse) {
+        if (S.synSid) {
+          const cSidAsc = E.norm(compHouse.asc - ayMid), lagS = Math.floor(cSidAsc / 30);
+          out.asc = cSidAsc; out.cusps = [...Array(12)].map((_, i) => ((lagS + i) % 12) * 30); out.whole = true;
+        } else {
+          out.asc = compHouse.asc; out.cusps = compHouse.cusps; out.whole = compHouse.wholeSign;
+        }
+        out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
+      } else { out.asc = 0; out.cusps = null; out.whole = false; }
+      out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
+      out.partner = PB; out.compositeNoTime = !bothTime;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal Lahiri' : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}`;
+    } else {
+      out.inner = natalRing(f); out.asc = NAT.asc[f]; out.cusps = NAT_CUSPS;
+      out.caption = 'Composite · add or import a second chart to build midpoints';
+    }
+  }
+  if (tu() && L !== 'composite') { out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null; }
+  CACHE = { key, val: out }; return out;
+}
+function signAspects(ring) {
+  const T = { 1: ['Conjunction', '☌'], 3: ['Sextile', '⚹'], 11: ['Sextile', '⚹'], 4: ['Square', '□'], 10: ['Square', '□'], 5: ['Trine', '△'], 9: ['Trine', '△'], 7: ['Opposition', '☍'] }, rank = { Conjunction: 0, Opposition: 1, Square: 2, Trine: 3, Sextile: 4 }, res = [];
+  const keep = ['asc', 'sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true', 'lilith_mean']; ring = ring.filter(p => keep.includes(p.id));
+  for (let i = 0; i < ring.length; i++) for (let j = i + 1; j < ring.length; j++) {
+    const A_ = ring[i], B = ring[j]; if (A_.id.includes('node') && B.id.includes('node')) continue;
+    const d = ((B.varga.sign - A_.varga.sign + 12) % 12) + 1, t = T[d]; if (!t) continue;
+    res.push({ a: A_.id, b: B.id, type: t[0], glyph: t[1], orb: 0, orbStr: 'by sign', div: true, sa: A_.varga.sign, sb: B.varga.sign });
+  }
+  return res.sort((x, y) => rank[x.type] - rank[y.type]);
+}
+function crossAspects(ring, kind) {
+  const res = [], targets = BASE.concat(['lilith_interp', 'lilith_true', 'node_mean']).filter(id => NAT[id]);
+  for (const p of ring) for (const id of targets) {
+    if (kind === 'progressed' && p.id === id && !['sun', 'moon', 'asc', 'mc', 'mercury', 'venus', 'mars'].includes(id)) continue;
+    const slow = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'snode_true', 'lilith_mean'].includes(p.id);
+    if (kind === 'solararc' && p.id === id) continue;
+    const orb = kind === 'progressed' || kind === 'solararc' || kind === 'return' ? 1 : (p.id === 'moon' ? 3 : slow ? 1.5 : 2);
+    const a = E.aspect(p.lon, NAT[id].trop, orb);
+    if (a && !(id === 'snode_true' && ['node_true', 'node_mean'].includes(p.id)) && !(p.id === 'snode_true')) res.push({ a: p.key, aid: p.id, b: id, type: a.type, glyph: a.glyph, orb: a.orb, cross: true, kind });
+  }
+  return res.sort((x, y) => x.orb - y.orb);
+}
+function internalAspects(ring) { const res = []; for (let i = 0; i < ring.length; i++) for (let j = i + 1; j < ring.length; j++) { const A_ = ring[i], B = ring[j]; if ((A_.id === 'node_true' && B.id === 'snode_true')) continue; const a = E.aspect(A_.lon, B.lon, (A_.id === 'moon' || B.id === 'moon') ? 3 : 2); if (a && !(['asc', 'mc'].includes(A_.id) && ['asc', 'mc'].includes(B.id))) res.push({ a: A_.key, b: B.key, aid: A_.id, bid: B.id, type: a.type, glyph: a.glyph, orb: a.orb }); } return res.sort((x, y) => x.orb - y.orb); }

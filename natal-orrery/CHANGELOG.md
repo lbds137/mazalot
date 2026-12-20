@@ -1,0 +1,43 @@
+# Changelog
+
+All versions are single offline HTML pages. Charts used in testing are made up.
+
+## 4.43
+- Phone layout: tabs in a three-column grid, full-width view switch, wrapping chips, text at least 12 px, dense chakra drawings scroll sideways.
+
+## 4.42
+- AI reading: provider switch between Anthropic and OpenRouter, each with its own key and model setting.
+
+## 4.41
+- Simple / Advanced switch now hides every advanced panel in Simple mode. Public mode hides chart notes, the devata map and its extended reading.
+- Data tables moved to `src/data/`; the page is built from `src/` by `build.mjs`.
+
+## 4.39 – 4.40
+- Every Method note ends with a tagged source (classical text, modern author, software convention, this tool's interpretation).
+- Orrery 3D caption names the moment shown.
+- Tree of Life: optional Black Moon beside Yesod (default) or Malkuth.
+
+## 4.32 – 4.38
+- Timing: Zodiacal Releasing, Chara dasha, muhurta (Tara bala, Chandrabala, night planetary hours).
+- Your layer: eclipse hit scanner, Tree of Life (Sefirot and Qliphothic views from standard correspondences).
+- Decans with upright tarot meanings; SVG / PNG export of the wheel and diamond.
+
+## 4.24 – 4.31
+- Bundled fonts; Simple / Advanced switch.
+- Optional asteroid file (Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate), kept separate under `optional/`; asteroids on the wheels and in Orrery 3D, hidden with a note outside 1800–2099.
+- BYOK AI reading that never sends birth data.
+- Astrocartography (MC/IC/AS/DS lines).
+
+## 4.18 – 4.23
+- Pro math tab: midpoints, 90° dial, harmonics, lots, parans, returns, primary directions.
+- Ishta-devata panel rules, Kota chakra (Jagannatha Hora layout), Vainasika as the 23rd star.
+
+## 4.3 – 4.17
+- Jyotish tab: Sudarsana chakra with agreement highlight, Ashtakavarga, Sarvatobhadra, Kota chakra, arudhas and special lagnas, Saturn timeline, Shoola / Kalanala as Kali's trident, Tripataki year chart.
+- Your layer: gana counts, gandanta knots, ishta-devata seat, transit flags for Saturn and the nodes.
+
+## 4.2
+- Layer summaries and serpent-band labels use Shakta glosses.
+
+## 4.1
+- Synastry and composite labels, glyph spreading, full Shakta layer with the 16 Nityas, per-chart threads, dual rings.

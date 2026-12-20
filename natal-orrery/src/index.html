@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>try{var t=JSON.parse(localStorage.getItem("orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<title>Natal Orrery · v4.43</title>
+<style id="bundled-fonts">{{include:styles/fonts.css}}</style>
+<style>
+{{include:styles/app.css}}</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>{{include:engine/astronomy-engine.js}}</script>
+<script>
+{{include:chart/chart.js}}</script>
+<script>{{include:data/content.js}}</script>
+<script>{{include:data/cities.js}}</script>
+<script src="Natal_Orrery-asteroids.js"></script>
+<script>{{include:app/00-start.js}}{{include:data/alfonsine-constellations.js}}{{include:data/alfonsine-stars.js}}{{include:data/lunar-mansions.js}}{{include:data/method-sources.js}}{{include:data/acg-land.js}}{{include:app/01-state-and-chart.js}}{{include:app/02-layers.js}}{{include:app/03-wheel-diamond-3d.js}}{{include:panels/inspector-positions-threads-timing.js}}{{include:panels/reading.js}}{{include:panels/alfonsine.js}}{{include:jyotish/jyotish-tab.js}}{{include:jyotish/your-layer.js}}{{include:panels/pro-math.js}}{{include:panels/asteroids.js}}{{include:panels/ai-reading.js}}{{include:panels/astrocartography.js}}{{include:panels/releasing-chara.js}}{{include:jyotish/muhurta.js}}{{include:panels/eclipses.js}}{{include:panels/decans.js}}{{include:panels/export-image.js}}{{include:panels/tree-of-life.js}}{{include:app/04-tabs-render-events.js}}{{include:app/05-chrome-form-boot.js}}</script>
+</body>
+</html>

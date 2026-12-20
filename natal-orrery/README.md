@@ -1,0 +1,29 @@
+# Natal Orrery: source
+
+The page ships as one offline HTML file. This folder holds the same page split into readable pieces, and a small build script that joins them back together.
+
+```
+node build.mjs                 # writes dist/Natal_Orrery.html
+node build.mjs path/to/out.html
+```
+
+No frameworks and no dependencies: Node 18 or later is enough. The output is byte-for-byte the file in `dist/`.
+
+## Layout
+
+| Folder | What is in it |
+|---|---|
+| `src/index.html` | The page skeleton. Each `{{include:path}}` is replaced by that file. |
+| `src/styles/` | `fonts.css` (Inter, Cormorant Garamond, JetBrains Mono, SIL Open Font License, embedded as woff2) and `app.css`. |
+| `src/engine/` | Astronomy Engine by Don Cross (MIT), unchanged. |
+| `src/chart/` | Chart math (`window.Chart`): houses, ayanamsa, nakshatras, vargas, dashas, lots, Lilith, parans. |
+| `src/data/` | `content.js` (signs, planet names, reading texts) and `cities.js` (GeoNames towns, CC BY 4.0), each in its own script tag. Inside the main script, right after `app/00-start.js`: `alfonsine-constellations.js` (ALF_CONST), `alfonsine-stars.js` (ALF_STARS), `lunar-mansions.js` (MANS_INFO), `method-sources.js` (METHOD_SRC) and `acg-land.js` (ACG_LAND, Natural Earth 110m land, public domain). |
+| `src/app/` | State, chart loading, layers, the wheel, diamond and 3D views, tabs, render, events, the birth form and boot. |
+| `src/panels/` | One file per panel: inspector and threads, reading, Alfonsine, Pro math, asteroids, AI reading, astrocartography, Zodiacal Releasing and Chara dasha, eclipses, decans, image export, Tree of Life. |
+| `src/jyotish/` | The Jyotish tab, Your layer, and muhurta. |
+
+The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file.
+
+## Not built in
+
+`Natal_Orrery-asteroids.js` (Chiron and three asteroids) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Put it next to the built page to use it.

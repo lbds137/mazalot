@@ -1,0 +1,157 @@
+// ---------- Chiron and asteroids (v4.25): optional data file, Swiss Ephemeris derived (AGPL), never bundled into this page ----------
+const AST_KEYS = ['chiron', 'ast_lilith', 'kaali', 'hekate'];
+let AST_DATA = null, AST_SRC = '', AST_ERR = '', AST_CACHE = {};
+function astParse(o) {
+  if (!o || o.format !== 'orrery-asteroids' || o.version !== 1 || typeof o.bodies !== 'object' || !isFinite(o.t0)) throw new Error('This is not an Orrery asteroid file.');
+  const out = { t0: +o.t0, tEnd: +o.tEnd, license: String(o.license || ''), source: String(o.source || ''), bodies: {} };
+  for (const k of AST_KEYS) {
+    const b = o.bodies[k]; if (!b) continue;
+    const bin = atob(String(b.d)), n = bin.length >> 1; if (n + 1 !== b.n || !(b.step > 0)) throw new Error('The asteroid file is damaged.');
+    const v = new Float64Array(n + 1); let acc = +b.start; v[0] = acc / 3600;
+    for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x > 32767) x -= 65536; acc += x; v[i + 1] = acc / 3600; }
+    out.bodies[k] = { label: String(b.label || k), name: String(b.name || k), step: +b.step, v };
+    const hh = b.h;
+    if (hh && hh.d && hh.step > 0 && Array.isArray(hh.start) && hh.start.length === 3) {
+      const hb = atob(String(hh.d)), m = hb.length >> 1, nn = m / 3;
+      if (nn === Math.floor(nn) && nn + 1 === hh.n) {
+        const xyz = new Float64Array(3 * (nn + 1)), acc3 = [+hh.start[0], +hh.start[1], +hh.start[2]];
+        for (let c = 0; c < 3; c++) xyz[c] = acc3[c] / 1e4;
+        for (let i = 0; i < m; i++) { let x = hb.charCodeAt(2 * i) | (hb.charCodeAt(2 * i + 1) << 8); if (x > 32767) x -= 65536; const c = i % 3; acc3[c] += x; xyz[i + 3] = acc3[c] / 1e4; }
+        out.bodies[k].h = { step: +hh.step, xyz, n: nn + 1, period: +hh.period || 0 };
+      }
+    }
+  }
+  return out;
+}
+function astInit() {
+  AST_DATA = null; AST_SRC = ''; AST_CACHE = {};
+  try { if (window.ORRERY_ASTEROIDS) { AST_DATA = astParse(window.ORRERY_ASTEROIDS); AST_SRC = 'file'; return; } } catch (e) { AST_ERR = e.message; }
+  try { const o = store.get('astdata', null); if (o) { AST_DATA = astParse(o); AST_SRC = 'stored'; } } catch (e) { AST_ERR = e.message; }
+}
+function astLoadText(text) {
+  const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+  const o = JSON.parse(s.slice(a, b + 1)), d = astParse(o);
+  try { localStorage.setItem('orrery.astdata', JSON.stringify(o)); } catch (e) { }
+  AST_DATA = d; AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
+}
+// apparent geocentric tropical longitude and daily speed, by 4-point Lagrange interpolation
+function astLon(k, date) {
+  const b = AST_DATA && AST_DATA.bodies[k]; if (!b) return null;
+  const jd = date.getTime() / 864e5 + 2440587.5; if (jd < AST_DATA.t0 || jd > AST_DATA.tEnd) return null;
+  const x = (jd - AST_DATA.t0) / b.step, n = b.v.length; let i = Math.floor(x) - 1; i = Math.max(0, Math.min(n - 4, i));
+  const u = x - i, p = [b.v[i], b.v[i + 1], b.v[i + 2], b.v[i + 3]];
+  const w = [-(u - 1) * (u - 2) * (u - 3) / 6, u * (u - 2) * (u - 3) / 2, -u * (u - 1) * (u - 3) / 2, u * (u - 1) * (u - 2) / 6];
+  const dw = [-((u - 2) * (u - 3) + (u - 1) * (u - 3) + (u - 1) * (u - 2)) / 6, ((u - 2) * (u - 3) + u * (u - 3) + u * (u - 2)) / 2, -((u - 1) * (u - 3) + u * (u - 3) + u * (u - 1)) / 2, ((u - 1) * (u - 2) + u * (u - 2) + u * (u - 1)) / 6];
+  let l = 0, sp = 0; for (let j = 0; j < 4; j++) { l += w[j] * p[j]; sp += dw[j] * p[j]; }
+  return { lon: E.norm(l), speed: sp / b.step };
+}
+// heliocentric ecliptic x, y, z (AU, of date) by 4-point Lagrange interpolation; null without the heliocentric block
+function astHelio(k, date) {
+  const b = AST_DATA && AST_DATA.bodies[k], h = b && b.h; if (!h) return null;
+  const jd = date.getTime() / 864e5 + 2440587.5; if (jd < AST_DATA.t0 || jd > AST_DATA.tEnd) return null;
+  const x = (jd - AST_DATA.t0) / h.step; let i = Math.floor(x) - 1; i = Math.max(0, Math.min(h.n - 4, i));
+  const u = x - i, w = [-(u - 1) * (u - 2) * (u - 3) / 6, u * (u - 2) * (u - 3) / 2, -u * (u - 1) * (u - 3) / 2, u * (u - 1) * (u - 2) / 6];
+  const p = [0, 0, 0]; for (let j = 0; j < 4; j++) for (let c = 0; c < 3; c++) p[c] += w[j] * h.xyz[3 * (i + j) + c];
+  const dist = Math.hypot(p[0], p[1], p[2]);
+  return { x: p[0], y: p[1], z: p[2], dist, lon: E.norm(Math.atan2(p[1], p[0]) * 180 / Math.PI), lat: Math.asin(p[2] / dist) * 180 / Math.PI };
+}
+// true when the date lies outside the asteroid file's range (positions there are not shown)
+function astOut(date) { if (!AST_DATA || !date) return false; const jd = date.getTime() / 864e5 + 2440587.5; return jd < AST_DATA.t0 || jd > AST_DATA.tEnd; }
+function astRangeTxt() { const y = jd => new Date((jd - 2440587.5) * 864e5).getUTCFullYear(); return AST_DATA ? `${y(AST_DATA.t0)} to ${y(AST_DATA.tEnd)}` : '1800 to 2099'; }
+function astOutTxt(what) { return `Asteroids not shown: the asteroid file covers ${astRangeTxt()}, and ${what || 'this birth moment (in UT)'} falls outside it.`; }
+function astHasHelio() { return !!(AST_DATA && AST_KEYS.some(k => AST_DATA.bodies[k] && AST_DATA.bodies[k].h)); }
+let AST_ORB = {};
+function astOrbitRing(k, date, steps = 96) {
+  const h = AST_DATA && AST_DATA.bodies[k] && AST_DATA.bodies[k].h; if (!h || !h.period) return null;
+  const ck = k + '|' + date.getUTCFullYear(); if (AST_ORB[ck]) return AST_ORB[ck];
+  const pts = [], lo = (AST_DATA.t0 - 2440587.5) * 864e5, hi = (AST_DATA.tEnd - 2440587.5) * 864e5, span = h.period * 864e5;
+  let t0 = date.getTime() - span / 2; t0 = Math.max(lo, Math.min(hi - span, t0));
+  for (let i = 0; i <= steps; i++) { const p = astHelio(k, new Date(t0 + span * i / steps)); if (p) pts.push(p); }
+  if (Object.keys(AST_ORB).length > 40) AST_ORB = {};
+  return (AST_ORB[ck] = pts);
+}
+const AST3D_COL = { chiron: '#7dd3a8', ast_lilith: '#f0597a', kaali: '#c58cf5', hekate: '#9aa7ff' };
+function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
+  if (!S.astWheel || !astHasHelio() || inner) return;
+  if (astOut(dt)) { ctx.save(); ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(`Asteroids not shown: file covers ${astRangeTxt()}`, 12, 22); ctx.restore(); return; }
+  const ev = helio ? null : E.helioEcl('Earth', dt);
+  for (const k of AST_KEYS) {
+    const col = AST3D_COL[k], nm = ID_NAME[k] || k, g = GLYPH[k] || '•';
+    const cur = astHelio(k, dt); if (!cur) continue;
+    if (helio) {
+      const ring = astOrbitRing(k, dt);
+      if (ring && ring.length > 2) {
+        ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 0.3; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ring.forEach((pt, idx) => { const sv = vecScaled(pt, false), pr = project3D(sv.x, sv.y, sv.z, cx, cy, R); if (idx === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy); });
+        ctx.stroke(); ctx.restore();
+      }
+      const sv = vecScaled(cur, false), pb = project3D(sv.x, sv.y, sv.z, cx, cy, R);
+      ctx.fillStyle = '#10111b'; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(pb.sx, pb.sy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(g, pb.sx, pb.sy + 0.5);
+      HIT3D.push({ sx: pb.sx, sy: pb.sy, r: 10, sel: { kind: 'point', key: 'n:' + k, id: k }, tip: `${nm} · helio ${posShort(cur.lon)} · lat ${cur.lat >= 0 ? '+' : ''}${cur.lat.toFixed(2)}° · ${cur.dist.toFixed(3)} AU` });
+    } else {
+      // geocentric direction from the Earth (geometric), on a track between Mars and Jupiter (main belt) or Saturn and Uranus (Chiron)
+      const gx = cur.x - ev.x, gy = cur.y - ev.y, gz = cur.z - ev.z, gd = Math.hypot(gx, gy, gz);
+      const lon = E.norm(Math.atan2(gy, gx) * 180 / Math.PI), lat = Math.asin(gz / gd) * 180 / Math.PI;
+      const rad = k === 'chiron' ? 0.16 + 6.5 * 0.082 : 0.16 + 4.5 * 0.082;
+      const lam = lon * Math.PI / 180, bet = lat * Math.PI / 180 * 3.5;
+      const x = rad * Math.cos(bet) * Math.cos(lam), y = rad * Math.cos(bet) * Math.sin(lam), z = rad * Math.sin(bet);
+      const pb = project3D(x, y, z, cx, cy, R), pProj = project3D(x, y, 0, cx, cy, R);
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pProj.sx, pProj.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+      ctx.fillStyle = '#10111b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pb.sx, pb.sy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(g, pb.sx, pb.sy + 0.5); ctx.restore();
+      HIT3D.push({ sx: pb.sx, sy: pb.sy, r: 10, sel: { kind: 'point', key: 'n:' + k, id: k }, tip: `${nm} · geo ${posShort(lon)} · lat ${lat >= 0 ? '+' : ''}${lat.toFixed(2)}° · ${gd.toFixed(3)} AU` });
+    }
+  }
+}
+function astAt(date) {
+  if (!AST_DATA || !date) return {};
+  const key = date.getTime(); if (AST_CACHE[key]) return AST_CACHE[key];
+  const ay = E.lahiri(E.time(date)), out = {};
+  for (const k of AST_KEYS) { const r = astLon(k, date); if (r) out[k] = { id: k, trop: r.lon, sid: E.norm(r.lon - ay), speed: r.speed, retro: r.speed < 0 }; }
+  const ks = Object.keys(AST_CACHE); if (ks.length > 20) AST_CACHE = {};
+  return (AST_CACHE[key] = out);
+}
+const astNatal = () => (BIRTH ? astAt(BIRTH.date) : {});
+const PT = id => NAT[id] || astNatal()[id];
+function astCard(k) {
+  const P = astNatal()[k]; if (!P) return '';
+  const nk = E.nak(P.sid), dm = devMap()[k];
+  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${nk.pada}</span></div><div><b>Navamsha</b><span>${SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
+}
+const astLabel = k => (AST_DATA && AST_DATA.bodies[k] ? AST_DATA.bodies[k].label : k);
+const AST_LICENSE_TXT = 'The asteroid file is derived from the Swiss Ephemeris (Astrodienst AG) and is under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is a separate, optional file; this page does not include it.';
+function astLoaderHTML() {
+  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+}
+function astPane() {
+  let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, from 1800 to 2099.</p>`;
+  if (!AST_DATA) {
+    h += `<p>No asteroid file is loaded. Put <span class="mono">Natal_Orrery-asteroids.js</span> in the same folder as this page and reload, or load it here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
+    h += GUESS_S('astlic', AST_LICENSE_TXT);
+    return box('Chiron and asteroids', h);
+  }
+  const T = astAt(S.date), N = astNatal();
+  const row = (k, P) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${E.nak(P.sid).pada}`, SIGNS[E.varga(P.sid, 9).sign], `${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
+  const head = ['Point', 'Tropical', 'Sidereal (Lahiri)', 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
+  h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k]).map(k => row(k, N[k]))));
+  h += `<h4>Sky on ${fdate(S.date)}</h4>` + (astOut(S.date) ? `<p class="muted" role="note">${esc(astOutTxt('this date'))}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k]).map(k => row(k, T[k]))));
+  h += `<p class="tiny">Devatas for these points are set in the Extended reading of the ishta panel (Your layer).</p>` + astLoaderHTML();
+  h += GUESS_S('ast', `Apparent geocentric positions from the Swiss Ephemeris files, sampled every 8 days (Chiron every 10) and interpolated; within about 7″ of the full ephemeris. Sidereal positions use the Lahiri ayanamsa, as the rest of the page. ${AST_LICENSE_TXT}`);
+  return box('Chiron and asteroids', h);
+}
+document.addEventListener('change', ev => {
+  const t = ev.target; if (!t || !t.matches || !t.matches('input[data-astfile]')) return;
+  const f = t.files && t.files[0]; if (!f) return;
+  f.text().then(txt => { try { astLoadText(txt); S.msg = 'Asteroid file loaded.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
+});
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
+  try { localStorage.removeItem('orrery.astdata'); } catch (e) { }
+  astInit(); render();
+});
+astInit();

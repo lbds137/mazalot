@@ -1,0 +1,192 @@
+// ---------- Alfonsine Tables stars & 48 classical constellations ----------
+function alfStarRowsHTML(zone, q) {
+  const ql = (q || '').trim().toLowerCase();
+  const hitMap = new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
+  const list = ALF_NOW.filter(st => {
+    const con = ALF_CONST[st.c];
+    if (zone === 'beh' && !st.bh) return false;
+    if (['N', 'Z', 'S'].includes(zone) && con[2] !== zone) return false;
+    if (!ql) return true;
+    return (st.n + ' ' + st.a + ' ' + st.by + ' ' + con[0] + ' ' + con[1] + ' ' + st.p + ' ' + st.nt).toLowerCase().includes(ql);
+  }).sort((a, b) => a.lon - b.lon);
+  if (!list.length) return '<tr><td colspan="5" class="muted">No matching stars.</td></tr>';
+  return list.map(st => {
+    const nh = hitMap.get(st.idx), con = ALF_CONST[st.c];
+    return tr([
+      `<span class="g ${nh ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)} · ${esc(st.by)}</span>`,
+      `<a href="#" data-ring="const:${st.c}">${esc(con[0])}</a><br><span class="tiny muted">${esc(st.p)}</span>`,
+      `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}° · m${st.m.toFixed(1)}</span>`,
+      esc(st.nt),
+      nh ? `<span class="pill vs">${esc(nh.map(h => nm(h[0]) + ' ' + orbFmt(h[1])).join(', '))}</span>` : (st.bh ? '<span class="pill s">Behenian</span>' : '')
+    ], `class="click" data-ring="alf:${st.idx}"`);
+  }).join('');
+}
+function alfConstRowsHTML(zone, q) {
+  const ql = (q || '').trim().toLowerCase();
+  const hitMap = new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
+  const list = ALF_CONST_NOW.filter(c => {
+    if (['N', 'Z', 'S'].includes(zone) && c.z !== zone) return false;
+    if (!ql) return true;
+    const starNames = ALF_NOW.filter(st => st.c === c.idx).map(st => st.n + ' ' + st.a).join(' ');
+    return (c.n + ' ' + c.a + ' ' + c.nt + ' ' + c.d + ' ' + starNames).toLowerCase().includes(ql);
+  });
+  if (!list.length) return '<tr><td colspan="5" class="muted">No matching constellations.</td></tr>';
+  return list.map(c => {
+    const stars = ALF_NOW.filter(st => st.c === c.idx);
+    const hits = stars.filter(st => hitMap.has(st.idx));
+    return tr([
+      `<strong>${esc(c.n)}</strong><br><span class="tiny muted">${esc(c.a)}</span>`,
+      `<span class="pill ${c.z === 'Z' ? 's' : c.z === 'N' ? 'c' : 'm'}">${ALF_ZONE[c.z]}</span>`,
+      `${posShort(c.s0)} – ${posShort(c.s1)}`,
+      esc(c.nt),
+      `${stars.length} star${stars.length === 1 ? '' : 's'}${hits.length ? `<br><span class="pill vs">${hits.map(s => esc(s.n)).join(', ')}</span>` : ''}`
+    ], `class="click" data-ring="const:${c.idx}"`);
+  }).join('');
+}
+function alfonsinePane(L) {
+  const sub = S.alfSub || 'hits';
+  const nav = `<div class="subnav">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
+  if (sub === 'parans') {
+    if (tu()) return nav + box('Birth-day fixed star parans', '<p class="note">Parans depend on the local horizon and meridian at the birth latitude, so they require a known birth time.</p>');
+    const zenithNow = ALF_NOW.map(st => ({ st, h: E.eclToHor(st.lon, st.b, BIRTH.date, CUR.lat, CUR.lng) }));
+    const nearZ = zenithNow.filter(x => x.h.alt >= 75 || (x.h.alt > 0 && Math.abs(x.h.haDeg) <= 2.8)).sort((a, b) => Math.abs(a.h.haDeg) - Math.abs(b.h.haDeg));
+    const zList = nearZ.slice(0, 8).map(x => `<a href="#" data-ring="alf:${x.st.idx}"><strong>${esc(x.st.n)}</strong></a> (${esc(ALF_CONST[x.st.c][0])}: alt ${x.h.alt.toFixed(1)}°, HA ${x.h.haDeg >= 0 ? '+' : ''}${x.h.haDeg.toFixed(1)}°)`).join('; ');
+    const pRows = PARANS.map(pr => tr([
+      `<span class="g ${pr.orbMin <= 1.0 ? 'rose' : 'gold'}">${pr.st && pr.st.bh ? '✶' : '✦'}</span> <strong>${esc(pr.star.n)}</strong><br><span class="tiny muted">${esc(ALF_CONST[pr.star.c][0])}</span>`,
+      esc(pr.starEvt),
+      `<strong>${esc(pr.body)}</strong> · ${esc(pr.bodyEvt)}`,
+      `<span class="mono">${pr.orbMin.toFixed(2)}m</span>`,
+      `<button type="button" class="chip" data-paranjump="${pr.offsetMin.toFixed(2)}">Zenith 3D (${pr.offsetMin >= 0 ? '+' : ''}${(pr.offsetMin / 60).toFixed(1)}h)</button>`
+    ]));
+    return nav + (nearZ.length ? box('Culminating & near-zenith stars at birth', `<p class="small">${zList}.</p>`) : '') + box('Birth-day parans (co-rising / culminating / setting ≤ 2.5m)', `<p class="small muted">Classical local-space parans across the 24-hour sidereal birth day: when an Alfonsine fixed star and a natal planet cross a cardinal horizon or meridian axis simultaneously. Click any row's button to scrub the 3D Zenith Dome to that exact alignment.</p>` + (pRows.length ? table(['Star', 'Star angle', 'Planet & angle', 'Orb (min)', 'Inspect in 3D'], pRows) : '<p class="muted">No parans within 2.5 minutes at this latitude.</p>'));
+  }
+  if (sub === 'hits') {
+    const nRows = ALF_HITS.map(h => {
+      const st = h.st, con = ALF_CONST[st.c];
+      return tr([
+        `<span class="g rose">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)} · ${esc(st.by)}</span>`,
+        `<a href="#" data-ring="const:${st.c}">${esc(con[0])}</a><br><span class="tiny muted">${esc(st.p)}</span>`,
+        `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}°</span>`,
+        esc(st.nt),
+        h.hits.map(x => `<strong>${esc(nm(x[0]))}</strong> <span class="mono tiny">${orbFmt(x[1])}</span>`).join('<br>')
+      ], `class="click" data-ring="alf:${st.idx}"`);
+    });
+    let h = nav + box('Natal Alfonsine star conjunctions (≤ 1°30′)', `<p class="small muted">Classical Ptolemaic / Alfonsine fixed stars and 48 constellations mapped to accurate J2000 coordinates precessed to the birth epoch. Select any star or constellation to inspect it.</p>` + (nRows.length ? table(['Star', 'Constellation & part', 'Position', 'Nature', 'Natal contact'], nRows) : '<p class="muted">No cataloged Alfonsine stars within 1°30′ of a natal point.</p>'));
+    const tHits = alfLayerHits(L);
+    if (L.chart) {
+      const label = { transits: 'Transits', progressed: 'Progressions', solararc: 'Solar arc', return: 'Solar return' }[L.name] || LAYERS[L.name].label;
+      const tRows = tHits.map(x => {
+        const st = x.st, con = ALF_CONST[st.c];
+        return tr([
+          `<span class="g gold">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)}</span>`,
+          `<a href="#" data-ring="const:${st.c}">${esc(con[0])}</a> · ${esc(st.p)}`,
+          esc(st.nt),
+          x.hits.map(y => `<strong>${esc(y[0].name || nm(y[0].id))}</strong> <span class="mono tiny">${orbFmt(y[1])}</span>`).join('<br>')
+        ], `class="click" data-ring="alf:${st.idx}"`);
+      });
+      h += box(`${esc(label)} contacts to Alfonsine stars (≤ 1°00′)`, tRows.length ? table(['Star', 'Constellation & part', 'Nature', 'Active contact'], tRows) : '<p class="muted small">No active layer points within 1°00′ of a cataloged star.</p>');
+    }
+    return h;
+  }
+  const zones = sub === 'stars'
+    ? [['all', 'All'], ['beh', 'Behenian (15)'], ['N', 'Northern'], ['Z', 'Zodiacal'], ['S', 'Southern']]
+    : [['all', 'All (48)'], ['N', 'Northern (21)'], ['Z', 'Zodiacal (12)'], ['S', 'Southern (15)']];
+  const fbar = `<div class="controls" style="margin:0 0 8px"><input type="search" id="alfq" placeholder="${sub === 'stars' ? 'Filter stars, Alfonsine names, parts, nature…' : 'Filter constellations, stars, nature…'}" value="${esc(S.alfQ || '')}" style="flex:1;min-width:180px">${zones.map(([k, l]) => `<button type="button" class="chip ${S.alfZone === k ? 'on' : ''}" data-alfzone="${k}">${l}</button>`).join('')}</div>`;
+  if (sub === 'stars') {
+    return nav + box('Alfonsine fixed star catalog', `<p class="small muted">${ALF_NOW.length} classical fixed stars spanning all 48 Ptolemaic constellations, precessed to the birth epoch.</p>${fbar}<div class="tw"><table><thead><tr><th>Star</th><th>Constellation & part</th><th>Position</th><th>Nature</th><th>Chart</th></tr></thead><tbody id="alftbody">${alfStarRowsHTML(S.alfZone, S.alfQ)}</tbody></table></div>`);
+  }
+  return nav + box('The 48 classical Alfonsine / Ptolemaic constellations', `<p class="small muted">The pre-IAU canon of 21 Northern, 12 Zodiacal, and 15 Southern figures (with Argo Navis kept whole), as transmitted in the Almagest and Tabulae Alfonsinae.</p>${fbar}<div class="tw"><table><thead><tr><th>Constellation</th><th>Zone</th><th>Span (birth)</th><th>Nature</th><th>Stars</th></tr></thead><tbody id="alftbody">${alfConstRowsHTML(S.alfZone, S.alfQ)}</tbody></table></div>`);
+}
+function synastryPane(L) {
+  const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
+  if (!others.length) {
+    return box('Multi-Chart Synastry & Composite Engine', `<p>Only one chart (<strong>${esc(CUR.name || 'Unnamed')}</strong>) is currently stored in this browser. Add or import a second chart to compute bi-wheel synastry, composite midpoints, Chara Karaka locks, Gana resonance, and shared stars.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
+  }
+  const PB = partnerBundle(); if (!PB) return '';
+  const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
+  const f = S.synSid ? 'sid' : 'trop';
+  const toolbar = `<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (Lahiri)</button></div><button type="button" class="chip ${S.layer === 'synastry' ? 'on' : ''}" data-layer="synastry">Bi-wheel</button><button type="button" class="chip ${S.layer === 'composite' ? 'on' : ''}" data-layer="composite">Composite wheel</button></div>`;
+
+  // Chara Karakas (7 grahas)
+  const karakas = nat => GRAHA.slice().sort((p, q) => (nat[q].sid % 30) - (nat[p].sid % 30));
+  const kA = karakas(NAT), kB = karakas(PB.nat);
+  const akA = kA[0], dkA = kA[kA.length - 1], akB = kB[0], dkB = kB[kB.length - 1];
+  const akAsp = E.aspect(NAT[akA].sid, PB.nat[akB].sid, 6), akDk1 = E.aspect(NAT[akA].sid, PB.nat[dkB].sid, 6), akDk2 = E.aspect(NAT[dkA].sid, PB.nat[akB].sid, 6);
+
+  // Gana & Night-kin counts
+  const cntGana = (nat, g) => STAR_IDS.filter(id => nat[id] && !((nat === NAT ? tu() : PB.tu) && ['asc', 'mc'].includes(id)) && ganaOf(E.nak(nat[id].sid).i) === g);
+  const moonGA = ganaOf(E.nak(NAT.moon.sid).i), moonGB = ganaOf(E.nak(PB.nat.moon.sid).i);
+  const lagGA = tu() ? '—' : ganaOf(E.nak(NAT.asc.sid).i), lagGB = PB.tu ? '—' : ganaOf(E.nak(PB.nat.asc.sid).i);
+
+  // D9 & D20 Resonance
+  const d9Locks = [], d20Locks = [];
+  ['asc', 'sun', 'moon', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'lilith_mean'].forEach(id => {
+    if (!NAT[id] || !PB.nat[id] || ((tu() || PB.tu) && id === 'asc')) return;
+    const v9a = E.varga(NAT[id].sid, 9), v9b = E.varga(PB.nat[id].sid, 9);
+    if (v9a.sign === v9b.sign) d9Locks.push(`${nm(id)} shares D9 ${SIGNS[v9a.sign]}`);
+    const v20a = E.varga(NAT[id].sid, 20), v20b = E.varga(PB.nat[id].sid, 20);
+    if (v20a.deity && v20a.deity === v20b.deity) d20Locks.push(`Both hold <strong>${esc(v20a.deity)}</strong> on ${nm(id)} in D20`);
+  });
+  if (!tu() && !PB.tu) {
+    if (E.varga(NAT.moon.sid, 9).sign === E.varga(PB.nat.asc.sid, 9).sign) d9Locks.push(`${Aname} D9 Moon sits on ${Bname} D9 Lagna (${SIGNS[E.varga(NAT.moon.sid, 9).sign]})`);
+    if (E.varga(PB.nat.moon.sid, 9).sign === E.varga(NAT.asc.sid, 9).sign) d9Locks.push(`${Bname} D9 Moon sits on ${Aname} D9 Lagna (${SIGNS[E.varga(PB.nat.moon.sid, 9).sign]})`);
+  }
+
+  // Shared Alfonsine fixed stars (<= 1.6 deg in both charts)
+  const sharedStars = [];
+  ALF_NOW.forEach(st => {
+    const hA = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && E.sep(st.lon, NAT[id].trop) <= 1.6);
+    const hB = STAR_IDS.filter(id => PB.nat[id] && !(PB.tu && ['asc', 'mc'].includes(id)) && E.sep(st.lon, PB.nat[id].trop) <= 1.6);
+    if (hA.length && hB.length) sharedStars.push(`<strong>${esc(st.n)}</strong> (${esc(ALF_CONST[st.c][0])}): ${Aname} ${hA.map(nm).join(', ')} ↔ ${Bname} ${hB.map(nm).join(', ')}`);
+  });
+
+  // Cross-aspects
+  const idsA = natalIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
+  const idsB = natalIds().filter(id => PB.nat[id] && !(PB.tu && ['asc', 'mc'].includes(id)));
+  const ringA = idsA.map(id => ({ id, key: 'n:' + id, lon: NAT[id][f] }));
+  const ringB = idsB.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f] }));
+  const cross = synastryCrossAspects(ringB, ringA, S.synSid);
+
+  // Nodal & Black Moon locks
+  const abyssLocks = cross.filter(x => x.aid.startsWith('lilith') || x.b.startsWith('lilith') || x.aid.includes('node') || x.b.includes('node')).slice(0, 10)
+    .map(x => `<strong>${Bname} ${esc(nm(x.aid))}</strong> ${x.glyph} ${x.type.toLowerCase()} <strong>${Aname} ${esc(nm(x.b))}</strong> <span class="mono tiny">(${x.orbStr})</span>`);
+
+  let h = toolbar;
+  h += box(`Soul, Karaka & Gana Architecture · ${Aname} × ${Bname}`, `<div class="kv">
+    <div><b>${Aname} AK / DK</b><span>AK ${cap(akA)} (${posShort(NAT[akA].sid)})<br>DK ${cap(dkA)} (${posShort(NAT[dkA].sid)})</span></div>
+    <div><b>${Bname} AK / DK</b><span>AK ${cap(akB)} (${posShort(PB.nat[akB].sid)})<br>DK ${cap(dkB)} (${posShort(PB.nat[dkB].sid)})</span></div>
+    <div><b>Moon & Lagna Gana</b><span>${Aname}: ☽ ${moonGA} · AC ${lagGA}<br>${Bname}: ☽ ${moonGB} · AC ${lagGB}</span></div>
+    <div><b>Rakshasa / Deva / Manushya</b><span>${Aname}: ${cntGana(NAT, 'Rakshasa').length}R · ${cntGana(NAT, 'Deva').length}D · ${cntGana(NAT, 'Manushya').length}M<br>${Bname}: ${cntGana(PB.nat, 'Rakshasa').length}R · ${cntGana(PB.nat, 'Deva').length}D · ${cntGana(PB.nat, 'Manushya').length}M</span></div>
+  </div>` + ul([
+    akAsp ? `<strong>Atmakaraka lock:</strong> ${Aname} AK ${cap(akA)} ${akAsp.glyph} ${akAsp.type.toLowerCase()} ${Bname} AK ${cap(akB)} (${orbSec(akAsp.orb)}).` : '',
+    akDk1 ? `<strong>AK–DK lock:</strong> ${Aname} AK ${cap(akA)} ${akDk1.glyph} ${akDk1.type.toLowerCase()} ${Bname} DK ${cap(dkB)} (${orbSec(akDk1.orb)}).` : '',
+    akDk2 ? `<strong>DK–AK lock:</strong> ${Aname} DK ${cap(dkA)} ${akDk2.glyph} ${akDk2.type.toLowerCase()} ${Bname} AK ${cap(akB)} (${orbSec(akDk2.orb)}).` : '',
+    d9Locks.length ? `<strong>Navamsha (D9) locks:</strong> ${d9Locks.join('; ')}.` : '',
+    d20Locks.length ? `<strong>Vimshamsha (D20 Shakta) shared Devis:</strong> ${d20Locks.join('; ')}.` : '',
+    sharedStars.length ? `<strong>Shared Alfonsine stars:</strong> ${sharedStars.join('; ')}.` : ''
+  ]));
+  if (abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));
+  const cRows = cross.slice(0, 45).map(x => tr([`${x.glyph} ${x.type}`, `${Bname} ${esc(nm(x.aid))}`, `${Aname} ${esc(nm(x.b))}`, `<span class="mono">${x.orbStr}</span>`]));
+  h += box(`Exact Cross-Aspects (${S.synSid ? 'Sidereal Lahiri' : 'Tropical'})`, cRows.length ? table(['Aspect', Bname, Aname, 'Orb'], cRows) : '<p class="muted">No cross-aspects within orb.</p>');
+  return h;
+}
+function notesEditorHTML() {
+  if (!CUR) return '';
+  const layerKey = S.layer, ptId = S.sel && S.sel.kind === 'point' ? S.sel.id : null;
+  return `<div class="card notescard" role="region" aria-label="Edit notes and sealed commentary">
+    <h3>Notes & Sealed Commentary · ${esc(CUR.name || 'Unnamed')}</h3>
+    <p class="small muted">Public notes export normally. <strong>Sealed commentary</strong> stays strictly local and is stripped automatically whenever <em>Public mode</em> or <em>Export Public</em> is used.</p>
+    <div class="ngrid">
+      <div><label for="nt-overview">Overview note (public)</label><textarea id="nt-overview">${esc(noteOf('overview'))}</textarea></div>
+      <div><label for="nt-layer">Active layer note: ${esc(LAYERS[layerKey].label)} (key: ${esc(layerKey)})</label><textarea id="nt-layer" data-nkey="${esc(layerKey)}">${esc(noteOf(layerKey))}</textarea></div>
+      ${ptId ? `<div><label for="nt-pt">Selected point note: ${esc(nm(ptId))} (key: ${esc(ptId)})</label><textarea id="nt-pt" data-nkey="${esc(ptId)}">${esc(pointNote(ptId))}</textarea></div>` : ''}
+      <div><label for="nt-sealed" class="rose">⚸ Sealed commentary (local-only; scrubbed from Public exports)</label><textarea id="nt-sealed">${esc(noteOf('sealed'))}</textarea></div>
+    </div>
+    <div class="row">
+      <button type="button" class="chip on" data-act="notes-save">Save notes</button>
+      <button type="button" class="chip" data-act="export-public">Export Public JSON (scrubbed)</button>
+      <button type="button" class="chip" data-act="export-full">Export Full Backup JSON</button>
+      <button type="button" class="chip" data-act="notes-close">Close</button>
+    </div>
+  </div>`;
+}

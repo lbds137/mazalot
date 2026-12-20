@@ -1,0 +1,431 @@
+// ---------- chart chrome: header, birth-data form, saved charts, import and export ----------
+const ZONES = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Honolulu', 'America/Toronto', 'America/Vancouver', 'America/Mexico_City', 'America/Bogota', 'America/Lima', 'America/Santiago', 'America/Argentina/Buenos_Aires', 'America/Sao_Paulo', 'America/Caracas', 'America/Halifax', 'America/St_Johns', 'Atlantic/Reykjavik', 'Atlantic/Azores', 'Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Paris', 'Europe/Brussels', 'Europe/Amsterdam', 'Europe/Berlin', 'Europe/Rome', 'Europe/Zurich', 'Europe/Vienna', 'Europe/Prague', 'Europe/Warsaw', 'Europe/Stockholm', 'Europe/Oslo', 'Europe/Copenhagen', 'Europe/Helsinki', 'Europe/Athens', 'Europe/Bucharest', 'Europe/Budapest', 'Europe/Sofia', 'Europe/Kyiv', 'Europe/Istanbul', 'Europe/Moscow', 'Africa/Casablanca', 'Africa/Lagos', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Nairobi', 'Asia/Jerusalem', 'Asia/Tehran', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Kathmandu', 'Asia/Dhaka', 'Asia/Bangkok', 'Asia/Jakarta', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Manila', 'Asia/Seoul', 'Asia/Tokyo', 'Australia/Perth', 'Australia/Adelaide', 'Australia/Sydney', 'Pacific/Auckland', 'Pacific/Fiji'];
+const MSGS = { clock: 'This local time does not exist in that time zone (the clocks skipped it). Pick a time just before or after.' };
+// ---------- theme: Dark (default), Light or System, kept in this browser ----------
+const THEMES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
+function themePref() { const t = store.get('theme', 'dark'); return THEMES.some(x => x[0] === t) ? t : 'dark'; }
+function applyTheme(t) { const r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t); }
+const ADV_TABS = ['alfonsine', 'jyotish', 'yours', 'pro'];
+function advSwitch() { return `<div class="seg themeseg" role="group" aria-label="View">${[['0', 'Simple'], ['1', 'Advanced']].map(([k, l]) => { const on = (k === '1') === !!S.advanced; return `<button type="button" data-adv="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}" title="${k === '1' ? 'Show every tab' : 'Hide the Jyotish and Pro math tabs'}">${l}</button>`; }).join('')}</div>`; }
+function themeSwitch() {
+  const cur = themePref();
+  return `<div class="seg themeseg" role="group" aria-label="Colour theme">${THEMES.map(([k, l]) => `<button type="button" data-theme-set="${k}" aria-pressed="${cur === k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+}
+// ---------- phone layout (640 px and narrower): one menu button, in-page delete confirmation ----------
+const MQ = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+const MOB = () => MQ.matches;
+let KEEP = null; // selector of the control just used: the next render keeps it where it is on screen (and the tab strip's sideways scroll)
+function keepPlace(sel, y0, x0) {
+  const el = document.querySelector(sel); if (!el) return;
+  el.scrollLeft = x0;
+  const d = el.getBoundingClientRect().top - y0; if (Math.abs(d) >= 1) window.scrollBy({ top: d, left: 0, behavior: 'instant' });
+  if (sel !== '.tabs') return;
+  const tb = el, a = tb.querySelector('[aria-selected="true"]'); if (!a) return;
+  const r = tb.getBoundingClientRect(), ar = a.getBoundingClientRect();
+  if (ar.left < r.left) tb.scrollLeft -= r.left - ar.left + 6; else if (ar.right > r.right) tb.scrollLeft += ar.right - r.right + 6;
+}
+let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
+if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
+function menuHTML() {
+  const mi = (act, label) => `<button type="button" class="menuitem" data-act="${act}">${label}</button>`;
+  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${mi('new', 'New')}${CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${CUR ? mi('export', S.redact ? 'Export Public JSON' : 'Export JSON') : ''}${CUR ? mi('export-public', 'Export Public (scrubbed)') : ''}${mi('import', 'Import file')}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${CUR ? mi('delete', 'Delete…') : ''}<div class="menulab" aria-hidden="true">View</div>${advSwitch()}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}</div></div>`;
+}
+function pasteHTML() {
+  return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
+}
+function delAskHTML() {
+  return `<div class="note delask" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
+}
+function menuOpen() { const m = document.getElementById('menu'); return !!m && !m.hidden; }
+function setMenu(open, focusBtn) {
+  const m = document.getElementById('menu'), b = document.getElementById('menubtn'); if (!m || !b) return;
+  m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  if (open) { const f = m.querySelector('button'); if (f) f.focus(); } else if (focusBtn) b.focus();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#menubtn')) { setMenu(!menuOpen(), true); return; }
+  if (menuOpen() && !t.closest('#menu')) { setMenu(false, false); if (document.activeElement === document.body || !document.activeElement) { const b = document.getElementById('menubtn'); if (b) b.focus(); } }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (menuOpen()) { ev.preventDefault(); setMenu(false, true); }
+  else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
+});
+document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
+  if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
+  if (to && w && !w.contains(to)) setMenu(false, false);
+});
+function headerHTML() {
+  const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map(c => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select>` : '';
+  const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
+  if (MOB()) return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v4.43</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${menuHTML()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v4.43</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${CUR && !S.redact ? btn('notes', 'Notes', 'Edit public notes & local sealed commentary', S.notesOpen ? 'on' : '') : ''}${CUR ? btn('export', S.redact ? 'Export Public' : 'Export', 'Download chart JSON (scrubs PII and sealed notes when Public mode is on)') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${btn('paste', 'Paste JSON', 'Paste an .orrery.json chart directly', S.pasteOpen ? 'on' : '')}${CUR ? btn('redact', S.redact ? 'Public mode' : 'Sealed mode', 'Toggle Public shareable mode (hides location & sealed commentary)', S.redact ? 'on' : '') : ''}${CUR ? btn('delete', 'Delete', 'Remove this chart from this browser') : ''}${advSwitch()}${themeSwitch()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}`;
+}
+// ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
+const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+let CI = null;
+function cityIndex() {
+  if (CI) return CI;
+  const D = window.CITIES; CI = { n: 0, name: [], reg: [], cty: [], zone: [], lat: [], lng: [], nf: [], hay: [] };
+  if (!D || !D.d) return CI;
+  for (const line of D.d.split('\n')) {
+    const f = line.split('\t'); if (f.length < 6) continue;
+    const name = f[0], reg = D.a[parseInt(f[1], 36)] || '', cty = D.c[parseInt(f[2], 36)] || '';
+    CI.name.push(name); CI.reg.push(reg); CI.cty.push(cty); CI.zone.push(D.z[parseInt(f[3], 36)]); CI.lat.push(+f[4]); CI.lng.push(+f[5]);
+    const nf = fold(name); CI.nf.push(nf); CI.hay.push(' ' + nf + ' ' + fold(reg) + ' ' + fold(cty));
+  }
+  CI.n = CI.name.length; return CI;
+}
+const cityLabel = (I, i) => [I.name[i], I.reg[i] && I.reg[i] !== I.name[i] ? I.reg[i] : '', I.cty[i]].filter(Boolean).join(', ');
+function searchCities(q, max) {
+  const I = cityIndex(), words = fold(q).split(' ').filter(Boolean); if (!words.length || !I.n) return [];
+  const first = [], second = [];
+  for (let i = 0; i < I.n && first.length < max; i++) {
+    const h = I.hay[i]; let ok = true;
+    for (const w of words) if (h.indexOf(' ' + w) < 0) { ok = false; break; }
+    if (!ok) continue;
+    if (I.nf[i].startsWith(words[0])) first.push(i); else if (second.length < max) second.push(i);
+  }
+  return first.concat(second).slice(0, max);
+}
+function nearestCity(lat, lng) {
+  const I = cityIndex(); let best = -1, bd = 1e9; const k = Math.cos(lat * Math.PI / 180);
+  for (let i = 0; i < I.n; i++) { const dy = I.lat[i] - lat, dx = (((I.lng[i] - lng + 540) % 360) - 180) * k, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  return best < 0 ? null : { i: best, km: Math.sqrt(bd) * 111.2 };
+}
+// ---------- coordinates pasted from a map or typed by hand ----------
+function parseCoords(text) {
+  let s = String(text || '').trim(); if (!s) return null;
+  try { s = decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { }
+  const N = '(-?\\d+(?:\\.\\d+)?)';
+  let m = new RegExp('@' + N + ',' + N).exec(s) || new RegExp('!3d' + N + '!4d' + N).exec(s) || new RegExp('[?&](?:q|ll|query|center)=' + N + '[,\\s]+' + N).exec(s);
+  let lat, lng;
+  if (m) { lat = +m[1]; lng = +m[2]; }
+  else {
+    const part = '(\\d+(?:[.,]\\d+)?)\\s*[°º]?\\s*(?:(\\d+(?:[.,]\\d+)?)\\s*[\'′’]\\s*)?(?:(\\d+(?:[.,]\\d+)?)\\s*(?:"|″|”|\'\'|′′)\\s*)?';
+    const num = x => (x == null ? 0 : parseFloat(String(x).replace(',', '.')));
+    const after = [...s.matchAll(new RegExp(part + '([NSEWnsew])\\b', 'g'))], before = [...s.matchAll(new RegExp('\\b([NSEWnsew])\\s*' + part, 'g'))].map(r => [r[0], r[2], r[3], r[4], r[1]]);
+    const hem = after.length >= 2 ? after : before.length >= 2 ? before : null;
+    if (hem) {
+      const toV = r => { const v = num(r[1]) + num(r[2]) / 60 + num(r[3]) / 3600; return /[SsWw]/.test(r[4]) ? -v : v; };
+      const a = hem[0], b = hem[1], isLat = r => /[NnSs]/.test(r[4]);
+      if (isLat(a) === isLat(b)) return { error: 'Give one latitude (N or S) and one longitude (E or W).' };
+      lat = toV(isLat(a) ? a : b); lng = toV(isLat(a) ? b : a);
+    } else {
+      m = new RegExp('^\\(?\\s*' + N + '\\s*[°º]?\\s*[,;\\s]\\s*' + N + '\\s*[°º]?\\s*\\)?$').exec(s) || /^\(?\s*(-?\d+,\d+)\s+(-?\d+,\d+)\s*\)?$/.exec(s.replace(/[°º]/g, ''));
+      if (!m) return null;
+      lat = +String(m[1]).replace(',', '.'); lng = +String(m[2]).replace(',', '.');
+    }
+  }
+  if (!isFinite(lat) || !isFinite(lng)) return null;
+  if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) { const t = lat; lat = lng; lng = t; }
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return { error: 'Those numbers are not a place on Earth (latitude goes from -90 to 90, longitude from -180 to 180).' };
+  return { lat: Math.round(lat * 1e4) / 1e4, lng: Math.round(lng * 1e4) / 1e4 };
+}
+const fmtLL = (lat, lng) => `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lng)}° ${lng < 0 ? 'W' : 'E'}`;
+// ---------- the birth form ----------
+function formHTML() {
+  const f = S.form || {}, v = k => esc(f[k] == null ? '' : f[k]), tuOn = !!f.tu;
+  const hasPlace = f.lat !== '' && f.lat != null && f.lng !== '' && f.lng != null;
+  return `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
+  <p class="small intro">Enter the birth details; your charts stay on this device.</p>
+  <form id="chartform" autocomplete="off" novalidate>
+    <div class="ffield"><label for="f-name">Name (optional)</label><input id="f-name" name="name" maxlength="120" autocomplete="off" value="${v('name')}"></div>
+    <div class="ffield"><label for="f-date">Birth date</label><input id="f-date" name="date" type="date" min="1800-01-01" max="2100-12-31" required value="${v('date')}"></div>
+    <div class="ffield"><label for="f-time">Birth time (local clock, 24-hour; optional seconds)</label><input id="f-time" name="time" type="time" step="1" ${tuOn ? 'disabled' : ''} value="${tuOn ? '' : v('time')}">
+      <label class="chk" for="f-tu"><input id="f-tu" name="tu" type="checkbox" ${tuOn ? 'checked' : ''}> <span>I don't know the birth time</span></label>
+      <p id="tunote" class="small muted" ${tuOn ? '' : 'hidden'}>The chart will use 12:00 noon and be marked as time-unknown. The rising sign, houses, Midheaven, the Moon's exact degree and nakshatra pada, and the fast divisional charts are unreliable without a birth time, so they are hidden or marked.</p></div>
+    <div class="ffield" id="qwrap"><label for="f-q">Birthplace</label>
+      <input id="f-q" name="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="res" placeholder="Start typing a town or city" autocapitalize="off" spellcheck="false" value="${v('q')}">
+      <ul id="res" class="results" role="listbox" aria-label="Matching places" hidden></ul>
+      <p id="picked" class="small" aria-live="polite">${hasPlace && f.place ? esc('Chosen: ' + f.place + ' (' + fmtLL(+f.lat, +f.lng) + ')') : ''}</p></div>
+    <div class="ffield tzrow"><span class="lbl">Time zone, filled in from the birthplace</span>
+      <span class="tzline"><b id="tzshow">not set yet</b><button type="button" class="linkbtn" id="tzchange" aria-expanded="false" aria-controls="tzedit">change</button></span>
+      <div id="tzedit" hidden><label for="f-tz">Time zone name, such as Europe/Paris</label><input id="f-tz" name="tz" list="zones" placeholder="Region/City" value="${v('tz')}"></div></div>
+    <details id="fallback" class="fallback" ${f.openFallback ? 'open' : ''}><summary>Can't find your town?</summary>
+      <div class="ffield"><label for="f-coords">Paste the coordinates</label><input id="f-coords" name="coords" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="for example 48.86, 2.35" value="${v('coords')}">
+        <p class="small muted">In Google Maps, long-press the spot and copy the numbers at the top. A map link, "48.86N 2.35E" and "48°51′N 2°21′E" also work.</p>
+        <p id="coordfb" class="small" aria-live="polite"></p></div>
+      <div class="fgrid"><div class="ffield"><label for="f-lat">Latitude (north is positive)</label><input id="f-lat" name="lat" inputmode="decimal" value="${v('lat')}"></div>
+        <div class="ffield"><label for="f-lng">Longitude (east is positive)</label><input id="f-lng" name="lng" inputmode="decimal" value="${v('lng')}"></div></div>
+      <div class="ffield"><label for="f-place">Place name (optional)</label><input id="f-place" name="place" maxlength="200" value="${v('place')}"></div>
+    </details>
+    <datalist id="zones">${ZONES.map(z => `<option value="${z}">`).join('')}</datalist>
+    <p id="utcprev" class="mono small muted" aria-live="polite"></p>
+    <p id="formerr" class="err" role="alert">${esc(f.err || '')}</p>
+    <div class="row"><button class="chip on" type="submit">Save and open</button>${CHARTS.length ? '<button class="chip" type="button" data-act="cancel">Cancel</button>' : ''}<button class="chip" type="button" data-act="import">Import a chart file</button><button class="chip" type="button" data-act="paste">Paste JSON</button></div>
+  </form></div>
+  <footer>Charts you save stay in this browser only. You can also drop a chart file anywhere on this page. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0), stored inside this page.</footer>`;
+}
+// read the form into a record, or an error message
+function readForm(form) {
+  const g = n => (form.elements[n] ? form.elements[n].value : '').trim(), num = x => (x === '' ? NaN : Number(x.replace(',', '.')));
+  const tu = !!(form.elements.tu && form.elements.tu.checked);
+  const rec = { name: g('name'), date: g('date'), time: tu ? null : g('time'), tz: g('tz'), lat: num(g('lat')), lng: num(g('lng')) }, place = g('place');
+  if (place) rec.place = place;
+  if (!validDate(rec.date)) return { error: 'Enter the birth date (a real date between the years 1800 and 2100).' };
+  if (!tu && !validTime(rec.time)) return { error: 'Enter the birth time as hours and minutes, or tick "I don\'t know the birth time".' };
+  if (!isFinite(rec.lat) || !isFinite(rec.lng)) return { error: 'Choose the birthplace from the list. If your town is not there, open "Can\'t find your town?" and paste its coordinates.' };
+  if (Math.abs(rec.lat) > 90) return { error: 'Latitude must be between -90 and 90 (north is positive).' };
+  if (Math.abs(rec.lng) > 180) return { error: 'Longitude must be between -180 and 180 (east is positive).' };
+  if (!rec.tz) return { error: 'The time zone is not set yet. Choose a birthplace, or press "change" under Time zone and type it.' };
+  if (!validZone(rec.tz)) return { error: 'That time zone name is not recognised. Use a name like Europe/Paris, or choose the birthplace again.' };
+  const u = utcOf(rec), t = tu ? '12:00' : rec.time, hasSec = !tu && t.length > 5;
+  if (!isFinite(u.getTime()) || localInput(u, rec.tz, hasSec) !== rec.date + 'T' + t) return { error: MSGS.clock };
+  return { rec, utc: u };
+}
+function offsetText(u, tz) { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(u).find(x => x.type === 'timeZoneName'); return p ? p.value.replace('GMT', 'UTC') : ''; } catch (e) { return ''; } }
+function utcPreview(form) {
+  const r = readForm(form); if (r.error) return r.error;
+  const u = r.utc, t = r.rec.time == null ? '12:00' : r.rec.time, hasSec = r.rec.time != null && t.length > 5, want = r.rec.date + 'T' + t, amb = [-3600e3, 3600e3].some(d => localInput(new Date(u.getTime() + d), r.rec.tz, hasSec) === want);
+  return `${r.rec.time == null ? 'Time unknown, 12:00 local used. ' : ''}= ${u.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ')} universal time (${offsetText(u, r.rec.tz)})${amb ? '; this clock time happens twice that day, the first is used' : ''}`;
+}
+function submitForm(form) {
+  const r = readForm(form);
+  if (r.error) { S.form = Object.assign(S.form || {}, formValues(form), { err: r.error }); return false; }
+  const rec = r.rec, id = S.form && S.form.id;
+  if (id) { const old = CHARTS.find(c => c.id === id); rec.id = id; if (old && old.notes) rec.notes = old.notes; CHARTS[CHARTS.indexOf(old)] = rec; } else addChart(rec);
+  S.form = null; S.msg = ''; loadChart(rec); saveCharts(); return true;
+}
+function formValues(form) {
+  const o = {}; for (const n of ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q']) if (form.elements[n]) o[n] = form.elements[n].value;
+  o.tu = !!(form.elements.tu && form.elements.tu.checked); o.openFallback = !!(document.getElementById('fallback') && document.getElementById('fallback').open); return o;
+}
+// ---------- form behaviour (all in the page, no re-render while typing) ----------
+let SR = [], SA = -1;
+const $ = id => document.getElementById(id);
+function refreshForm() {
+  const f = $('chartform'); if (!f) return;
+  const tz = f.elements.tz.value.trim(), d = f.elements.date.value, show = $('tzshow');
+  let t = tz || 'not set yet';
+  if (tz && validZone(tz) && d && validDate(d)) { try { const off = offsetText(zonedToUtc(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8, 10), 12, 0, tz), tz); if (off) t += ' (' + off + ' on that date)'; } catch (e) { } }
+  show.textContent = t;
+  const ready = d && (f.elements.tu.checked || f.elements.time.value) && tz && f.elements.lat.value !== '' && f.elements.lng.value !== '';
+  $('utcprev').textContent = ready ? utcPreview(f) : '';
+}
+function closeResults() { const ul = $('res'); if (!ul) return; ul.hidden = true; ul.innerHTML = ''; SR = []; SA = -1; const q = $('f-q'); if (q) { q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); } }
+function showResults(qtext) {
+  const ul = $('res'), q = $('f-q'); if (!ul) return;
+  if (!window.CITIES) { ul.hidden = false; ul.innerHTML = '<li class="nores">The town list is missing from this page. Open "Can\'t find your town?" below.</li>'; return; }
+  if (fold(qtext).length < 2) { closeResults(); return; }
+  SR = searchCities(qtext, 8); SA = -1; const I = cityIndex();
+  ul.hidden = false; q.setAttribute('aria-expanded', 'true');
+  ul.innerHTML = SR.length ? SR.map((i, k) => `<li role="option" id="opt${k}" class="opt" data-i="${k}" aria-selected="false">${esc(cityLabel(I, i))}</li>`).join('') : '<li class="nores">No match in the list. Try another spelling, or open "Can\'t find your town?" below.</li>';
+}
+function setActive(k) {
+  const items = [...document.querySelectorAll('#res .opt')]; if (!items.length) return;
+  SA = (k + items.length) % items.length; items.forEach((el, j) => { el.classList.toggle('act', j === SA); el.setAttribute('aria-selected', j === SA ? 'true' : 'false'); });
+  $('f-q').setAttribute('aria-activedescendant', 'opt' + SA); items[SA].scrollIntoView({ block: 'nearest' });
+}
+function pickResult(k) {
+  const I = cityIndex(), i = SR[k], f = $('chartform'); if (i == null || !f) return;
+  const label = cityLabel(I, i);
+  f.elements.q.value = label; f.elements.lat.value = I.lat[i]; f.elements.lng.value = I.lng[i]; f.elements.tz.value = I.zone[i]; f.elements.place.value = label;
+  $('picked').textContent = 'Chosen: ' + label + ' (' + fmtLL(I.lat[i], I.lng[i]) + ')'; $('coordfb').textContent = ''; f.elements.coords.value = '';
+  closeResults(); refreshForm();
+}
+function onCoords(f) {
+  const fb = $('coordfb'), r = parseCoords(f.elements.coords.value);
+  if (!f.elements.coords.value.trim()) { fb.textContent = ''; fb.className = 'small'; return; }
+  if (!r) { fb.textContent = 'Could not read that yet. Try 48.86, 2.35 or a map link.'; fb.className = 'small'; return; }
+  if (r.error) { fb.textContent = r.error; fb.className = 'small errtxt'; return; }
+  f.elements.lat.value = r.lat; f.elements.lng.value = r.lng; f.elements.q.value = ''; closeResults();
+  const near = nearestCity(r.lat, r.lng), I = cityIndex();
+  if (near) { f.elements.tz.value = I.zone[near.i]; fb.textContent = 'Using ' + fmtLL(r.lat, r.lng) + '. The time zone comes from the nearest town in the list (' + cityLabel(I, near.i) + ', about ' + Math.round(near.km) + ' km away); check it and press "change" under Time zone if it is wrong.'; }
+  else fb.textContent = 'Using ' + fmtLL(r.lat, r.lng) + '. Set the time zone with "change" under Time zone.';
+  fb.className = 'small'; $('picked').textContent = ''; refreshForm();
+}
+document.addEventListener('input', ev => {
+  if (ev.target && ev.target.id === 'alfq') { S.alfQ = ev.target.value; const tb = document.getElementById('alftbody'); if (tb) tb.innerHTML = S.alfSub === 'stars' ? alfStarRowsHTML(S.alfZone, S.alfQ) : alfConstRowsHTML(S.alfZone, S.alfQ); return; }
+  if (ev.target && ev.target.id === 'paranrng') {
+    S.paranMin = parseFloat(ev.target.value) || 0;
+    const lbl = document.getElementById('paranlbl');
+    if (lbl) { const pSign = S.paranMin >= 0 ? '+' : '−', pAbs = Math.abs(S.paranMin); lbl.textContent = S.paranMin === 0 ? 'Birth moment (0m)' : `${pSign}${Math.floor(pAbs / 60)}h ${String(Math.round(pAbs % 60)).padStart(2, '0')}m`; }
+    draw3DCanvas();
+    return;
+  }
+  if (ev.target && ev.target.id === 'tscrub' && BIRTH) {
+    const yrs = parseFloat(ev.target.value) || 0;
+    S.date = new Date(BIRTH.date.getTime() + yrs * E.YEAR * 864e5);
+    CACHE = {};
+    const lbl = document.getElementById('tslbl');
+    if (lbl) lbl.textContent = `${fdate(S.date)} · age ${yrs.toFixed(2)}y`;
+    if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
+    else {
+      const wz = document.querySelector('.wzoom');
+      if (wz) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+    }
+    return;
+  }
+  if (ev.target && ev.target.id === 'rectrng' && CUR) {
+    S.rectSec = parseInt(ev.target.value, 10) || 0;
+    recomputeRectified();
+    const wz = document.querySelector('.wzoom');
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view)) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+    else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
+    return;
+  }
+  const f = ev.target.form; if (!f || f.id !== 'chartform') return;
+  const n = ev.target.name;
+  if (n === 'q') { f.elements.lat.value = ''; f.elements.lng.value = ''; f.elements.tz.value = ''; f.elements.place.value = ''; $('picked').textContent = ''; showResults(ev.target.value); }
+  else if (n === 'coords') onCoords(f);
+  refreshForm();
+});
+document.addEventListener('change', ev => {
+  const f = ev.target.form; if (!f || f.id !== 'chartform') return;
+  if (ev.target.name === 'tu') { const on = ev.target.checked; f.elements.time.disabled = on; if (on) f.elements.time.value = ''; $('tunote').hidden = !on; }
+  refreshForm();
+});
+document.addEventListener('keydown', ev => {
+  if (!ev.target || ev.target.id !== 'f-q') return;
+  const open = !$('res').hidden && SR.length;
+  if (ev.key === 'ArrowDown') { if (open) { ev.preventDefault(); setActive(SA + 1); } else showResults(ev.target.value); }
+  else if (ev.key === 'ArrowUp' && open) { ev.preventDefault(); setActive(SA - 1); }
+  else if (ev.key === 'Enter' && open) { ev.preventDefault(); pickResult(SA >= 0 ? SA : 0); }
+  else if (ev.key === 'Escape') closeResults();
+});
+document.addEventListener('click', ev => {
+  const t = ev.target; if (!t || !t.closest) return;
+  const o = t.closest('#res .opt'); if (o) { pickResult(+o.dataset.i); return; }
+  if (t.closest('#tzchange')) { const e = $('tzedit'), b = $('tzchange'); e.hidden = !e.hidden; b.setAttribute('aria-expanded', String(!e.hidden)); b.textContent = e.hidden ? 'change' : 'done'; if (!e.hidden) $('f-tz').focus(); return; }
+  const av = t.closest('[data-adv]'); if (av) { S.advanced = av.dataset.adv === '1'; store.set('advanced', S.advanced); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
+  const th = t.closest('[data-theme-set]'); if (th) { store.set('theme', th.dataset.themeSet); applyTheme(th.dataset.themeSet); document.querySelectorAll('[data-theme-set]').forEach(b => { const on = b.dataset.themeSet === th.dataset.themeSet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
+  if (!t.closest('#qwrap') && $('res') && !$('res').hidden) closeResults();
+});
+function initForm() {
+  const f = $('chartform'); if (!f) return;
+  SR = []; SA = -1;
+  if (f.elements.tz.value && !f.elements.q.value && S.form && S.form.place && !S.form.coords) f.elements.q.value = S.form.place;
+  refreshForm();
+}
+document.addEventListener('submit', ev => { if (ev.target.id !== 'chartform') return; ev.preventDefault(); submitForm(ev.target); render(); });
+let IMP_EL = null;
+function ensureImportInput() {
+  if (IMP_EL && IMP_EL.isConnected) return IMP_EL;
+  IMP_EL = document.createElement('input');
+  IMP_EL.type = 'file';
+  IMP_EL.id = 'impfile';
+  IMP_EL.className = 'imp-offscreen';
+  IMP_EL.tabIndex = -1;
+  IMP_EL.setAttribute('aria-hidden', 'true');
+  IMP_EL.addEventListener('change', ev => {
+    ev.stopPropagation();
+    const f = IMP_EL.files && IMP_EL.files[0];
+    readChartFile(f, IMP_EL);
+  });
+  document.body.appendChild(IMP_EL);
+  return IMP_EL;
+}
+function triggerImportPicker() {
+  const f = ensureImportInput();
+  f.value = '';
+  f.click();
+}
+function actOn(act) {
+  if (act === 'new') { S.form = {}; S.pasteOpen = false; S.notesOpen = false; }
+  else if (act === 'edit' && CUR) { S.form = { id: CUR.id, name: CUR.name, date: CUR.date, time: CUR.time || '', tu: CUR.time == null, tz: CUR.tz, lat: CUR.lat, lng: CUR.lng, place: CUR.place || '', q: CUR.place || '' }; S.pasteOpen = false; S.notesOpen = false; }
+  else if (act === 'cancel') S.form = null;
+  else if (act === 'notes') { S.notesOpen = !S.notesOpen; S.pasteOpen = false; }
+  else if (act === 'notes-close') { S.notesOpen = false; }
+  else if (act === 'notes-save' && CUR) {
+    CUR.notes = Object.assign({}, CUR.notes || {});
+    const setN = (k, val) => { const s = String(val || '').trim(); if (s) CUR.notes[k] = s; else delete CUR.notes[k]; };
+    const ov = document.getElementById('nt-overview'), ly = document.getElementById('nt-layer'), pt = document.getElementById('nt-pt'), sl = document.getElementById('nt-sealed');
+    if (ov) setN('overview', ov.value);
+    if (ly && ly.dataset.nkey) setN(ly.dataset.nkey, ly.value);
+    if (pt && pt.dataset.nkey) { setN(pt.dataset.nkey, pt.value); if (NOTE_ALIAS[pt.dataset.nkey]) delete CUR.notes[NOTE_ALIAS[pt.dataset.nkey]]; }
+    if (sl) setN('sealed', sl.value);
+    saveCharts(); S.notesOpen = false; CACHE = {}; S.msg = 'Saved notes and sealed commentary.';
+  }
+  else if (act === 'export') { exportCurrent(false); S.msg = (S.redact ? 'Exported scrubbed Public chart for "' : 'Exported "') + ((CUR && CUR.name) || 'chart') + '".'; }
+  else if (act === 'export-public') { exportCurrent(true); S.msg = 'Exported zero-PII Public shareable chart for "' + ((CUR && CUR.name) || 'chart') + '".'; }
+  else if (act === 'export-full') { const prev = S.redact; S.redact = false; exportCurrent(false); S.redact = prev; S.msg = 'Exported full backup JSON for "' + ((CUR && CUR.name) || 'chart') + '".'; }
+  else if (act === 'import') { triggerImportPicker(); }
+  else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
+  else if (act === 'paste-cancel') { S.pasteOpen = false; }
+  else if (act === 'redact') { S.redact = !S.redact; CACHE = {}; }
+  else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
+  else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
+  else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }
+  else if (act === 'toggle-synsid') { S.synSid = !S.synSid; CACHE = {}; }
+  else if (act === 'syn-trop') { S.synSid = false; CACHE = {}; }
+  else if (act === 'syn-sid') { S.synSid = true; CACHE = {}; }
+  else if (act === 'rect-commit') { commitRectSec(); }
+  else if (act === 'helio3d') { S.helio3d = !S.helio3d; }
+  else if (act === 'inner3d') { S.inner3d = !S.inner3d; }
+  else if (act === 'ast3d') { S.astWheel = !S.astWheel; CACHE = {}; persist(); }
+  else if (act === 'play3d') { S.play3d = !S.play3d; }
+  else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
+  else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
+  else if (act === 'delete' && CUR && MOB()) { S.delAsk = true; REFOCUS = '#delno'; } // phone: confirmed in the page, not with a native dialog
+  else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
+  else if ((act === 'delete' || act === 'delete-yes') && CUR) {
+    if (act === 'delete' && !confirm('Remove "' + (CUR.name || 'this chart') + '" from this browser? Export it first if you want to keep it.')) return;
+    S.delAsk = false; if (MOB()) REFOCUS = '#menubtn';
+    CHARTS = CHARTS.filter(c => c.id !== CUR.id); const next = CHARTS[0] || null; CUR = null;
+    if (next) { loadChart(next); S.msg = 'Chart removed.'; } else { natalChart = null; S.msg = ''; }
+    store.set('charts', CHARTS); store.set('last', next ? next.id : null);
+  }
+}
+function readFileTextFallback(file) {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result || ''));
+    fr.onerror = () => reject(fr.error || new Error('read failed'));
+    fr.readAsText(file);
+  });
+}
+async function readChartFile(file, inputEl) {
+  if (!file) return;
+  try {
+    if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; render(); return; }
+    let text;
+    try { text = await readFileTextFallback(file); } catch (e) { S.msg = 'Import failed: the file could not be read.'; render(); return; }
+    importText(text); render();
+  } finally {
+    if (inputEl) inputEl.value = '';
+  }
+}
+// Phone: a dense chakra drawn at phone width has text too small to read, so it goes into a strip that scrolls sideways at a readable size.
+function phoneDiagrams(root) {
+  if (!MOB()) return;
+  root.querySelectorAll('svg.jysvg').forEach(sv => {
+    if (sv.closest('.zoomwrap')) return;
+    const vb = sv.viewBox && sv.viewBox.baseVal, w = sv.getBoundingClientRect().width;
+    if (!vb || !vb.width || !w) return;
+    let fmin = 99; sv.querySelectorAll('text').forEach(t => { const f = parseFloat(getComputedStyle(t).fontSize); if (f && f < fmin) fmin = f; });
+    if (fmin === 99) fmin = 11;
+    const need = Math.min(1.5, 10.5 / fmin); // smallest label shown at about 10.5px
+    if (w / vb.width >= need * 0.95) return;
+    const wrap = document.createElement('div'); wrap.className = 'zoomwrap';
+    sv.parentNode.insertBefore(wrap, sv); wrap.appendChild(sv);
+    sv.style.minWidth = Math.round(vb.width * need) + 'px'; sv.style.maxWidth = 'none';
+    const hint = document.createElement('p'); hint.className = 'tiny zoomhint'; hint.textContent = 'Swipe sideways to see the whole chart.';
+    wrap.parentNode.insertBefore(hint, wrap.nextSibling);
+  });
+}
+function render() {
+  const app = document.getElementById('app');
+  const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
+  if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }
+  else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
+  if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (e) e.focus({ preventScroll: true }); }
+  if (k0) keepPlace(ks, y0, x0);
+}
+document.addEventListener('dragover', ev => { if (ev.dataTransfer && [...(ev.dataTransfer.types || [])].includes('Files')) { ev.preventDefault(); document.body.classList.add('dropping'); } });
+document.addEventListener('dragleave', ev => { if (!ev.relatedTarget) document.body.classList.remove('dropping'); });
+document.addEventListener('drop', ev => { document.body.classList.remove('dropping'); if (!ev.dataTransfer || !ev.dataTransfer.files || !ev.dataTransfer.files.length) return; ev.preventDefault(); readChartFile(ev.dataTransfer.files[0]); });
+
+// ---------- boot ----------
+(function boot() {
+  ensureImportInput();
+  const ok = c => c && typeof c === 'object' && typeof c.id === 'string' && validDate(c.date) && (c.time === null || validTime(c.time)) && typeof c.tz === 'string' && validZone(c.tz) && typeof c.lat === 'number' && typeof c.lng === 'number' && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180;
+  const saved = store.get('charts', []);
+  CHARTS = Array.isArray(saved) ? saved.filter(ok) : [];
+  const last = store.get('last', null), rec = CHARTS.find(c => c.id === last) || CHARTS[0];
+  if (rec) { try { loadChart(rec); } catch (e) { CUR = null; S.msg = 'The saved chart could not be loaded: ' + e.message; } }
+  render();
+})();
+})();

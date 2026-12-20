@@ -1,0 +1,33 @@
+// ---------- SVG and PNG export of the wheel and diamond ----------
+const EXP_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'letter-spacing', 'display', 'visibility', 'stop-color', 'stop-opacity'];
+function exportSVGText(withFonts) {
+  const src = document.querySelector('.wzoom svg'); if (!src) return null;
+  const clone = src.cloneNode(true), a = [src, ...src.querySelectorAll('*')], b = [clone, ...clone.querySelectorAll('*')];
+  a.forEach((el, i) => { const cs = getComputedStyle(el); b[i].setAttribute('style', EXP_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); b[i].removeAttribute('class'); });
+  clone.querySelectorAll('title').forEach(t => t.remove());
+  for (const at of ['aria-label', 'role', 'data-asp']) { clone.removeAttribute(at); clone.querySelectorAll('[' + at + ']').forEach(e => e.removeAttribute(at)); }
+  clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });
+  const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
+  const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('x', vb[0]); bg.setAttribute('y', vb[1]); bg.setAttribute('width', vb[2]); bg.setAttribute('height', vb[3]); bg.setAttribute('fill', getComputedStyle(document.body).backgroundColor || '#10111b');
+  clone.insertBefore(bg, clone.firstChild);
+  if (withFonts) { const f = document.getElementById('bundled-fonts'); if (f) { const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = f.textContent; clone.insertBefore(st, clone.firstChild); } }
+  return { text: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), w: vb[2], h: vb[3] };
+}
+function expDownload(blob, name) { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+function expName(ext) { return `orrery-${S.view === 'diamond' ? 'diamond' : 'wheel'}-${S.layer}.${ext}`; }
+function exportWheel(kind) {
+  const r = exportSVGText(kind === 'png'); if (!r) { S.msg = 'Open the wheel or diamond view to export it.'; render(); return; }
+  if (kind === 'svg') { expDownload(new Blob([r.text], { type: 'image/svg+xml' }), expName('svg')); return; }
+  const img = new Image(), url = URL.createObjectURL(new Blob([r.text], { type: 'image/svg+xml' })), k = Math.max(1, 2000 / Math.max(r.w, r.h));
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = Math.round(r.w * k); c.height = Math.round(r.h * k);
+    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.toBlob(b => { if (b) expDownload(b, expName('png')); else { S.msg = 'The image could not be made in this browser.'; render(); } }, 'image/png');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); S.msg = 'The image could not be made in this browser.'; render(); };
+  img.src = url;
+}
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-export]'); if (t) exportWheel(t.dataset.export); });
+

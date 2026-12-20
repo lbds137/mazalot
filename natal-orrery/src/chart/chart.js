@@ -1,0 +1,458 @@
+// Chart engine: live computation on top of Astronomy Engine (Don Cross).
+(function (root) {
+  const A = (typeof module !== 'undefined' && module.exports) ? require('./astronomy.node.js') : root.Astronomy;
+  const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  const NAK = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
+  const NAK_LORD = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
+  const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+  const D20_ODD = ['Kali','Gauri','Jaya','Lakshmi','Vijaya','Vimala','Sati','Tara','Jvalamukhi','Shveta','Lalita','Bagalamukhi','Pratyangira','Shachi','Raudri','Bhavani','Varada','Jaya','Tripura','Sumukhi'];
+  const D20_EVEN = ['Daya','Medha','Chinnamasta','Pishachini','Dhumavati','Matangi','Bala','Bhadra','Aruna','Anala','Pingala','Chuchuka','Ghora','Varahi','Vaishnavi','Sita','Bhuvaneshvari','Bhairavi','Mangala','Aparajita'];
+  const D12_DEI = ['Ganesha','Ashvini Kumaras','Yama','Ahi (the Serpent)'];
+  const D3_DEI = ['Narada','Agastya','Durvasa'];
+  const D10_DEI = ['Indra','Agni','Yama','Nirriti','Varuna','Vayu','Kubera','Ishana','Brahma','Ananta'];
+  const D16_DEI = ['Brahma','Vishnu','Hara','Surya'];
+  const D40_DEI = ['Vishnu','Chandra','Marichi','Tvashta','Dhata','Shiva','Ravi','Yama','Yaksha','Gandharva','Kala','Varuna'];
+  const D45_DEI = ['Brahma','Shiva','Vishnu'];
+  const D24_DEI = ['Skandamata', 'Parashudhara', 'Anala', 'Vishvakarma', 'Bhaga', 'Mitra', 'Mahamaya', 'Antaka', 'Vrishadhvaja', 'Govindarupini', 'Madana', 'Bhima'];
+  const D60_DEI = ['Ghora', 'Rakshasa', 'Deva', 'Kubera', 'Yaksha', 'Kinnara', 'Bhrashta', 'Kulaghna', 'Garala', 'Vahni', 'Maya', 'Purishaka', 'Apampati', 'Marutvan', 'Kala', 'Sarpa', 'Amrita', 'Indu', 'Mridu', 'Komala', 'Heramba', 'Brahma', 'Vishnu', 'Maheshvara', 'Deva', 'Ardra', 'Kalinasha', 'Kshitisha', 'Kamalakara', 'Gulika', 'Mrityu', 'Kala', 'Davagni', 'Ghora', 'Yama', 'Kantaka', 'Sudha', 'Amrita', 'Purnachandra', 'Vishadagdha', 'Kulanasha', 'Vamshakshaya', 'Utpata', 'Kalarupa', 'Saumya', 'Komala', 'Shitala', 'Karaladamshtra', 'Chandramukhi', 'Pravina', 'Kalapavaka', 'Dandayudha', 'Nirmala', 'Saumya', 'Krura', 'Atishitala', 'Amrita', 'Payodhi', 'Bhramana', 'Chandrarekha'];
+  const BODY = { Sun: A.Body.Sun, Moon: A.Body.Moon, Mercury: A.Body.Mercury, Venus: A.Body.Venus, Mars: A.Body.Mars, Jupiter: A.Body.Jupiter, Saturn: A.Body.Saturn, Uranus: A.Body.Uranus, Neptune: A.Body.Neptune, Pluto: A.Body.Pluto };
+  const PLANETS = Object.keys(BODY);
+  const YEAR = 365.2422;
+  const norm = x => ((x % 360) + 360) % 360;
+  const d2r = Math.PI / 180, r2d = 180 / Math.PI;
+  const time = date => A.MakeTime(date);
+  function lon(name, t) {
+    const v = name === 'Moon' ? A.GeoMoon(t) : A.GeoVector(BODY[name], t, true);
+    return norm(A.Ecliptic(v).elon);
+  }
+  function speed(name, t) { const h = 0.01; const a = lon(name, t.AddDays(-h)), b = lon(name, t.AddDays(h)); return (((b - a + 540) % 360) - 180) / (2 * h); }
+  const Tc = t => t.tt / 36525;
+  function meanNode(t) { const T = Tc(t); return norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T ** 3 / 467441 - T ** 4 / 60616000); }
+  // Mean apogee of the Moon's orbit, projected from the mean orbit plane (inclination 5.145°) onto the ecliptic.
+  function meanLilith(t) { const T = Tc(t); const apo = norm(83.3532465 + 4069.0137287*T - 0.0103200*T*T - T**3/80053 + T**4/18999000 + 180); const node = meanNode(t), i = 5.145396*d2r, u = (apo - node)*d2r; return norm(node + Math.atan2(Math.cos(i)*Math.sin(u), Math.cos(u))*r2d); }
+  function trueNode(t) {
+    const s = A.GeoMoonState(t), rot = A.Rotation_EQJ_ECT(t);
+    const p = A.RotateVector(rot, new A.Vector(s.x, s.y, s.z, t)), v = A.RotateVector(rot, new A.Vector(s.vx, s.vy, s.vz, t));
+    const hx = p.y * v.z - p.z * v.y, hy = p.z * v.x - p.x * v.z;
+    return norm(Math.atan2(hx, -hy) * r2d);
+  }
+  // Osculating (true) Black Moon Lilith: apogee of the instantaneous geocentric Kepler orbit of the Moon.
+  const MU_EM = (398600.4418 + 4902.800066) * 86400 * 86400 / Math.pow(149597870.7, 3);
+  function trueLilith(t) {
+    const s = A.GeoMoonState(t), rot = A.Rotation_EQJ_ECT(t);
+    const p = A.RotateVector(rot, new A.Vector(s.x, s.y, s.z, t)), v = A.RotateVector(rot, new A.Vector(s.vx, s.vy, s.vz, t));
+    const r = Math.hypot(p.x, p.y, p.z), v2 = v.x * v.x + v.y * v.y + v.z * v.z, rv = p.x * v.x + p.y * v.y + p.z * v.z;
+    const k = (v2 - MU_EM / r) / MU_EM, ex = k * p.x - rv * v.x / MU_EM, ey = k * p.y - rv * v.y / MU_EM;
+    return norm(Math.atan2(ey, ex) * r2d + 180);
+  }
+  // Interpolated (natural) Black Moon Lilith: interpolated across consecutive geocentric lunar apogee passages.
+  function interpLilith(t) {
+    const r2 = off => { const v = A.GeoMoon(t.AddDays(off)); return v.x * v.x + v.y * v.y + v.z * v.z; };
+    const step = 1.25, samples = [];
+    for (let d = -32.5; d <= 32.5; d += step) samples.push([d, r2(d)]);
+    const peaks = [], gr = (Math.sqrt(5) - 1) / 2;
+    for (let i = 1; i < samples.length - 1; i++) {
+      if (samples[i][1] > samples[i - 1][1] && samples[i][1] > samples[i + 1][1]) {
+        let a = samples[i - 1][0], b = samples[i + 1][0], c = b - gr * (b - a), d = a + gr * (b - a), fc = r2(c), fd = r2(d);
+        for (let k = 0; k < 24; k++) {
+          if (fc > fd) { b = d; d = c; fd = fc; c = b - gr * (b - a); fc = r2(c); }
+          else { a = c; c = d; fc = fd; d = a + gr * (b - a); fd = r2(d); }
+        }
+        const offMax = (a + b) / 2;
+        peaks.push({ off: offMax, lon: lon('Moon', t.AddDays(offMax)) });
+      }
+    }
+    for (let i = 0; i < peaks.length - 1; i++) {
+      if (peaks[i].off <= 0 && peaks[i + 1].off >= 0) {
+        const f = -peaks[i].off / (peaks[i + 1].off - peaks[i].off);
+        const dl = ((peaks[i + 1].lon - peaks[i].lon + 540) % 360) - 180;
+        return norm(peaks[i].lon + f * dl);
+      }
+    }
+    return meanLilith(t);
+  }
+  // Mean planetary mandoccas (Simon et al. 1994 / Swiss Ephemeris J2000 mean elements projected onto the ecliptic).
+  const MANDOCCA_ELEMS = {
+    apo_mercury: [7.00487, 77.456119, 48.330766, 1.55547, 1.18520],
+    apo_venus:   [3.39471, 131.563703, 76.679920, 1.40708, 0.90010],
+    apo_mars:    [1.84973, 336.060234, 49.558093, 1.84075, 0.77250],
+    apo_jupiter: [1.30327, 14.331207, 100.464407, 1.61289, 1.01820],
+    apo_saturn:  [2.48888, 93.057237, 113.665503, 1.96375, 0.87320],
+    apo_uranus:  [0.77320, 173.005291, 74.005957, 1.48439, 0.49810],
+    apo_neptune: [1.76995, 48.120276, 131.784057, 1.42278, 1.10000],
+    apo_pluto:   [17.14175, 224.518000, 110.303470, 1.39700, 1.39700]
+  };
+  function mandoccas(t) {
+    const T = Tc(t), out = { apo_sun: norm(102.937348 + 1.71946 * T) };
+    for (const k in MANDOCCA_ELEMS) {
+      const [inc, vp0, om0, vpr, omr] = MANDOCCA_ELEMS[k];
+      const vp = vp0 + vpr * T, om = om0 + omr * T, u = ((vp + 180) - om) * d2r, ir = inc * d2r;
+      out[k] = norm(om + Math.atan2(Math.cos(ir) * Math.sin(u), Math.cos(u)) * r2d);
+    }
+    return out;
+  }
+  function lots(pts) {
+    const asc = pts.Ascendant.lon, sun = pts.Sun.lon, moon = pts.Moon.lon, ven = pts.Venus.lon, mer = pts.Mercury.lon;
+    const day = norm(asc - sun) < 180;
+    const fortune = norm(day ? asc + moon - sun : asc + sun - moon);
+    const spirit = norm(day ? asc + sun - moon : asc + moon - sun);
+    const eros = norm(day ? asc + ven - spirit : asc + spirit - ven);
+    const necessity = norm(day ? asc + fortune - mer : asc + mer - fortune);
+    return { 'Lot of Fortune': fortune, 'Lot of Spirit': spirit, 'Lot of Eros': eros, 'Lot of Necessity': necessity };
+  }
+  const obliq = t => A.e_tilt(t).tobl;
+  function lahiri(t) { const T = Tc(t); return 23.85306 + (5029.0966 * T + 1.11113 * T * T) / 3600; }
+  function angles(t, lat, lng) {
+    const ramc = norm(A.SiderealTime(t) * 15 + lng), e = obliq(t) * d2r, R = ramc * d2r, ph = lat * d2r;
+    const mc = norm(Math.atan2(Math.sin(R), Math.cos(R) * Math.cos(e)) * r2d);
+    const asc = norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
+    return { mc, asc, ramc, e };
+  }
+  function placidus(t, lat, lng) {
+    const { mc, asc, ramc, e } = angles(t, lat, lng), ph = lat * d2r;
+    function cusp(off, frac, above) {
+      let ra = ramc + off;
+      for (let i = 0; i < 80; i++) {
+        const lam = Math.atan2(Math.sin(ra * d2r), Math.cos(ra * d2r) * Math.cos(e));
+        const dec = Math.asin(Math.sin(e) * Math.sin(lam));
+        let x = -Math.tan(ph) * Math.tan(dec); if (Math.abs(x) > 1) return NaN;
+        const ad = Math.asin(-x) * r2d, sa = above ? 90 + ad : 90 - ad;
+        const nw = above ? ramc + frac * sa : ramc + 180 - frac * sa;
+        if (Math.abs(nw - ra) < 1e-8) { ra = nw; break; } ra = nw;
+      }
+      return norm(Math.atan2(Math.sin(ra * d2r), Math.cos(ra * d2r) * Math.cos(e)) * r2d);
+    }
+    const c = { 1: asc, 10: mc, 4: norm(mc + 180), 7: norm(asc + 180), 11: cusp(30, 1 / 3, true), 12: cusp(60, 2 / 3, true), 2: cusp(120, 2 / 3, false), 3: cusp(150, 1 / 3, false) };
+    c[5] = norm(c[11] + 180); c[6] = norm(c[12] + 180); c[8] = norm(c[2] + 180); c[9] = norm(c[3] + 180);
+    return [1,2,3,4,5,6,7,8,9,10,11,12].map(h => c[h]);
+  }
+  function houseOf(l, cusps) { for (let h = 0; h < 12; h++) { const a = cusps[h], b = cusps[(h + 1) % 12]; if (norm(l - a) < norm(b - a)) return h + 1; } return 12; }
+  const sign = l => SIGNS[Math.floor(norm(l) / 30)];
+  const degIn = l => norm(l) % 30;
+  function nak(sid) { const i = Math.floor(norm(sid) / (40 / 3)); return { i, name: NAK[i], pada: Math.floor((norm(sid) % (40 / 3)) / (10 / 3)) + 1, lord: NAK_LORD[i % 9] }; }
+  function varga(sid, n) {
+    sid = norm(sid); const s = Math.floor(sid / 30), d = sid % 30;
+    if (n === 1) return { sign: s, part: 0 };
+    if (n === 9) { const w = 10 / 3, p = Math.floor(d / w); return { sign: Math.floor(sid * 9 / 30) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    if (n === 10) { const p = Math.floor(d / 3); return { sign: (s % 2 === 0 ? s + p : s + 8 + p) % 12, part: p, deity: D10_DEI[s % 2 === 0 ? p : 9 - p], edge: Math.min(d - p * 3, (p + 1) * 3 - d) }; }
+    if (n === 12) { const p = Math.floor(d / 2.5); return { sign: (s + p) % 12, part: p, deity: D12_DEI[p % 4], edge: Math.min(d - p * 2.5, (p + 1) * 2.5 - d) }; }
+    if (n === 16) { const p = Math.floor(d / 1.875); return { sign: ([0, 4, 8][s % 3] + p) % 12, part: p, deity: D16_DEI[s % 2 === 0 ? p % 4 : 3 - (p % 4)], edge: Math.min(d - p * 1.875, (p + 1) * 1.875 - d) }; }
+    if (n === 40) { const p = Math.floor(d / 0.75); return { sign: ((s % 2 === 0 ? 0 : 6) + p) % 12, part: p, deity: D40_DEI[s % 2 === 0 ? p % 12 : 11 - (p % 12)], edge: Math.min(d - p * 0.75, (p + 1) * 0.75 - d) }; }
+    if (n === 20) { const p = Math.floor(d / 1.5); const start = [0, 8, 4][s % 3]; return { sign: (start + p) % 12, part: p, deity: (s % 2 === 0 ? D20_ODD : D20_EVEN)[p], edge: Math.min(d - p * 1.5, (p + 1) * 1.5 - d) }; }
+    if (n === 24) { const p = Math.floor(d / 1.25); return { sign: ((s % 2 === 0 ? 4 : 3) + p) % 12, part: p, deity: D24_DEI[s % 2 === 0 ? p % 12 : 11 - (p % 12)], edge: Math.min(d - p * 1.25, (p + 1) * 1.25 - d) }; }
+    if (n === 30) { const T = s % 2 === 0 ? [[5, 0, 'Agni: her eyes'], [10, 10, 'Vayu: her ears'], [18, 8, 'Indra: her waist'], [25, 2, 'Kubera: her nose'], [30, 6, 'Varuna: her shins']] : [[5, 1, 'Varuna: her shins'], [12, 5, 'Kubera: her nose'], [20, 11, 'Indra: her waist'], [25, 9, 'Vayu: her ears'], [30, 7, 'Agni: her eyes']]; let lo = 0; for (let i = 0; i < 5; i++) { const [hi, sg, nm] = T[i]; if (d < hi) return { sign: sg, part: i, deity: nm, edge: Math.min(d - lo, hi - d) }; lo = hi; } }
+    if (n === 60) { const p = Math.floor(d * 2); return { sign: (s + p) % 12, part: p, deity: D60_DEI[s % 2 === 0 ? p : 59 - p], edge: Math.min(d - p / 2, (p + 1) / 2 - d) }; }
+    if (n === 2) { const p = d < 15 ? 0 : 1; return { sign: ((s % 2 === 0) === (p === 0)) ? 4 : 3, part: p, edge: Math.min(d - p * 15, (p + 1) * 15 - d) }; }
+    if (n === 3) { const p = Math.floor(d / 10); return { sign: (s + 4 * p) % 12, part: p, deity: D3_DEI[p], edge: Math.min(d - p * 10, (p + 1) * 10 - d) }; }
+    if (n === 4) { const p = Math.floor(d / 7.5); return { sign: (s + 3 * p) % 12, part: p, edge: Math.min(d - p * 7.5, (p + 1) * 7.5 - d) }; }
+    if (n === 5) { const p = Math.floor(d / 6); return { sign: (s % 2 === 0 ? [0, 10, 8, 2, 6] : [1, 5, 11, 9, 7])[p], part: p, edge: Math.min(d - p * 6, (p + 1) * 6 - d) }; }
+    if (n === 6) { const p = Math.floor(d / 5); return { sign: ((s % 2 === 0 ? 0 : 6) + p) % 12, part: p, edge: Math.min(d - p * 5, (p + 1) * 5 - d) }; }
+    if (n === 7) { const w = 30 / 7, p = Math.floor(d / w); return { sign: ((s % 2 === 0 ? s : s + 6) + p) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    if (n === 8) { const p = Math.floor(d / 3.75); return { sign: ([0, 8, 4][s % 3] + p) % 12, part: p, edge: Math.min(d - p * 3.75, (p + 1) * 3.75 - d) }; }
+    if (n === 11 || n === 81 || n === 108 || n === 150) { const w = 30 / n, p = Math.floor(d / w); return { sign: Math.floor(sid / w) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    if (n === 27) { const w = 30 / 27, p = Math.floor(d / w); return { sign: ([0, 3, 6, 9][s % 4] + p) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    if (n === 45) { const w = 30 / 45, p = Math.floor(d / w); return { sign: ([0, 4, 8][s % 3] + p) % 12, part: p, deity: D45_DEI[([0, 1, 2][s % 3] + p) % 3], edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    if (n === 144) { const p1 = Math.floor(d / 2.5), l12 = ((s + p1) % 12) * 30 + (d - p1 * 2.5) * 12, s2 = Math.floor(l12 / 30), d2 = l12 % 30, p2 = Math.floor(d2 / 2.5); return { sign: (s2 + p2) % 12, part: p1 * 12 + p2, edge: Math.min(d2 - p2 * 2.5, (p2 + 1) * 2.5 - d2) / 12 }; }
+    throw new Error('varga ' + n);
+  }
+  function gandanta(sid) { const s = Math.floor(norm(sid) / 30), d = norm(sid) % 30; return ([3, 7, 11].includes(s) && d >= 80 / 3) || ([0, 4, 8].includes(s) && d < 10 / 3); }
+  function sep(a, b) { const d = Math.abs(norm(a - b)); return Math.min(d, 360 - d); }
+  const ASPECTS = [['Conjunction', 0, '☌'], ['Sextile', 60, '⚹'], ['Square', 90, '□'], ['Trine', 120, '△'], ['Opposition', 180, '☍']];
+  function aspect(a, b, orb) { const s = sep(a, b); for (const [n, ang, g] of ASPECTS) if (Math.abs(s - ang) <= orb) return { type: n, glyph: g, exact: ang, orb: Math.abs(s - ang) }; return null; }
+  // A full chart at a moment and place.
+  function chart(date, lat, lng, opts = {}) {
+    const t = time(date), ay = lahiri(t), ang = angles(t, lat, lng);
+    let cusps = placidus(t, lat, lng), wholeSign = false;
+    if (cusps.some(c => !isFinite(c))) { wholeSign = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
+    const pts = {};
+    for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
+    pts['North Node'] = { lon: opts.trueNode === false ? meanNode(t) : trueNode(t) };
+    pts['South Node'] = { lon: norm(pts['North Node'].lon + 180) };
+    pts['Mean Node'] = { lon: meanNode(t) };
+    pts['Lilith'] = { lon: meanLilith(t) };
+    pts['Interp Lilith'] = { lon: opts.fast ? meanLilith(t) : interpLilith(t) };
+    pts['True Lilith'] = { lon: trueLilith(t) };
+    pts['Ascendant'] = { lon: ang.asc }; pts['Midheaven'] = { lon: ang.mc };
+    const mds = mandoccas(t); for (const mk in mds) pts[mk] = { lon: mds[mk] };
+    const lts = lots(pts); for (const lk in lts) pts[lk] = { lon: lts[lk] };
+    for (const k in pts) { const P = pts[k]; P.sid = norm(P.lon - ay); P.house = houseOf(P.lon, cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); P.retro = P.speed !== undefined && P.speed < 0; }
+    return { date, t, lat, lng, cusps, wholeSign, ayanamsa: ay, pts };
+  }
+  function vimshottari(birthDate, moonSid) {
+    const nk = nak(moonSid), lords = NAK_LORD, start = nk.i % 9;
+    const frac = (norm(moonSid) % (40 / 3)) / (40 / 3);
+    const out = []; let cursor = birthDate.getTime() - frac * DASHA_YEARS[lords[start]] * YEAR * 864e5;
+    for (let k = 0; k < 18; k++) {
+      const lord = lords[(start + k) % 9], yrs = DASHA_YEARS[lord], begin = cursor, end = cursor + yrs * YEAR * 864e5;
+      const antar = []; let c2 = begin;
+      for (let j = 0; j < 9; j++) {
+        const al = lords[(start + k + j) % 9], aYrs = yrs * DASHA_YEARS[al] / 120, len = aYrs * YEAR * 864e5;
+        const praty = []; let c3 = c2;
+        for (let m = 0; m < 9; m++) {
+          const pl = lords[(start + k + j + m) % 9], pLen = aYrs * DASHA_YEARS[pl] / 120 * YEAR * 864e5;
+          praty.push({ lord: pl, start: new Date(c3), end: new Date(c3 + pLen) }); c3 += pLen;
+        }
+        antar.push({ lord: al, start: new Date(c2), end: new Date(c2 + len), praty }); c2 += len;
+      }
+      out.push({ lord, start: new Date(begin), end: new Date(end), antar }); cursor = end;
+    }
+    return out;
+  }
+  const YOGINIS = [
+    ['Mangala', 'Moon', 1], ['Pingala', 'Sun', 2], ['Dhanya', 'Jupiter', 3], ['Bhramari', 'Mars', 4],
+    ['Bhadrika', 'Mercury', 5], ['Ulka', 'Saturn', 6], ['Siddha', 'Venus', 7], ['Sankata', 'Rahu', 8]
+  ];
+  function yoginiDasha(birthDate, moonSid) {
+    const nk = nak(moonSid), start = (nk.i + 3) % 8;
+    const frac = (norm(moonSid) % (40 / 3)) / (40 / 3);
+    const out = []; let cursor = birthDate.getTime() - frac * YOGINIS[start][2] * YEAR * 864e5;
+    for (let k = 0; k < 28; k++) {
+      const [name, ruler, yrs] = YOGINIS[(start + k) % 8], begin = cursor, end = cursor + yrs * YEAR * 864e5;
+      const antar = []; let c2 = begin;
+      for (let j = 0; j < 8; j++) {
+        const [an, ar, ay] = YOGINIS[(start + k + j) % 8], len = (yrs * ay / 36) * YEAR * 864e5;
+        antar.push({ name: an, ruler: ar, start: new Date(c2), end: new Date(c2 + len) }); c2 += len;
+      }
+      out.push({ name, ruler, yrs, start: new Date(begin), end: new Date(end), antar }); cursor = end;
+    }
+    return out;
+  }
+  const FIRDAR_DAY = [['Sun', 10], ['Venus', 8], ['Mercury', 13], ['Moon', 9], ['Saturn', 11], ['Jupiter', 12], ['Mars', 7], ['North Node', 3], ['South Node', 2]];
+  const FIRDAR_NIGHT = [['Moon', 9], ['Saturn', 11], ['Jupiter', 12], ['Mars', 7], ['Sun', 10], ['Venus', 8], ['Mercury', 13], ['North Node', 3], ['South Node', 2]];
+  const FIRDAR_SUB7 = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
+  function firdaria(birthDate, ascLon, sunLon) {
+    const isDay = norm(ascLon - sunLon) < 180, seq = isDay ? FIRDAR_DAY : FIRDAR_NIGHT;
+    const out = []; let cursor = birthDate.getTime();
+    for (let c = 0; c < 2; c++) {
+      for (const [lord, yrs] of seq) {
+        const begin = cursor, end = cursor + yrs * YEAR * 864e5, subs = [];
+        const pIdx = FIRDAR_SUB7.indexOf(lord);
+        if (pIdx >= 0) {
+          const sLen = (yrs / 7) * YEAR * 864e5;
+          for (let s = 0; s < 7; s++) subs.push({ lord: FIRDAR_SUB7[(pIdx + s) % 7], start: new Date(begin + s * sLen), end: new Date(begin + (s + 1) * sLen) });
+        } else subs.push({ lord, start: new Date(begin), end: new Date(end) });
+        out.push({ lord, yrs, isDay, start: new Date(begin), end: new Date(end), subs });
+        cursor = end;
+      }
+    }
+    return out;
+  }
+  const TRAD_RULERS = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
+  function profection(birthDate, onDate, ascTrop, ascSid) {
+    const exact = Math.max(0, (onDate.getTime() - birthDate.getTime()) / (YEAR * 864e5));
+    const age = Math.floor(exact), house = (age % 12) + 1, mIdx = Math.floor((exact - age) * 12);
+    const tropSign = (Math.floor(norm(ascTrop) / 30) + house - 1) % 12;
+    const sidSign = (Math.floor(norm(ascSid) / 30) + house - 1) % 12;
+    const mSign = (tropSign + mIdx) % 12, mSidSign = (sidSign + mIdx) % 12;
+    const yrStart = new Date(birthDate.getTime() + age * YEAR * 864e5);
+    const yrEnd = new Date(birthDate.getTime() + (age + 1) * YEAR * 864e5);
+    return { age, exact, house, tropSign, lord: TRAD_RULERS[tropSign], sidSign, sidLord: TRAD_RULERS[sidSign], monthHouse: ((house - 1 + mIdx) % 12) + 1, monthSign: mSign, monthLord: TRAD_RULERS[mSign], monthSidSign: mSidSign, start: yrStart, end: yrEnd };
+  }
+  function midpoint(a, b) { return norm(a + (((b - a + 540) % 360) - 180) / 2); }
+  function compositePlacidus(mcMid, ascTarget, latMid, dateRef) {
+    const t = time(dateRef), e = obliq(t) * d2r, ph = latMid * d2r;
+    const tryMC = mcTry => {
+      const ramc = norm(Math.atan2(Math.sin(mcTry * d2r) * Math.cos(e), Math.cos(mcTry * d2r)) * r2d);
+      const R = ramc * d2r;
+      const asc = norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
+      function cusp(off, frac, above) {
+        let ra = ramc + off;
+        for (let i = 0; i < 80; i++) {
+          const lam = Math.atan2(Math.sin(ra * d2r), Math.cos(ra * d2r) * Math.cos(e));
+          const dec = Math.asin(Math.sin(e) * Math.sin(lam));
+          const x = -Math.tan(ph) * Math.tan(dec); if (Math.abs(x) > 1) return NaN;
+          const ad = Math.asin(-x) * r2d, sa = above ? 90 + ad : 90 - ad;
+          const nw = above ? ramc + frac * sa : ramc + 180 - frac * sa;
+          if (Math.abs(nw - ra) < 1e-8) { ra = nw; break; } ra = nw;
+        }
+        return norm(Math.atan2(Math.sin(ra * d2r), Math.cos(ra * d2r) * Math.cos(e)) * r2d);
+      }
+      const c = { 1: asc, 10: mcTry, 4: norm(mcTry + 180), 7: norm(asc + 180), 11: cusp(30, 1 / 3, true), 12: cusp(60, 2 / 3, true), 2: cusp(120, 2 / 3, false), 3: cusp(150, 1 / 3, false) };
+      c[5] = norm(c[11] + 180); c[6] = norm(c[12] + 180); c[8] = norm(c[2] + 180); c[9] = norm(c[3] + 180);
+      const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => c[h]);
+      if (arr.some(v => !isFinite(v))) {
+        const s0 = Math.floor(asc / 30);
+        return { asc, mc: mcTry, wholeSign: true, cusps: [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30) };
+      }
+      return { asc, mc: mcTry, wholeSign: false, cusps: arr };
+    };
+    const r1 = tryMC(mcMid);
+    return sep(r1.asc, ascTarget) <= 90 ? r1 : tryMC(norm(mcMid + 180));
+  }
+  function eclToHor(lonDeg, latDeg, date, geoLat, geoLng) {
+    const t = time(date), eps = obliq(t) * d2r, lam = lonDeg * d2r, bet = latDeg * d2r;
+    const sinDec = Math.sin(bet) * Math.cos(eps) + Math.cos(bet) * Math.sin(eps) * Math.sin(lam);
+    const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+    const ra = norm(Math.atan2(Math.sin(lam) * Math.cos(eps) - Math.tan(bet) * Math.sin(eps), Math.cos(lam)) * r2d);
+    const lst = norm(A.SiderealTime(t) * 15 + geoLng);
+    const haDeg = ((lst - ra + 540) % 360) - 180, ha = haDeg * d2r, phi = geoLat * d2r;
+    const sinAlt = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * r2d;
+    const az = norm(Math.atan2(-Math.sin(ha) * Math.cos(dec), Math.cos(phi) * Math.sin(dec) - Math.sin(phi) * Math.cos(dec) * Math.cos(ha)) * r2d);
+    return { ra, dec: dec * r2d, alt, az, haDeg, lst };
+  }
+  function bodyEcl(name, date) {
+    const t = time(date);
+    const v = name === 'Moon' ? A.GeoMoon(t) : A.GeoVector(BODY[name], t, true);
+    const ec = A.Ecliptic(v);
+    return { lon: norm(ec.elon), lat: ec.elat, dist: v.Length(), x: ec.vec.x, y: ec.vec.y, z: ec.vec.z };
+  }
+  function helioEcl(name, date) {
+    const t = time(date);
+    if (name === 'Sun') return { lon: 0, lat: 0, dist: 0, x: 0, y: 0, z: 0 };
+    const b = name === 'Earth' ? A.Body.Earth : BODY[name];
+    const v = A.HelioVector(b, t), ec = A.Ecliptic(v);
+    return { lon: norm(ec.elon), lat: ec.elat, dist: v.Length(), x: ec.vec.x, y: ec.vec.y, z: ec.vec.z };
+  }
+  function orbitRingHelio(name, date, steps = 72) {
+    const per = A.PlanetOrbitalPeriod(name), pts = [];
+    let rMin = Infinity, rMax = -1, pPeri = null, pApo = null;
+    for (let i = 0; i <= steps; i++) {
+      const dt = new Date(date.getTime() + (i / steps - 0.5) * per * 864e5);
+      const p = helioEcl(name, dt);
+      pts.push(p);
+      if (p.dist < rMin) { rMin = p.dist; pPeri = p; }
+      if (p.dist > rMax) { rMax = p.dist; pApo = p; }
+    }
+    return { pts, peri: pPeri, apo: pApo };
+  }
+  function solveParans(birthUtc, geoLat, geoLng, alfStars, maxDiffMin = 2.5) {
+    const t0 = time(birthUtc), eps = obliq(t0) * d2r, phi = geoLat * d2r;
+    const lst0 = norm(A.SiderealTime(t0) * 15 + geoLng);
+    const MIN_PER_LST_DEG = 1436.06817 / 360;
+    const starCardinals = (lonDeg, latDeg) => {
+      const lam = lonDeg * d2r, bet = latDeg * d2r;
+      const dec = Math.asin(Math.max(-1, Math.min(1, Math.sin(bet) * Math.cos(eps) + Math.cos(bet) * Math.sin(eps) * Math.sin(lam))));
+      const ra = norm(Math.atan2(Math.sin(lam) * Math.cos(eps) - Math.tan(bet) * Math.sin(eps), Math.cos(lam)) * r2d);
+      const ev = [{ evt: 'Culminates', lst: ra }, { evt: 'Anti-culminates', lst: norm(ra + 180) }];
+      const cH = -Math.tan(phi) * Math.tan(dec);
+      if (Math.abs(cH) <= 1) {
+        const h0 = Math.acos(cH) * r2d;
+        ev.push({ evt: 'Rises', lst: norm(ra - h0) }, { evt: 'Sets', lst: norm(ra + h0) });
+      }
+      return ev;
+    };
+    const pEvents = [];
+    for (const pName of PLANETS) {
+      const e0 = bodyEcl(pName, birthUtc);
+      const seed = starCardinals(e0.lon, e0.lat);
+      for (const s of seed) {
+        let offMin = (((s.lst - lst0 + 540) % 360) - 180) * MIN_PER_LST_DEG;
+        const e1 = bodyEcl(pName, new Date(birthUtc.getTime() + offMin * 60000));
+        const refined = starCardinals(e1.lon, e1.lat).find(x => x.evt === s.evt);
+        if (refined) {
+          offMin = (((refined.lst - lst0 + 540) % 360) - 180) * MIN_PER_LST_DEG;
+          pEvents.push({ body: pName, evt: s.evt, lst: refined.lst, offMin });
+        }
+      }
+    }
+    const out = [];
+    for (const st of alfStars) {
+      const sev = starCardinals(st.lon, st.b);
+      for (const se of sev) {
+        const stOffMin = (((se.lst - lst0 + 540) % 360) - 180) * MIN_PER_LST_DEG;
+        for (const pe of pEvents) {
+          const diff = Math.abs(stOffMin - pe.offMin);
+          const wrapDiff = Math.min(diff, Math.abs(1436.06817 - diff));
+          if (wrapDiff <= maxDiffMin) {
+            out.push({ star: st, starEvt: se.evt, body: pe.body, bodyEvt: pe.evt, orbMin: wrapDiff, offsetMin: stOffMin });
+          }
+        }
+      }
+    }
+    return out.sort((a, b) => a.orbMin - b.orbMin);
+  }
+  function vargaLagnaWindow(birthUtc, lat, lng, n) {
+    const c0 = angles(time(birthUtc), lat, lng), ay0 = lahiri(time(birthUtc)), s0 = varga(norm(c0.asc - ay0), n).sign;
+    const scan = dir => {
+      let step = 15, hi = 15;
+      while (hi <= 14400) {
+        const t = time(new Date(birthUtc.getTime() + dir * hi * 1000));
+        if (varga(norm(angles(t, lat, lng).asc - lahiri(t)), n).sign !== s0) break;
+        step *= 2; hi += step;
+      }
+      if (hi > 14400) return { sec: 14400, sign: s0, capped: true };
+      let lo = Math.max(0, hi - step);
+      for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) / 2, tm = time(new Date(birthUtc.getTime() + dir * mid * 1000));
+        if (varga(norm(angles(tm, lat, lng).asc - lahiri(tm)), n).sign === s0) lo = mid; else hi = mid;
+      }
+      const tn = time(new Date(birthUtc.getTime() + dir * (hi + 0.2) * 1000));
+      return { sec: hi, sign: varga(norm(angles(tn, lat, lng).asc - lahiri(tn)), n).sign, capped: false };
+    };
+    return { sign: s0, back: scan(-1), fwd: scan(1) };
+  }
+  function progElong(birthDate, onDate) {
+    const age = (onDate - birthDate) / 864e5 / YEAR, pt = time(new Date(birthDate.getTime() + age * 864e5));
+    return norm(lon('Moon', pt) - lon('Sun', pt));
+  }
+  // Secondary progression: one day per year; angles by solar arc in the Midheaven.
+  function progressed(birthDate, lat, lng, onDate, natal) {
+    const age = (onDate - birthDate) / 864e5 / YEAR, pd = new Date(birthDate.getTime() + age * 864e5);
+    const c = chart(pd, lat, lng, { trueNode: false });
+    const arc = norm(c.pts.Sun.lon - natal.pts.Sun.lon), mc = norm(natal.pts.Midheaven.lon + arc), e = obliq(natal.t) * d2r;
+    const ramc = norm(Math.atan2(Math.sin(mc * d2r) * Math.cos(e), Math.cos(mc * d2r)) * r2d) * d2r, ph = lat * d2r;
+    const asc = norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
+    c.pts.Midheaven.lon = mc; c.pts.Ascendant.lon = asc;
+    const lts = lots(c.pts); for (const lk in lts) c.pts[lk].lon = lts[lk];
+    for (const k in c.pts) { const P = c.pts[k]; P.sid = norm(P.lon - c.ayanamsa); P.house = houseOf(P.lon, natal.cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); }
+    c.age = age; c.arc = arc; c.progDate = pd; c.elong = norm(c.pts.Moon.lon - c.pts.Sun.lon);
+    return c;
+  }
+  // Solar arc directions: every natal point advanced by the progressed Sun's solar arc.
+  function solarArc(birthDate, lat, lng, onDate, natal) {
+    const age = (onDate - birthDate) / 864e5 / YEAR, pt = time(new Date(birthDate.getTime() + age * 864e5));
+    const arc = norm(lon('Sun', pt) - natal.pts.Sun.lon), ay = natal.ayanamsa, pts = {};
+    for (const k in natal.pts) {
+      const l = norm(natal.pts[k].lon + arc), sid = norm(l - ay);
+      pts[k] = { lon: l, sid, house: houseOf(l, natal.cusps), sign: sign(l), deg: degIn(l), nak: nak(sid), retro: natal.pts[k].retro };
+    }
+    return { date: onDate, t: natal.t, lat, lng, cusps: natal.cusps.map(c => norm(c + arc)), wholeSign: natal.wholeSign, ayanamsa: ay, pts, age, arc };
+  }
+  function solarReturn(natalSunLon, year, lat, lng) {
+    const est = norm(natalSunLon - 280.46) / 0.98565;
+    const t = A.SearchSunLongitude(natalSunLon, A.MakeTime(new Date(Date.UTC(year, 0, 1) + (est - 6) * 864e5)), 14);
+    return chart(t.date, lat, lng);
+  }
+  function moonPhase(date) { const el = A.MoonPhase(time(date)); return { elong: el, tithi: Math.floor(el / 12) + 1, waxing: el < 180, phase: ['New','Crescent','First quarter','Gibbous','Full','Disseminating','Last quarter','Balsamic'][Math.floor(el / 45)] }; }
+  const CHALDEAN = ['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
+  const DAY_RULER = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+  function planetaryHours(date, lat, lng, tz) {
+    const obs = new A.Observer(lat, lng, 0), zone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const fp = d => { const o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d)) o[p.type] = p.value; return o; };
+    const p0 = fp(date);
+    let mid = new Date(date.getTime() - ((+p0.hour) * 3600 + (+p0.minute) * 60 + (+p0.second)) * 1000);
+    let rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5);
+    if (rise && date < rise.date) { mid = new Date(mid.getTime() - 864e5); rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5); }
+    const set = rise && A.SearchRiseSet(A.Body.Sun, obs, -1, rise, 1.5), rise2 = set && A.SearchRiseSet(A.Body.Sun, obs, +1, set, 1.5);
+    if (!rise || !set || !rise2) return null;
+    const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(fp(rise.date).weekday);
+    const ruler = DAY_RULER[wd < 0 ? 0 : wd], idx = CHALDEAN.indexOf(ruler), hrs = [];
+    const dl = (set.date - rise.date) / 12, nl = (rise2.date - set.date) / 12;
+    for (let i = 0; i < 24; i++) { const s = i < 12 ? new Date(rise.date.getTime() + i * dl) : new Date(set.date.getTime() + (i - 12) * nl); const len = i < 12 ? dl : nl; hrs.push({ n: i < 12 ? 'D' + (i + 1) : 'N' + (i - 11), ruler: CHALDEAN[(idx + i) % 7], start: s, end: new Date(s.getTime() + len) }); }
+    return { ruler, sunrise: rise.date, sunset: set.date, nextSunrise: rise2.date, hours: hrs };
+  }
+  function lilithCrossings(natalLilith, fromDate, toDate, angleList) {
+    const out = [], rate = 4069.0137287 / 36525;
+    for (const ang of angleList) {
+      const target = norm(natalLilith + ang); let t = time(fromDate);
+      const d0 = norm(target - meanLilith(t)); let jd = t.ut + d0 / rate;
+      while (true) {
+        for (let k = 0; k < 4; k++) { const tt = A.MakeTime(new Date(Date.UTC(2000, 0, 1, 12) + jd * 864e5)); jd += (((target - meanLilith(tt) + 540) % 360) - 180) / rate; }
+        const dt = new Date(Date.UTC(2000, 0, 1, 12) + jd * 864e5); if (dt > toDate) break;
+        out.push({ angle: ang, date: dt }); jd += 360 / rate;
+      }
+    }
+    return out.sort((a, b) => a.date - b.date);
+  }
+  const fmt = (l, sec) => {
+    if (sec) {
+      const tot = Math.round(norm(l) * 3600) % 1296000, s = Math.floor(tot / 108000), rem = tot % 108000;
+      return String(Math.floor(rem / 3600)).padStart(2, '0') + '°' + String(Math.floor((rem % 3600) / 60)).padStart(2, '0') + '′' + String(rem % 60).padStart(2, '0') + '″ ' + SIGNS[s];
+    }
+    const tot = Math.round(norm(l) * 60) % 21600, s = Math.floor(tot / 1800);
+    return String(Math.floor((tot % 1800) / 60)).padStart(2, '0') + '°' + String(tot % 60).padStart(2, '0') + '′ ' + SIGNS[s];
+  };
+  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, trueNode, houseOf, time, YEAR, ASPECTS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
+})(typeof window !== 'undefined' ? window : globalThis);
