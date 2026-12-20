@@ -2910,7 +2910,7 @@ function alfonsinePane(L) {
     const nearZ = zenithNow.filter(x => x.h.alt >= 75 || (x.h.alt > 0 && Math.abs(x.h.haDeg) <= 2.8)).sort((a, b) => Math.abs(a.h.haDeg) - Math.abs(b.h.haDeg));
     const zList = nearZ.slice(0, 8).map(x => `<a href="#" data-ring="alf:${x.st.idx}"><strong>${esc(x.st.n)}</strong></a> (${esc(ALF_CONST[x.st.c][0])}: alt ${x.h.alt.toFixed(1)}°, HA ${x.h.haDeg >= 0 ? '+' : ''}${x.h.haDeg.toFixed(1)}°)`).join('; ');
     const pRows = PARANS.map(pr => tr([
-      `<span class="g ${pr.orbMin <= 1.0 ? 'rose' : 'gold'}">${pr.st && pr.st.bh ? '✶' : '✦'}</span> <strong>${esc(pr.star.n)}</strong><br><span class="tiny muted">${esc(ALF_CONST[pr.star.c][0])}</span>`,
+      `<span class="g ${pr.orbMin <= 1.0 ? 'rose' : 'gold'}">${pr.star.bh ? '✶' : '✦'}</span> <strong>${esc(pr.star.n)}</strong><br><span class="tiny muted">${esc(ALF_CONST[pr.star.c][0])}</span>`,
       esc(pr.starEvt),
       `<strong>${esc(pr.body)}</strong> · ${esc(pr.bodyEvt)}`,
       `<span class="mono">${pr.orbMin.toFixed(2)}m</span>`,
