@@ -10,6 +10,7 @@ Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in t
 - Alfonsine parans: Behenian stars get their ✶ glyph again. The check read `pr.st`, a field parans do not have, so every star showed ✦.
 - Unknown birth time: houses that came from the 12:00 chart are hidden everywhere the page still showed them. That covers a transit, progressed or solar-arc point's natal house, the inspector's "In this chart" card, the progressed Moon's natal house, and the rising sign named in the sidereal and divisional captions. Moving the age slider no longer draws a diamond in place of its note.
 - Keyboard: every click target can be reached without a mouse. Table rows share one Tab stop per table, and the arrow keys, Home and End move between rows. Wheel points, houses and ring sectors take focus, and Enter or Space opens them as a click does. A focused target is ringed in gold.
+- The lunar mansion card names its source, as the decan card does: Agrippa's Three Books II.33 and II.46 (credit suggested by Nevae, #48).
 - Contrast: the 3D view keeps its dark sky in the light theme, where its labels had fallen to about 1.2:1. Astrocartography lines and labels are mixed toward black in the light theme and toward white in the dark one, so every line meets 3:1 on sea and land, and labels carry a halo in the panel colour.
 
 ## 4.43

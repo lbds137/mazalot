@@ -235,7 +235,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'mans') {
     const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i), w = 360 / 28;
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv([['Name', esc(MANSIONS_I(i))], ['Span (tropical)', `${posShort(i * w)} to ${posShort((i + 1) * w)}`], ['Virtues (Agrippa II.33)', esc(MANS_INFO[i][1])], ['Image (Agrippa II.46)', esc(MANS_INFO[i][2])], ['Points here', held.join(', ') || 'none']]) + `<p>${esc(msg)}</p>`);
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv([['Name', esc(MANSIONS_I(i))], ['Span (tropical)', `${posShort(i * w)} to ${posShort((i + 1) * w)}`], ['Virtues (Agrippa II.33)', esc(MANS_INFO[i][1])], ['Image (Agrippa II.46)', esc(MANS_INFO[i][2])], ['Points here', held.join(', ') || 'none']]) + `<p>${esc(msg)}</p>` + GUESS_S('mans', 'The twenty-eight mansions of Agrippa\'s table, each an equal 360°/28 (about 12° 51′) of the tropical zodiac counted from 0° Aries.'));
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
