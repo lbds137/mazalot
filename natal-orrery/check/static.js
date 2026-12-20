@@ -1,4 +1,4 @@
-// Static checks on the built natal orrery page: its keyboard guarantees, read from the page's text,
+// Static checks on the built natal orrery page: its keyboard guarantees and pinned fixes, read from the page's text,
 // since CI runs no browser. Plain node, no deps; exits nonzero on any failure.
 // Usage: node check/static.js [path]   (default: dist/Natal_Orrery.html beside this checkout's natal-orrery/)
 const fs = require('fs'), path = require('path');
@@ -70,6 +70,10 @@ check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house' and 'ring'", missing.len
 // (e) the hint span exists once and is referenced
 const hints = page.split('id="kb-hint"').length - 1;
 check('id="kb-hint" appears exactly once', hints === 1, hints + ' found');
+
+// (f) the Alfonsine paran glyph reads the Behenian flag from pr.star, the field E.solveParans sets
+// (src/chart/chart.js builds each paran as { star, starEvt, body, ... }, with no st field)
+check("paran glyph reads pr.star.bh (not pr.st)", /\$\{pr\.star\.bh \? '✶' : '✦'\}/.test(page) && !/\bpr\.st\b/.test(page));
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
