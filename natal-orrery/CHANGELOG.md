@@ -6,6 +6,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
 - Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across.
 - AI reading: the scrubber also withholds the synastry or composite partner's name, place, date, time and zone, and every written-out date (a solar return or progression date gives away the birthday). The note says planet positions are sent, and a remembered key carries a warning that it is stored unencrypted.
+- Alfonsine parans: Behenian stars get their ✶ glyph again. The check read `pr.st`, a field parans do not have, so every star showed ✦.
 
 ## 4.43
 - Phone layout: tabs in a three-column grid, full-width view switch, wrapping chips, text at least 12 px, dense chakra drawings scroll sideways.
