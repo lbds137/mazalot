@@ -148,7 +148,7 @@ function pointCard(sel, L) {
     if (p) {
       const label = { 't:': 'Transiting', 'p:': 'Progressed', 'd:': 'Solar arc', 'r:': 'Solar return' }[sel.key.slice(0, 2)] || '';
       const asp = (L.aspects || []).filter(a => a.a === sel.key).map(a => tr([`${a.glyph} ${a.type}`, nm(a.b), orbFmt(a.orb)]));
-      ring = box(`${label} ${esc(p.name)}`, `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid)}</span></div><div><b>${L.name === 'return' ? 'Return house' : 'Natal house'}</b><span>${p.house || ''}</span></div>${L.name === 'return' ? `<div><b>Natal house</b><span>${E.houseOf(p.lon, NAT_CUSPS)}</span></div>` : ''}</div>${asp.length ? `<h4>To the natal chart</h4>` + table(['Aspect', 'Natal point', 'Orb'], asp) : '<p class="muted small">No contact to the natal chart within orb.</p>'}`);
+      ring = box(`${label} ${esc(p.name)}`, `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid)}</span></div><div><b>${L.name === 'return' ? 'Return house' : 'Natal house'}</b><span>${tu() ? '—' : p.house || ''}</span></div>${L.name === 'return' && !tu() ? `<div><b>Natal house</b><span>${E.houseOf(p.lon, NAT_CUSPS)}</span></div>` : ''}</div>${asp.length ? `<h4>To the natal chart</h4>` + table(['Aspect', 'Natal point', 'Orb'], asp) : '<p class="muted small">No contact to the natal chart within orb.</p>'}`);
     }
   }
   if (!n) return ring || overview(L);
@@ -210,7 +210,7 @@ function positions(L) {
     rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
-  if (L.name === 'return') extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
+  if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
   return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (S.decans ? decanBox() : '');
 }
 function aspectsPane(L) {

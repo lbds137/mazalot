@@ -197,7 +197,12 @@ function layer() {
     }
   }
   // Birth time unknown: the houses and the rising sign come from a 12:00 chart, so hide them, including each point's natal house and the caption's rising sign.
-  if (tu() && L !== 'composite') { out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null; [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; })); out.caption = out.caption.replace(/ · whole sign from \S+$/, ''); }
+  if (tu() && L !== 'composite') {
+    out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null;
+    // Only points that carry a house get it cleared, so ring objects without one gain no house key.
+    [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; }));
+    out.caption = out.caption.replace(/ · whole sign from \S+$/, '');
+  }
   CACHE = { key, val: out }; return out;
 }
 function signAspects(ring) {
