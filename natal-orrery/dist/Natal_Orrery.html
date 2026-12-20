@@ -97,6 +97,10 @@ footer{margin-top:18px; font-size:11px; color:var(--faint)}
 .devo{border-left:3px solid var(--rose); padding:2px 0 2px 12px; margin:10px 0}
 
 :focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+/* click rows take keyboard focus: their ring is drawn just inside the row; SVG targets get a stroke ring, since browsers draw outlines on SVG g inconsistently */
+.click:focus-visible{outline:2px solid var(--gold); outline-offset:-2px}
+g[role="button"]:focus-visible circle[fill="transparent"],polygon[role="button"]:focus-visible,path[role="button"]:focus-visible{stroke:var(--gold);stroke-width:2.5}
+g[role="button"]:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
 .formcard{max-width:640px; margin:18px auto; padding:20px 22px}
 .formcard h2{font-family:var(--serif); font-size:26px; margin:0 0 4px}
 .formcard .intro{margin:0 0 6px; color:var(--muted); font-size:14px}
@@ -1617,7 +1621,7 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(s => s.num === S.station) : null;
   let s = `<line x1="${f1(X(p.lon, tickR))}" y1="${f1(Y(p.lon, tickR))}" x2="${f1(X(p.lon, tickR + tickDir * 7))}" y2="${f1(Y(p.lon, tickR + tickDir * 7))}" stroke="${col}" stroke-width="1.4" pointer-events="none" opacity="${dim ? .3 : 1}"/>`;
   s += `<line x1="${f1(X(p.lon, tickR + tickDir * 7))}" y1="${f1(Y(p.lon, tickR + tickDir * 7))}" x2="${f1(x)}" y2="${f1(y)}" stroke="${col}" stroke-width=".6" opacity="${dim ? .15 : .45}" pointer-events="none"/>`;
-  s += `<g class="pt" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
   if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="16.5" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
   if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${14.5 + i * 3.2}" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
   s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : col}" stroke-width="${selected ? 2 : 1.1}"/>`;
@@ -1690,14 +1694,14 @@ function starsRing(L, X, Y) {
   for (let i = 0; i < 27; i++) {
     const a0 = sidFrame(i * 40 / 3, L), a1 = a0 + 40 / 3, g = ganaOf(i);
     const fill = g === 'Rakshasa' ? 'var(--violet)' : g === 'Deva' ? 'var(--gold)' : 'var(--faint)', op = g === 'Rakshasa' ? .85 : g === 'Deva' ? .45 : .45;
-    s += `<path data-ring="nak:${i}" style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${g === 'Manushya' ? 'Manushya, human' : g} · yoni: ${YONI[i]}</title></path>`;
+    s += `<path data-ring="nak:${i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${g === 'Manushya' ? 'Manushya, human' : g} · yoni: ${YONI[i]}</title></path>`;
   }
-  [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
+  [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
   const moonM = mansionOf(NAT.moon.trop);
   for (let i = 0; i < 28; i++) {
     const a0 = fromTrop(i * 360 / 28), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
     const held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && mansionOf(NAT[id].trop) === i).map(nm);
-    s += `<path data-ring="mans:${i}" style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
+    s += `<path data-ring="mans:${i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += `<text x="${f1(X(mid, (m0 + m1) / 2))}" y="${f1(Y(mid, (m0 + m1) / 2))}" font-size="7.5" font-family="var(--mono)" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--bg)' : 'var(--muted)'}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${i + 1}</text>`;
   }
   if (alfOn) {
@@ -1707,7 +1711,7 @@ function starsRing(L, X, Y) {
       const pid = 'acarc' + zi;
       const up = Y(mid, rMid) < 360;
       const p0x = X(a0, rMid), p0y = Y(a0, rMid), p1x = X(a1, rMid), p1y = Y(a1, rMid);
-      s += `<path data-ring="const:${c.idx}" style="cursor:pointer" d="${sector(X, Y, a0, a1, c0, c1)}" fill="${zi % 2 ? 'color-mix(in srgb, var(--gold) 11%, var(--panel2))' : 'color-mix(in srgb, var(--blue) 9%, var(--panel))'}" stroke="var(--line2)" stroke-width=".7"${SL('const', c.idx)}><title>${esc(c.n)} (${esc(c.a)}) · ${esc(c.nt)} · ${posShort(c.s0)} to ${posShort(c.s1)}</title></path>`;
+      s += `<path data-ring="const:${c.idx}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, c0, c1)}" fill="${zi % 2 ? 'color-mix(in srgb, var(--gold) 11%, var(--panel2))' : 'color-mix(in srgb, var(--blue) 9%, var(--panel))'}" stroke="var(--line2)" stroke-width=".7"${SL('const', c.idx)}><title>${esc(c.n)} (${esc(c.a)}) · ${esc(c.nt)} · ${posShort(c.s0)} to ${posShort(c.s1)}</title></path>`;
       s += `<path id="${pid}" d="${up ? `M${f1(p1x)} ${f1(p1y)} A${rMid} ${rMid} 0 0 1 ${f1(p0x)} ${f1(p0y)}` : `M${f1(p0x)} ${f1(p0y)} A${rMid} ${rMid} 0 0 0 ${f1(p1x)} ${f1(p1y)}`}" fill="none" pointer-events="none"/>`;
       s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" opacity=".92" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
@@ -1723,7 +1727,7 @@ function starsRing(L, X, Y) {
       const col = p.hit ? 'var(--rose)' : 'var(--blue)', la = pos[i], tx = X(la, rLab), ty = Y(la, rLab), c = Math.cos((180 + (la - (L.asc || 0))) * Math.PI / 180);
       const tip = p.hit ? `${p.n} · within 1.5° of ${p.hit[2].map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}` : p.n;
       const sel_ = S.sel && S.sel.kind === 'star' && S.sel.i === p.idx;
-      s += `<g data-ring="star:${p.idx}" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="14" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 8))}" y2="${f1(Y(la, rLab - 8))}" stroke="${col}" stroke-width=".7"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="${c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
+      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="14" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 8))}" y2="${f1(Y(la, rLab - 8))}" stroke="${col}" stroke-width=".7"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="${c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
     });
   } else {
     // Alfonsine Tables star ring: all 127 stars plotted as clickable dots; hits + major classical stars labeled
@@ -1739,7 +1743,7 @@ function starsRing(L, X, Y) {
     dotsOnly.forEach(p => {
       const cn = ALF_CONST[p.st.c][0], sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
       const tip = `${p.st.n} (${p.st.a}) · ${cn} · ${p.st.p} · ${p.st.nt} · ${posShort(p.st.lon)}`;
-      s += `<g data-ring="alf:${p.st.idx}" style="cursor:pointer"><title>${esc(tip)}</title><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="6.5" fill="transparent"/>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${sel_ ? 3.8 : 2.3}" fill="var(--muted)" opacity="${sel_ ? 1 : .6}"/></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="6.5" fill="transparent"/>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${sel_ ? 3.8 : 2.3}" fill="var(--muted)" opacity="${sel_ ? 1 : .6}"/></g>`;
     });
     // Labeled major & chart-hit Alfonsine stars
     labeled.sort((p, q) => p.a - q.a);
@@ -1753,7 +1757,7 @@ function starsRing(L, X, Y) {
       if (p.nh) tip += ` · natal: ${p.nh.map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       if (p.th) tip += ` · active: ${p.th.map(h => (h[0].name || nm(h[0].id)) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       const sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
-      s += `<g data-ring="alf:${p.st.idx}" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="11" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 7))}" y2="${f1(Y(la, rLab - 7))}" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="${c > .25 ? 'start' : c < -.25 ? 'end' : 'middle'}" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ?`<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(la, rLab))}" cy="${f1(Y(la, rLab))}" r="11" fill="transparent"/><line x1="${f1(X(p.a, rDot))}" y1="${f1(Y(p.a, rDot))}" x2="${f1(X(la, rLab - 7))}" y2="${f1(Y(la, rLab - 7))}" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(tx)}" y="${f1(ty)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="${c > .25 ? 'start' : c < -.25 ? 'end' : 'middle'}" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
     });
   }
   return s + '</g>';
@@ -1828,14 +1832,14 @@ function ringCard(sel, L) {
       ['Ptolemaic nature', esc(con.nt)],
       ['Natal points in span', inLon.join(', ') || 'none']
     ];
-    const sRows = stars.map(st => {
+    const sRows = stars.map((st, i) => {
       const nh = hitMap.get(st.idx);
       return tr([
         `<span class="g ${nh ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.by)} · ${esc(st.a)}</span>`,
         esc(st.p),
         `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}°</span>`,
         esc(st.nt) + (nh ? `<br><span class="pill vs">${esc(nh.map(h => nm(h[0]) + ' ' + orbFmt(h[1])).join(', '))}</span>` : '')
-      ], `class="click" data-ring="alf:${st.idx}"`);
+      ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
     });
     return box(`<span class="g gold">✦</span> ${esc(con.n)}`, `<p class="lead">${esc(con.d)}</p>` + kv(rows) + `<h4>Cataloged Alfonsine stars in ${esc(con.n)} (${stars.length})</h4>` + table(['Star', 'Body part', 'Position', 'Nature / hits'], sRows));
   }
@@ -1917,7 +1921,7 @@ function wheelSVG(L) {
       const angle = !L.whole && (i === 0 || i === 3 || i === 6 || i === 9);
       s += `<line x1="${f1(X(c, rAsp))}" y1="${f1(Y(c, rAsp))}" x2="${f1(X(c, bi ? rDiv : rZi))}" y2="${f1(Y(c, bi ? rDiv : rZi))}" stroke="${angle ? 'var(--gold2)' : 'var(--line2)'}" stroke-width="${angle ? 1.6 : .8}" ${L.whole ? 'stroke-dasharray="3 4"' : ''} pointer-events="none"/>`;
       const nx = L.cusps[(i + 1) % 12], mid = E.norm(c + E.norm(nx - c) / 2);
-      s += `<g class="hn" data-house="${i + 1}" style="cursor:pointer"><circle cx="${f1(X(mid, rHn))}" cy="${f1(Y(mid, rHn))}" r="10" fill="transparent"/><text x="${f1(X(mid, rHn))}" y="${f1(Y(mid, rHn))}" fill="var(--muted)" font-size="11" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
+      s += `<g class="hn" data-house="${i + 1}" role="button" tabindex="0" aria-label="House ${i + 1}" style="cursor:pointer"><circle cx="${f1(X(mid, rHn))}" cy="${f1(Y(mid, rHn))}" r="10" fill="transparent"/><text x="${f1(X(mid, rHn))}" y="${f1(Y(mid, rHn))}" fill="var(--muted)" font-size="11" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
     });
     if (!L.whole) { const lab = (lon, t) => `<text x="${f1(X(lon, rAsp - 13))}" y="${f1(Y(lon, rAsp - 13))}" fill="var(--gold)" font-size="9" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${t}</text>`; s += lab(L.cusps[0], 'AC') + lab(L.cusps[9], 'MC') + lab(L.cusps[6], 'DC') + lab(L.cusps[3], 'IC'); }
   }
@@ -1963,7 +1967,7 @@ function diamondSVG(L) {
     const cen = [verts.reduce((m, v) => m + v[0], 0) / verts.length, verts.reduce((m, v) => m + v[1], 0) / verts.length];
     const sign = (lagSign + i) % 12, el = ELEM[sign % 4], house = i + 1;
     const selH = S.sel && S.sel.kind === 'house' && S.sel.n === house;
-    s += `<polygon ${L.whole ? `class="hn" data-house="${house}"` : ''} points="${verts.map(v => v.join(',')).join(' ')}" fill="${selH ? 'color-mix(in srgb, var(--gold) 12%, var(--panel))' : i % 3 === 0 ? 'var(--panel2)' : 'var(--panel)'}" stroke="var(--gold2)" stroke-width="1" style="${L.whole ? 'cursor:pointer' : ''}"/>`;
+    s += `<polygon ${L.whole ? `class="hn" data-house="${house}" role="button" tabindex="0" aria-label="House ${house}"` : ''} points="${verts.map(v => v.join(',')).join(' ')}" fill="${selH ? 'color-mix(in srgb, var(--gold) 12%, var(--panel))' : i % 3 === 0 ? 'var(--panel2)' : 'var(--panel)'}" stroke="var(--gold2)" stroke-width="1" style="${L.whole ? 'cursor:pointer' : ''}"/>`;
     const lx = inner[0] + (cen[0] - inner[0]) * (hh.length === 5 ? .2 : .32), ly = inner[1] + (cen[1] - inner[1]) * (hh.length === 5 ? .2 : .32);
     s += `<text x="${f1(lx)}" y="${f1(ly)}" fill="var(--${el})" font-size="13" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${sign + 1}</text>`;
     s += `<text x="${f1(lx)}" y="${f1(ly + 14)}" fill="var(--${el})" font-size="11" text-anchor="middle" dominant-baseline="central" pointer-events="none" opacity=".8">${SG[sign]}︎</text>`;
@@ -1980,7 +1984,7 @@ function diamondSVG(L) {
       x = Math.max(16, Math.min(Sz - 16, x)); y = Math.max(16, Math.min(Sz - 16, y));
       const dim = T.any && !T.set.has(p.id), selected = S.sel && S.sel.kind === 'point' && S.sel.key === p.key, colr = ptColor(p, L, false);
       const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
-      s += `<g class="pt" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+      s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
       if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="17" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
       if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
       s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="12.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : colr}" stroke-width="${selected ? 2 : 1.1}"/>`;
@@ -2484,9 +2488,9 @@ function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
   const ALL_V = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144, 150];
   const sharedV = ALL_V.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
-  const rows = APO_IDS.filter(id => NAT[id]).map(id => {
+  const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
-    return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" data-key="n:${id}" data-id="${id}"`);
+    return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
   });
   const lockSep = orbSec(E.sep(NAT.apo_sun.trop, NAT.lilith_mean.trop));
   return box('Mandocca & Apsidal Gravity Skeleton', `<p class="small"><strong>Solar Apogee – Mean Black Moon Lilith lock:</strong> separated by <span class="mono gold">${lockSep}</span>; co-occupying the same sign in <strong>${sharedV.length} of ${ALL_V.length}</strong> divisional vargas (${sharedV.map(n => 'D' + n).join(', ') || 'none'}).</p>` + table(['Apsis (Mandocca)', 'Tropical', 'Sidereal & star', 'Body dist.'], rows));
@@ -2523,11 +2527,11 @@ function pointCard(sel, L) {
   const alfNear = ALF_NOW.map(st => [st, E.sep(st.lon, n.trop)]).filter(x => x[1] <= 1.8).sort((a, b) => a[1] - b[1]);
   if (zc || alfNear.length) {
     let ah = zc ? `<p class="small">Classical zodiacal constellation: <a href="#" data-ring="const:${zc.idx}"><strong>${esc(zc.n)}</strong></a> <span class="muted">(${esc(zc.a)} · ${esc(zc.nt)})</span>.</p>` : '';
-    if (alfNear.length) ah += table(['Alfonsine star', 'Constellation & part', 'Nature', 'Orb'], alfNear.map(([st, o]) => tr([`<span class="g ${o <= 1.5 ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong>`, `${esc(ALF_CONST[st.c][0])} · ${esc(st.p)}`, esc(st.nt), orbFmt(o)], `class="click" data-ring="alf:${st.idx}"`)));
+    if (alfNear.length) ah += table(['Alfonsine star', 'Constellation & part', 'Nature', 'Orb'], alfNear.map(([st, o], i) => tr([`<span class="g ${o <= 1.5 ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong>`, `${esc(ALF_CONST[st.c][0])} · ${esc(st.p)}`, esc(st.nt), orbFmt(o)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`)));
     else ah += '<p class="muted small">No cataloged Alfonsine star within 1°48′.</p>';
     h += box('Alfonsine stars & constellation', ah);
   }
-  const asp = NATAL_ASPECTS.filter(a => a.p1 === id || a.p2 === id).sort((x, y) => x.orbVal - y.orbVal).map(a => tr([`${a.glyph} ${a.type}`, nm(a.p1 === id ? a.p2 : a.p1), a.orb], `class="click" data-natasp="${a.id}"`));
+  const asp = NATAL_ASPECTS.filter(a => a.p1 === id || a.p2 === id).sort((x, y) => x.orbVal - y.orbVal).map((a, i) => tr([`${a.glyph} ${a.type}`, nm(a.p1 === id ? a.p2 : a.p1), a.orb], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-natasp="${a.id}"`));
   if (asp.length) h += box('Natal aspects', table(['Aspect', 'With', 'Orb'], asp));
   return h;
 }
@@ -2564,7 +2568,7 @@ function positions(L) {
       if (hasDei) cells.push(v.deity ? esc(fmtDeity(v.deity, n)) : '');
       if (S.shakta) cells.push(SHAKTA_MAHAVIDYA[p.id] ? esc(SHAKTA_MAHAVIDYA[p.id]) : '');
       cells.push(v.edge != null ? v.edge.toFixed(2) + '°' : '');
-      rows.push(tr(cells, `class="click" data-key="${p.key}" data-id="${p.id}"`));
+      rows.push(tr(cells, `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
     }
     const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [S.shakta ? 'Shakta portion' : 'Deity'] : [], S.shakta ? ['Mahavidya'] : [], ['To edge']);
     return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>');
@@ -2572,15 +2576,15 @@ function positions(L) {
   for (const p of pts) {
     const nk = E.nak(p.sid);
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
-    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" data-key="${p.key}" data-id="${p.id}"`));
+    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
   if (L.name === 'return') extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
   return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (S.decans ? decanBox() : '');
 }
 function aspectsPane(L) {
-  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
-  const rows = (L.aspects || []).map(a => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
+  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
+  const rows = (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>');
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));
   return h;
@@ -2731,7 +2735,7 @@ function elementsFor(L) {
 }
 function elementHTML(e, L) {
   const tagH = e.tags.length ? ' · ' + e.tags.map(t => `<span class="pill ${/exalt|own|vargottama/.test(t) ? 's' : /debil/.test(t) ? 'c' : /knot/.test(t) ? 'vs' : ''}">${esc(t)}</span>`).join(' ') : '';
-  return `<div class="el"><div class="h click" data-key="${e.key}" data-id="${e.id}" style="cursor:pointer">${glyphHTML(e.id)} ${esc(e.name)} <span class="tag">${SIGNS[e.sign]}${e.id === 'asc' && !['transits', 'progressed', 'solararc'].includes(L.name) ? '' : ' · house ' + e.house}</span>${tagH}</div><p class="small">${e.text}${e.extra.length ? ' ' + e.extra.join(' ') : ''}</p></div>`;
+  return `<div class="el"><div class="h click" role="button" tabindex="0" data-key="${e.key}" data-id="${e.id}" style="cursor:pointer">${glyphHTML(e.id)} ${esc(e.name)} <span class="tag">${SIGNS[e.sign]}${e.id === 'asc' && !['transits', 'progressed', 'solararc'].includes(L.name) ? '' : ' · house ' + e.house}</span>${tagH}</div><p class="small">${e.text}${e.extra.length ? ' ' + e.extra.join(' ') : ''}</p></div>`;
 }
 // interactions
 const ASPN = { Conjunction: 'conjunct', Opposition: 'opposite', Square: 'square', Trine: 'trine', Sextile: 'sextile', Quincunx: 'quincunx' };
@@ -2870,7 +2874,7 @@ function alfStarRowsHTML(zone, q) {
     return (st.n + ' ' + st.a + ' ' + st.by + ' ' + con[0] + ' ' + con[1] + ' ' + st.p + ' ' + st.nt).toLowerCase().includes(ql);
   }).sort((a, b) => a.lon - b.lon);
   if (!list.length) return '<tr><td colspan="5" class="muted">No matching stars.</td></tr>';
-  return list.map(st => {
+  return list.map((st, i) => {
     const nh = hitMap.get(st.idx), con = ALF_CONST[st.c];
     return tr([
       `<span class="g ${nh ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)} · ${esc(st.by)}</span>`,
@@ -2878,7 +2882,7 @@ function alfStarRowsHTML(zone, q) {
       `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}° · m${st.m.toFixed(1)}</span>`,
       esc(st.nt),
       nh ? `<span class="pill vs">${esc(nh.map(h => nm(h[0]) + ' ' + orbFmt(h[1])).join(', '))}</span>` : (st.bh ? '<span class="pill s">Behenian</span>' : '')
-    ], `class="click" data-ring="alf:${st.idx}"`);
+    ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
   }).join('');
 }
 function alfConstRowsHTML(zone, q) {
@@ -2891,7 +2895,7 @@ function alfConstRowsHTML(zone, q) {
     return (c.n + ' ' + c.a + ' ' + c.nt + ' ' + c.d + ' ' + starNames).toLowerCase().includes(ql);
   });
   if (!list.length) return '<tr><td colspan="5" class="muted">No matching constellations.</td></tr>';
-  return list.map(c => {
+  return list.map((c, i) => {
     const stars = ALF_NOW.filter(st => st.c === c.idx);
     const hits = stars.filter(st => hitMap.has(st.idx));
     return tr([
@@ -2900,7 +2904,7 @@ function alfConstRowsHTML(zone, q) {
       `${posShort(c.s0)} – ${posShort(c.s1)}`,
       esc(c.nt),
       `${stars.length} star${stars.length === 1 ? '' : 's'}${hits.length ? `<br><span class="pill vs">${hits.map(s => esc(s.n)).join(', ')}</span>` : ''}`
-    ], `class="click" data-ring="const:${c.idx}"`);
+    ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="const:${c.idx}"`);
   }).join('');
 }
 function alfonsinePane(L) {
@@ -2921,7 +2925,7 @@ function alfonsinePane(L) {
     return nav + (nearZ.length ? box('Culminating & near-zenith stars at birth', `<p class="small">${zList}.</p>`) : '') + box('Birth-day parans (co-rising / culminating / setting ≤ 2.5m)', `<p class="small muted">Classical local-space parans across the 24-hour sidereal birth day: when an Alfonsine fixed star and a natal planet cross a cardinal horizon or meridian axis simultaneously. Click any row's button to scrub the 3D Zenith Dome to that exact alignment.</p>` + (pRows.length ? table(['Star', 'Star angle', 'Planet & angle', 'Orb (min)', 'Inspect in 3D'], pRows) : '<p class="muted">No parans within 2.5 minutes at this latitude.</p>'));
   }
   if (sub === 'hits') {
-    const nRows = ALF_HITS.map(h => {
+    const nRows = ALF_HITS.map((h, i) => {
       const st = h.st, con = ALF_CONST[st.c];
       return tr([
         `<span class="g rose">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)} · ${esc(st.by)}</span>`,
@@ -2929,20 +2933,20 @@ function alfonsinePane(L) {
         `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}°</span>`,
         esc(st.nt),
         h.hits.map(x => `<strong>${esc(nm(x[0]))}</strong> <span class="mono tiny">${orbFmt(x[1])}</span>`).join('<br>')
-      ], `class="click" data-ring="alf:${st.idx}"`);
+      ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
     });
     let h = nav + box('Natal Alfonsine star conjunctions (≤ 1°30′)', `<p class="small muted">Classical Ptolemaic / Alfonsine fixed stars and 48 constellations mapped to accurate J2000 coordinates precessed to the birth epoch. Select any star or constellation to inspect it.</p>` + (nRows.length ? table(['Star', 'Constellation & part', 'Position', 'Nature', 'Natal contact'], nRows) : '<p class="muted">No cataloged Alfonsine stars within 1°30′ of a natal point.</p>'));
     const tHits = alfLayerHits(L);
     if (L.chart) {
       const label = { transits: 'Transits', progressed: 'Progressions', solararc: 'Solar arc', return: 'Solar return' }[L.name] || LAYERS[L.name].label;
-      const tRows = tHits.map(x => {
+      const tRows = tHits.map((x, i) => {
         const st = x.st, con = ALF_CONST[st.c];
         return tr([
           `<span class="g gold">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)}</span>`,
           `<a href="#" data-ring="const:${st.c}">${esc(con[0])}</a> · ${esc(st.p)}`,
           esc(st.nt),
           x.hits.map(y => `<strong>${esc(y[0].name || nm(y[0].id))}</strong> <span class="mono tiny">${orbFmt(y[1])}</span>`).join('<br>')
-        ], `class="click" data-ring="alf:${st.idx}"`);
+        ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
       });
       h += box(`${esc(label)} contacts to Alfonsine stars (≤ 1°00′)`, tRows.length ? table(['Star', 'Constellation & part', 'Nature', 'Active contact'], tRows) : '<p class="muted small">No active layer points within 1°00′ of a cataloged star.</p>');
     }
@@ -4652,7 +4656,7 @@ function decanRing(X, Y, r0, r1) {
   let s = '<g>';
   for (let i = 0; i < 36; i++) {
     const d = decanOf(i), a0 = i * 10, on = S.sel && S.sel.kind === 'decan' && S.sel.i === i;
-    s += `<path data-ring="decan:${i}" style="cursor:pointer" d="${sector(X, Y, a0, a0 + 10, r0, r1)}" fill="${on ? 'color-mix(in srgb, var(--gold) 35%, transparent)' : 'transparent'}" stroke="var(--line2)" stroke-width=".5"><title>${esc(`${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]} (${d.k * 10}°–${d.k * 10 + 10}°): ${d.card}, ${d.title}; ${d.ruler}`)}</title></path>`;
+    s += `<path data-ring="decan:${i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a0 + 10, r0, r1)}" fill="${on ? 'color-mix(in srgb, var(--gold) 35%, transparent)' : 'transparent'}" stroke="var(--line2)" stroke-width=".5"><title>${esc(`${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]} (${d.k * 10}°–${d.k * 10 + 10}°): ${d.card}, ${d.title}; ${d.ruler}`)}</title></path>`;
     s += `<text x="${f1(X(a0 + 5, (r0 + r1) / 2))}" y="${f1(Y(a0 + 5, (r0 + r1) / 2))}" fill="var(--muted)" font-size="7.5" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central" pointer-events="none">${d.short}</text>`;
   }
   return s + '</g>';
@@ -4881,6 +4885,32 @@ document.addEventListener('click', ev => {
   else if (t.dataset.layerstep) KEEP = '[data-layerstep="' + t.dataset.layerstep + '"]';
   else if (t.dataset.layer) KEEP = '[data-layer="' + t.dataset.layer + '"]';
   persist(); render();
+});
+// Keyboard bridge for the click targets (table rows with class "click", SVG and div targets with role="button"): Enter or Space
+// does what a click on the target does, and the arrows, Home and End walk the rows of the table focus sits in.
+// It only turns the key into a click; the delegate above still does the routing.
+const ROW_ATTRS = ['asp', 'natasp', 'key', 'house', 'ring']; // the action attributes those targets carry
+const ROW_ACTION = ROW_ATTRS.map(k => '[data-' + k + ']').join(',');
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    if (ev.repeat) return; // holding the key must not re-fire the action
+    const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
+    if (!t || !t.matches(ROW_ACTION) || ev.target.closest('a,button,input,select,textarea')) return; // links and controls keep their own keys
+    // the click re-renders the page, which drops focus: focus the same target again if the render produced it
+    const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
+    ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
+    const to = document.querySelector(again);
+    if (to) to.focus({ preventScroll: true }); // gone from the page: focus stays where the render put it
+  } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified keys keep their own meanings
+    // roving focus across a row table: the rows share one Tab stop, so the keys walk them
+    const t = ev.target && ev.target.closest && ev.target.closest('tr.click');
+    if (!t || ev.target.closest('a,button,input,select,textarea')) return;
+    const body = t.closest('tbody'); if (!body) return;
+    const rows = [...body.querySelectorAll('tr.click')], i = rows.indexOf(t);
+    const to = ev.key === 'Home' ? rows[0] : ev.key === 'End' ? rows[rows.length - 1] : rows[(i + (ev.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length]; // arrows wrap at both ends; Home and End stop at them
+    if (to && to !== t) { ev.preventDefault(); t.setAttribute('tabindex', '-1'); to.setAttribute('tabindex', '0'); to.focus(); } // roving tabindex moves with focus, and the page scrolls the row into view
+  }
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
@@ -5326,5 +5356,6 @@ document.addEventListener('drop', ev => { document.body.classList.remove('droppi
 })();
 })();
 </script>
+<span id="kb-hint" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Press Enter or Space to open details; the arrow keys, Home and End move between rows</span>
 </body>
 </html>

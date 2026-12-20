@@ -10,7 +10,7 @@ function alfStarRowsHTML(zone, q) {
     return (st.n + ' ' + st.a + ' ' + st.by + ' ' + con[0] + ' ' + con[1] + ' ' + st.p + ' ' + st.nt).toLowerCase().includes(ql);
   }).sort((a, b) => a.lon - b.lon);
   if (!list.length) return '<tr><td colspan="5" class="muted">No matching stars.</td></tr>';
-  return list.map(st => {
+  return list.map((st, i) => {
     const nh = hitMap.get(st.idx), con = ALF_CONST[st.c];
     return tr([
       `<span class="g ${nh ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)} · ${esc(st.by)}</span>`,
@@ -18,7 +18,7 @@ function alfStarRowsHTML(zone, q) {
       `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}° · m${st.m.toFixed(1)}</span>`,
       esc(st.nt),
       nh ? `<span class="pill vs">${esc(nh.map(h => nm(h[0]) + ' ' + orbFmt(h[1])).join(', '))}</span>` : (st.bh ? '<span class="pill s">Behenian</span>' : '')
-    ], `class="click" data-ring="alf:${st.idx}"`);
+    ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
   }).join('');
 }
 function alfConstRowsHTML(zone, q) {
@@ -31,7 +31,7 @@ function alfConstRowsHTML(zone, q) {
     return (c.n + ' ' + c.a + ' ' + c.nt + ' ' + c.d + ' ' + starNames).toLowerCase().includes(ql);
   });
   if (!list.length) return '<tr><td colspan="5" class="muted">No matching constellations.</td></tr>';
-  return list.map(c => {
+  return list.map((c, i) => {
     const stars = ALF_NOW.filter(st => st.c === c.idx);
     const hits = stars.filter(st => hitMap.has(st.idx));
     return tr([
@@ -40,7 +40,7 @@ function alfConstRowsHTML(zone, q) {
       `${posShort(c.s0)} – ${posShort(c.s1)}`,
       esc(c.nt),
       `${stars.length} star${stars.length === 1 ? '' : 's'}${hits.length ? `<br><span class="pill vs">${hits.map(s => esc(s.n)).join(', ')}</span>` : ''}`
-    ], `class="click" data-ring="const:${c.idx}"`);
+    ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="const:${c.idx}"`);
   }).join('');
 }
 function alfonsinePane(L) {
@@ -61,7 +61,7 @@ function alfonsinePane(L) {
     return nav + (nearZ.length ? box('Culminating & near-zenith stars at birth', `<p class="small">${zList}.</p>`) : '') + box('Birth-day parans (co-rising / culminating / setting ≤ 2.5m)', `<p class="small muted">Classical local-space parans across the 24-hour sidereal birth day: when an Alfonsine fixed star and a natal planet cross a cardinal horizon or meridian axis simultaneously. Click any row's button to scrub the 3D Zenith Dome to that exact alignment.</p>` + (pRows.length ? table(['Star', 'Star angle', 'Planet & angle', 'Orb (min)', 'Inspect in 3D'], pRows) : '<p class="muted">No parans within 2.5 minutes at this latitude.</p>'));
   }
   if (sub === 'hits') {
-    const nRows = ALF_HITS.map(h => {
+    const nRows = ALF_HITS.map((h, i) => {
       const st = h.st, con = ALF_CONST[st.c];
       return tr([
         `<span class="g rose">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)} · ${esc(st.by)}</span>`,
@@ -69,20 +69,20 @@ function alfonsinePane(L) {
         `${posShort(st.lon)}<br><span class="tiny muted">lat ${st.b >= 0 ? '+' : ''}${st.b.toFixed(1)}°</span>`,
         esc(st.nt),
         h.hits.map(x => `<strong>${esc(nm(x[0]))}</strong> <span class="mono tiny">${orbFmt(x[1])}</span>`).join('<br>')
-      ], `class="click" data-ring="alf:${st.idx}"`);
+      ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
     });
     let h = nav + box('Natal Alfonsine star conjunctions (≤ 1°30′)', `<p class="small muted">Classical Ptolemaic / Alfonsine fixed stars and 48 constellations mapped to accurate J2000 coordinates precessed to the birth epoch. Select any star or constellation to inspect it.</p>` + (nRows.length ? table(['Star', 'Constellation & part', 'Position', 'Nature', 'Natal contact'], nRows) : '<p class="muted">No cataloged Alfonsine stars within 1°30′ of a natal point.</p>'));
     const tHits = alfLayerHits(L);
     if (L.chart) {
       const label = { transits: 'Transits', progressed: 'Progressions', solararc: 'Solar arc', return: 'Solar return' }[L.name] || LAYERS[L.name].label;
-      const tRows = tHits.map(x => {
+      const tRows = tHits.map((x, i) => {
         const st = x.st, con = ALF_CONST[st.c];
         return tr([
           `<span class="g gold">${st.bh ? '✶' : '✦'}</span> <strong>${esc(st.n)}</strong><br><span class="tiny muted">${esc(st.a)}</span>`,
           `<a href="#" data-ring="const:${st.c}">${esc(con[0])}</a> · ${esc(st.p)}`,
           esc(st.nt),
           x.hits.map(y => `<strong>${esc(y[0].name || nm(y[0].id))}</strong> <span class="mono tiny">${orbFmt(y[1])}</span>`).join('<br>')
-        ], `class="click" data-ring="alf:${st.idx}"`);
+        ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="alf:${st.idx}"`);
       });
       h += box(`${esc(label)} contacts to Alfonsine stars (≤ 1°00′)`, tRows.length ? table(['Star', 'Constellation & part', 'Nature', 'Active contact'], tRows) : '<p class="muted small">No active layer points within 1°00′ of a cataloged star.</p>');
     }
