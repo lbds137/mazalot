@@ -196,7 +196,8 @@ function layer() {
       out.caption = 'Composite · add or import a second chart to build midpoints';
     }
   }
-  if (tu() && L !== 'composite') { out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null; }
+  // Birth time unknown: the houses and the rising sign come from a 12:00 chart, so hide them, including each point's natal house and the caption's rising sign.
+  if (tu() && L !== 'composite') { out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null; [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; })); out.caption = out.caption.replace(/ · whole sign from \S+$/, ''); }
   CACHE = { key, val: out }; return out;
 }
 function signAspects(ring) {

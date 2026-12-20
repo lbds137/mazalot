@@ -254,7 +254,7 @@ document.addEventListener('input', ev => {
     if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     else {
       const wz = document.querySelector('.wzoom');
-      if (wz) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+      if (wz && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); } // with the time unknown the diamond pane holds a note, not a chart
     }
     return;
   }
@@ -262,7 +262,7 @@ document.addEventListener('input', ev => {
     S.rectSec = parseInt(ev.target.value, 10) || 0;
     recomputeRectified();
     const wz = document.querySelector('.wzoom');
-    if (wz && !['zenith3d', 'orrery3d'].includes(S.view)) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
     else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     return;
   }
