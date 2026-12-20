@@ -1,0 +1,75 @@
+// Static checks on the built natal orrery page: its keyboard guarantees, read from the page's text,
+// since CI runs no browser. Plain node, no deps; exits nonzero on any failure.
+// Usage: node check/static.js [path]   (default: dist/Natal_Orrery.html beside this checkout's natal-orrery/)
+const fs = require('fs'), path = require('path');
+const file = process.argv[2] || path.join(__dirname, '..', 'dist', 'Natal_Orrery.html');
+const page = fs.readFileSync(file, 'utf8');
+let failed = 0;
+const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
+
+// Window from a match to the end of its tag or attribute string (as orrery/check/static.js): the scan
+// skips ${...} interpolations by brace depth and stops at the first '>' or backtick outside one.
+const winEnd = (from) => {
+  for (let i = from, depth = 0; i < page.length; i++) {
+    const c = page[i];
+    if (depth > 0) { if (c === '{') depth++; else if (c === '}') depth--; }
+    else if (c === '$' && page[i + 1] === '{') { depth = 1; i++; }
+    else if (c === '>' || c === '`') return i;
+  }
+  return page.length;
+};
+
+// (a) every class="click" element is keyboard-reachable. A plain class="click" is a table row template:
+// it carries tabindex and the kb-hint reference. Any other class~click target is a div or SVG button:
+// it carries role="button" and tabindex.
+const classClick = /class="[^"]*\bclick\b[^"]*"/g;
+let clickCount = 0, rows = 0, rowNoTab = 0, rowNoHint = 0, otherNoRole = 0, otherNoTab = 0, m;
+while ((m = classClick.exec(page))) {
+  clickCount++;
+  const end = m.index + m[0].length, win = page.slice(end, winEnd(end));
+  if (m[0] === 'class="click"') {
+    rows++;
+    if (win.indexOf('tabindex=') < 0) rowNoTab++;
+    if (win.indexOf('aria-describedby="kb-hint"') < 0) rowNoHint++;
+  } else {
+    if (win.indexOf('role="button"') < 0) otherNoRole++;
+    if (win.indexOf('tabindex=') < 0) otherNoTab++;
+  }
+}
+check('row templates (class="click") carry tabindex', rows > 0 && rowNoTab === 0, rows + ' row template(s), ' + rowNoTab + ' without tabindex');
+check('row templates (class="click") reference kb-hint', rows > 0 && rowNoHint === 0, rowNoHint + ' without kb-hint');
+check('other class~click targets carry role="button" and tabindex', otherNoRole === 0 && otherNoTab === 0, (clickCount - rows) + ' checked, ' + otherNoRole + ' without role, ' + otherNoTab + ' without tabindex');
+
+// (b) every SVG g, polygon or path that the click delegate routes (data-key, data-house, data-ring) is
+// a tabbable button, named by its <title> child or an aria-label
+const svgRe = /<(g|polygon|path)\b/g;
+let svgCount = 0, svgNoRole = 0, svgNoName = 0;
+while ((m = svgRe.exec(page))) {
+  const end = winEnd(m.index), win = page.slice(m.index, end);
+  if (!/\bdata-(key|house|ring)=/.test(win)) continue;
+  svgCount++;
+  if (!/role="button"/.test(win) || !/tabindex="0"/.test(win)) svgNoRole++;
+  if (!/aria-label=/.test(win) && page.slice(end, end + 300).indexOf('<title>') < 0) svgNoName++;
+}
+check('SVG delegate targets are role="button" tabindex="0"', svgCount > 0 && svgNoRole === 0, svgCount + ' checked, ' + svgNoRole + ' without role or tabindex');
+check('SVG delegate targets have a name (title or aria-label)', svgNoName === 0, svgNoName + ' without a name');
+
+// (c)-(d) the keyboard bridge: Enter and Space dispatch a MouseEvent click and never call .click() on the
+// target, ignore key auto-repeat, serve every routed action attribute, and walk rows with Home and End too
+const bStart = page.indexOf('const ROW_ATTRS');
+const bEnd = bStart < 0 ? -1 : page.indexOf('\n});', bStart);
+const bridge = bStart < 0 || bEnd < 0 ? '' : page.slice(bStart, bEnd);
+check('keyboard bridge present', bridge.length > 0);
+check("bridge dispatches new MouseEvent('click') and never calls .click()", bridge.indexOf("new MouseEvent('click'") >= 0 && !/\.click\(\)/.test(bridge));
+check('bridge guards ev.repeat', /if \(ev\.repeat\)/.test(bridge));
+check('bridge handles Home and End', bridge.indexOf("'Home'") >= 0 && bridge.indexOf("'End'") >= 0);
+const rowAttrs = (page.match(/ROW_ATTRS\s*=\s*\[([^\]]*)\]/) || [])[1] || '';
+const missing = ['asp', 'natasp', 'key', 'house', 'ring'].filter(k => rowAttrs.indexOf("'" + k + "'") < 0);
+check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house' and 'ring'", missing.length === 0, missing.length ? 'missing ' + missing.join(', ') : '');
+
+// (e) the hint span exists once and is referenced
+const hints = page.split('id="kb-hint"').length - 1;
+check('id="kb-hint" appears exactly once', hints === 1, hints + ' found');
+
+if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
+console.log('all static checks passed');
