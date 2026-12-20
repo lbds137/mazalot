@@ -53,7 +53,7 @@ function elementsFor(L) {
 }
 function elementHTML(e, L) {
   const tagH = e.tags.length ? ' · ' + e.tags.map(t => `<span class="pill ${/exalt|own|vargottama/.test(t) ? 's' : /debil/.test(t) ? 'c' : /knot/.test(t) ? 'vs' : ''}">${esc(t)}</span>`).join(' ') : '';
-  return `<div class="el"><div class="h click" data-key="${e.key}" data-id="${e.id}" style="cursor:pointer">${glyphHTML(e.id)} ${esc(e.name)} <span class="tag">${SIGNS[e.sign]}${e.id === 'asc' && !['transits', 'progressed', 'solararc'].includes(L.name) ? '' : ' · house ' + e.house}</span>${tagH}</div><p class="small">${e.text}${e.extra.length ? ' ' + e.extra.join(' ') : ''}</p></div>`;
+  return `<div class="el"><div class="h click" role="button" tabindex="0" data-key="${e.key}" data-id="${e.id}" style="cursor:pointer">${glyphHTML(e.id)} ${esc(e.name)} <span class="tag">${SIGNS[e.sign]}${e.id === 'asc' && !['transits', 'progressed', 'solararc'].includes(L.name) ? '' : ' · house ' + e.house}</span>${tagH}</div><p class="small">${e.text}${e.extra.length ? ' ' + e.extra.join(' ') : ''}</p></div>`;
 }
 // interactions
 const ASPN = { Conjunction: 'conjunct', Opposition: 'opposite', Square: 'square', Trine: 'trine', Sextile: 'sextile', Quincunx: 'quincunx' };
