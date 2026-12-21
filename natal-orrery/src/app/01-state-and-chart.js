@@ -59,6 +59,7 @@ const SHAKTA_D30_MAP = { 'Agni: her eyes': 'Agni: her eyes & spear', 'Vayu: her 
 // Shakta lens (default): Devi names. Classical lens: Vedic names; graha deities from BPHS 3.18 (nodes: navagraha puja adhidevatas).
 const GRAHA_DEITY_CLASSICAL = { sun: 'Agni', moon: 'Varuna', mars: 'Skanda', mercury: 'Vishnu', jupiter: 'Indra', venus: 'Shachi', saturn: 'Brahma', node_true: 'Kala', node_mean: 'Kala', snode_true: 'Chitragupta', snode_mean: 'Chitragupta' };
 const LENS_KEY = 'natal-orrery.lens';
+// The key is spelled out here, not LENS_KEY: LENS_KEY is a const declared below, still in its temporal dead zone when S is built.
 function lensStored() { try { const v = localStorage.getItem('natal-orrery.lens'); if (v === 'classical') return false; if (v === 'shakta') return true; const old = localStorage.getItem('natal-orrery.shakta'); return old === null ? true : JSON.parse(old) !== false; } catch (e) { return true; } }
 function lensSave() { try { localStorage.setItem(LENS_KEY, S.shakta ? 'shakta' : 'classical'); } catch (e) { } }
 const lensName = () => S.shakta ? 'Shakta lens' : 'Classical Vedic lens';

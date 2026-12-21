@@ -13,7 +13,7 @@ const jySid = (id, d) => {
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
 const JY_CACHE = {};
-function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
+function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; // place and time-known state are in the key: editing a chart keeps its id and instant if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 // the sky at the scrubbed date, sidereal, with speeds
 function jyTransit() {
   const p = place(), d = S.date;

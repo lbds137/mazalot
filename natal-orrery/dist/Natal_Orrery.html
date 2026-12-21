@@ -1311,6 +1311,7 @@ const SHAKTA_D30_MAP = { 'Agni: her eyes': 'Agni: her eyes & spear', 'Vayu: her 
 // Shakta lens (default): Devi names. Classical lens: Vedic names; graha deities from BPHS 3.18 (nodes: navagraha puja adhidevatas).
 const GRAHA_DEITY_CLASSICAL = { sun: 'Agni', moon: 'Varuna', mars: 'Skanda', mercury: 'Vishnu', jupiter: 'Indra', venus: 'Shachi', saturn: 'Brahma', node_true: 'Kala', node_mean: 'Kala', snode_true: 'Chitragupta', snode_mean: 'Chitragupta' };
 const LENS_KEY = 'natal-orrery.lens';
+// The key is spelled out here, not LENS_KEY: LENS_KEY is a const declared below, still in its temporal dead zone when S is built.
 function lensStored() { try { const v = localStorage.getItem('natal-orrery.lens'); if (v === 'classical') return false; if (v === 'shakta') return true; const old = localStorage.getItem('natal-orrery.shakta'); return old === null ? true : JSON.parse(old) !== false; } catch (e) { return true; } }
 function lensSave() { try { localStorage.setItem(LENS_KEY, S.shakta ? 'shakta' : 'classical'); } catch (e) { } }
 const lensName = () => S.shakta ? 'Shakta lens' : 'Classical Vedic lens';
@@ -3144,7 +3145,7 @@ function findGo(e) {
   const run = () => {
     for (const [a, v] of steps) {
       if (a === 'layer') { const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.getElementById('layersel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
-      if (a === 'sel') { const el = document.querySelector(v); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
+      if (a === 'sel') { let el = document.querySelector(v); if (!el && !S.advanced) { const adv = document.querySelector('[data-adv="1"]'); if (adv) { adv.click(); el = document.querySelector(v); } } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
       const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
     }
     const last = steps[steps.length - 1];
@@ -4074,7 +4075,7 @@ const jySid = (id, d) => {
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
 const JY_CACHE = {};
-function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
+function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; // place and time-known state are in the key: editing a chart keeps its id and instant if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 // the sky at the scrubbed date, sidereal, with speeds
 function jyTransit() {
   const p = place(), d = S.date;
@@ -6006,7 +6007,7 @@ function guidePane(L) {
   h += step(4, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on above the wheel; the ${go('threads', 'Threads')} tab gives the full account.</p>`);
   h += step(5, 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences.</p>`);
   h += step(6, 'Keep and share', `<p><b>Export</b> saves the chart as a file, and <b>Import</b> opens one. <b>Sealed mode</b> hides the birthplace, private notes and personal panels, for screenshots and sharing; an export made in it leaves out the place and rounds the coordinates.</p>`);
-  h += step(7, 'More tools', `<p><b>Advanced</b> (top right) adds the divisional charts, the 3D sky views, and the Jyotish, Your layer, Pro math and Alfonsine tabs. <b>Simple</b> brings this guide back.</p>`);
+  h += step(7, 'More tools', `<p><b>Advanced</b> (top right) adds the divisional charts, the 3D sky views, and the Jyotish, Your layer, Pro math, World and Alfonsine tabs. <b>Simple</b> brings this guide back.</p>`);
   return box('Start here', h);
 }
 // ---------- v5 shared helpers: settings, signs, houses, drishti, dignity ----------
@@ -6384,7 +6385,10 @@ function tjSaham(a, b, c) { let v = a - b + c; if (E.norm(c - b) > E.norm(a - b)
 function varshaData() {
   const p = place(), by = BIRTH.date.getUTCFullYear();
   let Y = S.date.getUTCFullYear();
-  const base = jyMemo('sret', Y + '|' + p.lat + '|' + p.lng, () => { let y = Y, d = siderealReturn(y, p.lat, p.lng); if (d > S.date) { y--; d = siderealReturn(y, p.lat, p.lng); } return { y, d: d.getTime() }; });
+  // Only the return moment is memoised (it depends on the year and place); which year is running depends on S.date, so it is decided outside the memo.
+  const retOf = yr => jyMemo('sret', yr + '|' + p.lat + '|' + p.lng, () => siderealReturn(yr, p.lat, p.lng).getTime());
+  const base = { y: Y, d: retOf(Y) };
+  if (base.d > S.date.getTime()) { base.y = Y - 1; base.d = retOf(Y - 1); }
   Y = base.y + V5.vyOff;
   return jyMemo('varsha', Y + '|' + p.lat + '|' + p.lng, () => {
     const rd = siderealReturn(Y, p.lat, p.lng), C = v5Chart(rd, p.lat, p.lng), sr = v5Sunrises(rd, p.lat, p.lng);
@@ -6892,7 +6896,7 @@ document.addEventListener('pointerover', ev => { const t = mansTarget(ev); if (t
 document.addEventListener('pointerout', ev => { const t = mansTarget(ev); if (t && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest(`[data-mansidx="${t.dataset.mansidx}"]`))) mansUnlink(); });
 document.addEventListener('focusin', ev => { const t = mansTarget(ev); if (t) mansLink(t.dataset.mansidx); });
 document.addEventListener('focusout', ev => { if (mansTarget(ev)) mansUnlink(); });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.querySelector('.mhl')) { mansUnlink(); if (document.activeElement && document.activeElement.blur && mansTarget({ target: document.activeElement })) document.activeElement.blur(); } else if ((ev.key === 'Enter' || ev.key === ' ') && mansTarget(ev)) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.querySelector('.mhl')) { mansUnlink(); if (document.activeElement && document.activeElement.blur && mansTarget({ target: document.activeElement })) document.activeElement.blur(); } });
 const MAN_SHORT = ['Sharatan', 'Butain', 'Thurayya', 'Dabaran', 'Haq\'a', 'Han\'a', 'Dhira\'', 'Nathra', 'Tarf', 'Jabha', 'Zubra', 'Sarfa', '\'Awwa', 'Simak', 'Ghafr', 'Zubana', 'Iklil', 'Qalb', 'Shawla', 'Na\'a\'im', 'Balda', 'Dhabih', 'Bula\'', 'Su\'ud', 'Akhbiya', 'Fargh I', 'Fargh II', 'Batn'];
 // 36 decans: Egyptian name (Budge's transliteration of the Ptolemaic list) and Greco-Egyptian name
 const EG_DECANS = [['Khent-kheru', 'Chontare'], ['Qet', 'Chontachre'], ['Sasaqet', 'Siket'], ['Art', 'Chau'], ['Khau', 'Arat'], ['Remen-heru-an-Sah', 'Remenhare'], ['Mestcher-Sah', 'Thosalk'], ['Remen-kher-Sah', 'Ouaret'], ['A-Sah', 'Phouhor'], ['Septet', 'Sopdet (Sothis)'], ['Tepa-Kenmut', 'Seta'], ['Kenmut', 'Knum'],
@@ -7302,7 +7306,6 @@ document.addEventListener('click', ev => {
   else if (t.id === 'profbtn') { S.profRing = !S.profRing; if (MOB()) REFOCUS = '#profbtn'; }
   else if (t.id === 'astbtn') { S.astWheel = !S.astWheel; CACHE = {}; if (MOB()) REFOCUS = '#astbtn'; }
   else if (t.dataset.dsky) { dsToggle(t.dataset.dsky); }
-  else if (t.id === 'antbtn') { S.antiscia = !S.antiscia; if (MOB()) REFOCUS = '#antbtn'; }
   else if (t.id === 'apobtn') { S.apsides = !S.apsides; CACHE = {}; if (MOB()) REFOCUS = '#apobtn'; }
   else if (t.id === 'alfbtn') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; if (MOB()) REFOCUS = '#alfbtn'; }
   else if (t.dataset.alfsub) { S.alfSub = t.dataset.alfsub; S.alfZone = 'all'; S.alfQ = ''; }

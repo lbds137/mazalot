@@ -89,3 +89,6 @@ jobs:
 
     - name: Engine accuracy against the Swiss Ephemeris reference set
       run: node natal-orrery/check/cmp.js
+
+    - name: Shakta tables are read only through lensDeity()
+      run: node natal-orrery/check/lens.mjs natal-orrery/src
