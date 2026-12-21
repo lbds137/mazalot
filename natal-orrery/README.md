@@ -52,6 +52,7 @@ Export writes, and Import, Paste JSON and drag-and-drop read, one JSON file (nam
 - Measured by that run, maximum difference from Swiss Ephemeris: mean Lilith 0.32′, true Lilith 11.34′ (mean 3.46′; true Lilith is osculating, computed from the Moon's instantaneous orbit, so it is limited by the Moon model), interpolated Lilith 47.82′ (not gated; backlog TASK-26).
 - Placidus houses are undefined near and beyond the polar circles. There the page falls back to whole-sign houses from the rising sign and says so in the wheel caption. In a run of the engine, 66° N still gave Placidus on 21 June and 21 December, 67° N fell back on 21 December and 70° N on 21 June; the latitude where it flips depends on the date. Mid-latitudes such as 44° are unaffected.
 - The solar return is found from the natal Sun longitude, not from a calendar date. For a birth near 1 January the year box can name the neighbouring year: in a run of the engine, a birth on 1 January and one on 31 December each gave a return dated in the year before or after the one asked for.
+- Planetary hours need a sunrise and a sunset. Where the Sun does not rise or set that day (in a run of the engine, 78° N on 21 June and on 21 December) the page says there are no planetary hours. The day starts at midnight in the zone the page is using: the birthplace's, or the browser's for "My location".
 - Lahiri ayanamsa; the sidereal and divisional layers use whole-sign houses.
 
 ## Place list
