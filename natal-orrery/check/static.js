@@ -92,5 +92,11 @@ check('id="kb-hint" appears exactly once', hints === 1, hints + ' found');
 // (src/chart/chart.js builds each paran as { star, starEvt, body, ... }, with no st field)
 check("paran glyph reads pr.star.bh (not pr.st)", /\$\{pr\.star\.bh \? '✶' : '✦'\}/.test(page) && !/\bpr\.st\b/.test(page));
 
+// (h) the AI scrub withholds the partner the relationship layers show: both read partnerPick()
+// (src/app/02-layers.js), and the scrub neither saves a pick nor builds the partner's chart
+const scrubStart = page.indexOf('function aiScrub('), scrub = scrubStart >= 0 ? page.slice(scrubStart, page.indexOf('\nfunction ', scrubStart + 1)).replace(/^\s*\/\/.*$/gm, '') : '';
+check('AI scrub reads the partner through partnerPick() only', /const prec = partnerPick\(\);/.test(scrub) && !/partnerRec\(|partnerBundle\(|S\.partnerId\s*=/.test(scrub));
+check('partnerRec() picks through partnerPick()', /function partnerRec\(\) \{\s*const p = partnerPick\(\);/.test(page));
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

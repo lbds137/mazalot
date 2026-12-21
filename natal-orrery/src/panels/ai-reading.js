@@ -23,9 +23,9 @@ function aiScrub(txt) {
     if (date) { try { kill.push(fdate(date, tz)); kill.push(fdt(date, tz)); } catch (e) { } }
   };
   if (CUR) recKill(CUR, BIRTH && BIRTH.date);
-  // The partner partnerRec() would pick, looked up without its side effect (it saves the
-  // pick to S.partnerId) and without partnerBundle()'s chart: a scrub only reads.
-  const prec = CUR && CHARTS.length > 1 ? (CHARTS.find(c => c.id === S.partnerId && c.id !== CUR.id) || CHARTS.find(c => c.id !== CUR.id) || null) : null;
+  // The partner partnerRec() shows, read through partnerPick() (no S.partnerId write) and
+  // without partnerBundle()'s chart: a scrub only reads.
+  const prec = partnerPick();
   if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, prec.tz); }
   kill.filter(Boolean).sort((a, b) => b.length - a.length).forEach(k => { s = s.split(k).join('[withheld]'); });
   s = s.replace(/-?\d{1,3}\.\d{2,}°?\s*[NSEW]?/g, '[withheld]'); // decimal coordinates; also catches two-decimal ages and arcs
