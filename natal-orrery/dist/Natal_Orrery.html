@@ -1311,7 +1311,7 @@ const SHAKTA_D30_MAP = { 'Agni: her eyes': 'Agni: her eyes & spear', 'Vayu: her 
 // Shakta lens (default): Devi names. Classical lens: Vedic names; graha deities from BPHS 3.18 (nodes: navagraha puja adhidevatas).
 const GRAHA_DEITY_CLASSICAL = { sun: 'Agni', moon: 'Varuna', mars: 'Skanda', mercury: 'Vishnu', jupiter: 'Indra', venus: 'Shachi', saturn: 'Brahma', node_true: 'Kala', node_mean: 'Kala', snode_true: 'Chitragupta', snode_mean: 'Chitragupta' };
 const LENS_KEY = 'natal-orrery.lens';
-// The key is spelled out here, not LENS_KEY: LENS_KEY is a const declared below, still in its temporal dead zone when S is built.
+// The key is spelled out here, not LENS_KEY: S, above, calls this while it is built, before the LENS_KEY const is initialized.
 function lensStored() { try { const v = localStorage.getItem('natal-orrery.lens'); if (v === 'classical') return false; if (v === 'shakta') return true; const old = localStorage.getItem('natal-orrery.shakta'); return old === null ? true : JSON.parse(old) !== false; } catch (e) { return true; } }
 function lensSave() { try { localStorage.setItem(LENS_KEY, S.shakta ? 'shakta' : 'classical'); } catch (e) { } }
 const lensName = () => S.shakta ? 'Shakta lens' : 'Classical Vedic lens';
@@ -3115,14 +3115,15 @@ const FIND_TOPICS = {
   manazil: 'manazil arabic lunar mansions picatrix agrippa', egdecans: 'egyptian decans dendera', mulapin: 'mul.apin paths anu enlil ea babylonian', xiu: 'xiu chinese lunar lodges 28',
   hits: 'star hits', stars: 'star list', consts: '48 constellations', chart: 'this chart', all: 'across all charts'
 };
-const FIND_TOGGLES = [['#shaktabtn', 'Shakta', 'lens deity names classical vedic mahavidya'], ['#allbtn', 'All points', 'interpolated true lilith mean nodes'], ['#lotsbtn', 'Lots', 'fortune spirit'], ['#astbtn', 'Asteroids', 'chiron kaali hekate'], ['#decbtn', 'Decans', 'tarot minor arcana 36'], ['#profbtn', 'Profection', 'profected year time lord'], ['#antbtn', 'Antiscia', 'mirror declination contra'], ['#cringsel', 'Outer ring', 'manazil xiu decans mul.apin cultural ring'], ['#apobtn', 'Apsides', 'aphelion apogee mandocca'], ['#alfbtn', 'Alfonsine', 'stars constellations wheel'], ['[data-legend]', 'Legend', 'what each toggle does help explain'], ['[data-view="diamond"]', 'Diamond chart', 'north indian chart style'], ['[data-view="south"]', 'South Indian chart', 'chart style'], ['[data-view="east"]', 'East Indian chart', 'chart style']];
+// [selector, label, topic words, shown only in Advanced, test for whether this chart has the control at all]
+const FIND_TOGGLES = [['#shaktabtn', 'Shakta', 'lens deity names classical vedic mahavidya', true], ['#allbtn', 'All points', 'interpolated true lilith mean nodes'], ['#lotsbtn', 'Lots', 'fortune spirit', true, () => !tu()], ['#astbtn', 'Asteroids', 'chiron kaali hekate', true, () => !!AST_DATA], ['#decbtn', 'Decans', 'tarot minor arcana 36', true], ['#profbtn', 'Profection', 'profected year time lord', true, () => !tu()], ['#antbtn', 'Antiscia', 'mirror declination contra', true], ['#cringsel', 'Outer ring', 'manazil xiu decans mul.apin cultural ring', true], ['#apobtn', 'Apsides', 'aphelion apogee mandocca', true], ['#alfbtn', 'Alfonsine', 'stars constellations wheel', true],['[data-legend]', 'Legend', 'what each toggle does help explain'], ['[data-view="diamond"]', 'Diamond chart', 'north indian chart style'], ['[data-view="south"]', 'South Indian chart', 'chart style'], ['[data-view="east"]', 'East Indian chart', 'chart style']];
 function findIndex() {
   const out = [], tabLab = Object.fromEntries(TABS), add = (label, where, kw, go, adv) => out.push({ label, where, kw: (label + ' ' + where + ' ' + (kw || '')).toLowerCase(), go, adv });
   TABS.forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], ADV_TABS.includes(k)));
   const subs = [['jyotish', 'data-jsub', JY_SUBS], ['yours', 'data-ysub', YL_SUBS], ['world', 'data-wsub', WS_SUBS], ['pro', 'data-pro', PRO_SUBS.map(([k, v]) => ['sub:' + k, v])], ['alfonsine', 'data-alfsub', [['hits', 'Chart hits'], ['parans', 'Parans'], ['stars', 'Stars'], ['consts', '48 Constellations']]], ['reading', 'data-rsub', [['chart', 'This chart'], ['all', 'Across all charts']]]];
   subs.forEach(([tab, attr, list]) => list.forEach(([k, v]) => add(v, tabLab[tab], FIND_TOPICS[k.replace('sub:', '')], [['data-tab', tab], [attr, k]], ADV_TABS.includes(tab))));
   Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], !!l.n); });
-  FIND_TOGGLES.forEach(([sel, label, kw]) => add(label, 'Wheel control', kw, [['sel', sel]]));
+  FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;
 }
 function findSearch(q) {
@@ -3145,7 +3146,7 @@ function findGo(e) {
   const run = () => {
     for (const [a, v] of steps) {
       if (a === 'layer') { const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.getElementById('layersel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
-      if (a === 'sel') { let el = document.querySelector(v); if (!el && !S.advanced) { const adv = document.querySelector('[data-adv="1"]'); if (adv) { adv.click(); el = document.querySelector(v); } } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
+      if (a === 'sel') { const el = document.querySelector(v); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
       const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
     }
     const last = steps[steps.length - 1];
@@ -4075,7 +4076,8 @@ const jySid = (id, d) => {
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
 const JY_CACHE = {};
-function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; // place and time-known state are in the key: editing a chart keeps its id and instant if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
+// The key holds the birth place and time-known state too: editing a chart can change them and keep its id and instant.
+function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 // the sky at the scrubbed date, sidereal, with speeds
 function jyTransit() {
   const p = place(), d = S.date;

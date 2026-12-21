@@ -1,7 +1,7 @@
 // Static checks on the built natal orrery page: its keyboard guarantees and pinned fixes, read from the page's text,
 // since CI runs no browser. Plain node, no deps; exits nonzero on any failure.
 // Usage: node check/static.js [path]   (default: dist/Natal_Orrery.html beside this checkout's natal-orrery/)
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const file = process.argv[2] || path.join(__dirname, '..', 'dist', 'Natal_Orrery.html');
 const page = fs.readFileSync(file, 'utf8');
 let failed = 0;
@@ -121,6 +121,12 @@ check('keyboard bridge falls back to the card\'s Back, then Close, button', /\.p
 let ex = null; try { ex = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'example-chart.json'), 'utf8')); } catch (e) { /* the check below fails */ }
 check('example chart is labelled made-up', !!ex && /made-up/i.test(ex.name || ''));
 check('example chart has the format and version the import reads', !!ex && ex.format === 'orrery-chart' && /o\.format !== 'orrery-chart'/.test(page) && /o\.version !== 1 && o\.version !== 2/.test(page) && (ex.version === 1 || ex.version === 2));
+
+// (l) every inline script parses: src/ is joined into one script, so a syntax error in any file leaves the page blank.
+// vm.Script compiles without running anything.
+const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(s => !/\bsrc=/.test(s[1]));
+const broken = scripts.map((s, i) => { try { new vm.Script(s[2]); return ''; } catch (e) { return 'script ' + (i + 1) + ': ' + e; } }).filter(Boolean);
+check('every inline script parses', scripts.length > 0 && broken.length === 0, scripts.length + ' script(s)' + (broken.length ? ', ' + broken.join('; ') : ''));
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
