@@ -222,3 +222,4 @@ re-raised round-1 items (runtime bridge test coverage, wheel tab-stop grouping)
 ride backlog TASK-19, deferred there with its promotion trigger. PR #49 round 1's two
 CI lows (the freshness jobs' `git status --porcelain` check, natal's static check) —
 shipped in the TASK-21 natal keyboard PR.)
+- PR #99 round 1 low 7 (src/app/paran-animator.js paranOverlay): with Rotate sky playing, every frame runs querySelectorAll('tr') and toggles classes on every log row; cache the row list and index, or update only when the highlighted event changes. Grows with Stars too.
