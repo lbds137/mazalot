@@ -113,7 +113,7 @@ function overview(L) {
       <div><b>Birth Nitya</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1}) · ${nityaOf(bp.tithi)}, under Lalita as the sixteenth`; })()}</span></div>
       <div><b>This layer</b><span>${esc(LAYERS[L.name].group)} · ${esc(LAYERS[L.name].label)}</span></div>
     </div>
-    <p class="muted small">${esc(LAYERS[L.name].desc)} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '');
+    <p class="muted small">${esc(LAYERS[L.name].desc)} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
 }
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
@@ -136,6 +136,7 @@ function allSystems(id) {
 function pointCard(sel, L) {
   const id = sel.id, n = NAT[id];
   if (AST_KEYS.includes(id)) return astCard(id);
+  if ([...GAL_IDS, SGC_ID].includes(id) && NAT[id] && (!sel.key || sel.key.startsWith('n:'))) return galCard(id);
   let ring = '';
   if (sel.key && sel.key.startsWith('b:') && L.partner) {
     const p = (L.outer || []).find(x => x.key === sel.key);
@@ -153,7 +154,7 @@ function pointCard(sel, L) {
   }
   if (!n) return ring || overview(L);
   const pl = PL(id);
-  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
+  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
   const zc = alfZodiacConst(n.trop);
   const alfNear = ALF_NOW.map(st => [st, E.sep(st.lon, n.trop)]).filter(x => x[1] <= 1.8).sort((a, b) => a[1] - b[1]);
   if (zc || alfNear.length) {
@@ -211,7 +212,7 @@ function positions(L) {
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
-  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (S.decans ? decanBox() : '');
+  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '');
 }
 function aspectsPane(L) {
   if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));

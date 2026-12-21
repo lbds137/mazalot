@@ -79,7 +79,7 @@ function natalIds() {
   let out = S.all ? BASE.concat(EXTRA) : BASE.slice();
   if (S.lots && !tu()) out = out.concat(LOTS_IDS);
   if (S.apsides) out = out.concat(APO_IDS);
-  return out;
+  return out.concat(dsIds());
 }
 function vedicIds() {
   let out = S.all ? VEDIC.slice() : VEDIC.filter(id => id !== 'lilith_interp');
@@ -97,6 +97,7 @@ function engineRing(ch, prefix) {
     if (EXTRA.includes(id) && !S.all) continue;
     if (LOTS_IDS.includes(id) && !S.lots) continue;
     if (APO_IDS.includes(id) && !S.apsides) continue;
+    if (DS_IDS.includes(id) && !dsOuterOk(id)) continue;
     const P = ch.pts[k];
     out.push({ id, key: prefix + id, lon: P.lon, sid: P.sid, retro: P.retro, house: P.house, name: nm(id), eng: P });
   }
@@ -108,7 +109,7 @@ function natalRing(field) {
   return out;
 }
 function layer() {
-  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
+  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
   const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, aspects: [], caption: '' };
   if (L === 'tropical' || L === 'sidereal') {

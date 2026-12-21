@@ -1,5 +1,10 @@
 // ---------- Chiron and asteroids (v4.25): optional data file, Swiss Ephemeris derived (AGPL), never bundled into this page ----------
-const AST_KEYS = ['chiron', 'ast_lilith', 'kaali', 'hekate'];
+const AST_KEYS = ['chiron', 'ast_lilith', 'kaali', 'hekate', 'eris', 'sedna', 'haumea', 'makemake', 'orcus', 'quaoar'];
+// dwarf planets and TNOs (from the same optional file); Orcus and Quaoar only when switched on
+const TNO_KEYS = ['eris', 'sedna', 'haumea', 'makemake', 'orcus', 'quaoar'], TNO_OPT = ['orcus', 'quaoar'];
+Object.assign(GLYPH, { eris: 'Er', sedna: 'Se', haumea: 'Ha', makemake: 'Mk', orcus: 'Or', quaoar: 'Qu' });
+Object.assign(ID_NAME, { eris: 'Eris (136199)', sedna: 'Sedna (90377)', haumea: 'Haumea (136108)', makemake: 'Makemake (136472)', orcus: 'Orcus (90482)', quaoar: 'Quaoar (50000)' });
+const astOn = k => !TNO_OPT.includes(k) || S.tnoExtra;
 let AST_DATA = null, AST_SRC = '', AST_ERR = '', AST_CACHE = {};
 function astParse(o) {
   if (!o || o.format !== 'orrery-asteroids' || o.version !== 1 || typeof o.bodies !== 'object' || !isFinite(o.t0)) throw new Error('This is not an Orrery asteroid file.');
@@ -110,9 +115,9 @@ function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
 }
 function astAt(date) {
   if (!AST_DATA || !date) return {};
-  const key = date.getTime(); if (AST_CACHE[key]) return AST_CACHE[key];
+  const key = date.getTime() + '|' + S.tnoExtra; if (AST_CACHE[key]) return AST_CACHE[key];
   const ay = E.lahiri(E.time(date)), out = {};
-  for (const k of AST_KEYS) { const r = astLon(k, date); if (r) out[k] = { id: k, trop: r.lon, sid: E.norm(r.lon - ay), speed: r.speed, retro: r.speed < 0 }; }
+  for (const k of AST_KEYS) { if (!astOn(k)) continue; const r = astLon(k, date); if (r) out[k] = { id: k, trop: r.lon, sid: E.norm(r.lon - ay), speed: r.speed, retro: r.speed < 0 }; }
   const ks = Object.keys(AST_CACHE); if (ks.length > 20) AST_CACHE = {};
   return (AST_CACHE[key] = out);
 }
@@ -129,7 +134,7 @@ function astLoaderHTML() {
   return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
 }
 function astPane() {
-  let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, from 1800 to 2099.</p>`;
+  let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
   if (!AST_DATA) {
     h += `<p>No asteroid file is loaded. Put <span class="mono">Natal_Orrery-asteroids.js</span> in the same folder as this page and reload, or load it here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
     h += GUESS_S('astlic', AST_LICENSE_TXT);
@@ -138,10 +143,11 @@ function astPane() {
   const T = astAt(S.date), N = astNatal();
   const row = (k, P) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${E.nak(P.sid).pada}`, SIGNS[E.varga(P.sid, 9).sign], `${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
   const head = ['Point', 'Tropical', 'Sidereal (Lahiri)', 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
-  h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k]).map(k => row(k, N[k]))));
-  h += `<h4>Sky on ${fdate(S.date)}</h4>` + (astOut(S.date) ? `<p class="muted" role="note">${esc(astOutTxt('this date'))}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k]).map(k => row(k, T[k]))));
+  h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, N[k]))));
+  h += `<h4>Sky on ${fdate(S.date)}</h4>` + (astOut(S.date) ? `<p class="muted" role="note">${esc(astOutTxt('this date'))}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, T[k]))));
   h += `<p class="tiny">Devatas for these points are set in the Extended reading of the ishta panel (Your layer).</p>` + astLoaderHTML();
-  h += GUESS_S('ast', `Apparent geocentric positions from the Swiss Ephemeris files, sampled every 8 days (Chiron every 10) and interpolated; within about 7″ of the full ephemeris. Sidereal positions use the Lahiri ayanamsa, as the rest of the page. ${AST_LICENSE_TXT}`);
+  h += GUESS_S('ast', `Apparent geocentric positions from the Swiss Ephemeris files, sampled every 8 days (Chiron and the TNOs every 10) and interpolated; within about 7″ of the full ephemeris (the TNOs within about 1″). Sidereal positions use the Lahiri ayanamsa, as the rest of the page. ${AST_LICENSE_TXT}`);
+  if (TNO_KEYS.some(k => AST_DATA.bodies[k])) h += GUESS_S('tno', 'Eris, Sedna, Haumea, Makemake, Orcus and Quaoar come from the Swiss Ephemeris asteroid files for those numbers, sampled in the optional file like the other asteroids. Orcus and Quaoar are off unless their switch beside the Asteroids chip is on.');
   return box('Chiron and asteroids', h);
 }
 document.addEventListener('change', ev => {

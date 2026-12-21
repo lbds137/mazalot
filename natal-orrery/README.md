@@ -18,7 +18,7 @@ No frameworks and no dependencies: Node 18 or later is enough. The output is byt
 | `src/engine/` | Astronomy Engine by Don Cross (MIT), unchanged. |
 | `src/chart/` | Chart math (`window.Chart`): houses, ayanamsa, nakshatras, vargas, dashas, lots, Lilith, parans. |
 | `src/data/` | `content.js` (signs, planet names, reading texts) and `cities.js` (GeoNames towns, CC BY 4.0), each in its own script tag. Inside the main script, right after `app/00-start.js`: `alfonsine-constellations.js` (ALF_CONST), `alfonsine-stars.js` (ALF_STARS), `lunar-mansions.js` (MANS_INFO), `method-sources.js` (METHOD_SRC) and `acg-land.js` (ACG_LAND, Natural Earth 110m land, public domain). |
-| `src/app/` | State, chart loading, layers, the wheel, diamond and 3D views, tabs, render, events, the birth form and boot. |
+| `src/app/` | State, chart loading, layers, the wheel, diamond and 3D views, tabs, render, events, the birth form and boot, and the deep-sky and orbital points (`deep-sky.js`: galactic points, planetary nodes, lunar perigee, prenatal syzygy and eclipses). |
 | `src/panels/` | One file per panel: inspector and threads, reading, Alfonsine, Pro math, asteroids, AI reading, astrocartography, Zodiacal Releasing and Chara dasha, eclipses, decans, image export, Tree of Life. |
 | `src/jyotish/` | The Jyotish tab, Your layer, and muhurta. |
 
@@ -26,4 +26,4 @@ The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build join
 
 ## Not built in
 
-`Natal_Orrery-asteroids.js` (Chiron and three asteroids) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Put it next to the built page to use it.
+`Natal_Orrery-asteroids.js` (Chiron, three asteroids and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Put it next to the built page to use it.

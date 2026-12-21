@@ -4,7 +4,7 @@ function threadIds() { const on = Object.keys(THREADS).filter(t => S.threads[t])
 const f1 = x => x.toFixed(1);
 function ptColor(p, L, outer) {
   if (outer && L.name === 'synastry') return p.id.startsWith('lilith') ? 'var(--rose)' : p.id.includes('node') ? 'var(--teal)' : 'var(--violet)';
-  return p.id.startsWith('lilith') ? 'var(--rose)' : p.id.includes('node') ? 'var(--teal)' : p.id.startsWith('lot_') ? 'var(--violet)' : p.id.startsWith('apo_') ? 'var(--gold)' : ['asc', 'mc'].includes(p.id) ? 'var(--gold)' : outer && L.name !== 'draconic' && L.name !== 'return' ? 'var(--blue)' : 'var(--text)';
+  return p.id.startsWith('lilith') ? 'var(--rose)' : p.id.includes('node') ? 'var(--teal)' : p.id.startsWith('lot_') ? 'var(--violet)' : p.id.startsWith('apo_') ? 'var(--gold)' : p.id.startsWith('peri_') ? 'var(--rose)' : p.id.startsWith('gal_') ? 'var(--violet)' : p.id.startsWith('pan_') || p.id.startsWith('pdn_') ? 'var(--teal)' : p.id === 'syzygy' ? 'var(--blue)' : ['asc', 'mc'].includes(p.id) ? 'var(--gold)' : outer && L.name !== 'draconic' && L.name !== 'return' ? 'var(--blue)' : 'var(--text)';
 }
 function apsidalSkeletonSVG(L, X, Y, rAsp) {
   if (!S.apsides || (LAYERS[L.name] && LAYERS[L.name].n)) return '';
@@ -68,10 +68,11 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(s => s.num === S.station) : null;
   let s = `<line x1="${f1(X(p.lon, tickR))}" y1="${f1(Y(p.lon, tickR))}" x2="${f1(X(p.lon, tickR + tickDir * 7))}" y2="${f1(Y(p.lon, tickR + tickDir * 7))}" stroke="${col}" stroke-width="1.4" pointer-events="none" opacity="${dim ? .3 : 1}"/>`;
   s += `<line x1="${f1(X(p.lon, tickR + tickDir * 7))}" y1="${f1(Y(p.lon, tickR + tickDir * 7))}" x2="${f1(x)}" y2="${f1(y)}" stroke="${col}" stroke-width=".6" opacity="${dim ? .15 : .45}" pointer-events="none"/>`;
-  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${p.conv ? esc(convTitle(p)) : esc(p.name || nm(p.id)) + ' ' + posShort(p.lon)}</title>`;
   if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="16.5" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
   if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${14.5 + i * 3.2}" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
   s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : col}" stroke-width="${selected ? 2 : 1.1}"/>`;
+  s += convDots(p, x, y);
   const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
   s += `<text x="${f1(x)}" y="${f1(y + (isTxt ? 0 : .5))}" fill="${col}" font-size="${isTxt ? 8.5 : 13.5}" ${isTxt ? 'font-family="var(--mono)" font-weight="700"' : ''} text-anchor="middle" dominant-baseline="central" pointer-events="none">${g}${isTxt ? '' : '︎'}</text>`;
   if (SUB[p.id]) s += `<text x="${f1(x + 8.5)}" y="${f1(y + 9)}" fill="${col}" font-size="7.5" font-family="var(--mono)" font-weight="700" pointer-events="none">${SUB[p.id]}</text>`;
@@ -361,6 +362,7 @@ function wheelSVG(L) {
   s += `</g>`;
   if (S.threads.serpent) s += serpentRing(L, X, Y, rZi, rZo);
   if (S.decans) s += decanRing(X, Y, rZo - 12, rZo);
+  s += galPlaneTicks(L, X, Y, rZi, rZo);
   if (STW) s += starsRing(L, X, Y);
   // houses
   if (L.cusps) {
@@ -393,8 +395,8 @@ function wheelSVG(L) {
     if (ra && ke) s += serpentBody(X(ra.lon, rAsp - 8), Y(ra.lon, rAsp - 8), X(ke.lon, rAsp - 8), Y(ke.lon, rAsp - 8), cx, cy);
   }
   // points
-  if (L.outer) layoutTracks(L.outer, outerTracks, 25).forEach(q => { s += pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1); });
-  layoutTracks(L.inner, innerTracks, 25).forEach(q => { s += pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1); });
+  if (L.outer) layoutTracks(periMerge(L.outer), outerTracks, 25).forEach(q => { s += pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1); });
+  layoutTracks(periMerge(L.inner), innerTracks, 25).forEach(q => { s += pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1); });
   return s + `</svg>`;
 }
 // ---------- North Indian diamond ----------

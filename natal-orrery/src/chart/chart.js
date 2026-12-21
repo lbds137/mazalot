@@ -46,8 +46,12 @@
     return norm(Math.atan2(ey, ex) * r2d + 180);
   }
   // Interpolated (natural) Black Moon Lilith: interpolated across consecutive geocentric lunar apogee passages.
-  function interpLilith(t) {
-    const r2 = off => { const v = A.GeoMoon(t.AddDays(off)); return v.x * v.x + v.y * v.y + v.z * v.z; };
+  function interpLilith(t) { return interpApsis(t, 1); }
+  // Interpolated lunar perigee (Priapus): the same method across consecutive perigee passages (distance minima).
+  function interpPerigee(t) { return interpApsis(t, -1); }
+  // sgn 1 finds apogee passages (distance maxima), -1 perigee passages (minima); falls back to the mean apsis
+  function interpApsis(t, sgn) {
+    const r2 = off => { const v = A.GeoMoon(t.AddDays(off)); return sgn * (v.x * v.x + v.y * v.y + v.z * v.z); };
     const step = 1.25, samples = [];
     for (let d = -32.5; d <= 32.5; d += step) samples.push([d, r2(d)]);
     const peaks = [], gr = (Math.sqrt(5) - 1) / 2;
@@ -69,7 +73,65 @@
         return norm(peaks[i].lon + f * dl);
       }
     }
-    return meanLilith(t);
+    return sgn > 0 ? meanLilith(t) : meanPerigee(t);
+  }
+  // Mean lunar perigee (Priapus), projected onto the ecliptic as the mean Black Moon is: exactly opposite it.
+  function meanPerigee(t) { return norm(meanLilith(t) + 180); }
+  // ---------- deep sky: galactic points (IAU J2000 frame), precessed to the date by Astronomy Engine's J2000-to-ecliptic-of-date rotation ----------
+  const GAL = {
+    center: [266.4168333, -29.0078056],   // Sgr A*, RA 17h45m40.04s, Dec -29°00'28.1"
+    pole: [192.85948, 27.12825],          // north galactic pole
+    // centre of the Local Supercluster (de Vaucouleurs): the Virgo cluster, taken at M87, RA 12h30m49.42s, Dec +12°23'28.0"
+    supergal: [187.7059167, 12.3911111]
+  };
+  function raDecToEcl(raDeg, decDeg, t) {
+    const a = raDeg * d2r, d = decDeg * d2r, rot = A.Rotation_EQJ_ECT(t);
+    const v = A.RotateVector(rot, new A.Vector(Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d), t));
+    return { lon: norm(Math.atan2(v.y, v.x) * r2d), lat: Math.asin(Math.max(-1, Math.min(1, v.z))) * r2d, v };
+  }
+  function galactic(t) {
+    const gc = raDecToEcl(GAL.center[0], GAL.center[1], t), sg = raDecToEcl(GAL.supergal[0], GAL.supergal[1], t), np = raDecToEcl(GAL.pole[0], GAL.pole[1], t).v;
+    // the galactic equator meets the ecliptic along (ecliptic pole) x (galactic pole)
+    const l1 = norm(Math.atan2(np.x, -np.y) * r2d), l2 = norm(l1 + 180);
+    // the crossing where the galactic equator passes from south to north of the ecliptic, going east
+    const asc = (np.x * Math.sin(l1 * d2r) - np.y * Math.cos(l1 * d2r)) > 0 ? l1 : l2; // z of (galactic pole x crossing point): moving north
+    const near = sep(asc, gc.lon) < 90 ? asc : norm(asc + 180);
+    return { center: { lon: gc.lon, lat: gc.lat }, anti: { lon: norm(gc.lon + 180), lat: -gc.lat }, supergal: { lon: sg.lon, lat: sg.lat }, plane: { asc, desc: norm(asc + 180), gcSide: near, acSide: norm(near + 180) } };
+  }
+  // Heliocentric ascending nodes of the planets: JPL approximate Keplerian elements, Table 1 (1800-2050, E. M. Standish):
+  // inclination and longitude of the ascending node at J2000 with their rates in degrees per Julian century, on the J2000 ecliptic and equinox.
+  const STANDISH_NODES = {
+    mercury: [7.00497902, -0.00594749, 48.33076593, -0.12534081], venus: [3.39467605, -0.00078890, 76.67984255, -0.27769418],
+    mars: [1.84969142, -0.00813131, 49.55953891, -0.29257343], jupiter: [1.30439695, -0.00183714, 100.47390909, 0.20469106],
+    saturn: [2.48599187, 0.00193609, 113.66242448, -0.28867794], uranus: [0.77263783, -0.00242939, 74.01692503, 0.04240589],
+    neptune: [1.77004347, 0.00035372, 131.78422574, -0.00508664], pluto: [17.14001206, 0.00004818, 110.30393684, -0.01183482]
+  };
+  // The orbit's pole is carried from the J2000 ecliptic to the true ecliptic and equinox of date (precession and nutation,
+  // Astronomy Engine), and the node is where that orbit plane meets the ecliptic of date.
+  function planetNodes(t) {
+    const T = Tc(t), rot = A.CombineRotation(A.Rotation_ECL_EQJ(), A.Rotation_EQJ_ECT(t)), out = {};
+    for (const k in STANDISH_NODES) {
+      const [i0, ir, om0, omr] = STANDISH_NODES[k], i = (i0 + ir * T) * d2r, om = (om0 + omr * T) * d2r;
+      const h = A.RotateVector(rot, new A.Vector(Math.sin(i) * Math.sin(om), -Math.sin(i) * Math.cos(om), Math.cos(i), t));
+      const asc = norm(Math.atan2(h.x, -h.y) * r2d);
+      out[k] = { asc, desc: norm(asc + 180) };
+    }
+    return out;
+  }
+  // The syzygy before birth: the last new or full moon before the moment, with the Sun's and Moon's longitudes then.
+  function prenatalSyzygy(date) {
+    let q = A.SearchMoonQuarter(A.MakeTime(new Date(date.getTime() - 40 * 864e5))), best = null;
+    for (let i = 0; i < 8 && q.time.date < date; i++) { if (q.quarter === 0 || q.quarter === 2) best = q; q = A.NextMoonQuarter(q); }
+    if (!best) return null;
+    const tt = best.time, sun = lon('Sun', tt), moon = lon('Moon', tt);
+    return { date: tt.date, full: best.quarter === 2, sun, moon, lon: moon };
+  }
+  // The last solar and the last lunar eclipse before the moment, from Astronomy Engine's eclipse searches.
+  function prenatalEclipses(date) {
+    const t0 = A.MakeTime(new Date(date.getTime() - 400 * 864e5)); let sol = null, lun = null;
+    for (let e = A.SearchGlobalSolarEclipse(t0); e && e.peak.date < date; e = A.NextGlobalSolarEclipse(e.peak)) sol = { kind: e.kind, date: e.peak.date, lon: lon('Sun', e.peak) };
+    for (let e = A.SearchLunarEclipse(t0); e && e.peak.date < date; e = A.NextLunarEclipse(e.peak)) lun = { kind: e.kind, date: e.peak.date, lon: lon('Moon', e.peak) };
+    return { solar: sol, lunar: lun };
   }
   // Mean planetary mandoccas (Simon et al. 1994 / Swiss Ephemeris J2000 mean elements projected onto the ecliptic).
   const MANDOCCA_ELEMS = {
@@ -174,9 +236,12 @@
     pts['True Lilith'] = { lon: trueLilith(t) };
     pts['Ascendant'] = { lon: ang.asc }; pts['Midheaven'] = { lon: ang.mc };
     const mds = mandoccas(t); for (const mk in mds) pts[mk] = { lon: mds[mk] };
+    const gal = galactic(t); pts['Galactic Center'] = { lon: gal.center.lon, lat: gal.center.lat }; pts['Galactic Anticenter'] = { lon: gal.anti.lon, lat: gal.anti.lat }; pts['Super-Galactic Center'] = { lon: gal.supergal.lon, lat: gal.supergal.lat };
+    const pn = planetNodes(t); for (const k in pn) { pts['pan_' + k] = { lon: pn[k].asc }; pts['pdn_' + k] = { lon: pn[k].desc }; }
+    pts['Mean Perigee'] = { lon: meanPerigee(t) }; pts['Interp Perigee'] = { lon: opts.fast ? meanPerigee(t) : interpPerigee(t) };
     const lts = lots(pts); for (const lk in lts) pts[lk] = { lon: lts[lk] };
     for (const k in pts) { const P = pts[k]; P.sid = norm(P.lon - ay); P.house = houseOf(P.lon, cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); P.retro = P.speed !== undefined && P.speed < 0; }
-    return { date, t, lat, lng, cusps, wholeSign, ayanamsa: ay, pts };
+    return { date, t, lat, lng, cusps, wholeSign, ayanamsa: ay, pts, galPlane: gal.plane };
   }
   function vimshottari(birthDate, moonSid) {
     const nk = nak(moonSid), lords = NAK_LORD, start = nk.i % 9;
@@ -453,6 +518,6 @@
     const tot = Math.round(norm(l) * 60) % 21600, s = Math.floor(tot / 1800);
     return String(Math.floor((tot % 1800) / 60)).padStart(2, '0') + '°' + String(tot % 60).padStart(2, '0') + '′ ' + SIGNS[s];
   };
-  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, trueNode, houseOf, time, YEAR, ASPECTS };
+  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, houseOf, time, YEAR, ASPECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

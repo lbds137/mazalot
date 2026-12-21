@@ -2,6 +2,14 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+Deep-sky and orbital points (Nevae). Each has a switch in Advanced mode, off by default, and a Method note with its sources.
+- Galactic: the Galactic Center (Sgr A*) and anticenter, precessed to the chart date, with tropical and sidereal longitude and ecliptic latitude. The two galactic-plane crossings of the ecliptic are violet ticks on the rim. Natal points within 1° of a galactic point are listed in the inspector, the Positions tab and the reading. The Super-Galactic Center (M87, the Virgo cluster) has its own switch.
+- Planet nodes: heliocentric ascending and descending nodes of Mercury to Pluto, from JPL's approximate Keplerian elements (Standish) and their century rates, carried to the ecliptic of date. They appear on the wheel and in Positions. They are within about 0.1° of the Swiss Ephemeris mean nodes.
+- Perigee: the mean and interpolated lunar perigee (Priapus), found the same way as the mean and interpolated Black Moon. When the two fall within 3° they are drawn as one glyph with a dot for each.
+- Dwarf planets and TNOs: Eris, Sedna, Haumea and Makemake, plus Orcus and Quaoar behind their own switch, added to the optional Swiss Ephemeris asteroid file (within about 1″). They are hidden when the file is absent or older.
+- Positions lists the syzygy before birth (the last new or full moon, with degree and date) and the last solar and lunar eclipse before birth. The Syzygy switch draws the syzygy degree on the wheel.
+
 ## 4.43+mazalot.1
 Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
 - Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across. (Nevae, #51)

@@ -130,6 +130,7 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Mean Node'].lon + 180), false);
+  deepSkyNatal(ch, put);
   NAT_CUSPS = ch.cusps.slice(); DRAC_CUSPS = ch.cusps.map(c => E.norm(c - nodeT));
   SID_ASC = NAT.asc.sid;
   DASHA = E.vimshottari(effDate, NAT.moon.sid);

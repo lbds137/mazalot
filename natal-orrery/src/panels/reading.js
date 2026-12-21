@@ -143,6 +143,7 @@ function chartReading(L) {
   const name = L.name, els = elementsFor(L), note = noteOf(name);
   let h = box(esc(LAYERS[name].label), `<p class="lead">${esc(LAYERS[name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(name);
   h += timingExtras(L);
+  h += galReadingBox(L);
   h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + els.map(e => elementHTML(e, L)).join(''));
   h += box('How the elements interact', interactions(L, els));
   const links = echoes(L);
