@@ -29,7 +29,7 @@ Chakras, Yogini dasha, Saros, graphical ephemeris, yoni and a cross-system tally
 
 AI reading providers (Nevae):
 - New providers beside Anthropic and OpenRouter: Groq, Google Gemini (AI Studio key, OpenAI-compatible endpoint), OVHcloud AI Endpoints (works without a key on its anonymous tier), Cloudflare Workers AI, and Custom (any OpenAI-compatible base URL, model and key).
-- For Groq, Gemini, OVHcloud and Custom the model is picked from a list loaded from the provider's /models endpoint; if that call fails, a model name can be typed.
+- For Groq, Gemini, OVHcloud and Custom the model is picked from a list loaded from the provider's /models endpoint; if that call fails, a model name can be typed. Custom loads its list only when "Load model list" is pressed, so a typed address never gets the key before the reader asks for it.
 - Each provider has one line on its free limits and on whether it may keep prompts or train on them, as its own pages state them (December 2026).
 - Cloudflare's API refuses requests from web pages (CORS), so its line says so and it cannot be used from the page; a Worker or AI Gateway that allows browser requests can be entered under Custom.
 - "Remember the key" stays unticked until a key is remembered. The scrub and the note on what is sent are unchanged.

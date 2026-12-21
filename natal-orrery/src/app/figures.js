@@ -34,7 +34,7 @@ function figPillsHTML(L) {
   const fs = figList(L); if (!fs.length) return '';
   return `<div class="figpills" role="group" aria-label="Aspect figures">${fs.map(f => { const on = S.fig === f.key; return `<button type="button" class="chip fig ${on ? 'on' : ''}" data-fig="${esc(f.key)}" aria-pressed="${on}" title="${esc(f.ids.map(nm).join(', '))}">${esc(f.name)} · ${f.ids.length} pts · ${f.span ? 'span ' : ''}${orbFmt(f.orb)}</button>`; }).join('')}</div>`;
 }
-document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-fig]'); if (!t) return; S.fig = S.fig === t.dataset.fig ? null : t.dataset.fig; REFOCUS = KEEP = `[data-fig="${t.dataset.fig}"]`; render(); });
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-fig]'); if (!t) return; ev.preventDefault(); S.fig = S.fig === t.dataset.fig ? null : t.dataset.fig; REFOCUS = KEEP = `[data-fig="${t.dataset.fig}"]`; render(); });
 // chords of the spotlit figure, drawn over the dimmed wheel
 function figChordsSVG(F, posOf, X, Y, r) {
   const col = { 60: 'var(--blue)', 90: 'var(--rose)', 120: 'var(--teal)', 150: 'var(--muted)', 180: 'var(--rose)' };

@@ -22,27 +22,30 @@ const AI_PROV = {
 };
 const aiProv = () => (AI_PROV[store.get('aiprov', 'anthropic')] ? store.get('aiprov', 'anthropic') : 'anthropic');
 const AI_MODEL_DEFAULT = AI_PROV.anthropic.model;
-function aiKey() { const p = aiProv(); return AI.keys[p] || store.get(AI_PROV[p].keyStore, ''); }
+function aiKey(p = aiProv()) { return AI.keys[p] || store.get(AI_PROV[p].keyStore, ''); }
 function aiModel() { const P = AI_PROV[aiProv()]; return (store.get(P.modelStore, P.model) || P.model || '').trim(); }
 // the base URL: fixed per provider, or the one typed for Custom (https only, or plain http on this computer)
-function aiBase() { const P = AI_PROV[aiProv()]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s/]+/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u) ? u : ''; }
+function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s/]+/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u) ? u : ''; }
 const aiHost = () => { try { return new URL(aiBase()).host; } catch (e) { return 'the endpoint'; } };
 // chat models only: speech, transcription, embedding, guard and image models are left out of the dropdown
 const AI_NOT_CHAT = /(whisper|tts|embed|bge|guard|moderation|rerank|playai|orpheus|imagen|veo|aqa|nvr-|vision-only)/i;
-async function aiLoadModels(prov) {
-  const P = AI_PROV[prov], base = aiBase(), key = aiKey(), sig = base + '|' + key;
-  if (!P.list || P.blocked || !base || (!key && !P.keyless)) return;
-  const m = AI.models[prov]; if (m && m.sig === sig) return;
-  AI.models[prov] = { sig, loading: true, list: [], err: '' };
+// force: the reader pressed "Load model list". Custom never loads on its own, so the key goes to a typed address only on a click.
+// A failed load is not retried by renders for 30 seconds (each load ends in a render), but a click always retries.
+async function aiLoadModels(prov, force) {
+  const P = AI_PROV[prov], base = aiBase(prov), key = aiKey(prov), sig = base + '|' + key;
+  if (!P.list || P.blocked || !base || (!key && !P.keyless) || (P.custom && !force)) return;
+  const m = AI.models[prov]; if (!force && m && m.sig === sig && (!m.err || Date.now() - m.at < 30000)) return;
+  AI.models[prov] = { sig, loading: true, list: [], err: '', at: Date.now() };
   try {
     const res = await fetch(base + '/models', { headers: key ? { authorization: 'Bearer ' + key } : {} });
     if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'the key was not accepted' : 'status ' + res.status);
     const j = await res.json(), data = Array.isArray(j.data) ? j.data : Array.isArray(j.models) ? j.models : [];
     const ids = [...new Set(data.filter(x => x && (x.context_length == null || x.context_length > 0) && x.active !== false).map(x => String(x.id || x.name || '').replace(/^models\//, '')).filter(id => id && !AI_NOT_CHAT.test(id)))].sort();
     if (!ids.length) throw new Error('the list was empty');
-    AI.models[prov] = { sig, loading: false, list: ids, err: '' };
-  } catch (e) { AI.models[prov] = { sig, loading: false, list: [], err: e.message === 'Failed to fetch' ? 'the request was refused or the network is offline' : e.message }; }
-  if (aiProv() === prov && !AI.busy) render();
+    AI.models[prov] = { sig, loading: false, list: ids, err: '', at: Date.now() };
+  } catch (e) { AI.models[prov] = { sig, loading: false, list: [], err: e.message === 'Failed to fetch' ? 'the request was refused or the network is offline' : e.message, at: Date.now() }; }
+  // not while the reader is typing in one of the AI fields: the list shows at the next render (their change event)
+  const ae = document.activeElement; if (aiProv() === prov && !AI.busy && !(ae && /^(aibase|aikey|aimodel)$/.test(ae.id))) render();
 }
 function aiScrub(txt) {
   let s = String(txt || '');
@@ -81,7 +84,7 @@ const aiOutHTML = () => (AI.text ? aiMd(AI.text) : '') + (AI.err ? `<p class="ro
 function aiPaint() { const o = document.getElementById('aiout'); if (o) o.innerHTML = aiOutHTML(); }
 function aiBox(L) {
   const prov = aiProv(), P = AI_PROV[prov], src = aiSourceText(L), model = aiModel(), remembered = !!store.get(P.keyStore, ''), ml = AI.models[prov];
-  if (P.list && !P.blocked) setTimeout(() => aiLoadModels(prov), 0);
+  if (P.list && !P.blocked && !P.custom) setTimeout(() => aiLoadModels(prov), 0);
   let h = `<p class="small">Sends the written reading above, and nothing else, to the chosen model with your own API key (from the provider chosen below), and asks for one flowing interpretation. Your name, birth date, time, place and coordinates are never sent, and in synastry and composite neither are your partner's. Written-out dates, such as a return date or the end of a period, show as [date withheld], since they can give away the birthday; readings of timing layers are vaguer for it. The planet positions in the reading are sent, and they are the chart itself: someone with an ephemeris could work back from them to the birth date. The exact text that leaves this page is shown below.</p>`;
   h += `<div class="row"><span class="small">Provider</span>${Object.keys(AI_PROV).map(k => `<button type="button" class="chip ${k === prov ? 'on' : ''}" data-ai="prov:${k}" aria-pressed="${k === prov}">${AI_PROV[k].label}</button>`).join('')}</div>`;
   h += `<p class="tiny aiprovnote${P.blocked ? ' rose' : ''}" id="aiprovnote">${esc(P.label)}: ${esc(P.note)}</p>`;
@@ -93,8 +96,9 @@ function aiBox(L) {
       ? `<label>Model <select id="aimodelsel">${(ml.list.includes(model) ? [] : [model]).filter(Boolean).concat(ml.list).map(id => `<option value="${esc(id)}" ${id === model ? 'selected' : ''}>${esc(id)}</option>`).join('')}</select></label>`
       : `<label>Model <input type="text" id="aimodel" value="${esc(model)}" spellcheck="false" maxlength="100"></label>`;
     const listNote = !P.list ? '' : ml && ml.loading ? '<span class="tiny muted">Loading the model list…</span>' : ml && ml.err ? `<span class="tiny muted">The model list could not be loaded (${esc(ml.err)}); type a model name.</span>` : !useList && !aiKey() && !P.keyless ? '<span class="tiny muted">The model list loads once a key is entered.</span>' : '';
+    const loadBtn = P.custom && aiBase() && !(ml && ml.loading) ? `<button type="button" class="chip" data-ai="models" title="Asks ${esc(aiHost())} for its model list, sending the key if one is set">Load model list</button>` : '';
     const ready = !!aiBase() && !!model;
-    h += `<div class="row">${modelCtl}${listNote}<button type="button" class="chip on" data-ai="go" ${AI.busy || !ready ? 'disabled' : ''}>${AI.busy ? 'Writing…' : 'Write the AI reading'}</button>${AI.busy ? '<button type="button" class="chip" data-ai="stop">Stop</button>' : ''}</div>`;
+    h += `<div class="row">${modelCtl}${listNote}${loadBtn}<button type="button" class="chip on" data-ai="go" ${AI.busy || !ready ? 'disabled' : ''}>${AI.busy ? 'Writing…' : 'Write the AI reading'}</button>${AI.busy ? '<button type="button" class="chip" data-ai="stop">Stop</button>' : ''}</div>`;
   }
   h += `<details><summary class="small">Text that will be sent (${src.length.toLocaleString()} characters)</summary><pre class="aisrc">${esc(src)}</pre></details>`;
   h += `<div id="aiout" class="aiout" aria-live="polite">${aiOutHTML()}</div>`;
@@ -160,6 +164,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-ai]'); if (!t) return;
   if (t.dataset.ai === 'go') aiRun(layer());
   else if (t.dataset.ai === 'stop' && AI.ctl) AI.ctl.abort();
+  else if (t.dataset.ai === 'models') aiLoadModels(aiProv(), true);
   else if (t.dataset.ai === 'forget') { const P = AI_PROV[aiProv()]; AI.keys[aiProv()] = ''; try { localStorage.removeItem('natal-orrery.' + P.keyStore); } catch (e) { } render(); }
   else if (t.dataset.ai.startsWith('prov:') && !AI.busy) { const k = t.dataset.ai.slice(5); if (AI_PROV[k]) { store.set('aiprov', k); AI.err = ''; render(); } }
 });

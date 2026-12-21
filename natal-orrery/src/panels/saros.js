@@ -18,12 +18,17 @@ function sarosOf(x) {
   const ref = SAROS_REF[x.sol ? 'sol' : 'lun'], dn = Math.round((t - ref.date) / SYNODIC);
   let a = (((dn % 223) * SAROS_INV) % 223 + 223) % 223; if (a > 111) a -= 223;
   const series = ref.n + a;
-  // member index: count back one saros at a time while the series still has an eclipse there
+  // member index: the number of earlier eclipses of this series (a series is unbroken, so "an eclipse k saros back" holds for
+  // k = 0..n and fails beyond), found by bisection over k in 0..90 — about 7 eclipse searches, where stepping back one saros at
+  // a time took up to 90 per series. Unlike that walk, the bisection does not re-anchor on each eclipse it finds; the 3-day match
+  // window of sarosNear is relied on to absorb the drift (not yet checked against the old walk's member numbers).
   const sk = (x.sol ? 'S' : 'L') + series, known = SAROS_SERIES[sk];
-  let member = 1, back = t;
+  let member = 1;
   if (known) member = known.member + Math.round((t - known.t) / SAROS_MS);
   else {
-    for (let i = 0; i < 90; i++) { const p = sarosNear(x.sol, back - SAROS_MS); if (!p) break; back = p.date.getTime(); member++; }
+    let lo = 0, hi = 90;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (sarosNear(x.sol, t - mid * SAROS_MS)) lo = mid; else hi = mid - 1; }
+    member = 1 + lo;
     SAROS_SERIES[sk] = { t, member };
   }
   const next = sarosNear(x.sol, t + SAROS_MS);

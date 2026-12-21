@@ -7,6 +7,16 @@ history is in git.)
 
 ## Open
 
+- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), five lows not folded into #75:
+  (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee` (a second 53-sample GeoMoon sweep), and
+  `deepSkyNatal` runs two eclipse walks per `buildChartStateFromDate`, even with the switches off — compute lazily or
+  behind the switch; (b) `tallyTechniques` counts `galContactsAll()` with `S.galactic` off, against the CHANGELOG's
+  "off by default" — gate it or say so in the tally's method note; (c) `convMerge`'s `<g class="convg" tabindex="0">`
+  wraps an already focusable `pointDisc`, so one glyph has two Tab stops; (d) `STANDISH_NODES` is valid 1800–2050 but
+  the page takes any date — flag dates outside it, as `astOut` does for the asteroid range; (e) no Node pins for the
+  new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
+  numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni
+  koota) and none that `chakramap` is written only under `!pub` and survives an import/export round trip.
 - PR #42 round 1 (eclipses printer): `round(loc.alt_max)` is computed twice per branch and
   the result is formatted through `:.0f` — `round()` already returns an int, so binding
   `alt = round(loc.alt_max)` once per branch and printing `{alt}°` prints the same digits
