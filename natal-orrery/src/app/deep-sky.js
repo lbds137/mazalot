@@ -70,20 +70,6 @@ function galPlaneTicks(L, X, Y, rA, rB) {
   });
   return s + '</g>';
 }
-// Convergence halo: when the mean and interpolated perigee stand within 3°, they are drawn as one glyph with a dot per estimate.
-function periMerge(list) {
-  if (!list) return list;
-  const m = list.find(p => p.id === 'peri_mean'), i = list.find(p => p.id === 'peri_interp');
-  if (!m || !i || E.sep(m.lon, i.lon) > 3) return list;
-  const merged = Object.assign({}, m, { conv: [m, i].map(p => ({ id: p.id, key: p.key, lon: p.lon })) });
-  return list.filter(p => p !== m && p !== i).concat([merged]);
-}
-function convDots(p, x, y) {
-  if (!p.conv) return '';
-  const n = p.conv.length;
-  return p.conv.map((m, k) => { const a = (-90 + (k - (n - 1) / 2) * 34) * Math.PI / 180; return `<circle cx="${f1(x + 15.5 * Math.cos(a))}" cy="${f1(y + 15.5 * Math.sin(a))}" r="2.6" fill="var(--rose)" stroke="var(--bg)" stroke-width=".8" pointer-events="none"/>`; }).join('');
-}
-const convTitle = p => p.conv ? `Lunar perigee: ${p.conv.length} estimates within 3°: ${p.conv.map(m => `${m.id === 'peri_mean' ? 'mean' : 'interpolated'} ${posShort(m.lon)}`).join('; ')}` : '';
 // ---------- chips ----------
 function dsChips() {
   if (!S.advanced) return '';
@@ -128,7 +114,7 @@ function deepSkyPositionsBox() {
   if (S.perigee) {
     const ids = PERI_IDS.filter(id => NAT[id]), rows = ids.map((id, i) => tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(NAT[id].trop), posShort(NAT[id].sid), orbFmt(E.sep(NAT[id].trop, NAT[id === 'peri_mean' ? 'lilith_mean' : 'lilith_interp'].trop))], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`));
     h += box('Lunar perigee (Priapus)', table(['Point', 'Tropical', 'Sidereal', 'From its Black Moon'], rows) +
-      GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. The interpolated perigee is found as the interpolated Black Moon is: from the Moon\'s longitude at the perigee passages before and after the moment, interpolated in time, so it need not be exactly opposite the interpolated Black Moon. When the two perigees fall within 3° of each other the wheel draws one glyph with a dot for each.'));
+      GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. The interpolated perigee is found as the interpolated Black Moon is: from the Moon\'s longitude at the perigee passages before and after the moment, interpolated in time, so it need not be exactly opposite the interpolated Black Moon. When the two perigees fall within 3° of each other the convergence halo draws them as one glyph with a dot for each, as it does for the Black Moons and the nodes.'));
   }
   return h;
 }

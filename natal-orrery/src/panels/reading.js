@@ -79,9 +79,11 @@ function conjGroups(els) {
 function interactions(L, els) {
   const name = L.name, n = LAYERS[name].n, M = MN(); let h = '';
   if (name === 'tropical') {
+    h += figuresReadingHTML(L);
     h += ul(NATAL_ASPECTS.filter(a => (S.all || (natalIds().includes(a.p1) && natalIds().includes(a.p2)))).map(a => `<a href="#" data-natasp="${a.id}"><strong>${esc(nm(a.p1))} ${ASPN[a.type] || a.type} ${esc(nm(a.p2))}</strong></a> <span class="mono tiny">${a.orb}</span><br><span class="small">${R(a.desc)} ${PL(a.p1)[1]} and ${PL(a.p2)[1]} ${(M.asp || {})[a.type] || ''}.</span>`));
   } else if (name === 'sidereal' || n) {
     const cj = conjGroups(els), dr = drishti(L, els);
+    if (name === 'sidereal') h += figuresReadingHTML(L);
     if (cj.length) h += `<h4>Planets sharing a sign</h4>` + ul(cj);
     h += `<h4>Glances (Parashari aspects by house)</h4>` + ul(dr);
     if (name === 'sidereal') h += `<h4>By degree</h4><p class="small">The degree aspects of the tropical chart hold here too, since the zodiac shift moves every point equally; see the tropical layer's Aspects tab for them.</p>`;
@@ -95,6 +97,7 @@ function interactions(L, els) {
     const kind = { transits: 'Transiting', progressed: 'Progressed', solararc: 'Solar arc', return: 'Return', composite: 'Composite', synastry: (() => { const pb = partnerBundle(); return pb && pb.rec && pb.rec.name ? esc(pb.rec.name) + '\'s' : 'Partner\'s'; })() }[name] || cap(name);
     const cross = (L.aspects || []).map(a => { const aid = a.aid || a.a, nh = NAT[a.b] && NAT[a.b].placH; return `<a href="#" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'><strong>${kind} ${esc(nm(aid))} ${ASPN[a.type]} natal ${esc(nm(a.b))}</strong></a> <span class="mono tiny">${orbFmt(a.orb)}</span><br><span class="small">${cap(PL(aid)[1])} ${(M.tasp || {})[a.type] || ''} ${PL(a.b)[1]}${nh ? ` in the natal ${ORD(nh)} house (${houseMean('tropical', nh)})` : ''}.</span>`; });
     h += cross.length ? ul(cross) : '<p class="muted">No contacts to the natal chart within orb at this moment.</p>';
+    if (name === 'synastry') h += angleLockReading(L);
     if (name === 'return' && L.internal && L.internal.length) h += `<h4>Inside the return chart</h4>` + ul(L.internal.slice(0, 16).map(a => aspectSentence(a, a.aid, a.bid)));
   }
   return h;

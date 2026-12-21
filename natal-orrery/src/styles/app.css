@@ -269,3 +269,6 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 }
 .zoomwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; margin:6px -4px; padding:0 4px; border-radius:10px}
 .zoomhint{margin:2px 0 8px; text-align:center}
+.figpills{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}.figpills .chip.fig{font-size:12px; min-height:30px; padding:3px 10px}
+.convx{display:none}.convg:hover .convx,.convg:focus .convx,.convg:focus-within .convx{display:inline}.convg:focus{outline:none}.convg:focus .pt .hit{stroke:var(--text); stroke-width:2}
+svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.hl-on line.asp.hl{stroke-width:3.2; opacity:1}svg.hl-on .pt.hl .hit{stroke-width:2.4}

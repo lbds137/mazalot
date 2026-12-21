@@ -6,3 +6,10 @@ Object.assign(METHOD_SRC, {
   tno: [["software convention", "Swiss Ephemeris asteroid files (Astrodienst AG)"]],
   syzygy: [["classical text", "Ptolemy, Tetrabiblos III (the syzygy before birth)"]]
 });
+// ported from the v6 line (METHOD_SRC keys as set there)
+Object.assign(METHOD_SRC, {
+  patterns: [['software convention', 'aspect-pattern names (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium)'], ['this tool\'s interpretation', 'orbs and detection']],
+  antiscia: [['classical text', 'Firmicus Maternus, Mathesis II'], ['classical text', 'Ptolemy, Tetrabiblos I, signs that behold one another'], ['this tool\'s interpretation', '1° orb']],
+  decl: [['modern author', 'Kt Boehrer, Declination: The Other Dimension, 1994'], ['this tool\'s interpretation', '1° orb']],
+  anglelock: [['modern author', 'synastry practice of angle-to-angle and planet-to-angle contacts'], ['this tool\'s interpretation', 'the 3° orb and conjunction only']]
+});

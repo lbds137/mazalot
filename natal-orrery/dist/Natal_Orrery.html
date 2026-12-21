@@ -286,6 +286,9 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 }
 .zoomwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; margin:6px -4px; padding:0 4px; border-radius:10px}
 .zoomhint{margin:2px 0 8px; text-align:center}
+.figpills{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}.figpills .chip.fig{font-size:12px; min-height:30px; padding:3px 10px}
+.convx{display:none}.convg:hover .convx,.convg:focus .convx,.convg:focus-within .convx{display:inline}.convg:focus{outline:none}.convg:focus .pt .hit{stroke:var(--text); stroke-width:2}
+svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.hl-on line.asp.hl{stroke-width:3.2; opacity:1}svg.hl-on .pt.hl .hit{stroke-width:2.4}
 </style>
 </head>
 <body>
@@ -1092,6 +1095,13 @@ Object.assign(METHOD_SRC, {
   tno: [["software convention", "Swiss Ephemeris asteroid files (Astrodienst AG)"]],
   syzygy: [["classical text", "Ptolemy, Tetrabiblos III (the syzygy before birth)"]]
 });
+// ported from the v6 line (METHOD_SRC keys as set there)
+Object.assign(METHOD_SRC, {
+  patterns: [['software convention', 'aspect-pattern names (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium)'], ['this tool\'s interpretation', 'orbs and detection']],
+  antiscia: [['classical text', 'Firmicus Maternus, Mathesis II'], ['classical text', 'Ptolemy, Tetrabiblos I, signs that behold one another'], ['this tool\'s interpretation', '1° orb']],
+  decl: [['modern author', 'Kt Boehrer, Declination: The Other Dimension, 1994'], ['this tool\'s interpretation', '1° orb']],
+  anglelock: [['modern author', 'synastry practice of angle-to-angle and planet-to-angle contacts'], ['this tool\'s interpretation', 'the 3° orb and conjunction only']]
+});
 const ACG_LAND = 'M241 340l-1 1 0 1-5 0-4 0-2-1-2 0 5 0 4 0 2-1 1-1 2 1zM42 339l-4 0-3 0-1-1-1-1 1-1 4 1 2 0 1 1 1 1zM270 336l2 1 1 1 0 1 0 1-3 1-3 0-4 1-4 0-5 0-2-1 0-1 4 0 2-1 1-1 1 0 1-1 2-1 1 0 3 0 3 0zM118 327l2 0 3 0-2 1-1 0-3 0-2-1 3 0zM109 327l3 1-1 0-3-1-3 0 2-1 2 1zM162 324l2 0 2 0 2 1-2 0-2 0-3 0-3 0-2 0-1-1 2-1 2 1 3 0zM223 322l0 1 0 1-1 0-2 1-2 0-3 0 1-1-2 0-2 1-2-1 0-1 2 0 2-1 2 0 0-1 1 0 0-2 1-1 1 0 2 1 1 1 1 1 0 1zM0 349l2-1 3 1 1 0 1-1 1 0 3 1 3-1 6 0 2 0 1 0 3 1 6 1 4 0 8 1 6-1 8 1 5 0 5 0 6-1 0-1-8 0-6 0-2-1-5-1 0-1 1 0 1-1-1-1-3 0-2-1-3-1 5 0 5 0 3 1 3-1 4-1 1 0-1-1-2-1-3 0-4 0-4-1-4 0-1-1-3 0-1-1-1-2 1 0 2 1 3-1 4 0 1 1 3 0 3-1 3 0 2-1 3 0 0-1-1-1 1 0 2-1 1 1 3 0 3-1 3 0 2 0 3-1 2 0 3 0 1 0 2 0 2 0 3 0 3 0 3 0 2 0 3 0 3 0 3 0 3 0 3 0 2-1 2 0 3 0 2 0 2-1 1 1 1 1 1 0 2 0 3 1 3 0 2 0 3 0 2 0 3 0 3 0 3 1 1-1-2-1-1-1-2 0-1-1-1 0 0-2 1 1 3 0 2 0 3 0 2 0 1 1 2 0 3 0 3 0 2-1 2 1 3 0 2-2 1 1 2 0 3 0 2 1 2 0 3 0 2 1 2-1 0-1 2 1 3 0 2 0 2 1 2 0 2-1 2 0 3 0 3-1 2 0 2 0 1-1 1-1-1-1 0-1-1 0 0-1-1-1 0-1 1-1 1-1 0-1 0-1 0-1 2-1 1-1 1 0 2-1 1-1 1 0 1-1 2 0 1 0 2-1 1 0 2-1 1 0 1 0 2 0-1 1-2 0-1 1-2-1-1 1-2 0-1 1-1 0 0 1 0 1 1 0-2 1-1 0-2 1-1 0-1 1 0 1 0 1 1 0 2 1 2 0 0 1 1 1 0 1 1 0 1 1 0 2 1 1 0 1 1 0-1 1-1 1-1 1-3 0 0 1-2 1-3 0-2 1-3 0-3 0-1 1-3 0-4 0-3 0-3 0 0 1 3 1 2 0 2 1-3 0-3 0-3 1 0 1 2 1 1 1 2 1 5 0 3 0 3 1 4 1 5 0 4 0 4 1 4 1 2 1 1 0 2 0 3-1 4 0 4-1 3-1 5 0 5 1 4 0 2-1 2 0 6 0 3-1 4 0 4 0 5-1 3 0-2-1 0-1-4 0-4 0-4 0-1-1 0-1 1-1 3 0 4-1 2 0 2-1 2-1 3 0 3 0 1 0 3-1 3 0 3 0 2-1 2 0 3-1 2 0 2-1 0-1-2 0 1-1 1-1 2 0 2-1 2 0 2-1 1-1 1 0 3 0 1 0 2 0 1-1 2 0 1 1 2 0 3 0 2-1 3 0 1 1 2 0 2-1 2 0 2 0 2-1 3 0 1-1 1 0 2 0 2 0 2 1 1 1 2-1 1-1 2 0 2 0 1 1 2-1 2 0 2 0 3 0 2 0 2 0 1 1 1 0 2 0 3 0 2 0 2 0 2 0 2-1 2 0 2 0 2-1 2 0 1-1 1-1 2 0 1 1 1 0 2 0 2 1 1 1 2-1 1-1 2 0 2-1 2 0 2 0 2-1 1 0 2-1 2 0 2 0 1-1 2 0 2 0 0-1 2-1 1 0 2 0 2 0 2 0 2 0 1 0 1 1 1 1 1 1 3 0 1 0 2 1 2 0 1 0 2-1 2 0 2 0 2 1 2 0 2 0 1 2 0 1-2 1-1 1 2 0 0 1-1 1-1 1 1 0 3 1 2-1 1-1 1 0 1-1 1-1 1 0 1-1 1 0 2-1 2 0 2 0 1-1 1-1 1 0 2-1 2 0 1-1 1 0 2-1 2 1 1-1 2 0 3 0 1 0 1-2 1 1 1 1 1 0 2 0 2 0 2 0 2 0 1 0 2 0 2 1 1-1 3 0 1 0 2 0 2 0 1-1 1 0 3-2 1 0 1 1 2 1 2 1 2 0 2 0 2 0 2-1 2 0 1-1 3 0 1 0 2 0 1 1 1 0 2 0 2 1 2 0 3 1 2-1 1 0 2-1 1 0 2 0 2 0 2 0 2 0 2 0 2 1 1-1 3 0 2 0 2 0 2 0 2-1 0-1 1 0 1 1 0 1 1 1 2 0 2 0 3 0 2 0 2 0 2 0 3 0 2 0 1 0 0 1 1 1 2 0 3 1 2 0 3 0 2 1 2 0 2-1 1 1 2 0 2 1 2 0 2 0 1 1 3 0 1 1 2 0 3 0 2 1 2 0 3 0 2 0 2 0 2 1 1 0 0 1-1 1-1 1-1 1-3 1-1 0-3 1-1 1-1 0-2 1 0 1-1 0 0 1 0 1 1 1 1 1 4 1 1 1-4 0-3 0-3 0-2 1-1 1 0 1-1 1 2 1 1 0 2 1 2 1 3 0 3 1 5 1 1 1 6 0 1 1 6-1 5 1-717 0zM224 288l3 1 3 0-1 1-2 0-1 0-1 1-1 0-2 0-2-1-2 0-3-1-2-1-2-2 1 0 3 1 3 1 1-1 0-1 2-1 2 0 0 1 1 2zM243 282l2 1-1 1-3 0-1 0-1 1-1-1 2-1 2 0 1-1zM501 279l-4 1 0-2 1 0 0-1 1 1 2 0 0 1zM651 262l2 0 1 0 1 0 2 0 0 2-1 1 0 1-1 0-1 1-1 0-1 0-1-2 0-1-2-2 0-1 2 1zM706 262l0 1 2-1 0 1 0 1-2 2-1 1 1 1-1 0-2 0-1 2-1 2-1 1-1 0-2 0-1 0-3-1 1-2 3-2 1 0 1-1 2-1 1-1 1-1 1-1 0-1 2-1 0 1zM709 252l2 2 0-1 1 1 0 1 2 1 1 0 1-1 1 0 0 2-1 1-2 0 0 1 0 1-1 1-1 2-2 0-1 0 1-2 0-1-2-1 0-1 1 0 0-2 0-1 0-2-1-1-2-2-1-1 1 0 1 1 2 1 0 1zM694 224l-1 1-1-1-1-1-1-1-2-1 0-1 1 0 1 1 1 1 1 0 1 1 1 1zM717 215l0 1-1 1-1-1 0-1 1 0 1 0zM0 213l719 1-2 0 0-1 1 0 1 0-719-1 0 1zM696 213l-1 0-1-1 2 1zM694 210l1 1-1 0-1 0 0-2 1 1zM460 207l0 3 1 0 0 1-1 1 0-1-1 0 1 2 0 1-1 0 0 2-1 2-1 3-1 4-1 3-1 2-1 0-2 1-1 0-2-1 0-1-1-2 0-1 0-2 0-1 1-1 1-2 0-1-1-1 0-1 0-2 1-1 0-2 1 0 1 0 1 0 1 0 1-2 1-1 1-1 0-1 1 1 1-2 0-1 0-1 1 1 1 1 0 1zM647 208l1 1 1-1 1 1 1 1 0 1 0 2 0 1 1 0 0 2 0 1 1 1 2 1 1 1 2 1-1 0 2 2 0 2 1-1 1 1 1 2 1 1 1 1 2 2 0 1 0 1 0 2 1 1 0 2 0 1-1 2 0 1 0 1-1 2-2 1 0 2-1 1-1 1 0 1-1 2 0 1 0 1-1 1-2 0-2 0-1 1-1 1-2-1-1 0 0-1-1 0-2 2-2-1-1 0-1 0-2-1-1-1 0-2-1-1-1-1-2 0 1-1-1-1-1 1-1 1 1-2 0-1 1-1 0-1-2 2-1 0-1 2-2-1 0-1-1-2-1 0 1-1-3-1-1 0-2-1-4 0-3 1-2 1-2-1-2 1-2 1 0 1-1 1-1 0-2 0-1 0-2 0-1 0-1 1-1 0-1 0-1 1-1 0-2 0-2-1-1-1 0-1 1 0 0-1 1-2-1-1-1-2 0-1 0-1-1-1 0-1-1-1 0-1-1-2 0-1 1 1-1-2 1 1 0 1 0-1-1-2 0-1 0-1 0-1 1-1-1-1 1-1 0 1 1-1 2-1 1-1 1-1 1 0 1 0 1 0 2 0 0-1 1 0 1 0 2-1 1-1 0-1 1-1 1 0 0-1 1-2 1 2 1-1-1-1 1-1 1 1 0-2 1-1 0-1 1 0 0-1 1 1 0-1 1 0 1 0 2 1 1 1 1 0 1 0 0-1 1-2 1 0-1-1 1-1 1-1 1 1 2-1 0-1-1 0 1-1 1 1 1 1 2 0 2 0 1 0 1 0 1 1-1 1 0 1-1 0 0 1-1 1 0 1 2 1 1 1 1 0 2 2 1 0 1 1 1 0 2 0 0-1 1-1 0-1 0-2 0-1 0-2 0-1 1-1-1 0 1-1 0-1 0-1 1-1 1 1 0 2 0 1 1 1 0 1 0 1zM684 201l1 1-2 0 0-2 1 1zM601 200l0 1-3-2 2 0 1 0 1 1-1 0zM682 200l-1 0-1 0-1-1 0-1 2 1 1 1zM683 199l0 1-1-2-1-1 1 0 1 1 0 1zM609 200l-2 1 0-1 1-1 2-1 0-1 2 0 1 0 1 0 1 0-1 0-2 1-2 1-1 1zM596 196l1 1 1 0-2 1-1 0-2 0 1-1 1 0 1-1zM606 196l0 1-3 1-3 0 0-1 1-1 2 1 1 0 2-1zM680 197l-2-1-1 0-1-1 1 0 1 0 1 1 1 1zM675 195l-1-1-1 0 0-1 1 1 1 1zM577 194l4 0 1-1 3 1 1 1 3 1 2 1-2 1-2-1-2 0-2 0-2-1-2-1-2 0 0 1-4-1 0-1-2 0 1-2 3 0 1 1 1 0 0 1zM629 192l-1 2 0-2 1 0 0-1 0 1zM672 194l-1 0-1-1-1-1 0-2 1 1 1 1 1 1 0 1zM664 191l-1 0 0 1-1 0-2 1-1 0-1-1-1-1 2 0 1 0 0-1 0 1 2 0 0-1 1 0 0-2 1 0 1 1 0 1-1 1zM614 187l0 1-2-1 0-1 2 0 0 1zM621 186l1 2-2-1-2 0-1 0-1 0 0-1 3 0 2 0zM666 189l0 1-1-2-1-1-1-1-2-1 1 0 1 1 1 0 1 1 1 1 0 1zM628 182l1 4 2 1 2-2 2-2 2 0 1 1 2 1 2 0 3 2 4 1 2 1 1 1 0 1 3 1 1 1-2 0 0 2 2 1 1 2 2 0 0 1 1 0-1 1 3 1-1 0-1 0-2 0-2-1-2-1-1-1-1-2-3-1-1 1-1 0 0 2-2 1-1-1-2 0-2-1-2-1 0 1-3 0 1-2 1 0 0-3-1-1-4-2-2 0-3-2 0 1-1 0 0-1-2-1 2-1 2 0-1-1-3 0 0-1-2 0-1-1 3-1 1 0 3 1zM610 177l-1 2-2 1-2-1-3 0-2 1 0 1 2 2 1-1 4-1 0 1-1 0-1 1-2 1 2 2 0 1 1 2 0 2-1 0-1 0 1-2-2 1 0-1 0-1-1-1 0-2-1 1 0 2 0 3-1 0-1 0 0-2 0-2-1 0 0-1 0-2 1-1 1-3 0-1 2-2 1 1 3 0 2 0 2-1zM617 178l0 1-1 0 0 2 1 1-1 0-1-1 0-3 0-2 1 0 0 1 1 0 0 1zM572 192l-3 0-1-2-3-2-1-1-1-1-1-2-2-3-1-1-1-2-1-2-2-1-1-2-1-1-2-2 0-1 1 0 3 1 2 1 1 2 1 1 2 2 2 0 2 1 1 2 2 1-1 1 1 1 1 0 0 2 1 1 1 0 1 1 0 3 0 3zM596 176l2 2-2 0-1 2 0 2-2 1 0 2-1 3 0-1-2 1-1-1-1 0-1-1-3 1-1-1-1 0-2 0 0-3-1 0-1-2 0-2 0-2 1-1 2 1 1-1 1-1 1-1 2 0 1-2 1-1 1-1 2-1 1-1 1-2 1 0 1 1 0 1 2 1 1 0 0 1-1 0 0 1-1 1-1 2 1 1 0 1zM613 163l0 1 0 2-1 1 0-2-1 1 0 2 0 1-3-1 0-2 0-1-1-1 0 1-1 0-2 1 1-2 1-1 1 0 1 1 1-1 1-1 1 0 0-2 1 1 1 1 0 1zM522 168l-1 0-1-2-1-2 1-4 2 1 1 2 1 2-1 2-1 1zM238 160l-2 0 1-1 0-1 1 0 0 2zM608 159l-1 1 0 1-1 1-1-1 0-1 1-1 0-1 1 0 0 1 1-1 0 1zM597 161l-3 2 1-1 2-1 1-2 1-2 0 2-1 1-1 1zM604 156l1 1 1 0 0 1-1 1-1 0 0-1 0-1 0-1zM611 156l1 2-2-1 0 1 1 1-1 1 0-2-1 0 0-1 1 0 0-1-1-1 1 0 1 1zM603 154l0 2-1-1-1-2 1 0 1 1zM603 143l1 1 0-1 1 1-1 0 1 2 0 1-2 1 0 2 0 1 2 1 0-1 3 1 0 2 0 1-1-1-1-1-1 1-1-2-2 1-1-1 0-1 1 0-1-1 0 1-1-1 0-1 0-2 1 1 0-3 0-2 2 0zM229 144l-1 0-1 0-1 0 0-1 1 0 1 0 1 1zM206 144l0 1-2-1-1 0 1-1 1 0 1 0 1 1 1 0-2 0zM215 140l2 1 0-1 1 0 2 1 2 0-1 1 1 0 1 1 0 1-1-1-1 0-1 0 0 1-1 0 0-1-1 0-1 2 0-1-2 0-1 0-1 0-1 0-1-1 2 0 2 0-1-1 0-1-1 0 1-1 1 0zM581 143l-2 1-2-1 0-2 1-1 2 0 2 0 0 1-1 0 0 2zM49 142l-1 0 0-1 0-1 0-1 0 1 1 0 1 0 0 1 0 1-1 0zM48 139l-1 0 0-1 1 0 0 1zM46 138l-1 0 1 0zM45 137l-1 0-1 0 1 0 1 0zM41 136l-1 0 1 0zM201 134l0 1 2 0 1 0 2 2 1 1 1 0 1 0 0 1 1 0 2 0-1 1-1 0-1 0-2 0-3 0 2-1-1 0-1 0-1-1 0-1-2 0-1-1-1 0-3 0 0-1-2 0-1 1-1 0-1 0-1 0 1 0 1-1 0-1 1 0 2 0 2 0 2 0 2 0zM205 132l-1 1 0-2-1 0 1-1 1 1 0 1zM602 134l-1 2-1-2 0-1 1-2 2-2 1 1 0 1-2 3zM204 127l-2 0 0-1 1 0 1 0 0 1zM206 127l0 1-1 0 0-1-1-1 2 1zM629 112l1 0-2 2 0-1-1 0-1 2-1-1 0-1 1-1 1 0 1-1 1 1zM429 109l-1 1-2 1-1 0 0-1 1 0 0-1 1 0 2 0zM407 109l1 0 2 0 2 0-1 1 2-1-1 1-3 0-2-1zM391 104l-1 1 1 1-1 1-1-1-1 0-3-1 0-1 2 0 3 0 1 0zM378 98l2 1-1 3-1 0-1 0 0-3-1-1 1 0 1 0zM642 106l-1 1 1 1-1 2-3 1-4 0-2 2-2-1 0-1-3 0-3 1-2 0 2 2-1 3-2 1-1-1 1-2-1 0-1-2 2 0 1-1 2-2 1-1 4 0 2 0 2-4 2 1 3-2 1 0 1-3 0-2 1-1 2-1 1 3 0 2-2 2 0 2zM379 96l-1 1-1-2 2-1 0 2zM648 92l1 0 2-1 0 2-3 1-2 2-3-1-1 2-2 0 0-2 1-2 2 0 0-3 1-1 2 2 2 1zM233 87l1 0 2 0-1 1-1 0-2-1-1 0 1-1 1 1zM236 82l-1 0-2-1-2-1 1 0 2 1 2 0 0 1zM113 83l-1 0-3-1-1 0-2-1 0-1-2 0-1-1 0-1 2 1 2 0 1 0 1 1 1 1 2 1 1 1zM248 79l-2 1 2 0 1 0-1 1 2 0 1 0 2 1-1 1 2 0 0 1 1 1-1 2-1 0-1-1 0-1 0-1-3 2-1 0 1-1-2 0-2 0-4 0 0-1 1-1 1-1 2-3 2-2 1 0 1 0-1 2zM95 72l2 0-1 2 2 2-1 0-1-1-1-1-1-1 0-1 1 0zM647 79l2 3-3-1-1 3 2 2 0 2-2-1-1 1 0-2 0-2 0-2 0-1 0-3-1-2 0-3 2-1-1 0 1-1 1 2 1 2-1 1 1 3zM346 75l-3 2-3-1 2-2-1-2 2-1 2-1 2 0 2 1-1 1 0 2-2 1zM385 69l-1 1-2-1 0-1 3 0 0 1zM54 66l-2 1-1-1 0-1 1-1 2 0 1 0 1 1-2 1zM354 63l-2 2 2 0 2 0 0 1-2 2 2 0 2 3 1 0 1 2 1 1 2 1 0 1-1 0 1 1-2 1-3 0-3 1-1 0-1 1-2-1-1 1-2 0 3-2 2-1-3 0-1-1 3-1-2-1 1-1 3 0 0-1-1-1-3-1 1-1-1-1-1 1 0-2-1-1 0-2 2-1 2 0 2 0zM29 60l-1 0-2 0-1 0 2-1 2 0 0 1zM201 56l0 1-1 0-1-1 1-1 1 0 0 1zM196 55l-2 1-2 0 0-1 2-1 2 0 0 1zM17 52l1 1 1 0 2 0 2 0-1 1-1 0-2 0 0-1-2 0-1 0 1-1zM190 49l0 1 1-1 1 1 2 0 3 1 0 1 1 0 2 1-2 0-3 0-1-1-2 1-3 1-1-1-2 0 1-1 1-2 0-1 2 0zM331 47l0 1 2 2-3 1-6 2-1 0-3 0-6-1 2-1-4-1 4 0 0-1-5 0 2-2 3 0 3 2 3-2 2 1 4-1 3 0zM208 46l-2 0 0-1 0-1 2-1 2 1 0 1-2 1zM0 42l5 2 5 2 0 1 1 0 0-1 5 0 4 2-2 1-3 0 0 2-1 0-2 0-1 0-3-1 0-1-2 0-3 0-1 0 1-1-3 0 1 1-1 1 720 0-3 1-2 0 2 1 1 1 1 1 0 1-1 0-3 0-6 1-2 1-3 1-3 1 0 1-3-1-5 1-1 0-2 1-3-1-1 2-2 2 2 1 0 3-2 0-1 1 1 1-3 1-1 3-3 0-1 2-2 2-1-1-1-3-1-5 1-3 2-1 0-1 3 0 3-3 4-2 3-1 2-3-2 0-2 2-5 2-1-3-6 1-5 3 2 2-4 0-3 0 0-1-3 0-3 1-6-1-7 1-6 4-8 5 3 0 1 1 2 0 2-1 2 1 3 2 0 2-2 2 0 2-1 3-3 3-1 1-2 3-3 2-1 1-3 1-1 0-1-1-3 2 0 1-1-1-1 1-1 1 0 1-1 1-1 1-1 0-1 0 0 1 0 1 1 0 1 1 1 2 1 1 0 3-1 1-2 0-1 1-2 0 0-1 0-1-1-2 2-1-2-1-1-1 0 1-1-1-1 0 1-1 0-1 1-1-2 0 0-1-3 1-2 1-2 0 1-1 0-1 1-1-1-1-1 1-3 1-1 1-2 1-1 1 1 1 2 0 0 1 1 1 3-2 1 1 2 0 0 1-3 1-1 1-2 1-1 1 2 1 1 2 1 2 2 2 0 1-1 1 0 1 1 0 0 2-1 2-1 0-1 2-2 3-2 2-2 2-3 1-2 1-2 1 0-1-2 1-2 1-2 0-1 2-1 0-1-1 1-1-3 0-1 0-3 2-1 1-1 2 2 2 2 3 2 1 1 1 1 4-1 4-1 1-3 1-1 2-3 2 0-1 0-2-1-1-2 0-1-1-1-2-2-1-1 0 0-2-2 0 0 2-1 3-1 2 0 2 2 0 1 1 0 2 1 1 1 1 1 1 1 0 1 1 1 1 0 2 0 1 0 1 1 1 0 2-1 1-2-2-2-2 0-1-2-1 0-2-1-1 1-1-1-1-1-1 0-1-1-1-1-1 0 1-1-1 1-1 0-2 0-1 1-2-1-1 0-2-1-1 0-3-1-2-1-2-1 1-2 2-1-1-2 0 1-3 0-1-2-3-1-1-1-1-1-1 0-1 0-1-1-2-2 0 0 1 0 1-1 0-1 0-1 0 0 1-2 0-2 0 0 2-1 1-3 1-2 2-2 2-2 1 0 1-1 0-1 1-1 0-1 2 0 2 1 2-1 2 0 3-1 0-1 2 0 1-1 0-1 1-1 1-2-2-1-3-1-2 0-1-1-1-1-3 0-1-2-3-1-4 0-2 0-3-1-2-3 1-1 0-3-2 1-1 0-1-3-1-1-1-1-1-1-2-4 1-3 0-3 0-4-1-2 0-2 0-1-3-1 0-2 0-2 1-2-1-2-1-2-1-1-2-2-2-1 0-1-1-1 1-1 0 0 1 1 2 1 2 1 0 0 1 1 1 0 1 0 1 1 0 0 1 1 0-1-1 1-1 1 0 0 2 0 1 0 1 1-1 0 1 1 0 2 0 1 0 1-2 2-1 1-1 1-1 0 1 0 1 0 1 1 2 1 0 1 1 1 0 1 1 1 1 1 0-1 2-1 1-1 1-1 0 0 1-1 1 1 1-1 0-1 0-1 1 0 1-2 0 0 1 0 1-1 0-2 0-1 1-1 0-1 0-1 1 0 1-2 1-3 1-2 1-1 0-1 1-2 0-1 0-1 0 0 1-1 0 0 1-1 0-1 0-1 0-1-1 1-2-1 0 0-2-1 0 1-1-1 0 1-1 0-1-1-1 0-1-1-1-2-1 0-2-2-1 0-1-2-2 0-1 0-1-1-2-1-1-1-1-1-1 0-1-1-1 0-1-2-2-1-1-1 0 1-1 0-1 0-1-1 1 0 1-1 1 0 1-1-1-1-1-1-3 0 3 2 2 1 3 1 1 1 1 1 2 0 2 2 2 1 0 0 2 0 2 1 3 1 0 1 1 1 2 1 2 1 1 2 2 1 1 2 1 0 1 1 1 1 0 0 1-2 1 1 0 1 0 0 1 1 1 1 0 2 0 2-1 2 0 1 0 1-1 1 0 1 0 2 0 0-1 1 0 0 1 0 1 0 1-1 3-1 2-1 2-2 3-2 3-2 2-2 2-3 2-2 1-2 3 0 1-1 0-1 1-1 1-1 2-1 2-1 0-1 3 1 1 1 1-1 1 1 1-1 1 1 1 1 2 1 1 0 1 0 2 0 1 0 3 1 1-1 2-1 1-1 1-2 1-2 1-2 2-1 1-2 1 0 1-1 1 1 2 1 1 0 2 0 1 0 1-1 1-2 1-2 1-1 0 0 1 1 0 0 1-1 2 0 2-1 1-1 1-1 1-1 1-1 1-2 2-2 2-1 0-2 1-1 0 0 1-2 0-1 0-2 0-1 0-1 0-2 1-2 0-1 1-1 0-1-1-1-1-1 0 1-1-1-2 0-2-1-2-1-1-1-3-2-1-1-2 0-2-1-1 0-3 0-3 0-1-1-1-1-1-1-3-1-1-1-2-1-1 0-2 1-1 0-2 0-1 1-2 0-1 2-1 0-1 0-1 0-2-1-1 0-2 0-1 0-2-1-1-1-1 1-1-1 0 0-2-2-2-2-2-1-2-1-2 0-1 1-2 0-1 0-3 1-1-1-1-1-1-1-1 0-1-2 1-1 0-1 1-1-1-1-1-1-1-1-2-2 0-2 0-1 1-2 0-3 1-1 1-2 1-2-1-1 0-1 0-1 0-3 0-1 1-2 0-1 0-2-1-2-1-2-1-1-2-2-1-1-1 0-2-1-1-1-1-1 0 0-1-1-1-1-1-1 0-1-1 0-1-1-1 1-1-1-2-1 0 1-1 1-1 0-1 0-1 0-1 1-2-1-2 0-1 0-1 0-1-1-1 0-1 0-1 1 0 0-1 0-1 1-1 1-2 1 0 0-1 0-1 1-2 1 0 2-2 1-1 2 0 1-2 1 0 2-2-1-2 1-2 0-1 2-1 2-1 1-1 2-2 0-2 2 0 1 1 2 0 2 1 1 0 2-1 2-1 1-1 2 0 3-1 4 0 1 1 2-1 2 0 2 0 2-1 1 1 0 1 2-1-1 1 0 1 1 1 0 1-2 1 1 1 1 0 0 1 1 1 2 0 1 0 2 1 2 0 1 2 2 1 3 0 2 1 1 0 1-1 0-2 2-1 1-1 3 1 0 1 1 0 1 0 2 0 0 1 3 0 2 0 2 1 1 0 1 0 1-1 2 0 1 0 1 1 0-1 2 1 2 0 1 0 0-1 1-1 0-2 1-2 1-1 0-2 0-1 0-1-1 0-2-1-1 2-3 0-2-1-2 0-2 1-2-1-2 0-1-2-1-1 1-2-2-1 3-2 3 0 0-1 4 0 3-1 2-1 3 0 4 1 3 1 2 0 2 0 2-1 0-1 0-1-1-1-1 0-1-1-3-2-2 0-2-1 2-1 1-1-1-1 3-1 0-1-2 1-1 0-1 1-2 0-2 0 0 2 1 0 2 0 0 1-3 0-2 1-1 0 0-1-2-1 2-1-4-1-2 0 0 1-2 1 0 1-1 0-1 3-1 0-1 2 1 1 0 1 2 0 0 1-3 0-1 1-1 1-1-1 0-1-1 0-1 0-3 1 2 1-1 0-1 0-1-1-1 0 1 2 1 1-1 0 1 1 1 1 0 1-2-1 1 1-1 0 0 2-1 0-2-1 0-1-1-2-1-1-1-1 0-1-1-1 0-2 0-1-1 0 0-1-1 0-2-1-1 0-2-1-2-1 1-1-1 0 0-1-1 0-1 0-1 0 0-1 1 0-2 0-1 0 0 1 0 1 0 1 2 1 1 1 2 2 2 0 0 1 2 1 1 0 2 1 0 1-2-1-1 0-1 1 1 1 0 1-1 0-1 2-1 0 1-2-1-1 0-1-1 0-1-1-1-1-1 0-1-1-2 0-2-2-1-1-1-2-1 0-1-1-1 1-1 0-1 1-2 1-4-1-3 1 0 1 0 1-2 2-2 0-1 1-1 1-1 1 1 2-1 0 0 2-2 0-1 2-3 0-2 0-1 0-1 1-1 0 0-1-1-1-2 0-1 0-1 0-1 0 1-1-1-2-1 0 0-2 1-1 0-2 0-1 0-1 0-1-1-1 3-1 2 0 3 0 2 0 2 0 3 0 1-1 1-4-2-2-2-1-3-1 0-1 2-1 4 1-1-3 2 1 5-1 0-2 2 0 2-1 1 0 1-3 3-1 2 0 2 0 2-1-1-1 0-1-1-1 0-2 1-1 2 0 1-1 1 0 0 1 0 1 1 0-1 1-2 1 1 1 0 1 2 0 0 1 2 0 1-1 2 1 1 0 2 0 3-1 2-1 2 1 2 0 1-1 3 0-1-2 0-2 1-1 2-1 2 2 1 0 1-2 0-1-1 0-1 0 0-1 2-1 3 0 2 0 2 0 2-1-2-1-3 0-4 1-3 0-1-1-2 0 0-2-1-2 1-1 2-2 4-2 2 0 0-1-3-1-4 1-2 1 1 1-3 2-4 2-2 2 2 2 2 1-2 2-2 1-1 3-1 2-3 0-1 1-2 0-1-2-1-2-2-3-1-1-4 2-3 1-3-1 0-2-1-5 2-1 5-2 4-2 4-3 5-4 3-1 5-3 5-1 3 1 3-2 4 0 3 0 7 1-3 1 2 1 2-1 4 1 5 1 8 2 1 1 0 1-2 1-3 1-9-2-2 1 4 1 0 3 2 1 2 0 0-1-1-1 1 0 5 1 2-1-1-1 4-2 2 0 2 1 1-2-2-1 1-1-1-1 6 1 1 1-3 0 0 1 2 1 3-1 0-1 4-1 7-2 2 0-2 2 2 0 2-1 4 0 3-1 2 1 2-1-2-1 1-1 6 1 3 1 7 2 1-1-2-1 0-1-2 0 1-1-2-1 0-1 4-2 1-2 2 0 5 0 1 2-2 1 1 1 1 1-1 3 2 1-1 2-3 2 2 1 1-1 2-1 0-1 2-1-1-1 1-1-2 0-1-1 2-2-3-2 4-1-1-2 1 0 1 1 0 2 2 1-1-2 3-1 4 0 4 2-2-2 0-2 4-1 4 0 5 0-2-1 2-1 3 0 4-1 5-1 6 0 1 0 5-1 4 0 0-1 2-1 5 0 3 0-3 1 5 0 0 1 2 0 6 0 5 1 1 0 0 1-2 1-6 1-1 1 2 0 3 0 2 0 1 1 1 0 3-1 7 1 0 1 8 0 1-1 4 0 3 0 3 1 1 1-1 1 2 2 4 0 2-2 3 1 3 0 4 0 1 0 4 0-2-2 3-1 18 2 2 1 5 1 8 0 4 0 2 1-1 2 3 0 3 0 3 0 4 0 4 0 3 2 3-1-2-1 1-1 6 0 4 0 6 1-717 1zM458 97l1 2 1 0 1 0-2 1 0 1-1 1 0 1 0 2 2 0 2 1 3 1 3-1-1-2 1-2-2-1 1-1-2 0 1-2 2 1 1-1-1-1-1-1-1 0 0 2-1-2 0-1 0-1-2 0-1-2-1-1 2 0 0-1 1-1 2 0 0-1 0-2-2 0-2 0-2 1-2 0-1 1-2 1-2 2 2 2 0 1 2 2 1 1zM169 42l-2 0-2 0-2 0-3-1 2 0 2-1 2 0 1 1 2 1zM0 37l720 1-2 0-1 0-717-1zM0 37l2 0 3 0 0 1-2 0-3 0 0-1zM179 41l0 2 3-2 2 2-1 1 2 2 2-2 2-2 0-2 3 0 3 1 2 1 1 1-2 1 1 1 0 1-4 1-2 0-3 0 0 1-2 2-1 0-2 2-3 0-1 1-1 1-2 0-2 2-2 2-1 2 0 2 3 0 0 2 1 2 3-1 4 1 2 1 1 1 3 1 2 0 3 1 2 0 0 1 1 2 1 3 3 2 2-1 1-2-1-3-2-1 4-1 2-2 1-1 0-1-2-2-2-2 2-2-1-2 0-3 1 0 4 0 2 1 1-1 2 1 3 1 0 1 4 0 0 2 0 2 2 0 2 2 3-2 2-2 1-1 1 2 3 3 2 2-1 1 3 1 2 2 3 0 1 1 1 1 2 1 1 3-2 0-1 1-4 1-2 2-3 0-5-1-3 0-2 1-1 1-3 1-3 3-2 1 1 0 4-3 4-1 3 0 2 1-2 1 0 2 1 2 3 1 3-1 2-2 0 1 1 1-2 1-5 2-1 0-3 2-1 0 0-2 3-2-3 0-2 1-2 1-2 1-2 1-1 1-1 0 0 1 1 1 1 0 0 1-1 0-1 0-2 0-1 0-1 1-1 0 3 0-3 1-1 0 0-1-1 1 1 0 0 2-2 1-1-1 0 1 1 0 0 1-1 1-1 2 0-1 1-1-1-1-1-1 0 1 0 1-1 0 1 0 0 2 1 0 0 1 1 2-2 1-2 1-1 1-1 0-1 1 0 1-3 1-1 1-1 1 0 2 0 1 1 2 1 1 0 1 1 2 0 2-1 2-1 0-1-1 0-1-1-1-1-2-1-1 1-1-1-1-1-2-1 0-2 1-1 0-1-1-1-1-2 0-2 0-1 0-1 1 0 1 1 0-1 1-1-1 0 1-2 0-1-1-2 0-1-1-2 1-1 0-2 2-2 0-1 1-1 1 0 2 0 1 1 0-1 2 0 1-1 3 0 1 1 1 0 1 1 2 1 1 0 1 1 1 2 1 1 1 2-1 1 0 2 0 1-1 1-1 1-1 0-1 0-1 2-1 2 0 2 0 1 0 0 1-1 1 0 2 0 1-1 1-1 0 1 0 0 1-1 1 1 0-1 1 1 0-1 1 0 1-1 0 1 1 0-1 1 1 0-1 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 1 1 0 1 1-1 1 1 0-1 1 0 1 0 1 0 1 0 1 0 1-1 0 0 1 1 0 0 1 1 1 1 1 1 1 1 0 1 0 1 0 1-1 1 0 1 0 1 0 1 1 1 0 0 1 1 0 2-2 1 0 0-1 0-1 1-1 1 0 1-1 1 1 2-1 1-1 0-1 1 0 1 1-1 0 0 1-1 0 1 1 0 1-1 1 1 2 1-2-1 0 0-2 3-1-1-1 1 0 1 1 1 0 2 1 0 1 1 0 3 0 1 1 1 0 1-1 3 0 2 0-1 0 0 1 2 0 1 1 1 2 1 0 2 1 1 1 0 1 1 0 1 1 1 1 2 0 2 0 2 0 1 1 1 0 2 2 1 1 1 1 1 3 1 1 0 1-1 2 4 0 0 2 1-1 3 1 3 1 1 1 0 1 2 0 4 1 3 0 3 1 3 3 1 0 2 0 1 1 0 2 1 2-1 3-1 1-3 3-1 2-2 2-1 2 0 3 0 3-1 2 0 1-1 2-2 3 0 2-2 1 0 1-2 0-3 1-2 1-2 0-2 2-2 2 0 1 0 1 0 2-1 1-1 1-2 4-2 2-2 0 0 2-2 2-1 1-2 1-1 0-1 0-2-1-2 0-1-1 0 1 3 2-1 1 2 1-1 1-1 2-3 1-4 1-3 0 1 1-1 1 1 1-1 1-3 0-1 0-1 0 0 2 1 1 1-1 1 1-2 1-1 1-1 2 0 1-2 0-2 1 0 2 2 1 2 0-1 2-2 1-2 3-1 1-1 0 0 3 2 1-1 0-2 0-1 0-2 1 0 2-1 0-2-1-2-1-3-1-1-2 1-1-1-1 0-4 1-2 2-1-3-1 2-1 0-4 3 1 1-4-2-1 0 3-2-1 1-2 1-4 1-1-1-2 0-3 1 0 1-3 1-3 1-3 0-3 0-2 0-2 1-3 1-4 0-4 1-4 0-3-1-3-2-1 0-1-4-2-3-2-2-2-1-1 0-1-1-3-2-3-2-4-1-1-1-2-1-1-2-1 1-1-1-2 1-1 1-1 1-2 0-1-1 1-1-1 0-2 1 0 0-1 1-2 0-1 1 0 1-1 1-1 0-1 1 0 1-2 1-1-1 0 0-1 0-2 0-1 0-1-1-1 0-1-1-1 1-1-1 0-1-1-1 0-1 1-1 0 0 1 1 1-1 0-1 1 0-2 0 1-1 0 0-1-1 0-1-1-1 0 0 1-1-1 0-1-1-1-1 0 0-1-1 0 0 1-1-1-1 0 0-1 1-1-1 0 1 0-1-1-1-1-1-1-1-1 0-1-1 0 0 1-1 0-1-1-1 0-1 0-1-1-1 0-1 0-1-1-3-2-1-1-1 0-2 0-1 0-1 1-2-1-1 0-2-1-1 0-3-1-1-1-1-1-1 0-2-1-1 0-2-2-1-1 0-1 0-1 0-1 0-1 0-1-1-1-2-2-2-1-1-1-2-1 0-1 0-1-1 0-1-1 0-2-1 0-2-1 0-1-1-1-1-1 0-2-2-1-2-1 0 1 0 1 1 2 2 2 1 1 0 1 1 1 1 1 1 1 0 2 1 0 1 1 0 1 1 0 0 1 1 1 0 1-1 0-1-1-1-1-1-1-1 0 0-2-1-1-1-1-1-1 0 1-1-1-1 0-1-1 0-1 1 1 1-1 0-1-2-2-1 0-1-1-1-2 0-1-1-2-1-1-1-1-1 0 0-1-1 0-1-1-2 0 0-1-2-2-2-3 0-1-1 0-1-2-1-2-1-1 1-1 0-2-1-2 1-1 0-4 0-3-1-1 0-1 0-1 3 1 1 2 0-1 0-1-1-2-4-2-1-1-4-1-1-1 0-2-2-1-1-1-2-2 0-1-1 0-2-1 0-2-3-1-1-2-2 0-3 0-3-1-4-2-2 0-3-1-3 0-4-1-2-1-2 1 0 1-1 0-2 1-2 0-2 1-1-1 1-2 2-1 0-1-3 2-1 1-3 1 1 1-1 2-3 1-2 0 0 1-3 1-1 1-2 1-2 0-1 0-2 1-2 1-4 0 2-1 2-1 2-1 3 0 1-1 3-1 2-1 0-2 1-1-2 1-1-1-1 1-1-1-1 1-1-1-2 1-1 0 0-2-1-1-3 0-1-1-2 0 0-1-1-1 1-1 1-1 1-1 1 0 2 0 1-1 2 0 1-1-1-1 1-1-1 0-2 1-1 0-1 0-3 0-3 0-1-1-2-1 3-1 4-1 2 0-1 1 5 0-2-1-2-1-2-1-2-1-3-1 2-1 3 0 3-1 0-1 2-1 2 0 4-1 2 0 3-1 3 1 1 1 1-1 4 0-1 1 4 0 2 0 4 1 4 0 1 0 3 0 3 0 2 1 4 0 3 1 2 0 2-1 2 0 3 0 3-1 3 0 2 0 1 0 1-1 1 0 3 2 3-1 0 1 3 0 1-1 2 0 3 1 5 1 3 0 2 0 2 1-3 1 4 1 5-1 2 0 2 1 2-1-2-1 2 0 2 0 2-1 1 1 2 1 3 0 3 1 3-1 3 0 0-1 2 0 3 1 0 1 1-1 2 0 1-2-3-1-2-1 0-2 3-2 2 0 2 1 3 3-2 1 4 0zM132 34l-1 1 4-1 3 1 2-1 2 1 2 2 1-1-2-2 2 0 2 0 2 1 1 2 1 1 3 1 4 1 0 1-3 0 1 1-1 0-3 0-4 0-2 0-4 0-6 1-3 0-1-1-2-1-2 1-3-2 2 0 3 0 3 0 2-1-4 0-4 0-3 0-1-1 5-1-3 0-4 0 2-2 1 0 6-2 2 1zM151 33l-2 1-3-1 1 0 2 0 2 0zM207 34l-2 0-2 0-2 1-1-1-2-1 1-1 5 1 3 1zM187 34l1 1 2-2 5-1 4 3-1 1 4-1 2-1 5 2 3 0 0 1 4 0 2 1 4 1 2 1 2 2-4 1 5 1 3 0 3 2 3 0 0 2-4 2-2-1-3-2-3 0 0 2 2 1 3 1 2 2-1 2-3-1-5-1 3 1 2 1 1 1-6-1-4-1-2-1-3-1-3-1-5 1-2-1 1-2 4 0 4 0-1-1 1-1 3-2-1 0-1-1-3-1-4-1 2 0-3-2-1 0-2 0-1 0-4 1-7-1-4-1-3 0-2-1 2 0-3 0 0-2 1-2 2-1 5-1-1 2zM159 32l3 1 3-1 1 1-2 1 3 1 0 2-4 0-2 0-1 0-5-2 0-1 4 1-2-2 2-1zM647 34l-3 0-4-1 2-1 2 0 3 1 0 1zM174 34l-3 2-2 0-1-2 0-1 1-1 2 0 4 0 4 0-3 2-2 0zM119 37l-5 1-1-1-5-1 1 0 1-2 2-1-2-2 7 0 3 1 5 0 2 0 2 1-3 1-4 1-3 1 0 1zM661 30l-2 1-3-1-4 0 1-1 3 0 5 1zM173 30l-1 1-3 0-3-1 1-1 3 0 2 0 1 1zM650 29l-1 1-8 0-3 1-4-2 1-1 3 0 5 0 7 1zM163 27l2 0 0 2-1 1-4 0-2 0 0-1-3 0 0-2 2 0 3 0 3 0zM144 28l2 0 2 0 1 1-2 1-6 0-5 1-3 0-1 0 4-1-9 0-2 0 2-2 2-1 6 1 3 1 4 0-3-2 2-1 2 1 1 1zM475 39l-1 0-7-1-4-1 0-1 2 0 0-2 4-1-2-1 5-1-1-1 5-1 6-2 7 0 3-1 4 0 2 1-2 1-7 1-6 0-6 2-3 2-3 2 0 2 4 2zM171 26l2 0 4 0 2 1-1 1 2 0 2 1 2 0 3 0 3 0 4-1 4 1 2 0 0 1-1 1-3 0-2 0-6 0-4 0-4 0-5-1-1-1 0-1-2-1-4 0-2-1 1 0 4 0zM128 25l-1 1-1 1-2 0-4 1-3 0-3 0 4-2 4-1 3 0 3 0zM172 25l-1 0-3 0-1-1 4 0 2 1-1 0zM140 25l-4 0-3 0 2-1 2 0 3 0 0 1zM409 24l-4 1-4 0 2-1-1-1 4 0 1 1 2 0zM141 23l-3 0-3 0 2-1 1 0 3 1zM168 24l-3 0-1 0-1-1 0-1 2 0 1 0 3 1-1 1zM160 23l1 1-4 0-3-1-4 0 2 0-3-1 0-1 4 1 5 0 2 1zM570 23l-11 1 4-2 1-1 2 0 5 2-1 0zM397 21l6 1-5 1-1 1-2 1-1 1-2 0-4-1 1 0-3-1-4-2-1-1 5-1 1 1 3 0 1-1 3 0 3 1zM411 19l4 1-3 1-6 0-6 0 0-1-3 0-2-1 6 0 3 0 2 0 5 0zM462 19l-2 0-2 0 0 1-3 0-2 0 1-1-4 0 4-1 3 0 0 1 1-1 2 0 3 1-1 0zM560 22l-4 0-6 0-3-1-2-1-3-1 6-1 4-1 4 2 4 1 0 2zM186 21l2 0-2 1-4 1-4 1-4-1-2-1 2-1-4 0-2 0-1-1 1-1 1-1 2 0 4-1 3 2 3 0 3 0 2 2zM223 14l5 0 5 0 3 1-5 1-5 1-1 0 4 0-5 1-3 1-3 1-4 1-2 0-6 0 3 1-1 0 1 1-2 1-3 0-1 1-3 1 1 0 3 0-5 2-5-1-6 0-3 0-4 0 0-1 3 0-1-2 2 0 5 1-3-1-3-1 2-1 3 0 1-1-3 0-1-2 6 1 1 0 3-1-4 0-7 0-4-1-1-1-3 0 0-1 3 0 2 0 4-1 3 0 2 0 3 0 1-1 3 0 3 0 6 0 2 0 5 0 5 0 4 0zM306 13l12 2-3 0-8 0-11 1 1 0 7 0 6 0 4 0 2 1-2 1 5-1 9-1 6 1 2 0-9 2-1 0-6 1 5 0-3 1-1 1 0 3 2 1-3 0-3 1 3 1 1 2-2 0 2 1-4 1 2 0-1 1-2 0-3 0 2 2 0 1-4-1-1 0 3 1 3 1 0 2-3 0-2-1-2-1 1 1-3 2 6 0 2 0-5 1-5 2-6 1-3 0-2 1-2 2-5 1-1 0-3 1-3 0-1 1 0 2-1 1-4 2 1 1-1 2-1 2-3 0-3-2-4 0-1-1-2-2-3-2-1-2-1-1-2-2 0-2-1 0 2-3 3 0 1-1 0-2-2 1-1 0-2 0-2 0-1-2 1-1 2 0 4 1-3-1-2-1-2 0-2 0 3-2-2-1-1-1-3-2-2-1 0-1-6-1-4 0-5 0-5 0-2-1-4-1 5-1 4 0-8 0-5-1 1-1 7-1 8-1 0-1-5 0 2-1 7-1 3-1-1-1 4 0 7 0 6 0 2 0 5-1 5 1 3 0 4 1-5-1 0-1 7-1 7 0 3-1 7 0 16 0z';
 // ---------- storage ----------
 const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
@@ -1707,20 +1717,6 @@ function galPlaneTicks(L, X, Y, rA, rB) {
   });
   return s + '</g>';
 }
-// Convergence halo: when the mean and interpolated perigee stand within 3°, they are drawn as one glyph with a dot per estimate.
-function periMerge(list) {
-  if (!list) return list;
-  const m = list.find(p => p.id === 'peri_mean'), i = list.find(p => p.id === 'peri_interp');
-  if (!m || !i || E.sep(m.lon, i.lon) > 3) return list;
-  const merged = Object.assign({}, m, { conv: [m, i].map(p => ({ id: p.id, key: p.key, lon: p.lon })) });
-  return list.filter(p => p !== m && p !== i).concat([merged]);
-}
-function convDots(p, x, y) {
-  if (!p.conv) return '';
-  const n = p.conv.length;
-  return p.conv.map((m, k) => { const a = (-90 + (k - (n - 1) / 2) * 34) * Math.PI / 180; return `<circle cx="${f1(x + 15.5 * Math.cos(a))}" cy="${f1(y + 15.5 * Math.sin(a))}" r="2.6" fill="var(--rose)" stroke="var(--bg)" stroke-width=".8" pointer-events="none"/>`; }).join('');
-}
-const convTitle = p => p.conv ? `Lunar perigee: ${p.conv.length} estimates within 3°: ${p.conv.map(m => `${m.id === 'peri_mean' ? 'mean' : 'interpolated'} ${posShort(m.lon)}`).join('; ')}` : '';
 // ---------- chips ----------
 function dsChips() {
   if (!S.advanced) return '';
@@ -1765,7 +1761,7 @@ function deepSkyPositionsBox() {
   if (S.perigee) {
     const ids = PERI_IDS.filter(id => NAT[id]), rows = ids.map((id, i) => tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(NAT[id].trop), posShort(NAT[id].sid), orbFmt(E.sep(NAT[id].trop, NAT[id === 'peri_mean' ? 'lilith_mean' : 'lilith_interp'].trop))], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`));
     h += box('Lunar perigee (Priapus)', table(['Point', 'Tropical', 'Sidereal', 'From its Black Moon'], rows) +
-      GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. The interpolated perigee is found as the interpolated Black Moon is: from the Moon\'s longitude at the perigee passages before and after the moment, interpolated in time, so it need not be exactly opposite the interpolated Black Moon. When the two perigees fall within 3° of each other the wheel draws one glyph with a dot for each.'));
+      GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. The interpolated perigee is found as the interpolated Black Moon is: from the Moon\'s longitude at the perigee passages before and after the moment, interpolated in time, so it need not be exactly opposite the interpolated Black Moon. When the two perigees fall within 3° of each other the convergence halo draws them as one glyph with a dot for each, as it does for the Black Moons and the nodes.'));
   }
   return h;
 }
@@ -1861,11 +1857,10 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(s => s.num === S.station) : null;
   let s = `<line x1="${f1(X(p.lon, tickR))}" y1="${f1(Y(p.lon, tickR))}" x2="${f1(X(p.lon, tickR + tickDir * 7))}" y2="${f1(Y(p.lon, tickR + tickDir * 7))}" stroke="${col}" stroke-width="1.4" pointer-events="none" opacity="${dim ? .3 : 1}"/>`;
   s += `<line x1="${f1(X(p.lon, tickR + tickDir * 7))}" y1="${f1(Y(p.lon, tickR + tickDir * 7))}" x2="${f1(x)}" y2="${f1(y)}" stroke="${col}" stroke-width=".6" opacity="${dim ? .15 : .45}" pointer-events="none"/>`;
-  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${p.conv ? esc(convTitle(p)) : esc(p.name || nm(p.id)) + ' ' + posShort(p.lon)}</title>`;
+  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
   if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="16.5" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
   if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${14.5 + i * 3.2}" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
   s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : col}" stroke-width="${selected ? 2 : 1.1}"/>`;
-  s += convDots(p, x, y);
   const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
   s += `<text x="${f1(x)}" y="${f1(y + (isTxt ? 0 : .5))}" fill="${col}" font-size="${isTxt ? 8.5 : 13.5}" ${isTxt ? 'font-family="var(--mono)" font-weight="700"' : ''} text-anchor="middle" dominant-baseline="central" pointer-events="none">${g}${isTxt ? '' : '︎'}</text>`;
   if (SUB[p.id]) s += `<text x="${f1(x + 8.5)}" y="${f1(y + 9)}" fill="${col}" font-size="7.5" font-family="var(--mono)" font-weight="700" pointer-events="none">${SUB[p.id]}</text>`;
@@ -2142,7 +2137,7 @@ function wheelSVG(L) {
   const asc = L.asc == null ? 0 : L.asc;
   const ang = lon => (180 + (lon - asc)) * Math.PI / 180;
   const X = (lon, r) => cx + r * Math.cos(ang(lon)), Y = (lon, r) => cy - r * Math.sin(ang(lon));
-  const T = threadIds(); const STW = S.threads.stars && starsFrame(L); let s = `<svg viewBox="${STW ? (S.alfonsine ? '-225 -225 1170 1170' : '-185 -185 1090 1090') : `0 0 ${W} ${W}`}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
+  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); let s = `<svg viewBox="${STW ? (S.alfonsine ? '-225 -225 1170 1170' : '-185 -185 1090 1090') : `0 0 ${W} ${W}`}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
   s += SERP_DEFS;
   s += `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="${rZo}" fill="var(--panel2)" stroke="var(--line2)"/><circle cx="${cx}" cy="${cy}" r="${rZi}" fill="var(--panel)" stroke="var(--line2)"/>`;
   for (let i = 0; i < 12; i++) {
@@ -2156,6 +2151,7 @@ function wheelSVG(L) {
   if (S.threads.serpent) s += serpentRing(L, X, Y, rZi, rZo);
   if (S.decans) s += decanRing(X, Y, rZo - 12, rZo);
   s += galPlaneTicks(L, X, Y, rZi, rZo);
+  s += antisciaTicks(L, X, Y, rZi);
   if (STW) s += starsRing(L, X, Y);
   // houses
   if (L.cusps) {
@@ -2181,6 +2177,8 @@ function wheelSVG(L) {
     const hl = T.any && (T.set.has(a.aid || a.a) || T.set.has(a.b));
     s += sw(A1, B1, a.type, T.any ? (hl ? .95 : .1) : .68, a);
   });
+  if (FA) s += figChordsSVG(FA, posOf, X, Y, rAsp);
+  if (L.outer) s += angleLockSVG(L, X, Y, rAsp, rZo);
   // the serpent's body, from Rahu to Ketu of the chart's own serpent
   if (S.threads.serpent) {
     const ring = L.name === 'return' ? L.outer : L.inner;
@@ -2188,8 +2186,9 @@ function wheelSVG(L) {
     if (ra && ke) s += serpentBody(X(ra.lon, rAsp - 8), Y(ra.lon, rAsp - 8), X(ke.lon, rAsp - 8), Y(ke.lon, rAsp - 8), cx, cy);
   }
   // points
-  if (L.outer) layoutTracks(periMerge(L.outer), outerTracks, 25).forEach(q => { s += pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1); });
-  layoutTracks(periMerge(L.inner), innerTracks, 25).forEach(q => { s += pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1); });
+  const cw = (q, html, r) => q.p.conv ? `<g class="convg" tabindex="0" role="group" aria-label="${esc(convAria(q.p))}">${html}${convDecor(q, X, Y, r)}</g>` : html;
+  if (L.outer) layoutTracks(convMerge(L.outer), outerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1), outerTracks[q.t]); });
+  layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
   return s + `</svg>`;
 }
 // ---------- North Indian diamond ----------
@@ -2263,7 +2262,7 @@ function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
   const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && tu() ? '<p class="empty" role="note">The diamond chart is drawn from the rising sign, which needs the birth time. Use the wheel, or add the time with Edit.</p>' : v === 'diamond' ? diamondSVG(L) : wheelSVG(L));
-  return `<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
+  return `${v === 'wheel' ? figPillsHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;
@@ -2609,6 +2608,194 @@ function syncAnim3D() {
   };
   ANIM3D = requestAnimationFrame(tick);
 }
+// ---------- aspect figures (ported from v6.11): detection, wheel pills, spotlight ----------
+const FIG_LAYERS = ['tropical', 'sidereal', 'composite'];
+const FIG_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'node_true', 'chiron'];
+const FIG_ORB = { 0: 8, 60: 5, 90: 7, 120: 7, 150: 3, 180: 8 };
+const FIG_EL = ['Fire', 'Earth', 'Air', 'Water'], FIG_MOD = ['Cardinal', 'Fixed', 'Mutable'];
+const figAsp = (a, b, ang) => { const s = Math.abs(E.norm(a - b + 180) - 180), o = Math.abs(s - ang); return o <= FIG_ORB[ang] ? o : null; };
+const figMajor = (vals, list) => { const c = {}; vals.forEach(v => { c[v] = (c[v] || 0) + 1; }); const top = Object.entries(c).sort((x, y) => y[1] - x[1])[0]; return top && top[1] > vals.length / 2 ? list[+top[0]] : ''; };
+function findFigures(L) {
+  if (!L || !FIG_LAYERS.includes(L.name) || !L.inner) return [];
+  const P = L.inner.filter(p => FIG_IDS.includes(p.id)), n = P.length, lon = P.map(p => p.lon), out = [], R = (i, j, ang) => figAsp(lon[i], lon[j], ang);
+  const fig = (type, idx, orbs, extra) => { const ids = idx.map(i => P[i].id), signs = idx.map(i => Math.floor(E.norm(lon[i]) / 30)); return Object.assign({ type, ids, keys: idx.map(i => P[i].key), orb: Math.min(...orbs), edges: [], el: figMajor(signs.map(s => s % 4), FIG_EL), mod: figMajor(signs.map(s => s % 3), FIG_MOD) }, extra || {}); };
+  const tri = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) { const a = R(i, j, 120), b = R(j, k, 120), c = R(i, k, 120); if (a != null && b != null && c != null) tri.push([i, j, k, [a, b, c]]); }
+  tri.forEach(([i, j, k, o]) => out.push(fig('Grand Trine', [i, j, k], o, { edges: [[i, j, 120], [j, k, 120], [i, k, 120]] })));
+  tri.forEach(([i, j, k, o]) => { for (let t = 0; t < n; t++) { if ([i, j, k].includes(t)) continue; for (const [x, y, z] of [[i, j, k], [j, i, k], [k, i, j]]) { const op = R(t, x, 180), s1 = R(t, y, 60), s2 = R(t, z, 60); if (op != null && s1 != null && s2 != null) out.push(fig('Kite', [x, y, z, t], o.concat([op, s1, s2]), { apex: P[x].id, tail: P[t].id, edges: [[i, j, 120], [j, k, 120], [i, k, 120], [t, x, 180], [t, y, 60], [t, z, 60]] })); } } });
+  const opp = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const o = R(i, j, 180); if (o != null) opp.push([i, j, o]); }
+  const crosses = [];
+  for (let a = 0; a < opp.length; a++) for (let b = a + 1; b < opp.length; b++) {
+    const [i, j, o1] = opp[a], [k, l, o2] = opp[b]; if (new Set([i, j, k, l]).size < 4) continue;
+    const sq = [R(i, k, 90), R(k, j, 90), R(j, l, 90), R(l, i, 90)];
+    if (sq.every(x => x != null)) { crosses.push([i, j, k, l]); out.push(fig('Grand Cross', [i, k, j, l], [o1, o2].concat(sq), { edges: [[i, j, 180], [k, l, 180], [i, k, 90], [k, j, 90], [j, l, 90], [l, i, 90]] })); continue; }
+    for (const [p, q] of [[k, l], [l, k]]) { const t1 = R(i, p, 120), s1 = R(i, q, 60), t2 = R(j, q, 120), s2 = R(j, p, 60); if (t1 != null && s1 != null && t2 != null && s2 != null) out.push(fig('Mystic Rectangle', [i, p, j, q], [o1, o2, t1, s1, t2, s2], { edges: [[i, j, 180], [p, q, 180], [i, p, 120], [i, q, 60], [j, q, 120], [j, p, 60]] })); }
+  }
+  opp.forEach(([i, j, o]) => { for (let k = 0; k < n; k++) { if (k === i || k === j) continue; const a = R(k, i, 90), b = R(k, j, 90); if (a != null && b != null && !crosses.some(c => [i, j, k].every(x => c.includes(x)))) out.push(fig('T-square', [i, j, k], [o, a, b], { apex: P[k].id, edges: [[i, j, 180], [k, i, 90], [k, j, 90]] })); } });
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const s = R(i, j, 60); if (s == null) continue; for (let k = 0; k < n; k++) { if (k === i || k === j) continue; const a = R(k, i, 150), b = R(k, j, 150); if (a != null && b != null) out.push(fig('Yod', [i, j, k], [s, a, b], { apex: P[k].id, edges: [[i, j, 60], [k, i, 150], [k, j, 150]] })); } }
+  const bySign = {}; L.inner.filter(p => FIG_IDS.slice(0, 10).includes(p.id)).forEach(p => { const s = Math.floor(E.norm(p.lon) / 30); (bySign[s] = bySign[s] || []).push(p); });
+  Object.entries(bySign).forEach(([s, ps]) => { if (ps.length >= 3) { const ls = ps.map(p => E.norm(p.lon - s * 30)); out.push({ type: 'Stellium', ids: ps.map(p => p.id), keys: ps.map(p => p.key), orb: Math.max(...ls) - Math.min(...ls), span: true, sign: +s, edges: [], el: '', mod: '' }); } });
+  out.forEach(f => { f.edges = f.edges.map(([x, y, ang]) => [P[x].id, P[y].id, ang]); f.key = f.type + ':' + f.ids.slice().sort().join(','); f.name = f.type === 'Stellium' ? `Stellium in ${SIGNS[f.sign]}` : f.type === 'Grand Cross' || f.type === 'T-square' ? `${f.mod ? f.mod + ' ' : ''}${f.type}` : ['Grand Trine', 'Kite'].includes(f.type) ? `${f.el ? f.el + ' ' : ''}${f.type}` : f.type; });
+  const seen = new Set(); return out.filter(f => !seen.has(f.key) && seen.add(f.key)).sort((a, b) => ['Grand Cross', 'Kite', 'Mystic Rectangle', 'Grand Trine', 'T-square', 'Yod', 'Stellium'].indexOf(a.type) - ['Grand Cross', 'Kite', 'Mystic Rectangle', 'Grand Trine', 'T-square', 'Yod', 'Stellium'].indexOf(b.type) || a.orb - b.orb);
+}
+const figList = L => { const k = (CUR ? CUR.id : '') + '|' + L.name + '|' + (L.inner || []).map(p => p.key + p.lon.toFixed(3)).join(); if (figList.k !== k) { figList.k = k; figList.v = findFigures(L); } return figList.v; };
+const figActive = L => S.fig ? figList(L).find(f => f.key === S.fig) || null : null;
+function figPillsHTML(L) {
+  const fs = figList(L); if (!fs.length) return '';
+  return `<div class="figpills" role="group" aria-label="Aspect figures">${fs.map(f => { const on = S.fig === f.key; return `<button type="button" class="chip fig ${on ? 'on' : ''}" data-fig="${esc(f.key)}" aria-pressed="${on}" title="${esc(f.ids.map(nm).join(', '))}">${esc(f.name)} · ${f.ids.length} pts · ${f.span ? 'span ' : ''}${orbFmt(f.orb)}</button>`; }).join('')}</div>`;
+}
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-fig]'); if (!t) return; S.fig = S.fig === t.dataset.fig ? null : t.dataset.fig; REFOCUS = KEEP = `[data-fig="${t.dataset.fig}"]`; render(); });
+// chords of the spotlit figure, drawn over the dimmed wheel
+function figChordsSVG(F, posOf, X, Y, r) {
+  const col = { 60: 'var(--blue)', 90: 'var(--rose)', 120: 'var(--teal)', 150: 'var(--muted)', 180: 'var(--rose)' };
+  return '<g pointer-events="none">' + F.edges.map(([a, b, ang]) => { const A = posOf[F.keys[F.ids.indexOf(a)]], B = posOf[F.keys[F.ids.indexOf(b)]]; return A == null || B == null ? '' : `<line x1="${f1(X(A, r))}" y1="${f1(Y(A, r))}" x2="${f1(X(B, r))}" y2="${f1(Y(B, r))}" stroke="${col[ang]}" stroke-width="3" stroke-linecap="round" ${ang === 150 ? 'stroke-dasharray="6 4"' : ''}/>`; }).join('') + '</g>';
+}
+// the reading names each figure as a whole
+function figuresReadingHTML(L) {
+  const fs = figList(L); if (!fs.length) return '';
+  const nmL = ids => andList(ids.map(id => esc(nm(id))));
+  const say = f => {
+    const o = `${f.span ? 'within ' : 'tightest orb '}${orbFmt(f.orb)}`;
+    if (f.type === 'Kite') return `<strong>${esc(f.name)}</strong>: ${nmL(f.ids.slice(0, 3))} form a grand trine; ${esc(nm(f.tail))} opposes ${esc(nm(f.apex))} and sextiles the other two, giving the triangle a spine that points through ${esc(nm(f.apex))} (${o}).`;
+    if (f.type === 'Grand Trine') return `<strong>${esc(f.name)}</strong>: ${nmL(f.ids)} stand in a closed triangle of trines (${o}).`;
+    if (f.type === 'T-square') return `<strong>${esc(f.name)}</strong>: ${esc(nm(f.ids[0]))} opposes ${esc(nm(f.ids[1]))}, and ${esc(nm(f.apex))} squares both, taking the tension of the opposition at the apex (${o}).`;
+    if (f.type === 'Grand Cross') return `<strong>${esc(f.name)}</strong>: ${nmL(f.ids)} form two oppositions locked by four squares (${o}).`;
+    if (f.type === 'Yod') return `<strong>Yod</strong>: ${nmL(f.ids.slice(0, 2))} are sextile, and both are quincunx ${esc(nm(f.apex))} at the apex (${o}).`;
+    if (f.type === 'Mystic Rectangle') return `<strong>Mystic Rectangle</strong>: ${nmL(f.ids)} form two oppositions joined by trines and sextiles (${o}).`;
+    return `<strong>${esc(f.name)}</strong>: ${nmL(f.ids)} gather in one sign (${o}).`;
+  };
+  return `<h4>Figures</h4><ul>${fs.map(f => `<li><a href="#" data-fig="${esc(f.key)}">${say(f)}</a></li>`).join('')}</ul>` + GUESS_S('patterns', 'Figures are found among the planets, Chiron, the mean Black Moon and the true node, with orbs of 8° for conjunctions and oppositions, 7° for trines and squares, 5° for sextiles and 3° for quincunxes; a stellium is three or more of the ten planets in one sign. Element or modality is named when most members share it. A T-square that is part of a grand cross is not listed separately.');
+}
+// ---------- convergence halo (ported from v6.12): Black Moons, nodes and lunar perigees within 3° drawn as one glyph ----------
+const CONV_GROUPS = [['lilith_mean', 'lilith_interp', 'lilith_true'], ['node_true', 'node_mean'], ['snode_true', 'snode_mean'], ['peri_mean', 'peri_interp']];
+const CONV_SHORT = { lilith_mean: 'mean', lilith_interp: 'interpolated', lilith_true: 'true', node_true: 'true', node_mean: 'mean', snode_true: 'true', snode_mean: 'mean', peri_mean: 'mean', peri_interp: 'interpolated' };
+const convSep = (a, b) => Math.abs(E.norm(a - b + 180) - 180);
+function convMerge(list) {
+  if (!list) return list;
+  let out = list.slice();
+  for (const g of CONV_GROUPS) {
+    const mem = out.filter(p => g.includes(p.id)); if (mem.length < 2) continue;
+    let best = null;
+    const subsets = mem.length === 3 ? [mem, [mem[0], mem[1]], [mem[0], mem[2]], [mem[1], mem[2]]] : [mem];
+    for (const sub of subsets) { const ok = sub.every(a => sub.every(b => convSep(a.lon, b.lon) <= 3)); if (ok && (!best || sub.length > best.length)) best = sub; }
+    if (!best) continue;
+    const rep = best.slice().sort((a, b) => g.indexOf(a.id) - g.indexOf(b.id))[0];
+    const merged = Object.assign({}, rep, { conv: best.map(p => ({ id: p.id, key: p.key, lon: p.lon })) });
+    out = out.filter(p => !best.includes(p)).concat([merged]);
+  }
+  return out;
+}
+function convDecor(q, X, Y, r) {
+  const p = q.p; if (!p.conv) return '';
+  const x = X(q.a, r), y = Y(q.a, r), n = p.conv.length;
+  let s = p.conv.map((m, i) => { const a = (-90 + (i - (n - 1) / 2) * 34) * Math.PI / 180; return `<circle cx="${f1(x + 17 * Math.cos(a))}" cy="${f1(y + 17 * Math.sin(a))}" r="2.6" fill="${ptColor(m, {}, false)}" stroke="var(--bg)" stroke-width=".8" pointer-events="none"/>`; }).join('');
+  const w = 168, h = 18 * n + 22, bx = x > 470 ? x - w - 20 : x + 20, by = Math.max(4, Math.min(716 - h, y - h / 2));
+  const title = p.id.startsWith('lilith') ? 'Black Moon' : p.id.startsWith('peri_') ? 'Lunar Perigee' : p.id.startsWith('snode') ? 'South Node' : 'North Node';
+  s += `<g class="convx" pointer-events="none"><rect x="${f1(bx)}" y="${f1(by)}" width="${w}" height="${h}" rx="8" fill="var(--panel)" stroke="var(--line2)"/><text x="${f1(bx + 10)}" y="${f1(by + 15)}" font-size="10" font-family="var(--sans)" fill="var(--muted)">${title}: ${n} within 3°</text>`;
+  p.conv.forEach((m, i) => { s += `<text x="${f1(bx + 10)}" y="${f1(by + 33 + i * 18)}" font-size="12" font-family="var(--mono)" fill="${ptColor(m, {}, false)}">${GLYPH[m.id] || ''}&#xFE0E; ${CONV_SHORT[m.id]} ${esc(posShort(m.lon))}</text>`; });
+  return s + '</g>';
+}
+const convAria = p => p.conv ? `${p.conv.length} points within 3 degrees: ${p.conv.map(m => `${nm(m.id)} ${posShort(m.lon)}`).join('; ')}` : '';
+// ---------- angle-lock badges (ported from v6.13): an outer-chart angle within 3° of an inner angle or planet ----------
+const LOCK_ORB = 3;
+function lockNames(L) {
+  if (L.name === 'synastry') { const pb = L.partner; return [`${(pb && pb.rec && pb.rec.name) || 'Chart B'}'s`, `${(CUR && CUR.name) || 'Chart A'}'s`]; }
+  return ({ transits: ['Transiting', 'natal'], progressed: ['Progressed', 'natal'], solararc: ['Solar arc', 'natal'], return: ['Natal', 'return'], draconic: ['Natal', 'draconic'] })[L.name] || ['Outer', 'inner'];
+}
+function angleLocks(L) {
+  if (!L.outer) return [];
+  const ang = list => { const o = []; const a = list.find(p => p.id === 'asc'), m = list.find(p => p.id === 'mc'); if (a) o.push(['AC', a.lon], ['DC', E.norm(a.lon + 180)]); if (m) o.push(['MC', m.lon], ['IC', E.norm(m.lon + 180)]); return o; };
+  const outA = ang(L.outer); if (!outA.length) return [];
+  const inA = ang(L.inner).map(([n, l]) => ({ label: n, lon: l, angle: true }));
+  const inP = L.inner.filter(p => !['asc', 'mc'].includes(p.id) && !p.id.startsWith('lot_') && !p.id.startsWith('apo_') && !p.id.startsWith('pan_') && !p.id.startsWith('pdn_')).map(p => ({ label: nm(p.id), lon: p.lon, id: p.id }));
+  const [on, inn] = lockNames(L), out = [];
+  outA.forEach(([n, l]) => inA.concat(inP).forEach(t => { const d = Math.abs(E.norm(l - t.lon + 180) - 180); if (d <= LOCK_ORB) out.push({ angle: n, lon: l, target: t, orb: d, text: `${on} ${n} on ${inn} ${t.label} · ${orbFmt(d)}` }); }));
+  return out.sort((a, b) => a.orb - b.orb);
+}
+function angleLockSVG(L, X, Y, r0, r1) {
+  const lk = angleLocks(L); if (!lk.length) return '';
+  const byAng = {}; lk.forEach(x => { (byAng[x.angle] = byAng[x.angle] || []).push(x); });
+  let s = '<g class="locks">';
+  Object.values(byAng).forEach(xs => {
+    const l = xs[0].lon, bx = X(l, r1 - 7), by = Y(l, r1 - 7), tip = xs.map(x => x.text).join('\n');
+    s += `<line x1="${f1(X(l, r0))}" y1="${f1(Y(l, r0))}" x2="${f1(X(l, r1 - 14))}" y2="${f1(Y(l, r1 - 14))}" stroke="var(--gold)" stroke-width="1" stroke-dasharray="1.5 4" opacity=".55" pointer-events="none"/>`;
+    s += `<g tabindex="0" role="img" aria-label="${esc(tip)}" style="cursor:help"><title>${esc(tip)}</title><circle cx="${f1(bx)}" cy="${f1(by)}" r="8" fill="var(--panel)" stroke="var(--gold)" stroke-width="1"/><rect x="${f1(bx - 3.5)}" y="${f1(by - .5)}" width="7" height="5" rx="1" fill="var(--gold)"/><path d="M${f1(bx - 2.2)} ${f1(by - .5)} v-1.6 a2.2 2.2 0 0 1 4.4 0 v1.6" fill="none" stroke="var(--gold)" stroke-width="1.1"/></g>`;
+  });
+  return s + '</g>';
+}
+function angleLockReading(L) {
+  const lk = angleLocks(L); if (!lk.length) return '';
+  return `<h4>Angle locks</h4><ul>${lk.map(x => `<li><strong>${esc(x.text.split(' · ')[0])}</strong> <span class="mono tiny">${orbFmt(x.orb)}</span></li>`).join('')}</ul>` + GUESS_S('anglelock', `An angle of the outer chart (Ascendant, Descendant, Midheaven or IC) within ${LOCK_ORB}° of an angle or planet of the inner chart, by conjunction only.`);
+}
+// ---------- hover-to-illuminate (ported from v6.14): an aspect named in the text lights its glyphs and chord on the wheel ----------
+function hlPair(el) {
+  if (el.dataset.natasp) { const a = NATAL_ASPECTS.find(x => x.id === el.dataset.natasp); return a ? [a.p1, a.p2, a.type] : null; }
+  try { const v = JSON.parse(el.dataset.asp); return Array.isArray(v) ? v : null; } catch (e) { return null; }
+}
+function hlClear() { document.querySelectorAll('.hl-on').forEach(s => s.classList.remove('hl-on')); document.querySelectorAll('.wheelwrap .hl').forEach(e => e.classList.remove('hl')); }
+function hlApply(el) {
+  const svg = document.querySelector('.wheelwrap svg[role="img"]'), pr = hlPair(el); if (!svg || !pr) return;
+  hlClear();
+  const [a, b, type] = pr, keys = new Set();
+  [a, b].forEach(x => { if (String(x).includes(':')) keys.add(x); else ['n:', 'o:'].forEach(p => keys.add(p + x)); });
+  let hit = 0;
+  svg.querySelectorAll('.pt[data-key]').forEach(g => { if (keys.has(g.dataset.key)) { g.classList.add('hl'); hit++; } });
+  svg.querySelectorAll('line.asp[data-asp]').forEach(l => { try { const v = JSON.parse(l.dataset.asp); if (v[2] === type && ((v[0] === a && v[1] === b) || (v[0] === b && v[1] === a))) { l.classList.add('hl'); hit++; } } catch (e) { } });
+  if (hit) svg.classList.add('hl-on');
+}
+const hlTarget = ev => { const t = ev.target.closest && ev.target.closest('[data-natasp],[data-asp]'); return t && !t.closest('svg') ? t : null; };
+document.addEventListener('pointerover', ev => { if (ev.pointerType === 'touch') return; const t = hlTarget(ev); if (t) hlApply(t); });
+document.addEventListener('pointerout', ev => { const t = hlTarget(ev); if (t && !(ev.relatedTarget && t.contains(ev.relatedTarget))) hlClear(); });
+document.addEventListener('focusin', ev => { const t = hlTarget(ev); if (t) hlApply(t); });
+document.addEventListener('focusout', ev => { if (hlTarget(ev)) hlClear(); });
+// ---------- antiscia and declination layer (ported from v6.15; toggle S.antiscia, off by default, Advanced) ----------
+// helpers from the v6 world rings: mean obliquity of date, ecliptic to declination, a planet's ecliptic latitude at birth
+const wOblq = d => 23.4392911 - 0.0130042 * ((d.getTime() / 864e5 + 2440587.5 - 2451545) / 36525);
+const eclToDec = (lon, lat, d) => { const r = Math.PI / 180, e = wOblq(d) * r, l = lon * r, b = (lat || 0) * r; return Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)) / r; };
+const CR_BODY = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
+const crLat = id => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat', id, () => E.bodyEcl(CR_BODY[id], BIRTH.date).lat) : 0;
+S_RAW.antiscia = store.get('antiscia', false); Object.defineProperty(S, 'antiscia', { get: () => (S.advanced ? S_RAW.antiscia : false), set: v => { S_RAW.antiscia = v; }, enumerable: true });
+const ANT_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'node_true', 'snode_true', 'asc', 'mc'];
+const ANT_ORB = 1;
+const antIds = () => ANT_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
+const antSep = (a, b) => Math.abs(E.norm(a - b + 180) - 180);
+const antNodePair = (a, b) => a.includes('node') && b.includes('node');
+function antisciaData() {
+  return jyMemo('antiscia', '', () => {
+    const ids = antIds(), d = BIRTH.date, eps = wOblq(d), dec = {};
+    ids.forEach(id => { dec[id] = eclToDec(NAT[id].trop, crLat(id), d); });
+    const ant = [], par = [];
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      const a = ids[i], b = ids[j]; if (antNodePair(a, b)) continue;
+      const o1 = antSep(E.norm(180 - NAT[a].trop), NAT[b].trop), o2 = antSep(E.norm(360 - NAT[a].trop), NAT[b].trop);
+      if (o1 <= ANT_ORB) ant.push({ a, b, kind: 'antiscion', orb: o1 }); if (o2 <= ANT_ORB) ant.push({ a, b, kind: 'contra-antiscion', orb: o2 });
+      const p = Math.abs(dec[a] - dec[b]), c = Math.abs(dec[a] + dec[b]);
+      if (p <= ANT_ORB) par.push({ a, b, kind: 'parallel', orb: p }); if (c <= ANT_ORB) par.push({ a, b, kind: 'contra-parallel', orb: c });
+    }
+    const oob = ids.filter(id => CR_BODY[id] && id !== 'sun' && Math.abs(dec[id]) > eps);
+    return { ids, dec, eps, ant: ant.sort((x, y) => x.orb - y.orb), par: par.sort((x, y) => x.orb - y.orb), oob };
+  });
+}
+function antisciaBox() {
+  const D = antisciaData(), g = id => glyphHTML(id) + ' ' + esc(nm(id)), hit = new Set(D.ant.flatMap(x => [x.a, x.b]));
+  const rows = D.ids.map(id => tr([g(id), posShort(NAT[id].trop), posShort(E.norm(180 - NAT[id].trop)), posShort(E.norm(360 - NAT[id].trop)), `${D.dec[id] >= 0 ? '+' : '−'}${Math.abs(D.dec[id]).toFixed(2)}°${D.oob.includes(id) ? ' <b class="rose">out of bounds</b>' : ''}`], hit.has(id) ? 'class="cur"' : ''));
+  const li = (xs, f) => xs.length ? `<ul>${xs.map(f).join('')}</ul>` : '<p class="muted small">None within 1°.</p>';
+  let h = table(['Point', 'Position', 'Antiscion', 'Contra-antiscion', 'Declination'], rows);
+  h += `<h4>Antiscia and contra-antiscia within 1°</h4>` + li(D.ant, x => `<li>${g(x.a)} ${x.kind === 'antiscion' ? 'mirrors' : 'contra-mirrors'} ${g(x.b)}: ${x.kind} <span class="mono tiny">${orbFmt(x.orb)}</span></li>`);
+  h += `<h4>Parallels and contra-parallels within 1°</h4>` + li(D.par, x => `<li>${g(x.a)} ${x.kind} ${g(x.b)} <span class="mono tiny">${orbFmt(x.orb)}</span></li>`);
+  h += `<h4>Out of bounds</h4>` + (D.oob.length ? `<p>${andList(D.oob.map(g))}: declination beyond the Sun's greatest declination for the date (±${D.eps.toFixed(2)}°).</p>` : `<p class="muted small">No planet beyond ±${D.eps.toFixed(2)}°.</p>`);
+  return box('Antiscia and declination', h + GUESS_S('antiscia', 'Antiscia mirror each point across the Cancer–Capricorn axis (180° − λ), contra-antiscia across the Aries–Libra axis (360° − λ), in the tropical zodiac. Mirrors are counted within 1°.') + GUESS_S('decl', 'Declinations use each planet\'s ecliptic latitude at birth; the nodes, the mean Black Moon and the angles are taken on the ecliptic. Parallels and contra-parallels are counted within 1°. A planet is out of bounds when its declination exceeds the obliquity of the ecliptic for the birth date.'));
+}
+function antisciaTicks(L, X, Y, r) {
+  if (!S.antiscia || L.name !== 'tropical' || !BIRTH) return '';
+  const D = antisciaData(), hit = new Set(D.ant.map(x => x.a + '|' + x.b + '|' + x.kind));
+  let s = '<g pointer-events="none">';
+  D.ids.forEach(id => [[E.norm(180 - NAT[id].trop), 'var(--gold)', 'antiscion', ''], [E.norm(360 - NAT[id].trop), 'var(--violet)', 'contra-antiscion', '2 2']].forEach(([l, c, k, da]) => {
+    const strong = D.ant.some(x => (x.a === id || x.b === id) && x.kind === k && antSep(l, NAT[x.a === id ? x.b : x.a].trop) <= ANT_ORB);
+    s += `<line x1="${f1(X(l, r))}" y1="${f1(Y(l, r))}" x2="${f1(X(l, r - (strong ? 14 : 8)))}" y2="${f1(Y(l, r - (strong ? 14 : 8)))}" stroke="${c}" stroke-width="${strong ? 1.8 : 1}" opacity="${strong ? .9 : .35}" ${da ? `stroke-dasharray="${da}"` : ''}><title>${esc(`${nm(id)} ${k} ${posShort(l)}`)}</title></line>`;
+  }));
+  return s + '</g>';
+}
 // ---------- shared fragments ----------
 const box = (title, inner, cls) => `<section class="box ${cls || ''}">${title ? `<h3>${title}</h3>` : ''}${inner}</section>`;
 const table = (heads, rows, opts = {}) => `<div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -2823,7 +3010,7 @@ function positions(L) {
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
-  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '');
+  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
 }
 function aspectsPane(L) {
   if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
@@ -3004,9 +3191,11 @@ function conjGroups(els) {
 function interactions(L, els) {
   const name = L.name, n = LAYERS[name].n, M = MN(); let h = '';
   if (name === 'tropical') {
+    h += figuresReadingHTML(L);
     h += ul(NATAL_ASPECTS.filter(a => (S.all || (natalIds().includes(a.p1) && natalIds().includes(a.p2)))).map(a => `<a href="#" data-natasp="${a.id}"><strong>${esc(nm(a.p1))} ${ASPN[a.type] || a.type} ${esc(nm(a.p2))}</strong></a> <span class="mono tiny">${a.orb}</span><br><span class="small">${R(a.desc)} ${PL(a.p1)[1]} and ${PL(a.p2)[1]} ${(M.asp || {})[a.type] || ''}.</span>`));
   } else if (name === 'sidereal' || n) {
     const cj = conjGroups(els), dr = drishti(L, els);
+    if (name === 'sidereal') h += figuresReadingHTML(L);
     if (cj.length) h += `<h4>Planets sharing a sign</h4>` + ul(cj);
     h += `<h4>Glances (Parashari aspects by house)</h4>` + ul(dr);
     if (name === 'sidereal') h += `<h4>By degree</h4><p class="small">The degree aspects of the tropical chart hold here too, since the zodiac shift moves every point equally; see the tropical layer's Aspects tab for them.</p>`;
@@ -3020,6 +3209,7 @@ function interactions(L, els) {
     const kind = { transits: 'Transiting', progressed: 'Progressed', solararc: 'Solar arc', return: 'Return', composite: 'Composite', synastry: (() => { const pb = partnerBundle(); return pb && pb.rec && pb.rec.name ? esc(pb.rec.name) + '\'s' : 'Partner\'s'; })() }[name] || cap(name);
     const cross = (L.aspects || []).map(a => { const aid = a.aid || a.a, nh = NAT[a.b] && NAT[a.b].placH; return `<a href="#" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'><strong>${kind} ${esc(nm(aid))} ${ASPN[a.type]} natal ${esc(nm(a.b))}</strong></a> <span class="mono tiny">${orbFmt(a.orb)}</span><br><span class="small">${cap(PL(aid)[1])} ${(M.tasp || {})[a.type] || ''} ${PL(a.b)[1]}${nh ? ` in the natal ${ORD(nh)} house (${houseMean('tropical', nh)})` : ''}.</span>`; });
     h += cross.length ? ul(cross) : '<p class="muted">No contacts to the natal chart within orb at this moment.</p>';
+    if (name === 'synastry') h += angleLockReading(L);
     if (name === 'return' && L.internal && L.internal.length) h += `<h4>Inside the return chart</h4>` + ul(L.internal.slice(0, 16).map(a => aspectSentence(a, a.aid, a.bid)));
   }
   return h;
@@ -5056,7 +5246,7 @@ function chartRender(app) {
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `<label>Partner <select id="partselTop">${others.map(c => `<option value="${esc(c.id)}" ${c.id === S.partnerId ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal Lahiri' : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
-  const controls = `<div class="controls">${timing || S.tab === 'timing' || S.tab === 'jyotish' || S.tab === 'yours' || S.tab === 'pro' ? `<label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button>` : ''}${timing || S.tab === 'timing' || S.tab === 'jyotish' || S.tab === 'yours' || S.tab === 'pro' ? `<label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label>` : ''}${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}<span style="flex:1"></span>${MOB() ? threadsBtn() : `<span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>`}${S.advanced ? `<button class="chip ${S.shakta ? 'on' : ''}" id="shaktabtn" aria-pressed="${!!S.shakta}" title="Read Vedic nakshatra, D24, D30, D60 and graha correspondences strictly through the Shakta Devi lens">Shakta</button>` : ''}<button class="chip ${S.all ? 'on' : ''}" id="allbtn" aria-pressed="${!!S.all}" title="Show interpolated and true Lilith and the mean nodes">All points</button>${tu() ? '' : `${S.advanced ? `<button class="chip ${S.lots ? 'on' : ''}" id="lotsbtn" aria-pressed="${!!S.lots}" title="Show Hellenistic Lots (Fortune, Spirit, Eros, Necessity)">Lots</button>` : ''}`}${AST_DATA && S.advanced ? `<button class="chip ${S.astWheel ? 'on' : ''}" id="astbtn" aria-pressed="${!!S.astWheel}" title="Show Chiron, 1181 Lilith, Kaali, Hekate and the dwarf planets on the natal wheel (needs the asteroid file)">Asteroids</button>${S.astWheel && BIRTH && astOut(BIRTH.date) && !['pro', 'yours', 'jyotish'].includes(S.tab) ? `<span class="tiny muted" role="note" style="flex-basis:100%">${esc(astOutTxt())}</span>` : ''}` : ''}${S.advanced ? `<button class="chip ${S.decans ? 'on' : ''}" id="decbtn" aria-pressed="${!!S.decans}" title="Show the 36 decans with their minor tarot cards around the zodiac">Decans</button>` : ''}${S.advanced ? `<button class="chip ${S.apsides ? 'on' : ''}" id="apobtn" aria-pressed="${!!S.apsides}" title="Show planetary aphelia, Sun apogee (mandoccas), and the apsidal gravity skeleton">Apsides</button>` : ''}${dsChips()}${S.advanced ? `<button class="chip ${S.alfonsine ? 'on' : ''}" id="alfbtn" aria-pressed="${!!S.alfonsine}" title="Show Alfonsine Tables stars and 12 classical zodiacal constellations on the wheel">Alfonsine</button>` : ''}</div>`;
+  const controls = `<div class="controls">${timing || S.tab === 'timing' || S.tab === 'jyotish' || S.tab === 'yours' || S.tab === 'pro' ? `<label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button>` : ''}${timing || S.tab === 'timing' || S.tab === 'jyotish' || S.tab === 'yours' || S.tab === 'pro' ? `<label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label>` : ''}${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}<span style="flex:1"></span>${MOB() ? threadsBtn() : `<span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>`}${S.advanced ? `<button class="chip ${S.shakta ? 'on' : ''}" id="shaktabtn" aria-pressed="${!!S.shakta}" title="Read Vedic nakshatra, D24, D30, D60 and graha correspondences strictly through the Shakta Devi lens">Shakta</button>` : ''}<button class="chip ${S.all ? 'on' : ''}" id="allbtn" aria-pressed="${!!S.all}" title="Show interpolated and true Lilith and the mean nodes">All points</button>${tu() ? '' : `${S.advanced ? `<button class="chip ${S.lots ? 'on' : ''}" id="lotsbtn" aria-pressed="${!!S.lots}" title="Show Hellenistic Lots (Fortune, Spirit, Eros, Necessity)">Lots</button>` : ''}`}${AST_DATA && S.advanced ? `<button class="chip ${S.astWheel ? 'on' : ''}" id="astbtn" aria-pressed="${!!S.astWheel}" title="Show Chiron, 1181 Lilith, Kaali, Hekate and the dwarf planets on the natal wheel (needs the asteroid file)">Asteroids</button>${S.astWheel && BIRTH && astOut(BIRTH.date) && !['pro', 'yours', 'jyotish'].includes(S.tab) ? `<span class="tiny muted" role="note" style="flex-basis:100%">${esc(astOutTxt())}</span>` : ''}` : ''}${S.advanced ? `<button class="chip ${S.decans ? 'on' : ''}" id="decbtn" aria-pressed="${!!S.decans}" title="Show the 36 decans with their minor tarot cards around the zodiac">Decans</button>` : ''}${S.advanced ? `<button class="chip ${S.antiscia ? 'on' : ''}" id="antbtn" aria-pressed="${!!S.antiscia}" title="Antiscia and declination: mirrored ticks on the tropical wheel and a table under Positions">Antiscia</button>` : ''}${S.advanced ? `<button class="chip ${S.apsides ? 'on' : ''}" id="apobtn" aria-pressed="${!!S.apsides}" title="Show planetary aphelia, Sun apogee (mandoccas), and the apsidal gravity skeleton">Apsides</button>` : ''}${dsChips()}${S.advanced ? `<button class="chip ${S.alfonsine ? 'on' : ''}" id="alfbtn" aria-pressed="${!!S.alfonsine}" title="Show Alfonsine Tables stars and 12 classical zodiacal constellations on the wheel">Alfonsine</button>` : ''}</div>`;
   let pane = '';
   try {
     pane = S.tab === 'inspect' ? inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : readingPane(L);
@@ -5067,9 +5257,9 @@ function chartRender(app) {
   <div class="card"><div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>
   <footer>Positions: Astronomy Engine (Don Cross), computed live in this page from the birth data you entered. Mean Lilith is the mean lunar apogee projected onto the ecliptic; true Lilith is osculating (typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model). Mean and true nodes; Lahiri ayanamsa; Placidus houses (whole sign near the polar circles, where Placidus is undefined). D12 and D20 deities from Brihat Parashara Hora Shastra. Alfonsine fixed-star names, anatomical placements, temperaments, and the 48 classical constellations follow the Ptolemaic / Tabulae Alfonsinae canon, mapped to accurate J2000 coordinates precessed to the birth epoch. Charts are saved in this browser only. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0).${SOURCE}</footer>`;
 }
-function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); store.set('shakta', S.shakta); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); dsPersist(); }
+function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); store.set('shakta', S.shakta); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); dsPersist(); store.set('antiscia', S_RAW.antiscia); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#apobtn,#alfbtn,#shaktabtn');
+  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-dsky],#antbtn,#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#apobtn,#alfbtn,#shaktabtn');
   if (!t) return;
   if (t.tagName === 'A') ev.preventDefault();
   if (t.dataset.act === 'import') {
@@ -5113,6 +5303,7 @@ document.addEventListener('click', ev => {
   else if (t.id === 'decbtn') { S.decans = !S.decans; if (MOB()) REFOCUS = '#decbtn'; }
   else if (t.id === 'astbtn') { S.astWheel = !S.astWheel; CACHE = {}; if (MOB()) REFOCUS = '#astbtn'; }
   else if (t.dataset.dsky) { dsToggle(t.dataset.dsky); }
+  else if (t.id === 'antbtn') { S.antiscia = !S.antiscia; if (MOB()) REFOCUS = '#antbtn'; }
   else if (t.id === 'apobtn') { S.apsides = !S.apsides; CACHE = {}; if (MOB()) REFOCUS = '#apobtn'; }
   else if (t.id === 'alfbtn') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; if (MOB()) REFOCUS = '#alfbtn'; }
   else if (t.id === 'shaktabtn') { S.shakta = !S.shakta; CACHE = {}; if (MOB()) REFOCUS = '#shaktabtn'; }

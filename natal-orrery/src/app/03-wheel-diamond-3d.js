@@ -68,11 +68,10 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(s => s.num === S.station) : null;
   let s = `<line x1="${f1(X(p.lon, tickR))}" y1="${f1(Y(p.lon, tickR))}" x2="${f1(X(p.lon, tickR + tickDir * 7))}" y2="${f1(Y(p.lon, tickR + tickDir * 7))}" stroke="${col}" stroke-width="1.4" pointer-events="none" opacity="${dim ? .3 : 1}"/>`;
   s += `<line x1="${f1(X(p.lon, tickR + tickDir * 7))}" y1="${f1(Y(p.lon, tickR + tickDir * 7))}" x2="${f1(x)}" y2="${f1(y)}" stroke="${col}" stroke-width=".6" opacity="${dim ? .15 : .45}" pointer-events="none"/>`;
-  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${p.conv ? esc(convTitle(p)) : esc(p.name || nm(p.id)) + ' ' + posShort(p.lon)}</title>`;
+  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
   if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="16.5" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
   if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${14.5 + i * 3.2}" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
   s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : col}" stroke-width="${selected ? 2 : 1.1}"/>`;
-  s += convDots(p, x, y);
   const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
   s += `<text x="${f1(x)}" y="${f1(y + (isTxt ? 0 : .5))}" fill="${col}" font-size="${isTxt ? 8.5 : 13.5}" ${isTxt ? 'font-family="var(--mono)" font-weight="700"' : ''} text-anchor="middle" dominant-baseline="central" pointer-events="none">${g}${isTxt ? '' : '︎'}</text>`;
   if (SUB[p.id]) s += `<text x="${f1(x + 8.5)}" y="${f1(y + 9)}" fill="${col}" font-size="7.5" font-family="var(--mono)" font-weight="700" pointer-events="none">${SUB[p.id]}</text>`;
@@ -349,7 +348,7 @@ function wheelSVG(L) {
   const asc = L.asc == null ? 0 : L.asc;
   const ang = lon => (180 + (lon - asc)) * Math.PI / 180;
   const X = (lon, r) => cx + r * Math.cos(ang(lon)), Y = (lon, r) => cy - r * Math.sin(ang(lon));
-  const T = threadIds(); const STW = S.threads.stars && starsFrame(L); let s = `<svg viewBox="${STW ? (S.alfonsine ? '-225 -225 1170 1170' : '-185 -185 1090 1090') : `0 0 ${W} ${W}`}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
+  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); let s = `<svg viewBox="${STW ? (S.alfonsine ? '-225 -225 1170 1170' : '-185 -185 1090 1090') : `0 0 ${W} ${W}`}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
   s += SERP_DEFS;
   s += `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="${rZo}" fill="var(--panel2)" stroke="var(--line2)"/><circle cx="${cx}" cy="${cy}" r="${rZi}" fill="var(--panel)" stroke="var(--line2)"/>`;
   for (let i = 0; i < 12; i++) {
@@ -363,6 +362,7 @@ function wheelSVG(L) {
   if (S.threads.serpent) s += serpentRing(L, X, Y, rZi, rZo);
   if (S.decans) s += decanRing(X, Y, rZo - 12, rZo);
   s += galPlaneTicks(L, X, Y, rZi, rZo);
+  s += antisciaTicks(L, X, Y, rZi);
   if (STW) s += starsRing(L, X, Y);
   // houses
   if (L.cusps) {
@@ -388,6 +388,8 @@ function wheelSVG(L) {
     const hl = T.any && (T.set.has(a.aid || a.a) || T.set.has(a.b));
     s += sw(A1, B1, a.type, T.any ? (hl ? .95 : .1) : .68, a);
   });
+  if (FA) s += figChordsSVG(FA, posOf, X, Y, rAsp);
+  if (L.outer) s += angleLockSVG(L, X, Y, rAsp, rZo);
   // the serpent's body, from Rahu to Ketu of the chart's own serpent
   if (S.threads.serpent) {
     const ring = L.name === 'return' ? L.outer : L.inner;
@@ -395,8 +397,9 @@ function wheelSVG(L) {
     if (ra && ke) s += serpentBody(X(ra.lon, rAsp - 8), Y(ra.lon, rAsp - 8), X(ke.lon, rAsp - 8), Y(ke.lon, rAsp - 8), cx, cy);
   }
   // points
-  if (L.outer) layoutTracks(periMerge(L.outer), outerTracks, 25).forEach(q => { s += pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1); });
-  layoutTracks(periMerge(L.inner), innerTracks, 25).forEach(q => { s += pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1); });
+  const cw = (q, html, r) => q.p.conv ? `<g class="convg" tabindex="0" role="group" aria-label="${esc(convAria(q.p))}">${html}${convDecor(q, X, Y, r)}</g>` : html;
+  if (L.outer) layoutTracks(convMerge(L.outer), outerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1), outerTracks[q.t]); });
+  layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
   return s + `</svg>`;
 }
 // ---------- North Indian diamond ----------
@@ -470,7 +473,7 @@ function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
   const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && tu() ? '<p class="empty" role="note">The diamond chart is drawn from the rising sign, which needs the birth time. Use the wheel, or add the time with Edit.</p>' : v === 'diamond' ? diamondSVG(L) : wheelSVG(L));
-  return `<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
+  return `${v === 'wheel' ? figPillsHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;

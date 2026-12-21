@@ -10,6 +10,14 @@ Deep-sky and orbital points (Nevae). Each has a switch in Advanced mode, off by 
 - Dwarf planets and TNOs: Eris, Sedna, Haumea and Makemake, plus Orcus and Quaoar behind their own switch, added to the optional Swiss Ephemeris asteroid file (within about 1″). They are hidden when the file is absent or older.
 - Positions lists the syzygy before birth (the last new or full moon, with degree and date) and the last solar and lunar eclipse before birth. The Syzygy switch draws the syzygy degree on the wheel.
 
+Wheel additions ported from Nevae's v6 line (v6.11 to v6.16):
+- Aspect figures: grand trine, kite, T-square, grand cross, yod, mystic rectangle and stellium are found on the tropical, sidereal and composite wheels. Each shows as a pill above the wheel; a pill spotlights its figure's chords, and the tropical and sidereal readings name each figure.
+- Convergence halo: the three Black Moons, the true and mean nodes, and the two lunar perigees, when within 3°, are drawn as one glyph with a dot per estimate and a list on hover or focus. This replaces the perigee-only rule above.
+- Angle locks: on bi-wheels, an outer-chart angle within 3° of an inner angle or planet gets a lock badge, and the synastry reading lists them. Planetary nodes are left out as targets, as apsides and lots are.
+- Hover or focus on an aspect in the reading lights its two glyphs and its chord on the wheel (not on touch).
+- Antiscia (Advanced switch): antiscia and contra-antiscia ticks on the tropical wheel, and a Positions table with mirrors, parallels and contra-parallels within 1°, and out-of-bounds planets.
+- METHOD_SRC keys patterns, antiscia, decl and anglelock.
+
 ## 4.43+mazalot.1
 Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
 - Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across. (Nevae, #51)
