@@ -56,7 +56,7 @@ function temporalScrubberHTML() {
     </div>
     <div class="clockgrid" id="clockgrid">
       <div class="citem"><b><span>1 · Vimshottari</span><span>to ${pd ? fdate(pd.end) : ad ? fdate(ad.end) : '—'}</span></b><div class="cval">${md ? `${md.lord} · ${ad ? ad.lord : ''}${pd ? ' · ' + pd.lord : ''}` : 'Before birth'}</div><div class="csub">${md && ad ? `MD ${iso(md.start)}..${iso(md.end)} · AD to ${iso(ad.end)}` : '—'}</div><div class="cbar2"><span style="width:${ad ? pctSpan(now, ad.start, ad.end).toFixed(1) : 0}%"></span></div></div>
-      <div class="citem"><b><span>2 · Shakta Yogini</span><span>to ${yg.ad ? fdate(yg.ad.end) : '—'}</span></b><div class="cval">${yg.md ? `${yg.md.name} (${yg.md.ruler}) · ${yg.ad ? yg.ad.name : ''}` : 'Before birth'}</div><div class="csub">${yg.md ? `36y cycle · ${yg.ad ? yg.ad.ruler + ' sub' : ''}` : '—'}</div><div class="cbar2"><span style="width:${yg.ad ? pctSpan(now, yg.ad.start, yg.ad.end).toFixed(1) : 0}%;background:var(--violet)"></span></div></div>
+      <div class="citem"><b><span>2 · ${S.shakta ? 'Shakta Yogini' : 'Yogini'}</span><span>to ${yg.ad ? fdate(yg.ad.end) : '—'}</span></b><div class="cval">${yg.md ? `${yg.md.name} (${yg.md.ruler}) · ${yg.ad ? yg.ad.name : ''}` : 'Before birth'}</div><div class="csub">${yg.md ? `36y cycle · ${yg.ad ? yg.ad.ruler + ' sub' : ''}` : '—'}</div><div class="cbar2"><span style="width:${yg.ad ? pctSpan(now, yg.ad.start, yg.ad.end).toFixed(1) : 0}%;background:var(--violet)"></span></div></div>
       <div class="citem"><b><span>3 · Persian Firdaria</span><span>${fd.md ? (fd.md.isDay ? 'Diurnal' : 'Nocturnal') : ''}</span></b><div class="cval">${tu() ? 'Needs birth time' : fd.md ? `${fd.md.lord} · ${fd.sd ? fd.sd.lord : ''}` : 'Before birth'}</div><div class="csub">${fd.sd ? `Sub to ${fdate(fd.sd.end)} · Major to ${iso(fd.md.end)}` : '—'}</div><div class="cbar2"><span style="width:${fd.sd ? pctSpan(now, fd.sd.start, fd.sd.end).toFixed(1) : 0}%;background:var(--teal)"></span></div></div>
       <div class="citem"><b><span>4 · Profections</span><span>${pf ? 'Age ' + pf.age : ''}</span></b><div class="cval">${pf ? `${ORD(pf.house)} House · ${SIGNS[pf.tropSign]} (${pf.lord})` : 'Needs birth time'}</div><div class="csub">${pf ? `Sid: ${SIGNS[pf.sidSign]} (${pf.sidLord}) · Mo: ${SIGNS[pf.monthSign].slice(0, 3)} (${pf.monthLord})` : '—'}</div><div class="cbar2"><span style="width:${pf ? pctSpan(now, pf.start, pf.end).toFixed(1) : 0}%;background:var(--blue)"></span></div></div>
       <div class="citem"><b><span>5 · Solar Arc</span><span>${orbFmt(sa.arc)}</span></b><div class="cval">${topSA ? `${nm(topSA.aid)} ${topSA.glyph} ${nm(topSA.b)} (${orbFmt(topSA.orb)})` : `Arc ${sa.arc.toFixed(2)}°`}</div><div class="csub">${saHits.length} exact contact${saHits.length === 1 ? '' : 's'} ≤ 1°00′</div><div class="cbar2"><span style="width:${((sa.arc % 30) / 30 * 100).toFixed(1)}%;background:var(--rose)"></span></div></div>
@@ -98,7 +98,7 @@ function inspector(L) {
 function inspectSel(sel, L) {
   if (sel.kind === 'house') return houseCard(sel.n, L);
   if (sel.kind === 'aspect') return aspectCard(sel.a, L);
-  if (['nak', 'knot', 'mans', 'star', 'alf', 'const', 'decan'].includes(sel.kind)) return ringCard(sel, L);
+  if (['nak', 'knot', 'mans', 'star', 'alf', 'const', 'decan', 'prof', 'cr'].includes(sel.kind)) return ringCard(sel, L);
   return elementCard(sel, L) + pointCard(sel, L);
 }
 function overview(L) {
@@ -115,14 +115,15 @@ function overview(L) {
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
-      <div><b>Atmakaraka</b><span>${cap(ak)}, ${pos(NAT[ak].sid)}</span></div>
+      <div><b>Atmakaraka</b><span>${cap(ak)}, ${pos(NAT[ak].sid)}${lensDeity('graha', ak) ? ` · ${lensHead('graha')} ${esc(lensDeity('graha', ak))}` : ''}</span></div>
       <div><b>Yoni</b><span>☽ ${yoniLine(NAT.moon.sid)}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
       <div><b>Dasha now</b><span>${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}</span></div>
-      <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi} · Nitya ${nityaOf(ph.tithi)}</span></div>
-      <div><b>Birth Nitya</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1}) · ${nityaOf(bp.tithi)}, under Lalita as the sixteenth`; })()}</span></div>
+      <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
+      <div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', bp.tithi))}, under Lalita as the sixteenth` : ''}`; })()}</span></div>
+      <div><b>Birth star</b><span>${esc(E.nak(NAT.moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(NAT.moon.sid).name))}</span></div>
       <div><b>This layer</b><span>${esc(LAYERS[L.name].group)} · ${esc(LAYERS[L.name].label)}</span></div>
     </div>
-    <p class="muted small">${esc(LAYERS[L.name].desc)} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
+    <p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
 }
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
@@ -139,8 +140,8 @@ function allSystems(id) {
   const n = NAT[id]; if (!n) return '';
   const cell = (b, v) => `<div><b>${b}</b><span>${v}</span></div>`;
   const v = k => { const x = E.varga(n.sid, k); return SIGNS[x.sign] + (x.deity ? ' · ' + esc(fmtDeity(x.deity, k)) : ''); };
-  const nk = E.nak(n.sid), mv = S.shakta && SHAKTA_MAHAVIDYA[id];
-  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH ? ` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)})`)}${mv ? cell('Mahavidya', esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
+  const nk = E.nak(n.sid), mv = lensDeity('graha', id);
+  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH ? ` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)}) · ${esc(lensDeity('nak', nk.name))}`)}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
 }
 function pointCard(sel, L) {
   const id = sel.id, n = NAT[id];
@@ -207,21 +208,21 @@ function positions(L) {
       const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1;
       const cells = [glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), SIGNS[v.sign], tu() ? '—' : h];
       if (hasDei) cells.push(v.deity ? esc(fmtDeity(v.deity, n)) : '');
-      if (S.shakta) cells.push(SHAKTA_MAHAVIDYA[p.id] ? esc(SHAKTA_MAHAVIDYA[p.id]) : '');
+      cells.push(esc(lensDeity('graha', p.id)));
       cells.push(v.edge != null ? v.edge.toFixed(2) + '°' : '');
       rows.push(tr(cells, `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
     }
-    const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [S.shakta ? 'Shakta portion' : 'Deity'] : [], S.shakta ? ['Mahavidya'] : [], ['To edge']);
+    const heads = ['Point', 'Natal sidereal', `${L.name} sign`, 'House'].concat(hasDei ? [lensHead('varga')] : [], [lensHead('graha')], ['To edge']);
     return box(`${L.name} positions`, table(heads, rows) + '<p class="tiny">"To edge" is the distance to the nearest varga boundary: under about 0.1° can shift with another ayanamsa, and high division lagnas shift within seconds or minutes of birth time.</p>');
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
-    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
+    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, esc(lensDeity('nak', nk.name)), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
-  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
+  return box(`${LAYERS[L.name].label} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
 }
 function aspectsPane(L) {
   if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
@@ -285,18 +286,18 @@ function threadsPane(L) {
 }
 // ---------- Yogini dasha: mahadashas and antardashas with planet and Mahavidya ----------
 const YOGINI_ID = { Moon: 'moon', Sun: 'sun', Jupiter: 'jupiter', Mars: 'mars', Mercury: 'mercury', Saturn: 'saturn', Venus: 'venus', Rahu: 'node_true' };
-const ygCells = x => [`<strong>${esc(x.name)}</strong>`, `${glyphHTML(YOGINI_ID[x.ruler])} ${esc(x.ruler)}`, esc(SHAKTA_MAHAVIDYA[YOGINI_ID[x.ruler]] || '—')];
+const ygCells = x => [`<strong>${esc(x.name)}</strong>`, `${glyphHTML(YOGINI_ID[x.ruler])} ${esc(x.ruler)}`, esc(lensDeity('graha', YOGINI_ID[x.ruler]) || '—')];
 function yoginiBox(now, yg) {
   const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
   const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
   const lastY = BIRTH.date.getUTCFullYear() + 108;
   const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fdate(m.start < BIRTH.date ? BIRTH.date : m.start), fdate(m.end)], m === yg.md ? 'class="cur"' : ''));
   const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fdate(a.start), fdate(a.end)], a === yg.ad ? 'class="cur"' : '')) : [];
-  let h = `<p class="lead">${yg.md ? `Now: <strong>${esc(yg.md.name)}</strong> mahadasha (${esc(yg.md.ruler)}, ${esc(SHAKTA_MAHAVIDYA[YOGINI_ID[yg.md.ruler]] || '')})${yg.ad ? `, <strong>${esc(yg.ad.name)}</strong> antardasha (${esc(yg.ad.ruler)}, ${esc(SHAKTA_MAHAVIDYA[YOGINI_ID[yg.ad.ruler]] || '')}) until ${fdate(yg.ad.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
+  let h = `<p class="lead">${yg.md ? `Now: <strong>${esc(yg.md.name)}</strong> mahadasha (${esc(yg.md.ruler)}, ${esc(lensDeity('graha', YOGINI_ID[yg.md.ruler]))})${yg.ad ? `, <strong>${esc(yg.ad.name)}</strong> antardasha (${esc(yg.ad.ruler)}, ${esc(lensDeity('graha', YOGINI_ID[yg.ad.ruler]))}) until ${fdate(yg.ad.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
   h += `<p class="small">Birth star ${esc(nk.name)} (number ${nk.i + 1}): (${nk.i + 1} + 3) mod 8 = ${(nk.i + 4) % 8}, so the first yogini is <strong>${esc(first.name)}</strong>. The Moon has ${(left * 100).toFixed(1)}% of the nakshatra left, which leaves ${balY.toFixed(2)} of ${first.yrs} years of ${esc(first.name)} at birth.</p>`;
-  h += `<h4>Mahadashas</h4>` + table(['Yogini', 'Planet', 'Mahavidya', 'Years', 'From', 'To'], mdRows);
-  if (yg.md) h += `<h4>Antardashas of ${esc(yg.md.name)}</h4>` + table(['Yogini', 'Planet', 'Mahavidya', 'From', 'To'], adRows);
-  h += GUESS_S('yogini', 'Eight yoginis in the order Mangala (Moon, 1 year), Pingala (Sun, 2), Dhanya (Jupiter, 3), Bhramari (Mars, 4), Bhadrika (Mercury, 5), Ulka (Saturn, 6), Siddha (Venus, 7), Sankata (Rahu, 8): a 36-year cycle. The first yogini is (birth nakshatra number, Ashwini = 1, + 3) mod 8, with 1 = Mangala and 0 = Sankata; its balance is the fraction of the nakshatra the Moon has left. Each antardasha runs mahadasha years × antardasha years / 36, starting from the mahadasha\'s own yogini. Years of 365.2422 days. Mahavidyas follow the planet pairing used elsewhere on this page (Rahu: Chinnamasta).');
+  h += `<h4>Mahadashas</h4>` + table(['Yogini', 'Planet', lensHead('graha'), 'Years', 'From', 'To'], mdRows);
+  if (yg.md) h += `<h4>Antardashas of ${esc(yg.md.name)}</h4>` + table(['Yogini', 'Planet', lensHead('graha'), 'From', 'To'], adRows);
+  h += GUESS_S('yogini', 'Eight yoginis in the order Mangala (Moon, 1 year), Pingala (Sun, 2), Dhanya (Jupiter, 3), Bhramari (Mars, 4), Bhadrika (Mercury, 5), Ulka (Saturn, 6), Siddha (Venus, 7), Sankata (Rahu, 8): a 36-year cycle. The first yogini is (birth nakshatra number, Ashwini = 1, + 3) mod 8, with 1 = Mangala and 0 = Sankata; its balance is the fraction of the nakshatra the Moon has left. Each antardasha runs mahadasha years × antardasha years / 36, starting from the mahadasha\'s own yogini. Years of 365.2422 days. The deity column follows the lens chosen with the Shakta chip: the Mahavidyas under the Shakta lens (Rahu: Chinnamasta), the classical graha deities otherwise.');
   return box('2 · Yogini dasha (36-year cycle)', h);
 }
 // ---------- timing ----------
@@ -308,7 +309,7 @@ function timingPane(L) {
   const adRows = md ? md.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   let h = temporalScrubberHTML();
-  h += box('1 · Vimshottari dasha (3-level MD / AD / PD)', `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}`);
+  h += box(`1 · Vimshottari dasha (${S.advanced ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${S.advanced && pd ? vimDeepHTML(md, ad, pd, now) : ''}`);
   if (S.advanced && YOGINI.length) h += yoginiBox(now, yg);
   if (S.advanced) h += ephPane();
   if (S.advanced) h += zrPane() + charaPane();

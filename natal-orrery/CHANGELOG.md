@@ -3,6 +3,12 @@
 All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
+
+Nevae's v5 and v6 lines, up to v6.24, merged into this package (the page now reads v6.24+mazalot.1):
+- v5.1 to v5.16: yogas, panchanga, shadbala, varshaphal, tithi pravesha, Kalachakra, ayurdaya (hidden in Public mode), Vimshottari to five levels, South and East Indian charts, variant switches, body chakras (Your layer; renamed `body-chakras.js` here so it sits beside the Shakta chakras panel), ayanamsa comparator, paran log, profection ring, the Simple-mode "Start here" guide.
+- v6.1 to v6.24: the World tab and outer-ring switcher (BaZi and Nayin, Da Yun, Tibetan elements, Maya Tzolk'in, manazil with Picatrix, Dendera decans, MUL.APIN, star-based Xiu, the seven gates), varga co-occupancy, the legend, the Shakta and classical Vedic lens (`lensDeity()`), the phone pass of v6.23, and the "this tool's interpretation" tag on cross-rule tallies (v6.24).
+- Kept from this repository: the `natal-orrery.` storage prefix everywhere (the v6 line still uses `orrery.`; the one-time copy from the old `orrery.astdata` key is left out, so this page never moves another page's data), the source link, the review fixes, the deep-sky points, the chakras, Yogini, Saros, ephemeris, yoni and tally work and the AI provider presets above. The Yogini table's deity column now follows the lens.
+- The v6 SVG targets that lacked them (manazil and Agrippa mansion slices, profection ring, South and East chart houses and points) are now keyboard buttons, as `check/static.js` requires. `check/lens.mjs` comes from the v6 line.
 Deep-sky and orbital points (Nevae). Each has a switch in Advanced mode, off by default, and a Method note with its sources.
 - Galactic: the Galactic Center (Sgr A*) and anticenter, precessed to the chart date, with tropical and sidereal longitude and ecliptic latitude. The two galactic-plane crossings of the ecliptic are violet ticks on the rim. Natal points within 1° of a galactic point are listed in the inspector, the Positions tab and the reading. The Super-Galactic Center (M87, the Virgo cluster) has its own switch.
 - Planet nodes: heliocentric ascending and descending nodes of Mercury to Pluto, from JPL's approximate Keplerian elements (Standish) and their century rates, carried to the ecliptic of date. They appear on the wheel and in Positions. They are within about 0.1° of the Swiss Ephemeris mean nodes.

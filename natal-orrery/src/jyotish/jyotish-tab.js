@@ -1,7 +1,6 @@
 // ---------- Jyotish tab (v4.3): Sudarsana, Ashtakavarga, Sarvatobhadra, Kota, Arudhas, Saturn, tridents, Tripataki ----------
 const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], ['trident', "Kali's trident"], ['tripataki', 'Tripataki year']];
-// panes added by later files (chakras, convergence tally): key -> function returning the pane
-const JY_EXTRA = {};
+const JY_EXTRA = {}; // panels added after v4.43 register here: JY_SUBS entry + JY_EXTRA[key] = pane function
 const JY_PL = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'];
 const JY_SHORT = { uranus: 'Ur', neptune: 'Ne', pluto: 'Pl', lilith_mean: 'Li', sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'La' };
 const JY_BENEFIC = { jupiter: 1, venus: 1, mercury: 1, moon: 1 };
@@ -148,7 +147,16 @@ function ashtakaPane() {
 
 // ----- 3. Sarvatobhadra special nakshatras -----
 const SPECIAL_NAK = [[1, 'Janma', 'the birth star: body, health and the self'], [10, 'Karma', 'work, action and what you are known for'], [16, 'Sanghatika', 'alliances and the company you keep'], [18, 'Samudayika', 'the collective, welfare and gatherings'], [19, 'Aadhaana', 'conception and the ground you stand on'], [23, 'Vainasika (23rd star)', 'loss, ruin and endings'], [25, 'Manasa', 'the mind and its peace']];
-function specialNaks() { const j = NAT.moon ? E.nak(NAT.moon.sid).i : 0; return SPECIAL_NAK.map(([k, n, d]) => ({ k, name: n, desc: d, i: (j + k - 1) % 27, nak: E.NAK[(j + k - 1) % 27] })); }
+function specialNaks() {
+  const j = NAT.moon ? E.nak(NAT.moon.sid).i : 0, pada0 = NAT.moon ? Math.floor(E.norm(NAT.moon.sid) / (10 / 3)) : 0;
+  return SPECIAL_NAK.map(([k, n, d]) => {
+    let i = (j + k - 1) % 27, name = n;
+    if (k === 23 && V5.vainasika === '22') { i = (j + 21) % 27; name = 'Vainasika (22nd star)'; }
+    if (k === 23 && V5.vainasika === '88') { i = Math.floor(((pada0 + 87) % 108) / 4); name = 'Vainasika (88th pada)'; }
+    return { k, name, desc: d, i, nak: E.NAK[i] };
+  });
+}
+const vainasikaChips = () => v5Chips('vainasika', [['23', 'Vainasika: 23rd star'], ['22', '22nd star'], ['88', '88th pada']], 'Variant');
 const SBC_CELL = (() => { // [row, col] of each of the 28 stars on the 9x9 Sarvatobhadra grid, East at the top
   const m = {};
   ['Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha'].forEach((n, k) => { m[n] = [0, k + 1]; });
@@ -201,16 +209,18 @@ function sbcPane() {
   }
   hits.filter(x => x.from).forEach(x => { const [a, b] = ctr(x.from), [c2, d] = ctr(x.target); s += `<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" class="${x.ben ? 'vben' : 'vmal'}"/>`; });
   s += `<text x="${W / 2}" y="${W / 2 - 6}" class="jyc">Sarvatobhadra</text><text x="${W / 2}" y="${W / 2 + 10}" class="jyc tiny2">East at the top</text></svg>`;
-  let h = `<p class="lead">Counted from the birth star (the Moon's nakshatra, ${esc(sp[0].nak)}), certain stars carry a fixed charge. A transiting planet that sits in one, or strikes it by vedha across the Sarvatobhadra grid, touches that part of life.</p><div class="subnav" role="group" aria-label="Vedha rule"><button type="button" class="chip ${S.sbcMotion ? 'on' : ''}" data-sbcmotion="1" aria-pressed="${S.sbcMotion ? 'true' : 'false'}">Vedha by motion</button></div>${s}`;
+  let h = vainasikaChips() + `<p class="lead">Counted from the birth star (the Moon's nakshatra, ${esc(sp[0].nak)}), certain stars carry a fixed charge. A transiting planet that sits in one, or strikes it by vedha across the Sarvatobhadra grid, touches that part of life.</p><div class="subnav" role="group" aria-label="Vedha rule"><button type="button" class="chip ${S.sbcMotion ? 'on' : ''}" data-sbcmotion="1" aria-pressed="${S.sbcMotion ? 'true' : 'false'}">Vedha by motion</button></div>${s}`;
   h += `<p class="tiny"><span class="natc">Upper letters: birth positions.</span> <span class="trc">Lower letters: the sky on ${fdate(S.date)}.</span> Lines: a transiting planet striking a special star (<span class="rose">rose</span> malefic, <span class="teal">teal</span> benefic).</p>`;
-  h += `<h4>The special stars</h4>` + table(['Count', 'Name', 'Star', 'Star goddess', 'Carries', 'Birth planets', 'Sky now'], sp.map(x => tr([x.k, `<strong>${x.name}</strong>`, esc(x.nak), esc(fmtNakDeity(x.nak, '')), esc(x.desc), (natIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—', (trIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—'])));
+  h += `<h4>The special stars</h4>` + table(['Count', 'Name', 'Star', lensHead('nak'), 'Carries', 'Birth planets', 'Sky now'], sp.map(x => tr([x.k, `<strong>${x.name}</strong>`, esc(x.nak), esc(lensDeity('nak', x.nak)), esc(x.desc), (natIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—', (trIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—'])));
   h += `<h4>Touched now</h4>` + (hits.length ? ul(hits.map(x => `${x.ben ? tag('benefic', 'm') : tag('malefic', 'vs')} transiting <strong>${esc(nm(x.id))}</strong>${T[x.id].retro && !x.id.includes('node') ? ' ℞' : ''} ${x.how} your <strong>${spOf[x.target].name}</strong> star (${esc(x.target)})${x.from && x.from !== x.target ? `, from ${esc(x.from)}${S.sbcMotion && x.mo !== 'all' ? `, ${SBC_MOTION_TXT[x.mo]}` : ''}` : ''}.`)) : '<p class="muted small">No transiting planet sits in or strikes a special star on this date.</p>');
   h += GUESS_S('sbc', `Counts use 27 stars from the birth star, the birth star counted as the 1st. Vainasika is the 23rd star, as in the Sarvatobhadra list; other teachings use the 22nd star from the Moon\'s star, or the star holding the 88th pada from the Moon\'s pada, and these can name a different star. Jati, Desha and Abhisheka need caste, country and coronation data, so they are left out. The grid uses 28 stars with Abhijit. Both vedha rules are taught. By default every planet strikes in all three directions (front, left diagonal and right diagonal). With Vedha by motion on, a retrograde planet strikes only to the right, a fast one only to the left and one at mean speed only to the front; the Sun, the Moon, Rahu and Ketu keep all three. Fast means quicker than the planet\'s mean daily motion. ${S.sbcMotion ? 'Vedha by motion is on.' : 'All three directions are in use.'}`);
   return box('Sarvatobhadra: special nakshatras', h);
 }
 
 // ----- 4. Kota chakra -----
-const KOTA_ZONE = k => [4, 11, 18, 25].includes(k) ? 'Stambha' : [3, 5, 10, 12, 17, 19, 24, 26].includes(k) ? 'Durgantara' : [2, 6, 9, 13, 16, 20, 23, 27].includes(k) ? 'Praakaara' : 'Bahya';
+const KOTA_ZONE = k => V5.kotaPlan === 'narapati' // Narapati's plan: stones 5, 12, 19, 26 on the wall and 6, 13, 20, 27 outside
+  ? ([4, 11, 18, 25].includes(k) ? 'Stambha' : [3, 10, 17, 24].includes(k) ? 'Durgantara' : [2, 5, 9, 12, 16, 19, 23, 26].includes(k) ? 'Praakaara' : 'Bahya')
+  : ([4, 11, 18, 25].includes(k) ? 'Stambha' : [3, 5, 10, 12, 17, 19, 24, 26].includes(k) ? 'Durgantara' : [2, 6, 9, 13, 16, 20, 23, 27].includes(k) ? 'Praakaara' : 'Bahya');
 const KOTA_ZONE_TXT = { Stambha: 'the pillar, the core', Durgantara: 'the interior, inside the walls', Praakaara: 'the wall', Bahya: 'outside the walls' };
 const KOTA_DIR = ['East', 'South', 'West', 'North'], KOTA_GATE = ['north-east', 'south-east', 'south-west', 'north-west'];
 // the guard by the birth star's pada (Jagannatha Hora's table, as in PyJHora): 0 Sun, 1 Moon, 2 Mars, 3 Mercury, 4 Jupiter, 5 Venus, 6 Saturn, 7 Rahu
@@ -223,7 +233,7 @@ function kotaPane() {
   const swami = coLordPick(signOfSid(NAT.moon.sid)).lord, bn = E.nak(NAT.moon.sid), paala = KOTA_PALA_ID[KOTA_PALA[bn.i][bn.pada - 1]];
   const W = 400, c = W / 2, half = { Bahya: 190, Praakaara: 145, Durgantara: 100, Stambha: 55 }, mid = { Bahya: 167, Praakaara: 122, Durgantara: 78 };
   const CORNER = [[-1, -1], [1, -1], [1, 1], [-1, 1]], CARD = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // East at the top, South to the right
-  const xy = k => { const p = kotaPos(k); if (p.w === 4) { const d = CARD[p.q]; return [c + d[0] * 34, c + d[1] * 34]; } if (p.w < 4) { const d = CORNER[p.q], m = mid[p.zone]; const cd = CARD[p.q]; return [c + d[0] * m * 0.86 + cd[0] * 14, c + d[1] * m * 0.86 + cd[1] * 14]; } const d = CARD[p.q], m = mid[p.zone], cd = CORNER[(p.q + 1) % 4]; return [c + d[0] * m + (d[0] ? 0 : cd[0] * 22), c + d[1] * m + (d[1] ? 0 : cd[1] * 22)]; };
+  const xy = k => { const p = kotaPos(k); if (p.w === 4) { const d = CARD[p.q]; return [c + d[0] * 34, c + d[1] * 34]; } if (p.w < 4) { const d = CORNER[p.q], m = mid[p.zone]; const cd = CARD[p.q]; return [c + d[0] * m * 0.86 + cd[0] * 14, c + d[1] * m * 0.86 + cd[1] * 14]; } const d = CARD[p.q], m = mid[p.zone], cd = CORNER[(p.q + 1) % 4], off = V5.kotaPlan === 'narapati' && p.w === 7 ? 70 : V5.kotaPlan === 'narapati' && p.w === 6 ? -18 : 22; return [c + d[0] * m + (d[0] ? 0 : cd[0] * off), c + d[1] * m + (d[1] ? 0 : cd[1] * off)]; };
   const natAt = {}, trAt = {};
   JY_PL.forEach(id => { const k = countOf(NAT[id].sid); (natAt[k] = natAt[k] || []).push(id); const k2 = countOf(T[id].sid); (trAt[k2] = trAt[k2] || []).push(id); });
   let s = `<svg viewBox="-34 0 ${W + 68} ${W}" text-anchor="middle" class="jysvg" role="img" aria-label="Kota chakra, the fortress">`;
@@ -242,12 +252,12 @@ function kotaPane() {
     const flag = !ben && (p.zone === 'Stambha' || way === 'moving in') ? tag('pressing in', 'vs') : ben && p.zone !== 'Bahya' ? tag('guarding', 'm') : ben && way === 'moving out' ? tag('withdrawing', '') : '';
     return tr([`${esc(nm(id))}${retro && !id.includes('node') ? ' ℞' : ''}`, ben ? 'benefic' : 'malefic', `${k} · ${esc(NAK28[nak28(sid)])}`, `${p.zone} (${KOTA_ZONE_TXT[p.zone]})`, `${KOTA_DIR[p.q]} side, ${way}`, flag]);
   };
-  let h = `<p class="lead">The birth star is the fortress. The 28 stars counted from it fall outside the walls (Bahya), on the wall (Praakaara), in the interior (Durgantara) or on the central pillar (Stambha). Malefics walking in press on the self; benefics inside defend it.</p>${s}`;
+  let h = v5Chips('kotaPlan', [['jhora', 'Rings: K. N. Rao / Jagannatha Hora'], ['narapati', 'Rings: Narapati\'s text']], 'Plan') + `<p class="lead">The birth star is the fortress. The 28 stars counted from it fall outside the walls (Bahya), on the wall (Praakaara), in the interior (Durgantara) or on the central pillar (Stambha). Malefics walking in press on the self; benefics inside defend it.</p>${s}`;
   h += `<div class="kv"><div><b>Birth star (the fort)</b><span>${esc(NAK28[j28])}</span></div><div><b>Kota svami, lord of the fort</b><span>${esc(nm(swami))}: ${KOTA_ZONE(countOf(NAT[swami].sid))} at birth, ${KOTA_ZONE(countOf(T[swami].sid))} now</span></div><div><b>Kota pala, the guard</b><span>${esc(NAK28[j28])} pada ${bn.pada}: ${esc(nm(paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala))}: ${KOTA_ZONE(countOf(NAT[paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala].sid))} at birth, ${KOTA_ZONE(countOf(T[paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala].sid))} now</span></div></div>`;
   h += `<p class="tiny">The lord of the fort is best inside the walls; the guard is best outside, watching the roads.</p>`;
   h += `<h4>Transit · ${fdate(S.date)}</h4>` + table(['Planet', 'Nature', 'Star', 'Ring', 'Road', ''], JY_PL.map(id => row(id, T[id].sid, T, T.elong, true)));
   h += `<h4>Birth</h4>` + table(['Planet', 'Nature', 'Star', 'Ring', 'Road', ''], JY_PL.map(id => row(id, NAT[id].sid, NAT, natElong(), false)));
-  h += GUESS_S('kota', 'This chakra follows the Jagannatha Hora convention (as reconstructed in PyJHora), the same one the Kundli tool uses, so the two agree. The 28 stars, Abhijit included, are counted from the birth star, which sits at the outer top-left corner; the count runs clockwise, a quarter to each side. In each quarter the 1st and 7th stars are outside the walls, the 2nd and 6th on the wall, the 3rd and 5th in the interior and the 4th on the pillar (counts 4, 11, 18 and 25, as in K. N. Rao\'s plan; Narapati\'s older plan moves eight stars). The first three stars are entered from the corner gate and the last three leave by the straight road; retrograde planets, Rahu and Ketu walk the other way. The lord of the fort (kota svami) is the lord of the Moon\'s sign, with Scorpio and Aquarius following the Co-lords setting of the ishta panel. The guard (kota pala) is read from the Jagannatha Hora table by the birth star and its pada; another convention uses the Vimshottari lord of the birth star. The Moon is benefic when waxing; Mercury turns malefic beside a malefic. Narapati makes the Moon lord of the fort, and in his text stones 5, 6, 12, 13, 19, 20, 26 and 27 sit in different rings; a minority takes the nakshatra\'s Vimshottari lord as pala.');
+  h += GUESS_S('kota', 'This chakra follows the Jagannatha Hora convention (as reconstructed in PyJHora), the same one the Kundli tool uses, so the two agree. The 28 stars, Abhijit included, are counted from the birth star, which sits at the outer top-left corner; the count runs clockwise, a quarter to each side. In each quarter the 1st and 7th stars are outside the walls, the 2nd and 6th on the wall, the 3rd and 5th in the interior and the 4th on the pillar (counts 4, 11, 18 and 25, as in K. N. Rao\'s plan). With "Rings: Narapati\'s text" the interior holds only the 3rd of each quarter, the 5th joins the wall and the 6th stands outside (stones 5, 12, 19, 26 on the wall; 6, 13, 20, 27 outside), as the Narapatijayacharya gives it. The first three stars are entered from the corner gate and the last three leave by the straight road; retrograde planets, Rahu and Ketu walk the other way. The lord of the fort (kota svami) is the lord of the Moon\'s sign, with Scorpio and Aquarius following the Co-lords setting of the ishta panel. The guard (kota pala) is read from the Jagannatha Hora table by the birth star and its pada; another convention uses the Vimshottari lord of the birth star. The Moon is benefic when waxing; Mercury turns malefic beside a malefic. Narapati makes the Moon lord of the fort, and in his text stones 5, 6, 12, 13, 19, 20, 26 and 27 sit in different rings; a minority takes the nakshatra\'s Vimshottari lord as pala.');
   return box('Kota chakra: the fortress', h);
 }
 
@@ -401,17 +411,17 @@ function tridentPane() {
   const res = k => { const [t, c] = KALANALA_RES(k); return `${tag(t, c)} on ${PRONG_SHAKTI(k) || 'the ' + TRI_PART(k)}`; };
   let h = `<p class="lead">Kali's trident: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as the Devi's three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
   h += `<div><div><h4>Kalanala now · Sun in ${esc(NAK28[sunNow])}</h4>${tridentSVG(sunNow, 'Kalanala trident from the transiting Sun', mk(sunNow, true))}<p>Your birth star (${esc(NAK28[j28])}) is <strong>${ORD(kT)}</strong> from the Sun: ${res(kT)}.</p></div>`;
-  const sunB = nak28(NAT.sun.sid), pts = JY_PL.concat(tu() ? [] : ['asc']), under = {};
+  const sunB = V5.shoolaBase === 'moon' ? j28 : nak28(NAT.sun.sid), pts = JY_PL.concat(tu() ? [] : ['asc']), under = {};
   const SH = { sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'As' };
   pts.forEach(id => { const c = kOf(sunB, nak28(NAT[id].sid)); (under[c] = under[c] || []).push(SH[id]); });
   const jc = kOf(sunB, j28);
-  h += `<div><h4>Shoola · base star: birth Sun in ${esc(NAK28[sunB])}</h4>${shoolaSVG(sunB, under, j28)}`;
+  h += `<div>${v5Chips('shoolaBase', [['sun', 'Shoola from the birth Sun\'s star'], ['moon', 'Shoola from the birth star']], 'Base')}<h4>Shoola · base star: ${V5.shoolaBase === 'moon' ? 'the birth star' : 'birth Sun'} in ${esc(NAK28[sunB])}${V5.shoolaBase === 'moon' ? ' (tips at the 9th, 15th and 21st)' : ''}</h4>${shoolaSVG(sunB, under, j28)}`;
   h += table(['Planet', 'Nakshatra', 'Position'], pts.map(id => tr([id === 'asc' ? 'Lagna' : esc(nm(id).replace(/ \(True\)/, '').replace('North Node', 'Rahu').replace('South Node', 'Ketu')), esc(NAK28[nak28(NAT[id].sid)]), shoolaSpot(kOf(sunB, nak28(NAT[id].sid)))])));
   h += `<p>Your birth star (${esc(NAK28[j28])}) sits at the ${shoolaSpot(jc)}.</p></div></div>`;
   h += `<p><strong>Kalanala at birth:</strong> the Sun was in ${esc(NAK28[sunNat])}, and the birth star stood <strong>${ORD(kN)}</strong> from it: ${res(kN)}.</p>`;
   h += `<p class="tiny">Gold ring: your birth star. Letters beside a star: planets passing through it on ${fdate(S.date)}.</p>`;
   h += `<h4>The Kalanala readings by count from the Sun</h4>` + ul(['1st, 2nd and 28th (the point): fear and anxiety.', '3rd, 4th, 8th, 10th, 20th, 22nd, 26th, 27th, and the cross-bar 5th to 7th and 23rd to 25th: gains in every field.', '9th and 21st: illness lifts, healing.', '11th to 19th (the shaft): danger; the old texts say death only in the rarest cases.']);
-  h += GUESS_S('trident', 'Kalanala follows the Surya Kalanala rules (Sun\'s star at number 1, 28 stars clockwise). The figure is a reconstruction: the source gives the readings by count, and their mirror pattern fixes the shape (point 1, shaft 11 to 19, cross-bar 5 to 7 and 23 to 25), but the exact star positions in the old diagram may differ. Shoola follows the Kundli tool\'s layout: the 28 stars counted from the base star (the birth Sun\'s) at the foot of the handle, each birth planet and the Lagna written under its star. That is one modern tool, not a classical text. The drawing and the position names match the tool\'s screenshot; the names for the inner side of each side prong and the two ends of the crossbar are named here by analogy, since its table does not show them. No readings yet, only positions.');
+  h += GUESS_S('trident', 'Kalanala follows the Surya Kalanala rules (Sun\'s star at number 1, 28 stars clockwise). The figure is a reconstruction: the source gives the readings by count, and their mirror pattern fixes the shape (point 1, shaft 11 to 19, cross-bar 5 to 7 and 23 to 25), but the exact star positions in the old diagram may differ. Shoola follows the Kundli tool\'s layout: the 28 stars counted from the base star (the birth Sun\'s) at the foot of the handle, each birth planet and the Lagna written under its star. That is one modern tool, not a classical text. The drawing and the position names match the tool\'s screenshot; the names for the inner side of each side prong and the two ends of the crossbar are named here by analogy, since its table does not show them. No readings yet, only positions. The Base switch can move the Shoola count to the birth star (the Moon\'s), as other teachers count it, with the 9th, 15th and 21st stars at the three tips; the layout is unchanged.');
   return box("Shoola and Kalanala: Kali's trident", h);
 }
 
@@ -474,7 +484,7 @@ function jyotishPane(L) {
   const note = ['ashtaka', 'sbc', 'kota', 'trident', 'saturn', 'tripataki'].includes(sub) ? `<p class="tiny muted">Transits and "you are here" follow the date in the controls (${fdt(S.date)}).</p>` : '';
   let body;
   try {
-    body = JY_EXTRA[sub] ? JY_EXTRA[sub](L) : sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
+    body = JY_EXTRA[sub] ? JY_EXTRA[sub]() : sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
   } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + note + body;
 }

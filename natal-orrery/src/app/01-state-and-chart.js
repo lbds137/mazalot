@@ -4,19 +4,19 @@ const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.'
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
   threads: Object.assign({ lilith: false, serpent: false, mother: false, stars: false }, store.get('threads', {})),
-  all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: 'all', alfQ: '',
-  shakta: store.get('shakta', true), vargaAll: store.get('vargaAll', false), rectSec: 0,
+  all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: 'all', alfQ: '',
+  shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
   partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
   view: store.get('view', 'wheel'), zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: store.get('advanced', true), sbcMotion: store.get('sbcMotion', false),
-  paranMin: 0, helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
+  paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
   form: null, msg: ''
 };
 // Simple mode: these wheel extras read as off, but the reader's own setting is kept for Advanced mode
-const ADV_FLAGS = ['lots', 'astWheel', 'decans', 'apsides', 'alfonsine'], S_RAW = {};
+const ADV_FLAGS = ['lots', 'astWheel', 'decans', 'profRing', 'cring', 'antiscia', 'apsides', 'alfonsine'], S_RAW = {};
 ADV_FLAGS.forEach(k => { S_RAW[k] = S[k]; Object.defineProperty(S, k, { get: () => (S.advanced ? S_RAW[k] : false), set: v => { S_RAW[k] = v; }, enumerable: true }); });
 const R = x => x;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,19 +55,33 @@ const SHAKTA_D45_MAP = { Brahma: 'Brahmani', Shiva: 'Maheshvari', Vishnu: 'Vaish
 const NITYAS = ['Kameshvari','Bhagamalini','Nityaklinna','Bherunda','Vahnivasini','Mahavajreshvari','Shivaduti','Tvarita','Kulasundari','Nitya','Nilapataka','Vijaya','Sarvamangala','Jvalamalini','Chitra'];
 const nityaOf = t => { const k = ((t - 1) % 15) + 1; return t <= 15 ? NITYAS[k - 1] : NITYAS[15 - k]; };
 const SHAKTA_D30_MAP = { 'Agni: her eyes': 'Agni: her eyes & spear', 'Vayu: her ears': 'Vayu: her ears & bow', 'Indra: her waist': 'Indra: her waist & thunderbolt', 'Kubera: her nose': 'Kubera: her nose & wine cup', 'Varuna: her shins': 'Varuna: her shins & noose' };
-function fmtDeity(d, n) {
-  if (!d) return '';
-  if (!S.shakta) return d;
-  const XM = { 3: SHAKTA_D3_MAP, 10: SHAKTA_D10_MAP, 12: SHAKTA_D12_MAP, 16: SHAKTA_D16_MAP, 40: SHAKTA_D40_MAP, 45: SHAKTA_D45_MAP }[n];
-  if (XM && XM[d]) return XM[d];
-  if (n === 24 && SHAKTA_D24_MAP[d]) return SHAKTA_D24_MAP[d];
-  if (n === 30 && SHAKTA_D30_MAP[d]) return SHAKTA_D30_MAP[d];
-  if (n === 60 && SHAKTA_D60_MAP[d]) return SHAKTA_D60_MAP[d];
-  return d;
+// ---------- lens: every deity name on the page goes through lensDeity() ----------
+// Shakta lens (default): Devi names. Classical lens: Vedic names; graha deities from BPHS 3.18 (nodes: navagraha puja adhidevatas).
+const GRAHA_DEITY_CLASSICAL = { sun: 'Agni', moon: 'Varuna', mars: 'Skanda', mercury: 'Vishnu', jupiter: 'Indra', venus: 'Shachi', saturn: 'Brahma', node_true: 'Kala', node_mean: 'Kala', snode_true: 'Chitragupta', snode_mean: 'Chitragupta' };
+const LENS_KEY = 'natal-orrery.lens';
+function lensStored() { try { const v = localStorage.getItem('natal-orrery.lens'); if (v === 'classical') return false; if (v === 'shakta') return true; const old = localStorage.getItem('natal-orrery.shakta'); return old === null ? true : JSON.parse(old) !== false; } catch (e) { return true; } }
+function lensSave() { try { localStorage.setItem(LENS_KEY, S.shakta ? 'shakta' : 'classical'); } catch (e) { } }
+const lensName = () => S.shakta ? 'Shakta lens' : 'Classical Vedic lens';
+// Vedic star deity (NAK_INFO)
+const nakVedic = nakName => { const i = E.NAK.indexOf(nakName); return i >= 0 && typeof NAK_INFO !== 'undefined' ? NAK_INFO[i][0] : ''; };
+// lens:begin (the only place that reads the Shakta tables)
+function lensDeity(kind, key, n) {
+  const sh = S.shakta;
+  if (kind === 'graha') return (sh ? SHAKTA_MAHAVIDYA[key] : GRAHA_DEITY_CLASSICAL[key]) || '';
+  if (kind === 'nak') return (sh && SHAKTA_NAK_DEITY[key]) || nakVedic(key);
+  if (kind === 'tithi') return sh ? nityaOf(key) : '';
+  if (kind === 'varga') {
+    const d = key; if (!d || !sh) return d || '';
+    const XM = { 3: SHAKTA_D3_MAP, 10: SHAKTA_D10_MAP, 12: SHAKTA_D12_MAP, 16: SHAKTA_D16_MAP, 24: SHAKTA_D24_MAP, 30: SHAKTA_D30_MAP, 40: SHAKTA_D40_MAP, 45: SHAKTA_D45_MAP, 60: SHAKTA_D60_MAP }[n];
+    return (XM && XM[d]) || d;
+  }
+  if (kind === 'shaktaNak') return sh ? SHAKTA_NAK_DEITY[key] || '' : '';
+  return '';
 }
-function fmtNakDeity(nakName, fallback) {
-  return S.shakta && SHAKTA_NAK_DEITY[nakName] ? SHAKTA_NAK_DEITY[nakName] : fallback;
-}
+// lens:end
+const lensHead = kind => ({ graha: S.shakta ? 'Mahavidya' : 'Graha deity', nak: S.shakta ? 'Star Devi' : 'Star deity', varga: S.shakta ? 'Shakta portion' : 'Deity', tithi: S.shakta ? 'Nitya' : '' })[kind] || '';
+function fmtDeity(d, n) { return lensDeity('varga', d, n); }
+function fmtNakDeity(nakName, fallback) { return lensDeity('shaktaNak', nakName) || fallback; }
 const NOTE_ALIAS = { lilith_mean: 'lilith', lilith_interp: 'interp_lilith', asc: 'ascendant', mc: 'midheaven', node_true: 'north_node', snode_true: 'south_node', lilith_true: 'true_lilith', node_mean: 'mean_node', snode_mean: 'mean_south_node' };
 const noteOf = key => { const n = CUR && CUR.notes; const v = n && Object.prototype.hasOwnProperty.call(n, key) ? n[key] : ''; return typeof v === 'string' ? v : ''; };
 const pointNote = id => noteOf(id) || (NOTE_ALIAS[id] ? noteOf(NOTE_ALIAS[id]) : '');

@@ -162,7 +162,7 @@ function synastryPane(L) {
     akDk1 ? `<strong>AK–DK lock:</strong> ${Aname} AK ${cap(akA)} ${akDk1.glyph} ${akDk1.type.toLowerCase()} ${Bname} DK ${cap(dkB)} (${orbSec(akDk1.orb)}).` : '',
     akDk2 ? `<strong>DK–AK lock:</strong> ${Aname} DK ${cap(dkA)} ${akDk2.glyph} ${akDk2.type.toLowerCase()} ${Bname} AK ${cap(akB)} (${orbSec(akDk2.orb)}).` : '',
     d9Locks.length ? `<strong>Navamsha (D9) locks:</strong> ${d9Locks.join('; ')}.` : '',
-    d20Locks.length ? `<strong>Vimshamsha (D20 Shakta) shared Devis:</strong> ${d20Locks.join('; ')}.` : '',
+    d20Locks.length ? `<strong>Vimshamsha (D20) shared goddesses:</strong> ${d20Locks.join('; ')}.` : '',
     sharedStars.length ? `<strong>Shared Alfonsine stars:</strong> ${sharedStars.join('; ')}.` : ''
   ]));
   if (abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));

@@ -110,7 +110,7 @@ async function aiRun(L) {
   if (!aiBase()) { AI.err = 'Enter a base URL first.'; aiPaint(); return; }
   const src = aiSourceText(L); if (!src) { AI.err = 'There is no reading text to send.'; aiPaint(); return; }
   const prov = aiProv(), model = aiModel();
-  const sys = 'You write astrological readings for the person whose chart notes you are given. Work only from the notes: do not add placements, dates or places that are not in them. Where a deity is named, use the Shakta names the notes use (the Mahavidyas and the Nityas); do not substitute Vedic deity names. Write warm, plain prose in a few short sections with bold headings, about 600 to 900 words.';
+  const sys = 'You write astrological readings for the person whose chart notes you are given. Work only from the notes: do not add placements, dates or places that are not in them. ' + (S.shakta ? 'Where a deity is named, use the Shakta names the notes use (the Mahavidyas and the Nityas); do not substitute Vedic deity names.' : 'Where a deity is named, use the classical Vedic names the notes use; do not substitute other names.') + ' Write warm, plain prose in a few short sections with bold headings, about 600 to 900 words.';
   const ask = 'Chart notes:\n\n' + src + '\n\nWrite one coherent reading from these notes.';
   let url, headers, body;
   if (P.kind === 'openai') {
