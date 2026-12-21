@@ -312,6 +312,25 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
   .lensbadge{margin:4px 0 0}
 }
 .interptag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;border:1px dashed var(--violet,var(--line2));color:var(--violet,var(--muted));font-size:12px;font-weight:400;vertical-align:middle;white-space:nowrap}
+
+/* v6.25 Find */
+.findbar{position:relative; margin:0 0 8px}
+.findbar input{width:100%; box-sizing:border-box; padding:9px 12px; border-radius:10px; border:1px solid var(--ctl,var(--line2)); background:var(--panel2); color:var(--text); font:inherit; font-size:14px}
+.findbar input:focus{outline:2px solid var(--gold); outline-offset:1px}
+#findres{position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:40; background:var(--panel); border:1px solid var(--line2); border-radius:10px; padding:4px; box-shadow:0 8px 28px rgba(0,0,0,.45); max-height:60vh; overflow:auto}
+.findopt{display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; padding:9px 10px; border:0; border-radius:8px; background:transparent; color:var(--text); font:inherit; font-size:14px; cursor:pointer}
+.findopt.on,.findopt:hover{background:color-mix(in srgb, var(--gold) 14%, var(--panel))}
+.findhit{outline:2px solid var(--gold); outline-offset:3px; transition:outline-color 2s}
+@media (max-width:640px){.findbar input{font-size:16px}.findopt{flex-direction:column; gap:2px}}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* v6.26 Summary */
+.sumlist{list-style:none; padding:0; margin:8px 0}
+.sumline{padding:9px 0; border-bottom:1px solid var(--line); line-height:1.5}
+.sumpanel{display:block; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted)}
+.sumline q{quotes:'\201C' '\201D'}
+.sumline.priv .sumpanel::after{content:' · private'; color:var(--violet,var(--muted))}
+@media (max-width:640px){.sumpanel{font-size:12px}}
 .chakragrid{display:grid; grid-template-columns:1fr; gap:10px} .chakrasvg{width:100%; max-width:340px; height:auto} .chakrasvg text{fill:var(--text)} .chk.lit text{font-weight:600} b.gold{color:var(--gold)}
 @media (max-width:640px){ .chakragrid{grid-template-columns:1fr} }
 .ephsvg{width:100%; max-width:none; height:auto} @media (max-width:640px){ .ephsvg{min-width:600px} } .ephsvg text{fill:var(--text)} .ephmark{cursor:pointer} .ephmark:hover circle,.ephmark:focus circle{r:7} .ephmark:focus{outline:none} .ephmark:focus-visible circle,.ephmark:focus-visible path{stroke:var(--text); stroke-width:2.5}
