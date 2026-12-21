@@ -111,7 +111,7 @@ check('selection bar renders a Back chip (data-selback) and a Close chip (data-s
 check('inspector shows the bar over a selected card and clears the back-stack on the overview', /if \(!sel\) \{ S\.back = null; return overview\(L\); \}\s*return selBar\(\) \+ inspectSel\(sel, L\);/.test(page));
 check('click delegate routes data-selback and data-selclose, and sets the back-stack from another tab', /\[data-selback\],\[data-selclose\]/.test(page) && /'selback' in t\.dataset/.test(page) && /'selclose' in t\.dataset/.test(page) && /function noteBack\(sel0, tab0\) \{[^\n]*S\.back = \{ tab: tab0, y: window\.scrollY \}/.test(page) && /\n  noteBack\(sel0, tab0\);/.test(page));
 check('the 3D pick sets the back-stack through noteBack, as the click delegate does', /const tab0 = S\.tab, sel0 = S\.sel; S\.sel = best\.sel; S\.tab = 'inspect'; noteBack\(sel0, tab0\);/.test(page));
-check('a plain tab click clears the back-stack', /else if \(t\.dataset\.tab\) \{ S\.tab = t\.dataset\.tab; S\.back = null;/.test(page));
+check('a click on another tab clears the back-stack; a click on the tab already open keeps it', /else if \(t\.dataset\.tab\) \{ S\.tab = t\.dataset\.tab; if \(S\.tab !== tab0\) S\.back = null;/.test(page));
 check('the Back chip resolves its tab against the visible tabs, not the full list', /S\.back && visibleTabs\(\)\.find\(/.test(page) && /const tabs = visibleTabs\(\);/.test(page));
 check('render restores the scroll after Back to a tab', /BACKY != null\) \{ window\.scrollTo\(/.test(page));
 check('keyboard bridge falls back to the card\'s Back, then Close, button', /\.pane \[data-selback\]'\) \|\| document\.querySelector\('\.pane \[data-selclose\]'\)/.test(page));

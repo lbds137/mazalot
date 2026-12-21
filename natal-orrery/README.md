@@ -24,7 +24,7 @@ No frameworks and no dependencies: Node 18 or later is enough. The output is byt
 | `check/` | `static.js` reads the built page; `tz.js` pins the time helpers; `engine.js` loads the chart engine in plain node; `cmp.js` and `true.js` compare Lilith against `ref.json` (a Swiss Ephemeris set over neutral dates, rebuilt by `swe_ref.py`; `swe_moon_osc.py` checks the osculating formula on Swiss's own Moon state). `node check/cmp.js` exits nonzero past its limits; CI runs it. |
 | `src/jyotish/` | The Jyotish tab, Your layer, chakras, the cross-system tally, and muhurta. |
 
-The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file.
+The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file. `app/time.js` must stay free of page globals (`S`, `PLACES` and the like): `check/tz.js` loads it on its own.
 
 ## Not built in
 

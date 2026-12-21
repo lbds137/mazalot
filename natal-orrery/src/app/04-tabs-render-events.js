@@ -81,7 +81,7 @@ document.addEventListener('click', ev => {
   else if (t.dataset.ysub) { S.ysub = t.dataset.ysub; REFOCUS = '[data-ysub="' + t.dataset.ysub + '"]'; }
   else if (t.dataset.jsub) { S.jsub = t.dataset.jsub; REFOCUS = '[data-jsub="' + t.dataset.jsub + '"]'; }
   else if (t.dataset.layer) { if (TU_OFF(t.dataset.layer)) { S.msg = 'That chart needs the birth time. Press Edit to add it.'; } else { S.layer = t.dataset.layer; S.sel = null; } }
-  else if (t.dataset.tab) { S.tab = t.dataset.tab; S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; }
+  else if (t.dataset.tab) { S.tab = t.dataset.tab; if (S.tab !== tab0) S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; }
   else if (t.dataset.thread) { S.threads[t.dataset.thread] = !S.threads[t.dataset.thread]; if (MOB()) REFOCUS = '[data-thread="' + t.dataset.thread + '"]'; }
   else if ('thrtoggle' in t.dataset) { S.thrOpen = !S.thrOpen; REFOCUS = '[data-thrtoggle]'; }
   else if (t.dataset.layerstep) { stepLayer(+t.dataset.layerstep); REFOCUS = '[data-layerstep="' + t.dataset.layerstep + '"]'; }

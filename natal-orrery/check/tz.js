@@ -23,9 +23,14 @@ for (const [label, y, mo, d, h, mi, tz, want] of cases) {
 // spring-forward: the wall time 02:30 does not exist in New York that night; the answer must land within an hour of the gap
 const gap = zonedToUtc(2024, 3, 10, 2, 30, 'America/New_York').getTime();
 check('New York spring-forward gap resolves near the gap', Math.abs(gap - Date.parse('2024-03-10T07:00:00Z')) <= 3600e3, new Date(gap).toISOString());
-check('seconds are honoured', zonedToUtc(2024, 7, 4, 12, 0, 'America/New_York', 45).toISOString() === '2024-07-04T16:00:45.000Z');
+const withSec = zonedToUtc(2024, 7, 4, 12, 0, 'America/New_York', 45).toISOString();
+check('seconds are honoured', withSec === '2024-07-04T16:00:45.000Z', 'got ' + withSec);
 const back = localInput(zonedToUtc(2024, 7, 4, 12, 0, 'America/New_York', 45), 'America/New_York', true);
 check('localInput round-trips with seconds', back === '2024-07-04T12:00:45', back);
-check('localInput omits seconds by default', localInput(new Date('2024-07-04T16:00:45Z'), 'America/New_York') === '2024-07-04T12:00');
+const noSec = localInput(new Date('2024-07-04T16:00:45Z'), 'America/New_York');
+check('localInput omits seconds by default', noSec === '2024-07-04T12:00', 'got ' + noSec);
+// the first occurrence of a repeated time reads back as the same wall clock
+const fb = localInput(new Date('2024-10-27T00:30:00Z'), 'Europe/Berlin');
+check('localInput formats a fall-back instant', fb === '2024-10-27T02:30', 'got ' + fb);
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all checks passed');

@@ -7,6 +7,9 @@ history is in git.)
 
 ## Open
 
+- PR #89 (natal-orrery time helpers): the duplicated DST case table in `orrery/check/tz.js` goes with `orrery/` at the
+  cutover. (Its other three lows were folded into the browser-pass PR; so were PR #82's three.)
+
 - PR #87 round 2 (natal-orrery/check harness), six lows not folded: (a) `cmp.js` and `true.js` hand the optional
   `ref.json` argument to `require`, so it resolves against `check/`, not the cwd (use `path.resolve`); (b) `cmp.js`
   throws a TypeError when a gated row has no stats (empty or renamed `ref.json`), guard with a clear FAIL;
@@ -14,11 +17,6 @@ history is in git.)
   Moshier-fallback flag; (d) `true.js` has no non-finite guard; (e) `cmp.js` hardcodes the first-row date label;
   (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
 
-- PR #82 round 1 (natal-orrery), three lows not folded: (a) the `data-tab` branch clears `S.back` on every tab click,
-  including a click on the tab already open, so "Back to positions" vanishes on a no-op Inspector click — guard it with
-  `t.dataset.tab !== tab0`; (b) the 3D pick records a back-stack for whichever side tab is open, same as wheel clicks —
-  check in the browser pass that "Back to <tab>" reads well; (c) the tab-click reset, scroll restore and 3D Back are
-  unverified in a browser — the TASK-25 pre-cutover pass covers them.
 - PR #75 round 4 (natal-orrery), two lows not folded: (l) the https check in `aiBase` (`ai-reading.js`) is
   `/^https:\/\/[^\s/]+/i` with no end anchor, so `https://host/v1 extra` or `https://host/v1?x=` passes and reaches the
   fetch URL — parse with `new URL()` and require protocol `https:`, no search or hash; (m) the Saros check comment in
