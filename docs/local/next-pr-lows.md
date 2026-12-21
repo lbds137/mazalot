@@ -104,7 +104,12 @@ history is in git.)
   saying so would close it (no separate LICENSE file needed in natal-orrery/).
 - PR #67 round 1 (natal UI text): no static check pins the corrected export wording, so a later
   edit could bring back "sealed notes hidden" or "Overview note (public)" silently; a negative
-  check for the old strings in check/static.js would pin it.
+  check for the old strings in check/static.js would pin it. Per PR #68's review, that check
+  should also list "local-only" and "local sealed" among the old strings.
+- PR #68 round 1 (natal UI text, taste): the "Sealed commentary" heading
+  (natal-orrery/src/app/01-state-and-chart.js:78) could say what sets the section apart: it is
+  left out of the AI reading (`.sealedbox` stripped at natal-orrery/src/panels/ai-reading.js:40).
+  This is optional wording, and it's Lila's call.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
