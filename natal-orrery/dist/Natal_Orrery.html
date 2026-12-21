@@ -4913,7 +4913,7 @@ document.addEventListener('keydown', ev => {
     ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
     const found = document.querySelectorAll(again), to = found[nth] || found[0];
     // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the selected tab,
-    // which sits just before the pane the inspector now fills (past the tab strip's other buttons).
+    // which names the context. The inspector pane is still up to 10 Tab stops on, past the strip's other tab buttons.
     if (!to) { const tab = document.querySelector('[role="tab"][aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); return; }
     const body = to.matches('tr.click') && to.closest('tbody');
     if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
