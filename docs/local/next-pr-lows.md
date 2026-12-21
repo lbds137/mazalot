@@ -7,6 +7,11 @@ history is in git.)
 
 ## Open
 
+- PR #82 round 1 (natal-orrery), three lows not folded: (a) the `data-tab` branch clears `S.back` on every tab click,
+  including a click on the tab already open, so "Back to positions" vanishes on a no-op Inspector click — guard it with
+  `t.dataset.tab !== tab0`; (b) the 3D pick records a back-stack for whichever side tab is open, same as wheel clicks —
+  check in the browser pass that "Back to <tab>" reads well; (c) the tab-click reset, scroll restore and 3D Back are
+  unverified in a browser — the TASK-25 pre-cutover pass covers them.
 - PR #75 round 4 (natal-orrery), two lows not folded: (l) the https check in `aiBase` (`ai-reading.js`) is
   `/^https:\/\/[^\s/]+/i` with no end anchor, so `https://host/v1 extra` or `https://host/v1?x=` passes and reaches the
   fetch URL — parse with `new URL()` and require protocol `https:`, no search or hash; (m) the Saros check comment in
