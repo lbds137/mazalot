@@ -1,5 +1,7 @@
 // ---------- Jyotish tab (v4.3): Sudarsana, Ashtakavarga, Sarvatobhadra, Kota, Arudhas, Saturn, tridents, Tripataki ----------
 const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], ['trident', "Kali's trident"], ['tripataki', 'Tripataki year']];
+// panes added by later files (chakras, convergence tally): key -> function returning the pane
+const JY_EXTRA = {};
 const JY_PL = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'];
 const JY_SHORT = { uranus: 'Ur', neptune: 'Ne', pluto: 'Pl', lilith_mean: 'Li', sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'La' };
 const JY_BENEFIC = { jupiter: 1, venus: 1, mercury: 1, moon: 1 };
@@ -472,7 +474,7 @@ function jyotishPane(L) {
   const note = ['ashtaka', 'sbc', 'kota', 'trident', 'saturn', 'tripataki'].includes(sub) ? `<p class="tiny muted">Transits and "you are here" follow the date in the controls (${fdt(S.date)}).</p>` : '';
   let body;
   try {
-    body = sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
+    body = JY_EXTRA[sub] ? JY_EXTRA[sub](L) : sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
   } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + note + body;
 }

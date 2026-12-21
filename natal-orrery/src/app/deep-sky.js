@@ -91,11 +91,11 @@ const fdtUT = d => d.toISOString().slice(0, 16).replace('T', ' ') + ' UT';
 function prenatalBox() {
   if (!PRENATAL) return '';
   const rows = [], z = PRENATAL.syz, e = PRENATAL.ecl;
-  if (z) rows.push(tr([`${glyphHTML('syzygy')} ${z.full ? 'Full moon' : 'New moon'} before birth`, `${pos(z.lon)}${z.full ? ` <span class="muted tiny">(Sun ${posShort(z.sun)})</span>` : ''}`, posShort(E.norm(z.lon - E.lahiri(E.time(z.date)))), esc(fdate(z.date)), esc(fdtUT(z.date))], `class="click" tabindex="0" aria-describedby="kb-hint" data-key="n:syzygy" data-id="syzygy"`));
+  if (z) rows.push(tr([`${glyphHTML('syzygy')} ${z.full ? 'Full moon' : 'New moon'} before birth`, `${pos(z.lon)}${z.full ? ` <span class="muted tiny">(Sun ${posShort(z.sun)})</span>` : ''}`, posShort(E.norm(z.lon - E.lahiri(E.time(z.date)))), esc(fdate(z.date)), esc(fdtUT(z.date)), '—'], `class="click" tabindex="0" aria-describedby="kb-hint" data-key="n:syzygy" data-id="syzygy"`));
   const ek = { total: 'total', partial: 'partial', annular: 'annular', hybrid: 'hybrid', penumbral: 'penumbral' };
-  if (e.solar) rows.push(tr([`<span class="g">☉</span> Solar eclipse before birth (${esc(ek[e.solar.kind] || e.solar.kind)})`, pos(e.solar.lon), posShort(E.norm(e.solar.lon - E.lahiri(E.time(e.solar.date)))), esc(fdate(e.solar.date)), esc(fdtUT(e.solar.date))]));
-  if (e.lunar) rows.push(tr([`<span class="g">☽</span> Lunar eclipse before birth (${esc(ek[e.lunar.kind] || e.lunar.kind)})`, pos(e.lunar.lon), posShort(E.norm(e.lunar.lon - E.lahiri(E.time(e.lunar.date)))), esc(fdate(e.lunar.date)), esc(fdtUT(e.lunar.date))]));
-  return box('Before birth: syzygy and eclipses', table(['Event', 'Tropical', 'Sidereal', 'Date', 'Moment (UT)'], rows) +
+  if (e.solar) rows.push(tr([`<span class="g">☉</span> Solar eclipse before birth (${esc(ek[e.solar.kind] || e.solar.kind)})`, pos(e.solar.lon), posShort(E.norm(e.solar.lon - E.lahiri(E.time(e.solar.date)))), esc(fdate(e.solar.date)), esc(fdtUT(e.solar.date)), sarosCell({ sol: true, date: e.solar.date }, null, true)]));
+  if (e.lunar) rows.push(tr([`<span class="g">☽</span> Lunar eclipse before birth (${esc(ek[e.lunar.kind] || e.lunar.kind)})`, pos(e.lunar.lon), posShort(E.norm(e.lunar.lon - E.lahiri(E.time(e.lunar.date)))), esc(fdate(e.lunar.date)), esc(fdtUT(e.lunar.date)), sarosCell({ sol: false, date: e.lunar.date }, null, true)]));
+  return box('Before birth: syzygy and eclipses', table(['Event', 'Tropical', 'Sidereal', 'Date', 'Moment (UT)', 'Saros series'], rows) +
     GUESS_S('syzygy', 'The syzygy is the last new or full moon before the birth moment. Its degree is the Moon\'s at the exact phase; for a full moon the Sun\'s opposite degree is shown beside it. Eclipse degrees are the Sun\'s (solar) or the Moon\'s (lunar) at greatest eclipse, from Astronomy Engine\'s global eclipse searches.'));
 }
 function deepSkyPositionsBox() {

@@ -234,7 +234,12 @@ function parseChartFile(text) {
     if (typeof o.devmap !== 'object' || Array.isArray(o.devmap)) return { error: '"devmap" must be an object of text values.' };
     devmap = {}; for (const k of Object.keys(o.devmap).slice(0, 50)) { const v = o.devmap[k]; if (k === '__proto__' || typeof v !== 'string') continue; devmap[String(k).slice(0, 40)] = v.slice(0, 60); }
   }
-  return { rec, devmap };
+  let chakramap = null;
+  if (o.chakramap != null && o.redact !== true) {
+    if (typeof o.chakramap !== 'object' || Array.isArray(o.chakramap)) return { error: '"chakramap" must be an object of centre numbers.' };
+    chakramap = {}; for (const k of Object.keys(o.chakramap).slice(0, 80)) { const v = o.chakramap[k]; if (k === '__proto__') continue; if (v === null || (Number.isInteger(v) && v >= 0 && v <= 6)) chakramap[String(k).slice(0, 40)] = v; }
+  }
+  return { rec, devmap, chakramap };
 }
 function chartToFile(rec, forcePublic) {
   const pub = !!(forcePublic || S.redact);
@@ -259,6 +264,7 @@ function chartToFile(rec, forcePublic) {
   if (pub || rec.redact) o.redact = true;
   if (!pub && rec.notes && Object.keys(rec.notes).length) o.notes = { ...rec.notes };
   if (!pub) { const dm = (store.get('devmap', {}) || {})[rec.id]; if (dm && typeof dm === 'object' && Object.keys(dm).length) o.devmap = dm; }
+  if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id]; if (cm && typeof cm === 'object' && Object.keys(cm).length) o.chakramap = cm; }
   return JSON.stringify(o, null, 2) + '\n';
 }
 function addChart(rec) {
@@ -271,6 +277,7 @@ function importText(text, asPartner) {
   if (r.error) { S.msg = 'Import failed: ' + r.error; return false; }
   const replaced = addChart(r.rec); S.form = null; S.pasteOpen = false;
   if (r.devmap && Object.keys(r.devmap).length) { const all = store.get('devmap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.devmap; store.set('devmap', m); }
+  if (r.chakramap && Object.keys(r.chakramap).length) { const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.chakramap; store.set('chakramap', m); }
   if (asPartner && CUR && r.rec.id !== CUR.id) {
     S.partnerId = r.rec.id; saveCharts(); CACHE = {};
     S.msg = `Imported partner chart "${r.rec.name || 'Unnamed'}" for synastry.`; return true;

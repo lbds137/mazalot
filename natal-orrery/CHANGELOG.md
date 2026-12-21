@@ -18,6 +18,14 @@ Wheel additions ported from Nevae's v6 line (v6.11 to v6.16):
 - Antiscia (Advanced switch): antiscia and contra-antiscia ticks on the tropical wheel, and a Positions table with mirrors, parallels and contra-parallels within 1°, and out-of-bounds planets.
 - METHOD_SRC keys patterns, antiscia, decl and anglelock.
 
+
+Chakras, Yogini dasha, Saros, graphical ephemeris, yoni and a cross-system tally (Nevae). Each has a Method note with its sources.
+- Chakras (Jyotish tab, Shakta reading): the seven centres of the Ṣaṭ-cakra-nirūpaṇa drawn as a column, with petals and their letters, bija, element, presiding deity and Shakti (Dakini to Hakini; Yakini for Sahasrara). A planet layer (modern convention, switchable) places each planet at its centre with sign, dignity and nakshatra; the map is editable per chart, starts the mean Black Moon at Muladhara, is saved in this browser and goes into the private export only. A letter layer matches the avakahada syllable of the Moon's and the Lagna's pada to the petal carrying that letter and lights it.
+- Yogini dasha (Timing, Advanced): every mahadasha from birth with dates, the antardashas of the current one, the current period marked, and the yogini, planet and Mahavidya of each. The starting yogini and balance are worked out on the page.
+- Saros series: the prenatal solar and lunar eclipses and every eclipse in the eclipse search show their Saros number, member number and the next eclipse of the same series. A hit from the prenatal eclipses' series is marked as returning.
+- Graphical ephemeris (Timing, Advanced): transiting Sun to Pluto and Rahu as lines over 3 months to 5 years (12 by default), against bands at the natal points, with crossings and eclipses marked. Selecting a mark opens that date in the transit layer. Tropical or sidereal, following the active layer.
+- Yoni: the yoni animal of the Moon's and Lagna's nakshatras in the inspector overview, and a yoni koota score (0 to 4, with friend and enemy animals) on the Synastry tab.
+- Across systems (Jyotish tab): for each planet and point, which techniques name it (atmakaraka, ishta seat and its aspects, 5th house, chart ruler, period lords now, Kalanala points, gandanta, chakra, angles, aspect figures, galactic conjunctions), with a count. Labelled this tool's interpretation.
 ## 4.43+mazalot.1
 Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
 - Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across. (Nevae, #51)

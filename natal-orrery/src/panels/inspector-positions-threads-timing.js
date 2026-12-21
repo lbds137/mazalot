@@ -108,6 +108,7 @@ function overview(L) {
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
       <div><b>Atmakaraka</b><span>${cap(ak)}, ${pos(NAT[ak].sid)}</span></div>
+      <div><b>Yoni</b><span>☽ ${yoniLine(NAT.moon.sid)}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
       <div><b>Dasha now</b><span>${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}</span></div>
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi} · Nitya ${nityaOf(ph.tithi)}</span></div>
       <div><b>Birth Nitya</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1}) · ${nityaOf(bp.tithi)}, under Lalita as the sixteenth`; })()}</span></div>
@@ -274,6 +275,22 @@ function threadsPane(L) {
   const toggle = t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}">${S.threads[t] ? 'Highlighted' : 'Highlight on the wheel'}</button>`;
   return box(`<span class="g rose">⚸</span> Lilith ${toggle('lilith')}`, lil) + box(`<span class="g teal">☊</span> The Serpent ${toggle('serpent')}`, ser) + box(`<span class="g violet">♄</span> ${esc(R(THREADS.mother.label))} ${toggle('mother')}`, mo) + box(`<span class="g blue">✶</span> ${esc(THREADS.stars.label)} ${toggle('stars')}`, starsPaneBox(L));
 }
+// ---------- Yogini dasha: mahadashas and antardashas with planet and Mahavidya ----------
+const YOGINI_ID = { Moon: 'moon', Sun: 'sun', Jupiter: 'jupiter', Mars: 'mars', Mercury: 'mercury', Saturn: 'saturn', Venus: 'venus', Rahu: 'node_true' };
+const ygCells = x => [`<strong>${esc(x.name)}</strong>`, `${glyphHTML(YOGINI_ID[x.ruler])} ${esc(x.ruler)}`, esc(SHAKTA_MAHAVIDYA[YOGINI_ID[x.ruler]] || '—')];
+function yoginiBox(now, yg) {
+  const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
+  const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
+  const lastY = BIRTH.date.getUTCFullYear() + 108;
+  const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fdate(m.start < BIRTH.date ? BIRTH.date : m.start), fdate(m.end)], m === yg.md ? 'class="cur"' : ''));
+  const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fdate(a.start), fdate(a.end)], a === yg.ad ? 'class="cur"' : '')) : [];
+  let h = `<p class="lead">${yg.md ? `Now: <strong>${esc(yg.md.name)}</strong> mahadasha (${esc(yg.md.ruler)}, ${esc(SHAKTA_MAHAVIDYA[YOGINI_ID[yg.md.ruler]] || '')})${yg.ad ? `, <strong>${esc(yg.ad.name)}</strong> antardasha (${esc(yg.ad.ruler)}, ${esc(SHAKTA_MAHAVIDYA[YOGINI_ID[yg.ad.ruler]] || '')}) until ${fdate(yg.ad.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
+  h += `<p class="small">Birth star ${esc(nk.name)} (number ${nk.i + 1}): (${nk.i + 1} + 3) mod 8 = ${(nk.i + 4) % 8}, so the first yogini is <strong>${esc(first.name)}</strong>. The Moon has ${(left * 100).toFixed(1)}% of the nakshatra left, which leaves ${balY.toFixed(2)} of ${first.yrs} years of ${esc(first.name)} at birth.</p>`;
+  h += `<h4>Mahadashas</h4>` + table(['Yogini', 'Planet', 'Mahavidya', 'Years', 'From', 'To'], mdRows);
+  if (yg.md) h += `<h4>Antardashas of ${esc(yg.md.name)}</h4>` + table(['Yogini', 'Planet', 'Mahavidya', 'From', 'To'], adRows);
+  h += GUESS_S('yogini', 'Eight yoginis in the order Mangala (Moon, 1 year), Pingala (Sun, 2), Dhanya (Jupiter, 3), Bhramari (Mars, 4), Bhadrika (Mercury, 5), Ulka (Saturn, 6), Siddha (Venus, 7), Sankata (Rahu, 8): a 36-year cycle. The first yogini is (birth nakshatra number, Ashwini = 1, + 3) mod 8, with 1 = Mangala and 0 = Sankata; its balance is the fraction of the nakshatra the Moon has left. Each antardasha runs mahadasha years × antardasha years / 36, starting from the mahadasha\'s own yogini. Years of 365.2422 days. Mahavidyas follow the planet pairing used elsewhere on this page (Rahu: Chinnamasta).');
+  return box('2 · Yogini dasha (36-year cycle)', h);
+}
 // ---------- timing ----------
 const LORD_COLOR = { Ketu: '#9aa0b5', Venus: '#e7a6c8', Sun: '#f2c14e', Moon: '#d9dde8', Mars: '#ef6f5c', Rahu: '#7fd3c3', Jupiter: '#f0a64b', Saturn: '#8f8fd8', Mercury: '#86d38a' };
 function timingPane(L) {
@@ -284,10 +301,8 @@ function timingPane(L) {
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   let h = temporalScrubberHTML();
   h += box('1 · Vimshottari dasha (3-level MD / AD / PD)', `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}`);
-  if (S.advanced && yg.md) {
-    const ygRows = yg.md.antar.map(a => tr([`${a.name} (${a.ruler})`, fdate(a.start), fdate(a.end)], a === yg.ad ? 'class="cur"' : ''));
-    h += box('2 · Shakta Yogini dasha (36-year cycle)', `<p class="lead"><strong>${yg.md.name}</strong> (${yg.md.ruler}, ${yg.md.yrs}y: ${iso(yg.md.start)} to ${iso(yg.md.end)})${yg.ad ? `, sub-period <strong>${yg.ad.name}</strong> (${yg.ad.ruler}) until ${fdate(yg.ad.end)}` : ''}.</p>` + table(['Yogini sub-period', 'From', 'To'], ygRows));
-  }
+  if (S.advanced && YOGINI.length) h += yoginiBox(now, yg);
+  if (S.advanced) h += ephPane();
   if (S.advanced) h += zrPane() + charaPane();
   if (S.advanced && !tu() && fd.md) {
     const fdRows = fd.md.subs.map(s => tr([s.lord, fdate(s.start), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));

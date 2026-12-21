@@ -289,6 +289,11 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .figpills{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}.figpills .chip.fig{font-size:12px; min-height:30px; padding:3px 10px}
 .convx{display:none}.convg:hover .convx,.convg:focus .convx,.convg:focus-within .convx{display:inline}.convg:focus{outline:none}.convg:focus .pt .hit{stroke:var(--text); stroke-width:2}
 svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.hl-on line.asp.hl{stroke-width:3.2; opacity:1}svg.hl-on .pt.hl .hit{stroke-width:2.4}
+.chakragrid{display:grid; grid-template-columns:1fr; gap:10px} .chakrasvg{width:100%; max-width:340px; height:auto} .chakrasvg text{fill:var(--text)} .chk.lit text{font-weight:600} b.gold{color:var(--gold)}
+@media (max-width:640px){ .chakragrid{grid-template-columns:1fr} }
+.ephsvg{width:100%; max-width:none; height:auto} @media (max-width:640px){ .ephsvg{min-width:600px} } .ephsvg text{fill:var(--text)} .ephmark{cursor:pointer} .ephmark:hover circle,.ephmark:focus circle{r:7} .ephmark:focus{outline:none} .ephmark:focus-visible circle,.ephmark:focus-visible path{stroke:var(--text); stroke-width:2.5}
+.ephlegend{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin:6px 0} .ephkey{display:inline-flex; align-items:center; gap:5px} .ephkey i{display:inline-block; width:14px; height:3px; border-radius:2px} .ephkey i.d{width:9px; height:9px; transform:rotate(45deg); border:1.5px solid var(--rose); border-radius:0} .ephkey i.b{height:6px; background:color-mix(in srgb, var(--gold) 35%, transparent)}
+.chakragrid > *{min-width:0}
 </style>
 </head>
 <body>
@@ -1102,6 +1107,15 @@ Object.assign(METHOD_SRC, {
   decl: [['modern author', 'Kt Boehrer, Declination: The Other Dimension, 1994'], ['this tool\'s interpretation', '1° orb']],
   anglelock: [['modern author', 'synastry practice of angle-to-angle and planet-to-angle contacts'], ['this tool\'s interpretation', 'the 3° orb and conjunction only']]
 });
+// chakras, Yogini dasha, Saros series, graphical ephemeris, yoni koota, cross-system tally
+Object.assign(METHOD_SRC, {
+  chakra: [['classical text', 'Purnananda, Ṣaṭ-cakra-nirūpaṇa (1577), tr. Arthur Avalon, The Serpent Power (1919)'], ['classical text', 'Lalita Sahasranama (the chakra Shaktis)'], ['modern author', 'David Frawley (planet–chakra pairing)'], ['this tool\'s interpretation', 'petal-letter matching and the Black Moon default']],
+  yogini: [['classical text', 'Brihat Parashara Hora Shastra, Yogini dasha']],
+  saros: [['software convention', 'Espenak & Meeus, Five Millennium Canon of Solar Eclipses and Five Millennium Canon of Lunar Eclipses (NASA), for Saros numbering']],
+  ephem: [['this tool\'s interpretation', 'display only']],
+  yoni: [['classical text', 'Muhurta Chintamani (yoni koota)']],
+  tally: [['this tool\'s interpretation', 'choice of techniques and the tally']]
+});
 const ACG_LAND = 'M241 340l-1 1 0 1-5 0-4 0-2-1-2 0 5 0 4 0 2-1 1-1 2 1zM42 339l-4 0-3 0-1-1-1-1 1-1 4 1 2 0 1 1 1 1zM270 336l2 1 1 1 0 1 0 1-3 1-3 0-4 1-4 0-5 0-2-1 0-1 4 0 2-1 1-1 1 0 1-1 2-1 1 0 3 0 3 0zM118 327l2 0 3 0-2 1-1 0-3 0-2-1 3 0zM109 327l3 1-1 0-3-1-3 0 2-1 2 1zM162 324l2 0 2 0 2 1-2 0-2 0-3 0-3 0-2 0-1-1 2-1 2 1 3 0zM223 322l0 1 0 1-1 0-2 1-2 0-3 0 1-1-2 0-2 1-2-1 0-1 2 0 2-1 2 0 0-1 1 0 0-2 1-1 1 0 2 1 1 1 1 1 0 1zM0 349l2-1 3 1 1 0 1-1 1 0 3 1 3-1 6 0 2 0 1 0 3 1 6 1 4 0 8 1 6-1 8 1 5 0 5 0 6-1 0-1-8 0-6 0-2-1-5-1 0-1 1 0 1-1-1-1-3 0-2-1-3-1 5 0 5 0 3 1 3-1 4-1 1 0-1-1-2-1-3 0-4 0-4-1-4 0-1-1-3 0-1-1-1-2 1 0 2 1 3-1 4 0 1 1 3 0 3-1 3 0 2-1 3 0 0-1-1-1 1 0 2-1 1 1 3 0 3-1 3 0 2 0 3-1 2 0 3 0 1 0 2 0 2 0 3 0 3 0 3 0 2 0 3 0 3 0 3 0 3 0 3 0 2-1 2 0 3 0 2 0 2-1 1 1 1 1 1 0 2 0 3 1 3 0 2 0 3 0 2 0 3 0 3 0 3 1 1-1-2-1-1-1-2 0-1-1-1 0 0-2 1 1 3 0 2 0 3 0 2 0 1 1 2 0 3 0 3 0 2-1 2 1 3 0 2-2 1 1 2 0 3 0 2 1 2 0 3 0 2 1 2-1 0-1 2 1 3 0 2 0 2 1 2 0 2-1 2 0 3 0 3-1 2 0 2 0 1-1 1-1-1-1 0-1-1 0 0-1-1-1 0-1 1-1 1-1 0-1 0-1 0-1 2-1 1-1 1 0 2-1 1-1 1 0 1-1 2 0 1 0 2-1 1 0 2-1 1 0 1 0 2 0-1 1-2 0-1 1-2-1-1 1-2 0-1 1-1 0 0 1 0 1 1 0-2 1-1 0-2 1-1 0-1 1 0 1 0 1 1 0 2 1 2 0 0 1 1 1 0 1 1 0 1 1 0 2 1 1 0 1 1 0-1 1-1 1-1 1-3 0 0 1-2 1-3 0-2 1-3 0-3 0-1 1-3 0-4 0-3 0-3 0 0 1 3 1 2 0 2 1-3 0-3 0-3 1 0 1 2 1 1 1 2 1 5 0 3 0 3 1 4 1 5 0 4 0 4 1 4 1 2 1 1 0 2 0 3-1 4 0 4-1 3-1 5 0 5 1 4 0 2-1 2 0 6 0 3-1 4 0 4 0 5-1 3 0-2-1 0-1-4 0-4 0-4 0-1-1 0-1 1-1 3 0 4-1 2 0 2-1 2-1 3 0 3 0 1 0 3-1 3 0 3 0 2-1 2 0 3-1 2 0 2-1 0-1-2 0 1-1 1-1 2 0 2-1 2 0 2-1 1-1 1 0 3 0 1 0 2 0 1-1 2 0 1 1 2 0 3 0 2-1 3 0 1 1 2 0 2-1 2 0 2 0 2-1 3 0 1-1 1 0 2 0 2 0 2 1 1 1 2-1 1-1 2 0 2 0 1 1 2-1 2 0 2 0 3 0 2 0 2 0 1 1 1 0 2 0 3 0 2 0 2 0 2 0 2-1 2 0 2 0 2-1 2 0 1-1 1-1 2 0 1 1 1 0 2 0 2 1 1 1 2-1 1-1 2 0 2-1 2 0 2 0 2-1 1 0 2-1 2 0 2 0 1-1 2 0 2 0 0-1 2-1 1 0 2 0 2 0 2 0 2 0 1 0 1 1 1 1 1 1 3 0 1 0 2 1 2 0 1 0 2-1 2 0 2 0 2 1 2 0 2 0 1 2 0 1-2 1-1 1 2 0 0 1-1 1-1 1 1 0 3 1 2-1 1-1 1 0 1-1 1-1 1 0 1-1 1 0 2-1 2 0 2 0 1-1 1-1 1 0 2-1 2 0 1-1 1 0 2-1 2 1 1-1 2 0 3 0 1 0 1-2 1 1 1 1 1 0 2 0 2 0 2 0 2 0 1 0 2 0 2 1 1-1 3 0 1 0 2 0 2 0 1-1 1 0 3-2 1 0 1 1 2 1 2 1 2 0 2 0 2 0 2-1 2 0 1-1 3 0 1 0 2 0 1 1 1 0 2 0 2 1 2 0 3 1 2-1 1 0 2-1 1 0 2 0 2 0 2 0 2 0 2 0 2 1 1-1 3 0 2 0 2 0 2 0 2-1 0-1 1 0 1 1 0 1 1 1 2 0 2 0 3 0 2 0 2 0 2 0 3 0 2 0 1 0 0 1 1 1 2 0 3 1 2 0 3 0 2 1 2 0 2-1 1 1 2 0 2 1 2 0 2 0 1 1 3 0 1 1 2 0 3 0 2 1 2 0 3 0 2 0 2 0 2 1 1 0 0 1-1 1-1 1-1 1-3 1-1 0-3 1-1 1-1 0-2 1 0 1-1 0 0 1 0 1 1 1 1 1 4 1 1 1-4 0-3 0-3 0-2 1-1 1 0 1-1 1 2 1 1 0 2 1 2 1 3 0 3 1 5 1 1 1 6 0 1 1 6-1 5 1-717 0zM224 288l3 1 3 0-1 1-2 0-1 0-1 1-1 0-2 0-2-1-2 0-3-1-2-1-2-2 1 0 3 1 3 1 1-1 0-1 2-1 2 0 0 1 1 2zM243 282l2 1-1 1-3 0-1 0-1 1-1-1 2-1 2 0 1-1zM501 279l-4 1 0-2 1 0 0-1 1 1 2 0 0 1zM651 262l2 0 1 0 1 0 2 0 0 2-1 1 0 1-1 0-1 1-1 0-1 0-1-2 0-1-2-2 0-1 2 1zM706 262l0 1 2-1 0 1 0 1-2 2-1 1 1 1-1 0-2 0-1 2-1 2-1 1-1 0-2 0-1 0-3-1 1-2 3-2 1 0 1-1 2-1 1-1 1-1 1-1 0-1 2-1 0 1zM709 252l2 2 0-1 1 1 0 1 2 1 1 0 1-1 1 0 0 2-1 1-2 0 0 1 0 1-1 1-1 2-2 0-1 0 1-2 0-1-2-1 0-1 1 0 0-2 0-1 0-2-1-1-2-2-1-1 1 0 1 1 2 1 0 1zM694 224l-1 1-1-1-1-1-1-1-2-1 0-1 1 0 1 1 1 1 1 0 1 1 1 1zM717 215l0 1-1 1-1-1 0-1 1 0 1 0zM0 213l719 1-2 0 0-1 1 0 1 0-719-1 0 1zM696 213l-1 0-1-1 2 1zM694 210l1 1-1 0-1 0 0-2 1 1zM460 207l0 3 1 0 0 1-1 1 0-1-1 0 1 2 0 1-1 0 0 2-1 2-1 3-1 4-1 3-1 2-1 0-2 1-1 0-2-1 0-1-1-2 0-1 0-2 0-1 1-1 1-2 0-1-1-1 0-1 0-2 1-1 0-2 1 0 1 0 1 0 1 0 1-2 1-1 1-1 0-1 1 1 1-2 0-1 0-1 1 1 1 1 0 1zM647 208l1 1 1-1 1 1 1 1 0 1 0 2 0 1 1 0 0 2 0 1 1 1 2 1 1 1 2 1-1 0 2 2 0 2 1-1 1 1 1 2 1 1 1 1 2 2 0 1 0 1 0 2 1 1 0 2 0 1-1 2 0 1 0 1-1 2-2 1 0 2-1 1-1 1 0 1-1 2 0 1 0 1-1 1-2 0-2 0-1 1-1 1-2-1-1 0 0-1-1 0-2 2-2-1-1 0-1 0-2-1-1-1 0-2-1-1-1-1-2 0 1-1-1-1-1 1-1 1 1-2 0-1 1-1 0-1-2 2-1 0-1 2-2-1 0-1-1-2-1 0 1-1-3-1-1 0-2-1-4 0-3 1-2 1-2-1-2 1-2 1 0 1-1 1-1 0-2 0-1 0-2 0-1 0-1 1-1 0-1 0-1 1-1 0-2 0-2-1-1-1 0-1 1 0 0-1 1-2-1-1-1-2 0-1 0-1-1-1 0-1-1-1 0-1-1-2 0-1 1 1-1-2 1 1 0 1 0-1-1-2 0-1 0-1 0-1 1-1-1-1 1-1 0 1 1-1 2-1 1-1 1-1 1 0 1 0 1 0 2 0 0-1 1 0 1 0 2-1 1-1 0-1 1-1 1 0 0-1 1-2 1 2 1-1-1-1 1-1 1 1 0-2 1-1 0-1 1 0 0-1 1 1 0-1 1 0 1 0 2 1 1 1 1 0 1 0 0-1 1-2 1 0-1-1 1-1 1-1 1 1 2-1 0-1-1 0 1-1 1 1 1 1 2 0 2 0 1 0 1 0 1 1-1 1 0 1-1 0 0 1-1 1 0 1 2 1 1 1 1 0 2 2 1 0 1 1 1 0 2 0 0-1 1-1 0-1 0-2 0-1 0-2 0-1 1-1-1 0 1-1 0-1 0-1 1-1 1 1 0 2 0 1 1 1 0 1 0 1zM684 201l1 1-2 0 0-2 1 1zM601 200l0 1-3-2 2 0 1 0 1 1-1 0zM682 200l-1 0-1 0-1-1 0-1 2 1 1 1zM683 199l0 1-1-2-1-1 1 0 1 1 0 1zM609 200l-2 1 0-1 1-1 2-1 0-1 2 0 1 0 1 0 1 0-1 0-2 1-2 1-1 1zM596 196l1 1 1 0-2 1-1 0-2 0 1-1 1 0 1-1zM606 196l0 1-3 1-3 0 0-1 1-1 2 1 1 0 2-1zM680 197l-2-1-1 0-1-1 1 0 1 0 1 1 1 1zM675 195l-1-1-1 0 0-1 1 1 1 1zM577 194l4 0 1-1 3 1 1 1 3 1 2 1-2 1-2-1-2 0-2 0-2-1-2-1-2 0 0 1-4-1 0-1-2 0 1-2 3 0 1 1 1 0 0 1zM629 192l-1 2 0-2 1 0 0-1 0 1zM672 194l-1 0-1-1-1-1 0-2 1 1 1 1 1 1 0 1zM664 191l-1 0 0 1-1 0-2 1-1 0-1-1-1-1 2 0 1 0 0-1 0 1 2 0 0-1 1 0 0-2 1 0 1 1 0 1-1 1zM614 187l0 1-2-1 0-1 2 0 0 1zM621 186l1 2-2-1-2 0-1 0-1 0 0-1 3 0 2 0zM666 189l0 1-1-2-1-1-1-1-2-1 1 0 1 1 1 0 1 1 1 1 0 1zM628 182l1 4 2 1 2-2 2-2 2 0 1 1 2 1 2 0 3 2 4 1 2 1 1 1 0 1 3 1 1 1-2 0 0 2 2 1 1 2 2 0 0 1 1 0-1 1 3 1-1 0-1 0-2 0-2-1-2-1-1-1-1-2-3-1-1 1-1 0 0 2-2 1-1-1-2 0-2-1-2-1 0 1-3 0 1-2 1 0 0-3-1-1-4-2-2 0-3-2 0 1-1 0 0-1-2-1 2-1 2 0-1-1-3 0 0-1-2 0-1-1 3-1 1 0 3 1zM610 177l-1 2-2 1-2-1-3 0-2 1 0 1 2 2 1-1 4-1 0 1-1 0-1 1-2 1 2 2 0 1 1 2 0 2-1 0-1 0 1-2-2 1 0-1 0-1-1-1 0-2-1 1 0 2 0 3-1 0-1 0 0-2 0-2-1 0 0-1 0-2 1-1 1-3 0-1 2-2 1 1 3 0 2 0 2-1zM617 178l0 1-1 0 0 2 1 1-1 0-1-1 0-3 0-2 1 0 0 1 1 0 0 1zM572 192l-3 0-1-2-3-2-1-1-1-1-1-2-2-3-1-1-1-2-1-2-2-1-1-2-1-1-2-2 0-1 1 0 3 1 2 1 1 2 1 1 2 2 2 0 2 1 1 2 2 1-1 1 1 1 1 0 0 2 1 1 1 0 1 1 0 3 0 3zM596 176l2 2-2 0-1 2 0 2-2 1 0 2-1 3 0-1-2 1-1-1-1 0-1-1-3 1-1-1-1 0-2 0 0-3-1 0-1-2 0-2 0-2 1-1 2 1 1-1 1-1 1-1 2 0 1-2 1-1 1-1 2-1 1-1 1-2 1 0 1 1 0 1 2 1 1 0 0 1-1 0 0 1-1 1-1 2 1 1 0 1zM613 163l0 1 0 2-1 1 0-2-1 1 0 2 0 1-3-1 0-2 0-1-1-1 0 1-1 0-2 1 1-2 1-1 1 0 1 1 1-1 1-1 1 0 0-2 1 1 1 1 0 1zM522 168l-1 0-1-2-1-2 1-4 2 1 1 2 1 2-1 2-1 1zM238 160l-2 0 1-1 0-1 1 0 0 2zM608 159l-1 1 0 1-1 1-1-1 0-1 1-1 0-1 1 0 0 1 1-1 0 1zM597 161l-3 2 1-1 2-1 1-2 1-2 0 2-1 1-1 1zM604 156l1 1 1 0 0 1-1 1-1 0 0-1 0-1 0-1zM611 156l1 2-2-1 0 1 1 1-1 1 0-2-1 0 0-1 1 0 0-1-1-1 1 0 1 1zM603 154l0 2-1-1-1-2 1 0 1 1zM603 143l1 1 0-1 1 1-1 0 1 2 0 1-2 1 0 2 0 1 2 1 0-1 3 1 0 2 0 1-1-1-1-1-1 1-1-2-2 1-1-1 0-1 1 0-1-1 0 1-1-1 0-1 0-2 1 1 0-3 0-2 2 0zM229 144l-1 0-1 0-1 0 0-1 1 0 1 0 1 1zM206 144l0 1-2-1-1 0 1-1 1 0 1 0 1 1 1 0-2 0zM215 140l2 1 0-1 1 0 2 1 2 0-1 1 1 0 1 1 0 1-1-1-1 0-1 0 0 1-1 0 0-1-1 0-1 2 0-1-2 0-1 0-1 0-1 0-1-1 2 0 2 0-1-1 0-1-1 0 1-1 1 0zM581 143l-2 1-2-1 0-2 1-1 2 0 2 0 0 1-1 0 0 2zM49 142l-1 0 0-1 0-1 0-1 0 1 1 0 1 0 0 1 0 1-1 0zM48 139l-1 0 0-1 1 0 0 1zM46 138l-1 0 1 0zM45 137l-1 0-1 0 1 0 1 0zM41 136l-1 0 1 0zM201 134l0 1 2 0 1 0 2 2 1 1 1 0 1 0 0 1 1 0 2 0-1 1-1 0-1 0-2 0-3 0 2-1-1 0-1 0-1-1 0-1-2 0-1-1-1 0-3 0 0-1-2 0-1 1-1 0-1 0-1 0 1 0 1-1 0-1 1 0 2 0 2 0 2 0 2 0zM205 132l-1 1 0-2-1 0 1-1 1 1 0 1zM602 134l-1 2-1-2 0-1 1-2 2-2 1 1 0 1-2 3zM204 127l-2 0 0-1 1 0 1 0 0 1zM206 127l0 1-1 0 0-1-1-1 2 1zM629 112l1 0-2 2 0-1-1 0-1 2-1-1 0-1 1-1 1 0 1-1 1 1zM429 109l-1 1-2 1-1 0 0-1 1 0 0-1 1 0 2 0zM407 109l1 0 2 0 2 0-1 1 2-1-1 1-3 0-2-1zM391 104l-1 1 1 1-1 1-1-1-1 0-3-1 0-1 2 0 3 0 1 0zM378 98l2 1-1 3-1 0-1 0 0-3-1-1 1 0 1 0zM642 106l-1 1 1 1-1 2-3 1-4 0-2 2-2-1 0-1-3 0-3 1-2 0 2 2-1 3-2 1-1-1 1-2-1 0-1-2 2 0 1-1 2-2 1-1 4 0 2 0 2-4 2 1 3-2 1 0 1-3 0-2 1-1 2-1 1 3 0 2-2 2 0 2zM379 96l-1 1-1-2 2-1 0 2zM648 92l1 0 2-1 0 2-3 1-2 2-3-1-1 2-2 0 0-2 1-2 2 0 0-3 1-1 2 2 2 1zM233 87l1 0 2 0-1 1-1 0-2-1-1 0 1-1 1 1zM236 82l-1 0-2-1-2-1 1 0 2 1 2 0 0 1zM113 83l-1 0-3-1-1 0-2-1 0-1-2 0-1-1 0-1 2 1 2 0 1 0 1 1 1 1 2 1 1 1zM248 79l-2 1 2 0 1 0-1 1 2 0 1 0 2 1-1 1 2 0 0 1 1 1-1 2-1 0-1-1 0-1 0-1-3 2-1 0 1-1-2 0-2 0-4 0 0-1 1-1 1-1 2-3 2-2 1 0 1 0-1 2zM95 72l2 0-1 2 2 2-1 0-1-1-1-1-1-1 0-1 1 0zM647 79l2 3-3-1-1 3 2 2 0 2-2-1-1 1 0-2 0-2 0-2 0-1 0-3-1-2 0-3 2-1-1 0 1-1 1 2 1 2-1 1 1 3zM346 75l-3 2-3-1 2-2-1-2 2-1 2-1 2 0 2 1-1 1 0 2-2 1zM385 69l-1 1-2-1 0-1 3 0 0 1zM54 66l-2 1-1-1 0-1 1-1 2 0 1 0 1 1-2 1zM354 63l-2 2 2 0 2 0 0 1-2 2 2 0 2 3 1 0 1 2 1 1 2 1 0 1-1 0 1 1-2 1-3 0-3 1-1 0-1 1-2-1-1 1-2 0 3-2 2-1-3 0-1-1 3-1-2-1 1-1 3 0 0-1-1-1-3-1 1-1-1-1-1 1 0-2-1-1 0-2 2-1 2 0 2 0zM29 60l-1 0-2 0-1 0 2-1 2 0 0 1zM201 56l0 1-1 0-1-1 1-1 1 0 0 1zM196 55l-2 1-2 0 0-1 2-1 2 0 0 1zM17 52l1 1 1 0 2 0 2 0-1 1-1 0-2 0 0-1-2 0-1 0 1-1zM190 49l0 1 1-1 1 1 2 0 3 1 0 1 1 0 2 1-2 0-3 0-1-1-2 1-3 1-1-1-2 0 1-1 1-2 0-1 2 0zM331 47l0 1 2 2-3 1-6 2-1 0-3 0-6-1 2-1-4-1 4 0 0-1-5 0 2-2 3 0 3 2 3-2 2 1 4-1 3 0zM208 46l-2 0 0-1 0-1 2-1 2 1 0 1-2 1zM0 42l5 2 5 2 0 1 1 0 0-1 5 0 4 2-2 1-3 0 0 2-1 0-2 0-1 0-3-1 0-1-2 0-3 0-1 0 1-1-3 0 1 1-1 1 720 0-3 1-2 0 2 1 1 1 1 1 0 1-1 0-3 0-6 1-2 1-3 1-3 1 0 1-3-1-5 1-1 0-2 1-3-1-1 2-2 2 2 1 0 3-2 0-1 1 1 1-3 1-1 3-3 0-1 2-2 2-1-1-1-3-1-5 1-3 2-1 0-1 3 0 3-3 4-2 3-1 2-3-2 0-2 2-5 2-1-3-6 1-5 3 2 2-4 0-3 0 0-1-3 0-3 1-6-1-7 1-6 4-8 5 3 0 1 1 2 0 2-1 2 1 3 2 0 2-2 2 0 2-1 3-3 3-1 1-2 3-3 2-1 1-3 1-1 0-1-1-3 2 0 1-1-1-1 1-1 1 0 1-1 1-1 1-1 0-1 0 0 1 0 1 1 0 1 1 1 2 1 1 0 3-1 1-2 0-1 1-2 0 0-1 0-1-1-2 2-1-2-1-1-1 0 1-1-1-1 0 1-1 0-1 1-1-2 0 0-1-3 1-2 1-2 0 1-1 0-1 1-1-1-1-1 1-3 1-1 1-2 1-1 1 1 1 2 0 0 1 1 1 3-2 1 1 2 0 0 1-3 1-1 1-2 1-1 1 2 1 1 2 1 2 2 2 0 1-1 1 0 1 1 0 0 2-1 2-1 0-1 2-2 3-2 2-2 2-3 1-2 1-2 1 0-1-2 1-2 1-2 0-1 2-1 0-1-1 1-1-3 0-1 0-3 2-1 1-1 2 2 2 2 3 2 1 1 1 1 4-1 4-1 1-3 1-1 2-3 2 0-1 0-2-1-1-2 0-1-1-1-2-2-1-1 0 0-2-2 0 0 2-1 3-1 2 0 2 2 0 1 1 0 2 1 1 1 1 1 1 1 0 1 1 1 1 0 2 0 1 0 1 1 1 0 2-1 1-2-2-2-2 0-1-2-1 0-2-1-1 1-1-1-1-1-1 0-1-1-1-1-1 0 1-1-1 1-1 0-2 0-1 1-2-1-1 0-2-1-1 0-3-1-2-1-2-1 1-2 2-1-1-2 0 1-3 0-1-2-3-1-1-1-1-1-1 0-1 0-1-1-2-2 0 0 1 0 1-1 0-1 0-1 0 0 1-2 0-2 0 0 2-1 1-3 1-2 2-2 2-2 1 0 1-1 0-1 1-1 0-1 2 0 2 1 2-1 2 0 3-1 0-1 2 0 1-1 0-1 1-1 1-2-2-1-3-1-2 0-1-1-1-1-3 0-1-2-3-1-4 0-2 0-3-1-2-3 1-1 0-3-2 1-1 0-1-3-1-1-1-1-1-1-2-4 1-3 0-3 0-4-1-2 0-2 0-1-3-1 0-2 0-2 1-2-1-2-1-2-1-1-2-2-2-1 0-1-1-1 1-1 0 0 1 1 2 1 2 1 0 0 1 1 1 0 1 0 1 1 0 0 1 1 0-1-1 1-1 1 0 0 2 0 1 0 1 1-1 0 1 1 0 2 0 1 0 1-2 2-1 1-1 1-1 0 1 0 1 0 1 1 2 1 0 1 1 1 0 1 1 1 1 1 0-1 2-1 1-1 1-1 0 0 1-1 1 1 1-1 0-1 0-1 1 0 1-2 0 0 1 0 1-1 0-2 0-1 1-1 0-1 0-1 1 0 1-2 1-3 1-2 1-1 0-1 1-2 0-1 0-1 0 0 1-1 0 0 1-1 0-1 0-1 0-1-1 1-2-1 0 0-2-1 0 1-1-1 0 1-1 0-1-1-1 0-1-1-1-2-1 0-2-2-1 0-1-2-2 0-1 0-1-1-2-1-1-1-1-1-1 0-1-1-1 0-1-2-2-1-1-1 0 1-1 0-1 0-1-1 1 0 1-1 1 0 1-1-1-1-1-1-3 0 3 2 2 1 3 1 1 1 1 1 2 0 2 2 2 1 0 0 2 0 2 1 3 1 0 1 1 1 2 1 2 1 1 2 2 1 1 2 1 0 1 1 1 1 0 0 1-2 1 1 0 1 0 0 1 1 1 1 0 2 0 2-1 2 0 1 0 1-1 1 0 1 0 2 0 0-1 1 0 0 1 0 1 0 1-1 3-1 2-1 2-2 3-2 3-2 2-2 2-3 2-2 1-2 3 0 1-1 0-1 1-1 1-1 2-1 2-1 0-1 3 1 1 1 1-1 1 1 1-1 1 1 1 1 2 1 1 0 1 0 2 0 1 0 3 1 1-1 2-1 1-1 1-2 1-2 1-2 2-1 1-2 1 0 1-1 1 1 2 1 1 0 2 0 1 0 1-1 1-2 1-2 1-1 0 0 1 1 0 0 1-1 2 0 2-1 1-1 1-1 1-1 1-1 1-2 2-2 2-1 0-2 1-1 0 0 1-2 0-1 0-2 0-1 0-1 0-2 1-2 0-1 1-1 0-1-1-1-1-1 0 1-1-1-2 0-2-1-2-1-1-1-3-2-1-1-2 0-2-1-1 0-3 0-3 0-1-1-1-1-1-1-3-1-1-1-2-1-1 0-2 1-1 0-2 0-1 1-2 0-1 2-1 0-1 0-1 0-2-1-1 0-2 0-1 0-2-1-1-1-1 1-1-1 0 0-2-2-2-2-2-1-2-1-2 0-1 1-2 0-1 0-3 1-1-1-1-1-1-1-1 0-1-2 1-1 0-1 1-1-1-1-1-1-1-1-2-2 0-2 0-1 1-2 0-3 1-1 1-2 1-2-1-1 0-1 0-1 0-3 0-1 1-2 0-1 0-2-1-2-1-2-1-1-2-2-1-1-1 0-2-1-1-1-1-1 0 0-1-1-1-1-1-1 0-1-1 0-1-1-1 1-1-1-2-1 0 1-1 1-1 0-1 0-1 0-1 1-2-1-2 0-1 0-1 0-1-1-1 0-1 0-1 1 0 0-1 0-1 1-1 1-2 1 0 0-1 0-1 1-2 1 0 2-2 1-1 2 0 1-2 1 0 2-2-1-2 1-2 0-1 2-1 2-1 1-1 2-2 0-2 2 0 1 1 2 0 2 1 1 0 2-1 2-1 1-1 2 0 3-1 4 0 1 1 2-1 2 0 2 0 2-1 1 1 0 1 2-1-1 1 0 1 1 1 0 1-2 1 1 1 1 0 0 1 1 1 2 0 1 0 2 1 2 0 1 2 2 1 3 0 2 1 1 0 1-1 0-2 2-1 1-1 3 1 0 1 1 0 1 0 2 0 0 1 3 0 2 0 2 1 1 0 1 0 1-1 2 0 1 0 1 1 0-1 2 1 2 0 1 0 0-1 1-1 0-2 1-2 1-1 0-2 0-1 0-1-1 0-2-1-1 2-3 0-2-1-2 0-2 1-2-1-2 0-1-2-1-1 1-2-2-1 3-2 3 0 0-1 4 0 3-1 2-1 3 0 4 1 3 1 2 0 2 0 2-1 0-1 0-1-1-1-1 0-1-1-3-2-2 0-2-1 2-1 1-1-1-1 3-1 0-1-2 1-1 0-1 1-2 0-2 0 0 2 1 0 2 0 0 1-3 0-2 1-1 0 0-1-2-1 2-1-4-1-2 0 0 1-2 1 0 1-1 0-1 3-1 0-1 2 1 1 0 1 2 0 0 1-3 0-1 1-1 1-1-1 0-1-1 0-1 0-3 1 2 1-1 0-1 0-1-1-1 0 1 2 1 1-1 0 1 1 1 1 0 1-2-1 1 1-1 0 0 2-1 0-2-1 0-1-1-2-1-1-1-1 0-1-1-1 0-2 0-1-1 0 0-1-1 0-2-1-1 0-2-1-2-1 1-1-1 0 0-1-1 0-1 0-1 0 0-1 1 0-2 0-1 0 0 1 0 1 0 1 2 1 1 1 2 2 2 0 0 1 2 1 1 0 2 1 0 1-2-1-1 0-1 1 1 1 0 1-1 0-1 2-1 0 1-2-1-1 0-1-1 0-1-1-1-1-1 0-1-1-2 0-2-2-1-1-1-2-1 0-1-1-1 1-1 0-1 1-2 1-4-1-3 1 0 1 0 1-2 2-2 0-1 1-1 1-1 1 1 2-1 0 0 2-2 0-1 2-3 0-2 0-1 0-1 1-1 0 0-1-1-1-2 0-1 0-1 0-1 0 1-1-1-2-1 0 0-2 1-1 0-2 0-1 0-1 0-1-1-1 3-1 2 0 3 0 2 0 2 0 3 0 1-1 1-4-2-2-2-1-3-1 0-1 2-1 4 1-1-3 2 1 5-1 0-2 2 0 2-1 1 0 1-3 3-1 2 0 2 0 2-1-1-1 0-1-1-1 0-2 1-1 2 0 1-1 1 0 0 1 0 1 1 0-1 1-2 1 1 1 0 1 2 0 0 1 2 0 1-1 2 1 1 0 2 0 3-1 2-1 2 1 2 0 1-1 3 0-1-2 0-2 1-1 2-1 2 2 1 0 1-2 0-1-1 0-1 0 0-1 2-1 3 0 2 0 2 0 2-1-2-1-3 0-4 1-3 0-1-1-2 0 0-2-1-2 1-1 2-2 4-2 2 0 0-1-3-1-4 1-2 1 1 1-3 2-4 2-2 2 2 2 2 1-2 2-2 1-1 3-1 2-3 0-1 1-2 0-1-2-1-2-2-3-1-1-4 2-3 1-3-1 0-2-1-5 2-1 5-2 4-2 4-3 5-4 3-1 5-3 5-1 3 1 3-2 4 0 3 0 7 1-3 1 2 1 2-1 4 1 5 1 8 2 1 1 0 1-2 1-3 1-9-2-2 1 4 1 0 3 2 1 2 0 0-1-1-1 1 0 5 1 2-1-1-1 4-2 2 0 2 1 1-2-2-1 1-1-1-1 6 1 1 1-3 0 0 1 2 1 3-1 0-1 4-1 7-2 2 0-2 2 2 0 2-1 4 0 3-1 2 1 2-1-2-1 1-1 6 1 3 1 7 2 1-1-2-1 0-1-2 0 1-1-2-1 0-1 4-2 1-2 2 0 5 0 1 2-2 1 1 1 1 1-1 3 2 1-1 2-3 2 2 1 1-1 2-1 0-1 2-1-1-1 1-1-2 0-1-1 2-2-3-2 4-1-1-2 1 0 1 1 0 2 2 1-1-2 3-1 4 0 4 2-2-2 0-2 4-1 4 0 5 0-2-1 2-1 3 0 4-1 5-1 6 0 1 0 5-1 4 0 0-1 2-1 5 0 3 0-3 1 5 0 0 1 2 0 6 0 5 1 1 0 0 1-2 1-6 1-1 1 2 0 3 0 2 0 1 1 1 0 3-1 7 1 0 1 8 0 1-1 4 0 3 0 3 1 1 1-1 1 2 2 4 0 2-2 3 1 3 0 4 0 1 0 4 0-2-2 3-1 18 2 2 1 5 1 8 0 4 0 2 1-1 2 3 0 3 0 3 0 4 0 4 0 3 2 3-1-2-1 1-1 6 0 4 0 6 1-717 1zM458 97l1 2 1 0 1 0-2 1 0 1-1 1 0 1 0 2 2 0 2 1 3 1 3-1-1-2 1-2-2-1 1-1-2 0 1-2 2 1 1-1-1-1-1-1-1 0 0 2-1-2 0-1 0-1-2 0-1-2-1-1 2 0 0-1 1-1 2 0 0-1 0-2-2 0-2 0-2 1-2 0-1 1-2 1-2 2 2 2 0 1 2 2 1 1zM169 42l-2 0-2 0-2 0-3-1 2 0 2-1 2 0 1 1 2 1zM0 37l720 1-2 0-1 0-717-1zM0 37l2 0 3 0 0 1-2 0-3 0 0-1zM179 41l0 2 3-2 2 2-1 1 2 2 2-2 2-2 0-2 3 0 3 1 2 1 1 1-2 1 1 1 0 1-4 1-2 0-3 0 0 1-2 2-1 0-2 2-3 0-1 1-1 1-2 0-2 2-2 2-1 2 0 2 3 0 0 2 1 2 3-1 4 1 2 1 1 1 3 1 2 0 3 1 2 0 0 1 1 2 1 3 3 2 2-1 1-2-1-3-2-1 4-1 2-2 1-1 0-1-2-2-2-2 2-2-1-2 0-3 1 0 4 0 2 1 1-1 2 1 3 1 0 1 4 0 0 2 0 2 2 0 2 2 3-2 2-2 1-1 1 2 3 3 2 2-1 1 3 1 2 2 3 0 1 1 1 1 2 1 1 3-2 0-1 1-4 1-2 2-3 0-5-1-3 0-2 1-1 1-3 1-3 3-2 1 1 0 4-3 4-1 3 0 2 1-2 1 0 2 1 2 3 1 3-1 2-2 0 1 1 1-2 1-5 2-1 0-3 2-1 0 0-2 3-2-3 0-2 1-2 1-2 1-2 1-1 1-1 0 0 1 1 1 1 0 0 1-1 0-1 0-2 0-1 0-1 1-1 0 3 0-3 1-1 0 0-1-1 1 1 0 0 2-2 1-1-1 0 1 1 0 0 1-1 1-1 2 0-1 1-1-1-1-1-1 0 1 0 1-1 0 1 0 0 2 1 0 0 1 1 2-2 1-2 1-1 1-1 0-1 1 0 1-3 1-1 1-1 1 0 2 0 1 1 2 1 1 0 1 1 2 0 2-1 2-1 0-1-1 0-1-1-1-1-2-1-1 1-1-1-1-1-2-1 0-2 1-1 0-1-1-1-1-2 0-2 0-1 0-1 1 0 1 1 0-1 1-1-1 0 1-2 0-1-1-2 0-1-1-2 1-1 0-2 2-2 0-1 1-1 1 0 2 0 1 1 0-1 2 0 1-1 3 0 1 1 1 0 1 1 2 1 1 0 1 1 1 2 1 1 1 2-1 1 0 2 0 1-1 1-1 1-1 0-1 0-1 2-1 2 0 2 0 1 0 0 1-1 1 0 2 0 1-1 1-1 0 1 0 0 1-1 1 1 0-1 1 1 0-1 1 0 1-1 0 1 1 0-1 1 1 0-1 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 1 1 0 1 1-1 1 1 0-1 1 0 1 0 1 0 1 0 1 0 1-1 0 0 1 1 0 0 1 1 1 1 1 1 1 1 0 1 0 1 0 1-1 1 0 1 0 1 0 1 1 1 0 0 1 1 0 2-2 1 0 0-1 0-1 1-1 1 0 1-1 1 1 2-1 1-1 0-1 1 0 1 1-1 0 0 1-1 0 1 1 0 1-1 1 1 2 1-2-1 0 0-2 3-1-1-1 1 0 1 1 1 0 2 1 0 1 1 0 3 0 1 1 1 0 1-1 3 0 2 0-1 0 0 1 2 0 1 1 1 2 1 0 2 1 1 1 0 1 1 0 1 1 1 1 2 0 2 0 2 0 1 1 1 0 2 2 1 1 1 1 1 3 1 1 0 1-1 2 4 0 0 2 1-1 3 1 3 1 1 1 0 1 2 0 4 1 3 0 3 1 3 3 1 0 2 0 1 1 0 2 1 2-1 3-1 1-3 3-1 2-2 2-1 2 0 3 0 3-1 2 0 1-1 2-2 3 0 2-2 1 0 1-2 0-3 1-2 1-2 0-2 2-2 2 0 1 0 1 0 2-1 1-1 1-2 4-2 2-2 0 0 2-2 2-1 1-2 1-1 0-1 0-2-1-2 0-1-1 0 1 3 2-1 1 2 1-1 1-1 2-3 1-4 1-3 0 1 1-1 1 1 1-1 1-3 0-1 0-1 0 0 2 1 1 1-1 1 1-2 1-1 1-1 2 0 1-2 0-2 1 0 2 2 1 2 0-1 2-2 1-2 3-1 1-1 0 0 3 2 1-1 0-2 0-1 0-2 1 0 2-1 0-2-1-2-1-3-1-1-2 1-1-1-1 0-4 1-2 2-1-3-1 2-1 0-4 3 1 1-4-2-1 0 3-2-1 1-2 1-4 1-1-1-2 0-3 1 0 1-3 1-3 1-3 0-3 0-2 0-2 1-3 1-4 0-4 1-4 0-3-1-3-2-1 0-1-4-2-3-2-2-2-1-1 0-1-1-3-2-3-2-4-1-1-1-2-1-1-2-1 1-1-1-2 1-1 1-1 1-2 0-1-1 1-1-1 0-2 1 0 0-1 1-2 0-1 1 0 1-1 1-1 0-1 1 0 1-2 1-1-1 0 0-1 0-2 0-1 0-1-1-1 0-1-1-1 1-1-1 0-1-1-1 0-1 1-1 0 0 1 1 1-1 0-1 1 0-2 0 1-1 0 0-1-1 0-1-1-1 0 0 1-1-1 0-1-1-1-1 0 0-1-1 0 0 1-1-1-1 0 0-1 1-1-1 0 1 0-1-1-1-1-1-1-1-1 0-1-1 0 0 1-1 0-1-1-1 0-1 0-1-1-1 0-1 0-1-1-3-2-1-1-1 0-2 0-1 0-1 1-2-1-1 0-2-1-1 0-3-1-1-1-1-1-1 0-2-1-1 0-2-2-1-1 0-1 0-1 0-1 0-1 0-1-1-1-2-2-2-1-1-1-2-1 0-1 0-1-1 0-1-1 0-2-1 0-2-1 0-1-1-1-1-1 0-2-2-1-2-1 0 1 0 1 1 2 2 2 1 1 0 1 1 1 1 1 1 1 0 2 1 0 1 1 0 1 1 0 0 1 1 1 0 1-1 0-1-1-1-1-1-1-1 0 0-2-1-1-1-1-1-1 0 1-1-1-1 0-1-1 0-1 1 1 1-1 0-1-2-2-1 0-1-1-1-2 0-1-1-2-1-1-1-1-1 0 0-1-1 0-1-1-2 0 0-1-2-2-2-3 0-1-1 0-1-2-1-2-1-1 1-1 0-2-1-2 1-1 0-4 0-3-1-1 0-1 0-1 3 1 1 2 0-1 0-1-1-2-4-2-1-1-4-1-1-1 0-2-2-1-1-1-2-2 0-1-1 0-2-1 0-2-3-1-1-2-2 0-3 0-3-1-4-2-2 0-3-1-3 0-4-1-2-1-2 1 0 1-1 0-2 1-2 0-2 1-1-1 1-2 2-1 0-1-3 2-1 1-3 1 1 1-1 2-3 1-2 0 0 1-3 1-1 1-2 1-2 0-1 0-2 1-2 1-4 0 2-1 2-1 2-1 3 0 1-1 3-1 2-1 0-2 1-1-2 1-1-1-1 1-1-1-1 1-1-1-2 1-1 0 0-2-1-1-3 0-1-1-2 0 0-1-1-1 1-1 1-1 1-1 1 0 2 0 1-1 2 0 1-1-1-1 1-1-1 0-2 1-1 0-1 0-3 0-3 0-1-1-2-1 3-1 4-1 2 0-1 1 5 0-2-1-2-1-2-1-2-1-3-1 2-1 3 0 3-1 0-1 2-1 2 0 4-1 2 0 3-1 3 1 1 1 1-1 4 0-1 1 4 0 2 0 4 1 4 0 1 0 3 0 3 0 2 1 4 0 3 1 2 0 2-1 2 0 3 0 3-1 3 0 2 0 1 0 1-1 1 0 3 2 3-1 0 1 3 0 1-1 2 0 3 1 5 1 3 0 2 0 2 1-3 1 4 1 5-1 2 0 2 1 2-1-2-1 2 0 2 0 2-1 1 1 2 1 3 0 3 1 3-1 3 0 0-1 2 0 3 1 0 1 1-1 2 0 1-2-3-1-2-1 0-2 3-2 2 0 2 1 3 3-2 1 4 0zM132 34l-1 1 4-1 3 1 2-1 2 1 2 2 1-1-2-2 2 0 2 0 2 1 1 2 1 1 3 1 4 1 0 1-3 0 1 1-1 0-3 0-4 0-2 0-4 0-6 1-3 0-1-1-2-1-2 1-3-2 2 0 3 0 3 0 2-1-4 0-4 0-3 0-1-1 5-1-3 0-4 0 2-2 1 0 6-2 2 1zM151 33l-2 1-3-1 1 0 2 0 2 0zM207 34l-2 0-2 0-2 1-1-1-2-1 1-1 5 1 3 1zM187 34l1 1 2-2 5-1 4 3-1 1 4-1 2-1 5 2 3 0 0 1 4 0 2 1 4 1 2 1 2 2-4 1 5 1 3 0 3 2 3 0 0 2-4 2-2-1-3-2-3 0 0 2 2 1 3 1 2 2-1 2-3-1-5-1 3 1 2 1 1 1-6-1-4-1-2-1-3-1-3-1-5 1-2-1 1-2 4 0 4 0-1-1 1-1 3-2-1 0-1-1-3-1-4-1 2 0-3-2-1 0-2 0-1 0-4 1-7-1-4-1-3 0-2-1 2 0-3 0 0-2 1-2 2-1 5-1-1 2zM159 32l3 1 3-1 1 1-2 1 3 1 0 2-4 0-2 0-1 0-5-2 0-1 4 1-2-2 2-1zM647 34l-3 0-4-1 2-1 2 0 3 1 0 1zM174 34l-3 2-2 0-1-2 0-1 1-1 2 0 4 0 4 0-3 2-2 0zM119 37l-5 1-1-1-5-1 1 0 1-2 2-1-2-2 7 0 3 1 5 0 2 0 2 1-3 1-4 1-3 1 0 1zM661 30l-2 1-3-1-4 0 1-1 3 0 5 1zM173 30l-1 1-3 0-3-1 1-1 3 0 2 0 1 1zM650 29l-1 1-8 0-3 1-4-2 1-1 3 0 5 0 7 1zM163 27l2 0 0 2-1 1-4 0-2 0 0-1-3 0 0-2 2 0 3 0 3 0zM144 28l2 0 2 0 1 1-2 1-6 0-5 1-3 0-1 0 4-1-9 0-2 0 2-2 2-1 6 1 3 1 4 0-3-2 2-1 2 1 1 1zM475 39l-1 0-7-1-4-1 0-1 2 0 0-2 4-1-2-1 5-1-1-1 5-1 6-2 7 0 3-1 4 0 2 1-2 1-7 1-6 0-6 2-3 2-3 2 0 2 4 2zM171 26l2 0 4 0 2 1-1 1 2 0 2 1 2 0 3 0 3 0 4-1 4 1 2 0 0 1-1 1-3 0-2 0-6 0-4 0-4 0-5-1-1-1 0-1-2-1-4 0-2-1 1 0 4 0zM128 25l-1 1-1 1-2 0-4 1-3 0-3 0 4-2 4-1 3 0 3 0zM172 25l-1 0-3 0-1-1 4 0 2 1-1 0zM140 25l-4 0-3 0 2-1 2 0 3 0 0 1zM409 24l-4 1-4 0 2-1-1-1 4 0 1 1 2 0zM141 23l-3 0-3 0 2-1 1 0 3 1zM168 24l-3 0-1 0-1-1 0-1 2 0 1 0 3 1-1 1zM160 23l1 1-4 0-3-1-4 0 2 0-3-1 0-1 4 1 5 0 2 1zM570 23l-11 1 4-2 1-1 2 0 5 2-1 0zM397 21l6 1-5 1-1 1-2 1-1 1-2 0-4-1 1 0-3-1-4-2-1-1 5-1 1 1 3 0 1-1 3 0 3 1zM411 19l4 1-3 1-6 0-6 0 0-1-3 0-2-1 6 0 3 0 2 0 5 0zM462 19l-2 0-2 0 0 1-3 0-2 0 1-1-4 0 4-1 3 0 0 1 1-1 2 0 3 1-1 0zM560 22l-4 0-6 0-3-1-2-1-3-1 6-1 4-1 4 2 4 1 0 2zM186 21l2 0-2 1-4 1-4 1-4-1-2-1 2-1-4 0-2 0-1-1 1-1 1-1 2 0 4-1 3 2 3 0 3 0 2 2zM223 14l5 0 5 0 3 1-5 1-5 1-1 0 4 0-5 1-3 1-3 1-4 1-2 0-6 0 3 1-1 0 1 1-2 1-3 0-1 1-3 1 1 0 3 0-5 2-5-1-6 0-3 0-4 0 0-1 3 0-1-2 2 0 5 1-3-1-3-1 2-1 3 0 1-1-3 0-1-2 6 1 1 0 3-1-4 0-7 0-4-1-1-1-3 0 0-1 3 0 2 0 4-1 3 0 2 0 3 0 1-1 3 0 3 0 6 0 2 0 5 0 5 0 4 0zM306 13l12 2-3 0-8 0-11 1 1 0 7 0 6 0 4 0 2 1-2 1 5-1 9-1 6 1 2 0-9 2-1 0-6 1 5 0-3 1-1 1 0 3 2 1-3 0-3 1 3 1 1 2-2 0 2 1-4 1 2 0-1 1-2 0-3 0 2 2 0 1-4-1-1 0 3 1 3 1 0 2-3 0-2-1-2-1 1 1-3 2 6 0 2 0-5 1-5 2-6 1-3 0-2 1-2 2-5 1-1 0-3 1-3 0-1 1 0 2-1 1-4 2 1 1-1 2-1 2-3 0-3-2-4 0-1-1-2-2-3-2-1-2-1-1-2-2 0-2-1 0 2-3 3 0 1-1 0-2-2 1-1 0-2 0-2 0-1-2 1-1 2 0 4 1-3-1-2-1-2 0-2 0 3-2-2-1-1-1-3-2-2-1 0-1-6-1-4 0-5 0-5 0-2-1-4-1 5-1 4 0-8 0-5-1 1-1 7-1 8-1 0-1-5 0 2-1 7-1 3-1-1-1 4 0 7 0 6 0 2 0 5-1 5 1 3 0 4 1-5-1 0-1 7-1 7 0 3-1 7 0 16 0z';
 // ---------- storage ----------
 const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
@@ -1339,7 +1353,12 @@ function parseChartFile(text) {
     if (typeof o.devmap !== 'object' || Array.isArray(o.devmap)) return { error: '"devmap" must be an object of text values.' };
     devmap = {}; for (const k of Object.keys(o.devmap).slice(0, 50)) { const v = o.devmap[k]; if (k === '__proto__' || typeof v !== 'string') continue; devmap[String(k).slice(0, 40)] = v.slice(0, 60); }
   }
-  return { rec, devmap };
+  let chakramap = null;
+  if (o.chakramap != null && o.redact !== true) {
+    if (typeof o.chakramap !== 'object' || Array.isArray(o.chakramap)) return { error: '"chakramap" must be an object of centre numbers.' };
+    chakramap = {}; for (const k of Object.keys(o.chakramap).slice(0, 80)) { const v = o.chakramap[k]; if (k === '__proto__') continue; if (v === null || (Number.isInteger(v) && v >= 0 && v <= 6)) chakramap[String(k).slice(0, 40)] = v; }
+  }
+  return { rec, devmap, chakramap };
 }
 function chartToFile(rec, forcePublic) {
   const pub = !!(forcePublic || S.redact);
@@ -1364,6 +1383,7 @@ function chartToFile(rec, forcePublic) {
   if (pub || rec.redact) o.redact = true;
   if (!pub && rec.notes && Object.keys(rec.notes).length) o.notes = { ...rec.notes };
   if (!pub) { const dm = (store.get('devmap', {}) || {})[rec.id]; if (dm && typeof dm === 'object' && Object.keys(dm).length) o.devmap = dm; }
+  if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id]; if (cm && typeof cm === 'object' && Object.keys(cm).length) o.chakramap = cm; }
   return JSON.stringify(o, null, 2) + '\n';
 }
 function addChart(rec) {
@@ -1376,6 +1396,7 @@ function importText(text, asPartner) {
   if (r.error) { S.msg = 'Import failed: ' + r.error; return false; }
   const replaced = addChart(r.rec); S.form = null; S.pasteOpen = false;
   if (r.devmap && Object.keys(r.devmap).length) { const all = store.get('devmap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.devmap; store.set('devmap', m); }
+  if (r.chakramap && Object.keys(r.chakramap).length) { const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.chakramap; store.set('chakramap', m); }
   if (asPartner && CUR && r.rec.id !== CUR.id) {
     S.partnerId = r.rec.id; saveCharts(); CACHE = {};
     S.msg = `Imported partner chart "${r.rec.name || 'Unnamed'}" for synastry.`; return true;
@@ -1738,11 +1759,11 @@ const fdtUT = d => d.toISOString().slice(0, 16).replace('T', ' ') + ' UT';
 function prenatalBox() {
   if (!PRENATAL) return '';
   const rows = [], z = PRENATAL.syz, e = PRENATAL.ecl;
-  if (z) rows.push(tr([`${glyphHTML('syzygy')} ${z.full ? 'Full moon' : 'New moon'} before birth`, `${pos(z.lon)}${z.full ? ` <span class="muted tiny">(Sun ${posShort(z.sun)})</span>` : ''}`, posShort(E.norm(z.lon - E.lahiri(E.time(z.date)))), esc(fdate(z.date)), esc(fdtUT(z.date))], `class="click" tabindex="0" aria-describedby="kb-hint" data-key="n:syzygy" data-id="syzygy"`));
+  if (z) rows.push(tr([`${glyphHTML('syzygy')} ${z.full ? 'Full moon' : 'New moon'} before birth`, `${pos(z.lon)}${z.full ? ` <span class="muted tiny">(Sun ${posShort(z.sun)})</span>` : ''}`, posShort(E.norm(z.lon - E.lahiri(E.time(z.date)))), esc(fdate(z.date)), esc(fdtUT(z.date)), '—'], `class="click" tabindex="0" aria-describedby="kb-hint" data-key="n:syzygy" data-id="syzygy"`));
   const ek = { total: 'total', partial: 'partial', annular: 'annular', hybrid: 'hybrid', penumbral: 'penumbral' };
-  if (e.solar) rows.push(tr([`<span class="g">☉</span> Solar eclipse before birth (${esc(ek[e.solar.kind] || e.solar.kind)})`, pos(e.solar.lon), posShort(E.norm(e.solar.lon - E.lahiri(E.time(e.solar.date)))), esc(fdate(e.solar.date)), esc(fdtUT(e.solar.date))]));
-  if (e.lunar) rows.push(tr([`<span class="g">☽</span> Lunar eclipse before birth (${esc(ek[e.lunar.kind] || e.lunar.kind)})`, pos(e.lunar.lon), posShort(E.norm(e.lunar.lon - E.lahiri(E.time(e.lunar.date)))), esc(fdate(e.lunar.date)), esc(fdtUT(e.lunar.date))]));
-  return box('Before birth: syzygy and eclipses', table(['Event', 'Tropical', 'Sidereal', 'Date', 'Moment (UT)'], rows) +
+  if (e.solar) rows.push(tr([`<span class="g">☉</span> Solar eclipse before birth (${esc(ek[e.solar.kind] || e.solar.kind)})`, pos(e.solar.lon), posShort(E.norm(e.solar.lon - E.lahiri(E.time(e.solar.date)))), esc(fdate(e.solar.date)), esc(fdtUT(e.solar.date)), sarosCell({ sol: true, date: e.solar.date }, null, true)]));
+  if (e.lunar) rows.push(tr([`<span class="g">☽</span> Lunar eclipse before birth (${esc(ek[e.lunar.kind] || e.lunar.kind)})`, pos(e.lunar.lon), posShort(E.norm(e.lunar.lon - E.lahiri(E.time(e.lunar.date)))), esc(fdate(e.lunar.date)), esc(fdtUT(e.lunar.date)), sarosCell({ sol: false, date: e.lunar.date }, null, true)]));
+  return box('Before birth: syzygy and eclipses', table(['Event', 'Tropical', 'Sidereal', 'Date', 'Moment (UT)', 'Saros series'], rows) +
     GUESS_S('syzygy', 'The syzygy is the last new or full moon before the birth moment. Its degree is the Moon\'s at the exact phase; for a full moon the Sun\'s opposite degree is shown beside it. Eclipse degrees are the Sun\'s (solar) or the Moon\'s (lunar) at greatest eclipse, from Astronomy Engine\'s global eclipse searches.'));
 }
 function deepSkyPositionsBox() {
@@ -2906,6 +2927,7 @@ function overview(L) {
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
       <div><b>Atmakaraka</b><span>${cap(ak)}, ${pos(NAT[ak].sid)}</span></div>
+      <div><b>Yoni</b><span>☽ ${yoniLine(NAT.moon.sid)}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
       <div><b>Dasha now</b><span>${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}</span></div>
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi} · Nitya ${nityaOf(ph.tithi)}</span></div>
       <div><b>Birth Nitya</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1}) · ${nityaOf(bp.tithi)}, under Lalita as the sixteenth`; })()}</span></div>
@@ -3072,6 +3094,22 @@ function threadsPane(L) {
   const toggle = t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}">${S.threads[t] ? 'Highlighted' : 'Highlight on the wheel'}</button>`;
   return box(`<span class="g rose">⚸</span> Lilith ${toggle('lilith')}`, lil) + box(`<span class="g teal">☊</span> The Serpent ${toggle('serpent')}`, ser) + box(`<span class="g violet">♄</span> ${esc(R(THREADS.mother.label))} ${toggle('mother')}`, mo) + box(`<span class="g blue">✶</span> ${esc(THREADS.stars.label)} ${toggle('stars')}`, starsPaneBox(L));
 }
+// ---------- Yogini dasha: mahadashas and antardashas with planet and Mahavidya ----------
+const YOGINI_ID = { Moon: 'moon', Sun: 'sun', Jupiter: 'jupiter', Mars: 'mars', Mercury: 'mercury', Saturn: 'saturn', Venus: 'venus', Rahu: 'node_true' };
+const ygCells = x => [`<strong>${esc(x.name)}</strong>`, `${glyphHTML(YOGINI_ID[x.ruler])} ${esc(x.ruler)}`, esc(SHAKTA_MAHAVIDYA[YOGINI_ID[x.ruler]] || '—')];
+function yoginiBox(now, yg) {
+  const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
+  const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
+  const lastY = BIRTH.date.getUTCFullYear() + 108;
+  const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fdate(m.start < BIRTH.date ? BIRTH.date : m.start), fdate(m.end)], m === yg.md ? 'class="cur"' : ''));
+  const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fdate(a.start), fdate(a.end)], a === yg.ad ? 'class="cur"' : '')) : [];
+  let h = `<p class="lead">${yg.md ? `Now: <strong>${esc(yg.md.name)}</strong> mahadasha (${esc(yg.md.ruler)}, ${esc(SHAKTA_MAHAVIDYA[YOGINI_ID[yg.md.ruler]] || '')})${yg.ad ? `, <strong>${esc(yg.ad.name)}</strong> antardasha (${esc(yg.ad.ruler)}, ${esc(SHAKTA_MAHAVIDYA[YOGINI_ID[yg.ad.ruler]] || '')}) until ${fdate(yg.ad.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
+  h += `<p class="small">Birth star ${esc(nk.name)} (number ${nk.i + 1}): (${nk.i + 1} + 3) mod 8 = ${(nk.i + 4) % 8}, so the first yogini is <strong>${esc(first.name)}</strong>. The Moon has ${(left * 100).toFixed(1)}% of the nakshatra left, which leaves ${balY.toFixed(2)} of ${first.yrs} years of ${esc(first.name)} at birth.</p>`;
+  h += `<h4>Mahadashas</h4>` + table(['Yogini', 'Planet', 'Mahavidya', 'Years', 'From', 'To'], mdRows);
+  if (yg.md) h += `<h4>Antardashas of ${esc(yg.md.name)}</h4>` + table(['Yogini', 'Planet', 'Mahavidya', 'From', 'To'], adRows);
+  h += GUESS_S('yogini', 'Eight yoginis in the order Mangala (Moon, 1 year), Pingala (Sun, 2), Dhanya (Jupiter, 3), Bhramari (Mars, 4), Bhadrika (Mercury, 5), Ulka (Saturn, 6), Siddha (Venus, 7), Sankata (Rahu, 8): a 36-year cycle. The first yogini is (birth nakshatra number, Ashwini = 1, + 3) mod 8, with 1 = Mangala and 0 = Sankata; its balance is the fraction of the nakshatra the Moon has left. Each antardasha runs mahadasha years × antardasha years / 36, starting from the mahadasha\'s own yogini. Years of 365.2422 days. Mahavidyas follow the planet pairing used elsewhere on this page (Rahu: Chinnamasta).');
+  return box('2 · Yogini dasha (36-year cycle)', h);
+}
 // ---------- timing ----------
 const LORD_COLOR = { Ketu: '#9aa0b5', Venus: '#e7a6c8', Sun: '#f2c14e', Moon: '#d9dde8', Mars: '#ef6f5c', Rahu: '#7fd3c3', Jupiter: '#f0a64b', Saturn: '#8f8fd8', Mercury: '#86d38a' };
 function timingPane(L) {
@@ -3082,10 +3120,8 @@ function timingPane(L) {
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   let h = temporalScrubberHTML();
   h += box('1 · Vimshottari dasha (3-level MD / AD / PD)', `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}`);
-  if (S.advanced && yg.md) {
-    const ygRows = yg.md.antar.map(a => tr([`${a.name} (${a.ruler})`, fdate(a.start), fdate(a.end)], a === yg.ad ? 'class="cur"' : ''));
-    h += box('2 · Shakta Yogini dasha (36-year cycle)', `<p class="lead"><strong>${yg.md.name}</strong> (${yg.md.ruler}, ${yg.md.yrs}y: ${iso(yg.md.start)} to ${iso(yg.md.end)})${yg.ad ? `, sub-period <strong>${yg.ad.name}</strong> (${yg.ad.ruler}) until ${fdate(yg.ad.end)}` : ''}.</p>` + table(['Yogini sub-period', 'From', 'To'], ygRows));
-  }
+  if (S.advanced && YOGINI.length) h += yoginiBox(now, yg);
+  if (S.advanced) h += ephPane();
   if (S.advanced) h += zrPane() + charaPane();
   if (S.advanced && !tu() && fd.md) {
     const fdRows = fd.md.subs.map(s => tr([s.lord, fdate(s.start), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));
@@ -3466,6 +3502,7 @@ function synastryPane(L) {
   if (abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));
   const cRows = cross.slice(0, 45).map(x => tr([`${x.glyph} ${x.type}`, `${Bname} ${esc(nm(x.aid))}`, `${Aname} ${esc(nm(x.b))}`, `<span class="mono">${x.orbStr}</span>`]));
   h += box(`Exact Cross-Aspects (${S.synSid ? 'Sidereal Lahiri' : 'Tropical'})`, cRows.length ? table(['Aspect', Bname, Aname, 'Orb'], cRows) : '<p class="muted">No cross-aspects within orb.</p>');
+  h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
   return h;
 }
 function notesEditorHTML() {
@@ -3488,8 +3525,37 @@ function notesEditorHTML() {
     </div>
   </div>`;
 }
+// ---------- Yoni: the animal of a nakshatra, and the yoni koota score between two Moons ----------
+const YONI_ANIMALS = ['horse', 'elephant', 'sheep', 'serpent', 'dog', 'cat', 'rat', 'cow', 'buffalo', 'tiger', 'deer', 'monkey', 'mongoose', 'lion'];
+// nakshatras of the male (m) and female (f) animal, by nakshatra index
+const YONI_SEX = 'mmfmfffmmmfmffmmfmmmmfffmff';
+// yoni koota points, rows and columns in YONI_ANIMALS order: 4 same, 3 friend, 2 neutral, 1 enemy, 0 sworn enemy
+const YONI_KOOTA = [
+  [4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1], [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0], [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1],
+  [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2], [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1], [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1],
+  [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2], [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1], [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1],
+  [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1], [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1], [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2],
+  [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2], [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4]
+];
+const YONI_WORD = ['sworn enemies', 'enemies', 'neutral', 'friends', 'the same animal'];
+const yoniOf = sid => { const nk = E.nak(sid); return { nk, animal: YONI[nk.i], sex: YONI_SEX[nk.i] === 'm' ? 'male' : 'female' }; };
+const yoniLine = sid => { const y = yoniOf(sid); return `${esc(cap(y.animal))} (${y.sex}), ${esc(y.nk.name)}`; };
+function yoniKoota(sidA, sidB) {
+  const a = yoniOf(sidA), b = yoniOf(sidB), pts = YONI_KOOTA[YONI_ANIMALS.indexOf(a.animal)][YONI_ANIMALS.indexOf(b.animal)];
+  return { a, b, pts, word: YONI_WORD[pts] };
+}
+function yoniKootaBox(Aname, Bname, sidA, sidB) {
+  const k = yoniKoota(sidA, sidB);
+  const rel = pts => YONI_ANIMALS.map((x, j) => [x, YONI_KOOTA[YONI_ANIMALS.indexOf(k.a.animal)][j]]).filter(([, p]) => p === pts).map(([x]) => cap(x)).join(', ') || '—';
+  let h = `<p class="lead">Moon yonis: ${Aname} <strong>${esc(cap(k.a.animal))}</strong> (${k.a.sex}, ${esc(k.a.nk.name)}) and ${Bname} <strong>${esc(cap(k.b.animal))}</strong> (${k.b.sex}, ${esc(k.b.nk.name)}): <strong>${k.pts} of 4</strong>, ${k.word}.</p>`;
+  h += `<div class="kv"><div><b>Friends of the ${esc(k.a.animal)}</b><span>${rel(3)}</span></div><div><b>Neutral</b><span>${rel(2)}</span></div><div><b>Enemies</b><span>${rel(1)}</span></div><div><b>Sworn enemies</b><span>${rel(0)}</span></div></div>`;
+  h += GUESS_S('yoni', 'Each nakshatra carries one of fourteen animals, male or female. Yoni koota compares the two Moons\' animals on the standard 14-animal table: 4 for the same animal, 3 friends, 2 neutral, 1 enemies, 0 sworn enemies (horse and buffalo, elephant and lion, sheep and monkey, serpent and mongoose, dog and deer, cat and rat, cow and tiger). The male/female pairing is shown but not scored.');
+  return box('Yoni koota (Moon to Moon)', h);
+}
 // ---------- Jyotish tab (v4.3): Sudarsana, Ashtakavarga, Sarvatobhadra, Kota, Arudhas, Saturn, tridents, Tripataki ----------
 const JY_SUBS = [['sudarsana', 'Sudarsana'], ['ashtaka', 'Ashtakavarga'], ['sbc', 'Sarvatobhadra'], ['kota', 'Kota'], ['arudha', 'Arudhas & lagnas'], ['saturn', 'Saturn timeline'], ['trident', "Kali's trident"], ['tripataki', 'Tripataki year']];
+// panes added by later files (chakras, convergence tally): key -> function returning the pane
+const JY_EXTRA = {};
 const JY_PL = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'];
 const JY_SHORT = { uranus: 'Ur', neptune: 'Ne', pluto: 'Pl', lilith_mean: 'Li', sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'La' };
 const JY_BENEFIC = { jupiter: 1, venus: 1, mercury: 1, moon: 1 };
@@ -3962,7 +4028,7 @@ function jyotishPane(L) {
   const note = ['ashtaka', 'sbc', 'kota', 'trident', 'saturn', 'tripataki'].includes(sub) ? `<p class="tiny muted">Transits and "you are here" follow the date in the controls (${fdt(S.date)}).</p>` : '';
   let body;
   try {
-    body = sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
+    body = JY_EXTRA[sub] ? JY_EXTRA[sub](L) : sub === 'sudarsana' ? sudarsanaPane() : sub === 'ashtaka' ? ashtakaPane() : sub === 'sbc' ? sbcPane() : sub === 'kota' ? kotaPane() : sub === 'arudha' ? arudhaPane() : sub === 'saturn' ? saturnPane() : sub === 'trident' ? tridentPane() : tripatakiPane();
   } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + note + body;
 }
@@ -4155,6 +4221,156 @@ function yoursPane(L) {
   return nav + body;
 }
 
+// ---------- Jyotish sub "Chakras": the seven centres of the Ṣaṭ-cakra-nirūpaṇa, a planet layer and a letter layer ----------
+// [name, petals, petal letters (IAST), bija, element, presiding deity, Shakti]
+const CHAKRAS = [
+  ['Muladhara', 4, ['va', 'śa', 'ṣa', 'sa'], 'laṃ', 'earth', 'Brahma', 'Dakini'],
+  ['Svadhisthana', 6, ['ba', 'bha', 'ma', 'ya', 'ra', 'la'], 'vaṃ', 'water', 'Vishnu', 'Rakini'],
+  ['Manipura', 10, ['ḍa', 'ḍha', 'ṇa', 'ta', 'tha', 'da', 'dha', 'na', 'pa', 'pha'], 'raṃ', 'fire', 'Rudra', 'Lakini'],
+  ['Anahata', 12, ['ka', 'kha', 'ga', 'gha', 'ṅa', 'ca', 'cha', 'ja', 'jha', 'ña', 'ṭa', 'ṭha'], 'yaṃ', 'air', 'Isha', 'Kakini'],
+  ['Vishuddha', 16, ['a', 'ā', 'i', 'ī', 'u', 'ū', 'ṛ', 'ṝ', 'ḷ', 'ḹ', 'e', 'ai', 'o', 'au', 'aṃ', 'aḥ'], 'haṃ', 'ether (akasha)', 'Sadashiva', 'Shakini'],
+  ['Ajna', 2, ['ha', 'kṣa'], 'oṃ', 'mind (manas)', 'Shambhu (Paramashiva)', 'Hakini'],
+  ['Sahasrara', 1000, [], '—', 'beyond the elements', 'Paramashiva', 'Yakini']
+];
+// Avakahada chakra: the syllable of each nakshatra pada, with the petal letter it begins with. [syllable, petal letter]
+const AVAKAHADA = [
+  [['cu', 'ca'], ['ce', 'ca'], ['co', 'ca'], ['lā', 'la']], [['lī', 'la'], ['lū', 'la'], ['le', 'la'], ['lo', 'la']], [['a', 'a'], ['ī', 'ī'], ['u', 'u'], ['e', 'e']],
+  [['o', 'o'], ['vā', 'va'], ['vī', 'va'], ['vū', 'va']], [['ve', 'va'], ['vo', 'va'], ['kā', 'ka'], ['kī', 'ka']], [['ku', 'ka'], ['gha', 'gha'], ['ṅa', 'ṅa'], ['cha', 'cha']],
+  [['ke', 'ka'], ['ko', 'ka'], ['ha', 'ha'], ['hī', 'ha']], [['hu', 'ha'], ['he', 'ha'], ['ho', 'ha'], ['ḍā', 'ḍa']], [['ḍī', 'ḍa'], ['ḍū', 'ḍa'], ['ḍe', 'ḍa'], ['ḍo', 'ḍa']],
+  [['mā', 'ma'], ['mī', 'ma'], ['mū', 'ma'], ['me', 'ma']], [['mo', 'ma'], ['ṭā', 'ṭa'], ['ṭī', 'ṭa'], ['ṭū', 'ṭa']], [['ṭe', 'ṭa'], ['ṭo', 'ṭa'], ['pā', 'pa'], ['pī', 'pa']],
+  [['pū', 'pa'], ['ṣa', 'ṣa'], ['ṇa', 'ṇa'], ['ṭha', 'ṭha']], [['pe', 'pa'], ['po', 'pa'], ['rā', 'ra'], ['rī', 'ra']], [['rū', 'ra'], ['re', 'ra'], ['ro', 'ra'], ['tā', 'ta']],
+  [['tī', 'ta'], ['tū', 'ta'], ['te', 'ta'], ['to', 'ta']], [['nā', 'na'], ['nī', 'na'], ['nū', 'na'], ['ne', 'na']], [['no', 'na'], ['yā', 'ya'], ['yī', 'ya'], ['yū', 'ya']],
+  [['ye', 'ya'], ['yo', 'ya'], ['bhā', 'bha'], ['bhī', 'bha']], [['bhū', 'bha'], ['dhā', 'dha'], ['phā', 'pha'], ['ḍhā', 'ḍha']], [['bhe', 'bha'], ['bho', 'bha'], ['jā', 'ja'], ['jī', 'ja']],
+  [['khī', 'kha'], ['khū', 'kha'], ['khe', 'kha'], ['kho', 'kha']], [['gā', 'ga'], ['gī', 'ga'], ['gū', 'ga'], ['ge', 'ga']], [['go', 'ga'], ['sā', 'sa'], ['sī', 'sa'], ['sū', 'sa']],
+  [['se', 'sa'], ['so', 'sa'], ['dā', 'da'], ['dī', 'da']], [['dū', 'da'], ['tha', 'tha'], ['jha', 'jha'], ['ña', 'ña']], [['de', 'da'], ['do', 'da'], ['cā', 'ca'], ['cī', 'ca']]
+];
+// the petal (chakra index, petal index) carrying a letter
+function petalOf(letter) { for (let c = 0; c < 6; c++) { const i = CHAKRAS[c][2].indexOf(letter); if (i >= 0) return { c, i }; } return null; }
+function padaSyllable(sid) { const nk = E.nak(sid), [syl, letter] = AVAKAHADA[nk.i][nk.pada - 1]; return { nk, syl, letter, petal: petalOf(letter) }; }
+// planet layer (modern convention): an editable map, saved per chart in this browser and written only to the private export
+const CHAKRA_PTS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'uranus', 'neptune', 'pluto'];
+const CHAKRA_DEFAULT = { saturn: 0, jupiter: 1, mars: 2, venus: 3, mercury: 4, sun: 5, moon: 5, lilith_mean: 0 };
+function chakraMap() { const all = store.get('chakramap', {}), mine = (CUR && all && typeof all === 'object' && all[CUR.id]) || {}; const out = Object.assign({}, CHAKRA_DEFAULT); for (const k in mine) { const v = mine[k]; if (v === null || v === -1) delete out[k]; else if (Number.isInteger(v) && v >= 0 && v <= 6) out[k] = v; } return out; }
+function chakraMapSet(id, v) { if (!CUR) return; const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[CUR.id] = Object.assign({}, m[CUR.id] || {}, { [id]: v }); store.set('chakramap', m); }
+S.chPlanets = store.get('chPlanets', true); S.chLetters = store.get('chLetters', true);
+// the chakras that the letter layer lights (Moon's pada, and the Lagna's when the time is known)
+function chakraLetterHits() {
+  const out = [{ who: 'Moon', ...padaSyllable(NAT.moon.sid) }];
+  if (!tu()) out.push({ who: 'Lagna', ...padaSyllable(NAT.asc.sid) });
+  return out.filter(x => x.petal);
+}
+function chakraSVG(map, hits) {
+  const W = 400, step = 88, top = 40, cx = 150, H = top + step * 6 + 60;
+  const col = ['#e05252', '#f08a3c', '#e8c547', '#4fbf75', '#4aa8e0', '#6b6fd8', '#b58cf0'];
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="jysvg chakrasvg" role="img" aria-label="The seven chakras as a column, Sahasrara at the top, with the chart's placements beside each">`;
+  s += `<line x1="${cx}" y1="${top}" x2="${cx}" y2="${top + step * 6}" stroke="var(--line2)" stroke-width="2"/>`;
+  for (let c = 6; c >= 0; c--) {
+    const y = top + (6 - c) * step, [name, petals, letters, bija] = CHAKRAS[c], lit = hits.some(h => h.petal && h.petal.c === c), n = Math.min(petals, 24), r = 24;
+    s += `<g class="chk ${lit ? 'lit' : ''}"><title>${esc(name)}: ${petals} petals, bija ${esc(bija)}</title>`;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(a) * (r + 9), yy = y + Math.sin(a) * (r + 9);
+      const hit = hits.some(h => h.petal && h.petal.c === c && h.petal.i === i);
+      s += `<ellipse cx="${f1(x)}" cy="${f1(yy)}" rx="${petals > 16 ? 4 : 7}" ry="${petals > 16 ? 2.5 : 4}" transform="rotate(${f1(a * 180 / Math.PI)} ${f1(x)} ${f1(yy)})" fill="${hit ? 'var(--gold)' : col[c]}" opacity="${hit ? 1 : .55}"${hit ? ' stroke="var(--text)" stroke-width="1"' : ''}/>`;
+    }
+    s += `<circle cx="${cx}" cy="${y}" r="${r}" fill="var(--panel)" stroke="${lit ? 'var(--gold)' : col[c]}" stroke-width="${lit ? 3 : 2}"/><text x="${cx}" y="${y + 4}" text-anchor="middle" class="jyc" style="font-size:13px">${esc(bija)}</text>`;
+    s += `<text x="${cx - 44}" y="${y + 4}" text-anchor="end" style="font-size:11px">${esc(name)}</text>`;
+    const here = CHAKRA_PTS.filter(id => S.chPlanets && map[id] === c && NAT[id]).map(id => JY_SHORT[id] || GLYPH[id] || id);
+    const lets = hits.filter(h => h.petal && h.petal.c === c).map(h => `${h.who} ${h.syl}`);
+    s += `<text x="${cx + 44}" y="${y - 3}" style="font-size:12px">${esc(here.join(' '))}</text>`;
+    if (lets.length) s += `<text x="${cx + 44}" y="${y + 13}" style="font-size:11px; fill:var(--gold)">${esc(lets.join(' · '))}</text>`;
+    s += `</g>`;
+  }
+  return s + '</svg>';
+}
+function chakraPane() {
+  const map = chakraMap(), hits = S.chLetters ? chakraLetterHits() : [];
+  const chip = (k, on, label) => `<button type="button" class="chip ${on ? 'on' : ''}" data-chtog="${k}" aria-pressed="${!!on}">${label}</button>`;
+  let h = `<p class="lead">The seven centres of the Ṣaṭ-cakra-nirūpaṇa, read through the Shaktis who preside over them, with this chart's placements beside each.</p>`;
+  h += `<div class="subnav" role="group" aria-label="Chakra layers">${chip('planets', S.chPlanets, 'Planet layer (modern convention)')}${chip('letters', S.chLetters, 'Letter layer (Moon and Lagna syllables)')}</div>`;
+  h += `<div class="chakragrid">${chakraSVG(map, hits)}<div>`;
+  const rows = [6, 5, 4, 3, 2, 1, 0].map(c => {
+    const [name, petals, letters, bija, el, deity, shakti] = CHAKRAS[c], lit = hits.filter(x => x.petal.c === c);
+    const lettersHTML = letters.length ? letters.map((l, i) => lit.some(x => x.petal.i === i) ? `<b class="gold">${esc(l)}</b>` : esc(l)).join(' ') : 'all fifty letters, twenty times over';
+    return tr([`<strong>${esc(name)}</strong>${lit.length ? ` <span class="pill s">${esc(lit.map(x => x.who).join(', '))}</span>` : ''}`, `${petals}: ${lettersHTML}`, esc(bija), esc(el), esc(deity), esc(shakti)], lit.length ? 'class="cur"' : '');
+  });
+  h += table(['Chakra', 'Petals and letters', 'Bija', 'Element', 'Deity', 'Shakti'], rows);
+  h += `</div></div>`;
+  if (S.chLetters) h += `<h4>Letter layer</h4>` + ul(chakraLetterHits().map(x => `${esc(x.who)}: ${esc(x.nk.name)} pada ${x.nk.pada}, syllable <strong>${esc(x.syl)}</strong>, the petal <strong>${esc(x.letter)}</strong> of ${esc(CHAKRAS[x.petal.c][0])} (${esc(CHAKRAS[x.petal.c][6])})`).concat(tu() ? ['The Lagna needs the birth time, so only the Moon is matched.'] : []));
+  if (S.chPlanets) {
+    const pts = CHAKRA_PTS.filter(id => NAT[id]);
+    const opts = cur => `<option value="-1" ${cur == null ? 'selected' : ''}>not placed</option>` + CHAKRAS.map((c, i) => `<option value="${i}" ${cur === i ? 'selected' : ''}>${esc(c[0])}</option>`).join('');
+    h += `<h4>Planet layer (modern convention)</h4>` + table(['Point', 'Centre', 'Sign (sidereal)', 'Dignity', 'Nakshatra'], pts.map(id => {
+      const sg = signOfSid(NAT[id].sid), nk = E.nak(NAT[id].sid), dg = dignity(id, sg);
+      return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `<select data-chakramap="${id}" aria-label="Centre for ${esc(nm(id))}">${opts(map[id])}</select>`, SIGNS[sg], dg ? esc(dg) : '—', `${esc(nk.name)} ${nk.pada}`]);
+    }));
+    h += `<p class="tiny">The map is saved for this chart in this browser. It goes into the private export only, never the public one.</p>`;
+  }
+  h += GUESS_S('chakra', 'Petal counts, letters, bijas, elements, deities and Shaktis follow the Ṣaṭ-cakra-nirūpaṇa as Avalon gives it; the Sahasrara Shakti (Yakini) follows the Lalita Sahasranama. The planet layer is a modern pairing (Saturn to Muladhara, Jupiter to Svadhisthana, Mars to Manipura, Venus to Anahata, Mercury to Vishuddha, the Sun and Moon to Ajna); the mean Black Moon starts at Muladhara, and every point can be moved. The letter layer takes the avakahada syllable of the Moon\'s pada and the Lagna\'s pada, and lights the petal that carries its first letter.');
+  return box('Chakras (Shakta reading)', h);
+}
+document.addEventListener('change', ev => {
+  const t = ev.target; if (!t || !t.dataset || t.dataset.chakramap == null) return;
+  const v = parseInt(t.value, 10); chakraMapSet(t.dataset.chakramap, v >= 0 && v <= 6 ? v : null); REFOCUS = `[data-chakramap="${t.dataset.chakramap}"]`; render();
+});
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-chtog]'); if (!t) return;
+  if (t.dataset.chtog === 'planets') { S.chPlanets = !S.chPlanets; store.set('chPlanets', S.chPlanets); } else { S.chLetters = !S.chLetters; store.set('chLetters', S.chLetters); }
+  REFOCUS = `[data-chtog="${t.dataset.chtog}"]`; render();
+});
+JY_SUBS.push(['chakra', 'Chakras']); JY_EXTRA.chakra = chakraPane;
+// ---------- Jyotish sub "Across systems": which techniques name each planet and point ----------
+const TALLY_PTS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'asc', 'mc'];
+const LORD_ID = n => n === 'Rahu' ? 'node_true' : n === 'Ketu' ? 'snode_true' : String(n || '').toLowerCase();
+const TALLY_ANGLE_ORB = 5;
+function tallyTechniques() {
+  const T = [], add = (key, label, ids, note) => T.push({ key, label, ids: [...new Set(ids.filter(id => id && NAT[id]))], note: note || '' });
+  const timed = !tu();
+  // atmakaraka (seven planets, highest degree in sign)
+  const ak = GRAHA.slice().sort((a, b) => (NAT[b].sid % 30) - (NAT[a].sid % 30))[0];
+  add('ak', 'Atmakaraka', [ak]);
+  // ishta seat: 12th from the karakamsha in the navamsha, its occupants or else its lord; grahas aspecting it
+  const seat = (E.varga(NAT[ak].sid, 9).sign + 11) % 12, occ = JY_PL.filter(id => E.varga(NAT[id].sid, 9).sign === seat);
+  add('ishta', 'Ishta seat (occupant, or its lord)', occ.length ? occ : [coLordPick(seat).lord]);
+  add('ishtasp', 'Aspects the ishta seat (navamsha rasi drishti)', JY_PL.filter(id => rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)));
+  if (timed) {
+    const h5 = (signOfSid(NAT.asc.sid) + 4) % 12, in5 = JY_PL.filter(id => signOfSid(NAT[id].sid) === h5);
+    add('h5', '5th house (occupant, or its lord)', in5.length ? in5 : [coLordPick(h5).lord]);
+    add('ruler', 'Chart ruler (tropical and Vedic)', [RULER[Math.floor(NAT.asc.trop / 30)], RULER[signOfSid(NAT.asc.sid)]]);
+  }
+  // period lords at the date in the controls
+  const { md, ad } = currentDasha(S.date), yg = currentYogini(S.date);
+  add('vim', 'Vimshottari lords now (MD, AD)', [md && LORD_ID(md.lord), ad && LORD_ID(ad.lord)], `at ${fdate(S.date)}`);
+  add('yog', 'Yogini lords now (MD, AD)', [yg.md && LORD_ID(yg.md.ruler), yg.ad && LORD_ID(yg.ad.ruler)], `at ${fdate(S.date)}`);
+  // Kalanala: grahas whose star, counted from the birth Sun's star, sits on a named point of the trident (1, 2, 28 tips; 9, 21 side prongs)
+  const s28 = nak28(NAT.sun.sid), kOf = id => (nak28(NAT[id].sid) - s28 + 28) % 28 + 1;
+  add('kalanala', 'Kalanala named points (counts 1, 2, 28, 9, 21 from the Sun\'s star)', JY_PL.filter(id => id !== 'sun' && [1, 2, 28, 9, 21].includes(kOf(id))), 'the Sun is the base star and is not counted');
+  add('gandanta', 'Gandanta', TALLY_PTS.filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'mc' || id === 'moon')) && E.gandanta(NAT[id].sid)));
+  // chakra: points placed (planet layer map) in a centre the letter layer lights
+  const lit = new Set(chakraLetterHits().map(h => h.petal.c)), map = chakraMap();
+  add('chakra', 'Chakra lit by the letter layer', Object.keys(map).filter(id => lit.has(map[id])));
+  if (timed) {
+    const ang = [['asc', 0], ['asc', 180], ['mc', 0], ['mc', 180]];
+    add('angles', `On an angle (within ${TALLY_ANGLE_ORB}°)`, TALLY_PTS.filter(id => NAT[id] && id !== 'asc' && id !== 'mc' && ang.some(([a, o]) => E.sep(NAT[id].trop, NAT[a].trop + o) <= TALLY_ANGLE_ORB)));
+  }
+  const figL = { name: 'tropical', inner: FIG_IDS.filter(id => NAT[id]).map(id => ({ id, key: 'n:' + id, lon: NAT[id].trop })) };
+  const figs = findFigures(figL);
+  add('figures', 'Member of an aspect figure', figs.flatMap(f => f.ids), figs.length ? figs.map(f => f.name).join(', ') : 'none found');
+  const gal = galContactsAll();
+  add('deepsky', 'Conjunct a galactic point', gal.map(x => x.id), gal.length ? gal.map(x => `${nm(x.id)} with ${nm(x.g)}`).join(', ') : 'none within the orb');
+  return { T, timed };
+}
+function tallyPane() {
+  const { T, timed } = tallyTechniques();
+  const pts = TALLY_PTS.filter(id => NAT[id] && !(!timed && (id === 'asc' || id === 'mc')));
+  const rows = pts.map(id => { const named = T.filter(t => t.ids.includes(id)); return tr([`${glyphHTML(id)} ${esc(nm(id))}`, named.length ? named.map(t => esc(t.label)).join('<br>') : '<span class="muted">—</span>', String(named.length)]); });
+  let h = `<p class="lead">For each planet and point, the techniques on this page that name it. The count is how many of the ${T.length} techniques listed below name it; it is a tally, not a weighting.</p>`;
+  h += table(['Point', 'Named by', 'Count'], rows);
+  h += `<h4>Techniques</h4>` + ul(T.map(t => `<strong>${esc(t.label)}</strong>: ${t.ids.length ? andList(t.ids.map(id => esc(nm(id)))) : 'none'}${t.note ? ` <span class="tiny muted">(${esc(t.note)})</span>` : ''}`));
+  if (!timed) h += `<p class="small">The birth time is unknown, so the 5th house, the chart ruler and the angles are left out.</p>`;
+  h += GUESS_S('tally', `Each technique is computed as elsewhere on this page: the atmakaraka from the seven planets; the ishta seat 12th from the karakamsha in the navamsha (occupant, or its lord by the co-lord setting) and the grahas aspecting it by rasi drishti; the 5th house from the sidereal Lagna; the chart ruler as the lord of the rising sign in both zodiacs; Vimshottari and Yogini lords at the date in the controls; Kalanala counted in 28 stars from the birth Sun's star, taking the three tips (1, 2, 28) and the side-prong tips (9, 21), with the Sun itself left out as the base; gandanta at the water-fire joins; the chakra centres lit by the Moon's and Lagna's syllables, through the planet map on the Chakras sub; angles within ${TALLY_ANGLE_ORB}° (tropical); members of aspect figures on the tropical wheel; and natal points conjunct a galactic point. Each technique counts once per point. The list of techniques is a choice made for this tool.`);
+  return box('Across systems: which techniques name each point', h);
+}
+JY_SUBS.push(['tally', 'Across systems']); JY_EXTRA.tally = tallyPane;
 // ---------- Pro math (v4.18): midpoints, 90° dial and Uranian points, harmonics, lots, parans, returns, primary directions ----------
 const PRO = Object.assign({ sub: 'mid', mod: 90, orb: 1.5, tnp: false, ptr: 0, focus: 'sun', harm: 5, horb: 6, pdKey: 'naibod', pdType: 'zod', pdWin: 'near', rSid: false, parOrb: 2.5, parStar: '' }, (() => { const v = store.get('pro', {}); return v && typeof v === 'object' ? v : {}; })());
 const proSave = () => store.set('pro', PRO);
@@ -5076,17 +5292,159 @@ function eclipsePane() {
     const hits = T.map(t => ({ t, d: E.sep(t.zod === 's' ? x.sid : x.lon, t.lon) })).filter(h => h.d <= orb).sort((a, b) => a.d - b.d);
     if (hits.length) nHit++;
     if (!hits.length && !TM.ecAll) continue;
-    rows.push(tr([fdate(x.date, tz), `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'}`, `${posShort(x.lon)}<br><span class="tiny muted">${sidLabel(x.sid)}</span>`, hits.length ? hits.map(h => `<strong>${esc(h.t.label)}</strong> (${dms(h.d)})`).join('<br>') : '<span class="muted">none</span>'], hits.length ? 'class="cur"' : ''));
+    rows.push(tr([fdate(x.date, tz), `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'}`, `${posShort(x.lon)}<br><span class="tiny muted">${sidLabel(x.sid)}</span>`, hits.length ? hits.map(h => `<strong>${esc(h.t.label)}</strong> (${dms(h.d)})`).join('<br>') + (sarosReturns(x) ? '<br><span class="pill s">returning prenatal series</span>' : '') : '<span class="muted">none</span>', sarosCell(x, tz)], hits.length ? 'class="cur"' : ''));
   }
   const yNow = new Date().getUTCFullYear();
   let h = `<p class="lead">Eclipses from ${y0} to ${y0 + years - 1} that fall within ${orb}° of the birth nodes${tu() ? '' : ', angles'}, Black Moons or the three gandanta knots${TM.ecPlanets ? ', or a birth planet' : ''}: ${nHit} of ${list.length}.${tu() ? ' The birth time is unknown, so the angles are left out.' : ''}</p>`;
   h += `<div class="subnav" role="group" aria-label="Years"><span class="tiny" style="align-self:center">From:</span>${tmChips('ecFrom', [[yNow - 10, yNow - 10], [yNow, yNow], [BIRTH.date.getUTCFullYear(), 'birth year']])}<span class="tiny" style="align-self:center;margin-left:8px">Span:</span>${tmChips('ecYears', [[10, '10 years'], [20, '20 years'], [50, '50 years']])}<span class="tiny" style="align-self:center;margin-left:8px">Orb:</span>${tmChips('ecOrb', [[1, '1°'], [3, '3°'], [5, '5°']])}</div>`;
   h += `<div class="subnav" role="group" aria-label="Show">${tmChips('ecPlanets', [[1, 'Include birth planets'], [0, 'Nodes, angles, Black Moons, knots']])}${tmChips('ecAll', [[1, 'List every eclipse'], [0, 'Only hits']])}</div>`;
-  h += rows.length ? table(['Date', 'Eclipse', 'Where (tropical; sidereal)', 'Falls on'], rows) : '<p class="muted">No eclipse in this span falls within the orb of these points.</p>';
-  h += GUESS_S('eclipse', `Eclipses are found worldwide, whether or not they can be seen at any one place. The eclipse degree is the Sun's longitude at the greatest solar eclipse, or the Moon's at the middle of a lunar eclipse. The nodes, angles and Black Moons are compared in the tropical zodiac; the gandanta knots (0° Aries, 0° Leo and 0° Sagittarius sidereal, where a water sign meets a fire sign) are compared sidereally, with the Lahiri ayanamsa. Orb ${orb}°, measured along the ecliptic.`);
+  h += rows.length ? table(['Date', 'Eclipse', 'Where (tropical; sidereal)', 'Falls on', 'Saros series'], rows) : '<p class="muted">No eclipse in this span falls within the orb of these points.</p>';
+  h += GUESS_S('eclipse', `Eclipses are found worldwide, whether or not they can be seen at any one place. The eclipse degree is the Sun's longitude at the greatest solar eclipse, or the Moon's at the middle of a lunar eclipse. The nodes, angles and Black Moons are compared in the tropical zodiac; the gandanta knots (0° Aries, 0° Leo and 0° Sagittarius sidereal, where a water sign meets a fire sign) are compared sidereally, with the Lahiri ayanamsa. Orb ${orb}°, measured along the ecliptic.`) + GUESS_S('saros', 'Saros numbers count from the reference eclipses of 8 April 2024 (solar, Saros 139) and 8 November 2022 (lunar, Saros 136): eclipses 358 lunations apart (one inex) sit in neighbouring series, and eclipses 223 lunations apart (one saros, about 18 years 11 days 8 hours) sit in the same series. The member number counts back one saros at a time until the series has no eclipse. A hit from the same series as the prenatal solar or lunar eclipse is marked as a returning prenatal series.');
   return box('Eclipse hits', h);
 }
 
+// ---------- Saros series: number, member index and the next eclipse of the same series ----------
+// Two eclipses N lunations apart with N = 358·a + 223·b lie a series apart (one inex of 358 lunations moves the series
+// number by one; one saros of 223 lunations keeps it). Reference eclipses fix the numbering (Espenak & Meeus):
+// solar 2024-04-08 = Saros 139, lunar 2022-11-08 = Saros 136.
+const SAROS_REF = { sol: { date: Date.UTC(2024, 3, 8, 18, 17), n: 139 }, lun: { date: Date.UTC(2022, 10, 8, 10, 59), n: 136 } };
+const SYNODIC = 29.530588853 * 864e5, SAROS_MS = 223 * SYNODIC;
+const SAROS_INV = (() => { for (let k = 1; k < 223; k++) if ((358 * k) % 223 === 1) return k; return 0; })();
+let SAROS_CACHE = {}; const SAROS_SERIES = {};
+// the eclipse of the given kind (solar or lunar) whose peak is within 3 days of t, or null
+function sarosNear(sol, t) {
+  const A = E.A, from = A.MakeTime(new Date(t - 20 * 864e5));
+  const e = sol ? A.SearchGlobalSolarEclipse(from) : A.SearchLunarEclipse(from);
+  return e && Math.abs(e.peak.date.getTime() - t) < 3 * 864e5 ? { kind: e.kind, date: e.peak.date } : null;
+}
+function sarosOf(x) {
+  const t = x.date.getTime(), k = (x.sol ? 's' : 'l') + Math.round(t / 864e5);
+  if (SAROS_CACHE[k]) return SAROS_CACHE[k];
+  const ref = SAROS_REF[x.sol ? 'sol' : 'lun'], dn = Math.round((t - ref.date) / SYNODIC);
+  let a = (((dn % 223) * SAROS_INV) % 223 + 223) % 223; if (a > 111) a -= 223;
+  const series = ref.n + a;
+  // member index: count back one saros at a time while the series still has an eclipse there
+  const sk = (x.sol ? 'S' : 'L') + series, known = SAROS_SERIES[sk];
+  let member = 1, back = t;
+  if (known) member = known.member + Math.round((t - known.t) / SAROS_MS);
+  else {
+    for (let i = 0; i < 90; i++) { const p = sarosNear(x.sol, back - SAROS_MS); if (!p) break; back = p.date.getTime(); member++; }
+    SAROS_SERIES[sk] = { t, member };
+  }
+  const next = sarosNear(x.sol, t + SAROS_MS);
+  if (Object.keys(SAROS_CACHE).length > 400) SAROS_CACHE = {};
+  return (SAROS_CACHE[k] = { series, member, next });
+}
+// the prenatal series, for flagging a returning series in later eclipses
+function prenatalSeries() {
+  if (!PRENATAL || !PRENATAL.ecl) return {};
+  const e = PRENATAL.ecl, out = {};
+  if (e.solar) out.sol = sarosOf({ sol: true, date: e.solar.date }).series;
+  if (e.lunar) out.lun = sarosOf({ sol: false, date: e.lunar.date }).series;
+  return out;
+}
+function sarosCell(x, tz, self) {
+  const s = sarosOf(x), ps = prenatalSeries(), ret = !self && ps[x.sol ? 'sol' : 'lun'] === s.series;
+  return `Saros ${s.series}, member ${s.member}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${s.next ? fdate(s.next.date, tz) + ' (' + (EC_KIND[s.next.kind] || s.next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
+}
+function sarosReturns(x) { const ps = prenatalSeries(); return ps[x.sol ? 'sol' : 'lun'] === sarosOf(x).series; }
+// ---------- Graphical ephemeris: transiting longitudes over time against bands at the natal points ----------
+const EPH_BODIES = [['sun', 'Sun', '#f2c14e'], ['mercury', 'Mercury', '#86d38a'], ['venus', 'Venus', '#e7a6c8'], ['mars', 'Mars', '#ef6f5c'], ['jupiter', 'Jupiter', '#f0a64b'], ['saturn', 'Saturn', '#8f8fd8'], ['uranus', 'Uranus', '#5fc7e8'], ['neptune', 'Neptune', '#6f8cf0'], ['pluto', 'Pluto', '#b07ad8'], ['node_true', 'Rahu', '#7fd3c3']];
+Object.assign(TM, Object.assign({ ephMonths: 12, ephStart: 0 }, store.get('tm', {}) || {}));
+let EPH_CACHE = { key: '', val: null }, EPH_SID = false;
+// the zodiac follows the active layer; on the transit layer (where a crossing click lands) it keeps the last natal choice
+function ephSidereal() {
+  const g = LAYERS[S.layer] && LAYERS[S.layer].group;
+  if (S.layer === 'sidereal' || g === 'Divisional') EPH_SID = true; else if (S.layer === 'tropical' || S.layer === 'draconic') EPH_SID = false;
+  return EPH_SID;
+}
+function ephWindow() {
+  const now = new Date(), s0 = TM.ephStart || Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1), d = new Date(s0);
+  const end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + TM.ephMonths, 1);
+  return { t0: s0, t1: end };
+}
+function ephSamples(t0, t1, sid) {
+  const key = [t0, t1, sid].join('|'); if (EPH_CACHE.key === key) return EPH_CACHE.val;
+  const days = (t1 - t0) / 864e5, step = days > 800 ? 2 : 1, ts = [];
+  for (let t = t0; t <= t1 + 1; t += step * 864e5) ts.push(t);
+  const ay = ts.map(t => sid ? E.lahiri(E.time(new Date(t))) : 0), out = {};
+  for (const [id, name] of EPH_BODIES) out[id] = ts.map((t, i) => E.norm((id === 'node_true' ? E.trueNode(E.time(new Date(t))) : E.bodyEcl(name, new Date(t)).lon) - ay[i]));
+  EPH_CACHE = { key, val: { ts, out } }; return EPH_CACHE.val;
+}
+const EPH_LAB = { node_true: 'Rahu', snode_true: 'Ketu', lilith_mean: 'Black Moon', asc: 'Ascendant', mc: 'Midheaven' };
+const ephWrap = d => ((d + 540) % 360) - 180;
+function ephPane() {
+  const sid = ephSidereal(), { t0, t1 } = ephWindow(), { ts, out } = ephSamples(t0, t1, sid), tz = tzOf();
+  const W = 960, L0 = 92, R0 = 30, T0 = 34, PH = 720, H = T0 + PH + 26, PW = W - L0 - R0;
+  const X = t => L0 + (t - t0) / (t1 - t0) * PW, Y = lon => T0 + (360 - lon) / 360 * PH;
+  const nat = BASE.filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'mc'))).map(id => ({ id, lon: sid ? NAT[id].sid : NAT[id].trop }));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="jysvg ephsvg" role="group" aria-label="Graphical ephemeris: transiting longitudes from ${esc(fdate(new Date(t0), tz))} to ${esc(fdate(new Date(t1 - 864e5), tz))}, ${sid ? 'sidereal' : 'tropical'}">`;
+  // sign grid
+  for (let k = 0; k <= 12; k++) { const y = Y(k * 30); s += `<line x1="${L0}" x2="${W - R0}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--line)" stroke-width="1"/>`; if (k < 12) s += `<text x="${W - R0 + 4}" y="${f1(Y(k * 30 + 15) + 4)}" class="g" style="font-size:12px;fill:var(--muted)">${SG[k]}</text>`; }
+  // month ticks
+  const d0 = new Date(t0), nM = Math.round((t1 - t0) / (30.44 * 864e5)), every = nM > 24 ? 6 : nM > 12 ? 2 : 1;
+  for (let m = 0; m <= nM; m++) { const t = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + m, 1); if (t > t1) break; const x = X(t); s += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${T0}" y2="${T0 + PH}" stroke="var(--line)" stroke-width="${m % every ? .4 : 1}"/>`; if (m % every === 0 && m < nM) s += `<text x="${f1(x + 3)}" y="${T0 - 8}" style="font-size:11px;fill:var(--muted)">${new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', year: m === 0 || new Date(t).getUTCMonth() === 0 ? '2-digit' : undefined })}</text>`; }
+  // natal bands, labels spread so they do not overlap
+  const lab = nat.map(n => ({ ...n, y: Y(n.lon) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < lab.length; i++) { const prev = lab[i - 1].ly || lab[i - 1].y; if (lab[i].y - prev < 12) lab[i].ly = prev + 12; }
+  for (const n of lab) {
+    const y = n.y; s += `<rect x="${L0}" y="${f1(y - 2)}" width="${PW}" height="4" fill="var(--gold)" opacity=".16"/><line x1="${L0}" x2="${W - R0}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--gold)" stroke-width=".6" opacity=".6"/>`;
+    const ly = Math.max(n.ly || y, y); s += `<text x="${L0 - 6}" y="${f1(ly + 4)}" text-anchor="end" style="font-size:11px;fill:var(--gold)">${esc(EPH_LAB[n.id] || nm(n.id))}</text>`;
+  }
+  // the selected date
+  if (S.date.getTime() >= t0 && S.date.getTime() <= t1) s += `<line x1="${f1(X(S.date.getTime()))}" x2="${f1(X(S.date.getTime()))}" y1="${T0}" y2="${T0 + PH}" stroke="var(--text)" stroke-dasharray="3 3" stroke-width="1"/>`;
+  // transit lines, broken at the 0°/360° seam
+  for (const [id, name, col] of EPH_BODIES) {
+    const v = out[id]; let d = '';
+    for (let i = 0; i < v.length; i++) { const jump = i && Math.abs(v[i] - v[i - 1]) > 180; d += `${!i || jump ? 'M' : 'L'}${f1(X(ts[i]))} ${f1(Y(v[i]))}`; }
+    s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6"><title>${esc(name)}</title></path>`;
+  }
+  // crossings: a transit planet reaching the exact degree of a natal point
+  const marks = [];
+  for (const [id, name, col] of EPH_BODIES) {
+    const v = out[id];
+    for (const n of nat) for (let i = 1; i < v.length; i++) {
+      const a = ephWrap(v[i - 1] - n.lon), b = ephWrap(v[i] - n.lon);
+      if (Math.abs(a) < 30 && Math.abs(b) < 30 && (a === 0 || a * b < 0)) {
+        const t = ts[i - 1] + (ts[i] - ts[i - 1]) * (a / (a - b)), retro = b < a;
+        marks.push({ t, lon: n.lon, col, title: `${name}${retro ? ' (retrograde)' : ''} on natal ${EPH_LAB[n.id] || nm(n.id)}, ${fdate(new Date(t), tz)}` });
+      }
+    }
+  }
+  // eclipses inside the window
+  const y0 = new Date(t0).getUTCFullYear(), ecl = ecList(y0, new Date(t1).getUTCFullYear() - y0 + 1).filter(x => x.date.getTime() >= t0 && x.date.getTime() < t1);
+  for (const x of ecl) {
+    const lon = sid ? x.sid : x.lon, hit = nat.filter(n => E.sep(lon, n.lon) <= 3);
+    marks.push({ t: x.date.getTime(), lon, ecl: true, hit: hit.length > 0, title: `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'} eclipse, ${fdate(x.date, tz)}${hit.length ? ', within 3° of natal ' + hit.map(n => EPH_LAB[n.id] || nm(n.id)).join(', ') : ''}` });
+  }
+  marks.sort((a, b) => a.t - b.t);
+  for (const m of marks) {
+    const x = f1(X(m.t)), y = f1(Y(m.lon)), day = Math.floor(m.t / 864e5) * 864e5 + 12 * 36e5;
+    s += `<g class="ephmark" role="button" tabindex="0" data-ephdate="${day}" aria-label="${esc(m.title)}. Open this date in the transit layer"><title>${esc(m.title)}</title>`;
+    s += m.ecl ? `<path d="M${x} ${f1(+y - 7)}L${f1(+x + 7)} ${y}L${x} ${f1(+y + 7)}L${f1(+x - 7)} ${y}Z" fill="${m.hit ? 'var(--rose)' : 'var(--panel)'}" stroke="var(--rose)" stroke-width="1.5"/>` : `<circle cx="${x}" cy="${y}" r="4.5" fill="${m.col}" stroke="var(--panel)" stroke-width="1.5"/>`;
+    s += `</g>`;
+  }
+  s += `</svg>`;
+  const legend = EPH_BODIES.map(([, name, col]) => `<span class="ephkey"><i style="background:${col}"></i>${esc(name)}</span>`).join('') + `<span class="ephkey"><i class="d"></i>eclipse</span><span class="ephkey"><i class="b"></i>natal point</span>`;
+  let h = `<p class="lead">Transiting planets from ${esc(fdate(new Date(t0), tz))} to ${esc(fdate(new Date(t1 - 864e5), tz))}, ${sid ? 'sidereal (Lahiri)' : 'tropical'}, against bands at the natal points. Retrograde loops show as lines turning back; a dot marks a crossing of a natal degree and a diamond an eclipse (filled when it falls within 3° of a natal point). Selecting a mark opens that date in the transit layer.</p>`;
+  h += `<div class="subnav" role="group" aria-label="Span"><span class="tiny" style="align-self:center">Span:</span>${tmChips('ephMonths', [[3, '3 months'], [6, '6 months'], [12, '12 months'], [24, '2 years'], [60, '5 years']])}<span style="width:8px"></span><button type="button" class="chip" data-ephshift="-1">Earlier</button><button type="button" class="chip" data-ephshift="0">This month</button><button type="button" class="chip" data-ephshift="1">Later</button></div>`;
+  h += `<div class="ephlegend">${legend}</div><div class="zoomwrap ephwrap">${s}</div>`;
+  h += `<p class="tiny">${marks.filter(m => !m.ecl).length} crossings and ${ecl.length} eclipses in this span. The dashed line is the date in the controls.</p>`;
+  h += GUESS_S('ephem', 'Longitudes are sampled once a day (every two days for spans over two years) from Astronomy Engine, with the true node for Rahu; crossings are interpolated between samples, so their dates can be a few hours off. The zodiac follows the active layer: sidereal (Lahiri) on the sidereal and divisional layers, tropical otherwise. Only exact conjunctions with natal points are marked.');
+  return box('Graphical ephemeris', h);
+}
+function ephOpen(t) { S.date = new Date(+t.dataset.ephdate); S.layer = 'transits'; S.sel = null; CACHE = {}; persist(); REFOCUS = `[data-ephdate="${t.dataset.ephdate}"]`; render(); }
+document.addEventListener('click', ev => {
+  const m = ev.target.closest && ev.target.closest('[data-ephdate]'); if (m) { ephOpen(m); return; }
+  const t = ev.target.closest && ev.target.closest('[data-ephshift]'); if (!t) return;
+  const v = +t.dataset.ephshift, { t0 } = ephWindow(), d = new Date(t0), step = Math.max(1, Math.round(TM.ephMonths / 2));
+  TM.ephStart = v === 0 ? 0 : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + v * step, 1); tmSave(); REFOCUS = `[data-ephshift="${v}"]`; render();
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.repeat) return;
+  const m = ev.target && ev.target.closest && ev.target.closest('[data-ephdate]'); if (!m) return;
+  ev.preventDefault(); ephOpen(m);
+});
 // ---------- decans with the upright minor arcana (Golden Dawn attribution, Chaldean rulers) ----------
 const DECAN_SUIT = ['Wands', 'Pentacles', 'Swords', 'Cups'], DECAN_SUIT_G = { Wands: 'W', Pentacles: 'P', Swords: 'S', Cups: 'C' };
 const DECAN_CH = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];

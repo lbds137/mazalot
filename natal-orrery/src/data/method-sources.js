@@ -13,3 +13,12 @@ Object.assign(METHOD_SRC, {
   decl: [['modern author', 'Kt Boehrer, Declination: The Other Dimension, 1994'], ['this tool\'s interpretation', '1° orb']],
   anglelock: [['modern author', 'synastry practice of angle-to-angle and planet-to-angle contacts'], ['this tool\'s interpretation', 'the 3° orb and conjunction only']]
 });
+// chakras, Yogini dasha, Saros series, graphical ephemeris, yoni koota, cross-system tally
+Object.assign(METHOD_SRC, {
+  chakra: [['classical text', 'Purnananda, Ṣaṭ-cakra-nirūpaṇa (1577), tr. Arthur Avalon, The Serpent Power (1919)'], ['classical text', 'Lalita Sahasranama (the chakra Shaktis)'], ['modern author', 'David Frawley (planet–chakra pairing)'], ['this tool\'s interpretation', 'petal-letter matching and the Black Moon default']],
+  yogini: [['classical text', 'Brihat Parashara Hora Shastra, Yogini dasha']],
+  saros: [['software convention', 'Espenak & Meeus, Five Millennium Canon of Solar Eclipses and Five Millennium Canon of Lunar Eclipses (NASA), for Saros numbering']],
+  ephem: [['this tool\'s interpretation', 'display only']],
+  yoni: [['classical text', 'Muhurta Chintamani (yoni koota)']],
+  tally: [['this tool\'s interpretation', 'choice of techniques and the tally']]
+});
