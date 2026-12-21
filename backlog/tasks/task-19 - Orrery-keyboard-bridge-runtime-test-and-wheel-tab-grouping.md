@@ -24,5 +24,7 @@ Two items filed from PR #45's round-1 review (both checked against the PR head t
 - [ ] The kb-hint span reads as stray text in screen-reader browse mode (it sits visible to assistive tech at the end of `<body>`); the reviewer says `aria-describedby` still resolves when the target is `hidden`, so `<span id="kb-hint" hidden>` would keep the description and drop the stray text — verify that claim against current browser/spec behavior before adopting (it would replace the clip-rect pattern, whose reason was announcement) and optionally add `margin:-1px` if kept (PR #45 round 2 finding 4).
 - [ ] No Home/End keys: the WAI-ARIA grid/listbox pattern expects Home/End to jump to first/last rows — optional (PR #45 round 2 finding 6).
 
+The natal page has the same bridge, ported from PR #45 in PR #59 (`natal-orrery/src/app/04-tabs-render-events.js`). The runtime test's DOM-dependency call made here covers it too, and its wheel tab stops raise the same grouping question. TASK-22 covers natal's checks that need no DOM.
+
 Deferred with trigger: the next PR that touches the orrery keyboard sites (`orrery/build/src/ui.js` keydown bridge or `orrery/check/static.js`) promotes this task — check `git log --oneline -- orrery/build/src/ui.js orrery/check/static.js`. Blocker: the runtime test's dependency choice and the wheel grouping are owner calls (spend/manifest, design); nothing here blocks any shipping surface — the shipped static checks pin the reachable static behavior.
 <!-- SECTION:DESCRIPTION:END -->
