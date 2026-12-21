@@ -102,6 +102,9 @@ history is in git.)
   AGPL only for the optional asteroid file (natal-orrery/PR_NOTES.md:53, natal-orrery/README.md:29),
   not for the page itself, which falls under the repo's root AGPL-3.0 LICENSE; one line in each
   saying so would close it (no separate LICENSE file needed in natal-orrery/).
+- PR #67 round 1 (natal UI text): no static check pins the corrected export wording, so a later
+  edit could bring back "sealed notes hidden" or "Overview note (public)" silently; a negative
+  check for the old strings in check/static.js would pin it.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —

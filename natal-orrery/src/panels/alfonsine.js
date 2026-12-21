@@ -180,7 +180,7 @@ function notesEditorHTML() {
       <div><label for="nt-overview">Overview note</label><textarea id="nt-overview">${esc(noteOf('overview'))}</textarea></div>
       <div><label for="nt-layer">Active layer note: ${esc(LAYERS[layerKey].label)} (key: ${esc(layerKey)})</label><textarea id="nt-layer" data-nkey="${esc(layerKey)}">${esc(noteOf(layerKey))}</textarea></div>
       ${ptId ? `<div><label for="nt-pt">Selected point note: ${esc(nm(ptId))} (key: ${esc(ptId)})</label><textarea id="nt-pt" data-nkey="${esc(ptId)}">${esc(pointNote(ptId))}</textarea></div>` : ''}
-      <div><label for="nt-sealed" class="rose">⚸ Sealed commentary (local-only; scrubbed from Public exports)</label><textarea id="nt-sealed">${esc(noteOf('sealed'))}</textarea></div>
+      <div><label for="nt-sealed" class="rose">⚸ Sealed commentary (shown only with Public mode off)</label><textarea id="nt-sealed">${esc(noteOf('sealed'))}</textarea></div>
     </div>
     <div class="row">
       <button type="button" class="chip on" data-act="notes-save">Save notes</button>
