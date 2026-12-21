@@ -3,10 +3,10 @@ id: TASK-25
 title: >-
   One orrery: fold the plain orrery into natal-orrery as a superset, to the
   repo's code standards
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T16:27:01Z'
-updated_date: '2026-12-21T19:44:13Z'
+updated_date: '2026-12-21T21:32:13Z'
 labels:
   - orrery
   - natal-orrery
@@ -52,4 +52,4 @@ Method: orrery source `orrery/build/src/ui.js` read against all 44 files under `
 
 Time helpers: DONE (PR #89, `natal-orrery/src/app/time.js` with its own `check/tz.js` in CI).
 Browser pass: DONE 12-21 on the built page served from localhost, example chart (made-up data), Chrome. Passed: row to Back returns to Positions; row to Close clears the card; Enter on a Positions row lands focus on Back; a click on another tab clears Back; a 3D-orrery pick reads "Back to aspects" and Back returns to Aspects with the 3D view still open; no console errors on load. One defect found and fixed (guard `S.tab !== tab0` so a click on the already-open Inspector tab keeps Back), pinned in `check/static.js`.
-Cutover: Lila said go 12-21 ("works for me", after the full cutover was named: Pages serves the natal page; orrery/ and the orrery-fresh job deleted, recoverable from git history). Done in the cutover PR. `orrery-fresh` was not a required check (rulesets "Repo standard" require test 3.10/3.11 only). Left to close the task: confirm the deployed Pages page after merge.
+Cutover: Lila said go 12-21 ("works for me", after the full cutover was named: Pages serves the natal page; orrery/ and the orrery-fresh job deleted, recoverable from git history). Done in PR #92 (merged 12-21, review PASS on round 2). `orrery-fresh` was not a required check (rulesets "Repo standard" require test 3.10/3.11 only). Deployed page confirmed 12-21: the live Pages index is byte-identical to natal-orrery/dist/Natal_Orrery.html on main (2143722 bytes, cmp clean). The merge itself did not trigger pages.yml (automerge pushes with GITHUB_TOKEN); the deploy was dispatched by hand, run 50903919040. Filed as TASK-28. Follow-ups filed separately: TASK-26 (interp Lilith), TASK-27 (user-facing docs port), TASK-22/23 (natal DOM-less checks, contrast).
