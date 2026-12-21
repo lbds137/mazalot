@@ -110,5 +110,8 @@ jobs:
     - name: Static checks on the built natal orrery page
       run: node natal-orrery/check/static.js
 
+    - name: Time helpers (DST fall-back, spring-forward, seconds)
+      run: node natal-orrery/check/tz.js
+
     - name: Engine accuracy against the Swiss Ephemeris reference set
       run: node natal-orrery/check/cmp.js

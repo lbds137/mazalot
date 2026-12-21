@@ -1,10 +1,11 @@
-// zonedToUtc, run from both pages' sources: a repeated clock time (DST fall-back) resolves to its FIRST
+// zonedToUtc, run from the plain page's source: a repeated clock time (DST fall-back) resolves to its FIRST
 // occurrence east and west of UTC, a skipped time (spring-forward) still resolves to something sane, and
 // an ordinary time is untouched. Plain node, no deps; exits nonzero on any failure.
 // Usage: node orrery/check/tz.js   (from the repo root)
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..');
-const srcs = { orrery: 'orrery/build/src/ui.js', natal: 'natal-orrery/src/app/01-state-and-chart.js' };
+// natal-orrery has its own check (natal-orrery/check/tz.js) on its time.js
+const srcs = { orrery: 'orrery/build/src/ui.js' };
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
 // the two helpers, cut from the source text: a one-line function ends at its line, a longer one at its closing brace in column 0
