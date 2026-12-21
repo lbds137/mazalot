@@ -3,10 +3,10 @@ id: TASK-25
 title: >-
   One orrery: fold the plain orrery into natal-orrery as a superset, to the
   repo's code standards
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T16:27:01Z'
-updated_date: '2026-12-21T16:27:40Z'
+updated_date: '2026-12-21T19:44:13Z'
 labels:
   - orrery
   - natal-orrery
