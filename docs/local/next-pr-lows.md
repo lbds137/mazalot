@@ -7,6 +7,11 @@ history is in git.)
 
 ## Open
 
+- PR #75 round 3 (natal-orrery), three lows not folded: (i) `parseChartFile` accepts any `chakramap` key up to 40
+  characters (only `__proto__` skipped) and `tallyTechniques` reads `Object.keys(map)`, so unknown or inherited names
+  reach the tally — check keys against the known point ids on import; (j) every graphical-ephemeris mark is its own Tab
+  stop (`<g role="button" tabindex="0">`, a few hundred over 5 years) — group them or rove the tabindex; (k)
+  `yoginiBox(now, yg)` never reads `now` — drop the parameter.
 - PR #75 round 2 (natal-orrery), three lows not folded: (f) the Saros column still costs about 800 global eclipse
   searches on first paint with "List every eclipse" over 50 years (80 series × 7 bisection searches, plus one "next"
   search per row) — a per-series table of first-eclipse dates would make the member free, and "next" could wait until
