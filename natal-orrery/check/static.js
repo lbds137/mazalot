@@ -53,6 +53,10 @@ while ((m = svgRe.exec(page))) {
   // end is the tag's closing '>'
   if (!/aria-label=/.test(win) && !/^>\s*(\$\{[^}]*\}\s*)*<title>/.test(page.slice(end, end + 300))) svgNoName++;
 }
+// Wheel aspect lines (<line class="asp" data-asp>) are the one deliberate exception: up to 80 of them would each be a
+// Tab stop, so the keyboard reaches the same aspects through the Aspects tab's rows. Pinned both ways.
+const aspLines = page.match(/<line \$\{a \? `class="asp" data-asp=[^`]*`/g) || [];
+check('wheel aspect lines stay out of the Tab order, reached through aspect rows instead', aspLines.length === 1 && !/tabindex|role=/.test(aspLines[0]) && /aria-describedby="kb-hint" data-asp='/.test(page), aspLines.length + ' line template(s)');
 check('SVG delegate targets are role="button" tabindex="0"', svgCount > 0 && svgNoRole === 0, svgCount + ' checked, ' + svgNoRole + ' without role or tabindex');
 check('SVG delegate targets have a name (title or aria-label)', svgNoName === 0, svgNoName + ' without a name');
 
@@ -67,6 +71,7 @@ check('bridge guards ev.repeat', /if \(ev\.repeat\)/.test(bridge));
 check('bridge handles Home and End', bridge.indexOf("'Home'") >= 0 && bridge.indexOf("'End'") >= 0);
 // Enter and Space skip Alt, Ctrl and Meta combinations: the guard sits between the repeat guard and the target lookup
 check('bridge ignores modified Enter and Space', /if \(ev\.repeat\) return;[^\n]*\n\s*if \(ev\.altKey \|\| ev\.ctrlKey \|\| ev\.metaKey\) return;/.test(bridge));
+check('bridge focuses the selected tab when the target is gone after render', /if \(!to\) \{ const tab = document\.querySelector\('\[role="tab"\]\[aria-selected="true"\]'\); if \(tab\) tab\.focus\(/.test(bridge));
 check('bridge moves the roving tabindex to a refocused row', /querySelectorAll\('tr\.click'\)\.forEach\(r => r\.setAttribute\('tabindex', r === to \? '0' : '-1'\)\)/.test(bridge));
 
 // (e) focus rings: SVG targets get a gold stroke (outlines on SVG g are drawn inconsistently), and points,
@@ -79,11 +84,11 @@ const rowAttrs = (page.match(/ROW_ATTRS\s*=\s*\[([^\]]*)\]/) || [])[1] || '';
 const missing = ['asp', 'natasp', 'key', 'house', 'ring'].filter(k => rowAttrs.indexOf("'" + k + "'") < 0);
 check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house' and 'ring'", missing.length === 0, missing.length ? 'missing ' + missing.join(', ') : '');
 
-// (e) the hint span exists once and is referenced
+// (f) the hint span exists once and is referenced
 const hints = page.split('id="kb-hint"').length - 1;
 check('id="kb-hint" appears exactly once', hints === 1, hints + ' found');
 
-// (f) the Alfonsine paran glyph reads the Behenian flag from pr.star, the field E.solveParans sets
+// (g) the Alfonsine paran glyph reads the Behenian flag from pr.star, the field E.solveParans sets
 // (src/chart/chart.js builds each paran as { star, starEvt, body, ... }, with no st field)
 check("paran glyph reads pr.star.bh (not pr.st)", /\$\{pr\.star\.bh \? '✶' : '✦'\}/.test(page) && !/\bpr\.st\b/.test(page));
 
