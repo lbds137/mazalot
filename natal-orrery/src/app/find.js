@@ -58,7 +58,7 @@ function findGo(e) {
   const run = () => {
     for (const [a, v] of steps) {
       if (a === 'layer') { const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.getElementById('layersel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
-      if (a === 'sel') { const el = document.querySelector(v); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
+      if (a === 'sel') { let el = document.querySelector(v); if (!el && !S.advanced) { const adv = document.querySelector('[data-adv="1"]'); if (adv) { adv.click(); el = document.querySelector(v); } } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
       const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
     }
     const last = steps[steps.length - 1];

@@ -25,7 +25,10 @@ function tjSaham(a, b, c) { let v = a - b + c; if (E.norm(c - b) > E.norm(a - b)
 function varshaData() {
   const p = place(), by = BIRTH.date.getUTCFullYear();
   let Y = S.date.getUTCFullYear();
-  const base = jyMemo('sret', Y + '|' + p.lat + '|' + p.lng, () => { let y = Y, d = siderealReturn(y, p.lat, p.lng); if (d > S.date) { y--; d = siderealReturn(y, p.lat, p.lng); } return { y, d: d.getTime() }; });
+  // Only the return moment is memoised (it depends on the year and place); which year is running depends on S.date, so it is decided outside the memo.
+  const retOf = yr => jyMemo('sret', yr + '|' + p.lat + '|' + p.lng, () => siderealReturn(yr, p.lat, p.lng).getTime());
+  const base = { y: Y, d: retOf(Y) };
+  if (base.d > S.date.getTime()) { base.y = Y - 1; base.d = retOf(Y - 1); }
   Y = base.y + V5.vyOff;
   return jyMemo('varsha', Y + '|' + p.lat + '|' + p.lng, () => {
     const rd = siderealReturn(Y, p.lat, p.lng), C = v5Chart(rd, p.lat, p.lng), sr = v5Sunrises(rd, p.lat, p.lng);

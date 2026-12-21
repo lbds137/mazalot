@@ -14,6 +14,6 @@ function guidePane(L) {
   h += step(4, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on above the wheel; the ${go('threads', 'Threads')} tab gives the full account.</p>`);
   h += step(5, 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences.</p>`);
   h += step(6, 'Keep and share', `<p><b>Export</b> saves the chart as a file, and <b>Import</b> opens one. <b>Sealed mode</b> hides the birthplace, private notes and personal panels, for screenshots and sharing; an export made in it leaves out the place and rounds the coordinates.</p>`);
-  h += step(7, 'More tools', `<p><b>Advanced</b> (top right) adds the divisional charts, the 3D sky views, and the Jyotish, Your layer, Pro math and Alfonsine tabs. <b>Simple</b> brings this guide back.</p>`);
+  h += step(7, 'More tools', `<p><b>Advanced</b> (top right) adds the divisional charts, the 3D sky views, and the Jyotish, Your layer, Pro math, World and Alfonsine tabs. <b>Simple</b> brings this guide back.</p>`);
   return box('Start here', h);
 }

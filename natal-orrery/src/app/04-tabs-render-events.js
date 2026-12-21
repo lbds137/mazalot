@@ -96,7 +96,6 @@ document.addEventListener('click', ev => {
   else if (t.id === 'profbtn') { S.profRing = !S.profRing; if (MOB()) REFOCUS = '#profbtn'; }
   else if (t.id === 'astbtn') { S.astWheel = !S.astWheel; CACHE = {}; if (MOB()) REFOCUS = '#astbtn'; }
   else if (t.dataset.dsky) { dsToggle(t.dataset.dsky); }
-  else if (t.id === 'antbtn') { S.antiscia = !S.antiscia; if (MOB()) REFOCUS = '#antbtn'; }
   else if (t.id === 'apobtn') { S.apsides = !S.apsides; CACHE = {}; if (MOB()) REFOCUS = '#apobtn'; }
   else if (t.id === 'alfbtn') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; if (MOB()) REFOCUS = '#alfbtn'; }
   else if (t.dataset.alfsub) { S.alfSub = t.dataset.alfsub; S.alfZone = 'all'; S.alfQ = ''; }
