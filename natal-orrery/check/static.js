@@ -116,5 +116,11 @@ check('the Back chip resolves its tab against the visible tabs, not the full lis
 check('render restores the scroll after Back to a tab', /BACKY != null\) \{ window\.scrollTo\(/.test(page));
 check('keyboard bridge falls back to the card\'s Back, then Close, button', /\.pane \[data-selback\]'\) \|\| document\.querySelector\('\.pane \[data-selclose\]'\)/.test(page));
 
+// (k) the example chart file is labelled made-up and has the shape the page's import accepts
+// (natal-orrery/example-chart.json; src/app/01-state-and-chart.js parseChartFile)
+let ex = null; try { ex = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'example-chart.json'), 'utf8')); } catch (e) { /* the check below fails */ }
+check('example chart is labelled made-up', !!ex && /made-up/i.test(ex.name || ''));
+check('example chart has the format and version the import reads', !!ex && ex.format === 'orrery-chart' && /o\.format !== 'orrery-chart'/.test(page) && /o\.version !== 1 && o\.version !== 2/.test(page) && (ex.version === 1 || ex.version === 2));
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
