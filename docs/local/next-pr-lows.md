@@ -7,6 +7,11 @@ history is in git.)
 
 ## Open
 
+- TASK-25 cutover (PR #92): `.github/workflows/claude-code-review.yml` (around line 148) still has a comment about
+  `orrery/orrery.html`, which no longer exists. A PR that touches this file gets no review (the action skips itself, the
+  verify job fails by design), so it needs Lila's manual merge: ride it on the next PR that has to touch this workflow,
+  or ask her for a one-comment PR. Drop from "NOT left out" to the sentence ending "stays in." and keep the fail-closed line.
+
 - PR #90 (natal-orrery browser pass), two lows: (a) `check/tz.js` pins only the first occurrence of the repeated hour
   through `localInput`; add `localInput(new Date('2024-10-27T01:30:00Z'), 'Europe/Berlin')` = `2024-10-27T02:30`
   (the second occurrence); (b) the Back guard is pinned by a source regex only, nothing runs the click path — TASK-22

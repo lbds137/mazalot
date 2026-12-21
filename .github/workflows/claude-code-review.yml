@@ -145,8 +145,10 @@ jobs:
           # its hunks repeat src/ changes the reviewer already sees. Its lines run past 100 KB,
           # more than the reviewer can read, so the diff names it and leaves its hunks out.
           # Only the exact two-sided header matches: a rename to or from the path, or a path
-          # that merely starts with it, stays in. A diff with lines too long to read fails closed
-          # below (the review posts nothing, and the verify step goes red).
+          # that merely starts with it, stays in. orrery/orrery.html is NOT left out: its build
+          # copies the CITIES block from the committed page instead of rebuilding it, so no CI
+          # job proves that block. A diff with lines too long to read fails closed below (the
+          # review posts nothing, and the verify step goes red).
           awk -v h='diff --git a/natal-orrery/dist/Natal_Orrery.html b/natal-orrery/dist/Natal_Orrery.html' '
             /^diff --git / { skip = ($0 == h); if (skip) print "# Generated file left out (natal-orrery-fresh rebuilds it from natal-orrery/src and checks it matches): natal-orrery/dist/Natal_Orrery.html" }
             !skip' .review-context/full.patch > .review-context/diff.patch
