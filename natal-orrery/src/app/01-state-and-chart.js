@@ -197,7 +197,7 @@ const effTimeText = () => {
 };
 const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
 const birthLine = () => S.redact
-  ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & sealed notes hidden)`
+  ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`
   : `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} ${esc(CUR.tz)} · ${CUR.lat.toFixed(4)}°, ${CUR.lng.toFixed(4)}°${CUR.place ? ' · ' + esc(CUR.place) : ''}`;
 // ---------- saving, import and export ----------
 function saveCharts() { store.set('charts', CHARTS); if (CUR) store.set('last', CUR.id); }

@@ -13,7 +13,7 @@ Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in t
 - The AI note says the partner's data is withheld in composite as well as synastry, and that written-out dates show as [date withheld]. The scrub no longer changes the chosen partner or computes the partner's chart, and it withholds the partner's record even when that chart cannot be computed; it reads the partner through the same pick the relationship layers show (review of #53 and #61).
 - The lunar mansion card names its source, as the decan card does: Agrippa's Three Books II.33 and II.46 (credit suggested by Nevae, #48).
 - Contrast: the 3D view keeps its dark sky in the light theme, where its labels had fallen to about 1.2:1. Astrocartography lines and labels are mixed toward black in the light theme and toward white in the dark one, so every line meets 3:1 on sea and land, and labels carry a halo in the panel colour.
-- Public chart export carries no name and no notes, matching public mode, which hides every note on screen; its file is named `chart-public.orrery.json`. Before, it kept the name and every note not marked sealed or private. Export Full Backup JSON still keeps everything.
+- Public chart export carries no name and no notes, matching public mode, which hides every note on screen; its file is named `chart-public.orrery.json`, the same for every chart, so nothing in a public file names its chart. Before, it kept the name and every note not marked sealed or private. Export Full Backup JSON still keeps everything.
 
 ## 4.43
 - Phone layout: tabs in a three-column grid, full-width view switch, wrapping chips, text at least 12 px, dense chakra drawings scroll sideways.
