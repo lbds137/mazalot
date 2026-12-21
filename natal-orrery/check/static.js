@@ -71,7 +71,7 @@ check('bridge guards ev.repeat', /if \(ev\.repeat\)/.test(bridge));
 check('bridge handles Home and End', bridge.indexOf("'Home'") >= 0 && bridge.indexOf("'End'") >= 0);
 // Enter and Space skip Alt, Ctrl and Meta combinations: the guard sits between the repeat guard and the target lookup
 check('bridge ignores modified Enter and Space', /if \(ev\.repeat\) return;[^\n]*\n\s*if \(ev\.altKey \|\| ev\.ctrlKey \|\| ev\.metaKey\) return;/.test(bridge));
-check('bridge focuses the selected tab when the target is gone after render', /if \(!to\) \{ const tab = document\.querySelector\('\[role="tab"\]\[aria-selected="true"\]'\); if \(tab\) tab\.focus\(/.test(bridge));
+check('bridge ends at the selected tab when the target and the card buttons are gone after render', /if \(!to\) \{ const next = [^\n]*\|\| document\.querySelector\('\[role="tab"\]\[aria-selected="true"\]'\); if \(next\) next\.focus\(/.test(bridge));
 check('bridge moves the roving tabindex to a refocused row', /querySelectorAll\('tr\.click'\)\.forEach\(r => r\.setAttribute\('tabindex', r === to \? '0' : '-1'\)\)/.test(bridge));
 
 // (e) focus rings: SVG targets get a gold stroke (outlines on SVG g are drawn inconsistently), and points,
@@ -102,6 +102,16 @@ check('partnerRec() picks through partnerPick()', /function partnerRec\(\) \{\s*
 // (src/app/01-state-and-chart.js chartToFile and exportCurrent; export-full keeps both)
 check('public export drops the name and every note', /name: pub \? '' : rec\.name \|\| ''/.test(page) && /if \(!pub && rec\.notes && /.test(page));
 check('public export file name leaves the chart name out', /const slug = pub \? 'chart-public' :/.test(page));
+
+// (j) a selected card carries a Back and a Close chip, wired end to end: the bar renders both, the click
+// delegate routes both and sets the back-stack, and the render restores the scroll
+// (src/panels/inspector-positions-threads-timing.js selBar; src/app/04 click delegate; src/app/05 render)
+const bar = page.indexOf('function selBar('), barSrc = bar >= 0 ? page.slice(bar, page.indexOf('\nfunction ', bar + 1)) : '';
+check('selection bar renders a Back chip (data-selback) and a Close chip (data-selclose)', /data-selback/.test(barSrc) && /data-selclose/.test(barSrc));
+check('inspector shows the bar over a selected card and clears the back-stack on the overview', /if \(!sel\) \{ S\.back = null; return overview\(L\); \}\s*return selBar\(\) \+ inspectSel\(sel, L\);/.test(page));
+check('click delegate routes data-selback and data-selclose, and sets the back-stack from another tab', /\[data-selback\],\[data-selclose\]/.test(page) && /'selback' in t\.dataset/.test(page) && /'selclose' in t\.dataset/.test(page) && /S\.back = \{ tab: tab0, y: window\.scrollY \}/.test(page));
+check('render restores the scroll after Back to a tab', /BACKY != null\) \{ window\.scrollTo\(/.test(page));
+check('keyboard bridge falls back to the card\'s Back, then Close, button', /\.pane \[data-selback\]'\) \|\| document\.querySelector\('\[data-selclose\]'\)/.test(page));
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

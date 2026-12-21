@@ -85,9 +85,17 @@ function rectBarHTML(L) {
 function chapterOf(date) { const { md, ad } = currentDasha(date); return md ? `${md.lord}–${ad ? ad.lord : ''}` : ''; }
 function sidLabel(sid) { const n = E.nak(sid); return `${posShort(sid)} · ${n.name} ${n.pada}`; }
 // ---------- inspector ----------
+// The bar over a selected card: "Back to <tab>" when the selection was made from another tab, and Close.
+function selBar() {
+  const b = S.back && TABS.find(x => x[0] === S.back.tab);
+  return `<div class="selbar">${b ? `<button type="button" class="chip" data-selback>← Back to ${b[1].toLowerCase()}</button>` : ''}<button type="button" class="chip" data-selclose aria-label="Close: show the chart overview">✕ Close</button></div>`;
+}
 function inspector(L) {
   const sel = S.sel;
-  if (!sel) return overview(L);
+  if (!sel) { S.back = null; return overview(L); }
+  return selBar() + inspectSel(sel, L);
+}
+function inspectSel(sel, L) {
   if (sel.kind === 'house') return houseCard(sel.n, L);
   if (sel.kind === 'aspect') return aspectCard(sel.a, L);
   if (['nak', 'knot', 'mans', 'star', 'alf', 'const', 'decan'].includes(sel.kind)) return ringCard(sel, L);

@@ -51,7 +51,7 @@ function chartRender(app) {
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); store.set('shakta', S.shakta); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); dsPersist(); store.set('antiscia', S_RAW.antiscia); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-dsky],#antbtn,#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#apobtn,#alfbtn,#shaktabtn');
+  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#antbtn,#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#apobtn,#alfbtn,#shaktabtn');
   if (!t) return;
   if (t.tagName === 'A') ev.preventDefault();
   if (t.dataset.act === 'import') {
@@ -65,7 +65,7 @@ document.addEventListener('click', ev => {
     persist(); render();
     return;
   }
-  const tab0 = S.tab;
+  const tab0 = S.tab, sel0 = S.sel;
   if (t.dataset.ysubgo) S.ysub = t.dataset.ysubgo;
   S.msg = '';
   if (t.dataset.view) S.view = t.dataset.view;
@@ -89,6 +89,8 @@ document.addEventListener('click', ev => {
   else if (t.dataset.asp) { S.sel = { kind: 'aspect', a: JSON.parse(t.dataset.asp) }; S.tab = 'inspect'; }
   else if (t.dataset.natasp) { const a = NATAL_ASPECTS.find(x => x.id === t.dataset.natasp); S.sel = { kind: 'aspect', a: [a.p1, a.p2, a.type] }; S.tab = 'inspect'; }
   else if (t.dataset.goto) { const [k, id] = t.dataset.goto.split(':'); S.sel = k === 'house' ? { kind: 'house', n: +id } : { kind: 'point', key: 'n:' + id, id }; S.tab = 'inspect'; if (!['tropical', 'sidereal', 'draconic'].includes(S.layer)) S.layer = 'tropical'; }
+  else if ('selback' in t.dataset) { const b = S.back || { tab: 'inspect' }; S.tab = b.tab; S.sel = S.back = null; BACKY = b.y; REFOCUS = '[data-tab="' + b.tab + '"]'; }
+  else if ('selclose' in t.dataset) { S.sel = S.back = null; REFOCUS = '[data-tab="inspect"]'; }
   else if (t.id === 'nowbtn') { S.date = new Date(); CACHE = {}; }
   else if (t.id === 'allbtn') { S.all = !S.all; CACHE = {}; if (MOB()) REFOCUS = '#allbtn'; }
   else if (t.id === 'lotsbtn') { S.lots = !S.lots; CACHE = {}; if (MOB()) REFOCUS = '#lotsbtn'; }
@@ -117,6 +119,7 @@ document.addEventListener('click', ev => {
     S.paranMin = parseFloat(t.dataset.paranjump) || 0;
     S.view = 'zenith3d'; S.play3d = false;
   }
+  if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY };
   if (t.dataset.tab || S.tab !== tab0) KEEP = '.tabs';
   else if (t.dataset.layerstep) KEEP = '[data-layerstep="' + t.dataset.layerstep + '"]';
   else if (t.dataset.layer) KEEP = '[data-layer="' + t.dataset.layer + '"]';
@@ -139,9 +142,9 @@ document.addEventListener('keydown', ev => {
     const nth = [...document.querySelectorAll(again)].indexOf(t);
     ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
     const found = document.querySelectorAll(again), to = found[nth] || found[0];
-    // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the selected tab,
-    // which names the context. The inspector pane is still up to 10 Tab stops on, past the strip's other tab buttons.
-    if (!to) { const tab = document.querySelector('[role="tab"][aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); return; }
+    // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the card's Back
+    // button, else its Close button, else the selected tab, which names the context.
+    if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('[data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
     const body = to.matches('tr.click') && to.closest('tbody');
     if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
     to.focus({ preventScroll: true });

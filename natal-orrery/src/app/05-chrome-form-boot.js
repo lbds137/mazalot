@@ -24,6 +24,7 @@ function keepPlace(sel, y0, x0) {
   const r = tb.getBoundingClientRect(), ar = a.getBoundingClientRect();
   if (ar.left < r.left) tb.scrollLeft -= r.left - ar.left + 6; else if (ar.right > r.right) tb.scrollLeft += ar.right - r.right + 6;
 }
+let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
 if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
 function menuHTML() {
@@ -415,6 +416,7 @@ function render() {
   else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (e) e.focus({ preventScroll: true }); }
   if (k0) keepPlace(ks, y0, x0);
+  if (BACKY != null) { window.scrollTo({ top: BACKY, left: 0, behavior: 'instant' }); BACKY = null; }
 }
 document.addEventListener('dragover', ev => { if (ev.dataTransfer && [...(ev.dataTransfer.types || [])].includes('Files')) { ev.preventDefault(); document.body.classList.add('dropping'); } });
 document.addEventListener('dragleave', ev => { if (!ev.relatedTarget) document.body.classList.remove('dropping'); });

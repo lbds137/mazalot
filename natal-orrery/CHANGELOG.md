@@ -34,6 +34,9 @@ AI reading providers (Nevae):
 - Cloudflare's API refuses requests from web pages (CORS), so its line says so and it cannot be used from the page; a Worker or AI Gateway that allows browser requests can be entered under Custom.
 - "Remember the key" stays unticked until a key is remembered. The scrub and the note on what is sent are unchanged.
 
+Selection bar, ported from the plain orrery:
+- A selected card (a point, house, aspect or ring entry) carries a "Back to <tab>" button when it was opened from another tab, and a Close button that returns to the chart overview. Back restores the tab and the scroll position. With the keyboard, Enter or Space on a row lands on the card's Back button, else its Close button.
+
 Fix:
 - A birth time that happens twice on the clock night of a DST fall-back (Berlin 02:30 on 2024-10-27, Sydney 02:30 on 2024-04-07) now resolves to the first occurrence, as the form says; east of UTC it used to pick the second. New York was already right. The plain orrery page has the same fix.
 

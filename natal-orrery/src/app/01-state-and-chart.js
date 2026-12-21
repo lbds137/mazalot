@@ -9,7 +9,7 @@ const S = {
   partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
-  date: null, srYear: null, sel: null,
+  date: null, srYear: null, sel: null, back: null,
   view: store.get('view', 'wheel'), zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: store.get('advanced', true), sbcMotion: store.get('sbcMotion', false),
   paranMin: 0, helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,

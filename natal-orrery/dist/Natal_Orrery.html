@@ -40,6 +40,9 @@ header.top{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:flex-end; ju
 .layers{display:flex; gap:6px 14px; flex-wrap:wrap; margin:12px 0 10px; align-items:center}
 .lg{display:flex; gap:4px; align-items:center; flex-wrap:wrap} .lg .lab{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint); margin-right:2px}
 .chip{border:1px solid var(--ctl); background:var(--panel); border-radius:999px; padding:4px 10px; font-size:12px; color:var(--muted); white-space:nowrap}
+/* selected card: back to the list it came from, close to show the overview again (44 px targets on every screen) */
+.selbar{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px}
+.selbar .chip{min-height:44px; padding:8px 14px; font-size:14px; color:var(--text)}
 .chip.on{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 10%, var(--panel))}
 .chip.thread.on.lilith{border-color:var(--rose); color:var(--rose); background:color-mix(in srgb, var(--rose) 12%, var(--panel))}
 .chip.thread.on.serpent{border-color:var(--teal); color:var(--teal); background:color-mix(in srgb, var(--teal) 12%, var(--panel))}
@@ -1129,7 +1132,7 @@ const S = {
   partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
-  date: null, srYear: null, sel: null,
+  date: null, srYear: null, sel: null, back: null,
   view: store.get('view', 'wheel'), zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: store.get('advanced', true), sbcMotion: store.get('sbcMotion', false),
   paranMin: 0, helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
@@ -2912,9 +2915,17 @@ function rectBarHTML(L) {
 function chapterOf(date) { const { md, ad } = currentDasha(date); return md ? `${md.lord}–${ad ? ad.lord : ''}` : ''; }
 function sidLabel(sid) { const n = E.nak(sid); return `${posShort(sid)} · ${n.name} ${n.pada}`; }
 // ---------- inspector ----------
+// The bar over a selected card: "Back to <tab>" when the selection was made from another tab, and Close.
+function selBar() {
+  const b = S.back && TABS.find(x => x[0] === S.back.tab);
+  return `<div class="selbar">${b ? `<button type="button" class="chip" data-selback>← Back to ${b[1].toLowerCase()}</button>` : ''}<button type="button" class="chip" data-selclose aria-label="Close: show the chart overview">✕ Close</button></div>`;
+}
 function inspector(L) {
   const sel = S.sel;
-  if (!sel) return overview(L);
+  if (!sel) { S.back = null; return overview(L); }
+  return selBar() + inspectSel(sel, L);
+}
+function inspectSel(sel, L) {
   if (sel.kind === 'house') return houseCard(sel.n, L);
   if (sel.kind === 'aspect') return aspectCard(sel.a, L);
   if (['nak', 'knot', 'mans', 'star', 'alf', 'const', 'decan'].includes(sel.kind)) return ringCard(sel, L);
@@ -5683,7 +5694,7 @@ function chartRender(app) {
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); store.set('shakta', S.shakta); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); dsPersist(); store.set('antiscia', S_RAW.antiscia); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-dsky],#antbtn,#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#apobtn,#alfbtn,#shaktabtn');
+  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#antbtn,#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#apobtn,#alfbtn,#shaktabtn');
   if (!t) return;
   if (t.tagName === 'A') ev.preventDefault();
   if (t.dataset.act === 'import') {
@@ -5697,7 +5708,7 @@ document.addEventListener('click', ev => {
     persist(); render();
     return;
   }
-  const tab0 = S.tab;
+  const tab0 = S.tab, sel0 = S.sel;
   if (t.dataset.ysubgo) S.ysub = t.dataset.ysubgo;
   S.msg = '';
   if (t.dataset.view) S.view = t.dataset.view;
@@ -5721,6 +5732,8 @@ document.addEventListener('click', ev => {
   else if (t.dataset.asp) { S.sel = { kind: 'aspect', a: JSON.parse(t.dataset.asp) }; S.tab = 'inspect'; }
   else if (t.dataset.natasp) { const a = NATAL_ASPECTS.find(x => x.id === t.dataset.natasp); S.sel = { kind: 'aspect', a: [a.p1, a.p2, a.type] }; S.tab = 'inspect'; }
   else if (t.dataset.goto) { const [k, id] = t.dataset.goto.split(':'); S.sel = k === 'house' ? { kind: 'house', n: +id } : { kind: 'point', key: 'n:' + id, id }; S.tab = 'inspect'; if (!['tropical', 'sidereal', 'draconic'].includes(S.layer)) S.layer = 'tropical'; }
+  else if ('selback' in t.dataset) { const b = S.back || { tab: 'inspect' }; S.tab = b.tab; S.sel = S.back = null; BACKY = b.y; REFOCUS = '[data-tab="' + b.tab + '"]'; }
+  else if ('selclose' in t.dataset) { S.sel = S.back = null; REFOCUS = '[data-tab="inspect"]'; }
   else if (t.id === 'nowbtn') { S.date = new Date(); CACHE = {}; }
   else if (t.id === 'allbtn') { S.all = !S.all; CACHE = {}; if (MOB()) REFOCUS = '#allbtn'; }
   else if (t.id === 'lotsbtn') { S.lots = !S.lots; CACHE = {}; if (MOB()) REFOCUS = '#lotsbtn'; }
@@ -5749,6 +5762,7 @@ document.addEventListener('click', ev => {
     S.paranMin = parseFloat(t.dataset.paranjump) || 0;
     S.view = 'zenith3d'; S.play3d = false;
   }
+  if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY };
   if (t.dataset.tab || S.tab !== tab0) KEEP = '.tabs';
   else if (t.dataset.layerstep) KEEP = '[data-layerstep="' + t.dataset.layerstep + '"]';
   else if (t.dataset.layer) KEEP = '[data-layer="' + t.dataset.layer + '"]';
@@ -5771,9 +5785,9 @@ document.addEventListener('keydown', ev => {
     const nth = [...document.querySelectorAll(again)].indexOf(t);
     ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
     const found = document.querySelectorAll(again), to = found[nth] || found[0];
-    // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the selected tab,
-    // which names the context. The inspector pane is still up to 10 Tab stops on, past the strip's other tab buttons.
-    if (!to) { const tab = document.querySelector('[role="tab"][aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); return; }
+    // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the card's Back
+    // button, else its Close button, else the selected tab, which names the context.
+    if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('[data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
     const body = to.matches('tr.click') && to.closest('tbody');
     if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
     to.focus({ preventScroll: true });
@@ -5826,6 +5840,7 @@ function keepPlace(sel, y0, x0) {
   const r = tb.getBoundingClientRect(), ar = a.getBoundingClientRect();
   if (ar.left < r.left) tb.scrollLeft -= r.left - ar.left + 6; else if (ar.right > r.right) tb.scrollLeft += ar.right - r.right + 6;
 }
+let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
 if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
 function menuHTML() {
@@ -6217,6 +6232,7 @@ function render() {
   else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (e) e.focus({ preventScroll: true }); }
   if (k0) keepPlace(ks, y0, x0);
+  if (BACKY != null) { window.scrollTo({ top: BACKY, left: 0, behavior: 'instant' }); BACKY = null; }
 }
 document.addEventListener('dragover', ev => { if (ev.dataTransfer && [...(ev.dataTransfer.types || [])].includes('Files')) { ev.preventDefault(); document.body.classList.add('dropping'); } });
 document.addEventListener('dragleave', ev => { if (!ev.relatedTarget) document.body.classList.remove('dropping'); });
