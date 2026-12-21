@@ -49,7 +49,9 @@ while ((m = svgRe.exec(page))) {
   if (!/\bdata-(key|house|ring)=/.test(win)) continue;
   svgCount++;
   if (!/role="button"/.test(win) || !/tabindex="0"/.test(win)) svgNoRole++;
-  if (!/aria-label=/.test(win) && page.slice(end, end + 300).indexOf('<title>') < 0) svgNoName++;
+  // the <title> must be the tag's first child (after any ${...} template prefix), so a later element's title can't stand in;
+  // end is the tag's closing '>'
+  if (!/aria-label=/.test(win) && !/^>\s*(\$\{[^}]*\}\s*)*<title>/.test(page.slice(end, end + 300))) svgNoName++;
 }
 check('SVG delegate targets are role="button" tabindex="0"', svgCount > 0 && svgNoRole === 0, svgCount + ' checked, ' + svgNoRole + ' without role or tabindex');
 check('SVG delegate targets have a name (title or aria-label)', svgNoName === 0, svgNoName + ' without a name');
@@ -63,6 +65,16 @@ check('keyboard bridge present', bridge.length > 0);
 check("bridge dispatches new MouseEvent('click') and never calls .click()", bridge.indexOf("new MouseEvent('click'") >= 0 && !/\.click\(\)/.test(bridge));
 check('bridge guards ev.repeat', /if \(ev\.repeat\)/.test(bridge));
 check('bridge handles Home and End', bridge.indexOf("'Home'") >= 0 && bridge.indexOf("'End'") >= 0);
+// Enter and Space skip Alt, Ctrl and Meta combinations: the guard sits between the repeat guard and the target lookup
+check('bridge ignores modified Enter and Space', /if \(ev\.repeat\) return;[^\n]*\n\s*if \(ev\.altKey \|\| ev\.ctrlKey \|\| ev\.metaKey\) return;/.test(bridge));
+check('bridge moves the roving tabindex to a refocused row', /querySelectorAll\('tr\.click'\)\.forEach\(r => r\.setAttribute\('tabindex', r === to \? '0' : '-1'\)\)/.test(bridge));
+
+// (e) focus rings: SVG targets get a gold stroke (outlines on SVG g are drawn inconsistently), and points,
+// whose hit circle is filled, ring that circle
+const focusCss = (page.match(/g\[role="button"\]:focus-visible circle[^{]*\{[^}]*\}/) || [''])[0];
+check('focus stroke rings point hit circles (circle.hit)', /g\[role="button"\]:focus-visible circle\.hit\b/.test(focusCss) && /stroke:var\(--gold\)/.test(focusCss));
+check('focus stroke rings transparent hit circles and sector shapes', /circle\[fill="transparent"\]/.test(focusCss) && /path\[role="button"\]:focus-visible/.test(focusCss) && /polygon\[role="button"\]:focus-visible/.test(focusCss));
+check('focused rows get an inset outline', /\.click:focus-visible\{outline:2px solid var\(--gold\); outline-offset:-2px\}/.test(page));
 const rowAttrs = (page.match(/ROW_ATTRS\s*=\s*\[([^\]]*)\]/) || [])[1] || '';
 const missing = ['asp', 'natasp', 'key', 'house', 'ring'].filter(k => rowAttrs.indexOf("'" + k + "'") < 0);
 check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house' and 'ring'", missing.length === 0, missing.length ? 'missing ' + missing.join(', ') : '');
