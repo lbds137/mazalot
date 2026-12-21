@@ -78,6 +78,16 @@ history is in git.)
 - PR #59 round 3 (natal bridge): Space activates on keydown, where a native button fires on
   keyup (letting the user cancel by moving focus first); the orrery/ bridge does the same
   (natal-orrery/src/app/04-tabs-render-events.js:129).
+- PR #60 (natal astrocartography): at 65% black the warm planets' light-theme lines lose
+  most of their hue (Sun dark olive, Mars maroon, Jupiter brown), so a busy map is read by
+  tracing lines to their labels; a per-planet mix would keep more chroma at AA
+  (natal-orrery/src/styles/app.css:7).
+- PR #60 (natal astrocartography): label halos use `--panel`, but the sea is 10% blue over
+  the panel, so a faint rim shows around labels over sea; halo in the sea colour instead
+  (natal-orrery/src/styles/app.css:246).
+- PR #60 (natal 3D view): `.c3dwrap` keeps the themed `--line` border around its fixed
+  night-sky box, a light beige rim in the light theme; a fixed dark border (e.g. `#23263b`)
+  would match the box.
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
