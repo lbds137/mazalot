@@ -72,6 +72,12 @@ history is in git.)
   (the `ringCard` star list, the point card's Alfonsine table) can land focus on an
   equivalent row in another table; scope the second lookup to the original row's table
   (natal-orrery/src/app/04-tabs-render-events.js:137).
+- PR #59 round 3 (natal bridge): the gone-target fallback focuses the Inspect tab, so the
+  inspector pane is still up to 10 Tab stops on; focusing the pane's first heading
+  (`tabindex="-1"`) would put the details one Tab away (natal-orrery/src/app/04-tabs-render-events.js:142).
+- PR #59 round 3 (natal bridge): Space activates on keydown, where a native button fires on
+  keyup (letting the user cancel by moving focus first); the orrery/ bridge does the same
+  (natal-orrery/src/app/04-tabs-render-events.js:129).
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
