@@ -277,3 +277,4 @@ svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.h
 .ephsvg{width:100%; max-width:none; height:auto} @media (max-width:640px){ .ephsvg{min-width:600px} } .ephsvg text{fill:var(--text)} .ephmark{cursor:pointer} .ephmark:hover circle,.ephmark:focus circle{r:7} .ephmark:focus{outline:none} .ephmark:focus-visible circle,.ephmark:focus-visible path{stroke:var(--text); stroke-width:2.5}
 .ephlegend{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin:6px 0} .ephkey{display:inline-flex; align-items:center; gap:5px} .ephkey i{display:inline-block; width:14px; height:3px; border-radius:2px} .ephkey i.d{width:9px; height:9px; transform:rotate(45deg); border:1.5px solid var(--rose); border-radius:0} .ephkey i.b{height:6px; background:color-mix(in srgb, var(--gold) 35%, transparent)}
 .chakragrid > *{min-width:0}
+.aiprovnote{margin:4px 0 8px; max-width:70ch} #aimodelsel{max-width:100%}

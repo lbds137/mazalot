@@ -26,6 +26,13 @@ Chakras, Yogini dasha, Saros, graphical ephemeris, yoni and a cross-system tally
 - Graphical ephemeris (Timing, Advanced): transiting Sun to Pluto and Rahu as lines over 3 months to 5 years (12 by default), against bands at the natal points, with crossings and eclipses marked. Selecting a mark opens that date in the transit layer. Tropical or sidereal, following the active layer.
 - Yoni: the yoni animal of the Moon's and Lagna's nakshatras in the inspector overview, and a yoni koota score (0 to 4, with friend and enemy animals) on the Synastry tab.
 - Across systems (Jyotish tab): for each planet and point, which techniques name it (atmakaraka, ishta seat and its aspects, 5th house, chart ruler, period lords now, Kalanala points, gandanta, chakra, angles, aspect figures, galactic conjunctions), with a count. Labelled this tool's interpretation.
+
+AI reading providers (Nevae):
+- New providers beside Anthropic and OpenRouter: Groq, Google Gemini (AI Studio key, OpenAI-compatible endpoint), OVHcloud AI Endpoints (works without a key on its anonymous tier), Cloudflare Workers AI, and Custom (any OpenAI-compatible base URL, model and key).
+- For Groq, Gemini, OVHcloud and Custom the model is picked from a list loaded from the provider's /models endpoint; if that call fails, a model name can be typed.
+- Each provider has one line on its free limits and on whether it may keep prompts or train on them, as its own pages state them (December 2026).
+- Cloudflare's API refuses requests from web pages (CORS), so its line says so and it cannot be used from the page; a Worker or AI Gateway that allows browser requests can be entered under Custom.
+- "Remember the key" stays unticked until a key is remembered. The scrub and the note on what is sent are unchanged.
 ## 4.43+mazalot.1
 Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
 - Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across. (Nevae, #51)
