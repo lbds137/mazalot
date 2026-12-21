@@ -7,6 +7,10 @@ history is in git.)
 
 ## Open
 
+- PR #75 round 4 (natal-orrery), two lows not folded: (l) the https check in `aiBase` (`ai-reading.js`) is
+  `/^https:\/\/[^\s/]+/i` with no end anchor, so `https://host/v1 extra` or `https://host/v1?x=` passes and reaches the
+  fetch URL — parse with `new URL()` and require protocol `https:`, no search or hash; (m) the Saros check comment in
+  `saros.js` dates itself "12-21" — write 2026-12-21.
 - PR #75 round 3 (natal-orrery), three lows not folded: (i) `parseChartFile` accepts any `chakramap` key up to 40
   characters (only `__proto__` skipped) and `tallyTechniques` reads `Object.keys(map)`, so unknown or inherited names
   reach the tally — check keys against the known point ids on import; (j) every graphical-ephemeris mark is its own Tab
