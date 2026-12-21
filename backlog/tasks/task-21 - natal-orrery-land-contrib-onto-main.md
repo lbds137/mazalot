@@ -58,4 +58,6 @@ Provenance of the new prose tables: answered by Nevae on #48; no licence issue.
 Also from the reviews: the public export now drops the name and notes (#65, owner ruling); #64's other lows went to TASK-22 and docs/local/next-pr-lows.md.
 
 Filed from this task: TASK-22 (DOM-less check tier for the natal page), TASK-23 (automated contrast check).
+
+Export ruling (Lila 12-21, relayed by Deck from her answer in session 8ef962ec, not typed to this session): "there should just be a variance ... a public export that does whatever the current one does, and a private export that doesn't redact." So the #65 owner ruling (public file carries no name or notes) stands, and a non-redacting private export is wanted. Checked on main: it already exists (Export with Public mode off, and "Export Full Backup JSON" in the Alfonsine panel; chartToFile, src/app/01-state-and-chart.js:258), so nothing new is built. The remaining gap, labels that say which file carries personal data, is TASK-31.
 <!-- SECTION:NOTES:END -->
