@@ -60,32 +60,6 @@ jobs:
       run: |
         MAZALOT_EPHE_REQUIRED=1 .venv/bin/python -m pytest tests/ -q -rs --durations=10
 
-  orrery-fresh:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-    - name: Check the committed orrery page rebuilds byte-identical
-      run: |
-        node orrery/build/build.js
-        git diff --exit-code -- orrery/orrery.html || {
-          echo "::error::orrery/orrery.html is stale: a rebuild differs from the committed page. Run 'node orrery/build/build.js' locally and commit the result."
-          exit 1
-        }
-        test -z "$(git status --porcelain -- orrery)" || {
-          echo "::error::orrery/ has untracked or deleted files after a rebuild: the committed tree must match what the build writes. Run 'node orrery/build/build.js' locally, add or remove the files, and commit the result."
-          exit 1
-        }
-
-    - name: Static checks on the built orrery page
-      run: node check/static.js
-      working-directory: orrery
-
-    - name: zonedToUtc picks the first occurrence of a repeated clock time (both pages)
-      run: node orrery/check/tz.js
-
   natal-orrery-fresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5

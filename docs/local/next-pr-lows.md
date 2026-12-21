@@ -11,8 +11,6 @@ history is in git.)
   through `localInput`; add `localInput(new Date('2024-10-27T01:30:00Z'), 'Europe/Berlin')` = `2024-10-27T02:30`
   (the second occurrence); (b) the Back guard is pinned by a source regex only, nothing runs the click path — TASK-22
   (natal DOM-less check tier) is where a behavioural pin belongs.
-- PR #89 (natal-orrery time helpers): the duplicated DST case table in `orrery/check/tz.js` goes with `orrery/` at the
-  cutover. (Its other three lows were folded into the browser-pass PR; so were PR #82's three.)
 
 - PR #87 round 2 (natal-orrery/check harness), six lows not folded: (a) `cmp.js` and `true.js` hand the optional
   `ref.json` argument to `require`, so it resolves against `check/`, not the cwd (use `path.resolve`); (b) `cmp.js`

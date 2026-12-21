@@ -1,7 +1,7 @@
-# Publishes the orrery to GitHub Pages: orrery/orrery.html is one
+# Publishes the orrery to GitHub Pages: natal-orrery/dist/Natal_Orrery.html is one
 # self-contained static page (no framework, TASK-15), so the workflow stages it
 # as index.html and deploys it. Before staging, a freshness check rebuilds the
-# page and fails the deploy if the committed orrery.html does not reproduce.
+# page and fails the deploy if the committed page does not reproduce.
 # Actions are SHA-pinned (repo rule); the pins match the tags checked 2026-12-18.
 
 name: Pages
@@ -9,7 +9,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: [orrery/**, .github/workflows/pages.yml]
+    paths: [natal-orrery/**, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -36,16 +36,16 @@ jobs:
 
       - name: Rebuild and check the committed page is fresh
         run: |
-          node orrery/build/build.js
-          if ! git diff --exit-code -- orrery/orrery.html; then
-            echo "::error::orrery/orrery.html is stale: a rebuild differs from the committed page. Run 'node orrery/build/build.js' locally and commit the result."
+          node natal-orrery/build.mjs
+          if ! git diff --exit-code -- natal-orrery/dist/Natal_Orrery.html; then
+            echo "::error::natal-orrery/dist/Natal_Orrery.html is stale: a rebuild differs from the committed page. Run 'node natal-orrery/build.mjs' locally and commit the result."
             exit 1
           fi
 
       - name: Stage the orrery as the Pages index
         run: |
           mkdir -p _pages
-          cp orrery/orrery.html _pages/index.html
+          cp natal-orrery/dist/Natal_Orrery.html _pages/index.html
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

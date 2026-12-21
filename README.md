@@ -6,14 +6,14 @@ Original orrery by Lammy / Nevae.
 
 ## What is here
 
-- `orrery/orrery.html`: a single-file, offline chart page. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers. Nothing leaves the page. See `orrery/README.md` (rebuild with `node orrery/build/build.js`).
+- `natal-orrery/dist/Natal_Orrery.html`: a single-file, offline chart page, also served at https://lbds137.github.io/mazalot/. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers, plus the Jyotish tabs. Nothing leaves the page. The modular source and build are in `natal-orrery/` (see `natal-orrery/README.md`; rebuild with `node natal-orrery/build.mjs`).
 - `transits`: transits to a natal chart: planet positions, aspects within orb now, and exact hits and stations over the next N days.
 - `natal`: a natal chart in every system side by side (tropical, sidereal Lahiri with nakshatras, D9, draconic, Jaimini karakas, Vimshottari dasha, D20, D60 and more), printed as Markdown.
 - `eclipses`: solar and lunar eclipses over a window — type and global maximum, the eclipsed body's sidereal sign and nakshatra, and what is observable from the chart's place.
 - `year`: one calendar year at a glance — every exact transit hit and station, every sidereal sign entry of the tracked bodies (retrograde re-entries included), and every eclipse with what is observable from the chart's place.
 - `engine.py`: the shared calculation engine the tools print from — every function takes a chart and returns data; no printing, no global chart state. The MCP server (`mcp-server`) sits on it too.
 - `mcp-server` (`mcp_server.py`): an MCP stdio server with four tools over the engine — the natal chart, transits, eclipses and the year events as JSON, for agent clients. Birth data arrives as tool arguments and is never stored or logged (see "MCP server").
-- `orrery/check/`: accuracy harness comparing the orrery's engine with Swiss Ephemeris.
+- `natal-orrery/check/`: accuracy harness comparing the orrery's engine with Swiss Ephemeris (`node natal-orrery/check/cmp.js`; CI runs it).
 
 ## Running transits, natal, eclipses and year
 
@@ -73,7 +73,7 @@ Development of mazalot is AI-assisted, using several AI models from multiple pro
 AGPL-3.0-only, see `LICENSE`. The tools use Swiss Ephemeris (pyswisseph and its
 `.se1` data files) under Swiss Ephemeris's AGPL option; its copyright and licence
 notice is preserved verbatim in `SWISS_EPHEMERIS_NOTICE`. Astronomy Engine
-(Don Cross) is MIT, notice kept in its script block in `orrery/orrery.html`; the
+(Don Cross) is MIT, notice kept in its script block in `natal-orrery/dist/Natal_Orrery.html`; the
 orrery's place list is GeoNames (CC BY 4.0).
 
 Swiss Ephemeris's AGPL option asks a program offered over a network to give its

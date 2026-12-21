@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build the offline birthplace list for orrery.html from GeoNames cities15000 (CC BY 4.0).
+"""Build the offline birthplace list for the natal orrery from GeoNames cities15000 (CC BY 4.0).
 
-Usage: python3 build-cities.py [--min-pop N] [--html ../orrery.html] [--dry]
+Usage: python3 build-cities.py [--min-pop N] [--html src/data/cities.js] [--dry]
 
 Fetches cities15000.zip, admin1CodesASCII.txt and countryInfo.txt from
 download.geonames.org (build time only; the page never fetches anything), writes a
 compact list and, unless --dry, replaces the block between the markers
-/*CITIES-BEGIN*/ and /*CITIES-END*/ in orrery.html (written to a temp file and
+/*CITIES-BEGIN*/ and /*CITIES-END*/ in the target file (written to a temp file and
 renamed, so the served page is never half-written).
 
 Data layout (one JS object, JSON-encoded):
@@ -23,7 +23,7 @@ args = sys.argv[1:]
 def opt(name, default):
     return args[args.index(name) + 1] if name in args else default
 min_pop = int(opt('--min-pop', 22000))
-html = os.path.abspath(opt('--html', os.path.join(here, '..', 'orrery.html')))
+html = os.path.abspath(opt('--html', os.path.join(here, 'src', 'data', 'cities.js')))
 dry = '--dry' in args
 
 def get(name):
