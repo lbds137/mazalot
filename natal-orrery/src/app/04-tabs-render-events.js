@@ -128,13 +128,19 @@ const ROW_ACTION = ROW_ATTRS.map(k => '[data-' + k + ']').join(',');
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' || ev.key === ' ') {
     if (ev.repeat) return; // holding the key must not re-fire the action
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified keys keep their own meanings
     const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
     if (!t || !t.matches(ROW_ACTION) || ev.target.closest('a,button,input,select,textarea')) return; // links and controls keep their own keys
-    // the click re-renders the page, which drops focus: focus the same target again if the render produced it
+    // the click re-renders the page, which drops focus: focus the same target again if the render produced it.
+    // The same star can head rows in several tables, so the target is found again by its position among its matches.
     const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
+    const nth = [...document.querySelectorAll(again)].indexOf(t);
     ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
-    const to = document.querySelector(again);
-    if (to) to.focus({ preventScroll: true }); // gone from the page: focus stays where the render put it
+    const found = document.querySelectorAll(again), to = found[nth] || found[0];
+    if (!to) return; // gone from the page: focus stays where the render put it
+    const body = to.matches('tr.click') && to.closest('tbody');
+    if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
+    to.focus({ preventScroll: true });
   } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified keys keep their own meanings
     // roving focus across a row table: the rows share one Tab stop, so the keys walk them
