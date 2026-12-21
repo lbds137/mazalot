@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Build the offline birthplace list for the natal orrery from GeoNames cities15000 (CC BY 4.0).
 
-Usage: python3 build-cities.py [--min-pop N] [--html src/data/cities.js] [--dry]
+Usage: python3 build-cities.py [--min-pop N] [--target src/data/cities.js] [--dry]
+(--html is the old name of --target and still works.) Run `node build.mjs` afterwards to rebuild the page.
 
 Fetches cities15000.zip, admin1CodesASCII.txt and countryInfo.txt from
 download.geonames.org (build time only; the page never fetches anything), writes a
 compact list and, unless --dry, replaces the block between the markers
 /*CITIES-BEGIN*/ and /*CITIES-END*/ in the target file (written to a temp file and
-renamed, so the served page is never half-written).
+renamed, so the target is never half-written). --dry still checks that the target
+exists and holds both markers.
 
 Data layout (one JS object, JSON-encoded):
   z: IANA zone table, a: region-name table, c: country-name table,
@@ -23,7 +25,7 @@ args = sys.argv[1:]
 def opt(name, default):
     return args[args.index(name) + 1] if name in args else default
 min_pop = int(opt('--min-pop', 22000))
-html = os.path.abspath(opt('--html', os.path.join(here, 'src', 'data', 'cities.js')))
+target = os.path.abspath(opt('--target', opt('--html', os.path.join(here, 'src', 'data', 'cities.js'))))  # --html: old name of --target
 dry = '--dry' in args
 
 def get(name):
@@ -72,12 +74,15 @@ js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 block = '/*CITIES-BEGIN*/window.CITIES=' + js + ';/*CITIES-END*/'
 print('cities: %d (min population %d), zones %d, regions %d, countries %d, bytes %d'
       % (len(out), min_pop, len(zones), len(regions), len(countries), len(block.encode('utf-8'))))
-if dry: sys.exit(0)
-src = open(html, encoding='utf-8').read()
+if not os.path.isfile(target): sys.exit('target not found: ' + target)
+src = open(target, encoding='utf-8').read()
 pat = re.compile(r'/\*CITIES-BEGIN\*/.*?/\*CITIES-END\*/', re.S)
-if not pat.search(src): sys.exit('markers not found in ' + html)
+if not pat.search(src): sys.exit('markers not found in ' + target)
+if dry:
+    print('dry run: nothing written; target and markers found in', target)
+    sys.exit(0)
 new = pat.sub(lambda m: block, src, count=1)
-tmp = html + '.tmp'
+tmp = target + '.tmp'
 open(tmp, 'w', encoding='utf-8').write(new)
-os.replace(tmp, html)
-print('wrote', html)
+os.replace(tmp, target)
+print('wrote', target, '(now run: node build.mjs)')

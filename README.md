@@ -6,7 +6,7 @@ Original orrery by Lammy / Nevae.
 
 ## What is here
 
-- `natal-orrery/dist/Natal_Orrery.html`: a single-file, offline chart page, also served at https://lbds137.github.io/mazalot/. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers, plus the Jyotish tabs. Nothing leaves the page. The modular source and build are in `natal-orrery/` (see `natal-orrery/README.md`; rebuild with `node natal-orrery/build.mjs`).
+- `natal-orrery/dist/Natal_Orrery.html`: a single-file, offline chart page, also served at https://lbds137.github.io/mazalot/. Open it in a browser, enter birth data, get the wheel with tropical, sidereal, draconic, divisional, transit, progressed and solar-return layers, plus the Jyotish tabs. Nothing leaves the page unless you use the optional AI reading, which sends the reading text and your API key to the provider you pick. The modular source and build are in `natal-orrery/` (see `natal-orrery/README.md`; rebuild with `node natal-orrery/build.mjs`).
 - `transits`: transits to a natal chart: planet positions, aspects within orb now, and exact hits and stations over the next N days.
 - `natal`: a natal chart in every system side by side (tropical, sidereal Lahiri with nakshatras, D9, draconic, Jaimini karakas, Vimshottari dasha, D20, D60 and more), printed as Markdown.
 - `eclipses`: solar and lunar eclipses over a window — type and global maximum, the eclipsed body's sidereal sign and nakshatra, and what is observable from the chart's place.
