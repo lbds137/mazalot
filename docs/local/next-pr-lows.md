@@ -7,6 +7,13 @@ history is in git.)
 
 ## Open
 
+- PR #87 round 2 (natal-orrery/check harness), six lows not folded: (a) `cmp.js` and `true.js` hand the optional
+  `ref.json` argument to `require`, so it resolves against `check/`, not the cwd (use `path.resolve`); (b) `cmp.js`
+  throws a TypeError when a gated row has no stats (empty or renamed `ref.json`), guard with a clear FAIL;
+  (c) `swe_ref.py` writes a partial set and exits 0 after a swallowed error, and `swe_moon_osc.py` never checks the
+  Moshier-fallback flag; (d) `true.js` has no non-finite guard; (e) `cmp.js` hardcodes the first-row date label;
+  (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
+
 - PR #82 round 1 (natal-orrery), three lows not folded: (a) the `data-tab` branch clears `S.back` on every tab click,
   including a click on the tab already open, so "Back to positions" vanishes on a no-op Inspector click — guard it with
   `t.dataset.tab !== tab0`; (b) the 3D pick records a back-stack for whichever side tab is open, same as wheel clicks —
