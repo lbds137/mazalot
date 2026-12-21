@@ -5000,7 +5000,7 @@ async function aiLoadModels(prov, force) {
     AI.models[prov] = { sig, loading: false, list: ids, err: '', at: Date.now() };
   } catch (e) { AI.models[prov] = { sig, loading: false, list: [], err: e.message === 'Failed to fetch' ? 'the request was refused or the network is offline' : e.message, at: Date.now() }; }
   // not while the reader is typing in one of the AI fields: the list shows at the next render (their change event)
-  const ae = document.activeElement; if (aiProv() === prov && !AI.busy && !(ae && /^(aibase|aikey|aimodel)$/.test(ae.id))) render();
+  const ae = document.activeElement; if (aiProv() === prov && !AI.busy && !(ae && /^(aibase|aikey|aimodel|aimodelsel)$/.test(ae.id))) render();
 }
 function aiScrub(txt) {
   let s = String(txt || '');
@@ -5380,7 +5380,7 @@ function sarosOf(x) {
   // member index: the number of earlier eclipses of this series (a series is unbroken, so "an eclipse k saros back" holds for
   // k = 0..n and fails beyond), found by bisection over k in 0..90 — about 7 eclipse searches, where stepping back one saros at
   // a time took up to 90 per series. Unlike that walk, the bisection does not re-anchor on each eclipse it finds; the 3-day match
-  // window of sarosNear is relied on to absorb the drift (not yet checked against the old walk's member numbers).
+  // window of sarosNear is relied on to absorb the drift. Checked 12-21 against the old walk on 32 eclipses (16 solar, 16 lunar, 1900–2066, 27 distinct series): same member number every time; not a full sweep.
   const sk = (x.sol ? 'S' : 'L') + series, known = SAROS_SERIES[sk];
   let member = 1;
   if (known) member = known.member + Math.round((t - known.t) / SAROS_MS);

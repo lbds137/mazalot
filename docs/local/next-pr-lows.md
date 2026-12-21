@@ -7,6 +7,12 @@ history is in git.)
 
 ## Open
 
+- PR #75 round 2 (natal-orrery), three lows not folded: (f) the Saros column still costs about 800 global eclipse
+  searches on first paint with "List every eclipse" over 50 years (80 series × 7 bisection searches, plus one "next"
+  search per row) — a per-series table of first-eclipse dates would make the member free, and "next" could wait until
+  after the first paint; (g) `tallyTechniques` ignores `S.chLetters`/`S.chPlanets` and always counts `chakraLetterHits()`
+  and `chakraMap()` (same class as (b)); (h) `ephPane` (1–6 years) and `eclipsePane` (10–50 years) share one-entry
+  `EC_CACHE`, so moving between them rebuilds the list each time — key it like `AST_CACHE`.
 - PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), five lows not folded into #75:
   (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee` (a second 53-sample GeoMoon sweep), and
   `deepSkyNatal` runs two eclipse walks per `buildChartStateFromDate`, even with the switches off — compute lazily or

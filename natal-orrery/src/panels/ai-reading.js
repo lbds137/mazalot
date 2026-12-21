@@ -45,7 +45,7 @@ async function aiLoadModels(prov, force) {
     AI.models[prov] = { sig, loading: false, list: ids, err: '', at: Date.now() };
   } catch (e) { AI.models[prov] = { sig, loading: false, list: [], err: e.message === 'Failed to fetch' ? 'the request was refused or the network is offline' : e.message, at: Date.now() }; }
   // not while the reader is typing in one of the AI fields: the list shows at the next render (their change event)
-  const ae = document.activeElement; if (aiProv() === prov && !AI.busy && !(ae && /^(aibase|aikey|aimodel)$/.test(ae.id))) render();
+  const ae = document.activeElement; if (aiProv() === prov && !AI.busy && !(ae && /^(aibase|aikey|aimodel|aimodelsel)$/.test(ae.id))) render();
 }
 function aiScrub(txt) {
   let s = String(txt || '');
