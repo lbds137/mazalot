@@ -88,6 +88,18 @@ history is in git.)
 - PR #60 (natal 3D view): `.c3dwrap` keeps the themed `--line` border around its fixed
   night-sky box, a light beige rim in the light theme; a fixed dark border (e.g. `#23263b`)
   would match the box.
+- PR #63 escaping read (natal pro-math panel): `PRO.ptr` and `PRO.horb` come back from
+  localStorage and reach innerHTML unescaped; coerce both with `Number()` where they are
+  restored (natal-orrery/src/panels/pro-math.js:122,154). Only the page's own storage feeds them.
+- PR #63 escaping read (natal state restore): the keys `S` restores are named one by one, but
+  their values are not checked (a `layer` that is not in `LAYERS`, a `tab` that no longer
+  exists, extra keys merged into `threads`), so a stale or hand-edited value can break a render
+  (not an injection path); fall back to the default on an unknown value
+  (natal-orrery/src/app/01-state-and-chart.js:4-11).
+- PR #64 round 1 (natal licence): PR_NOTES' Licences section and the natal README name the
+  AGPL only for the optional asteroid file (natal-orrery/PR_NOTES.md:53, natal-orrery/README.md:29),
+  not for the page itself, which falls under the repo's root AGPL-3.0 LICENSE; one line in each
+  saying so would close it (no separate LICENSE file needed in natal-orrery/).
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —
