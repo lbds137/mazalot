@@ -81,7 +81,7 @@ const EXT_GROUPS = () => (S.yLilith ? [{ key: 'blackmoon', label: 'Black Moon', 
 const EXT_DEFAULT = { blackmoon: 'Lilith' };
 function devMap() { const all = store.get('devmap', {}), mine = (CUR && all && typeof all === 'object' && all[CUR.id]) || {}; return Object.assign({}, EXT_DEFAULT, mine); }
 function extendedReading(seat) {
-  if (S.redact) return '';
+  if (S.redact || !S.shakta) return ''; // Shakta lens only
   const groups = EXT_GROUPS(); if (!groups.length) return '';
   const map = devMap(), d9 = id => E.varga(PT(id).sid, 9).sign, nameOf = id => (/lilith/.test(id) ? 'the ' : '') + (SEAT_EXTRA_NAME[id] || nm(id)), gName = g => (g.key === 'blackmoon' ? 'the ' : '') + g.label;
   const occ = [], asp = [];
@@ -101,8 +101,8 @@ function ishtaPane() {
   const inD9 = (ids, sg) => ids.filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === sg);
   const occ = inD9(JY_PL, seat), CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
   const extras = inD9((S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []), seat);
-  const vid = id => SHAKTA_MAHAVIDYA[id] || '—', ln = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : nm(id);
-  let h = ylToggles() + `<div class="subnav" role="group" aria-label="Co-lords"><span class="tiny" style="align-self:center">Co-lords:</span>${[['jaimini', 'Jaimini (Rahu and Ketu share Aquarius and Scorpio)'], ['classical', 'Classical lords only (Saturn, Mars)']].map(([k, v]) => `<button type="button" class="chip ${(S.coLords || 'jaimini') === k ? 'on' : ''}" data-colords="${k}" aria-pressed="${(S.coLords || 'jaimini') === k}">${v}</button>`).join('')}</div>` + `<p class="lead">In Jaimini's method the soul planet (atmakaraka) chooses the deity of the heart. Its navamsha sign is the karakamsha, and the 12th sign from there, the house of release, is the seat of the ishta-devata. Read Shakta-wise, the planet there names a Mahavidya.</p>`;
+  const vid = id => lensDeity('graha', id) || '—', ln = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : nm(id);
+  let h = ylToggles() + `<div class="subnav" role="group" aria-label="Co-lords"><span class="tiny" style="align-self:center">Co-lords:</span>${[['jaimini', 'Jaimini (Rahu and Ketu share Aquarius and Scorpio)'], ['classical', 'Classical lords only (Saturn, Mars)']].map(([k, v]) => `<button type="button" class="chip ${(S.coLords || 'jaimini') === k ? 'on' : ''}" data-colords="${k}" aria-pressed="${(S.coLords || 'jaimini') === k}">${v}</button>`).join('')}</div>` + `<p class="lead">In Jaimini's method the soul planet (atmakaraka) chooses the deity of the heart. Its navamsha sign is the karakamsha, and the 12th sign from there, the house of release, is the seat of the ishta-devata. ${S.shakta ? 'Read Shakta-wise, the planet there names a Mahavidya.' : 'Under the classical lens, the planet there names its graha deity.'}</p>`;
   h += `<div class="kv"><div><b>Atmakaraka</b><span>${esc(nm(ak))}, ${Math.floor(NAT[ak].sid % 30)}°${String(Math.floor((NAT[ak].sid % 1) * 60)).padStart(2, '0')}′ into ${SIGNS[signOfSid(NAT[ak].sid)]}</span></div><div><b>Karakamsha</b><span>${SIGNS[kk]} (navamsha)</span></div><div><b>Ishta seat (12th from it)</b><span>${SIGNS[seat]}</span></div><div><b>In the seat</b><span>${occ.length ? occ.map(id => esc(ln(id))).join(', ') : 'empty: its lord ' + esc(ln(lord)) + ' speaks'}</span></div></div>`;
   const votes = who.slice(); let tail = '';
   if (extras.length) tail += `<p class="seatextra"><strong>Also in the seat:</strong> ${andList(extras.map(id => esc(SEAT_EXTRA_NAME[id])))}.</p>`;
@@ -119,18 +119,18 @@ function ishtaPane() {
   tail += `<p class="seatextra"><strong>Atmakaraka's devata:</strong> ${withV(ak)}.</p>`;
   const tally = {}; votes.forEach(id => { const v = vid(id); tally[v] = (tally[v] || 0) + 1; });
   const top = Math.max(...Object.values(tally)), lead = Object.keys(tally).filter(v => tally[v] === top);
-  h += `<p class="seatsum"><strong>Across the rules:</strong> ${lead.length === 1 ? `${esc(lead[0])} (${top} of ${votes.length})` : `no majority; the seat names ${andList([...new Set(who.map(vid))].map(esc))}`}</p>`;
+  h += `<p class="seatsum"><strong>Across the rules:</strong> ${lead.length === 1 ? `${esc(lead[0])} (${top} of ${votes.length})` : `no majority; the seat names ${andList([...new Set(who.map(vid))].map(esc))}`} <span class="interptag">this tool's interpretation</span></p><p class="tiny muted">The tally is this tool's own device, not a classical rule. Each rule line below casts one vote, and the lines share their inputs (the same planets recur from line to line), so a high count shows overlap between the rules, not independent confirmation.</p>`;
   h += `<section class="devo"><p class="prayer">${who.map(id => esc(vid(id))).join(' · ')}</p><p class="small muted">${who.map(id => `${esc(ln(id))}: ${esc(vid(id))}${(MN().deity || {})[vid(id)] ? ', ' + esc(MN().deity[vid(id)]) : ''}`).join('<br>')}</p></section>` + tail;
   if (occ.length > 1) h += `<p class="small">More than one planet sits in the seat: the strongest leads (by dignity and degree), and the others colour her.</p>`;
-  h += extendedReading(seat);
-  h += `<p class="tiny">The Mahavidya for each planet follows this page's Shakta table: Sun Matangi, Moon Bhuvaneshvari, Mars Bagalamukhi, Mercury Shodashi, Jupiter Tara, Venus Kamala, Saturn Kali, Rahu Chinnamasta, Ketu Dhumavati.</p>`;
+  if (S.shakta) h += extendedReading(seat);
+  h += `<p class="tiny">${S.shakta ? 'Shakta lens: the Mahavidya for each planet follows this page\'s Shakta table' : 'Classical lens: the deity of each graha follows Brihat Parashara Hora Shastra 3.18; the nodes take their navagraha puja adhidevatas'}: ${GRAHA.concat(['node_true', 'snode_true']).map(id => `${esc(ln(id))} ${esc(vid(id))}`).join(', ')}. The tally above counts these names by the same rules.</p>`;
   h += GUESS_S('ishta', `The atmakaraka is chosen from the seven planets (Rahu left out), as elsewhere on this page. The headline reads only the grahas and the nodes; the Black Moon and the outer planets appear on their own line when switched on and never replace it. An empty seat falls to its sign lord. Co-lords are set to ${S.coLords === 'classical' ? 'classical lords only, so Scorpio goes to Mars and Aquarius to Saturn and the co-lord lines are not shown' : 'Jaimini'}. Under Jaimini, Scorpio (Mars or Ketu) and Aquarius (Saturn or Rahu) take the stronger co-lord, judged first by the planets with each, then by how far each has travelled through its sign (the nodes counted backwards); the panel names the co-lord it passed over. With Lilith switched on (Jaimini setting only), a second judgement counts each co-lord's companions in the navamsha, the Black Moon among them (counted once, whichever versions are present), breaks a tie by distance through the rasi sign in the same way, and is shown on its own line. Many Jaimini readers take aspecting planets before the sign lord; this panel keeps the lord as the headline and shows aspects (Jaimini rasi drishti in the navamsha) on their own line. The 5th house (Parashari, the house of mantra and worship) is read in the rasi chart, whole sign from the lagna, with its lord when empty; Rahu and Ketu join these lines only when Include nodes is on. The summary counts one vote for each planet named on the rule lines shown (headline, Lilith-counted, aspecting, 5th house, atmakaraka), so each aspecting planet and each planet in the 5th house is one vote, and names the Mahavidya with the most votes when it leads alone; on a tie for the most it reports no majority and falls back to the seat\'s headline. Jyotish computes the Moon\'s apogee (the Black Moon) as the Moon\'s mandocca but gives it no devata; the Extended reading assigns one and is outside classical practice. It names an occupying point first, otherwise an aspecting one, never a lord, and skips points with no devata in the map; and is not counted in the summary.`);
   return box('Ishta-devata seat', h);
 }
 // sensitive stars: janma, lagna star, the Sarvatobhadra special stars, the atmakaraka's star, and any star holding a natal knot
 function sensitiveNaks() {
   const m = {}, add = (i, why) => { (m[i] = m[i] || []).push(why); };
-  specialNaks().forEach(x => add(x.i, x.k === 1 ? 'your birth star (Janma)' : x.k === 23 ? 'your Vainasika star (the 23rd from the Moon\'s star)' : `your ${x.name} star`));
+  specialNaks().forEach(x => add(x.i, x.k === 1 ? 'your birth star (Janma)' : x.k === 23 ? `your ${x.name.replace('Vainasika (', 'Vainasika star (the ').replace(')', ' from the Moon\'s ' + (V5.vainasika === '88' ? 'pada' : 'star') + ')')}` : `your ${x.name} star`));
   if (!tu()) add(E.nak(NAT.asc.sid).i, 'the lagna\'s star');
   const ak = GRAHA.slice().sort((a, b) => (NAT[b].sid % 30) - (NAT[a].sid % 30))[0]; add(E.nak(NAT[ak].sid).i, `the soul planet's star (${nm(ak)})`);
   YL_PTS().forEach(id => { if (knotOff(NAT[id].sid)) add(E.nak(NAT[id].sid).i, `the knot holding your ${nm(id)}`); });
@@ -144,7 +144,7 @@ function currentFlags() {
 }
 function flagScan() {
   const d0 = new Date(S.date.getFullYear(), S.date.getMonth(), S.date.getDate());
-  return jyMemo('flags', d0.getTime() + '|' + S.yNodes + S.yLilith + S.yOuter, () => {
+  return jyMemo('flags', d0.getTime() + '|' + S.yNodes + S.yLilith + S.yOuter + V5.vainasika, () => {
     const sens = sensitiveNaks(), out = [], from = d0.getTime() - 365 * 864e5, to = d0.getTime() + 12 * E.YEAR * 864e5;
     const scan = (id, step, nameOf) => {
       const nk = t => E.nak(jySid(id, new Date(t))).i;
@@ -169,9 +169,9 @@ function flagBanner() {
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();
-  let h = `<p class="lead">Saturn and the nodes move slowly enough that the star they stand in colours months at a time. A flag goes up when one of them walks into a star that is tender for you.</p>`;
+  let h = vainasikaChips() + `<p class="lead">Saturn and the nodes move slowly enough that the star they stand in colours months at a time. A flag goes up when one of them walks into a star that is tender for you.</p>`;
   h += cur.length ? `<div class="flagbar big"><span class="g">⚑</span> On ${fdate(S.date)}: ${cur.map(x => `<strong>${x.name}</strong> in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</div>` : `<p class="youhere">No flag on ${fdate(S.date)}: Saturn, Rahu and Ketu are outside your sensitive stars.</p>`;
-  h += `<h4>Your sensitive stars</h4>` + table(['Star', 'Star goddess', 'Why'], Object.keys(sens).sort((a, b) => a - b).map(i => tr([esc(E.NAK[i]), esc(fmtNakDeity(E.NAK[i], '')), esc(sens[i].join('; '))])));
+  h += `<h4>Your sensitive stars</h4>` + table(['Star', lensHead('nak'), 'Why'], Object.keys(sens).sort((a, b) => a - b).map(i => tr([esc(E.NAK[i]), esc(lensDeity('nak', E.NAK[i])), esc(sens[i].join('; '))])));
   h += `<h4>Entries, a year back to twelve years ahead</h4>` + (all.length ? table(['Date', 'Planet', 'Enters', 'Why it matters'], all.map(x => tr([fdate(x.date), `${x.name}${x.retro && x.id === 'saturn' ? ' ℞' : ''}`, esc(x.nak), esc(x.why.join('; '))], x.date.getTime() <= now && (all.find(y => y.id === x.id && y.date > x.date) || { date: new Date(8.64e15) }).date.getTime() > now ? 'class="cur"' : ''))) : '<p class="muted small">No entries in this window.</p>');
   h += `<p class="tiny">℞: Saturn backing into the star while retrograde. The true node wobbles, so Rahu and Ketu can step in and out of a star more than once near a boundary. The flag also shows above the wheel on every tab while it is up.</p>`;
   h += GUESS_S('flags', 'Sensitive stars are the birth star, the six Sarvatobhadra special stars (Vainasika taken as the 23rd star from the Moon\'s star, as in the Sarvatobhadra list; other teachings use the 22nd star, or the star holding the 88th pada from the Moon\'s pada), the lagna\'s star, the soul planet\'s star and any star holding a birth point in gandanta. Rahu and Ketu use the true node, as the rest of the page does.');
@@ -181,7 +181,7 @@ function yoursPane(L) {
   const sub = YL_SUBS.some(x => x[0] === S.ysub) ? S.ysub : 'gana';
   const nav = `<div class="subnav" role="group" aria-label="Your layer">${YL_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body;
-  try { body = sub === 'gana' ? ganaPane() : sub === 'knots' ? knotsPane() : sub === 'ishta' ? ishtaPane() : sub === 'eclipses' ? eclipsePane() : sub === 'qliph' ? qliphPane() : flagsPane(); }
+  try { body = sub === 'gates' ? gatesPane() : sub === 'chakras' ? bodyChakraPane() : sub === 'gana' ? ganaPane() : sub === 'knots' ? knotsPane() : sub === 'ishta' ? ishtaPane() : sub === 'eclipses' ? eclipsePane() : sub === 'qliph' ? qliphPane() : flagsPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + body;
 }

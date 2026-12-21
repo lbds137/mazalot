@@ -5,7 +5,7 @@ const MSGS = { clock: 'This local time does not exist in that time zone (the clo
 const THEMES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 function themePref() { const t = store.get('theme', 'dark'); return THEMES.some(x => x[0] === t) ? t : 'dark'; }
 function applyTheme(t) { const r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t); }
-const ADV_TABS = ['alfonsine', 'jyotish', 'yours', 'pro'];
+const ADV_TABS = ['alfonsine', 'jyotish', 'yours', 'pro', 'world'];
 function advSwitch() { return `<div class="seg themeseg" role="group" aria-label="View">${[['0', 'Simple'], ['1', 'Advanced']].map(([k, l]) => { const on = (k === '1') === !!S.advanced; return `<button type="button" data-adv="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}" title="${k === '1' ? 'Show every tab' : 'Hide the Jyotish and Pro math tabs'}">${l}</button>`; }).join('')}</div>`; }
 function themeSwitch() {
   const cur = themePref();
@@ -60,8 +60,8 @@ document.addEventListener('focusout', ev => { // tabbing out of the open menu cl
 function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map(c => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
-  if (MOB()) return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v4.43+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${menuHTML()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v4.43+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${CUR && !S.redact ? btn('notes', 'Notes', 'Edit notes & sealed commentary', S.notesOpen ? 'on' : '') : ''}${CUR ? btn('export', S.redact ? 'Export Public' : 'Export', 'Download chart JSON (in Public mode: no name, place or notes, coordinates rounded)') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${btn('paste', 'Paste JSON', 'Paste an .orrery.json chart directly', S.pasteOpen ? 'on' : '')}${CUR ? btn('redact', S.redact ? 'Public mode' : 'Sealed mode', 'Toggle Public shareable mode (hides location & every note)', S.redact ? 'on' : '') : ''}${CUR ? btn('delete', 'Delete', 'Remove this chart from this browser') : ''}${advSwitch()}${themeSwitch()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}`;
+  if (MOB()) return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.24+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${menuHTML()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.24+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${CUR && !S.redact ? btn('notes', 'Notes', 'Edit notes & sealed commentary', S.notesOpen ? 'on' : '') : ''}${CUR ? btn('export', S.redact ? 'Export Public' : 'Export', 'Download chart JSON (in Public mode: no name, place or notes, coordinates rounded)') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${btn('paste', 'Paste JSON', 'Paste an .orrery.json chart directly', S.pasteOpen ? 'on' : '')}${CUR ? btn('redact', S.redact ? 'Public mode' : 'Sealed mode', 'Toggle Public shareable mode (hides location & every note)', S.redact ? 'on' : '') : ''}${CUR ? btn('delete', 'Delete', 'Remove this chart from this browser') : ''}${advSwitch()}${themeSwitch()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -257,7 +257,7 @@ document.addEventListener('input', ev => {
       const wz = document.querySelector('.wzoom');
       // With the time unknown the diamond pane holds a note, not a chart.
       const showsChart = !(S.view === 'diamond' && tu());
-      if (wz && showsChart) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+      if (wz && showsChart) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
     }
     return;
   }
@@ -265,7 +265,7 @@ document.addEventListener('input', ev => {
     S.rectSec = parseInt(ev.target.value, 10) || 0;
     recomputeRectified();
     const wz = document.querySelector('.wzoom');
-    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
     else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     return;
   }

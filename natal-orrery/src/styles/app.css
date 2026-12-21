@@ -272,9 +272,46 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 }
 .zoomwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; margin:6px -4px; padding:0 4px; border-radius:10px}
 .zoomhint{margin:2px 0 8px; text-align:center}
+.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px}
+.gstep{display:flex; gap:12px; margin:14px 0}.gstep h4{margin:2px 0 4px; font-size:15px}.gstep p{margin:4px 0}
+.gnum{flex:0 0 28px; height:28px; border-radius:50%; background:color-mix(in srgb, var(--gold) 20%, transparent); color:var(--gold); font:700 13px var(--mono); display:flex; align-items:center; justify-content:center}
+.glegs{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0}.gleg{display:inline-flex; align-items:center; gap:5px; font-size:13px}.gleg .g{font-family:var(--glyph); font-size:16px; color:var(--gold)}
+.gline{display:inline-block; width:22px; height:3px; border-radius:2px}
+.gstep .linkbtn{min-height:0; min-width:0; padding:0 2px; font-size:inherit}
+.bzgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0}.bzcol{border:1px solid var(--line2); border-radius:8px; padding:8px; text-align:center}
+.bzc{display:flex; flex-direction:column; align-items:center; margin:4px 0}.bzh{font-size:30px; line-height:1.1; font-family:var(--sans)}
+@media (max-width:640px){.wtools .seg.sm{flex-wrap:wrap; border-radius:14px}.wtools .seg.sm button{flex:1 1 30%}}
+.cogrid th,.cogrid td{padding:2px; text-align:center}.cocell{min-width:30px; min-height:30px; border:1px solid var(--line2); border-radius:6px; color:var(--text); font:12px var(--mono); cursor:pointer}.cocell.on{outline:2px solid var(--text)}
+.subnav{align-items:center}.controls .subnav{margin:0; gap:8px}
 .figpills{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}.figpills .chip.fig{font-size:12px; min-height:30px; padding:3px 10px}
 .convx{display:none}.convg:hover .convx,.convg:focus .convx,.convg:focus-within .convx{display:inline}.convg:focus{outline:none}.convg:focus .pt .hit{stroke:var(--text); stroke-width:2}
 svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.hl-on line.asp.hl{stroke-width:3.2; opacity:1}svg.hl-on .pt.hl .hit{stroke-width:2.4}
+.flash{outline:2px solid var(--gold); transition:outline .3s}
+path.mhl{fill:color-mix(in srgb, var(--teal) 55%, transparent) !important; stroke:var(--teal) !important; stroke-width:2 !important}.mconn{fill:none; stroke:var(--teal); stroke-width:1.4; opacity:.6; stroke-dasharray:3 3; pointer-events:none}[data-mansidx]:focus{outline:none}
+.legend{margin:0 0 12px; padding:12px 14px}.legend th{text-align:left; white-space:nowrap; vertical-align:top; padding:4px 12px 4px 0; font-weight:600}.legend td{padding:4px 0; font-size:13px}
+.legend h3,.legend h4{display:block; margin:8px 0 6px}
+
+/* v6.21 Shakta chip: changed names light up */
+@keyframes shkglow{0%{background:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.55)}100%{background:rgba(212,175,55,.12);box-shadow:inset 0 -2px 0 var(--gold)}}
+.shklit{animation:shkglow 3s ease-out forwards;border-radius:3px}
+svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weight:700}
+.shknote{color:var(--gold);flex-basis:100%;text-align:right}
+@media (prefers-reduced-motion:reduce){.shklit{animation:none;background:rgba(212,175,55,.2);box-shadow:inset 0 -2px 0 var(--gold)}}
+
+.lensbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font-size:11px;border:1px solid var(--line2);white-space:nowrap}
+.lensbadge.shk{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.lensbadge.cls{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,transparent)}
+#legendpanel{display:block}
+/* v6.23 phone pass: no reading text under 12px */
+@media (max-width:640px){
+  th,.kv b,.layerbar label,.vtag,.lensbadge,.wheelwrap .legend span,footer,footer a,.satlab,#legendpanel .g,#legendpanel h4,.shknote{font-size:12px}
+  .seg button,.subnav button,.seg.sm button{font-size:12px}
+  #legendpanel tr,#legendpanel th,#legendpanel td{display:block; width:auto}
+  #legendpanel th{padding:10px 0 2px; border:0}
+  #legendpanel td{padding:0 0 10px}
+  .lensbadge{margin:4px 0 0}
+}
+.interptag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;border:1px dashed var(--violet,var(--line2));color:var(--violet,var(--muted));font-size:12px;font-weight:400;vertical-align:middle;white-space:nowrap}
 .chakragrid{display:grid; grid-template-columns:1fr; gap:10px} .chakrasvg{width:100%; max-width:340px; height:auto} .chakrasvg text{fill:var(--text)} .chk.lit text{font-weight:600} b.gold{color:var(--gold)}
 @media (max-width:640px){ .chakragrid{grid-template-columns:1fr} }
 .ephsvg{width:100%; max-width:none; height:auto} @media (max-width:640px){ .ephsvg{min-width:600px} } .ephsvg text{fill:var(--text)} .ephmark{cursor:pointer} .ephmark:hover circle,.ephmark:focus circle{r:7} .ephmark:focus{outline:none} .ephmark:focus-visible circle,.ephmark:focus-visible path{stroke:var(--text); stroke-width:2.5}

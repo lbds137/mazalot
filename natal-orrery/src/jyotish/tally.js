@@ -43,7 +43,7 @@ function tallyPane() {
   const { T, timed } = tallyTechniques();
   const pts = TALLY_PTS.filter(id => NAT[id] && !(!timed && (id === 'asc' || id === 'mc')));
   const rows = pts.map(id => { const named = T.filter(t => t.ids.includes(id)); return tr([`${glyphHTML(id)} ${esc(nm(id))}`, named.length ? named.map(t => esc(t.label)).join('<br>') : '<span class="muted">—</span>', String(named.length)]); });
-  let h = `<p class="lead">For each planet and point, the techniques on this page that name it. The count is how many of the ${T.length} techniques listed below name it; it is a tally, not a weighting.</p>`;
+  let h = `<p class="lead">For each planet and point, the techniques on this page that name it. <span class="interptag">this tool's interpretation</span></p><p class="small">The count is how many of the ${T.length} techniques listed below name it. It is a tally, not a weighting and not evidence: the list of techniques was chosen for this tool, and techniques picked after looking at a chart can always be made to agree.</p>`;
   h += table(['Point', 'Named by', 'Count'], rows);
   h += `<h4>Techniques</h4>` + ul(T.map(t => `<strong>${esc(t.label)}</strong>: ${t.ids.length ? andList(t.ids.map(id => esc(nm(id)))) : 'none'}${t.note ? ` <span class="tiny muted">(${esc(t.note)})</span>` : ''}`));
   if (!timed) h += `<p class="small">The birth time is unknown, so the 5th house, the chart ruler and the angles are left out.</p>`;

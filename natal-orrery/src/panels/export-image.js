@@ -16,7 +16,7 @@ function exportSVGText(withFonts) {
   return { text: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), w: vb[2], h: vb[3] };
 }
 function expDownload(blob, name) { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
-function expName(ext) { return `orrery-${S.view === 'diamond' ? 'diamond' : 'wheel'}-${S.layer}.${ext}`; }
+function expName(ext) { return `orrery-${['diamond', 'south', 'east'].includes(S.view) ? S.view : 'wheel'}-${S.layer}.${ext}`; }
 function exportWheel(kind) {
   const r = exportSVGText(kind === 'png'); if (!r) { S.msg = 'Open the wheel or diamond view to export it.'; render(); return; }
   if (kind === 'svg') { expDownload(new Blob([r.text], { type: 'image/svg+xml' }), expName('svg')); return; }

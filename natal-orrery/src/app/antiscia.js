@@ -1,10 +1,4 @@
 // ---------- antiscia and declination layer (ported from v6.15; toggle S.antiscia, off by default, Advanced) ----------
-// helpers from the v6 world rings: mean obliquity of date, ecliptic to declination, a planet's ecliptic latitude at birth
-const wOblq = d => 23.4392911 - 0.0130042 * ((d.getTime() / 864e5 + 2440587.5 - 2451545) / 36525);
-const eclToDec = (lon, lat, d) => { const r = Math.PI / 180, e = wOblq(d) * r, l = lon * r, b = (lat || 0) * r; return Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)) / r; };
-const CR_BODY = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
-const crLat = id => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat', id, () => E.bodyEcl(CR_BODY[id], BIRTH.date).lat) : 0;
-S_RAW.antiscia = store.get('antiscia', false); Object.defineProperty(S, 'antiscia', { get: () => (S.advanced ? S_RAW.antiscia : false), set: v => { S_RAW.antiscia = v; }, enumerable: true });
 const ANT_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'node_true', 'snode_true', 'asc', 'mc'];
 const ANT_ORB = 1;
 const antIds = () => ANT_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));

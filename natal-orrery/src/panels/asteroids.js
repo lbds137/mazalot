@@ -5,6 +5,7 @@ const TNO_KEYS = ['eris', 'sedna', 'haumea', 'makemake', 'orcus', 'quaoar'], TNO
 Object.assign(GLYPH, { eris: 'Er', sedna: 'Se', haumea: 'Ha', makemake: 'Mk', orcus: 'Or', quaoar: 'Qu' });
 Object.assign(ID_NAME, { eris: 'Eris (136199)', sedna: 'Sedna (90377)', haumea: 'Haumea (136108)', makemake: 'Makemake (136472)', orcus: 'Orcus (90482)', quaoar: 'Quaoar (50000)' });
 const astOn = k => !TNO_OPT.includes(k) || S.tnoExtra;
+const AST_KEY = 'natal-orrery.astdata';
 let AST_DATA = null, AST_SRC = '', AST_ERR = '', AST_CACHE = {};
 function astParse(o) {
   if (!o || o.format !== 'orrery-asteroids' || o.version !== 1 || typeof o.bodies !== 'object' || !isFinite(o.t0)) throw new Error('This is not an Orrery asteroid file.');
@@ -31,12 +32,12 @@ function astParse(o) {
 function astInit() {
   AST_DATA = null; AST_SRC = ''; AST_CACHE = {};
   try { if (window.ORRERY_ASTEROIDS) { AST_DATA = astParse(window.ORRERY_ASTEROIDS); AST_SRC = 'file'; return; } } catch (e) { AST_ERR = e.message; }
-  try { const o = store.get('astdata', null); if (o) { AST_DATA = astParse(o); AST_SRC = 'stored'; } } catch (e) { AST_ERR = e.message; }
+  try { const raw = localStorage.getItem(AST_KEY), o = raw === null ? null : JSON.parse(raw); if (o) { AST_DATA = astParse(o); AST_SRC = 'stored'; } } catch (e) { AST_ERR = e.message; }
 }
 function astLoadText(text) {
   const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   const o = JSON.parse(s.slice(a, b + 1)), d = astParse(o);
-  try { localStorage.setItem('natal-orrery.astdata', JSON.stringify(o)); } catch (e) { }
+  try { localStorage.setItem(AST_KEY, JSON.stringify(o)); } catch (e) { }
   AST_DATA = d; AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
 }
 // apparent geocentric tropical longitude and daily speed, by 4-point Lagrange interpolation
@@ -157,7 +158,7 @@ document.addEventListener('change', ev => {
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
-  try { localStorage.removeItem('natal-orrery.astdata'); } catch (e) { }
+  try { localStorage.removeItem(AST_KEY); } catch (e) { }
   astInit(); render();
 });
 astInit();

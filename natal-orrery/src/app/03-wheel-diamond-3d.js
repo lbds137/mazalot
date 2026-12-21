@@ -68,7 +68,7 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(s => s.num === S.station) : null;
   let s = `<line x1="${f1(X(p.lon, tickR))}" y1="${f1(Y(p.lon, tickR))}" x2="${f1(X(p.lon, tickR + tickDir * 7))}" y2="${f1(Y(p.lon, tickR + tickDir * 7))}" stroke="${col}" stroke-width="1.4" pointer-events="none" opacity="${dim ? .3 : 1}"/>`;
   s += `<line x1="${f1(X(p.lon, tickR + tickDir * 7))}" y1="${f1(Y(p.lon, tickR + tickDir * 7))}" x2="${f1(x)}" y2="${f1(y)}" stroke="${col}" stroke-width=".6" opacity="${dim ? .15 : .45}" pointer-events="none"/>`;
-  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+  s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}${esc(ptLensTip(p))}</title>`;
   if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="16.5" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
   if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${14.5 + i * 3.2}" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
   s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : col}" stroke-width="${selected ? 2 : 1.1}"/>`;
@@ -148,7 +148,8 @@ function starsRing(L, X, Y) {
   for (let i = 0; i < 28; i++) {
     const a0 = fromTrop(i * 360 / 28), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
     const held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && mansionOf(NAT[id].trop) === i).map(nm);
-    s += `<path data-ring="mans:${i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
+    const lk = mansBoth(L) ? ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Agrippa mansion ${i + 1}, ${esc(MANSIONS[i])}"` : '';
+    s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${mansBoth(L) && mansDiffer() ? ' · same mansion as the manazil ring, different boundaries' : ''}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += `<text x="${f1(X(mid, (m0 + m1) / 2))}" y="${f1(Y(mid, (m0 + m1) / 2))}" font-size="7.5" font-family="var(--mono)" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--bg)' : 'var(--muted)'}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${i + 1}</text>`;
   }
   if (alfOn) {
@@ -210,7 +211,7 @@ function starsRing(L, X, Y) {
   return s + '</g>';
 }
 // ---------- ring data: nakshatras, knots, mansions, Behenian stars, and their readings ----------
-const NAK_INFO = [['the Ashvins, the divine horsemen and healers', 'a horse\'s head'], ['Yama, lord of death', 'the yoni, the womb'], ['Agni, fire', 'a razor or flame'], ['Brahma (Prajapati), the creator', 'an ox-cart'], ['Soma, the Moon', 'a deer\'s head'], ['Rudra, the storm', 'a teardrop'], ['Aditi, mother of the gods', 'a quiver of arrows'], ['Brihaspati, the gods\' teacher', 'a cow\'s udder'], ['the Nagas, the serpent people', 'a coiled serpent'], ['the Pitris, the ancestors', 'a throne'], ['Bhaga, delight and fortune', 'the front legs of a bed'], ['Aryaman, the patron of bonds', 'the back legs of a bed'], ['Savitr, the sun at rising', 'a hand'], ['Tvashtar (Vishvakarma), the divine smith', 'a bright jewel'], ['Vayu, the wind', 'a young shoot in the wind'], ['Indra and Agni', 'a triumphal arch'], ['Mitra, friendship', 'a lotus'], ['Indra, chief of the gods', 'an earring or talisman'], ['Nirriti, dissolution', 'a bundle of roots'], ['Apas, the waters', 'a fan'], ['the Vishvedevas, all the gods', 'an elephant\'s tusk'], ['Vishnu, read as Vaishnavi', 'an ear'], ['the eight Vasus', 'a drum'], ['Varuna, lord of the waters', 'an empty circle, the hundred healers'], ['Aja Ekapada, the one-footed unborn', 'the front of a funeral bed'], ['Ahirbudhnya, the serpent of the depths', 'the back of a funeral bed'], ['Pushan, who brings souls home', 'a fish, or a drum']];
+const NAK_INFO = [['the Ashvins, the divine horsemen and healers', 'a horse\'s head'], ['Yama, lord of death', 'the yoni, the womb'], ['Agni, fire', 'a razor or flame'], ['Brahma (Prajapati), the creator', 'an ox-cart'], ['Soma, the Moon', 'a deer\'s head'], ['Rudra, the storm', 'a teardrop'], ['Aditi, mother of the gods', 'a quiver of arrows'], ['Brihaspati, the gods\' teacher', 'a cow\'s udder'], ['the Nagas, the serpent people', 'a coiled serpent'], ['the Pitris, the ancestors', 'a throne'], ['Bhaga, delight and fortune', 'the front legs of a bed'], ['Aryaman, the patron of bonds', 'the back legs of a bed'], ['Savitr, the sun at rising', 'a hand'], ['Tvashtar (Vishvakarma), the divine smith', 'a bright jewel'], ['Vayu, the wind', 'a young shoot in the wind'], ['Indra and Agni', 'a triumphal arch'], ['Mitra, friendship', 'a lotus'], ['Indra, chief of the gods', 'an earring or talisman'], ['Nirriti, dissolution', 'a bundle of roots'], ['Apas, the waters', 'a fan'], ['the Vishvedevas, all the gods', 'an elephant\'s tusk'], ['Vishnu, the preserver', 'an ear'], ['the eight Vasus', 'a drum'], ['Varuna, lord of the waters', 'an empty circle, the hundred healers'], ['Aja Ekapada, the one-footed unborn', 'the front of a funeral bed'], ['Ahirbudhnya, the serpent of the depths', 'the back of a funeral bed'], ['Pushan, who brings souls home', 'a fish, or a drum']];
 const NAK_READ = {};
 const KNOT_INFO = [['Pisces into Aries', 'Revati into Ashvini'], ['Cancer into Leo', 'Ashlesha into Magha'], ['Scorpio into Sagittarius', 'Jyeshtha into Mula']];
 const MANS_READ = {};
@@ -222,6 +223,8 @@ function ringCard(sel, L) {
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   const ay = E.norm(NAT.asc.trop - NAT.asc.sid);
   if (sel.kind === 'decan') return decanCard(sel.i);
+  if (sel.kind === 'prof') return profCard(L);
+  if (sel.kind === 'cr') return cringCard(sel.i, L);
   if (sel.kind === 'nak') {
     const i = sel.i, g = ganaOf(i), held = STAR_IDS.filter(id => NAT[id] && E.nak(NAT[id].sid).i === i).map(id => `${esc(nm(id))} (pada ${E.nak(NAT[id].sid).pada})`);
     let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], ['Points here', held.join(', ') || 'none']]);
@@ -235,7 +238,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'mans') {
     const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i), w = 360 / 28;
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv([['Name', esc(MANSIONS_I(i))], ['Span (tropical)', `${posShort(i * w)} to ${posShort((i + 1) * w)}`], ['Virtues (Agrippa II.33)', esc(MANS_INFO[i][1])], ['Image (Agrippa II.46)', esc(MANS_INFO[i][2])], ['Points here', held.join(', ') || 'none']]) + `<p>${esc(msg)}</p>` + GUESS_S('mans', 'The twenty-eight mansions of Agrippa\'s table, each an equal 360°/28 (about 12° 51′) of the tropical zodiac counted from 0° Aries.'));
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat(mansSpanRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button> · <button type="button" class="linkbtn" data-manssel="${i}">Arabic station on the manazil ring</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
@@ -348,7 +351,7 @@ function wheelSVG(L) {
   const asc = L.asc == null ? 0 : L.asc;
   const ang = lon => (180 + (lon - asc)) * Math.PI / 180;
   const X = (lon, r) => cx + r * Math.cos(ang(lon)), Y = (lon, r) => cy - r * Math.sin(ang(lon));
-  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); let s = `<svg viewBox="${STW ? (S.alfonsine ? '-225 -225 1170 1170' : '-185 -185 1090 1090') : `0 0 ${W} ${W}`}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
+  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); const CRG = cringGeom(L, STW); const vbH = Math.max(STW ? (S.alfonsine ? 585 : 545) : 360, CRG ? CRG.H : 0); let s = `<svg viewBox="${f1(360 - vbH)} ${f1(360 - vbH)} ${f1(2 * vbH)} ${f1(2 * vbH)}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
   s += SERP_DEFS;
   s += `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="${rZo}" fill="var(--panel2)" stroke="var(--line2)"/><circle cx="${cx}" cy="${cy}" r="${rZi}" fill="var(--panel)" stroke="var(--line2)"/>`;
   for (let i = 0; i < 12; i++) {
@@ -362,8 +365,10 @@ function wheelSVG(L) {
   if (S.threads.serpent) s += serpentRing(L, X, Y, rZi, rZo);
   if (S.decans) s += decanRing(X, Y, rZo - 12, rZo);
   s += galPlaneTicks(L, X, Y, rZi, rZo);
-  s += antisciaTicks(L, X, Y, rZi);
+  const PRF = L.name ? profInfo(L) : null; if (PRF) s += profRingSVG(X, Y, rZi, rZo, PRF);
   if (STW) s += starsRing(L, X, Y);
+  if (CRG) s += cringSVG(L, X, Y, CRG);
+  s += antisciaTicks(L, X, Y, rZi);
   // houses
   if (L.cusps) {
     L.cusps.forEach((c, i) => {
@@ -386,7 +391,7 @@ function wheelSVG(L) {
     if (L.name === 'draconic') { A1 = posOf['n:' + a.a]; B1 = posOf['o:' + a.b]; }
     if (A1 == null || B1 == null) return;
     const hl = T.any && (T.set.has(a.aid || a.a) || T.set.has(a.b));
-    s += sw(A1, B1, a.type, T.any ? (hl ? .95 : .1) : .68, a);
+    s += sw(A1, B1, a.type, FA ? .06 : T.any ? (hl ? .95 : .1) : .68, a);
   });
   if (FA) s += figChordsSVG(FA, posOf, X, Y, rAsp);
   if (L.outer) s += angleLockSVG(L, X, Y, rAsp, rZo);
@@ -399,7 +404,7 @@ function wheelSVG(L) {
   // points
   const cw = (q, html, r) => q.p.conv ? `<g class="convg" tabindex="0" role="group" aria-label="${esc(convAria(q.p))}">${html}${convDecor(q, X, Y, r)}</g>` : html;
   if (L.outer) layoutTracks(convMerge(L.outer), outerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1), outerTracks[q.t]); });
-  layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
+  layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { if (PRF && q.p.id === PRF.id) s += profLordHalo(q, X, Y, innerTracks[q.t]); s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
   return s + `</svg>`;
 }
 // ---------- North Indian diamond ----------
@@ -436,7 +441,7 @@ function diamondSVG(L) {
       x = Math.max(16, Math.min(Sz - 16, x)); y = Math.max(16, Math.min(Sz - 16, y));
       const dim = T.any && !T.set.has(p.id), selected = S.sel && S.sel.kind === 'point' && S.sel.key === p.key, colr = ptColor(p, L, false);
       const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
-      s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}</title>`;
+      s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}${esc(ptLensTip(p))}</title>`;
       if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="17" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
       if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
       s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="12.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : colr}" stroke-width="${selected ? 2 : 1.1}"/>`;
@@ -467,13 +472,13 @@ function canvas3DHTML(L) {
   const tools = isZen
     ? `<div class="c3dtools"><span class="mono tiny gold">ZENITH DOME</span><label class="mono tiny">Diurnal scrub <span id="paranlbl">${pLbl}</span></label><input type="range" id="paranrng" min="-720" max="720" step="0.5" value="${pOff}"><button type="button" class="chip" data-act="paran-zero">Birth</button><button type="button" class="chip ${S.play3d ? 'on' : ''}" data-act="play3d">${S.play3d ? 'Pause' : 'Rotate sky'}</button><button type="button" class="chip" data-act="cam-reset">Reset view</button>${topParans ? `<span style="flex-basis:100%;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="tiny muted mono">Tight parans:</span>${topParans}</span>` : ''}</div>`
     : `<div class="c3dtools"><span class="mono tiny gold">3D ORRERY</span><button type="button" class="chip ${S.helio3d ? 'on' : ''}" data-act="helio3d">${S.helio3d ? 'Heliocentric' : 'Geocentric'}</button><button type="button" class="chip ${S.inner3d ? 'on' : ''}" data-act="inner3d">${S.inner3d ? 'Inner orbits' : 'Full + Nakshatra sphere'}</button><button type="button" class="chip ${S.apsides ? 'on' : ''}" id="apobtn3d" data-act="toggle-apo">Mandocca axes</button>${astHasHelio() ? `<button type="button" class="chip ${S.astWheel ? 'on' : ''}" data-act="ast3d" title="${S.inner3d ? 'Shown in the full view' : 'Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate'}">Asteroids</button>` : ''}<button type="button" class="chip ${S.play3d ? 'on' : ''}" data-act="play3d">${S.play3d ? 'Pause motion' : 'Animate'}</button><button type="button" class="chip" data-act="cam-reset">Reset view</button></div>`;
-  return `<div class="c3dwrap">${tools}<canvas id="sky3d" class="c3dcanvas" width="720" height="634" role="img" aria-label="${isZen ? '3D Local-Horizon Zenith Dome' : '3D Orbital Orrery'}"></canvas><div id="c3dtip" class="c3dtip" hidden></div></div>`;
+  return `<div class="c3dwrap">${tools}<canvas id="sky3d" class="c3dcanvas" width="720" height="634" role="img" aria-label="${isZen ? '3D Local-Horizon Zenith Dome' : '3D Orbital Orrery'}"></canvas><div id="c3dtip" class="c3dtip" hidden></div>${isZen ? paranLogHTML() : ''}</div>`;
 }
 function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
-  const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && tu() ? '<p class="empty" role="note">The diamond chart is drawn from the rising sign, which needs the birth time. Use the wheel, or add the time with Edit.</p>' : v === 'diamond' ? diamondSVG(L) : wheelSVG(L));
-  return `${v === 'wheel' ? figPillsHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
+  const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && tu() ? '<p class="empty" role="note">The diamond chart is drawn from the rising sign, which needs the birth time. Use the wheel, or add the time with Edit.</p>' : flatChartSVG(L));
+  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button><button type="button" data-view="south" class="${v === 'south' ? 'on' : ''}" title="South Indian chart">South</button><button type="button" data-view="east" class="${v === 'east' ? 'on' : ''}" title="East Indian chart">East</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;
@@ -599,6 +604,7 @@ function drawZenith3D(ctx, W, H) {
   // HUD stamp
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
   ctx.fillText(`LST ${(E.eclToHor(0, 0, dt, lat, lng).lst / 15).toFixed(2)}h · ${dt.toISOString().slice(0, 19).replace('T', ' ')} UT`, 12, H - 12);
+  paranOverlay(ctx, sph, dt);
 }
 function scaleAU(r, innerOnly) {
   if (innerOnly) return Math.min(1.15, r / 1.75);

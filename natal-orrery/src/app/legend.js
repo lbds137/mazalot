@@ -1,0 +1,23 @@
+// ---------- v6.20 Legend: what each toggle does ----------
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-legend]'); if (!t) return; S.legendOpen = !S.legendOpen; REFOCUS = '[data-legend]'; render(); });
+function legendHTML() {
+  const row = (name, what, note) => `<tr><th scope="row">${name}</th><td>${what}${note ? ` <span class="tiny muted">(${note})</span>` : ''}</td></tr>`;
+  const thr = Object.keys(THREADS).map(t => row(`<span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}`, THREAD_INFO[t] || '', 'coloured rings on its points; the Threads tab gives the full account')).join('');
+  const chips = [
+    ['Shakta', 'The lens for deity names, saved in this browser. Shakta lens (on, the default): every nakshatra has its goddess (Bharani Kalaratri, Mula Mahakali, Revati Annapurna), the deities of the varga portions take their Devi forms (D10 Indra becomes Aindri, D60 Kalarupa becomes Mahakali), and each graha, node and the Lagna has its Mahavidya (Saturn Kali, Moon Bhuvaneshvari). Classical Vedic lens (off): the Vedic star deities, the varga deities as the texts give them, and the graha deities of Brihat Parashara Hora Shastra 3.18 (Sun Agni, Moon Varuna, Mars Skanda, Mercury Vishnu, Jupiter Indra, Venus Shachi, Saturn Brahma; Rahu Kala and Ketu Chitragupta from the navagraha puja). The Nityas, the Extended reading and the devata map belong to the Shakta lens only. The badge under the wheel names the lens in use; each press lights up in gold every name it changed on the current view.', 'Advanced; names show in Positions, point cards, Inspector, Jyotish, Panchanga, Your layer and point hover text'],
+    ['All points', 'Adds the interpolated and true Black Moons and the mean nodes. By default the wheel shows the mean Black Moon and the true nodes. When two or three versions of a point fall within 3°, one glyph with a dot per version is drawn; hover or focus shows each degree.', ''],
+    ['Lots', 'Hellenistic Lots: Fortune, Spirit, Eros and Necessity.', 'Advanced; needs the birth time'],
+    ['Asteroids', 'Chiron, 1181 Lilith, Kaali and Hekate on the wheels and in Orrery 3D.', 'Advanced; needs the optional asteroid file'],
+    ['Decans', 'A ring of the 36 decans with their minor tarot cards and Chaldean rulers.', 'Advanced'],
+    ['Profection', 'The sign of the current profected year, outlined in gold with the ages of the next twelve years; the year\'s time lord is circled and the month\'s sign marked in violet.', 'Advanced; needs the birth time'],
+    ['Antiscia', 'Mirror points across the solstice axis (antiscia) and the equinox axis (contra-antiscia) as faint ticks on the tropical wheel, with a table of mirrors, parallels and out-of-bounds planets under Positions.', 'Advanced'],
+    ['Outer ring', 'One cultural ring outside the zodiac: Arabic manazil, Chinese Xiu, Egyptian decans or the MUL.APIN paths. Click a slice for its card. Ring frame sets the manazil and decan rings in the tropical or sidereal zodiac.', 'Advanced'],
+    ['Apsides', 'Planetary aphelia, the Sun\'s apogee (mandoccas) and the apsidal skeleton.', 'Advanced'],
+    ['Alfonsine', 'Stars of the Alfonsine Tables and the twelve classical zodiac constellations around the wheel.', 'Advanced'],
+    ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal and composite layers'],
+    ['Chart style', 'Wheel, the North Indian Diamond, the South and East Indian charts, and the Zenith 3D and Orrery 3D views; SVG and PNG save the drawing.', 'the 3D views are Advanced'],
+    ['Simple / Advanced', 'Simple keeps the core chart and adds the Start here guide; Advanced adds the divisional layers, the 3D views and the Jyotish, Your layer, Pro math, Alfonsine and World tabs.', ''],
+    ['Sealed mode', 'Hides the birthplace, private notes and personal panels for sharing; exports made in it leave out the place and round the coordinates.', '']
+  ].map(c => row(...c)).join('');
+  return `<div id="legendpanel" class="card legend" role="region" aria-label="Legend"><h3>Legend</h3><h4>Threads</h4><div class="tw"><table><tbody>${thr}</tbody></table></div><h4>Wheel toggles</h4><div class="tw"><table><tbody>${chips}</tbody></table></div>${GUESS_S('lens', 'The Shakta lens maps each Vedic name to a Devi form through this page\'s Shakta tables. The Classical lens shows the names as the texts give them; the ishta tally counts whichever names the lens shows, by the same rules.')}</div>`;
+}
