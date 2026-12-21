@@ -175,7 +175,7 @@ function notesEditorHTML() {
   const layerKey = S.layer, ptId = S.sel && S.sel.kind === 'point' ? S.sel.id : null;
   return `<div class="card notescard" role="region" aria-label="Edit notes and sealed commentary">
     <h3>Notes & Sealed Commentary · ${esc(CUR.name || 'Unnamed')}</h3>
-    <p class="small muted">Public notes export normally. <strong>Sealed commentary</strong> stays strictly local and is stripped automatically whenever <em>Public mode</em> or <em>Export Public</em> is used.</p>
+    <p class="small muted">Notes, <strong>sealed commentary</strong> included, travel only in a private export: Export with <em>Public mode</em> off, or <em>Export Full Backup</em>. <em>Public mode</em> and <em>Export Public</em> leave out every note and the chart's name.</p>
     <div class="ngrid">
       <div><label for="nt-overview">Overview note (public)</label><textarea id="nt-overview">${esc(noteOf('overview'))}</textarea></div>
       <div><label for="nt-layer">Active layer note: ${esc(LAYERS[layerKey].label)} (key: ${esc(layerKey)})</label><textarea id="nt-layer" data-nkey="${esc(layerKey)}">${esc(noteOf(layerKey))}</textarea></div>

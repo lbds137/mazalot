@@ -98,5 +98,10 @@ const scrubStart = page.indexOf('function aiScrub('), scrub = scrubStart >= 0 ? 
 check('AI scrub reads the partner through partnerPick() only', /const prec = partnerPick\(\);/.test(scrub) && !/partnerRec\(|partnerBundle\(|S\.partnerId\s*=/.test(scrub));
 check('partnerRec() picks through partnerPick()', /function partnerRec\(\) \{\s*const p = partnerPick\(\);/.test(page));
 
+// (i) a public chart file carries no name and no notes, in its contents or its file name
+// (src/app/01-state-and-chart.js chartToFile and exportCurrent; export-full keeps both)
+check('public export drops the name and every note', /name: pub \? '' : rec\.name \|\| ''/.test(page) && /if \(!pub && rec\.notes && /.test(page));
+check('public export file name leaves the chart name out', /const slug = pub \? 'chart-public' :/.test(page));
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

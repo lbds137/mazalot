@@ -252,16 +252,11 @@ function chartToFile(rec, forcePublic) {
     lng: pub ? Math.round(rec.lng * 2) / 2 : rec.lng
   };
   if (rec.place && !pub) birth.place = rec.place;
-  const o = { format: 'orrery-chart', version: 2, name: rec.name || '', birth };
+  // A public file carries no name and no notes: public mode hides every note on screen, and the
+  // name would identify the person. The full backup (export-full) keeps both.
+  const o = { format: 'orrery-chart', version: 2, name: pub ? '' : rec.name || '', birth };
   if (pub || rec.redact) o.redact = true;
-  if (rec.notes && Object.keys(rec.notes).length) {
-    const clean = {};
-    for (const [k, v] of Object.entries(rec.notes)) {
-      if (pub && /^(sealed|private)(_|$)/i.test(k)) continue;
-      clean[k] = v;
-    }
-    if (Object.keys(clean).length) o.notes = clean;
-  }
+  if (!pub && rec.notes && Object.keys(rec.notes).length) o.notes = { ...rec.notes };
   if (!pub) { const dm = (store.get('devmap', {}) || {})[rec.id]; if (dm && typeof dm === 'object' && Object.keys(dm).length) o.devmap = dm; }
   return JSON.stringify(o, null, 2) + '\n';
 }
@@ -286,7 +281,8 @@ function importText(text, asPartner) {
 function exportCurrent(forcePublic) {
   if (!CUR) return;
   const pub = !!(forcePublic || S.redact);
-  const slug = ((CUR.name || 'chart').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chart') + (pub ? '-public' : '');
+  // The public file's name leaves the chart name out, as its contents do.
+  const slug = pub ? 'chart-public' : ((CUR.name || 'chart').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chart');
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([chartToFile(CUR, pub)], { type: 'application/json' }));
   a.href = url; a.download = slug + '.orrery.json';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
