@@ -3,7 +3,7 @@
   --text:#e6e4ef; --muted:#9a9cb4; --faint:#8387a3; --ctl:#7d83ab; --ongold:#14110a; color-scheme:dark;
   --gold:#e6c35c; --gold2:#b8962e; --rose:#f0597a; --teal:#2fe0c0; --violet:#c58cf5; --blue:#6fa8ff;
   --fire:#f07a5a; --earth:#c9b26a; --air:#8fc3ff; --water:#58d1c9;
-  /* planet colours drawn on the themed map: color-mix(planet var(--planet-mix), var(--planet-mix-to)) keeps lines at 3:1 or more on sea and land */
+  /* planet colours drawn on the themed map: color-mix(planet var(--planet-mix), var(--planet-mix-to)) keeps --planet-mix of the planet colour (light: 35% with black; dark: 70% with white), which holds lines at 3:1 or more on sea and land, drawn at their .9 opacity */
   --planet-mix:70%; --planet-mix-to:#ffffff;
   --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif; --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   --glyph:'Segoe UI Symbol','Noto Sans Symbols 2','Noto Sans Symbols','Apple Symbols','DejaVu Sans',sans-serif;
