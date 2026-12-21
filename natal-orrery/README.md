@@ -1,4 +1,64 @@
-# Natal Orrery: source
+# Natal Orrery
+
+One self-contained page, `dist/Natal_Orrery.html`: open it in a browser, enter birth data, and it draws the chart wheel with its layers (tropical, sidereal, draconic, divisional charts, transits, progressions, solar return) and the panels around it. The place search and the chart maths run in the page, offline. The one thing that talks to the network is the optional AI reading, which sends the reading text and your API key to the provider you pick. This file describes how the page behaves; each statement was checked against the source in this folder.
+
+Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
+
+## Using it
+
+- **Birth form.** Name (optional), birth date (1800 to 2100), birth time (24-hour local clock, seconds optional) and the birthplace. Type a town or city and pick a match; the coordinates and time zone are filled in, and "change" under Time zone reveals the zone name. A line under the form shows the universal time it will use, daylight saving included. A local time the clocks skipped is rejected; a time that happens twice is flagged and the first is used.
+- **Can't find your town?** Open that section and paste coordinates into the one field: `48.86, 2.35`, `48.86N 2.35E`, `48°51′N 2°21′E`, a Google Maps link. The time zone is taken from the nearest town in the list (the page says which, and how far); fix it with "change" if it is wrong. Separate latitude and longitude boxes (north and east positive) and a place-name box sit in the same section.
+- **Unknown birth time.** Tick "I don't know the birth time". The chart uses 12:00 local time and is marked time-unknown. The rising sign, houses and Midheaven are hidden (the page also warns that the Moon's exact degree and nakshatra pada are unreliable without a time), the layers that need an exact time (D10 and finer, and the solar return) are greyed out and marked "(needs time)", and a note at the top says so. Edit the chart later to add the time.
+- **Charts.** Save as many as you like; they live in this browser's localStorage and nowhere else. Saving a chart with the name of an existing one (by form or by import) replaces it. The header has a chart picker plus New, Edit, Notes, Export, Import, Paste JSON, Public mode and Delete; Delete asks first. You can also drop a chart file anywhere on the page.
+- **Solar return.** The year box runs from the birth year to the birth year plus 100.
+- **Colour theme.** Dark, Light or System, kept in the browser; the default is Dark.
+
+### On a phone (640 px wide or narrower)
+
+The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". The thread toggles collapse into one "Threads: N on" button.
+
+## Chart file format
+
+Export writes, and Import, Paste JSON and drag-and-drop read, one JSON file (named `<chart name>.orrery.json`):
+
+```json
+{
+  "format": "orrery-chart",
+  "version": 2,
+  "name": "Example (made-up data)",
+  "birth": {
+    "date": "2001-07-15",
+    "time": "14:30",
+    "tz": "America/Chicago",
+    "lat": 41.8781,
+    "lng": -87.6298,
+    "place": "Example city"
+  },
+  "notes": { "overview": "Free text shown on the overview." }
+}
+```
+
+- `format` must be `"orrery-chart"`. Export writes `version` 2; the page reads 1 and 2.
+- `name` is optional (up to 120 characters). `birth.date` is `YYYY-MM-DD`, years 1800 to 2100. `birth.time` is `HH:MM` or `HH:MM:SS` local time, or `null` when the birth time is unknown. `birth.tz` is an IANA zone name. `birth.lat` and `birth.lng` are numbers (degrees, north and east positive). `birth.place` is optional (up to 200 characters).
+- `notes` is optional: an object of text values (each up to 20,000 characters, at most 500 entries). The page reads these keys: a point id (`sun`, `moon`, `mercury`, `venus`, `mars`, `jupiter`, `saturn`, `uranus`, `neptune`, `pluto`, `lilith`, `true_lilith`, `ascendant`, `midheaven`, `north_node`, `south_node`, `mean_node`, `mean_south_node`; the page's internal ids such as `asc` or `node_true` also work), `house1` to `house12`, `overview`, a layer id (`tropical`, `sidereal`, `draconic`, `D2` to `D144`, `transits`, `progressed`, `return`), the thread notes `lilith_thread`, `serpent_thread` and `mother_thread`, and sealed commentary, `sealed` (for the overview) or `sealed_<key>`. Sealed commentary, like every note, is hidden in Public mode.
+- Two optional extras, `devmap` and `chakramap` (your own deity names for the Jyotish tab's extended reading, and your own chakra assignments), travel in a private export. A file with `"redact": true` opens in Public mode.
+- **Public export.** Public mode, or "Export Public", writes a file with no name, no place and no notes, the birth moment converted to UTC and the coordinates rounded to the nearest half degree, and `"redact": true`. "Export Full Backup JSON" (in the Notes panel) always writes everything.
+- Notes are shown as plain text only. Nothing from a file is executed or inserted as HTML, and a file that fails validation is rejected with a message and changes nothing.
+- `example-chart.json` in this folder is a made-up chart to try Import with.
+
+## Accuracy
+
+- Planet positions come from Astronomy Engine. `node check/cmp.js` compares Lilith against a Swiss Ephemeris reference set (`check/ref.json`, neutral dates, 754 dates over 1900 to 2100) and exits nonzero past its limits; CI runs it.
+- Measured by that run, maximum difference from Swiss Ephemeris: mean Lilith 0.32′, true Lilith 11.34′ (mean 3.46′; true Lilith is osculating, computed from the Moon's instantaneous orbit, so it is limited by the Moon model), interpolated Lilith 47.82′ (not gated; backlog TASK-26).
+- Placidus houses are undefined near and beyond the polar circles. There the page falls back to whole-sign houses from the rising sign and says so in the wheel caption. In a run of the engine, 66° N still gave Placidus on 21 June and 21 December, 67° N fell back on 21 December and 70° N on 21 June; the latitude where it flips depends on the date. Mid-latitudes such as 44° are unaffected.
+- The solar return is found from the natal Sun longitude, not from a calendar date. For a birth near 1 January the year box can name the neighbouring year: in a run of the engine, a birth on 1 January and one on 31 December each gave a return dated in the year before or after the one asked for.
+- Lahiri ayanamsa; the sidereal and divisional layers use whole-sign houses.
+
+## Place list
+
+The offline place search uses the GeoNames `cities15000` data set, licensed CC BY 4.0 (<https://www.geonames.org/>); the page credits it in its footer. The list is fetched at build time only and embedded in the page, which never fetches it. It holds 25,566 places with a population of at least 22,000, each as name, region, country, time zone, and latitude and longitude rounded to 0.01 degree (about 1 km), about 0.97 MB in `src/data/cities.js`. Names are GeoNames' main names, so a place is found under that name ("Munich", not "München"). Towns below the cutoff are not in the list: use "Can't find your town?". To rebuild or change the cutoff, see `build-cities.py` under Layout.
+
+## Building from source
 
 The page ships as one offline HTML file. This folder holds the same page split into readable pieces, and a small build script that joins them back together.
 

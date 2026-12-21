@@ -7,7 +7,7 @@ const page = fs.readFileSync(file, 'utf8');
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
 
-// Window from a match to the end of its tag or attribute string (as orrery/check/static.js): the scan
+// Window from a match to the end of its tag or attribute string (the same rule the plain orrery's check used): the scan
 // skips ${...} interpolations by brace depth and stops at the first '>' or backtick outside one.
 const winEnd = (from) => {
   for (let i = from, depth = 0; i < page.length; i++) {

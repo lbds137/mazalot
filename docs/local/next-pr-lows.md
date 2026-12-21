@@ -7,12 +7,6 @@ history is in git.)
 
 ## Open
 
-- PR #92 round 2 (natal-orrery/build-cities.py, check/static.js), three lows not folded: (a) `check/static.js:10` still
-  says "(as orrery/check/static.js)", a file that is gone; (b) `build-cities.py` checks `--target` and its markers after
-  the GeoNames fetch and list build, so a bad target downloads first: move the checks above the first `get()`;
-  (c) the usage line's `--target src/data/cities.js` resolves against the cwd, not the script: say so or show the
-  repo-root path.
-
 - PR #92 review low: `pages.yml`'s freshness step runs `git diff --exit-code` on the one dist file, while
   `natal-orrery-fresh` in `ci.yml` also checks `git status --porcelain -- natal-orrery/dist`. Harmless today (CI runs
   on the same commit); align them the next time `pages.yml` is touched.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the offline birthplace list for the natal orrery from GeoNames cities15000 (CC BY 4.0).
 
-Usage: python3 build-cities.py [--min-pop N] [--target src/data/cities.js] [--dry]
+Usage: python3 build-cities.py [--min-pop N] [--target FILE] [--dry]
+--target defaults to src/data/cities.js beside this script; a path you give is resolved from the current directory.
 (--html is the old name of --target and still works.) Run `node build.mjs` afterwards to rebuild the page.
 
 Fetches cities15000.zip, admin1CodesASCII.txt and countryInfo.txt from
@@ -27,6 +28,12 @@ def opt(name, default):
 min_pop = int(opt('--min-pop', 22000))
 target = os.path.abspath(opt('--target', opt('--html', os.path.join(here, 'src', 'data', 'cities.js'))))  # --html: old name of --target
 dry = '--dry' in args
+
+# Check the target before any download, so a wrong path fails at once instead of after the network fetch.
+if not os.path.isfile(target): sys.exit('target not found: ' + target)
+src = open(target, encoding='utf-8').read()
+pat = re.compile(r'/\*CITIES-BEGIN\*/.*?/\*CITIES-END\*/', re.S)
+if not pat.search(src): sys.exit('markers not found in ' + target)
 
 def get(name):
     with urllib.request.urlopen(BASE + name, timeout=120) as r:
@@ -74,10 +81,6 @@ js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 block = '/*CITIES-BEGIN*/window.CITIES=' + js + ';/*CITIES-END*/'
 print('cities: %d (min population %d), zones %d, regions %d, countries %d, bytes %d'
       % (len(out), min_pop, len(zones), len(regions), len(countries), len(block.encode('utf-8'))))
-if not os.path.isfile(target): sys.exit('target not found: ' + target)
-src = open(target, encoding='utf-8').read()
-pat = re.compile(r'/\*CITIES-BEGIN\*/.*?/\*CITIES-END\*/', re.S)
-if not pat.search(src): sys.exit('markers not found in ' + target)
 if dry:
     print('dry run: nothing written; target and markers found in', target)
     sys.exit(0)
