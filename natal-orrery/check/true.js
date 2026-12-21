@@ -3,7 +3,7 @@
 // Usage: node check/true.js [ref.json]   (default: ref.json beside this file)
 const E = require('./engine.js'), ref = require(process.argv[2] || './ref.json'), A = E.A, r2d = 180 / Math.PI;
 const diff = (a, b) => ((a - b + 540) % 360) - 180, norm = x => ((x % 360) + 360) % 360;
-const GM_E = 398600.4418, GM_M = 4902.800, AU = 149597870.7, D = 86400;
+const GM_E = 398600.4418, GM_M = 4902.800066, AU = 149597870.7, D = 86400;
 function osc(t, mu, mode) {
   let p, v;
   if (mode === 'fd') { const h = 1 / 1440; const f = d => A.GeoMoon(t.AddDays(d)); const a = f(-h), b = f(h), c = f(0); p = c; v = { x: (b.x - a.x) / (2 * h), y: (b.y - a.y) / (2 * h), z: (b.z - a.z) / (2 * h) }; }

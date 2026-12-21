@@ -6,6 +6,7 @@ const src = path.join(__dirname, '..', 'src');
 const astronomy = require(path.join(src, 'engine', 'astronomy-engine.js'));
 const code = fs.readFileSync(path.join(src, 'chart', 'chart.js'), 'utf8');
 const mod = { exports: {} };
-const req = id => id === './astronomy.node.js' ? astronomy : Module.createRequire(path.join(src, 'chart', 'chart.js'))(id);
+const outer = Module.createRequire(path.join(src, 'chart', 'chart.js'));
+const req = id => id === './astronomy.node.js' ? astronomy : outer(id);
 new Function('module', 'exports', 'require', code)(mod, mod.exports, req);
 module.exports = mod.exports;
