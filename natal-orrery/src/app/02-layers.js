@@ -33,10 +33,15 @@ const LAYERS = {
   synastry: { label: 'Synastry', group: 'Relationship', desc: 'Bi-wheel comparison: active chart (inner ring) against the chosen partner chart (outer ring), with arcsecond cross-aspects, house overlays, and Vedic karaka / gana locks.' },
   composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart.' }
 };
-function partnerRec() {
+// The partner a relationship layer shows: the saved pick when it is still another chart,
+// else the first other chart. Read-only, so the AI scrub withholds the same person.
+function partnerPick() {
   if (!CUR || CHARTS.length < 2) return null;
-  let p = CHARTS.find(c => c.id === S.partnerId && c.id !== CUR.id);
-  if (!p) { p = CHARTS.find(c => c.id !== CUR.id) || null; if (p) S.partnerId = p.id; }
+  return CHARTS.find(c => c.id === S.partnerId && c.id !== CUR.id) || CHARTS.find(c => c.id !== CUR.id) || null;
+}
+function partnerRec() {
+  const p = partnerPick();
+  if (p && p.id !== S.partnerId) S.partnerId = p.id;
   return p;
 }
 function partnerBundle() {
