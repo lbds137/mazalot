@@ -83,6 +83,9 @@ jobs:
       run: node check/static.js
       working-directory: orrery
 
+    - name: zonedToUtc picks the first occurrence of a repeated clock time (both pages)
+      run: node orrery/check/tz.js
+
   natal-orrery-fresh:
     runs-on: ubuntu-latest
     timeout-minutes: 5

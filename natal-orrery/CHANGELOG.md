@@ -33,6 +33,10 @@ AI reading providers (Nevae):
 - Each provider has one line on its free limits and on whether it may keep prompts or train on them, as its own pages state them (December 2026).
 - Cloudflare's API refuses requests from web pages (CORS), so its line says so and it cannot be used from the page; a Worker or AI Gateway that allows browser requests can be entered under Custom.
 - "Remember the key" stays unticked until a key is remembered. The scrub and the note on what is sent are unchanged.
+
+Fix:
+- A birth time that happens twice on the clock night of a DST fall-back (Berlin 02:30 on 2024-10-27, Sydney 02:30 on 2024-04-07) now resolves to the first occurrence, as the form says; east of UTC it used to pick the second. New York was already right. The plain orrery page has the same fix.
+
 ## 4.43+mazalot.1
 Mazalot's build of Nevae's 4.43. The `+mazalot.N` suffix marks changes made in this repository, so her own numbering stays hers.
 - Browser storage moved from the `orrery.` prefix to `natal-orrery.` (theme bootstrap included), so this page and Mazalot's older `orrery/` page no longer read each other's saved data on the same origin. Charts saved under the old prefix are not copied across. (Nevae, #51)
