@@ -254,7 +254,9 @@ document.addEventListener('input', ev => {
     if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     else {
       const wz = document.querySelector('.wzoom');
-      if (wz && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); } // with the time unknown the diamond pane holds a note, not a chart
+      // With the time unknown the diamond pane holds a note, not a chart.
+      const showsChart = !(S.view === 'diamond' && tu());
+      if (wz && showsChart) { const L = layer(); wz.innerHTML = S.view === 'diamond' ? diamondSVG(L) : wheelSVG(L); }
     }
     return;
   }
