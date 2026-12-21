@@ -1,6 +1,9 @@
 const TABS = [['inspect', 'Inspector'], ['positions', 'Positions'], ['aspects', 'Aspects'], ['synastry', 'Synastry'], ['threads', 'Threads'], ['alfonsine', 'Alfonsine'], ['timing', 'Timing'], ['jyotish', 'Jyotish'], ['yours', 'Your layer'], ['pro', 'Pro math'], ['reading', 'Reading']];
 const LAYER_GROUPS = ['Natal', 'Divisional', 'Timing', 'Relationship'];
 const layerOrder = () => LAYER_GROUPS.filter(g => S.advanced || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => k));
+const visibleTabs = () => S.advanced ? TABS : TABS.filter(t => !ADV_TABS.includes(t[0]));
+// A selection made from another tab remembers that tab and the page scroll, for the card's "Back to <tab>".
+function noteBack(sel0, tab0) { if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY }; }
 function stepLayer(d) { const en = layerOrder().filter(k => !TU_OFF(k)), i = en.indexOf(S.layer), n = en[i + d]; if (n) { S.layer = n; S.sel = null; } }
 function layerBar() {
   const en = layerOrder().filter(k => !TU_OFF(k)), i = en.indexOf(S.layer);
@@ -30,7 +33,7 @@ function threadsPanel() {
 function chartRender(app) {
   if (!S.advanced) { if (LAYERS[S.layer] && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical'; if (['zenith3d', 'orrery3d'].includes(S.view)) S.view = 'wheel'; }
   const L = layer();
-  const tabs = S.advanced ? TABS : TABS.filter(t => !ADV_TABS.includes(t[0]));
+  const tabs = visibleTabs();
   if (!tabs.find(t => t[0] === S.tab)) S.tab = 'inspect';
   const group = g => !S.advanced && g === 'Divisional' ? '' : `<div class="lg"><span class="lab">${g}</span>${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k, v]) => TU_OFF(k) ? `<button class="chip off" data-layer="${k}" aria-disabled="true" title="Needs the birth time">${v.label} (needs time)</button>` : `<button class="chip ${S.layer === k ? 'on' : ''}" data-layer="${k}" aria-pressed="${S.layer === k}">${v.label}</button>`).join('')}</div>`;
   const timing = ['transits', 'progressed', 'solararc', 'return'].includes(S.layer);
@@ -78,7 +81,7 @@ document.addEventListener('click', ev => {
   else if (t.dataset.ysub) { S.ysub = t.dataset.ysub; REFOCUS = '[data-ysub="' + t.dataset.ysub + '"]'; }
   else if (t.dataset.jsub) { S.jsub = t.dataset.jsub; REFOCUS = '[data-jsub="' + t.dataset.jsub + '"]'; }
   else if (t.dataset.layer) { if (TU_OFF(t.dataset.layer)) { S.msg = 'That chart needs the birth time. Press Edit to add it.'; } else { S.layer = t.dataset.layer; S.sel = null; } }
-  else if (t.dataset.tab) { S.tab = t.dataset.tab; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; }
+  else if (t.dataset.tab) { S.tab = t.dataset.tab; S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; }
   else if (t.dataset.thread) { S.threads[t.dataset.thread] = !S.threads[t.dataset.thread]; if (MOB()) REFOCUS = '[data-thread="' + t.dataset.thread + '"]'; }
   else if ('thrtoggle' in t.dataset) { S.thrOpen = !S.thrOpen; REFOCUS = '[data-thrtoggle]'; }
   else if (t.dataset.layerstep) { stepLayer(+t.dataset.layerstep); REFOCUS = '[data-layerstep="' + t.dataset.layerstep + '"]'; }
@@ -119,7 +122,7 @@ document.addEventListener('click', ev => {
     S.paranMin = parseFloat(t.dataset.paranjump) || 0;
     S.view = 'zenith3d'; S.play3d = false;
   }
-  if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY };
+  noteBack(sel0, tab0);
   if (t.dataset.tab || S.tab !== tab0) KEEP = '.tabs';
   else if (t.dataset.layerstep) KEEP = '[data-layerstep="' + t.dataset.layerstep + '"]';
   else if (t.dataset.layer) KEEP = '[data-layer="' + t.dataset.layer + '"]';
@@ -144,7 +147,7 @@ document.addEventListener('keydown', ev => {
     const found = document.querySelectorAll(again), to = found[nth] || found[0];
     // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the card's Back
     // button, else its Close button, else the selected tab, which names the context.
-    if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('[data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
+    if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('.pane [data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
     const body = to.matches('tr.click') && to.closest('tbody');
     if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
     to.focus({ preventScroll: true });

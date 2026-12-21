@@ -87,7 +87,7 @@ function sidLabel(sid) { const n = E.nak(sid); return `${posShort(sid)} · ${n.n
 // ---------- inspector ----------
 // The bar over a selected card: "Back to <tab>" when the selection was made from another tab, and Close.
 function selBar() {
-  const b = S.back && TABS.find(x => x[0] === S.back.tab);
+  const b = S.back && visibleTabs().find(x => x[0] === S.back.tab); // a tab Advanced has hidden is no Back target
   return `<div class="selbar">${b ? `<button type="button" class="chip" data-selback>← Back to ${b[1].toLowerCase()}</button>` : ''}<button type="button" class="chip" data-selclose aria-label="Close: show the chart overview">✕ Close</button></div>`;
 }
 function inspector(L) {

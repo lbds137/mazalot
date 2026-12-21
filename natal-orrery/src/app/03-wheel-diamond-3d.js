@@ -790,7 +790,7 @@ function mount3DCanvas() {
     dragging = false;
     if (moved < 5) {
       const { best } = hitAt(ev);
-      if (best && best.sel) { S.sel = best.sel; S.tab = 'inspect'; persist(); render(); }
+      if (best && best.sel) { const tab0 = S.tab, sel0 = S.sel; S.sel = best.sel; S.tab = 'inspect'; noteBack(sel0, tab0); persist(); render(); }
     }
   });
   cv.addEventListener('pointerleave', () => { if (tip) tip.hidden = true; });
