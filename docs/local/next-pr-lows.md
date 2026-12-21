@@ -67,6 +67,11 @@ history is in git.)
 - PR #46 round 1 (ephe tests, optional nit): the curl stub depends on `base64 -d` (GNU
   coreutils; macOS 13+, older BSD userlands use -D); writing the payload to a fixture file
   the stub `cp`s to the -o target removes the dependency — matters only off Linux/distrobox.
+- PR #59 round 2 (natal bridge): the refocus finds its target by `nth` among matches counted
+  before the click, so a render that adds or removes an earlier table holding the same star
+  (the `ringCard` star list, the point card's Alfonsine table) can land focus on an
+  equivalent row in another table; scope the second lookup to the original row's table
+  (natal-orrery/src/app/04-tabs-render-events.js:136).
 
 (Folded from this list: PR #15's scan_events dedupe key, docstring touch caveat and the
 polar-houses value pin — shipped in the TASK-10 PR; PR #20 round 2's eclipses-CLI wraps —

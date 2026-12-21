@@ -137,7 +137,9 @@ document.addEventListener('keydown', ev => {
     const nth = [...document.querySelectorAll(again)].indexOf(t);
     ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
     const found = document.querySelectorAll(again), to = found[nth] || found[0];
-    if (!to) return; // gone from the page: focus stays where the render put it
+    // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the selected tab,
+    // which sits just before the pane the inspector now fills (past the tab strip's other buttons).
+    if (!to) { const tab = document.querySelector('[role="tab"][aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); return; }
     const body = to.matches('tr.click') && to.closest('tbody');
     if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
     to.focus({ preventScroll: true });
