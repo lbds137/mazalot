@@ -20,8 +20,9 @@ The natal page's checks read the built page's text only (`natal-orrery/check/sta
 - `layer()` under unknown birth time (`tu()`), for every layer including composite with no partner loaded: no cusps, no ascendant, and no caption containing "whole sign from" (PR #56, two review rounds on exactly these sites).
 - `aiScrub`: written-out dates (`fdate`/`fdt` forms), the partner's name, place, date, time and zone withheld; the scrub must not change `S.partnerId` (PR #53 and its follow-up).
 - This is the test PR #53's review asked for (low 1): a later change to `fdate`'s options (for example `month: 'long'`) or to the scrub's date regex would let birth-revealing dates through silently.
+- `chartToFile(rec, true)` for a record with a name and notes: no name value and no `notes` key in the public file (PR #65's review, low 4). This replaces PR #65's two text checks in `check/static.js` section (i).
 
-- The runtime pin replaces two text checks from PR #62 (`natal-orrery/check/static.js`, section (h)), which its review flagged as brittle: they match exact source text (a renamed local or a guard before the call fails them), and the scrub's body slice ends at the next column-0 `function`, so a nested declaration would hide the rest of the body from the negative check. Keep or drop them once the runtime checks land.
+The runtime pin replaces two text checks from PR #62 (`natal-orrery/check/static.js`, section (h)), which its review flagged as brittle: they match exact source text (a renamed local or a guard before the call fails them), and the scrub's body slice ends at the next column-0 `function`, so a nested declaration would hide the rest of the body from the negative check. Keep or drop them once the runtime checks land.
 
 PR #64's review raised four scrub gaps for this tier to pin, and to fix wherever a pin fails (`natal-orrery/src/panels/ai-reading.js`; checked against the code, not runtime-confirmed):
 - `recKill(CUR, BIRTH.date)` passes no `CUR.tz`, while the partner's call does (ai-reading.js:25), so the scrub may miss the birth date in the zone the page shows it in.
@@ -35,7 +36,7 @@ Runs in CI beside `natal-orrery-fresh`. The DOM-level keyboard-bridge tests stay
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A node check loads the chart and panel code without a browser and runs in CI
-- [ ] #2 It pins layer() under tu() for all layers, composite with no partner included
+- [ ] #2 It pins layer() under tu() for all layers, composite with no partner included, and chartToFile's public output
 - [ ] #3 It pins aiScrub's withheld fields and its read-only partner lookup
 - [ ] #4 PR #64's four scrub gaps are each pinned, and fixed where a pin fails
 <!-- AC:END -->

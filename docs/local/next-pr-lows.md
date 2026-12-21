@@ -89,8 +89,10 @@ history is in git.)
   night-sky box, a light beige rim in the light theme; a fixed dark border (e.g. `#23263b`)
   would match the box.
 - PR #63 escaping read (natal pro-math panel): `PRO.ptr` and `PRO.horb` come back from
-  localStorage and reach innerHTML unescaped; coerce both with `Number()` where they are
-  restored (natal-orrery/src/panels/pro-math.js:122,154). Only the page's own storage feeds them.
+  localStorage and reach innerHTML unescaped (the sinks: natal-orrery/src/panels/pro-math.js:122,154);
+  coerce the numeric `PRO` fields with `Number()` at the restore, `Object.assign` at pro-math.js:2,
+  which also covers the other numeric uses (:105, :110, :156-158). Only the page's own storage
+  feeds them (PR #66 review corrected the site).
 - PR #63 escaping read (natal state restore): the keys `S` restores are named one by one, but
   their values are not checked (a `layer` that is not in `LAYERS`, a `tab` that no longer
   exists, extra keys merged into `threads`), so a stale or hand-edited value can break a render
