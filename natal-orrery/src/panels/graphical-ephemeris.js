@@ -30,7 +30,7 @@ function ephPane() {
   const nat = BASE.filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'mc'))).map(id => ({ id, lon: sid ? NAT[id].sid : NAT[id].trop }));
   let s = `<svg viewBox="0 0 ${W} ${H}" class="jysvg ephsvg" role="group" aria-label="Graphical ephemeris: transiting longitudes from ${esc(fdate(new Date(t0), tz))} to ${esc(fdate(new Date(t1 - 864e5), tz))}, ${sid ? 'sidereal' : 'tropical'}">`;
   // sign grid
-  for (let k = 0; k <= 12; k++) { const y = Y(k * 30); s += `<line x1="${L0}" x2="${W - R0}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--line)" stroke-width="1"/>`; if (k < 12) s += `<text x="${W - R0 + 4}" y="${f1(Y(k * 30 + 15) + 4)}" class="g" style="font-size:12px;fill:var(--muted)">${SG[k]}</text>`; }
+  for (let k = 0; k <= 12; k++) { const y = Y(k * 30); s += `<line x1="${L0}" x2="${W - R0}" y1="${f1(y)}" y2="${f1(y)}" stroke="var(--line)" stroke-width="1"/>`; if (k < 12) s += `<text x="${W - R0 + 4}" y="${f1(Y(k * 30 + 15) + 4)}" class="g" style="font-size:12px;fill:var(--muted)">${SG[k]}&#xFE0E;</text>`; }
   // month ticks
   const d0 = new Date(t0), nM = Math.round((t1 - t0) / (30.44 * 864e5)), every = nM > 24 ? 6 : nM > 12 ? 2 : 1;
   for (let m = 0; m <= nM; m++) { const t = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + m, 1); if (t > t1) break; const x = X(t); s += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${T0}" y2="${T0 + PH}" stroke="var(--line)" stroke-width="${m % every ? .4 : 1}"/>`; if (m % every === 0 && m < nM) s += `<text x="${f1(x + 3)}" y="${T0 - 8}" style="font-size:11px;fill:var(--muted)">${new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', year: m === 0 || new Date(t).getUTCMonth() === 0 ? '2-digit' : undefined })}</text>`; }

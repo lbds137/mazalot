@@ -71,10 +71,10 @@ function sudarsanaSVG(D, yrHouse) {
     const rIn = r0 + ri * band, rMid = rIn + band / 2;
     for (let h = 1; h <= 12; h++) {
       const sg = (ref[2] + h - 1) % 12, a = ang(h), [sx, sy] = XY(a - Math.PI / 15, rIn + band * 0.78);
-      s += `<text x="${sx}" y="${sy}" class="jysg">${SG[sg]}</text>`;
+      s += `<text x="${sx}" y="${sy}" class="jysg">${SG[sg]}&#xFE0E;</text>`;
       const here = D.rows.filter(r => r.s === sg);
       const rowsN = Math.ceil(here.length / 2);
-      for (let q = 0; q < rowsN; q++) { const grp = here.slice(q * 2, q * 2 + 2), [px, py] = XY(a + 0.05, rMid - 4 + (q - (rowsN - 1) / 2) * 13); s += `<text x="${px}" y="${py + 4}" class="jypl">${grp.map(r => `<tspan class="${r.agree ? 'ag-' + r.agree : ''}">${JY_SHORT[r.id]}</tspan>`).join(' ')}</text>`; }
+      for (let q = 0; q < rowsN; q++) { const grp = here.slice(q * 2, q * 2 + 2), [px, py] = XY(a + 0.05, rMid - 4); /* rows stack down the page, so they stay apart in the side houses too */ s += `<text x="${px}" y="${py + 4 + (q - (rowsN - 1) / 2) * 13}" class="jypl">${grp.map(r => `<tspan class="${r.agree ? 'ag-' + r.agree : ''}">${JY_SHORT[r.id]}</tspan>`).join(' ')}</text>`; }
     }
     const [lx, ly] = XY(Math.PI / 2 + 0.02, rIn + band * 0.5);
     s += `<text x="${lx}" y="${ly}" class="jyring">${ref[1]}</text>`;
@@ -124,7 +124,7 @@ function southGrid(vals, opts = {}) { // South Indian square, fixed signs
   POS.forEach(([r, c], i) => {
     const x = c * cs, y = r * cs, v = vals[i], cls = opts.cls ? opts.cls(v, i) : '';
     s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" class="jycell ${cls}"/>`;
-    s += `<text x="${x + 6}" y="${y + 15}" class="jysmall" text-anchor="start">${SG[i]} ${SIGNS[i].slice(0, 3)}${opts.house ? ' · ' + opts.house(i) : ''}</text>`;
+    s += `<text x="${x + 6}" y="${y + 15}" class="jysmall" text-anchor="start">${SG[i]}&#xFE0E; ${SIGNS[i].slice(0, 3)}${opts.house ? ' · ' + opts.house(i) : ''}</text>`;
     s += `<text x="${x + cs / 2}" y="${y + cs / 2 + 12}" class="jybig">${v}</text>`;
     if (opts.sub) s += `<text x="${x + cs / 2}" y="${y + cs - 8}" class="jysmall">${opts.sub(i)}</text>`;
   });
@@ -463,7 +463,7 @@ function tripatakiPane() {
     const dx = TRIPAT_PT[i][0] === 0 ? -1 : TRIPAT_PT[i][0] === 4 ? 1 : 0, dy = TRIPAT_PT[i][1] === 0 ? -1 : TRIPAT_PT[i][1] === 4 ? 1 : 0;
     s += `<circle cx="${x}" cy="${y}" r="${i === moonPt ? 7 : 4}" class="tpt ${i === moonPt ? 'moonpt' : hit ? 'hitpt' : ''}"/>`;
     const sy = dy < 0 ? y - 12 : dy > 0 ? y + 18 : y - 8, py = dy < 0 ? y - 25 : dy > 0 ? y + 31 : y + 16;
-    s += `<text x="${x + dx * 14}" y="${sy}" class="jysmall" text-anchor="${dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle'}">${SG[sg]}${i === 0 ? ' VL' : ''}</text>`;
+    s += `<text x="${x + dx * 14}" y="${sy}" class="jysmall" text-anchor="${dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle'}">${SG[sg]}&#xFE0E;${i === 0 ? ' VL' : ''}</text>`;
     if (here.length) s += `<text x="${x + dx * 14}" y="${py}" class="jytiny trc" text-anchor="${dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle'}">${here.map(id => JY_SHORT[id]).join(' ')}</text>`;
   });
   s += '</svg>';

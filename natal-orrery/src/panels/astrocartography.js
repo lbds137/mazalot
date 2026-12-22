@@ -50,10 +50,12 @@ function acgPane() {
   for (let g = -60; g <= 60; g += 30) s += `<line x1="0" x2="720" y1="${(90 - g) * 2}" y2="${(90 - g) * 2}" class="acggrid"/>`;
   for (let g = -150; g <= 150; g += 30) s += `<line y1="0" y2="360" x1="${(g + 180) * 2}" x2="${(g + 180) * 2}" class="acggrid"/>`;
   s += `<path d="${ACG_LAND}" class="acgland"/>`;
+  // a label that would land on one already drawn steps down (up, along the bottom edge) until it is clear
+  const labs = [], lab = (x, y, dir, c, txt) => { x = Math.min(x, 688); while (labs.some(p => Math.abs(p[0] - x) < 32 && Math.abs(p[1] - y) < 9)) y += 9 * dir; labs.push([x, y]); return `<text x="${x}" y="${y}" class="acglab" style="fill:${c}">${txt}</text>`; };
   lines.filter(L => ids.includes(L.id)).forEach(L => {
     const c = col(L.id), cls = 'acgl acg' + L.ang;
-    if (L.lng != null) { const x = (L.lng + 180) * 2; s += `<line x1="${x}" x2="${x}" y1="0" y2="360" class="${cls}" style="stroke:${c}"><title>${esc(ACG_NAME[L.id])} ${ACG_ANG[L.ang]}</title></line><text x="${x + 2}" y="${L.ang === 'MC' ? 10 : 356}" class="acglab" style="fill:${c}">${sh(L.id)} ${L.ang}</text>`; }
-    else { s += `<path d="${acgPath(L.pts)}" class="${cls}" style="stroke:${c}"><title>${esc(ACG_NAME[L.id])} ${ACG_ANG[L.ang]}</title></path>`; const m = L.pts[Math.round((L.ang === 'AS' ? 30 : -30) + 84) * 2]; if (m) s += `<text x="${(m[0] + 180) * 2 + 2}" y="${(90 - m[1]) * 2}" class="acglab" style="fill:${c}">${sh(L.id)} ${L.ang}</text>`; }
+    if (L.lng != null) { const x = (L.lng + 180) * 2; s += `<line x1="${x}" x2="${x}" y1="0" y2="360" class="${cls}" style="stroke:${c}"><title>${esc(ACG_NAME[L.id])} ${ACG_ANG[L.ang]}</title></line>` + lab(x + 2, L.ang === 'MC' ? 10 : 356, L.ang === 'MC' ? 1 : -1, c, `${sh(L.id)} ${L.ang}`); }
+    else { s += `<path d="${acgPath(L.pts)}" class="${cls}" style="stroke:${c}"><title>${esc(ACG_NAME[L.id])} ${ACG_ANG[L.ang]}</title></path>`; const m = L.pts[Math.round((L.ang === 'AS' ? 30 : -30) + 84) * 2]; if (m) s += lab((m[0] + 180) * 2 + 2, (90 - m[1]) * 2, 1, c, `${sh(L.id)} ${L.ang}`); }
   });
   const bp = !S.redact && CUR ? { lat: CUR.lat, lng: CUR.lng } : null;
   if (bp) s += `<circle cx="${(bp.lng + 180) * 2}" cy="${(90 - bp.lat) * 2}" r="3.5" class="acgbirth"><title>Birthplace</title></circle>`;

@@ -9,13 +9,17 @@ Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
 - **Birth form.** Name (optional), birth date (1800 to 2100), birth time (24-hour local clock, seconds optional) and the birthplace. Type a town or city and pick a match; the coordinates and time zone are filled in, and "change" under Time zone reveals the zone name. A line under the form shows the universal time it will use, daylight saving included. A local time the clocks skipped is rejected; a time that happens twice is flagged and the first is used.
 - **Can't find your town?** Open that section and paste coordinates into the one field: `48.86, 2.35`, `48.86N 2.35E`, `48°51′N 2°21′E`, a Google Maps link. The time zone is taken from the nearest town in the list (the page says which, and how far); fix it with "change" if it is wrong. Separate latitude and longitude boxes (north and east positive) and a place-name box sit in the same section.
 - **Unknown birth time.** Tick "I don't know the birth time". The chart uses 12:00 local time and is marked time-unknown. The rising sign, houses and Midheaven are hidden (the page also warns that the Moon's exact degree and nakshatra pada are unreliable without a time), the layers that need an exact time (D10 and finer, and the solar return) are greyed out and marked "(needs time)", and a note at the top says so. Edit the chart later to add the time.
-- **Charts.** Save as many as you like; they live in this browser's localStorage and nowhere else. Saving a chart with the name of an existing one (by form or by import) replaces it. The header has a chart picker plus New, Edit, Notes, Export, Import, Paste JSON, Public mode and Delete; Delete asks first. You can also drop a chart file anywhere on the page.
+- **Charts.** Save as many as you like; they live in this browser's localStorage and nowhere else. Saving a chart with the name of an existing one (by form or by import) replaces it. The header has a chart picker plus New, Edit, Import and Export; Notes, Export Public, Paste JSON, Public mode, Delete and the colour theme are in the "⋯" menu beside them. Delete asks first. You can also drop a chart file anywhere on the page.
 - **Solar return.** The year box runs from the birth year to the birth year plus 100.
 - **Colour theme.** Dark, Light or System, kept in the browser; the default is Dark.
 
 ### On a phone (640 px wide or narrower)
 
-The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". The thread toggles collapse into one "Threads: N on" button.
+The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". The thread toggles collapse into one "Threads: N on" button. Wide diagrams scroll sideways inside their own box; the page itself never does.
+
+### Simple and Advanced
+
+A first visit starts in Simple: the core chart and the Start here guide. Advanced adds the divisional charts (one list beside the layer buttons), the "Overlays: N on" panel with the on/off extras for the wheel, the 3D views and the research tabs. The choice is kept in the browser; a browser that already had something saved by this page before the choice existed stays in Advanced.
 
 ## Chart file format
 
@@ -90,6 +94,18 @@ No frameworks and no dependencies: Node 18 or later is enough. The output is byt
 The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file. `app/time.js` must stay free of page globals (`S`, `PLACES` and the like): `check/tz.js` loads it on its own.
 
 `check/static.js` checks the built page (keyboard access and other rules); `check/lens.mjs src` checks that the Shakta tables are read only through `lensDeity()`.
+
+### Browser tests
+
+`browser/` opens the built page in Chromium at four sizes (360 and 390 px phones, an 820 px tablet, a 1440 px desktop), imports the made-up example and walks every tab. It fails on a script error, sideways page scroll, anything off the screen, a control under 24 px, phone text under 12 px, overlapping diagram labels, a zodiac sign that would draw as an emoji, or controls below AA contrast in either theme. It also covers the menu, delete, overlays, Find and import. Build first, then, from the repository root:
+
+```
+pnpm install
+pnpm exec playwright install --only-shell chromium
+pnpm test:browser
+```
+
+`ORRERY_PAGE=/absolute/path/page.html` runs the same tests on another build, such as an incoming version before a merge. CI runs them on every pull request.
 
 ## Not built in
 

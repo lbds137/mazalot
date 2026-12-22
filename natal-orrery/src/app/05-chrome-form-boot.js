@@ -6,12 +6,13 @@ const THEMES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 function themePref() { const t = store.get('theme', 'dark'); return THEMES.some(x => x[0] === t) ? t : 'dark'; }
 function applyTheme(t) { const r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t); }
 const ADV_TABS = ['alfonsine', 'jyotish', 'yours', 'pro', 'world'];
-function advSwitch() { return `<div class="seg themeseg" role="group" aria-label="View">${[['0', 'Simple'], ['1', 'Advanced']].map(([k, l]) => { const on = (k === '1') === !!S.advanced; return `<button type="button" data-adv="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}" title="${k === '1' ? 'Show every tab' : 'Hide the Jyotish and Pro math tabs'}">${l}</button>`; }).join('')}</div>`; }
+function advSwitch() { return `<div class="seg themeseg" role="group" aria-label="View">${[['0', 'Simple'], ['1', 'Advanced']].map(([k, l]) => { const on = (k === '1') === !!S.advanced; return `<button type="button" data-adv="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}" title="${k === '1' ? 'Show every tab, the divisional charts, the overlays and the 3D views' : 'Show the core chart and the Start here guide'}">${l}</button>`; }).join('')}</div>`; }
 function themeSwitch() {
   const cur = themePref();
   return `<div class="seg themeseg" role="group" aria-label="Colour theme">${THEMES.map(([k, l]) => `<button type="button" data-theme-set="${k}" aria-pressed="${cur === k}" class="${cur === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
-// ---------- phone layout (640 px and narrower): one menu button, in-page delete confirmation ----------
+// ---------- the ⋯ menu and the in-page delete confirmation (phone: 640 px and narrower) ----------
+// On a phone the menu holds every chart action; wider screens keep the everyday ones as buttons beside it.
 const MQ = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
 const MOB = () => MQ.matches;
 let KEEP = null; // selector of the control just used: the next render keeps it where it is on screen (and the tab strip's sideways scroll)
@@ -28,8 +29,8 @@ let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
 if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
 function menuHTML() {
-  const mi = (act, label) => `<button type="button" class="menuitem" data-act="${act}">${label}</button>`;
-  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${mi('new', 'New')}${CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${CUR ? mi('export', S.redact ? 'Export Public JSON' : 'Export JSON') : ''}${CUR ? mi('export-public', 'Export Public (scrubbed)') : ''}${mi('import', 'Import file')}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${CUR ? mi('delete', 'Delete…') : ''}<div class="menulab" aria-hidden="true">View</div>${advSwitch()}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}</div></div>`;
+  const mob = MOB(), mi = (act, label) => `<button type="button" class="menuitem" data-act="${act}">${label}</button>`;
+  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${mob ? mi('new', 'New') : ''}${mob && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${mob && CUR ? mi('export', S.redact ? 'Export Public JSON' : 'Export JSON') : ''}${CUR ? mi('export-public', 'Export Public (scrubbed)') : ''}${mob ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${CUR ? mi('delete', 'Delete…') : ''}${mob ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}</div></div>`;
 }
 function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
@@ -58,10 +59,12 @@ document.addEventListener('focusout', ev => { // tabbing out of the open menu cl
   if (to && w && !w.contains(to)) setMenu(false, false);
 });
 function headerHTML() {
-  const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map(c => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select>` : '';
+  const mob = MOB(), room = mob ? 18 : 32; // a long name is shortened here so the date after it always shows; the line under the title has it whole
+  const pick = c => { const n = [...(c.name || '')]; return chartLabel(n.length > room ? { name: n.slice(0, room - 1).join('').trim() + '…', date: c.date } : c); };
+  const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map(c => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(pick(c))}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
-  if (MOB()) return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.27+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${menuHTML()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.27+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${CUR && !S.redact ? btn('notes', 'Notes', 'Edit notes & sealed commentary', S.notesOpen ? 'on' : '') : ''}${CUR ? btn('export', S.redact ? 'Export Public' : 'Export', 'Download chart JSON (in Public mode: no name, place or notes, coordinates rounded)') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${btn('paste', 'Paste JSON', 'Paste an .orrery.json chart directly', S.pasteOpen ? 'on' : '')}${CUR ? btn('redact', S.redact ? 'Public mode' : 'Sealed mode', 'Toggle Public shareable mode (hides location & every note)', S.redact ? 'on' : '') : ''}${CUR ? btn('delete', 'Delete', 'Remove this chart from this browser') : ''}${advSwitch()}${themeSwitch()}</div>${S.msg ? `<div class="msgbar" role="status">${esc(S.msg)}</div>` : ''}`;
+  const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? btn('export', S.redact ? 'Export Public' : 'Export', 'Download chart JSON (in Public mode: no name, place or notes, coordinates rounded)') : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.27+mazalot.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -361,11 +364,10 @@ function actOn(act) {
   else if (act === 'play3d') { S.play3d = !S.play3d; }
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
-  else if (act === 'delete' && CUR && MOB()) { S.delAsk = true; REFOCUS = '#delno'; } // phone: confirmed in the page, not with a native dialog
+  else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
-  else if ((act === 'delete' || act === 'delete-yes') && CUR) {
-    if (act === 'delete' && !confirm('Remove "' + (CUR.name || 'this chart') + '" from this browser? Export it first if you want to keep it.')) return;
-    S.delAsk = false; if (MOB()) REFOCUS = '#menubtn';
+  else if (act === 'delete-yes' && CUR) {
+    S.delAsk = false; REFOCUS = '#menubtn';
     CHARTS = CHARTS.filter(c => c.id !== CUR.id); const next = CHARTS[0] || null; CUR = null;
     if (next) { loadChart(next); S.msg = 'Chart removed.'; } else { natalChart = null; S.msg = ''; }
     store.set('charts', CHARTS); store.set('last', next ? next.id : null);
@@ -382,11 +384,13 @@ function readFileTextFallback(file) {
 }
 async function readChartFile(file, inputEl) {
   if (!file) return;
+  // the result message sits in the header; Import may have been pressed at the foot of a long form, so bring it on screen
+  const shown = () => { render(); const m = document.querySelector('.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
   try {
-    if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; render(); return; }
+    if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; shown(); return; }
     let text;
-    try { text = await readFileTextFallback(file); } catch (e) { S.msg = 'Import failed: the file could not be read.'; render(); return; }
-    importText(text); render();
+    try { text = await readFileTextFallback(file); } catch (e) { S.msg = 'Import failed: the file could not be read.'; shown(); return; }
+    importText(text); shown();
   } finally {
     if (inputEl) inputEl.value = '';
   }
@@ -394,7 +398,7 @@ async function readChartFile(file, inputEl) {
 // Phone: a dense chakra drawn at phone width has text too small to read, so it goes into a strip that scrolls sideways at a readable size.
 function phoneDiagrams(root) {
   if (!MOB()) return;
-  root.querySelectorAll('svg.jysvg').forEach(sv => {
+  root.querySelectorAll('svg.jysvg,svg.acgmap').forEach(sv => {
     if (sv.closest('.zoomwrap')) return;
     const vb = sv.viewBox && sv.viewBox.baseVal, w = sv.getBoundingClientRect().width;
     if (!vb || !vb.width || !w) return;

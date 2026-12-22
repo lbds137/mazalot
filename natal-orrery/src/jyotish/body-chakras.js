@@ -39,7 +39,7 @@ function bodyChakraPane() {
   s += `</svg>`;
   let h = `<p class="lead">The spine is the wand. Up it climb two serpents: Ida, the Moon's, on the left, and Pingala, the Sun's, on the right, crossing at each chakra until they meet at Ajna, between the brows. Each lower chakra holds the two signs of one planet, its lunar sign on Ida and its solar sign on Pingala; the birth planets are written beside the signs they occupy.</p>`;
   h += ylToggles() + v5Chips('chZod', [['sid', 'Sidereal signs'], ['trop', 'Tropical signs']], 'Signs') + v5Chips('chMap', Object.entries(CHAKRA_MAPS).map(([k, v]) => [k, v.label]), 'Planet mapping');
-  h += `<div class="zoomwrap">${s}</div>`;
+  h += s; // phoneDiagrams() adds the sideways scroll and sizes the labels; it skips a diagram that is already wrapped
   h += table(['Chakra', 'Yogini, bija, petals', 'Ida (Moon) side', 'Pingala (Sun) side', 'Planet (this mapping)'], BODY_CHAKRAS.map((c, i) => tr([`<strong>${c.n}</strong><br><span class="tiny">${c.sk}; ${c.el}</span>`, `${c.yogini}${c.bija ? `, ${c.bija}` : ''}, ${c.petals}`, c.ida == null ? '—' : `${SIGNS[c.ida]}: ${inSign(c.ida).map(nm).join(', ') || '—'}`, c.ping == null ? '—' : `${SIGNS[c.ping]}: ${inSign(c.ping).map(nm).join(', ') || '—'}`, map.planets[i].length ? map.planets[i].map(id => `${esc(nm(id))} in ${SIGNS[Math.floor(E.norm(NAT[id][zod]) / 30)]}`).join('; ') : '—'])));
   const tally = BODY_CHAKRAS.map((c, i) => [c.n, c.ida == null ? 0 : inSign(c.ida).length + inSign(c.ping).length]).filter(x => x[1]);
   if (tally.length) { const mx = Math.max(...tally.map(x => x[1])); h += `<p class="small">Most birth planets gather at <strong>${andList(tally.filter(x => x[1] === mx).map(x => x[0]))}</strong> (${mx}).</p>`; }

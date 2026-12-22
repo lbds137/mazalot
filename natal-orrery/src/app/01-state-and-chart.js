@@ -1,5 +1,12 @@
 // ---------- storage ----------
 const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
+// A new visitor starts in Simple. A browser that already holds anything saved by this page keeps Advanced, which was the default
+// before; the answer is stored on the first visit, so it only changes when the reader presses the switch.
+const ADV_START = (() => {
+  const kept = store.get('advanced', null); if (typeof kept === 'boolean') return kept;
+  let known = false; try { known = Object.keys(localStorage).some(k => k.startsWith('natal-orrery.')); } catch (e) { }
+  store.set('advanced', known); return known;
+})();
 // ---------- state ----------
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
@@ -10,7 +17,7 @@ const S = {
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
-  view: store.get('view', 'wheel'), zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: store.get('advanced', true), sbcMotion: store.get('sbcMotion', false),
+  view: store.get('view', 'wheel'), zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
   paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
   form: null, msg: ''
