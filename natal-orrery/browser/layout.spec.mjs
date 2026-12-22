@@ -64,3 +64,12 @@ for (const theme of ['dark', 'light']) test(`the controls meet AA contrast in th
   await page.locator('[data-ovtoggle]').click(); await page.locator('#lotsbtn').click(); // one toggle on, the rest off
   expect.soft(await lowContrast(page, '.chartbar button, .chartbar select, .layers button, .layers select, .controls button, .controls select, .tabs button, .msgbar'), 'controls').toEqual([]);
 });
+
+test('the footer is short, readable and keeps its fold open', async ({ page }) => {
+  await openChart(page); const f = page.locator('footer'), fold = f.locator('details');
+  expect(await f.evaluate(e => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(isPhone(page) ? 14 : 13);
+  for (const lines of await f.locator('p').evaluateAll(ps => ps.map(p => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight))))) expect(lines).toBeLessThanOrEqual(3);
+  await expect(fold.locator('dl')).toBeHidden(); await fold.locator('summary').click(); await expect(fold.locator('dl')).toBeVisible();
+  expect((await fold.locator('summary').boundingBox()).height).toBeGreaterThanOrEqual(24); expect(await faults(page)).toEqual([]); expect(await lowContrast(page, 'footer p,footer a,footer summary,footer dt,footer dd')).toEqual([]);
+  await page.locator('.tabs [data-tab=positions]').click(); await expect(fold.locator('dl')).toBeVisible();
+});

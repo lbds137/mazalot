@@ -69,7 +69,10 @@ tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
 .note{border-left:3px solid var(--gold2); padding:4px 10px; background:color-mix(in srgb, var(--gold) 5%, transparent); border-radius:0 8px 8px 0; font-size:12.5px}
 a{color:var(--blue)}
 .empty{color:var(--faint); font-style:italic}
-footer{margin-top:18px; font-size:11px; color:var(--faint)}
+footer{margin-top:22px; max-width:760px; font-size:13px; line-height:1.6; color:var(--muted)}
+footer p{margin:0 0 6px}
+footer summary{padding:11px 0; cursor:pointer; color:var(--gold)}
+footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{margin:0 0 12px}
 .wtools{display:flex; align-items:center; gap:6px; margin:0 0 6px}
 .seg.sm button{padding:4px 10px; font-size:11.5px}
 .wscroll{overflow:auto; max-height:min(86vh, 980px); border-radius:10px; -webkit-overflow-scrolling:touch}
@@ -320,7 +323,8 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 #legendpanel{display:block}
 /* v6.23 phone pass: no reading text under 12px */
 @media (max-width:640px){
-  th,.kv b,.layerbar label,.vtag,.lensbadge,.wheelwrap .legend span,footer,footer a,.satlab,#legendpanel .g,#legendpanel h4,.shknote{font-size:12px}
+  footer{font-size:15px}
+  th,.kv b,.layerbar label,.vtag,.lensbadge,.wheelwrap .legend span,.satlab,#legendpanel .g,#legendpanel h4,.shknote{font-size:12px}
   .seg button,.subnav button,.seg.sm button{font-size:12px}
   #legendpanel tr,#legendpanel th,#legendpanel td{display:block; width:auto}
   #legendpanel th{padding:10px 0 2px; border:0}

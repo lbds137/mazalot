@@ -4,7 +4,9 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
-A calmer layout, phone fixes and an icon (TASK-34; the page now reads v6.27+mazalot.2):
+A readable footer (v6.27+mazalot.3): larger, brighter text in short lines, with the calculation notes in a "How this chart is calculated" fold, one labelled entry each.
+
+A calmer layout, phone fixes and an icon (TASK-34; v6.27+mazalot.2):
 - The chart starts higher. The on/off extras for the wheel sit in one "Overlays: N on" panel, the divisional charts are one list, and Notes, Export Public, Paste JSON, Public mode, Delete and the theme are in the "⋯" menu.
 - A first visit starts in Simple. A browser that has used the page before stays in Advanced, and the choice is remembered.
 - Pick-one buttons are pills, on/off switches carry a tick box, and actions are squared off. The Threads row lines up with the layers above it, and every tab shows without scrolling sideways.

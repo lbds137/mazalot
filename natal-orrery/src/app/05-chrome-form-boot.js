@@ -64,7 +64,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map(c => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(pick(c))}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? btn('export', S.redact ? 'Export Public' : 'Export', 'Download chart JSON (in Public mode: no name, place or notes, coordinates rounded)') : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.27+mazalot.2</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v6.27+mazalot.3</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -160,7 +160,7 @@ function formHTML() {
     <p id="formerr" class="err" role="alert">${esc(f.err || '')}</p>
     <div class="row"><button class="chip on" type="submit">Save and open</button>${CHARTS.length ? '<button class="chip" type="button" data-act="cancel">Cancel</button>' : ''}<button class="chip" type="button" data-act="import">Import a chart file</button><button class="chip" type="button" data-act="paste">Paste JSON</button></div>
   </form></div>
-  <footer>Charts you save stay in this browser only. You can also drop a chart file anywhere on this page. Place search uses data from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0), stored inside this page.${SOURCE}</footer>`;
+  ${formFooter()}`;
 }
 // read the form into a record, or an error message
 function readForm(form) {
