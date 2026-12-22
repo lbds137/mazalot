@@ -29,6 +29,7 @@ function paranEvents() {
 }
 const paFmt = m => { const s = m < 0 ? '−' : '+', a = Math.round(Math.abs(m)); return `${s}${Math.floor(a / 60)}h ${String(a % 60).padStart(2, '0')}m`; };
 let PA_TOP = null; // the log's scroll position to keep over the render a jump causes
+let PA_ROWS = { log: null, rows: [] }; // the log's rows and their minutes, read once per render instead of on every frame
 function paranLogHTML() {
   if (!CUR || tu()) return '';
   const ev = paranEvents().filter(e => !e.b.star || S.paStars);
@@ -47,10 +48,11 @@ function paranOverlay(ctx, sph, dt) { // called at the end of each Zenith draw
   });
   const log = document.getElementById('palog');
   if (!log) return;
+  if (PA_ROWS.log !== log) PA_ROWS = { log, rows: [...log.querySelectorAll('tr')].map(r => ({ r, m: +r.dataset.pam, on: false })) };
   let best = null;
-  log.querySelectorAll('tr').forEach(r => {
-    const m = +r.dataset.pam, on = Math.abs(m - now) <= 6;
-    if (r.classList.contains('cur') !== on) { r.classList.toggle('cur', on); if (on) r.setAttribute('aria-current', 'time'); else r.removeAttribute('aria-current'); }
+  PA_ROWS.rows.forEach(w => {
+    const { r, m } = w, on = Math.abs(m - now) <= 6;
+    if (w.on !== on) { w.on = on; r.classList.toggle('cur', on); if (on) r.setAttribute('aria-current', 'time'); else r.removeAttribute('aria-current'); }
     if (best === null && m >= now - 6) best = r;
   });
   // Every render builds the log anew, scrolled to its top: a jump puts it back where it was, anything else brings the time shown into view.

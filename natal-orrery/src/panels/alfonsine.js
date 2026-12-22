@@ -185,8 +185,8 @@ function notesEditorHTML() {
     </div>
     <div class="row">
       <button type="button" class="chip on" data-act="notes-save">Save notes</button>
-      <button type="button" class="chip" data-act="export-public">Export Public</button>
-      <button type="button" class="chip" data-act="export-full">Export Full</button>
+      <button type="button" class="chip" data-act="export-public" title="${esc(EXPORT_HOLDS.pub)}">Export Public</button>
+      <button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>
       <button type="button" class="chip" data-act="notes-close">Close</button>
     </div>
   </div>`;

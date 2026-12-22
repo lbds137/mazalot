@@ -7,9 +7,6 @@ history is in git.)
 
 ## Open
 
-- PR #105 review, one low left ((1) to (3) shipped with TASK-22): a public file exported before TASK-29 from a chart with no
-  birth time says `tz: "UTC"`, `time: null`, `redact: true`; the import could hint that it needs exporting again. A true UTC
-  birth looks the same, so it can only be a hint. The CHANGELOG already says it.
 - PR #101 review, one low left ((a) to (c) shipped with TASK-29, (e) and (f) with TASK-23; (d) ruled out: ten planets cannot
   stack a label column past the edge, and `browser/map.spec.mjs` holds it): (g) two charts with the same first 17 characters
   and date look alike in the phone picker (rare).
@@ -22,9 +19,7 @@ history is in git.)
   Moshier-fallback flag; (e) `cmp.js` hardcodes the first-row date label;
   (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
 
-- PR #75 round 3 (natal-orrery), two lows not folded: (i) `parseChartFile` accepts any `chakramap` key up to 40
-  characters (only `__proto__` skipped) and `tallyTechniques` reads `Object.keys(map)`, so unknown or inherited names
-  reach the tally — check keys against the known point ids on import; (j) every graphical-ephemeris mark is its own Tab
+- PR #75 round 3 (natal-orrery), one low left: (j) every graphical-ephemeris mark is its own Tab
   stop (`<g role="button" tabindex="0">`, a few hundred over 5 years) — group them or rove the tabindex.
 - PR #75 round 2 (natal-orrery), three lows not folded: (f) the Saros column still costs about 800 global eclipse
   searches on first paint with "List every eclipse" over 50 years (80 series × 7 bisection searches, plus one "next"
@@ -36,8 +31,8 @@ history is in git.)
   (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee` (a second 53-sample GeoMoon sweep), and
   `deepSkyNatal` runs two eclipse walks per `buildChartStateFromDate`, even with the switches off — compute lazily or
   behind the switch; (b) `tallyTechniques` counts `galContactsAll()` with `S.galactic` off, against the CHANGELOG's
-  "off by default" — gate it or say so in the tally's method note; (c) `convMerge`'s `<g class="convg" tabindex="0">`
-  wraps an already focusable `pointDisc`, so one glyph has two Tab stops; (d) `STANDISH_NODES` is valid 1800–2050 but
+  "off by default" — gate it or say so in the tally's method note; (c) done;
+  (d) `STANDISH_NODES` is valid 1800–2050 but
   the page takes any date — flag dates outside it, as `astOut` does for the asteroid range; (e) no Node pins for the
   new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
   numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni
@@ -123,16 +118,9 @@ history is in git.)
 - PR #60 (natal 3D view): `.c3dwrap` keeps the themed `--line` border around its fixed
   night-sky box, a light beige rim in the light theme; a fixed dark border (e.g. `#23263b`)
   would match the box.
-- PR #63 escaping read (natal pro-math panel): `PRO.ptr` and `PRO.horb` come back from
-  localStorage and reach innerHTML unescaped (the sinks: natal-orrery/src/panels/pro-math.js:122,154);
-  coerce the numeric `PRO` fields with `Number()` at the restore, `Object.assign` at pro-math.js:2,
-  which also covers the other numeric uses (:105, :110, :156-158). Only the page's own storage
-  feeds them (PR #66 review corrected the site).
-- PR #63 escaping read (natal state restore): the keys `S` restores are named one by one, but
-  their values are not checked (a `layer` that is not in `LAYERS`, a `tab` that no longer
-  exists, extra keys merged into `threads`), so a stale or hand-edited value can break a render
-  (not an injection path); fall back to the default on an unknown value
-  (natal-orrery/src/app/01-state-and-chart.js:4-11).
+- PR #63 escaping read (natal state restore), partly done: an unknown saved `layer` or `tab` and the Pro numbers now fall back
+  to the default. The other restored values in `S` (`view`, `alfSub`, extra keys in `threads`) are still taken unchecked
+  (natal-orrery/src/app/01-state-and-chart.js, the `S` object).
 - PR #64 round 1 (natal licence): PR_NOTES' Licences section and the natal README name the
   AGPL only for the optional asteroid file (natal-orrery/PR_NOTES.md:53, natal-orrery/README.md:29),
   not for the page itself, which falls under the repo's root AGPL-3.0 LICENSE; one line in each
@@ -199,4 +187,3 @@ re-raised round-1 items (runtime bridge test coverage, wheel tab-stop grouping)
 ride backlog TASK-19, deferred there with its promotion trigger. PR #49 round 1's two
 CI lows (the freshness jobs' `git status --porcelain` check, natal's static check) —
 shipped in the TASK-21 natal keyboard PR.)
-- PR #99 round 1 low 7 (src/app/paran-animator.js paranOverlay): with Rotate sky playing, every frame runs querySelectorAll('tr') and toggles classes on every log row; cache the row list and index, or update only when the highlighted event changes. Grows with Stars too.

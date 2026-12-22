@@ -402,7 +402,7 @@ function wheelSVG(L) {
     if (ra && ke) s += serpentBody(X(ra.lon, rAsp - 8), Y(ra.lon, rAsp - 8), X(ke.lon, rAsp - 8), Y(ke.lon, rAsp - 8), cx, cy);
   }
   // points
-  const cw = (q, html, r) => q.p.conv ? `<g class="convg" tabindex="0" role="group" aria-label="${esc(convAria(q.p))}">${html}${convDecor(q, X, Y, r)}</g>` : html;
+  const cw = (q, html, r) => q.p.conv ? `<g class="convg" role="group" aria-label="${esc(convAria(q.p))}">${html}${convDecor(q, X, Y, r)}</g>` : html;
   if (L.outer) layoutTracks(convMerge(L.outer), outerTracks, 25).forEach(q => { s += cw(q, pointDisc(q, L, true, X, Y, outerTracks[q.t], T, rZi, -1), outerTracks[q.t]); });
   layoutTracks(convMerge(L.inner), innerTracks, 25).forEach(q => { if (PRF && q.p.id === PRF.id) s += profLordHalo(q, X, Y, innerTracks[q.t]); s += cw(q, pointDisc(q, L, false, X, Y, innerTracks[q.t], T, bi ? rDiv : rZi, -1), innerTracks[q.t]); });
   return s + `</svg>`;

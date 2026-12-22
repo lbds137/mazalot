@@ -97,7 +97,8 @@ check("paran glyph reads pr.star.bh (not pr.st)", /\$\{pr\.star\.bh \? '✶' : '
 // (h), (i): what the AI scrub withholds and what a public file leaves out run on the page itself in browser/inside.spec.mjs.
 
 // (i2) the two exports are called Export Full and Export Public everywhere on the page
-const oldExport = ['Export Full Backup', 'Export JSON', 'Export Public JSON', '(scrubbed)', 'private export', 'sealed notes hidden', 'Overview note (public)', 'local-only', 'local sealed'].filter(s => page.toLowerCase().includes(s.toLowerCase()));
+const engine = fs.readFileSync(path.join(__dirname, '..', 'src', 'engine', 'astronomy-engine.js'), 'utf8').trim(), ownText = page.split(engine).join('').toLowerCase(); // the bundled engine's words are not the page's
+const oldExport = ['Export Full Backup', 'Export JSON', 'Export Public JSON', '(scrubbed)', 'private export', 'sealed notes hidden', 'Overview note (public)', 'local-only', 'local sealed'].filter(s => ownText.includes(s.toLowerCase()));
 check('no old name for an export or a note is left', oldExport.length === 0, oldExport.join(', '));
 
 // (j) a selected card carries a Back and a Close chip, wired end to end: the bar renders both, the click

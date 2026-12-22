@@ -4,6 +4,16 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+Small fixes from review notes (v6.27+mazalot.9):
+
+- Public mode on a wide screen showed "Export Public" twice; now it is in the header only.
+- "Export Full" says it holds everything saved with the chart. It used to promise a name and birthplace even when the chart had none. The export entries in the menu and the notes panel carry the same description as the header button.
+- Opening a public file with no birth time and a UTC zone now says that it may need exporting again. Files from before v6.27+mazalot.4 look like that.
+- A saved layer or Pro-tab number this version does not know goes back to its default. An unknown layer used to stop the chart from drawing.
+- A chart file's chakra placements are kept only for points the page knows.
+- Points merged into one glyph on the wheel are one Tab stop, not two.
+- Playing "Rotate sky" no longer searches the whole crossings list on every frame.
+
 The two exports have names that say which is which (v6.27+mazalot.8, TASK-31): "Export Full" holds the name, birthplace and every note, and "Export Public" leaves them out. The button's tooltip and the message after saving say so too. What each file holds has not changed.
 
 The list of crossings under the Zenith dome works from the keyboard (v6.27+mazalot.7, TASK-32): Tab reaches it at the time shown, the arrow keys walk it, and Enter jumps the dome. It opens at the time shown and keeps its place after a jump; before, it went back to the top.

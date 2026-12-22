@@ -27,7 +27,7 @@ function padaSyllable(sid) { const nk = E.nak(sid), [syl, letter] = AVAKAHADA[nk
 // planet layer (modern convention): an editable map, saved per chart in this browser and written only to Export Full
 const CHAKRA_PTS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'uranus', 'neptune', 'pluto'];
 const CHAKRA_DEFAULT = { saturn: 0, jupiter: 1, mars: 2, venus: 3, mercury: 4, sun: 5, moon: 5, lilith_mean: 0 };
-function chakraMap() { const all = store.get('chakramap', {}), mine = (CUR && all && typeof all === 'object' && all[CUR.id]) || {}; const out = Object.assign({}, CHAKRA_DEFAULT); for (const k in mine) { const v = mine[k]; if (v === null || v === -1) delete out[k]; else if (Number.isInteger(v) && v >= 0 && v <= 6) out[k] = v; } return out; }
+function chakraMap() { const all = store.get('chakramap', {}), mine = (CUR && all && typeof all === 'object' && all[CUR.id]) || {}; const out = Object.assign({}, CHAKRA_DEFAULT); for (const k of CHAKRA_PTS) { const v = mine[k]; if (v === null || v === -1) delete out[k]; else if (Number.isInteger(v) && v >= 0 && v <= 6) out[k] = v; } return out; }
 function chakraMapSet(id, v) { if (!CUR) return; const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[CUR.id] = Object.assign({}, m[CUR.id] || {}, { [id]: v }); store.set('chakramap', m); }
 S.chPlanets = store.get('chPlanets', true); S.chLetters = store.get('chLetters', true);
 // the chakras that the letter layer lights (Moon's pada, and the Lagna's when the time is known)

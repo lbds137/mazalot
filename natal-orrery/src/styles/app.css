@@ -303,7 +303,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .cogrid th,.cogrid td{padding:2px; text-align:center}.cocell{min-width:30px; min-height:30px; border:1px solid var(--line2); border-radius:6px; color:var(--text); font:12px var(--mono); cursor:pointer}.cocell.on{outline:2px solid var(--text)}
 .subnav{align-items:center}.controls .subnav{margin:0; gap:8px}
 .figpills{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}.figpills .chip.fig{font-size:12px; min-height:30px; padding:3px 10px}
-.convx{display:none}.convg:hover .convx,.convg:focus .convx,.convg:focus-within .convx{display:inline}.convg:focus{outline:none}.convg:focus .pt .hit{stroke:var(--text); stroke-width:2}
+.convx{display:none}.convg:hover .convx,.convg:focus-within .convx{display:inline}
 svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.hl-on line.asp.hl{stroke-width:3.2; opacity:1}svg.hl-on .pt.hl .hit{stroke-width:2.4}
 .flash{outline:2px solid var(--gold); transition:outline .3s}
 path.mhl{fill:color-mix(in srgb, var(--teal) 55%, transparent) !important; stroke:var(--teal) !important; stroke-width:2 !important}.mconn{fill:none; stroke:var(--teal); stroke-width:1.4; opacity:.6; stroke-dasharray:3 3; pointer-events:none}[data-mansidx]:focus{outline:none}

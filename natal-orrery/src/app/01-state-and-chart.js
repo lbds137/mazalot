@@ -259,7 +259,7 @@ function parseChartFile(text) {
   let chakramap = null;
   if (o.chakramap != null && o.redact !== true) {
     if (typeof o.chakramap !== 'object' || Array.isArray(o.chakramap)) return { error: '"chakramap" must be an object of centre numbers.' };
-    chakramap = {}; for (const k of Object.keys(o.chakramap).slice(0, 80)) { const v = o.chakramap[k]; if (k === '__proto__') continue; if (v === null || (Number.isInteger(v) && v >= 0 && v <= 6)) chakramap[String(k).slice(0, 40)] = v; }
+    chakramap = {}; for (const k of Object.keys(o.chakramap).slice(0, 80)) { const v = o.chakramap[k]; if (!CHAKRA_PTS.includes(k)) continue; if (v === null || (Number.isInteger(v) && v >= 0 && v <= 6)) chakramap[k] = v; }
   }
   return { rec, devmap, chakramap };
 }
@@ -308,7 +308,9 @@ function importText(text, asPartner) {
   }
   if (r.rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(r.rec); saveCharts();
-  S.msg = (replaced ? 'Replaced the chart named "' : 'Imported "') + (r.rec.name || 'Unnamed') + '".'; return true;
+  // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
+  const oldPublic = r.rec.redact && r.rec.time == null && r.rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
+  S.msg = (replaced ? 'Replaced the chart named "' : 'Imported "') + (r.rec.name || 'Unnamed') + '".' + oldPublic; return true;
 }
 function exportCurrent(forcePublic) {
   if (!CUR) return;

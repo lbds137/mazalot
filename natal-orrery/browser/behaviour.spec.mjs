@@ -90,11 +90,13 @@ test('each export button and its message say what the file holds', async ({ page
   await openChart(page); const menu = page.locator('#menubtn'), msg = page.locator('.msgbar');
   const save = async b => { const [d] = await Promise.all([page.waitForEvent('download'), b.click()]); return JSON.parse(await readFile(await d.path(), 'utf8')); };
   if (isPhone(page)) await menu.click();
+  await expect(page.locator('[data-act=export]:visible')).toHaveAttribute('title', /^The file holds everything saved with the chart/);
   const full = await save(page.getByRole('button', { name: 'Export Full', exact: true })); expect(full.name).not.toBe(''); expect(full.redact).toBeFalsy();
-  await expect(msg).toContainText('Exported Full. The file holds the name, birthplace and every note');
-  await menu.click(); const pub = await save(page.locator('#menu').getByRole('button', { name: 'Export Public', exact: true })); expect(pub.name).toBe(''); expect(pub.redact).toBe(true);
+  await expect(msg).toContainText('Exported Full. The file holds everything saved with the chart');
+  await menu.click(); await expect(page.locator('#menu [data-act=export-public]')).toHaveAttribute('title', /^The file has no name, place or notes/); const pub = await save(page.locator('#menu').getByRole('button', { name: 'Export Public', exact: true })); expect(pub.name).toBe(''); expect(pub.redact).toBe(true);
   await expect(msg).toContainText('Exported Public. The file has no name, place or notes');
   await menu.click(); await page.locator('#menu [data-act=redact]').click(); if (isPhone(page)) await menu.click();
+  await expect(page.getByRole('button', { name: 'Export Public', exact: true }), 'one public export, not two').toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Export Full', exact: true })).toHaveCount(0);
   expect((await save(page.locator('[data-act=export]:visible, #menu [data-act=export-public]:visible').first())).redact).toBe(true);
 });
@@ -119,6 +121,32 @@ test('a public export with a birth time is written in UTC, to the second where t
   for (const [birth, want] of [[{ date: '2001-07-15', time: '20:30', tz: 'America/Chicago' }, ['2001-07-16', '01:30']], [{ date: '1850-06-01', time: '12:00', tz: 'Europe/Paris' }, ['1850-06-01', '11:50:39']]]) {
     await importChart(page, madeUp(`Made-up ${birth.tz}`, { ...birth, lat: 45, lng: 0 })); const b = (await publicFile(page)).birth; expect([b.date, b.time, b.tz]).toEqual([...want, 'UTC']);
   }
+});
+
+test('an untimed public file in UTC says it may need exporting again', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE); const msg = page.locator('.msgbar'), birth = { date: '2001-07-15', time: null, tz: 'UTC', lat: 34, lng: -118 };
+  await importChart(page, madeUp('Made-up private', birth)); await expect(msg).not.toContainText('zone');
+  await importChart(page, { ...madeUp('', { ...birth, tz: 'America/Los_Angeles' }), redact: true }); await expect(msg).not.toContainText('zone');
+  await importChart(page, { ...madeUp('', birth), redact: true }); await expect(msg).toContainText('gives its zone as UTC');
+});
+
+test('saved settings this version does not know fall back to the defaults', async ({ page }) => {
+  await openChart(page);
+  await page.evaluate(() => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('layer', 'no-such-layer'); put('tab', 'pro'); put('pro', { sub: 'dial', ptr: '<b id="planted">', horb: null, harm: '7' }); });
+  await page.reload(); await expect(page.locator('.wheelwrap svg').first()).toBeVisible(); await expect(page.locator('#planted')).toHaveCount(0);
+  expect(await page.evaluate(() => { document.querySelector('.tabs [data-tab=inspect]').click(); return JSON.parse(localStorage.getItem('natal-orrery.layer')); })).toBe('tropical');
+});
+
+test('a chart file keeps only the chakra placements of points the page knows', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  await importChart(page, { ...madeUp('Made-up map', { date: '2001-07-15', time: '20:30', tz: 'UTC', lat: 45, lng: 0 }), chakramap: { saturn: 3, constructor: 2, nobody: 1, pluto: 9 } });
+  expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('natal-orrery.chakramap'))))).toEqual([{ saturn: 3 }]);
+});
+
+test('each glyph on the wheel is one Tab stop', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.all', 'true')); await openChart(page); const merged = page.locator('.wheelwrap .convg').first(); await expect(merged).toBeAttached(); // all points on: the true and mean nodes always merge
+  await expect(page.locator('.wheelwrap [tabindex="0"] [tabindex="0"]')).toHaveCount(0); await expect(merged.locator('.convx')).toBeHidden();
+  await merged.locator('[tabindex="0"]').focus(); await expect(merged.locator('.convx')).toBeVisible();
 });
 
 test('a card opened from another tab goes back to it, at the same scroll', async ({ page }) => {
