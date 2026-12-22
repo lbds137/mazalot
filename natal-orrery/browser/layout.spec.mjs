@@ -1,0 +1,64 @@
+import { test, expect, openChart, knownVisitor, faults, lowContrast, isPhone, PAGE } from './helpers.mjs';
+
+test('the empty page and its open menu fit the screen', async ({ page }) => {
+  await page.goto(PAGE); expect(await faults(page)).toEqual([]);
+  await page.locator('#menubtn').click(); await expect(page.locator('#menu')).toBeVisible();
+  expect(await faults(page)).toEqual([]);
+});
+
+test('header, menu, panels and forms fit the screen with a chart loaded', async ({ page }) => {
+  await openChart(page); expect(await faults(page), 'loaded').toEqual([]);
+  await page.locator('#menubtn').click(); expect(await faults(page), 'menu').toEqual([]); await page.keyboard.press('Escape');
+  for (const s of ['[data-ovtoggle]', '[data-legend]']) { await page.locator(s).click(); expect(await faults(page), s).toEqual([]); await page.locator(s).click(); }
+  for (const act of ['notes', 'paste']) { await page.locator('#menubtn').click(); await page.locator(`#menu [data-act=${act}]`).click(); expect(await faults(page), act).toEqual([]); await page.locator('#menubtn').click(); await page.locator(`#menu [data-act=${act}]`).click(); }
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  await page.locator('[data-act=new]').first().click(); expect(await faults(page), 'birth form').toEqual([]);
+});
+
+// one test per tab, so a slow or broken tab is named by the report
+const TABS = ['summary', 'inspect', 'positions', 'aspects', 'synastry', 'threads', 'alfonsine', 'timing', 'jyotish', 'yours', 'pro', 'world', 'reading'];
+test('the tab list here is the tab list on the page', async ({ page }) => {
+  await openChart(page); expect(await page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e => e.dataset.tab).sort())).toEqual([...TABS].sort());
+});
+for (const tab of TABS) test(`tab ${tab}: every view fits the screen`, async ({ page }) => {
+  await openChart(page); await page.locator(`.tabs [data-tab="${tab}"]`).click(); expect.soft(await faults(page), tab).toEqual([]);
+  // the first subnav row switches the views inside the tab; click by position, because every click redraws the page
+  const row = page.locator('.pane .subnav').first(), n = await row.count() ? await row.locator('button').count() : 0;
+  for (let i = 0; i < n; i++) { const b = row.locator('button').nth(i); if (!await b.count()) break; const label = (await b.textContent()).trim(); if (/^(copy|download|save|print)/i.test(label)) continue; await b.click(); expect.soft(await faults(page), `${tab} > ${label}`).toEqual([]); }
+});
+
+test('every tab can be seen without scrolling sideways', async ({ page }) => {
+  await openChart(page); const vw = page.viewportSize().width;
+  for (const r of await page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e => { const r = e.getBoundingClientRect(), s = e.parentElement.getBoundingClientRect(); return [e.dataset.tab, r.left >= s.left - 1 && r.right <= s.right + 1, r.right]; }))) { expect(r[1], `${r[0]} inside the strip`).toBe(true); expect(r[2]).toBeLessThanOrEqual(vw); }
+});
+
+test('the Threads row starts at the left, under the layers', async ({ page }) => {
+  await openChart(page); const x = s => page.locator(s).first().evaluate(e => e.getBoundingClientRect().left);
+  expect(Math.abs(await x('.controls > *') - await x('.layers,.layerbar'))).toBeLessThanOrEqual(2);
+});
+
+test('the chart starts high on the page', async ({ page }) => {
+  await openChart(page); const top = await page.locator('.wheelwrap').evaluate(e => e.getBoundingClientRect().top + scrollY);
+  // measured with the import message and a flag bar showing: 517 phone, 353 tablet; the build before this test had 684 on a phone
+  expect(top).toBeLessThan(isPhone(page) ? 560 : 390);
+});
+
+test('Sudarsana: planets in one sign stay apart in every house', async ({ page }) => {
+  // made-up births on 4 May 2000, when seven planets stood within two signs; the hours turn the wheel through its houses
+  test.setTimeout(90000); await knownVisitor(page); await page.goto(PAGE);
+  for (let h = 0; h < 24; h += 4) {
+    const chart = { format: 'orrery-chart', version: 1, name: `Made-up ${h}`, birth: { date: '2000-05-04', time: `${String(h).padStart(2, '0')}:00`, tz: 'UTC', lat: 10, lng: 0, place: 'Made-up place' } };
+    await page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(chart)) });
+    await expect(page.locator('.msgbar')).toContainText(`Made-up ${h}`);
+    await page.locator('.tabs [data-tab="jyotish"]').click(); await page.locator('.pane .subnav button', { hasText: 'Sudarsana' }).first().click();
+    await expect(page.locator('svg[aria-label^="Sudarsana"]')).toBeVisible(); expect.soft(await faults(page), `${h}:00`).toEqual([]);
+  }
+});
+
+for (const theme of ['dark', 'light']) test(`the controls meet AA contrast in the ${theme} theme`, async ({ page }) => {
+  await openChart(page); await page.locator('#menubtn').click(); await page.locator(`#menu [data-theme-set="${theme}"]`).click();
+  if (!await page.locator('#menu').isVisible()) await page.locator('#menubtn').click();
+  expect.soft(await lowContrast(page, '#menu button'), 'menu').toEqual([]); await page.keyboard.press('Escape');
+  await page.locator('[data-ovtoggle]').click(); await page.locator('#lotsbtn').click(); // one toggle on, the rest off
+  expect.soft(await lowContrast(page, '.chartbar button, .chartbar select, .layers button, .layers select, .controls button, .controls select, .tabs button, .msgbar'), 'controls').toEqual([]);
+});

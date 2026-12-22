@@ -41,7 +41,8 @@ updates:
     commit-message:
       prefix: 'chore(deps)'
       include: 'scope'
-  # npm exists to pin the backlog.md CLI (the tracking surface tool), nothing else.
+  # npm pins two development tools: the backlog.md CLI (the tracking surface) and
+  # @playwright/test (the orrery's browser tests). The page itself has no npm dependency.
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:

@@ -3,9 +3,11 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "backlog.md": "1.57.4"
   },
   "scripts": {
-    "backlog": "backlog"
+    "backlog": "backlog",
+    "test:browser": "playwright test -c natal-orrery/browser"
   }
 }

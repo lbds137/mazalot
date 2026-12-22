@@ -92,3 +92,21 @@ jobs:
 
     - name: Shakta tables are read only through lensDeity()
       run: node natal-orrery/check/lens.mjs natal-orrery/src
+
+  # Opens the committed page in Chromium at two phone sizes, a tablet and a desktop
+  # and walks every tab (natal-orrery/browser/). The source checks above never open one.
+  natal-orrery-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Install the pinned test runner
+      run: npx --yes pnpm@10.30.3 install --frozen-lockfile
+
+    - name: Install Chromium
+      run: npx playwright install --with-deps --only-shell chromium
+
+    - name: Browser tests at four screen sizes
+      run: npx playwright test -c natal-orrery/browser
