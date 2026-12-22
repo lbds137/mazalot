@@ -28,7 +28,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,6 +41,10 @@ jobs:
             echo "::error::natal-orrery/dist/Natal_Orrery.html is stale: a rebuild differs from the committed page. Run 'node natal-orrery/build.mjs' locally and commit the result."
             exit 1
           fi
+          if [ -n "$(git status --porcelain -- natal-orrery/dist)" ]; then
+            echo "::error::natal-orrery/dist/ has untracked or deleted files after a rebuild: dist/ must hold exactly the files a fresh build writes. Run 'node natal-orrery/build.mjs' and commit the result."
+            exit 1
+          fi
 
       - name: Stage the orrery as the Pages index
         run: |
@@ -51,5 +55,20 @@ jobs:
         with:
           path: _pages
 
+      # deploy-pages looks the upload up by name, and right after the upload GitHub's list
+      # sometimes does not show it yet ("Found 0 artifact(s)", though the run lists it
+      # later). So a failed first try waits and tries once more; a second failure fails
+      # the job.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Wait before the second try
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::The first Pages deploy failed; trying once more in 30 seconds."
+          sleep 30
+
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
