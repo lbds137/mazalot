@@ -8,7 +8,9 @@ const ADV_START = (() => {
   store.set('advanced', known); return known;
 })();
 // ---------- state ----------
-const VIEWS = ['wheel', 'diamond', 'south', 'east', 'zenith3d', 'orrery3d'], viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', {}) || {};
+// the chart styles, in button order; adv: only in Advanced
+const VIEWS = [{ id: 'wheel', label: 'Wheel' }, { id: 'diamond', label: 'Diamond' }, { id: 'south', label: 'South', title: 'South Indian chart' }, { id: 'east', label: 'East', title: 'East Indian chart' }, { id: 'zenith3d', label: 'Zenith 3D', adv: true }, { id: 'orrery3d', label: 'Orrery 3D', adv: true }];
+const viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', {}) || {};
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
   threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
@@ -18,8 +20,8 @@ const S = {
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
-  view: VIEWS.includes(viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
-  paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
+  view: VIEWS.some(v => v.id === viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
+  paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), speed3d: store.get('speed3d', {}), play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
   form: null, msg: ''
 };
@@ -98,7 +100,7 @@ const noteHTML = t => t && !S.redact ? `<p class="note" style="white-space:pre-l
 function sealedHTML(key) {
   if (S.redact) return '';
   const txt = noteOf('sealed_' + key) || (NOTE_ALIAS[key] ? noteOf('sealed_' + NOTE_ALIAS[key]) : '') || (key === 'overview' ? noteOf('sealed') : '');
-  return txt ? `<section class="sealedbox"><h3>⚸ Sealed commentary</h3><p style="white-space:pre-line;margin:0">${esc(txt)}</p></section>` : '';
+  return txt ? `<section class="sealedbox"><h3>⚸ Sealed commentary (not in the AI reading)</h3><p style="white-space:pre-line;margin:0">${esc(txt)}</p></section>` : '';
 }
 const NO_NOTES_TXT = '<p class="empty">No notes for this chart.</p>';
 const NO_NOTES = { toString: () => (S.redact ? '' : NO_NOTES_TXT) };

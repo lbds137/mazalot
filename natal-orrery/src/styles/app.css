@@ -216,6 +216,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .rectbar input[type=range]{flex:1 1 150px; accent-color:var(--gold); min-height:24px; padding:0; cursor:pointer}
 .c3dwrap{position:relative; border-radius:10px; overflow:hidden; background:radial-gradient(circle at 50% 45%, #131422, #07070c); border:1px solid #23263b} /* a night sky in both themes: the canvas draws a fixed light-on-dark palette */
 .c3dtools{display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:7px 8px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--panel) 88%, transparent); font-size:11.5px}
+.c3dtools select{min-height:26px; padding:3px 6px; font-size:12px}
 .c3dtools input[type=range]{flex:1 1 130px; accent-color:var(--teal); min-height:22px; padding:0; cursor:pointer}
 .c3dcanvas{width:100%; height:auto; aspect-ratio:1/0.88; display:block; touch-action:none; cursor:grab}
 .c3dcanvas:active{cursor:grabbing}

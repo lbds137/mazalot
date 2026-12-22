@@ -75,3 +75,5 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 300000 # its own limit, so a slow try ends with its own message, not as a job cancellation

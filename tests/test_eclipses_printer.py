@@ -137,6 +137,14 @@ def test_lunar_alt_max_just_below_zero_reads_up(alt_max):
     assert "-0°" not in out
 
 
+def test_lunar_alt_max_below_minus_half_rounds_below_horizon():
+    # the far side of the same boundary, as for the Sun
+    ev = lunar_total(local=lunar_total().local._replace(alt_max=-0.6))
+    out = eclipses.visibility(ev, UTC)
+    assert "below the horizon (-1°)" in out
+    assert "up at max" not in out
+
+
 def test_solar_below_horizon_wording():
     # the Sun is under the horizon at the local maximum: the degree stays, the
     # "up at max" claim must not

@@ -399,6 +399,11 @@ def test_discover_and_initialize():
         ["datetime_utc", "days", "fast", "house_system", "lat", "lon", "orb", "start", "tz"],
         ["datetime_utc", "days", "lat", "lon", "start", "tz"],
         ["datetime_utc", "fast", "house_system", "lat", "lon", "tz", "year"]]
+    starts = {t["name"]: t["inputSchema"]["properties"]["start"]["description"]
+              for t in tools if "start" in t["inputSchema"]["properties"]}
+    assert set(starts) == {"mazalot_transits", "mazalot_eclipses"}
+    assert "read as noon on" in starts["mazalot_transits"]
+    assert "read as local midnight on" in starts["mazalot_eclipses"]
 
 
 def test_initialize_echoes_supported_versions_only():

@@ -7,6 +7,9 @@ const importChart = async (page, chart) => {
   await expect(page.locator('.msgbar')).toContainText(`Imported "${chart.name || 'Unnamed'}"`);
 };
 
+// phones pick the layer from a list, wider screens with buttons
+const toTransits = page => isPhone(page) ? page.locator('#layersel').selectOption('transits') : page.locator('[data-layer=transits]').first().click();
+
 test('a new visitor starts in Simple and stays there', async ({ page }) => {
   await page.goto(PAGE); expect(await advancedOn(page)).toBe(false); await page.reload(); expect(await advancedOn(page)).toBe(false);
   await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.tabs [data-tab=guide]')).toBeVisible(); await expect(page.locator('[data-ovtoggle]')).toHaveCount(0); await expect(page.locator('#allbtn')).toBeVisible();
@@ -130,6 +133,12 @@ test('an untimed public file in UTC says it may need exporting again', async ({ 
   await importChart(page, { ...madeUp('', birth), redact: true }); await expect(msg).toContainText('gives its zone as UTC');
 });
 
+test('the sealed commentary heading says it is not in the AI reading', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE); const seal = page.locator('.sealedbox');
+  await importChart(page, { ...madeUp('Made-up sealed', { date: '2001-07-15', time: '20:30', tz: 'America/Chicago', lat: 45, lng: 0 }), notes: { sealed: 'A made-up line' } });
+  await expect(seal.locator('h3').first()).toContainText('Sealed commentary (not in the AI reading)'); await expect(seal.first()).toContainText('A made-up line');
+});
+
 test('saved settings this version does not know fall back to the defaults', async ({ page }) => {
   await openChart(page);
   await page.evaluate(() => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('layer', 'no-such-layer'); put('tab', 'pro'); put('pro', { sub: 'dial', ptr: '<b id="planted">', horb: 0, mod: 0, harm: '7' }); put('cring', 'no-such-ring'); put('alfSub', 'no-such-tab'); put('view', 'no-such-view'); put('threads', { stars: true, lilith: 'yes', nobody: true }); });
@@ -166,6 +175,14 @@ test('Space on a chart target acts when it is let go, and moving focus away firs
   await glyph.focus(); await page.keyboard.press(' '); await expect(card).toHaveCount(1); await expect(glyph).toBeFocused();
 });
 
+test('holding Space on a chart target does not scroll the page', async ({ page }) => {
+  await openChart(page); const y = () => page.evaluate(() => scrollY);
+  await page.locator('.wheelwrap g.pt[tabindex="0"]').first().focus(); const at = await y();
+  // every keydown after the first is a repeat, as when the key is held
+  for (let i = 0; i < 4; i++) await page.keyboard.down(' ');
+  await page.waitForTimeout(400); expect(await y()).toBe(at); await page.keyboard.up(' ');
+});
+
 test('focus stays in the same table when a render adds an earlier table with the same row', async ({ page }) => {
   await openChart(page);
   // two made-up sections that redraw themselves on a click, the second time with a copy of the row above
@@ -186,6 +203,37 @@ test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys 
   await stop.focus(); await page.keyboard.press('Home'); await expect(marks.first()).toBeFocused(); await page.keyboard.press('ArrowRight'); await expect(marks.nth(1)).toBeFocused();
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await expect(marks.nth(n - 1)).toBeFocused(); await expect(stop).toHaveCount(1);
   const day = await marks.nth(n - 1).getAttribute('data-ephdate'); await page.keyboard.press('Enter'); await expect(page.locator(`.ephmark[data-ephdate="${day}"][tabindex="0"]`), 'the opened mark keeps the Tab stop').toBeFocused();
+  // Space opens a mark too, when it is let go
+  const first = await marks.first().getAttribute('data-ephdate'), opened = page.locator(`.ephmark[data-ephdate="${first}"][tabindex="0"]`), shown = () => page.locator('#dt').inputValue();
+  await page.keyboard.press('Home'); await expect(opened).toBeFocused(); const before = await shown(); await page.keyboard.down(' '); expect(await shown()).toBe(before);
+  await page.keyboard.up(' '); await expect.poll(shown).not.toBe(before); await expect(opened).toBeFocused();
+});
+
+test('the 3D motion runs at the chosen speed, and the date under the chart follows it', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
+  const speed = page.locator('#speed3d'), play = page.locator('[data-act=play3d]'), cap = page.locator('#layercap'), at = async () => Date.parse(await page.locator('#dt').inputValue()) / 864e5;
+  const run = async i => { await speed.selectOption(String(i)); const a = await at(); await play.click(); await page.waitForTimeout(1500); await play.click(); return await at() - a; };
+  await expect(speed.locator('option:checked')).toHaveText('1 week/s');
+  const day = await run(0), months = await run(3); expect(day).toBeGreaterThan(0.2); expect(day).toBeLessThan(4); expect(months).toBeGreaterThan(day * 8);
+  const was = await cap.textContent(); await play.click(); await expect.poll(() => cap.textContent(), 'while it still runs').not.toBe(was); await expect(play).toContainText('Pause'); await play.click();
+  await page.reload(); await expect(page.locator('#speed3d option:checked'), 'the choice is kept').toHaveText('4 months/s');
+});
+
+test('in the geocentric 3D view every planet sits on its own ring, in order from the Earth', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.drawn = {}; const own = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { window.drawn[t] = [x, y]; return own.apply(this, arguments); };
+  });
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
+  const helio = page.locator('[data-act=helio3d]'); if (await helio.textContent() === 'Heliocentric') await helio.click();
+  // look straight down on the plane, so that the distance on screen is the distance from the Earth
+  const box = await page.locator('#sky3d').boundingBox(), x = box.x + box.width / 2, y = box.y + 20; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + box.height - 40, { steps: 6 }); await page.mouse.up();
+  // Pluto far north, on the plane, and far south of it
+  for (const day of ['1987-01-01T12:00', '2018-10-01T12:00', '2080-09-13T12:00']) {
+    await page.locator('#dt').fill(day); await page.locator('#dt').dispatchEvent('change');
+    const far = await page.evaluate(() => { const c = document.getElementById('sky3d'), cx = c.clientWidth / 2, cy = c.clientHeight * 0.51; return [...'☽☿♀☉♂♃♄♅♆♇'].map(g => Math.hypot(window.drawn[g][0] - cx, window.drawn[g][1] - cy)); });
+    for (let i = 1; i < far.length; i++) expect(far[i], `${day}: planet ${i} is outside planet ${i - 1} (${far.map(Math.round)})`).toBeGreaterThan(far[i - 1]);
+  }
 });
 
 test('planet nodes say when the birth is after the years their elements cover', async ({ page }) => {

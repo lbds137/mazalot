@@ -103,8 +103,7 @@ function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
       const gx = cur.x - ev.x, gy = cur.y - ev.y, gz = cur.z - ev.z, gd = Math.hypot(gx, gy, gz);
       const lon = E.norm(Math.atan2(gy, gx) * 180 / Math.PI), lat = Math.asin(gz / gd) * 180 / Math.PI;
       const rad = k === 'chiron' ? 0.16 + 6.5 * 0.082 : 0.16 + 4.5 * 0.082;
-      const lam = lon * Math.PI / 180, bet = lat * Math.PI / 180 * 3.5;
-      const x = rad * Math.cos(bet) * Math.cos(lam), y = rad * Math.cos(bet) * Math.sin(lam), z = rad * Math.sin(bet);
+      const { x, y, z } = geoPlace(rad, lon, lat);
       const pb = project3D(x, y, z, cx, cy, R), pProj = project3D(x, y, 0, cx, cy, R);
       ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pProj.sx, pProj.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
       ctx.fillStyle = '#10111b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pb.sx, pb.sy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();

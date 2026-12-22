@@ -462,6 +462,19 @@ function diamondSVG(L) {
   return s + `</g></svg>`;
 }
 let HIT3D = [], ANIM3D = 0;
+// How fast each kind of 3D motion runs, per second of real time whatever the screen's refresh rate: the timing layers
+// step the date (days), the other layers turn the camera (degrees), and the Zenith dome turns the sky (minutes).
+const SPEED3D = {
+  date: { start: 1, list: [[1, '1 day/s'], [7, '1 week/s'], [30, '1 month/s'], [120, '4 months/s']] },
+  turn: { start: 1, list: [[4, 'Slow'], [10, 'Medium'], [21, 'Fast']] },
+  sky: { start: 2, list: [[10, '10 min/s'], [30, '30 min/s'], [90, '1.5 h/s'], [240, '4 h/s']] }
+};
+function motion3D() { return S.view === 'zenith3d' ? 'sky' : ['transits', 'progressed', 'solararc'].includes(S.layer) ? 'date' : 'turn'; }
+function speedIdx(kind) { const i = (S.speed3d || {})[kind]; return Number.isInteger(i) && SPEED3D[kind].list[i] ? i : SPEED3D[kind].start; }
+function speedHTML() {
+  const kind = motion3D(), at = speedIdx(kind);
+  return `<label class="mono tiny">Speed <select id="speed3d" data-kind="${kind}">${SPEED3D[kind].list.map(([, name], i) => `<option value="${i}"${i === at ? ' selected' : ''}>${name}</option>`).join('')}</select></label>`;
+}
 function canvas3DHTML(L) {
   const isZen = S.view === 'zenith3d';
   if (isZen && tu()) return '<div class="box"><p class="empty" role="note">The 3D local-horizon Zenith Dome requires the birth time to anchor the meridian and horizon. Add the birth time with Edit, or switch to Orrery 3D.</p></div>';
@@ -470,15 +483,15 @@ function canvas3DHTML(L) {
   const pLbl = pOff === 0 ? 'Birth moment (0m)' : `${pSign}${pH}h ${String(pM).padStart(2, '0')}m`;
   const topParans = PARANS.slice(0, 4).map((pr, idx) => `<button type="button" class="chip" data-paranjump="${pr.offsetMin.toFixed(2)}" title="${esc(pr.star.n)} ${pr.starEvt} · ${pr.body} ${pr.bodyEvt} (${pr.orbMin.toFixed(1)}m)">${esc(pr.star.n)}/${pr.body.slice(0, 2)}</button>`).join('');
   const tools = isZen
-    ? `<div class="c3dtools"><span class="mono tiny gold">ZENITH DOME</span><label class="mono tiny">Diurnal scrub <span id="paranlbl">${pLbl}</span></label><input type="range" id="paranrng" min="-720" max="720" step="0.5" value="${pOff}"><button type="button" class="chip" data-act="paran-zero">Birth</button><button type="button" class="chip ${S.play3d ? 'on' : ''}" data-act="play3d">${S.play3d ? 'Pause' : 'Rotate sky'}</button><button type="button" class="chip" data-act="cam-reset">Reset view</button>${topParans ? `<span style="flex-basis:100%;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="tiny muted mono">Tight parans:</span>${topParans}</span>` : ''}</div>`
-    : `<div class="c3dtools"><span class="mono tiny gold">3D ORRERY</span><button type="button" class="chip ${S.helio3d ? 'on' : ''}" data-act="helio3d">${S.helio3d ? 'Heliocentric' : 'Geocentric'}</button><button type="button" class="chip ${S.inner3d ? 'on' : ''}" data-act="inner3d">${S.inner3d ? 'Inner orbits' : 'Full + Nakshatra sphere'}</button><button type="button" class="chip ${S.apsides ? 'on' : ''}" id="apobtn3d" data-act="toggle-apo">Mandocca axes</button>${astHasHelio() ? `<button type="button" class="chip ${S.astWheel ? 'on' : ''}" data-act="ast3d" title="${S.inner3d ? 'Shown in the full view' : 'Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate'}">Asteroids</button>` : ''}<button type="button" class="chip ${S.play3d ? 'on' : ''}" data-act="play3d">${S.play3d ? 'Pause motion' : 'Animate'}</button><button type="button" class="chip" data-act="cam-reset">Reset view</button></div>`;
+    ? `<div class="c3dtools"><span class="mono tiny gold">ZENITH DOME</span><label class="mono tiny">Diurnal scrub <span id="paranlbl">${pLbl}</span></label><input type="range" id="paranrng" min="-720" max="720" step="0.5" value="${pOff}"><button type="button" class="chip" data-act="paran-zero">Birth</button><button type="button" class="chip ${S.play3d ? 'on' : ''}" data-act="play3d">${S.play3d ? 'Pause' : 'Rotate sky'}</button>${speedHTML()}<button type="button" class="chip" data-act="cam-reset">Reset view</button>${topParans ? `<span style="flex-basis:100%;display:flex;gap:4px;flex-wrap:wrap;align-items:center"><span class="tiny muted mono">Tight parans:</span>${topParans}</span>` : ''}</div>`
+    : `<div class="c3dtools"><span class="mono tiny gold">3D ORRERY</span><button type="button" class="chip ${S.helio3d ? 'on' : ''}" data-act="helio3d">${S.helio3d ? 'Heliocentric' : 'Geocentric'}</button><button type="button" class="chip ${S.inner3d ? 'on' : ''}" data-act="inner3d">${S.inner3d ? 'Inner orbits' : 'Full + Nakshatra sphere'}</button><button type="button" class="chip ${S.apsides ? 'on' : ''}" id="apobtn3d" data-act="toggle-apo">Mandocca axes</button>${astHasHelio() ? `<button type="button" class="chip ${S.astWheel ? 'on' : ''}" data-act="ast3d" title="${S.inner3d ? 'Shown in the full view' : 'Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate'}">Asteroids</button>` : ''}<button type="button" class="chip ${S.play3d ? 'on' : ''}" data-act="play3d">${S.play3d ? 'Pause motion' : 'Animate'}</button>${speedHTML()}<button type="button" class="chip" data-act="cam-reset">Reset view</button></div>`;
   return `<div class="c3dwrap">${tools}<canvas id="sky3d" class="c3dcanvas" width="720" height="634" role="img" aria-label="${isZen ? '3D Local-Horizon Zenith Dome' : '3D Orbital Orrery'}"></canvas><div id="c3dtip" class="c3dtip" hidden></div>${isZen ? paranLogHTML() : ''}</div>`;
 }
 function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
   const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && tu() ? '<p class="empty" role="note">The diamond chart is drawn from the rising sign, which needs the birth time. Use the wheel, or add the time with Edit.</p>' : flatChartSVG(L));
-  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style"><button type="button" data-view="wheel" class="${v === 'wheel' ? 'on' : ''}">Wheel</button><button type="button" data-view="diamond" class="${v === 'diamond' ? 'on' : ''}">Diamond</button><button type="button" data-view="south" class="${v === 'south' ? 'on' : ''}" title="South Indian chart">South</button><button type="button" data-view="east" class="${v === 'east' ? 'on' : ''}" title="East Indian chart">East</button>${S.advanced ? `<button type="button" data-view="zenith3d" class="${v === 'zenith3d' ? 'on' : ''}">Zenith 3D</button><button type="button" data-view="orrery3d" class="${v === 'orrery3d' ? 'on' : ''}">Orrery 3D</button>` : ''}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
+  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;
@@ -614,6 +627,12 @@ function vecScaled(v, innerOnly) {
   const r = Math.hypot(v.x, v.y, v.z) || 1e-9, s = scaleAU(r, innerOnly) / r;
   return { x: v.x * s, y: v.y * s, z: v.z * s };
 }
+// A body's place in the geocentric view: always over its own ring, lifted by its latitude. Small latitudes are drawn 3.5
+// times larger so the tilt shows; the lift levels off near 20 degrees, because Pluto reaches 17 and would swing by 60.
+function geoPlace(rad, lon, lat) {
+  const lam = lon * Math.PI / 180, lift = 20 * Math.tanh(lat * 3.5 / 20) * Math.PI / 180;
+  return { x: rad * Math.cos(lam), y: rad * Math.sin(lam), z: rad * Math.sin(lift) };
+}
 function drawOrrery3D(ctx, W, H, L) {
   const cx = W / 2, cy = H * 0.51, R = Math.min(W, H) * 0.41 * (S.camZoom || 1);
   const useTiming = ['transits', 'progressed', 'solararc', 'return'].includes(L.name);
@@ -704,7 +723,6 @@ function drawOrrery3D(ctx, W, H, L) {
       const id = ENGINE_ID[bName], col = (C.NAMES[id] && C.NAMES[id].color) || '#e6c35c';
       const rad = inner ? (0.22 + idx * 0.17) : (0.16 + idx * 0.082);
       const ec = E.bodyEcl(bName, dt);
-      const lam = ec.lon * Math.PI / 180, bet = ec.lat * Math.PI / 180 * 3.5; // 3.5x vertical exaggeration so orbital inclination is clearly visible
       // Geocentric track ring
       ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 0.2; ctx.lineWidth = 1;
       ctx.beginPath();
@@ -713,7 +731,7 @@ function drawOrrery3D(ctx, W, H, L) {
         if (k === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
       }
       ctx.stroke(); ctx.restore();
-      const x = rad * Math.cos(bet) * Math.cos(lam), y = rad * Math.cos(bet) * Math.sin(lam), z = rad * Math.sin(bet);
+      const { x, y, z } = geoPlace(rad, ec.lon, ec.lat);
       const pb = project3D(x, y, z, cx, cy, R), pProj = project3D(x, y, 0, cx, cy, R);
       ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pProj.sx, pProj.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
       ctx.fillStyle = '#10111b'; ctx.strokeStyle = col; ctx.lineWidth = 1.8;
@@ -809,17 +827,24 @@ function mount3DCanvas() {
 function syncAnim3D() {
   if (ANIM3D) { cancelAnimationFrame(ANIM3D); ANIM3D = 0; }
   if (!S.play3d || !['zenith3d', 'orrery3d'].includes(S.view)) return;
-  const tick = () => {
+  let last = 0, told = 0;
+  const tick = now => {
     if (!S.play3d || !document.getElementById('sky3d')) { ANIM3D = 0; return; }
-    if (S.view === 'zenith3d') {
-      S.paranMin = ((S.paranMin + 1.5 + 720) % 1440) - 720;
+    const kind = motion3D(), dt = last ? Math.min(0.1, (now - last) / 1000) : 0, step = dt * SPEED3D[kind].list[speedIdx(kind)][0]; // a stalled page resumes with a small step, not a jump
+    last = now;
+    if (kind === 'sky') {
+      S.paranMin = ((S.paranMin + step + 720) % 1440) - 720;
       const rng = document.getElementById('paranrng'), lbl = document.getElementById('paranlbl');
       if (rng) rng.value = S.paranMin;
-      if (lbl) { const pSign = S.paranMin >= 0 ? '+' : '−', pAbs = Math.abs(S.paranMin); lbl.textContent = `${pSign}${Math.floor(pAbs / 60)}h ${String(Math.round(pAbs % 60)).padStart(2, '0')}m`; }
-    } else {
-      if (['transits', 'progressed', 'solararc'].includes(S.layer)) { S.date = new Date(S.date.getTime() + 2 * 864e5); CACHE = {}; }
-      else S.camAz = (S.camAz + 0.35) % 360;
-    }
+      if (lbl) { const pSign = S.paranMin >= 0 ? '+' : '−', pAbs = Math.round(Math.abs(S.paranMin)); lbl.textContent = `${pSign}${Math.floor(pAbs / 60)}h ${String(pAbs % 60).padStart(2, '0')}m`; }
+    } else if (kind === 'date') {
+      S.date = new Date(S.date.getTime() + step * 864e5); CACHE = {};
+      if (now - told > 250) { // the date under the chart and in the controls keeps up; the panels follow when the motion is paused
+        told = now; const cap = document.getElementById('layercap'), dtEl = document.getElementById('dt');
+        if (cap) cap.textContent = layer().caption;
+        if (dtEl && dtEl !== document.activeElement) dtEl.value = localInput(S.date, tzOf());
+      }
+    } else S.camAz = (S.camAz + step) % 360;
     draw3DCanvas();
     ANIM3D = requestAnimationFrame(tick);
   };
