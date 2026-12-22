@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.0.1
+
+- Your layer, Eclipse hits opens faster, most of all with "List every eclipse". An eclipse's place in its Saros series now comes from a table instead of about seven eclipse searches per series, and the next eclipse of a series is taken from the list when it is there. The numbers and dates are the same.
+- The spoken name of a nakshatra slice says "gana" before the gana, as it already did for the yoni.
+
 ## 1.0.0
 
 The first release under one version number (see "Versions" in the README). It follows `v6.27+mazalot.13` and is newer than every page with a higher number: 6.27 was Nevae's own numbering, from before there was one shared source, and N in `+mazalot.N` counted the changes made here. This section holds everything since 4.43+mazalot.1; the notes below name the old numbers.

@@ -247,8 +247,8 @@ test('a nakshatra, its lunar mansion and its Arabic station light up together, a
   expect(await lit('[data-ring="nak:21"]')).toEqual([['mans:22', 'nak:21'], 1]); expect(await lit('[data-ring="mans:27"]')).toEqual([['mans:27', 'nak:26'], 1]);
   expect(await lit('[data-ring="mans:21"]'), 'Abhijit has no slice to link to, but the focus shows').toEqual([['mans:21'], 0]);
   // the spoken names carry what the tooltips show
-  await expect(page.locator('[data-ring="nak:0"]').first()).toHaveAttribute('aria-label', /^Nakshatra 1, Ashwini, Deva, yoni \S/); await expect(page.locator('[data-ring="mans:21"]').first()).toHaveAttribute('aria-label', /^Agrippa mansion 22, .+, Vedic star Abhijit/);
-  expect(await page.locator('[data-ring^="mans:"][aria-label*=", holds "]').count(), 'the mansions that hold points say which').toBeGreaterThan(0);
+  await expect(page.locator('[data-ring="nak:0"]').first()).toHaveAttribute('aria-label', /^Nakshatra 1, Ashwini, gana Deva, yoni \S/); await expect(page.locator('[data-ring="mans:21"]').first()).toHaveAttribute('aria-label', /^Agrippa mansion 22, .+, Vedic star Abhijit/);
+  const holds = await page.locator('[data-ring^="mans:"]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')).filter(a => /, holds (.+, )?Moon(,|$)/.test(a))); expect(holds, 'one mansion says that it holds the Moon').toHaveLength(1);
   await page.locator('[data-ring="mans:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('Abhijit, the star that the list of 28 adds');
   await page.locator('[data-ring="nak:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('23 of 28');
   await page.locator('.pane [data-mansag="22"]').click(); await expect(page.locator('.pane')).toContainText('Mansion 23'); await page.locator('.pane [data-naksel="21"]').click(); await expect(page.locator('.pane')).toContainText('22 of 27');

@@ -126,10 +126,11 @@ const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].fi
 const broken = scripts.map((s, i) => { try { new vm.Script(s[2]); return ''; } catch (e) { return 'script ' + (i + 1) + ': ' + e; } }).filter(Boolean);
 check('every inline script parses', scripts.length > 0 && broken.length === 0, scripts.length + ' script(s)' + (broken.length ? ', ' + broken.join('; ') : ''));
 
-// The version is one number, MAJOR.MINOR.PATCH, written in the title and the header; the changelog's newest section is its entry.
-const newest = (/^## (.+)$/m.exec(fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'utf8')) || [])[1];
+// The version is one number, MAJOR.MINOR.PATCH, written in the title and the header; the changelog's newest numbered section is
+// its entry, under an optional "Unreleased" one. Another build (a path was given) has its own changelog, so only the page is read.
+const heads = [...fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'utf8').matchAll(/^## (.+)$/gm)].map(m => m[1]), newest = heads[0] === 'Unreleased' ? heads[1] : heads[0], own = !process.argv[2];
 const inTitle = (/<title>Natal Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
-check('the version is the same in the title, the header and the newest changelog section', /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && inTitle === newest, `title ${inTitle}, header ${inHeader}, changelog ${newest}`);
+check('the version is the same in the title and the header' + (own ? ', and in the newest numbered changelog section' : ''), /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && (!own || inTitle === newest), `title ${inTitle}, header ${inHeader}${own ? ', changelog ' + newest : ''}`);
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

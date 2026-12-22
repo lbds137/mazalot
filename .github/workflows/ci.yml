@@ -90,6 +90,9 @@ jobs:
     - name: Engine accuracy against the Swiss Ephemeris reference set
       run: node natal-orrery/check/cmp.js
 
+    - name: Saros numbers (published eclipses, and the table against a search)
+      run: node natal-orrery/check/saros.js
+
     - name: Shakta tables are read only through lensDeity()
       run: node natal-orrery/check/lens.mjs natal-orrery/src
 

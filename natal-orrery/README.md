@@ -88,7 +88,7 @@ No frameworks and no dependencies: Node 18 or later is enough. The output is byt
 | `src/panels/` | One file per panel: inspector and threads, reading, Alfonsine, Pro math, asteroids, AI reading, astrocartography, Zodiacal Releasing and Chara dasha, eclipses and Saros series, graphical ephemeris, yoni koota, decans, image export, Tree of Life. |
 | `build-cities.py` | Rebuilds `src/data/cities.js` from GeoNames `cities15000` (`python3 build-cities.py --dry` to preview; needs the network, build time only). Run `node build.mjs` after. |
 | `example-chart.json` | A made-up chart file to try Import with. No real person's data (the repo's hard rule); `check/static.js` pins its label and that the page's import reads its format. |
-| `check/` | `static.js` reads the built page; `tz.js` pins the time helpers; `engine.js` loads the chart engine in plain node; `cmp.js` and `true.js` compare Lilith against `ref.json` (a Swiss Ephemeris set over neutral dates, rebuilt by `swe_ref.py`; `swe_moon_osc.py` checks the osculating formula on Swiss's own Moon state). `node check/cmp.js` exits nonzero past its limits; CI runs it. |
+| `check/` | `static.js` reads the built page; `tz.js` pins the time helpers; `saros.js` checks the Saros numbers; `engine.js` loads the chart engine in plain node; `cmp.js` and `true.js` compare Lilith against `ref.json` (a Swiss Ephemeris set over neutral dates, rebuilt by `swe_ref.py`; `swe_moon_osc.py` checks the osculating formula on Swiss's own Moon state). `node check/cmp.js` exits nonzero past its limits; CI runs it. |
 | `src/jyotish/` | The Jyotish tab, Your layer, muhurta, the v5 Jyotish panels (`v5-common.js` and one file each: yogas, panchanga, shadbala, varshaphal, tithi pravesha, Kalachakra, ayurdaya, deeper Vimshottari, body chakras, ayanamsa comparator, varga co-occupancy), the Shakta chakras panel (`chakras.js`) and the cross-system tally (`tally.js`). |
 | `src/world/` | The World tab and the outer-ring switcher: BaZi and Nayin, Tibetan elements, Maya Tzolk'in, manazil, Dendera decans, MUL.APIN paths, the 28 Xiu, the seven gates. |
 
@@ -116,7 +116,7 @@ The page has one version number, `MAJOR.MINOR.PATCH`:
 - **MINOR**: something new a reader can see or use.
 - **PATCH**: fixes only.
 
-One batch of work gets one new number, set in the pull request that completes it, by whoever lands it on `main`. A contribution leaves it alone and adds its changelog lines; two contributions can then never claim the same number. To set it, change the title in `src/index.html` and the header in `src/app/05-chrome-form-boot.js`, and give `CHANGELOG.md` a new top section with that number. `check/static.js` fails if the three differ. A change that doesn't alter the built page needs no new version. Once a version is live, its commit on `main` is tagged `natal-orrery-vMAJOR.MINOR.PATCH`.
+One batch of work gets one new number, set in the pull request that completes it, by whoever lands it on `main`. A contribution leaves it alone and puts its changelog lines under a `## Unreleased` heading at the top; two contributions can then never claim the same number. To set it, change the title in `src/index.html` and the header in `src/app/05-chrome-form-boot.js`, and turn "Unreleased" in `CHANGELOG.md` into a section with that number. `check/static.js` fails if the three differ. A change that doesn't alter the built page needs no new version. Once a version is live, its commit on `main` is tagged `natal-orrery-vMAJOR.MINOR.PATCH`.
 
 ## Not built in
 

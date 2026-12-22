@@ -16,16 +16,14 @@ history is in git.)
   Moshier-fallback flag; (e) `cmp.js` hardcodes the first-row date label;
   (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
 
-- PR #75 round 2 (natal-orrery), one low left: (f) the Saros column still costs about 800 global eclipse
-  searches on first paint with "List every eclipse" over 50 years (80 series × 7 bisection searches, plus one "next"
-  search per row) — a per-series table of first-eclipse dates would make the member free, and "next" could wait until
-  after the first paint.
-- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), two lows left:
-  (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee` (a second 53-sample GeoMoon sweep), and
-  `deepSkyNatal` runs two eclipse walks per `buildChartStateFromDate`, even with the switches off — compute lazily or
-  behind the switch; (e) no Node pins for the
-  new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
-  numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni koota).
+- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), two lows left ((f) of round 2 shipped with 1.0.1):
+  (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee`, and `deepSkyNatal` runs two eclipse walks per
+  `buildChartStateFromDate`, even with the switches off. Minor when measured: reopening a saved chart ran about 0.3 s of
+  script on the Deck, of which `chart()` 0.12 s and `deepSkyNatal` 0.08 s; (e) no Node pins for `galactic` (GC longitude
+  ≈ 266.8° at J2000), a planet node against the Swiss Ephemeris mean node, `findFigures` and yoni koota (the Saros
+  numbers are pinned by `check/saros.js`).
+- Eclipse hits (natal-orrery): finding the eclipses themselves (`ecList`) is now nearly all of the wait, about 1 s for 50
+  years on the Deck. A list kept per span, or filled in after the first paint, would hide it.
 - PR #115 review low 2 (natal-orrery): `headOf` in natal-orrery/src/app/04-tabs-render-events.js walks every heading for every
   match, fine at today's pane sizes. Do one pass over the pane instead if a key press ever feels slow.
 - PR #117 review, two lows left (the rest shipped in the next PR): the asteroids share `geoPlace` with the planets but no
