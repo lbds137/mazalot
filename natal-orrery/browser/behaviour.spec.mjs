@@ -35,9 +35,9 @@ test('the chart picker shows the date after a long name', async ({ page }) => {
 
 test('charts with alike names and one date read differently in the picker', async ({ page }) => {
   await openChart(page); const birth = { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 };
-  for (const name of ['Made-up Persephone of the long name, morning', 'Made-up Persephone of the long name, evening', 'Made-up twin', 'Made-up twin']) await importChart(page, madeUp(name, birth));
+  for (const name of ['Made-up Persephone of the long name, morning', 'Made-up Persephone of the long name, evening', '', '']) await importChart(page, madeUp(name, birth));
   const names = (await page.locator('#chartsel option').allTextContents()).filter(t => t.endsWith(' · 1999-09-09')); expect(names).toHaveLength(4); expect(new Set(names).size, names.join(' | ')).toBe(4);
-  expect(names.filter(t => /…(.* )?(morning|evening) · /.test(t))).toHaveLength(2); expect(names.filter(t => /^Made-up twin [12] · /.test(t))).toHaveLength(2);
+  expect(names.filter(t => /…(.* )?(morning|evening) · /.test(t))).toHaveLength(2); expect(names.filter(t => /^Unnamed [12] · /.test(t))).toHaveLength(2);
   const [need, has] = await page.locator('#chartsel').evaluate(s => { const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(s).font; return [Math.max(...[...s.options].map(o => c.measureText(o.textContent).width)), s.clientWidth - 30]; });
   expect(need).toBeLessThanOrEqual(has);
 });
@@ -329,6 +329,8 @@ test('the true or mean node is one choice for the whole page', async ({ page }) 
   // All points adds the version that is not chosen, under its own name
   await page.evaluate(() => localStorage.setItem('natal-orrery.all', 'true')); await page.reload(); await page.locator('.tabs [data-tab=positions]').click();
   await expect(chip('mean'), 'kept after a reload').toHaveAttribute('aria-pressed', 'true'); await expect(row('node_mean')).toContainText('North Node (True)');
+  await row('node_mean').click(); await expect(page.locator('.pane')).toContainText('Rahu (true)'); await expect(page.locator('.pane')).not.toContainText('Rahu (mean)');
+  await page.locator('.tabs [data-tab=positions]').click();
   await chip('true').click(); await expect(row('node_true')).toContainText('North Node (True)'); await expect(row('node_mean')).toContainText('North Node (Mean)');
   expect(await row('node_true').innerText()).toBe(before);
 });

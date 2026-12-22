@@ -1,7 +1,7 @@
 // ---------- the lunar nodes: true or mean ----------
 // One choice for the whole page, saved in this browser. 'node_true' and 'snode_true' are the ids of the chart's nodes, whichever
 // version is chosen (saved notes, threads and tables use those ids); 'node_mean' and 'snode_mean' hold the other version, which
-// "All points" adds. Only the names and the small letters by the glyphs change places here; the engine does the arithmetic.
+// "All points" adds. Only the names, the descriptions and the small letters by the glyphs change places here; the engine does the arithmetic.
 const NODE_NAMES = Object.fromEntries(['node', 'snode'].map(k => [k, { true: { ...C.NAMES[k + '_true'] }, mean: { ...C.NAMES[k + '_mean'] } }]));
 const nodeOther = () => (S.node === 'mean' ? 'true' : 'mean');
 const nodeWord = () => (S.node === 'mean' ? 'mean' : 'true');
@@ -9,7 +9,7 @@ function applyNode() {
   E.setNode(S.node);
   for (const k of ['node', 'snode']) for (const [id, ver] of [[k + '_true', S.node], [k + '_mean', nodeOther()]]) {
     C.NAMES[id].name = NODE_NAMES[k][ver].name; C.NAMES[id].short = NODE_NAMES[k][ver].short; CONV_SHORT[id] = ver;
-    if (id.endsWith('_mean')) SUB[id] = ver[0];
+    if (id.endsWith('_mean')) { SUB[id] = ver[0]; const m = C.READINGS.MEAN.planet[id]; m[0] = m[0].replace(/\((true|mean)\)/, `(${ver})`); }
   }
   LAYERS.draconic.desc = LAYERS.draconic.desc.replace(/the (true|mean) North Node/, `the ${nodeWord()} North Node`);
 }

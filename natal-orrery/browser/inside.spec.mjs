@@ -32,6 +32,28 @@ test('no layer sends a name, place, date, time or zone to the AI, whichever part
   const syn = sent.filter(([l]) => l === 'synastry'); expect(syn).toHaveLength(3); for (const [, text] of syn) expect(text).toContain('[withheld]\'s ');
 });
 
+test('the node choice reaches every layer, the partner, the ephemeris and the transit flags, and switching leaves nothing old behind', async ({ page }) => {
+  await openInside(page);
+  await load(page, [ANN, ZEB]);
+  const read = () => page.evaluate(() => {
+    const E = T.E, t = d => E.time(d), t0 = Date.UTC(2026, 0, 1), out = { layers: {}, wrong: [] }, at = { mean: E.meanNode, true: E.trueNode }[T.S.node], other = { mean: E.trueNode, true: E.meanNode }[T.S.node];
+    T.S.date = new Date(Date.UTC(2026, 5, 1, 12)); T.S.all = true;
+    const near = (what, got, want) => { if (!(E.sep(got, want) < 1e-6)) out.wrong.push(`${what}: ${got}, expected ${want}`); };
+    for (const name of Object.keys(T.LAYERS)) { T.S.layer = name; const L = T.layer(); out.layers[name] = JSON.stringify([L.inner, L.outer, L.aspects]);
+      if (['transits', 'progressed', 'return'].includes(name)) for (const [id, f] of [['node_true', at], ['node_mean', other]]) near(name + ' ' + id, (name === 'return' ? L.inner : L.outer).find(p => p.id === id).lon, f(L.chart.t)); }
+    near('birth', T.NAT.node_true.trop, at(t(T.BIRTH.date))); near('birth, other', T.NAT.node_mean.trop, other(t(T.BIRTH.date)));
+    const p = T.partnerBundle(); near('partner', p.nat.node_true.trop, at(t(p.date))); near('partner, south', p.nat.snode_true.trop, at(t(p.date)) + 180);
+    const eph = T.ephSamples(t0, t0 + 90 * 864e5, false).out.node_true; near('ephemeris', eph[30], at(t(new Date(t0 + 30 * 864e5))));
+    near('sidereal helper', T.jySid('snode_true', T.S.date), at(t(T.S.date)) + 180 - E.lahiri(t(T.S.date)));
+    out.flags = JSON.stringify(T.flagScan().filter(x => x.id !== 'saturn')); return out;
+  });
+  const first = await read(); expect(first.wrong).toEqual([]);
+  await page.evaluate(() => T.setNode('mean')); const mean = await read(); expect(mean.wrong).toEqual([]);
+  for (const name of ['tropical', 'sidereal', 'draconic', 'transits', 'progressed', 'solararc', 'return', 'synastry', 'composite']) expect(mean.layers[name], name).not.toBe(first.layers[name]);
+  expect(mean.flags).not.toBe(first.flags);
+  await page.evaluate(() => T.setNode('true')); expect(await read()).toEqual(first);
+});
+
 test('a public file leaves out the name, the place and every note', async ({ page }) => {
   await openInside(page); const notes = { overview: 'A made-up note' };
   const [pub, full] = await page.evaluate(r => [T.chartToFile(r, true), T.chartToFile(r)].map(x => JSON.parse(x)), { ...ANN, notes });

@@ -2,9 +2,18 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## 1.0.3
+## 1.1.0
 
-- The chart list at the top tells apart charts with alike names and the same date. A shortened name keeps its end as well as its start ("Made-up P…morning"), and charts that still read the same are numbered.
+True or mean node (Nevae):
+
+- Positions has a choice between the true and the mean lunar node, for the whole page: every layer, transits, the timing panels and a partner chart. The true node stays the default. The choice is saved in the browser and is not written to chart files.
+- The same box says what the two are, shows both for the chart with the distance between them, and lists the divisional charts in which Rahu or Ketu takes another sign. They can be up to about 2° apart, which is wider than a part of the higher divisional charts (a D108 part is 0°17′). On a divisional layer it also names the sign and house each version gives.
+- "All points" adds the version that is not chosen.
+- Fixed: the progressed layer drew the mean node and called it "North Node (True)". It now follows the choice.
+
+Also:
+
+- The chart list at the top tells apart charts with alike names and the same date. A shortened name keeps its end as well as its start ("Made-up P…morning"), and charts that still read the same, such as two public files without a name, are numbered.
 
 ## 1.0.2
 
@@ -21,13 +30,6 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 The first release under one version number (see "Versions" in the README). It follows `v6.27+mazalot.13` and is newer than every page with a higher number: 6.27 was Nevae's own numbering, from before there was one shared source, and N in `+mazalot.N` counted the changes made here. This section holds everything since 4.43+mazalot.1; the notes below name the old numbers.
 
 New since v6.27+mazalot.13: the spoken name of a nakshatra slice says its gana and yoni, and that of an Agrippa mansion its Vedic star and the points it holds. Before, only the tooltip did.
-
-True or mean node (Nevae):
-
-- Positions has a choice between the true and the mean lunar node, for the whole page: every layer, transits, the timing panels and a partner chart. The true node stays the default. The choice is saved in the browser and is not written to chart files.
-- The same box says what the two are, shows both for the chart with the distance between them, and lists the divisional charts in which Rahu or Ketu takes another sign. They can be up to about 2° apart, which is wider than a part of the higher divisional charts (a D108 part is 0°17′). On a divisional layer it also names the sign and house each version gives.
-- "All points" adds the version that is not chosen.
-- Fixed: the progressed layer drew the mean node and called it "North Node (True)". It now follows the choice.
 
 Vedic nakshatras linked to the lunar mansions (Nevae):
 

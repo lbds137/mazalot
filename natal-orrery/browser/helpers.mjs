@@ -72,6 +72,6 @@ export const lowContrast = (page, scope) => page.evaluate(scope => {
 export async function openInside(page) {
   const html = await readFile(FILE, 'utf8'), end = html.lastIndexOf('})();\n</script>');
   expect(end, 'the end of the page script').toBeGreaterThan(0);
-  await serve(page, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, ord, aiBase, V5, E, get NAT() { return NAT; }, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
+  await serve(page, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, setNode, partnerBundle, ephSamples, flagScan, jySid, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, ord, aiBase, V5, E, get NAT() { return NAT; }, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
   await knownVisitor(page); await page.goto(PAGE); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
 }
