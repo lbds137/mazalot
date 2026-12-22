@@ -759,9 +759,9 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'];
-  if (ctx.measureText(capt.join(' · ')).width <= W - 24) ctx.fillText(capt.join(' · '), 12, H - 12);
-  else { ctx.fillText(capt.slice(0, 2).join(' · '), 12, H - 27); ctx.fillText(capt[2], 12, H - 12); }
+  const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT']
+    .reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + ' · ' + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  capt.forEach((row, i) => ctx.fillText(row, 12, H - 12 - 15 * (capt.length - 1 - i)));
 }
 function draw3DCanvas() {
   const cv = document.getElementById('sky3d'); if (!cv || !CUR || !BIRTH) return;
