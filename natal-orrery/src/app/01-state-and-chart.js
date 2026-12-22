@@ -266,8 +266,10 @@ function parseChartFile(text) {
 function chartToFile(rec, forcePublic) {
   const pub = !!(forcePublic || S.redact);
   let dateOut = rec.date, timeOut = rec.time, tzOut = rec.tz;
+  // Public: a known birth moment is written in UTC. With no birth time the chart is drawn for 12:00 local,
+  // so the file keeps the zone; the rounded coordinates already give the area.
   if (pub && rec.time != null) {
-    const u = utcOf(rec), hasSec = rec.time.length > 5;
+    const u = utcOf(rec), hasSec = rec.time.length > 5 || u.getUTCSeconds() > 0; // offsets before standard time can include seconds
     dateOut = u.toISOString().slice(0, 10);
     timeOut = u.toISOString().slice(11, hasSec ? 19 : 16);
     tzOut = 'UTC';
@@ -275,7 +277,7 @@ function chartToFile(rec, forcePublic) {
   const birth = {
     date: dateOut,
     time: timeOut,
-    tz: pub ? 'UTC' : tzOut,
+    tz: tzOut,
     lat: pub ? Math.round(rec.lat * 2) / 2 : rec.lat,
     lng: pub ? Math.round(rec.lng * 2) / 2 : rec.lng
   };

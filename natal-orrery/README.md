@@ -23,7 +23,7 @@ A first visit starts in Simple: the core chart and the Start here guide. Advance
 
 ## Chart file format
 
-Export writes, and Import, Paste JSON and drag-and-drop read, one JSON file (named `<chart name>.orrery.json`):
+Export writes, and Import, Paste JSON and drag-and-drop read, one JSON file. A private export is named after the chart, in lower case with dashes (`my-chart.orrery.json`, or `chart.orrery.json` without a name); a public one is always `chart-public.orrery.json`.
 
 ```json
 {
@@ -43,10 +43,10 @@ Export writes, and Import, Paste JSON and drag-and-drop read, one JSON file (nam
 ```
 
 - `format` must be `"orrery-chart"`. Export writes `version` 2; the page reads 1 and 2.
-- `name` is optional (up to 120 characters). `birth.date` is `YYYY-MM-DD`, years 1800 to 2100. `birth.time` is `HH:MM` or `HH:MM:SS` local time, or `null` when the birth time is unknown. `birth.tz` is an IANA zone name. `birth.lat` and `birth.lng` are numbers (degrees, north and east positive). `birth.place` is optional (up to 200 characters).
+- `name` is optional (up to 120 characters). `birth.date` is `YYYY-MM-DD`, years 1800 to 2100. `birth.time` is `HH:MM` or `HH:MM:SS` local time, or `null` when the birth time is unknown. `birth.tz` is an IANA zone name. `birth.lat` and `birth.lng` are numbers (degrees, north and east positive; -90 to 90 and -180 to 180). `birth.place` is optional (up to 200 characters).
 - `notes` is optional: an object of text values (each up to 20,000 characters, at most 500 entries). The page reads these keys: a point id (`sun`, `moon`, `mercury`, `venus`, `mars`, `jupiter`, `saturn`, `uranus`, `neptune`, `pluto`, `lilith`, `true_lilith`, `ascendant`, `midheaven`, `north_node`, `south_node`, `mean_node`, `mean_south_node`; the page's internal ids such as `asc` or `node_true` also work), `house1` to `house12`, `overview`, a layer id (`tropical`, `sidereal`, `draconic`, `D2` to `D144`, `transits`, `progressed`, `return`), the thread notes `lilith_thread`, `serpent_thread` and `mother_thread`, and sealed commentary, `sealed` (for the overview) or `sealed_<key>`. Sealed commentary, like every note, is hidden in Public mode.
-- Two optional extras, `devmap` and `chakramap` (your own deity names for the Jyotish tab's extended reading, and your own chakra assignments), travel in a private export. A file with `"redact": true` opens in Public mode.
-- **Public export.** Public mode, or "Export Public", writes a file with no name, no place and no notes, the birth moment converted to UTC (when the birth time is known; for a time-unknown chart the date is kept and the zone is set to UTC, a known bug, backlog TASK-29) and the coordinates rounded to the nearest half degree, and `"redact": true`. "Export Full Backup JSON" (in the Notes panel) always writes everything.
+- Two optional extras, `devmap` and `chakramap` (your own deity names for the Jyotish tab's extended reading, and your own chakra assignments), travel in a private export. Import reads up to 50 `devmap` entries (names up to 40 characters, values up to 60) and up to 80 `chakramap` entries (values 0 to 6, or null). A file with `"redact": true` opens in Public mode, and both extras are ignored.
+- **Public export.** Public mode, or "Export Public", writes a file with no name, no place and no notes, the birth moment converted to UTC, the coordinates rounded to the nearest half degree, and `"redact": true`. A time-unknown chart has no moment to convert, so its file keeps the birth date and time zone. "Export Full Backup JSON" (in the Notes panel) always writes everything.
 - Notes are shown as plain text only. Nothing from a file is executed or inserted as HTML, and a file that fails validation is rejected with a message and changes nothing.
 - `example-chart.json` in this folder is a made-up chart to try Import with.
 

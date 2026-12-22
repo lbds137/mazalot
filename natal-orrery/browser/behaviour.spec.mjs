@@ -1,5 +1,11 @@
 import { test, expect, openChart, knownVisitor, isPhone, PAGE, EXAMPLE } from './helpers.mjs';
+import { readFile } from 'node:fs/promises';
 const advancedOn = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.advanced')));
+const madeUp = (name, birth) => ({ format: 'orrery-chart', version: 2, name, birth });
+const importChart = async (page, chart) => {
+  await page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(chart)) });
+  await expect(page.locator('.msgbar')).toContainText(`Imported "${chart.name || 'Unnamed'}"`);
+};
 
 test('a new visitor starts in Simple and stays there', async ({ page }) => {
   await page.goto(PAGE); expect(await advancedOn(page)).toBe(false); await page.reload(); expect(await advancedOn(page)).toBe(false);
@@ -23,9 +29,9 @@ test('the chart picker shows the date after a long name', async ({ page }) => {
 });
 
 test('delete asks in the page and can be declined', async ({ page }) => {
-  await openChart(page); page.on('dialog', () => { throw new Error('native dialog opened'); });
+  let dialogs = 0; page.on('dialog', d => { dialogs++; d.dismiss(); }); await openChart(page);
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click();
-  await expect(page.locator('#delno')).toBeFocused(); await page.locator('#delno').click(); await expect(page.locator('#chartsel option')).toHaveCount(1);
+  await expect(page.locator('#delno')).toBeFocused(); await page.locator('#delno').click(); await expect(page.locator('#chartsel option')).toHaveCount(1); expect(dialogs, 'native dialogs').toBe(0);
 });
 
 test('overlays switch on and off, count, and keep the panel open', async ({ page }) => {
@@ -63,4 +69,40 @@ test('the Summary follows an edited birth date', async ({ page }) => {
 test('the Shakta switch names its note only while the note is shown', async ({ page }) => {
   await openChart(page); const b = page.locator('#shaktabtn'), ov = page.locator('[data-ovtoggle]'); if (await ov.count()) await ov.click(); await expect(b).not.toHaveAttribute('aria-describedby', /./);
   await b.click(); await expect(b).toHaveAttribute('aria-describedby', 'shaktanote'); await expect(page.locator('#shaktanote')).toHaveCount(1);
+});
+
+test('confirming delete removes only that chart and returns to the menu button', async ({ page }) => {
+  await openChart(page); await importChart(page, madeUp('Made-up second', { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 })); await expect(page.locator('#chartsel option')).toHaveCount(2);
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click(); await page.locator('[data-act=delete-yes]').click();
+  await expect(page.locator('.msgbar')).toContainText('Chart removed.'); await expect(page.locator('#chartsel option')).toHaveCount(1);
+  await expect(page.locator('#chartsel')).not.toContainText('Made-up second'); await expect(page.locator('#menubtn')).toBeFocused();
+});
+
+test('a switch between Simple and Advanced survives a reload', async ({ page }) => {
+  await openChart(page); expect(await advancedOn(page)).toBe(true);
+  for (const on of [false, true]) {
+    await page.locator('#menubtn').click(); await page.locator(`[data-adv="${on ? 1 : 0}"]:visible`).first().click();
+    await page.reload(); expect(await advancedOn(page)).toBe(on); await expect(page.locator('[data-ovtoggle]')).toHaveCount(on ? 1 : 0);
+  }
+});
+
+const publicFile = async page => {
+  await page.locator('#menubtn').click(); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#menu [data-act=export-public]').click()]);
+  expect(d.suggestedFilename()).toBe('chart-public.orrery.json'); return JSON.parse(await readFile(await d.path(), 'utf8'));
+};
+// zones far from UTC, one on each side of it
+for (const [tz, lat, lng] of [['Pacific/Auckland', -36.9, 174.8], ['America/Los_Angeles', 34.1, -118.2]]) test(`a public export without a birth time keeps its positions: ${tz}`, async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE); await importChart(page, madeUp('Made-up untimed', { date: '2001-07-15', time: null, tz, lat, lng, place: 'Made-up place' }));
+  const table = async () => { await page.locator('.tabs [data-tab=positions]').click(); return page.locator('.pane table').first().innerText(); };
+  const before = await table(); expect(before).toContain('Moon');
+  const file = await publicFile(page); expect(file.birth).toEqual({ date: '2001-07-15', time: null, tz, lat: Math.round(lat * 2) / 2, lng: Math.round(lng * 2) / 2 });
+  expect(file.name).toBe(''); expect(file.redact).toBe(true); expect(JSON.stringify(file)).not.toContain('Made-up');
+  await importChart(page, file); await expect(page.locator('#chartsel option')).toHaveCount(2); expect(await table()).toBe(before);
+});
+
+test('a public export with a birth time is written in UTC, to the second where the old offset needs it', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  for (const [birth, want] of [[{ date: '2001-07-15', time: '20:30', tz: 'America/Chicago' }, ['2001-07-16', '01:30']], [{ date: '1850-06-01', time: '12:00', tz: 'Europe/Paris' }, ['1850-06-01', '11:50:39']]]) {
+    await importChart(page, madeUp(`Made-up ${birth.tz}`, { ...birth, lat: 45, lng: 0 })); const b = (await publicFile(page)).birth; expect([b.date, b.time, b.tz]).toEqual([...want, 'UTC']);
+  }
 });

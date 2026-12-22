@@ -4,6 +4,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+A public export of a chart with no birth time keeps its time zone (v6.27+mazalot.4, TASK-29). Before, it was written as UTC, so opening the file moved the Moon by up to several degrees. Files exported before this need exporting again. Births from before standard time also keep the seconds of their old offset.
+
 A readable footer (v6.27+mazalot.3): larger, brighter text in short lines, with the calculation notes in a "How this chart is calculated" fold, one labelled entry each.
 
 A calmer layout, phone fixes and an icon (TASK-34; v6.27+mazalot.2):

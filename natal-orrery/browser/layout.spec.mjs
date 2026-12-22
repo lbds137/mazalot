@@ -65,11 +65,19 @@ for (const theme of ['dark', 'light']) test(`the controls meet AA contrast in th
   expect.soft(await lowContrast(page, '.chartbar button, .chartbar select, .layers button, .layers select, .controls button, .controls select, .tabs button, .msgbar'), 'controls').toEqual([]);
 });
 
-test('the footer is short, readable and keeps its fold open', async ({ page }) => {
-  await openChart(page); const f = page.locator('footer'), fold = f.locator('details');
-  expect(await f.evaluate(e => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(isPhone(page) ? 14 : 13);
-  for (const lines of await f.locator('p').evaluateAll(ps => ps.map(p => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight))))) expect(lines).toBeLessThanOrEqual(3);
+const shortFooter = async page => {
+  const f = page.locator('footer'); expect(await f.evaluate(e => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(isPhone(page) ? 15 : 13);
+  const lines = await f.locator('p').evaluateAll(ps => ps.map(p => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight))));
+  expect(lines.length).toBeGreaterThan(0); expect(Math.max(...lines)).toBeLessThanOrEqual(3);
+};
+for (const theme of ['dark', 'light']) test(`the footer is short, readable and keeps its fold open in the ${theme} theme`, async ({ page }) => {
+  await openChart(page); await page.locator('#menubtn').click(); await page.locator(`#menu [data-theme-set="${theme}"]`).click(); await page.keyboard.press('Escape');
+  await shortFooter(page); const fold = page.locator('footer details');
   await expect(fold.locator('dl')).toBeHidden(); await fold.locator('summary').click(); await expect(fold.locator('dl')).toBeVisible();
   expect((await fold.locator('summary').boundingBox()).height).toBeGreaterThanOrEqual(24); expect(await faults(page)).toEqual([]); expect(await lowContrast(page, 'footer p,footer a,footer summary,footer dt,footer dd')).toEqual([]);
   await page.locator('.tabs [data-tab=positions]').click(); await expect(fold.locator('dl')).toBeVisible();
+});
+
+test('the birth form has the same short footer', async ({ page }) => {
+  await page.goto(PAGE); await expect(page.locator('#chartform')).toBeVisible(); await shortFooter(page);
 });

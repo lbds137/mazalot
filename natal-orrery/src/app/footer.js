@@ -11,7 +11,7 @@ let FOOT_OPEN = false; // every click redraws the page, so an opened fold is rem
 const footLines = lines => lines.map(l => `<p>${l}</p>`).join('');
 const FOOT_CREDIT = ['Place search: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> data (CC BY 4.0), stored inside this page.', SOURCE];
 function chartFooter() {
-  return `<footer>${footLines(['Your charts are saved in this browser only.', ...FOOT_CREDIT])}<details id="footmethod" ${FOOT_OPEN ? 'open' : ''}><summary>How this chart is calculated</summary><dl>${FOOT_METHOD.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details></footer>`;
+  return `<footer>${footLines(['Your charts are saved in this browser only.', ...FOOT_CREDIT])}<details id="footmethod"${FOOT_OPEN ? ' open' : ''}><summary>How this chart is calculated</summary><dl>${FOOT_METHOD.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></details></footer>`;
 }
 const formFooter = () => `<footer>${footLines(['Your charts are saved in this browser only.', 'You can also drop a chart file anywhere on this page.', ...FOOT_CREDIT])}</footer>`;
 document.addEventListener('toggle', ev => { if (ev.target.id === 'footmethod') FOOT_OPEN = ev.target.open; }, true);

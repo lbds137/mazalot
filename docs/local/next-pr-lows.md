@@ -7,23 +7,16 @@ history is in git.)
 
 ## Open
 
-- PR #101 review (natal-orrery layout and browser tests), lows not folded: (a) `browser/behaviour.spec.mjs`, the
-  decline-delete test throws inside a `dialog` listener, which may hang to the timeout; count dialogs, dismiss, assert 0;
-  (b) nothing tests confirming a delete (picker count, "Chart removed.", focus on `#menubtn`); (c) nothing tests a stored
-  `advanced: false` or the mode switch surviving a reload; (d) `astrocartography.js` `lab()` steps a colliding label with
+- PR #101 review (natal-orrery layout and browser tests), lows not folded ((a) to (c) shipped with TASK-29):
+  (d) `astrocartography.js` `lab()` steps a colliding label with
   no limit, so labels near the bottom edge can leave the viewBox: clamp or flip direction; (e) spacing slips:
   `REFOCUS ='` in `04-tabs-render-events.js`, `min-width:0;background` in `app.css`; (f) the `natal-orrery-browser` CI job
   uses the runner's default Node: pin it; (g) two charts with the same first 17 characters and date look alike in the
   phone picker (rare).
 
-- PR #96 review (natal-orrery/README.md, build-cities.py), three lows: (a) the Chart file format section says the
-  export is named `<chart name>.orrery.json`; the code lowercases and slugifies the name (`my-chart.orrery.json`, `chart`
-  if empty) and a public export is always `chart-public.orrery.json` (`01-state-and-chart.js:293`); (b) the same section
-  omits the lat/lng ranges (±90, ±180), the `devmap` limits (50 keys, 40/60 characters), the `chakramap` limits (80 keys,
-  values 0 to 6 or null) and that a `"redact": true` file drops both maps on import; (c) `build-cities.py` reads the
+- PR #96 review (build-cities.py), one low left ((a) and (b) shipped with TASK-29): (c) `build-cities.py` reads the
   target before the download and writes it after, so an edit to `cities.js` made meanwhile is overwritten: re-read it just
-  before `pat.sub`. The public-export bug the review also found is TASK-29, and until it is fixed the README sentence
-  "the birth moment converted to UTC" is true only when the time is known.
+  before `pat.sub`.
 
 - PR #92 review low: `pages.yml`'s freshness step runs `git diff --exit-code` on the one dist file, while
   `natal-orrery-fresh` in `ci.yml` also checks `git status --porcelain -- natal-orrery/dist`. Harmless today (CI runs
