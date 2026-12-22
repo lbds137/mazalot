@@ -17,11 +17,11 @@ function, and a stub curl (exit 1) sits first on PATH in every ast1 test so
 the scryr fallback can never reach the network.
 """
 
-import base64
 import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -302,7 +302,8 @@ def _write_curl_stub(stub: Path, payload: bytes | None) -> None:
     if payload is None:
         stub.write_text("#!/bin/sh\nexit 1\n")
     else:
-        b64 = base64.b64encode(payload).decode()
+        served = stub.with_name(stub.name + ".payload")
+        served.write_bytes(payload)
         stub.write_text(
             "#!/bin/sh\n"
             'out=""\n'
@@ -310,7 +311,7 @@ def _write_curl_stub(stub: Path, payload: bytes | None) -> None:
             '  [ "$1" = "-o" ] && out="$2"\n'
             "  shift\n"
             "done\n"
-            f'printf %s "{b64}" | base64 -d > "$out"\n'
+            f'cp {shlex.quote(str(served))} "$out"\n'
             "exit 0\n"
         )
     stub.chmod(0o755)

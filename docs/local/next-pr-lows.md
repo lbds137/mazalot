@@ -29,68 +29,18 @@ history is in git.)
   behind the switch; (e) no Node pins for the
   new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
   numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni koota).
+- PR #112 review, lows: (1) from the PR #63 note, still open: a restored `S.view` and extra keys in `threads` are
+  taken unchecked (natal-orrery/src/app/01-state-and-chart.js, the `S` object); (2) the settings test plants a bad
+  `cring` and `alfSub` but asserts neither (behaviour.spec.mjs); (3) the ephemeris Tab stop falls back to the first
+  mark, the one nearest `S.date` would be friendlier; (4) the marks' container is `role="group"`, a `toolbar` role
+  would announce the arrow keys, and Up/Down stepping by date may surprise; (5) a merged glyph's `aria-label` leaves
+  out `ptLensTip(p)`, which its title has; (6) `EC_CACHE` drops the oldest window, not the least recently used;
+  (7) `pnodeOut` reads the UTC year, so a birth within hours of the end of 2050 can be off by one.
+- PR #44 round 1 (mcp), ruled out: a scan running past year 9999 was said to answer as an internal error. The pinned
+  ephemeris files end near 2400, so the scan is refused with a ChartError long before (probed for transits,
+  eclipses and year). It would need far-future files installed.
 - PR #111 review low 2, ruled out: nothing calls `importText` with `asPartner`, so its partner branch cannot run and
   needs no import hint. If a partner import is ever wired up, add the hint there.
-- PR #42 round 1 (eclipses printer): `round(loc.alt_max)` is computed twice per branch and
-  the result is formatted through `:.0f` — `round()` already returns an int, so binding
-  `alt = round(loc.alt_max)` once per branch and printing `{alt}°` prints the same digits
-  with one value to reason about (eclipses.py:69,71,91,93).
-- PR #42 round 1 (eclipses tests): the differing boundary is [−0.5, 0), not the (−0.5, 0)
-  the test comment (tests/test_eclipses_printer.py:105) and PR #42's premise P1 claim —
-  probed: `round(-0.5)` is `0` while `f"{-0.5:.0f}"` is `"-0"`, so −0.5 itself also
-  flipped wording (was "-0° below", now "0° up"). Correct the comment and pin −0.5
-  exactly — the banker's-rounding sentinel a `floor(x+0.5)` rewrite would break.
-- PR #42 round 1 (natal printer, pre-existing): a whitespace-only `hora_note` passes the
-  truthy check but collapses to `""`, printing "…: . The calendar says…"; guard on the
-  collapsed note (`if sd.hora_note and sd.hora_note.strip():`) (natal.py:203-206).
-- PR #42 round 1 (eclipses tests): the empty-ltype fallback test pins only the both-spans
-  branch (eclipses.py:47); the `from` and `until` sites (eclipses.py:49, eclipses.py:51)
-  are unpinned — parametrize with `tot_end=0.0` / `tot_begin=0.0`.
-- PR #43 round 1 (year): the --fast help's "(the Transits section only — the Moon stays out of
-  Ingresses)" reads as excluding all four bodies from Ingresses, but Sun, Mercury and Venus do
-  appear there; reword to "include Sun, Moon, Mercury, Venus (the Moon only in Transits, not
-  Ingresses)" (year.py:85-89).
-- PR #43 round 1 (engine tests): test_sky_data_raises_on_moshier_fallback reaches only the trop
-  site (the comprehension raises first) — venus_sun and superior are covered by the class-level
-  canary only; per-site pins: a counting fake keeps SWIEPH for the first 10 calls (trop) and
-  strips it from call 11 (venus_sun's Venus) and 13 (superior) — deterministic with the flat
-  fake, whose zero speed makes the while loop exit immediately (tests/test_engine_errors.py:292).
-- PR #43 round 1 (engine tests): test_ingresses_ignores_speed_flips_of_node_and_mean_lilith's
-  docstring says the mean node and mean Lilith "have speed-sign flips that are not stations" —
-  their mean motions never flip sign (the node is always retrograde, mean Lilith always
-  direct); the exclusion is defensive and the test's flip is manufactured. Say that, so it is
-  not read as an astronomical claim (tests/test_transits_units.py:310).
-- PR #43 round 1 (engine, optional): the station split's bisect locates the station on tropical
-  speed while the boundary test runs sidereal — the ayanamsa rate (~1.4e-4 °/day) nudges the
-  turnaround by an amount bisect's precision already swallows (the "known only to bisect's
-  precision" limit, engine.py:735); naming it there is optional, no output change.
-- PR #44 round 1 (mcp): the tool read hour is defined twice — `_validate`'s
-  `12 if tool == "mazalot_transits" else 0` (mcp_server.py:283) and the `hour=12`/`hour=0`
-  literals at the `_when`/year call sites (mcp_server.py:382, :399, :409) — a later change to
-  one tool's hour that misses the validator silently re-opens the −32603 bug; put the hour in
-  one table both read.
-- PR #44 round 1 (mcp, pre-existing): scan windows that run past the calendar's end still fail
-  as internal errors — the guard checks the start moment only; `start=9999-12-31 tz=UTC
-  days=60` scans past 9999-12-31 and any event found there raises through `dt_of`/`_iso`
-  (engine.py:363) as −32603 instead of a bad-argument refusal. (The reviewer asked for a
-  backlog task; it rides here as a same-area low.)
-- PR #44 round 1 (mcp, nit): the divergence comment at mcp_server.py:414 is 154 characters —
-  the file's longest line by far; wrap it onto two lines above the "ingresses" entry.
-- PR #44 round 1 (mcp tests, optional): no eclipses far-edge test (start=9999-12-31 at
-  midnight in Etc/GMT+12 should be ACCEPTED) — a cheap pin that eclipses kept hour 0.
-- PR #46 round 1 (conftest tests): test_conftest_gates.py pins three of the four gate states
-  but not strict + missing (HAS_EPHE=False, MAZALOT_EPHE_REQUIRED=1 → pytest.fail) — the
-  branch CI and the cloud suite depend on that one, and PR #46 rearranged it by adding the
-  early return; add the fourth test asserting pytest.fail.Exception with the reason and the
-  "forbids skipping" text.
-- PR #46 round 1 (smoke tests): test_smoke_reason_composes_shared_gate_text_and_ast1_extra is
-  circular — it compares EPHE_REASON with the same literal that builds SMOKE_EPHE_EXTRA — and
-  sits under the module's pytestmark skip, so it cannot run on exactly the machines the skip
-  reason matters for (no ephemeris files); assert EPHE_REASON.startswith(conftest.EPHE_REASON)
-  and that it contains ast1/se01181s.se1, and move it to a gate-free module or drop it.
-- PR #46 round 1 (ephe tests, optional nit): the curl stub depends on `base64 -d` (GNU
-  coreutils; macOS 13+, older BSD userlands use -D); writing the payload to a fixture file
-  the stub `cp`s to the -o target removes the dependency — matters only off Linux/distrobox.
 - PR #59 round 2 (natal bridge): the refocus finds its target by `nth` among matches counted
   before the click, so a render that adds or removes an earlier table holding the same star
   (the `ringCard` star list, the point card's Alfonsine table) can land focus on an

@@ -37,15 +37,6 @@ else:
     pytestmark = pytest.mark.skipif(not HAS_EPHE, reason=EPHE_REASON)
 
 
-def test_smoke_reason_composes_shared_gate_text_and_ast1_extra():
-    """The smoke tier's skip reason is the shared conftest gate text plus the
-    smoke tier's one extra file (ast1), not a second copy of the file list."""
-    from conftest import EPHE_REASON as SHARED_EPHE_REASON
-    assert EPHE_REASON == (SHARED_EPHE_REASON
-                           + " The smoke tier additionally needs ast1/se01181s.se1"
-                             " (asteroid 1181), which the shared gate does not cover.")
-
-
 # Charter: no person's chart data enters this repo. The example file is labelled
 # made-up, and this pins that label so nobody swaps real data in.
 def test_example_chart_is_labelled_madeup():

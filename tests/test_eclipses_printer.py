@@ -6,6 +6,8 @@ contact it cannot see comes back 0.0, and hm(0.0) would crash (revjul(0.0) is ye
 import re
 from datetime import timezone
 
+import pytest
+
 import engine as E
 import eclipses
 
@@ -93,18 +95,24 @@ def test_lunar_total_spans():
     assert "partial from" not in out and "partial until" not in out
 
 
-def test_empty_ltype_falls_back_to_global_type():
+@pytest.mark.parametrize("contacts, label", [
+    ({}, "annular-total 10:30–11:29"),
+    ({"tot_end": 0.0}, "annular-total from 10:30"),
+    ({"tot_begin": 0.0}, "annular-total until 11:29"),
+])
+def test_empty_ltype_falls_back_to_global_type(contacts, label):
     # a hand-built row with the NamedTuple's default ltype="": the span labels
     # fall back to the global type instead of rendering as bare times
-    ev = solar_total(type="annular-total", local=solar_local(ltype=""))
-    out = eclipses.visibility(ev, UTC)
-    assert "annular-total 10:30–11:29" in out
+    ev = solar_total(type="annular-total", local=solar_local(ltype="", **contacts))
+    assert label in eclipses.visibility(ev, UTC)
 
 
-def test_solar_alt_max_just_below_zero_reads_up():
-    # alt_max in (-0.5, 0): the branch must branch on the rounded value, so this
-    # reads as barely up, never "below the horizon" and never "-0°"
-    ev = solar_total(local=solar_local(alt_max=-0.3))
+@pytest.mark.parametrize("alt_max", [-0.3, -0.5])
+def test_solar_alt_max_just_below_zero_reads_up(alt_max):
+    # alt_max in [-0.5, 0): the branch must branch on the rounded value, so this
+    # reads as barely up, never "below the horizon" and never "-0°". -0.5 itself is
+    # in: round() takes a half to the even neighbour, 0
+    ev = solar_total(local=solar_local(alt_max=alt_max))
     out = eclipses.visibility(ev, UTC)
     assert "Sun 0° up at max" in out
     assert "below the horizon" not in out

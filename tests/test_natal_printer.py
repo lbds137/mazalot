@@ -7,6 +7,8 @@ shifted row. Chart data is conftest's made_up_chart and the failure text is
 synthetic; all data made up (the repo's hard rule)."""
 import sys
 
+import pytest
+
 import natal
 import engine as E
 from conftest import gate_module, made_up_chart
@@ -55,3 +57,13 @@ def test_multiline_exclamation_note_is_collapsed(tmp_path, monkeypatch, capsys):
     assert "line one line two!" in out                  # the newline is collapsed away
     assert "line one\nline two" not in out              # the raw newline never reaches stdout
     assert "line two! The calendar says" in out         # '!' is terminal: no appended period
+
+
+@pytest.mark.parametrize("note", ["", " \n "])
+def test_blank_note_still_reads_as_a_failure(tmp_path, monkeypatch, capsys, note):
+    # a failure with no text of its own is still a failure: neither an empty reason
+    # nor the circumpolar wording, which would be a false claim about the Sun
+    out = run_natal_with_hora_failure(tmp_path, monkeypatch, capsys, note=note)
+    assert "no answer here: the calculation failed without giving a reason. The calendar says" in out
+    assert out.count("| no hour (see note) |") == 2
+    assert "circumpolar" not in out

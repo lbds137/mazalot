@@ -733,11 +733,13 @@ ECLIPSE_WALK_STEP = 1.0
 # is split at the station time the way scan_events splits a station step, so a
 # body that crosses a boundary and returns inside one step reports both crossings.
 # What remains: the walk assumes at most one station per step (same as
-# scan_events), and a touch whose penetration sits inside bisect's precision of
-# the station time reports no ingress — the station time itself is known only to
-# bisect's precision, so an incursion entirely inside that gap leaves both
-# sub-windows' endpoints on the same sign; the loud ChartError covers only
-# multi-sign jumps.
+# scan_events), and a touch too shallow to show at the split reports no ingress:
+# both sub-windows' endpoints stay on the same sign. The split sits at the tropical
+# station, while the boundary is sidereal, and the ayanamsa's drift (3.8e-5
+# deg/day) turns the sidereal longitude around at a slightly different time: up to
+# about two hours away for Pluto, but there the longitude is so flat that the touch
+# missed is under 0.01 arcsecond deep for every body (measured, 2024-2033). The
+# loud ChartError covers only multi-sign jumps.
 INGRESS_WALK_STEP = 1.0
 
 

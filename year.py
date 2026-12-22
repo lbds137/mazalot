@@ -85,8 +85,8 @@ def main():
     ap.add_argument("--year", type=int, help="calendar year to report (default: the current year, on the chart's clock)")
     ap.add_argument("--tz", help="IANA zone for displayed times (default: the chart's tz, else UTC)")
     ap.add_argument("--fast", action="store_true",
-                    help="include Sun, Moon, Mercury, Venus transits (the Transits "
-                         "section only — the Moon stays out of Ingresses)")
+                    help="include Sun, Moon, Mercury, Venus (the Moon only in "
+                         "Transits, not in Ingresses)")
     args = ap.parse_args()
     try:
         chart = E.load_chart(args.chart)

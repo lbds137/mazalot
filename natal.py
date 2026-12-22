@@ -200,8 +200,8 @@ def main():
           f"{sd.algol_phase_days:.2f} days after a primary minimum and {sd.algol_period_days - sd.algol_phase_days:.2f} before the next "
           f"(Jetsu's ephemeris, good to about ±0.2 days), so "
           f"{'at full brightness' if sd.algol_bright else 'in or near eclipse'}.")
-    if sd.hora_note:
-        note = " ".join(sd.hora_note.split())
+    if sd.hora_note is not None:   # a blank note still means a failure, never a circumpolar Sun
+        note = " ".join(sd.hora_note.split()) or "the calculation failed without giving a reason"
         if not note.endswith((".", "!", "?")):
             note += "."
         print(f"- **Day and hour:** the planetary day and hour have no answer here: "
@@ -235,7 +235,7 @@ def main():
                           for yoga, planet, s, house in b.yogas) or "none"
         return (f"| {label} | {fmt(b.asc_tropical)} | {fmt(b.asc_sidereal)} {nak_str(b.asc_sidereal)} | "
                 f"{SIGNS[b.d9_lagna]} | {SIGNS[b.d20_sign]} ({b.d20_goddess}) | {yogas} | "
-                f"{'no hour (see note)' if b.hora_note else b.hour_ruler or 'no hour (circumpolar)'} |")
+                f"{'no hour (see note)' if b.hora_note is not None else b.hour_ruler or 'no hour (circumpolar)'} |")
 
     print(row(chart.birth_ut, f"{hm(chart.birth_ut[3])} (chart)"))
     earlier = (*chart.birth_ut[:3], chart.birth_ut[3] - args.shift_minutes / 60)

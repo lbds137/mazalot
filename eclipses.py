@@ -65,10 +65,8 @@ def visibility(ev, tz):
             spans.append(f"{loc.magnitude:.0%} of the Sun's diameter covered")
             if loc.obscuration:
                 spans.append(f"{loc.obscuration:.0%} of the disc")
-        if round(loc.alt_max) < 0:
-            spans.append(f"max below the horizon ({round(loc.alt_max):.0f}°)")
-        else:
-            spans.append(f"Sun {round(loc.alt_max):.0f}° up at max")
+        alt = round(loc.alt_max)
+        spans.append(f"max below the horizon ({alt}°)" if alt < 0 else f"Sun {alt}° up at max")
     else:
         if ev.type == "penumbral":
             b, e = ev.penumbral
@@ -87,10 +85,8 @@ def visibility(ev, tz):
             spans.append(f"moonrise {hm(loc.rise, tz, day)} mid-eclipse")
         if loc.set:
             spans.append(f"moonset {hm(loc.set, tz, day)} mid-eclipse")
-        if round(loc.alt_max) < 0:
-            spans.append(f"max below the horizon ({round(loc.alt_max):.0f}°)")
-        else:
-            spans.append(f"Moon {round(loc.alt_max):.0f}° up at max")
+        alt = round(loc.alt_max)
+        spans.append(f"max below the horizon ({alt}°)" if alt < 0 else f"Moon {alt}° up at max")
     return f"visible here: max {hm(loc.max, tz, day)}, " + ", ".join(spans)
 
 

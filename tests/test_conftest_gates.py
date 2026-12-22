@@ -27,3 +27,13 @@ def test_require_ephe_skips_with_shared_reason_when_missing(monkeypatch):
     with pytest.raises(pytest.skip.Exception) as e:
         conftest.require_ephe()
     assert conftest.EPHE_REASON in str(e.value)
+
+
+def test_require_ephe_fails_when_strict_and_missing(monkeypatch):
+    """The state CI and the cloud suite rely on: a missing set is a failure, not a skip."""
+    monkeypatch.setattr(conftest, "HAS_EPHE", False)
+    monkeypatch.setenv("MAZALOT_EPHE_REQUIRED", "1")
+    with pytest.raises(pytest.fail.Exception) as e:
+        conftest.require_ephe()
+    assert conftest.EPHE_REASON in str(e.value)
+    assert "forbids skipping" in str(e.value)

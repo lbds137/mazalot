@@ -294,6 +294,15 @@ def test_transits_start_validates_at_noon_min_edge(monkeypatch):
     assert "./mcp-server" in message_of(response)
 
 
+def test_eclipses_start_validates_at_midnight_far_edge(monkeypatch):
+    """Eclipses reads its start at midnight, so the last day of the calendar twelve hours
+    west of UTC, which transits refuses, converts and is accepted here."""
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: False)   # an accepted call stops at the files
+    response = call("mazalot_eclipses", dict(EXAMPLE, start="9999-12-31", tz="Etc/GMT+12", days=1))
+    assert "error" not in response and response["result"]["isError"] is True
+    assert "./mcp-server" in message_of(response)
+
+
 def test_year_start_still_guards_at_midnight(monkeypatch):
     """The year tool reads January 1 at midnight, so its guard stays at hour 0: year 1 in
     a zone fourteen hours east of UTC still cannot convert, while the far edge of the

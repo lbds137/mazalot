@@ -259,6 +259,10 @@ _VALIDATORS = {
 }
 _REQUIRED = ("datetime_utc", "lat", "lon")
 
+# The hour each tool reads its `start` at, on the chart's clock (the CLIs' --date: transits
+# at noon, eclipses at midnight). _validate and the tools both read it here.
+_START_HOUR = {"mazalot_transits": 12, "mazalot_eclipses": 0}
+
 
 def _validate(tool, args):
     """Refuse, with a fixed message, anything outside the tool's argument set: an
@@ -280,8 +284,8 @@ def _validate(tool, args):
     if "year" in rules and args.get("year") is not None:
         _need_ut_day(datetime(args["year"], 1, 1), args.get("tz"), _MSG_YEAR_TZ)
     elif "start" in rules and args.get("start") is not None:
-        hour = 12 if tool == "mazalot_transits" else 0
-        _need_ut_day(datetime.strptime(args["start"], "%Y-%m-%d"), args.get("tz"), _MSG_START_TZ, hour)
+        _need_ut_day(datetime.strptime(args["start"], "%Y-%m-%d"), args.get("tz"), _MSG_START_TZ,
+                     _START_HOUR[tool])
 
 
 def _need_ut_day(naive, tz, message, hour=0):
@@ -379,7 +383,7 @@ def _tool_natal(args):
 
 def _tool_transits(args):
     chart = _chart(args)
-    when = _when(args, chart, hour=12)   # the CLI's --date: noon on the chart's clock
+    when = _when(args, chart, _START_HOUR["mazalot_transits"])
     jd0 = E.jd_of(when)
     natal = E.natal_points(chart)
     moving = E.movers(args.get("fast") or False)
@@ -396,7 +400,7 @@ def _tool_transits(args):
 
 def _tool_eclipses(args):
     chart = _chart(args)
-    when = _when(args, chart, hour=0)    # the CLI's --date: local midnight on the chart's clock
+    when = _when(args, chart, _START_HOUR["mazalot_eclipses"])
     days = args.get("days") or 365
     evs = E.eclipses(E.jd_of(when), days, geo=None)   # global facts only; local_view decides each local search
     return {"as_of": when.isoformat(), "days": days, "eclipses": [_eclipse_row(ev, chart) for ev in evs]}
@@ -411,7 +415,8 @@ def _tool_year(args):
     moving = E.movers(args.get("fast") or False)
     return {"year": year,
             "transits": _event_rows(E.scan_events(jd0, moving, E.natal_points(chart), days), tz),
-            # unlike year.py's --fast, the Moon stays in ingresses under fast: deliberate — the tool's description scopes fast's exclusion to the transits
+            # unlike year.py's --fast, the Moon stays in ingresses under fast: deliberate —
+            # the tool's description scopes fast's exclusion to the transits
             "ingresses": _event_rows(E.ingresses(jd0, moving, days), tz),
             "eclipses": [_eclipse_row(ev, chart) for ev in E.eclipses(jd0, days, geo=None)]}
 

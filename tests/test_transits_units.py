@@ -308,12 +308,12 @@ def test_ingresses_reports_a_station_split_step(monkeypatch):
 
 
 def test_ingresses_ignores_speed_flips_of_node_and_mean_lilith(monkeypatch):
-    """The mean node and mean Lilith have speed-sign flips that are not stations in
-    the station sense (their mean motion never really reverses like a planet's), so
-    ingresses() must not split their steps at a flip: a monotonic crossing with a
-    fake mid-step speed flip yields exactly the plain forward crossing, and a touch
-    that crosses in and back out with both endpoints on the same side yields
-    nothing."""
+    """The mean node and mean Lilith have no stations (the node's mean motion is always
+    backward, Lilith's always forward), so ingresses() never splits their steps. The
+    exclusion is defensive and the flips below are manufactured, not something the sky
+    does: a monotonic crossing with a fake mid-step speed flip yields exactly the plain
+    forward crossing, and a touch that crosses in and back out with both endpoints on
+    the same side yields nothing."""
     jd0 = 2460000.0
     monkeypatch.setattr(E, "ayanamsa", lambda jd: 0.0)
 
