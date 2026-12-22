@@ -1,4 +1,4 @@
-// Compare natal-orrery's Lilith points with Swiss Ephemeris references (ref.json, neutral dates only).
+// Compare natal-orrery's Lilith points and interpolated perigee with Swiss Ephemeris references (ref.json, neutral dates only).
 // Usage: node check/cmp.js [ref.json]   (default: ref.json beside this file; engine from ./engine.js)
 const E = require('./engine.js'), ref = require(process.argv[2] || './ref.json');
 const A = E.A;
@@ -15,16 +15,17 @@ for (const [jd, r] of Object.entries(ref)) {
   const t = A.MakeTime(new Date((parseFloat(jd) - 2440587.5) * 864e5));
   const mean = E.meanLilith(t), tr = E.trueLilith(t);
   add('interp (engine)', E.interpLilith(t), r.intp);
+  add('perigee (engine)', E.interpPerigee(t), r.perg);
   add('mean (engine)', mean, r.mean);
   add('true (engine)', tr, r.true);
   if (first) { console.log('2000-01-01 12:00 UT: swiss mean', E.fmt(r.mean, 1), '| engine', E.fmt(mean, 1), '| swiss true', E.fmt(r.true, 1), '| engine true', E.fmt(tr, 1)); first = false; }
 }
-for (const [k, s] of Object.entries(stats)) console.log(k.padEnd(16), 'max', s.max.toFixed(2) + "'", 'mean', (s.sum / s.n).toFixed(2) + "'", 'n', s.n, s.bad ? 'BAD ' + s.bad : '');
+for (const [k, s] of Object.entries(stats)) console.log(k.padEnd(17), 'max', s.max.toFixed(2) + "'", 'mean', (s.sum / s.n).toFixed(2) + "'", 'n', s.n, s.bad ? 'BAD ' + s.bad : '');
 // Limits, in arcminutes of maximum error over the reference set, set a little above what the engine measures today
-// (mean 0.32', true 11.34'), so a regression fails and the known gap does not. The true limit is tight: if the vendored
-// Astronomy Engine is updated, re-measure before loosening it. The interpolated Lilith differs from Swiss's by up to
-// about 48' (backlog TASK-26), so it is printed and not gated.
-const LIMITS = { 'mean (engine)': 0.5, 'true (engine)': 12 };
+// (mean 0.32', true 11.34', interpolated 1.86', perigee 4.96'), so a regression fails and the known gap does not. The true
+// limit is tight: if the vendored Astronomy Engine is updated, re-measure before loosening it. The last two reach 2.33' and
+// 6.31' on a denser set (12,000 dates over 1800 to 2100), hence their margins.
+const LIMITS = { 'mean (engine)': 0.5, 'true (engine)': 12, 'interp (engine)': 2.5, 'perigee (engine)': 6.5 };
 let fail = 0;
 for (const [k, lim] of Object.entries(LIMITS)) {
   const s = stats[k];

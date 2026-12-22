@@ -114,7 +114,7 @@ function deepSkyPositionsBox() {
   if (S.perigee) {
     const ids = PERI_IDS.filter(id => NAT[id]), rows = ids.map((id, i) => tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(NAT[id].trop), posShort(NAT[id].sid), orbFmt(E.sep(NAT[id].trop, NAT[id === 'peri_mean' ? 'lilith_mean' : 'lilith_interp'].trop))], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`));
     h += box('Lunar perigee (Priapus)', table(['Point', 'Tropical', 'Sidereal', 'From its Black Moon'], rows) +
-      GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. The interpolated perigee is found as the interpolated Black Moon is: from the Moon\'s longitude at the perigee passages before and after the moment, interpolated in time, so it need not be exactly opposite the interpolated Black Moon. When the two perigees fall within 3° of each other the convergence halo draws them as one glyph with a dot for each, as it does for the Black Moons and the nodes.'));
+      GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. The interpolated perigee is found as the interpolated Black Moon is: with the Sun held where it is at the moment, the Moon is moved along its orbit to where it comes nearest the Earth (for the Black Moon, farthest). The Sun\'s pull shapes the two ends differently, so they need not be exactly opposite. Both follow Swiss Ephemeris\'s method. When the two perigees fall within 3° of each other the convergence halo draws them as one glyph with a dot for each, as it does for the Black Moons and the nodes.'));
   }
   return h;
 }

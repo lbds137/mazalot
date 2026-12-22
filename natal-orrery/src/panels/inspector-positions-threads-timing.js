@@ -243,7 +243,7 @@ function threadsPane(L) {
   // Lilith
   let lil = noteHTML(noteOf('lilith_thread')) + ul([
     `<strong>Mean Lilith</strong> (the mean lunar apogee): ${esc(where('lilith_mean'))}.`,
-    NAT.lilith_interp ? `<strong>Interpolated Lilith</strong> (natural apogee across consecutive distance maxima): ${esc(where('lilith_interp'))}.` : '',
+    NAT.lilith_interp ? `<strong>Interpolated Lilith</strong> (the natural apogee: where the Moon would be farthest from the Earth, with the Sun held where it is at the moment): ${esc(where('lilith_interp'))}.` : '',
     `<strong>True Lilith</strong> (osculating; typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model): ${esc(where('lilith_true'))}.`,
     NAT.apo_sun ? `<strong>Sun Apogee (Mandocca):</strong> ${esc(where('apo_sun'))} (${orbSec(E.sep(NAT.lilith_mean.trop, NAT.apo_sun.trop))} from Mean Lilith).` : '',
     asps('lilith_mean').length ? `<strong>Mean Lilith aspects:</strong> ${asps('lilith_mean').join('; ')}.` : ''

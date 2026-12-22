@@ -45,35 +45,38 @@
     const k = (v2 - MU_EM / r) / MU_EM, ex = k * p.x - rv * v.x / MU_EM, ey = k * p.y - rv * v.y / MU_EM;
     return norm(Math.atan2(ey, ex) * r2d + 180);
   }
-  // Interpolated (natural) Black Moon Lilith: interpolated across consecutive geocentric lunar apogee passages.
-  function interpLilith(t) { return interpApsis(t, 1); }
-  // Interpolated lunar perigee (Priapus): the same method across consecutive perigee passages (distance minima).
-  function interpPerigee(t) { return interpApsis(t, -1); }
-  // sgn 1 finds apogee passages (distance maxima), -1 perigee passages (minima); falls back to the mean apsis
-  function interpApsis(t, sgn) {
-    const r2 = off => { const v = A.GeoMoon(t.AddDays(off)); return sgn * (v.x * v.x + v.y * v.y + v.z * v.z); };
-    const step = 1.25, samples = [];
-    for (let d = -32.5; d <= 32.5; d += step) samples.push([d, r2(d)]);
-    const peaks = [], gr = (Math.sqrt(5) - 1) / 2;
-    for (let i = 1; i < samples.length - 1; i++) {
-      if (samples[i][1] > samples[i - 1][1] && samples[i][1] > samples[i + 1][1]) {
-        let a = samples[i - 1][0], b = samples[i + 1][0], c = b - gr * (b - a), d = a + gr * (b - a), fc = r2(c), fd = r2(d);
-        for (let k = 0; k < 24; k++) {
-          if (fc > fd) { b = d; d = c; fd = fc; c = b - gr * (b - a); fc = r2(c); }
-          else { a = c; c = d; fc = fd; d = a + gr * (b - a); fd = r2(d); }
-        }
-        const offMax = (a + b) / 2;
-        peaks.push({ off: offMax, lon: lon('Moon', t.AddDays(offMax)) });
-      }
+  // Interpolated (natural) Black Moon Lilith and lunar perigee (Priapus), by the method Swiss Ephemeris uses for its
+  // interpolated apogee and perigee: hold the Sun, node and mean apsis where they are, slide the Moon along to where its
+  // distance is greatest (or least), and take its longitude there. check/cmp.js holds both to Swiss's values.
+  // Moon series: Meeus, Astronomical Algorithms, table 47.A. Each row: multiples of D, M, M', F; longitude (sine, 1e-6 deg); distance (cosine, m).
+  const MOON_TERMS = [[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],[3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],[0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354],[2,1,-2,0,691,0],[2,-1,0,-2,596,0],[4,0,1,0,549,-1423],[0,0,4,0,537,-1117],[4,-1,0,0,520,-1571],[1,0,-2,0,-487,-1739],[2,1,0,-2,-399,0],[0,0,2,-2,-381,-4421],[1,1,1,0,351,0],[3,0,-2,0,-340,0],[4,0,-3,0,330,0],[2,-1,2,0,327,0],[0,2,1,0,-323,1165],[1,1,-1,0,299,0],[2,0,3,0,294,0],[2,0,-1,-2,0,8752]];
+  // How far D, M and F move while the Moon's anomaly M' moves one degree (ratios of the month and year lengths).
+  const RATE_D = 27.554549878 / 29.530588861, RATE_M = 27.554549878 / 365.259636, RATE_F = 27.554549878 / 27.212220817;
+  function interpLilith(t) { return interpApsis(t, 180); }
+  function interpPerigee(t) { return interpApsis(t, 0); }
+  // anomaly: where the mean apsis lies, 180 for the apogee and 0 for the perigee; the search starts there.
+  function interpApsis(t, anomaly) {
+    const T = Tc(t), T2 = T * T, T3 = T2 * T, T4 = T3 * T, ecc = 1 - 0.002516 * T - 0.0000074 * T2;
+    const L = 218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000;
+    const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
+    const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
+    const Mm = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
+    const F = 93.272095 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000;
+    // Sum of the series with the Moon slid x degrees round the held orbit, plus y degrees of real motion.
+    const series = (col, fn, x, y) => {
+      let s = 0;
+      for (const w of MOON_TERMS) s += w[col] * ecc ** Math.abs(w[1]) * fn((w[0] * (D + x + y * RATE_D) + w[1] * (M + y * RATE_M) + w[2] * (Mm + x + y) + w[3] * (F + x + y * RATE_F)) * d2r);
+      return s;
+    };
+    const dist = (x, y) => series(5, Math.cos, x, y);
+    let x = anomaly - norm(Mm), h = 5;
+    for (let i = 0; i < 8; i++) {   // fit a parabola through three distances and step to its vertex
+      const a = dist(x, -h), b = dist(x, 0), c = dist(x, h);
+      x += h * (a - c) / (2 * (a - 2 * b + c)); h = Math.max(h / 4, 0.05);
     }
-    for (let i = 0; i < peaks.length - 1; i++) {
-      if (peaks[i].off <= 0 && peaks[i + 1].off >= 0) {
-        const f = -peaks[i].off / (peaks[i + 1].off - peaks[i].off);
-        const dl = ((peaks[i + 1].lon - peaks[i].lon + 540) % 360) - 180;
-        return norm(peaks[i].lon + f * dl);
-      }
-    }
-    return sgn > 0 ? meanLilith(t) : meanPerigee(t);
+    // Meeus's additive terms (Venus, the Earth's flattening, Jupiter), then nutation, for the equinox of date.
+    const extra = 3958 * Math.sin((119.75 + 131.849 * T) * d2r) + 1962 * Math.sin((L - F) * d2r) + 318 * Math.sin((53.09 + 479264.29 * T) * d2r);
+    return norm(L + x + (series(4, Math.sin, x, 0) + extra) / 1e6 + A.e_tilt(t).dpsi / 3600);
   }
   // Mean lunar perigee (Priapus), projected onto the ecliptic as the mean Black Moon is: exactly opposite it.
   function meanPerigee(t) { return norm(meanLilith(t) + 180); }
