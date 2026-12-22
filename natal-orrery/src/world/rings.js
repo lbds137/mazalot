@@ -40,7 +40,7 @@ const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<p class="tiny mut
 // hover / focus link between the two rings
 function mansLink(i) {
   mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role="img"]'); if (!svg) return;
-  const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; if (els.length < 2) return;
+  const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; // a slice with no counterpart is still marked, so that focus shows
   els.forEach(e => e.classList.add('mhl'));
   const cx = 360, cy = 360, pts = els.map(e => [+e.dataset.mx, +e.dataset.my]).sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
   for (let j = 1; j < pts.length; j++) { // inner to outer, one arc per neighbouring pair

@@ -234,8 +234,8 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
     const far = await page.evaluate(() => { const c = document.getElementById('sky3d'), cx = c.clientWidth / 2, cy = c.clientHeight * 0.51; return [...'☽☿♀☉♂♃♄♅♆♇'].map(g => Math.hypot(window.drawn[g][0] - cx, window.drawn[g][1] - cy)); });
     for (let i = 1; i < far.length; i++) expect(far[i], `${day}: planet ${i} is outside planet ${i - 1} (${far.map(Math.round)})`).toBeGreaterThan(far[i - 1]);
   }
-  // the date line at the foot of the picture fits its width
-  const { over, lines } = await page.evaluate(() => { const w = document.getElementById('sky3d').clientWidth, l = Object.entries(window.drawn).filter(([t]) => /ecliptic 3D|UT$/.test(t)); return { lines: l.length, over: l.filter(([, [x, , wide]]) => x + wide > w).map(([t]) => t) }; });
+  // every row of the caption (drawn 12 px in) fits the width of the picture
+  const { over, lines } = await page.evaluate(() => { const w = document.getElementById('sky3d').clientWidth, l = Object.entries(window.drawn).filter(([, [x]]) => x === 12); return { lines: l.length, over: l.filter(([, [x, , wide]]) => x + wide > w).map(([t]) => t) }; });
   expect(lines).toBeGreaterThan(0); expect(over).toEqual([]);
 });
 
@@ -245,7 +245,7 @@ test('a nakshatra, its lunar mansion and its Arabic station light up together, a
   // Abhijit is the 22nd of the 28, so the pairs move by one after Uttara Ashadha
   expect(await lit('[data-ring="nak:0"]')).toEqual([['mans:0', 'nak:0'], 1]); expect(await lit('[data-ring="nak:20"]')).toEqual([['mans:20', 'nak:20'], 1]);
   expect(await lit('[data-ring="nak:21"]')).toEqual([['mans:22', 'nak:21'], 1]); expect(await lit('[data-ring="mans:27"]')).toEqual([['mans:27', 'nak:26'], 1]);
-  expect(await lit('[data-ring="mans:21"]'), 'Abhijit has no slice to link to').toEqual([[], 0]);
+  expect(await lit('[data-ring="mans:21"]'), 'Abhijit has no slice to link to, but the focus shows').toEqual([['mans:21'], 0]);
   await page.locator('[data-ring="mans:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('Abhijit, the star that the list of 28 adds');
   await page.locator('[data-ring="nak:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('23 of 28');
   await page.locator('.pane [data-mansag="22"]').click(); await expect(page.locator('.pane')).toContainText('Mansion 23'); await page.locator('.pane [data-naksel="21"]').click(); await expect(page.locator('.pane')).toContainText('22 of 27');

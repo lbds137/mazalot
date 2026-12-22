@@ -325,7 +325,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .convx{display:none}.convg:hover .convx,.convg:focus-within .convx{display:inline}
 svg.hl-on .pt:not(.hl){opacity:.22}svg.hl-on line.asp:not(.hl){opacity:.05}svg.hl-on line.asp.hl{stroke-width:3.2; opacity:1}svg.hl-on .pt.hl .hit{stroke-width:2.4}
 .flash{outline:2px solid var(--gold); transition:outline .3s}
-path.mhl{fill:color-mix(in srgb, var(--teal) 55%, transparent) !important; stroke:var(--teal) !important; stroke-width:2 !important}.mconn{fill:none; stroke:var(--teal); stroke-width:1.4; opacity:.6; stroke-dasharray:3 3; pointer-events:none}[data-mansidx]:focus{outline:none}
+path.mhl{fill:color-mix(in srgb, var(--teal) 55%, transparent) !important; stroke:var(--teal) !important; stroke-width:2 !important}.mconn{fill:none; stroke:var(--teal); stroke-width:1.4; opacity:.6; stroke-dasharray:3 3; pointer-events:none}[data-mansidx].mhl:focus{outline:none}
 .legend{margin:0 0 12px; padding:12px 14px}.legend th{text-align:left; white-space:nowrap; vertical-align:top; padding:4px 12px 4px 0; font-weight:600}.legend td{padding:4px 0; font-size:13px}
 .legend h3,.legend h4{display:block; margin:8px 0 6px}
 
@@ -7026,7 +7026,7 @@ const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<p class="tiny mut
 // hover / focus link between the two rings
 function mansLink(i) {
   mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role="img"]'); if (!svg) return;
-  const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; if (els.length < 2) return;
+  const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; // a slice with no counterpart is still marked, so that focus shows
   els.forEach(e => e.classList.add('mhl'));
   const cx = 360, cy = 360, pts = els.map(e => [+e.dataset.mx, +e.dataset.my]).sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
   for (let j = 1; j < pts.length; j++) { // inner to outer, one arc per neighbouring pair
