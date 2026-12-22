@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.1.1
 
 - The chart list never gives an unnamed chart a number that another chart already has as its name.
 
