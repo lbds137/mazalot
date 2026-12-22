@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- The chart list never gives an unnamed chart a number that another chart already has as its name.
+
 ## 1.1.0
 
 True or mean node (Nevae):

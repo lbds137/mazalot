@@ -12,7 +12,7 @@ const jySid = (id, d) => {
   if (id === 'snode_true') return E.norm(E.nodeLon(t) + 180 - E.lahiri(t));
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
-const JY_CACHE = {};
+const JY_CACHE = {}; // holds node places: setNode empties it
 // The key holds the birth place and time-known state too: editing a chart can change them and keep its id and instant.
 function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 // the sky at the scrubbed date, sidereal, with speeds

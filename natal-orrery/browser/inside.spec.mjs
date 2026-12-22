@@ -36,6 +36,7 @@ test('the node choice reaches every layer, the partner, the ephemeris and the tr
   await openInside(page);
   await load(page, [ANN, ZEB]);
   const read = () => page.evaluate(() => {
+    const { date, all, layer } = T.S;
     const E = T.E, t = d => E.time(d), t0 = Date.UTC(2026, 0, 1), out = { layers: {}, wrong: [] }, at = { mean: E.meanNode, true: E.trueNode }[T.S.node], other = { mean: E.trueNode, true: E.meanNode }[T.S.node];
     T.S.date = new Date(Date.UTC(2026, 5, 1, 12)); T.S.all = true;
     const near = (what, got, want) => { if (!(E.sep(got, want) < 1e-6)) out.wrong.push(`${what}: ${got}, expected ${want}`); };
@@ -45,7 +46,7 @@ test('the node choice reaches every layer, the partner, the ephemeris and the tr
     const p = T.partnerBundle(); near('partner', p.nat.node_true.trop, at(t(p.date))); near('partner, south', p.nat.snode_true.trop, at(t(p.date)) + 180);
     const eph = T.ephSamples(t0, t0 + 90 * 864e5, false).out.node_true; near('ephemeris', eph[30], at(t(new Date(t0 + 30 * 864e5))));
     near('sidereal helper', T.jySid('snode_true', T.S.date), at(t(T.S.date)) + 180 - E.lahiri(t(T.S.date)));
-    out.flags = JSON.stringify(T.flagScan().filter(x => x.id !== 'saturn')); return out;
+    out.flags = JSON.stringify(T.flagScan().filter(x => x.id !== 'saturn')); Object.assign(T.S, { date, all, layer }); return out;
   });
   const first = await read(); expect(first.wrong).toEqual([]);
   await page.evaluate(() => T.setNode('mean')); const mean = await read(); expect(mean.wrong).toEqual([]);

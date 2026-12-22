@@ -35,9 +35,9 @@ test('the chart picker shows the date after a long name', async ({ page }) => {
 
 test('charts with alike names and one date read differently in the picker', async ({ page }) => {
   await openChart(page); const birth = { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 };
-  for (const name of ['Made-up Persephone of the long name, morning', 'Made-up Persephone of the long name, evening', '', '']) await importChart(page, madeUp(name, birth));
-  const names = (await page.locator('#chartsel option').allTextContents()).filter(t => t.endsWith(' · 1999-09-09')); expect(names).toHaveLength(4); expect(new Set(names).size, names.join(' | ')).toBe(4);
-  expect(names.filter(t => /…(.* )?(morning|evening) · /.test(t))).toHaveLength(2); expect(names.filter(t => /^Unnamed [12] · /.test(t))).toHaveLength(2);
+  for (const name of ['Made-up Persephone of the long name, morning', 'Made-up Persephone of the long name, evening', '', '', 'Unnamed 1']) await importChart(page, madeUp(name, birth));
+  const names = (await page.locator('#chartsel option').allTextContents()).filter(t => t.endsWith(' · 1999-09-09')); expect(names).toHaveLength(5); expect(new Set(names).size, names.join(' | ')).toBe(5);
+  expect(names.filter(t => /…(.* )?(morning|evening) · /.test(t))).toHaveLength(2); expect(names.filter(t => /^Unnamed [123] · /.test(t))).toHaveLength(3);
   const [need, has] = await page.locator('#chartsel').evaluate(s => { const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(s).font; return [Math.max(...[...s.options].map(o => c.measureText(o.textContent).width)), s.clientWidth - 30]; });
   expect(need).toBeLessThanOrEqual(has);
 });

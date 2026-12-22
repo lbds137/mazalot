@@ -1,7 +1,7 @@
 // ---------- Graphical ephemeris: transiting longitudes over time against bands at the natal points ----------
 const EPH_BODIES = [['sun', 'Sun', '#f2c14e'], ['mercury', 'Mercury', '#86d38a'], ['venus', 'Venus', '#e7a6c8'], ['mars', 'Mars', '#ef6f5c'], ['jupiter', 'Jupiter', '#f0a64b'], ['saturn', 'Saturn', '#8f8fd8'], ['uranus', 'Uranus', '#5fc7e8'], ['neptune', 'Neptune', '#6f8cf0'], ['pluto', 'Pluto', '#b07ad8'], ['node_true', 'Rahu', '#7fd3c3']];
 Object.assign(TM, Object.assign({ ephMonths: 12, ephStart: 0 }, store.get('tm', {}) || {}));
-let EPH_CACHE = { key: '', val: null }, EPH_SID = false;
+let EPH_CACHE = { key: '', val: null }, EPH_SID = false; // holds node places: setNode empties EPH_CACHE
 // the zodiac follows the active layer; on the transit layer (where a crossing click lands) it keeps the last natal choice
 function ephSidereal() {
   const g = LAYERS[S.layer] && LAYERS[S.layer].group;

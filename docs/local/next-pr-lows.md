@@ -17,11 +17,6 @@ history is in git.)
   match, fine at today's pane sizes. Do one pass over the pane instead if a key press ever feels slow.
 - PR #117 review, one low left (the asteroid ring test shipped with 1.1.0): the 3D speed test waits a fixed 1.5 s, so a runner
   under about 10 frames a second could fail it (bounds are loose; loosen or poll if it ever flakes).
-- PR #125 review (natal-orrery), four lows: (1) `chart()` takes an `opts.node` that nothing uses: remove it, or test it in
-  natal-orrery/check/true.js; (2) `setNode` in natal-orrery/src/app/node-choice.js clears a hand-kept list of caches, complete
-  today: say so where such a cache is declared; (3) `chartLabels`: a numbered or head-and-tail label can still equal a third
-  chart's plain label, so number whatever is still alike at the end; (4) `read()` in the node test of
-  natal-orrery/browser/inside.spec.mjs leaves `S.date`, `S.all` and `S.layer` changed.
 - PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
   four tested sizes). Ruled out there: `data-manssel` leaves the Stars thread alone on purpose, as the manazil ring shows without it.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so

@@ -223,7 +223,8 @@ const effTimeText = () => {
 };
 const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
 // Names for a list of charts, each cut to `room` characters so that the date after it shows. Charts that would read the same
-// keep the end of the name as well as its start; if that does not tell them apart either, they are numbered.
+// keep the end of the name as well as its start; if that does not tell them apart either, they are numbered, past any number
+// that would give another chart's own name.
 const chartLabels = (charts, room) => {
   const cut = (c, max, tail) => {
     const n = [...(c.name || '')]; if (n.length <= max) return c.name;
@@ -232,7 +233,12 @@ const chartLabels = (charts, room) => {
   const label = (c, max, tail, no) => chartLabel({ name: (cut(c, max, tail) || 'Unnamed') + (no ? ' ' + no : ''), date: c.date });
   const clash = (list, i) => list.filter(x => x === list[i]).length > 1, half = Math.floor(room / 2) - 1;
   const start = charts.map(c => label(c, room, 0)), both = charts.map((c, i) => clash(start, i) ? label(c, room, half) : start[i]);
-  return charts.map((c, i) => { if (!clash(both, i)) return both[i]; const no = both.slice(0, i + 1).filter(x => x === both[i]).length; return label(c, room - 1 - String(no).length, half - 1, no); });
+  const used = new Set(both.filter((x, i) => !clash(both, i)));
+  return both.map((own, i) => {
+    if (!clash(both, i)) return own;
+    let no = 0, x; do { no++; x = label(charts[i], room - 1 - String(no).length, half - 1, no); } while (used.has(x));
+    used.add(x); return x;
+  });
 };
 const birthLine = () => S.redact
   ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`

@@ -227,8 +227,8 @@
   const ASPECTS = [['Conjunction', 0, '☌'], ['Sextile', 60, '⚹'], ['Square', 90, '□'], ['Trine', 120, '△'], ['Opposition', 180, '☍']];
   function aspect(a, b, orb) { const s = sep(a, b); for (const [n, ang, g] of ASPECTS) if (Math.abs(s - ang) <= orb) return { type: n, glyph: g, exact: ang, orb: Math.abs(s - ang) }; return null; }
   // A full chart at a moment and place.
-  // The chart's node: 'true' (osculating, with the wobble) or 'mean' (the smooth average). setNode holds for every chart after it;
-  // opts.node picks one chart's own. 'Other Node' is always the version not chosen.
+  // The chart's node: 'true' (osculating, with the wobble) or 'mean' (the smooth average). setNode holds for every chart after it.
+  // 'Other Node' is the version not chosen.
   let NODE = 'true';
   const setNode = v => { NODE = v === 'mean' ? 'mean' : 'true'; };
   const nodeLon = (t, v = NODE) => (v === 'mean' ? meanNode(t) : trueNode(t));
@@ -238,9 +238,9 @@
     if (cusps.some(c => !isFinite(c))) { wholeSign = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
-    pts['North Node'] = { lon: nodeLon(t, opts.node) };
+    pts['North Node'] = { lon: nodeLon(t) };
     pts['South Node'] = { lon: norm(pts['North Node'].lon + 180) };
-    pts['Other Node'] = { lon: nodeLon(t, (opts.node || NODE) === 'mean' ? 'true' : 'mean') };
+    pts['Other Node'] = { lon: nodeLon(t, NODE === 'mean' ? 'true' : 'mean') };
     pts['Lilith'] = { lon: meanLilith(t) };
     pts['Interp Lilith'] = { lon: opts.fast ? meanLilith(t) : interpLilith(t) };
     pts['True Lilith'] = { lon: trueLilith(t) };

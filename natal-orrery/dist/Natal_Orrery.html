@@ -872,8 +872,8 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   const ASPECTS = [['Conjunction', 0, '☌'], ['Sextile', 60, '⚹'], ['Square', 90, '□'], ['Trine', 120, '△'], ['Opposition', 180, '☍']];
   function aspect(a, b, orb) { const s = sep(a, b); for (const [n, ang, g] of ASPECTS) if (Math.abs(s - ang) <= orb) return { type: n, glyph: g, exact: ang, orb: Math.abs(s - ang) }; return null; }
   // A full chart at a moment and place.
-  // The chart's node: 'true' (osculating, with the wobble) or 'mean' (the smooth average). setNode holds for every chart after it;
-  // opts.node picks one chart's own. 'Other Node' is always the version not chosen.
+  // The chart's node: 'true' (osculating, with the wobble) or 'mean' (the smooth average). setNode holds for every chart after it.
+  // 'Other Node' is the version not chosen.
   let NODE = 'true';
   const setNode = v => { NODE = v === 'mean' ? 'mean' : 'true'; };
   const nodeLon = (t, v = NODE) => (v === 'mean' ? meanNode(t) : trueNode(t));
@@ -883,9 +883,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     if (cusps.some(c => !isFinite(c))) { wholeSign = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
-    pts['North Node'] = { lon: nodeLon(t, opts.node) };
+    pts['North Node'] = { lon: nodeLon(t) };
     pts['South Node'] = { lon: norm(pts['North Node'].lon + 180) };
-    pts['Other Node'] = { lon: nodeLon(t, (opts.node || NODE) === 'mean' ? 'true' : 'mean') };
+    pts['Other Node'] = { lon: nodeLon(t, NODE === 'mean' ? 'true' : 'mean') };
     pts['Lilith'] = { lon: meanLilith(t) };
     pts['Interp Lilith'] = { lon: opts.fast ? meanLilith(t) : interpLilith(t) };
     pts['True Lilith'] = { lon: trueLilith(t) };
@@ -1529,7 +1529,8 @@ const effTimeText = () => {
 };
 const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
 // Names for a list of charts, each cut to `room` characters so that the date after it shows. Charts that would read the same
-// keep the end of the name as well as its start; if that does not tell them apart either, they are numbered.
+// keep the end of the name as well as its start; if that does not tell them apart either, they are numbered, past any number
+// that would give another chart's own name.
 const chartLabels = (charts, room) => {
   const cut = (c, max, tail) => {
     const n = [...(c.name || '')]; if (n.length <= max) return c.name;
@@ -1538,7 +1539,12 @@ const chartLabels = (charts, room) => {
   const label = (c, max, tail, no) => chartLabel({ name: (cut(c, max, tail) || 'Unnamed') + (no ? ' ' + no : ''), date: c.date });
   const clash = (list, i) => list.filter(x => x === list[i]).length > 1, half = Math.floor(room / 2) - 1;
   const start = charts.map(c => label(c, room, 0)), both = charts.map((c, i) => clash(start, i) ? label(c, room, half) : start[i]);
-  return charts.map((c, i) => { if (!clash(both, i)) return both[i]; const no = both.slice(0, i + 1).filter(x => x === both[i]).length; return label(c, room - 1 - String(no).length, half - 1, no); });
+  const used = new Set(both.filter((x, i) => !clash(both, i)));
+  return both.map((own, i) => {
+    if (!clash(both, i)) return own;
+    let no = 0, x; do { no++; x = label(charts[i], room - 1 - String(no).length, half - 1, no); } while (used.has(x));
+    used.add(x); return x;
+  });
 };
 const birthLine = () => S.redact
   ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`
@@ -3050,7 +3056,7 @@ function applyNode() {
 function setNode(v) {
   if (!['true', 'mean'].includes(v) || v === S.node) return;
   S.node = v; store.set('node', v); applyNode();
-  // everything that was worked out from the other version goes
+  // everything that was worked out from the other version goes; a new cache that holds node places belongs here too
   PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
   Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]);
   recomputeRectified();
@@ -3367,7 +3373,7 @@ function sumRender(e, L) {
     const t = document.createElement('template'); t.innerHTML = f(L); return t.content;
   } catch (err) { return null; } finally { S.tab = save.tab; S.jsub = save.jsub; S.ysub = save.ysub; WSUB = save.w; S.sel = save.sel; }
 }
-let SUM_CACHE = { key: '', rows: [] };
+let SUM_CACHE = { key: '', rows: [] }; // holds node places: setNode empties it
 function summaryRows(L) {
   // editing a chart keeps its id, so the key holds the birth instant, place and time-known state too
   const key = JSON.stringify([CUR && CUR.id, BIRTH && [BIRTH.date.getTime(), BIRTH.lat, BIRTH.lng, PLACES.birth && PLACES.birth.tz, tu()], CUR && CUR.notes,S.shakta, S.redact, S.advanced, S.date && S.date.toDateString(), S.yNodes, S.yLilith, S.yOuter, S.yAst, S.coLords, typeof V5 !== 'undefined' ? V5 : 0, store.get('devmap', {})]);
@@ -4255,7 +4261,7 @@ const jySid = (id, d) => {
   if (id === 'snode_true') return E.norm(E.nodeLon(t) + 180 - E.lahiri(t));
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
-const JY_CACHE = {};
+const JY_CACHE = {}; // holds node places: setNode empties it
 // The key holds the birth place and time-known state too: editing a chart can change them and keep its id and instant.
 function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 // the sky at the scrubbed date, sidereal, with speeds
@@ -5986,7 +5992,7 @@ function sarosReturns(x) { const ps = prenatalSeries(); return ps[x.sol ? 'sol' 
 // ---------- Graphical ephemeris: transiting longitudes over time against bands at the natal points ----------
 const EPH_BODIES = [['sun', 'Sun', '#f2c14e'], ['mercury', 'Mercury', '#86d38a'], ['venus', 'Venus', '#e7a6c8'], ['mars', 'Mars', '#ef6f5c'], ['jupiter', 'Jupiter', '#f0a64b'], ['saturn', 'Saturn', '#8f8fd8'], ['uranus', 'Uranus', '#5fc7e8'], ['neptune', 'Neptune', '#6f8cf0'], ['pluto', 'Pluto', '#b07ad8'], ['node_true', 'Rahu', '#7fd3c3']];
 Object.assign(TM, Object.assign({ ephMonths: 12, ephStart: 0 }, store.get('tm', {}) || {}));
-let EPH_CACHE = { key: '', val: null }, EPH_SID = false;
+let EPH_CACHE = { key: '', val: null }, EPH_SID = false; // holds node places: setNode empties EPH_CACHE
 // the zodiac follows the active layer; on the transit layer (where a crossing click lands) it keeps the last natal choice
 function ephSidereal() {
   const g = LAYERS[S.layer] && LAYERS[S.layer].group;

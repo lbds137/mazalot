@@ -33,7 +33,7 @@ function sumRender(e, L) {
     const t = document.createElement('template'); t.innerHTML = f(L); return t.content;
   } catch (err) { return null; } finally { S.tab = save.tab; S.jsub = save.jsub; S.ysub = save.ysub; WSUB = save.w; S.sel = save.sel; }
 }
-let SUM_CACHE = { key: '', rows: [] };
+let SUM_CACHE = { key: '', rows: [] }; // holds node places: setNode empties it
 function summaryRows(L) {
   // editing a chart keeps its id, so the key holds the birth instant, place and time-known state too
   const key = JSON.stringify([CUR && CUR.id, BIRTH && [BIRTH.date.getTime(), BIRTH.lat, BIRTH.lng, PLACES.birth && PLACES.birth.tz, tu()], CUR && CUR.notes,S.shakta, S.redact, S.advanced, S.date && S.date.toDateString(), S.yNodes, S.yLilith, S.yOuter, S.yAst, S.coLords, typeof V5 !== 'undefined' ? V5 : 0, store.get('devmap', {})]);
