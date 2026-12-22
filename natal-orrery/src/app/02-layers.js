@@ -56,7 +56,7 @@ function partnerBundle() {
     nat[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro };
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
-  put('snode_mean', E.norm(ch.pts['Mean Node'].lon + 180), false);
+  put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
   const val = { rec, date: dt, chart: ch, nat, cusps: ch.cusps.slice(), sidAsc: nat.asc.sid, tu: rec.time == null };
   PARTNER_CACHE = { key, val };
   return val;

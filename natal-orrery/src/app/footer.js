@@ -2,7 +2,7 @@
 const FOOT_METHOD = [
   ['Positions', 'Astronomy Engine (Don Cross), computed live in this page from the birth data you entered.'],
   ['Lilith', 'Mean Lilith is the mean lunar apogee projected onto the ecliptic. True Lilith is osculating (typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model).'],
-  ['Nodes and zodiac', 'Mean and true nodes. Lahiri ayanamsa.'],
+  ['Nodes and zodiac', 'True or mean nodes, chosen under Positions. Lahiri ayanamsa.'],
   ['Houses', 'Placidus, or whole sign near the polar circles, where Placidus is undefined.'],
   ['Varga deities', 'D12 and D20 deities from Brihat Parashara Hora Shastra.'],
   ['Alfonsine stars', 'Fixed-star names, anatomical placements, temperaments and the 48 classical constellations follow the Ptolemaic / Tabulae Alfonsinae canon, mapped to accurate J2000 coordinates precessed to the birth epoch.']

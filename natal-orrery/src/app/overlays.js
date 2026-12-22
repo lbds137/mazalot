@@ -5,7 +5,7 @@ const OVERLAYS = [
   () => S.perigee, () => S.pnodes, () => S.galactic, () => S.galactic && S.supergal, () => S.syzygy, () => S.astWheel && AST_DATA && S.tnoExtra
 ];
 const ovChip = (id, on, label, title) => `<button type="button" class="chip ${on ? 'on' : ''}" id="${id}" aria-pressed="${!!on}" title="${esc(title)}">${label}</button>`;
-const allChip = () => ovChip('allbtn', S.all, 'All points', 'Show interpolated and true Lilith and the mean nodes');
+const allChip = () => ovChip('allbtn', S.all, 'All points', 'Show interpolated and true Lilith and the ' + nodeOther() + ' nodes');
 function overlaysBtn() {
   const n = OVERLAYS.filter(f => f()).length;
   return `<button type="button" class="chip fold" data-ovtoggle aria-expanded="${!!S.ovOpen}" aria-controls="ovpanel">Overlays: ${n} on ${S.ovOpen ? '\u25B4' : '\u25BE'}</button>`;

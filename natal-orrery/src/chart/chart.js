@@ -227,15 +227,20 @@
   const ASPECTS = [['Conjunction', 0, '☌'], ['Sextile', 60, '⚹'], ['Square', 90, '□'], ['Trine', 120, '△'], ['Opposition', 180, '☍']];
   function aspect(a, b, orb) { const s = sep(a, b); for (const [n, ang, g] of ASPECTS) if (Math.abs(s - ang) <= orb) return { type: n, glyph: g, exact: ang, orb: Math.abs(s - ang) }; return null; }
   // A full chart at a moment and place.
+  // The chart's node: 'true' (osculating, with the wobble) or 'mean' (the smooth average). setNode holds for every chart after it;
+  // opts.node picks one chart's own. 'Other Node' is always the version not chosen.
+  let NODE = 'true';
+  const setNode = v => { NODE = v === 'mean' ? 'mean' : 'true'; };
+  const nodeLon = (t, v = NODE) => (v === 'mean' ? meanNode(t) : trueNode(t));
   function chart(date, lat, lng, opts = {}) {
     const t = time(date), ay = lahiri(t), ang = angles(t, lat, lng);
     let cusps = placidus(t, lat, lng), wholeSign = false;
     if (cusps.some(c => !isFinite(c))) { wholeSign = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
-    pts['North Node'] = { lon: opts.trueNode === false ? meanNode(t) : trueNode(t) };
+    pts['North Node'] = { lon: nodeLon(t, opts.node) };
     pts['South Node'] = { lon: norm(pts['North Node'].lon + 180) };
-    pts['Mean Node'] = { lon: meanNode(t) };
+    pts['Other Node'] = { lon: nodeLon(t, (opts.node || NODE) === 'mean' ? 'true' : 'mean') };
     pts['Lilith'] = { lon: meanLilith(t) };
     pts['Interp Lilith'] = { lon: opts.fast ? meanLilith(t) : interpLilith(t) };
     pts['True Lilith'] = { lon: trueLilith(t) };
@@ -459,7 +464,7 @@
   // Secondary progression: one day per year; angles by solar arc in the Midheaven.
   function progressed(birthDate, lat, lng, onDate, natal) {
     const age = (onDate - birthDate) / 864e5 / YEAR, pd = new Date(birthDate.getTime() + age * 864e5);
-    const c = chart(pd, lat, lng, { trueNode: false });
+    const c = chart(pd, lat, lng);
     const arc = norm(c.pts.Sun.lon - natal.pts.Sun.lon), mc = norm(natal.pts.Midheaven.lon + arc), e = obliq(natal.t) * d2r;
     const ramc = norm(Math.atan2(Math.sin(mc * d2r) * Math.cos(e), Math.cos(mc * d2r)) * r2d) * d2r, ph = lat * d2r;
     const asc = norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
@@ -523,6 +528,6 @@
     const tot = Math.round(norm(l) * 60) % 21600, s = Math.floor(tot / 1800);
     return String(Math.floor((tot % 1800) / 60)).padStart(2, '0') + '°' + String(tot % 60).padStart(2, '0') + '′ ' + SIGNS[s];
   };
-  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, houseOf, time, YEAR, ASPECTS };
+  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

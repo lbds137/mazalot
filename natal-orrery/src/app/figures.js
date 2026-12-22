@@ -54,5 +54,5 @@ function figuresReadingHTML(L) {
     if (f.type === 'Mystic Rectangle') return `<strong>Mystic Rectangle</strong>: ${nmL(f.ids)} form two oppositions joined by trines and sextiles (${o}).`;
     return `<strong>${esc(f.name)}</strong>: ${nmL(f.ids)} gather in one sign (${o}).`;
   };
-  return `<h4>Figures</h4><ul>${fs.map(f => `<li><a href="#" data-fig="${esc(f.key)}">${say(f)}</a></li>`).join('')}</ul>` + GUESS_S('patterns', 'Figures are found among the planets, Chiron, the mean Black Moon and the true node, with orbs of 8° for conjunctions and oppositions, 7° for trines and squares, 5° for sextiles and 3° for quincunxes; a stellium is three or more of the ten planets in one sign. Element or modality is named when most members share it. A T-square that is part of a grand cross is not listed separately.');
+  return `<h4>Figures</h4><ul>${fs.map(f => `<li><a href="#" data-fig="${esc(f.key)}">${say(f)}</a></li>`).join('')}</ul>` + GUESS_S('patterns', 'Figures are found among the planets, Chiron, the mean Black Moon and the ' + nodeWord() + ' node, with orbs of 8° for conjunctions and oppositions, 7° for trines and squares, 5° for sextiles and 3° for quincunxes; a stellium is three or more of the ten planets in one sign. Element or modality is named when most members share it. A T-square that is part of a grand cross is not listed separately.');
 }

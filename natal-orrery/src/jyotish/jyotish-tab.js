@@ -8,8 +8,8 @@ const signOfSid = l => Math.floor(E.norm(l) / 30);
 const jyAy = d => E.lahiri(E.time(d));
 const jySid = (id, d) => {
   const t = E.time(d);
-  if (id === 'node_true') return E.norm(E.trueNode(t) - E.lahiri(t));
-  if (id === 'snode_true') return E.norm(E.trueNode(t) + 180 - E.lahiri(t));
+  if (id === 'node_true') return E.norm(E.nodeLon(t) - E.lahiri(t));
+  if (id === 'snode_true') return E.norm(E.nodeLon(t) + 180 - E.lahiri(t));
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
 const JY_CACHE = {};
@@ -417,7 +417,7 @@ function tridentPane() {
   pts.forEach(id => { const c = kOf(sunB, nak28(NAT[id].sid)); (under[c] = under[c] || []).push(SH[id]); });
   const jc = kOf(sunB, j28);
   h += `<div>${v5Chips('shoolaBase', [['sun', 'Shoola from the birth Sun\'s star'], ['moon', 'Shoola from the birth star']], 'Base')}<h4>Shoola · base star: ${V5.shoolaBase === 'moon' ? 'the birth star' : 'birth Sun'} in ${esc(NAK28[sunB])}${V5.shoolaBase === 'moon' ? ' (tips at the 9th, 15th and 21st)' : ''}</h4>${shoolaSVG(sunB, under, j28)}`;
-  h += table(['Planet', 'Nakshatra', 'Position'], pts.map(id => tr([id === 'asc' ? 'Lagna' : esc(nm(id).replace(/ \(True\)/, '').replace('North Node', 'Rahu').replace('South Node', 'Ketu')), esc(NAK28[nak28(NAT[id].sid)]), shoolaSpot(kOf(sunB, nak28(NAT[id].sid)))])));
+  h += table(['Planet', 'Nakshatra', 'Position'], pts.map(id => tr([id === 'asc' ? 'Lagna' : esc(nm(id).replace(/ \((True|Mean)\)/, '').replace('North Node', 'Rahu').replace('South Node', 'Ketu')), esc(NAK28[nak28(NAT[id].sid)]), shoolaSpot(kOf(sunB, nak28(NAT[id].sid)))])));
   h += `<p>Your birth star (${esc(NAK28[j28])}) sits at the ${shoolaSpot(jc)}.</p></div></div>`;
   h += `<p><strong>Kalanala at birth:</strong> the Sun was in ${esc(NAK28[sunNat])}, and the birth star stood <strong>${ORD(kN)}</strong> from it: ${res(kN)}.</p>`;
   h += `<p class="tiny">Gold ring: your birth star. Letters beside a star: planets passing through it on ${fdate(S.date)}.</p>`;

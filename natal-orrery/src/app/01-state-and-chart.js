@@ -14,7 +14,7 @@ const viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', 
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
   threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
-  all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: 'all', alfQ: '',
+  node: store.get('node', 'true') === 'mean' ? 'mean' : 'true', all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: 'all', alfQ: '',
   shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
   partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
@@ -35,7 +35,7 @@ const SIGNS = E.SIGNS, SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '�
 const ELEM = ['fire', 'earth', 'air', 'water'];
 const GLYPH = { ast_lilith: 'Li', kaali: 'Ka', hekate: 'He', sun: '☉', moon: '☽', mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇', chiron: '⚷', lilith_mean: '⚸', lilith_interp: '⚸', lilith_true: '⚸', lilith_ast: '⚸', node_mean: '☊', node_true: '☊', snode_mean: '☋', snode_true: '☋', asc: 'AC', mc: 'MC', apo_sun: '☉', apo_mercury: '☿', apo_venus: '♀', apo_mars: '♂', apo_jupiter: '♃', apo_saturn: '♄', apo_uranus: '♅', apo_neptune: '♆', apo_pluto: '♇', lot_fortune: '⊗', lot_spirit: '❖', lot_eros: '❦', lot_necessity: '⚚' };
 const SUB = { lilith_interp: 'i', lilith_true: 't', lilith_ast: 'a', node_mean: 'm', snode_mean: 'm', apo_sun: 'apo', apo_mercury: 'apo', apo_venus: 'apo', apo_mars: 'apo', apo_jupiter: 'apo', apo_saturn: 'apo', apo_uranus: 'apo', apo_neptune: 'apo', apo_pluto: 'apo' };
-const ENGINE_ID = { Sun: 'sun', Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune', Pluto: 'pluto', 'North Node': 'node_true', 'Mean Node': 'node_mean', 'South Node': 'snode_true', Lilith: 'lilith_mean', 'Interp Lilith': 'lilith_interp', 'True Lilith': 'lilith_true', Ascendant: 'asc', Midheaven: 'mc', 'Lot of Fortune': 'lot_fortune', 'Lot of Spirit': 'lot_spirit', 'Lot of Eros': 'lot_eros', 'Lot of Necessity': 'lot_necessity', apo_sun: 'apo_sun', apo_mercury: 'apo_mercury', apo_venus: 'apo_venus', apo_mars: 'apo_mars', apo_jupiter: 'apo_jupiter', apo_saturn: 'apo_saturn', apo_uranus: 'apo_uranus', apo_neptune: 'apo_neptune', apo_pluto: 'apo_pluto' };
+const ENGINE_ID = { Sun: 'sun', Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune', Pluto: 'pluto', 'North Node': 'node_true', 'Other Node': 'node_mean', 'South Node': 'snode_true', Lilith: 'lilith_mean', 'Interp Lilith': 'lilith_interp', 'True Lilith': 'lilith_true', Ascendant: 'asc', Midheaven: 'mc', 'Lot of Fortune': 'lot_fortune', 'Lot of Spirit': 'lot_spirit', 'Lot of Eros': 'lot_eros', 'Lot of Necessity': 'lot_necessity', apo_sun: 'apo_sun', apo_mercury: 'apo_mercury', apo_venus: 'apo_venus', apo_mars: 'apo_mars', apo_jupiter: 'apo_jupiter', apo_saturn: 'apo_saturn', apo_uranus: 'apo_uranus', apo_neptune: 'apo_neptune', apo_pluto: 'apo_pluto' };
 const ID_NAME = {}; for (const k in ENGINE_ID) ID_NAME[ENGINE_ID[k]] = k; Object.assign(ID_NAME, { chiron: 'Chiron', ast_lilith: 'Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)' });
 const BASE = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'node_true', 'snode_true', 'asc', 'mc'];
 const EXTRA = ['lilith_interp', 'lilith_true', 'node_mean', 'snode_mean'];
@@ -154,7 +154,7 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
     NAT[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro, data: { name: nmx.name, short: nmx.short } };
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
-  put('snode_mean', E.norm(ch.pts['Mean Node'].lon + 180), false);
+  put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
   deepSkyNatal(ch, put);
   NAT_CUSPS = ch.cusps.slice(); DRAC_CUSPS = ch.cusps.map(c => E.norm(c - nodeT));
   SID_ASC = NAT.asc.sid;

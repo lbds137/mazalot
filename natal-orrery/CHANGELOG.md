@@ -22,6 +22,13 @@ The first release under one version number (see "Versions" in the README). It fo
 
 New since v6.27+mazalot.13: the spoken name of a nakshatra slice says its gana and yoni, and that of an Agrippa mansion its Vedic star and the points it holds. Before, only the tooltip did.
 
+True or mean node (Nevae):
+
+- Positions has a choice between the true and the mean lunar node, for the whole page: every layer, transits, the timing panels and a partner chart. The true node stays the default. The choice is saved in the browser and is not written to chart files.
+- The same box says what the two are, shows both for the chart with the distance between them, and lists the divisional charts in which Rahu or Ketu takes another sign. They can be up to about 2° apart, which is wider than a part of the higher divisional charts (a D108 part is 0°17′). On a divisional layer it also names the sign and house each version gives.
+- "All points" adds the version that is not chosen.
+- Fixed: the progressed layer drew the mean node and called it "North Node (True)". It now follows the choice.
+
 Vedic nakshatras linked to the lunar mansions (Nevae):
 
 - With the Stars thread on, each of the 27 nakshatras is linked to the mansion on the same index of the 28-star list (Abhijit counted 22nd): hover or focus a nakshatra, an Agrippa mansion or (with the manazil ring on) an Arabic station, and its counterparts light up with a connector between each ring. Agrippa and the nakshatras now link even without the manazil ring.

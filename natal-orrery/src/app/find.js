@@ -3,7 +3,7 @@
 const FIND_TOPICS = {
   summary: 'summary overview headlines what matters at a glance',
   inspect: 'overview birth data born atmakaraka chart lord dasha now nitya tithi birth star point card house card yoni animal',
-  positions: 'planets degrees signs houses nakshatra pada star deity star devi mahavidya graha deity retrograde gandanta antiscia declination out of bounds decans list galactic center anticenter planetary nodes lunar perigee priapus syzygy prenatal eclipse saros',
+  positions: 'true node mean node rahu ketu nodes planets degrees signs houses nakshatra pada star deity star devi mahavidya graha deity retrograde gandanta antiscia declination out of bounds decans list galactic center anticenter planetary nodes lunar perigee priapus syzygy prenatal eclipse saros',
   aspects: 'aspects orbs conjunction opposition trine square sextile quincunx',
   synastry: 'synastry partner relationship compatibility composite atmakaraka darakaraka ak dk angle locks yoni koota',
   threads: 'lilith black moon serpent nodes rahu ketu mind and time saturn moon sade sati stars mansions nakshatra lunar mansion linked behenian parans eclipses',

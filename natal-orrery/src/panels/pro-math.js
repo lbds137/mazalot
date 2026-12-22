@@ -75,7 +75,7 @@ function midPane() {
   const sorted = P.map(p => ({ k: mod(p.lon, 90), t: `<b>${esc(proGl(p.id))}</b>` })).concat(pairs.map(p => ({ k: mod(p.mp, 90), t: `${esc(proGl(p.a.id))}/${esc(proGl(p.b.id))}` }))).sort((a, b) => a.k - b.k);
   h += `<details><summary>Sorted 90° list (${sorted.length} entries)</summary><p class="mono small" style="line-height:1.9">${sorted.map(s => `<span style="white-space:nowrap">${dm(s.k)} ${s.t}</span>`).join(' · ')}</p></details>`;
   h += `<p class="tiny">Positions are tropical. On the 90° list, 0° to 30° holds the cardinal signs, 30° to 60° the fixed and 60° to 90° the mutable.</p>`;
-  h += GUESS_S('mid', `Short-arc midpoints (the halfway point on the nearer side); the far midpoint is its opposite and counts on the axis and 90° settings. The node is the true node, as elsewhere on this page (Hamburg-school practice often uses the mean node). ${tu() ? 'Without the birth time the angles and the Moon are left out or unreliable.' : ''}`);
+  h += GUESS_S('mid', `Short-arc midpoints (the halfway point on the nearer side); the far midpoint is its opposite and counts on the axis and 90° settings. The node is the ${nodeWord()} node, as chosen under Positions (Hamburg-school practice often uses the mean node). ${tu() ? 'Without the birth time the angles and the Moon are left out or unreliable.' : ''}`);
   return box('Midpoints', h);
 }
 

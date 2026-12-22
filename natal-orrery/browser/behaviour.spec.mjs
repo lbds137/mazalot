@@ -318,6 +318,21 @@ test('the crossings under the Zenith dome can be jumped to by mouse and by keybo
   await scrub.fill('720'); await scrub.dispatchEvent('change'); expect(await min(rows.last())).toBeLessThan(714); await expect(rows.last()).toHaveAttribute('tabindex', '0');
 });
 
+test('the true or mean node is one choice for the whole page', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=positions]').click();
+  const row = id => page.locator(`.pane tr[data-key="n:${id}"]`), chip = v => page.locator(`.pane [data-node=${v}]`);
+  await expect(chip('true')).toHaveAttribute('aria-pressed', 'true'); await expect(row('node_true')).toContainText('North Node (True)');
+  const before = await row('node_true').innerText();
+  await chip('mean').click(); await expect(chip('mean')).toHaveAttribute('aria-pressed', 'true'); await expect(chip('mean')).toBeFocused();
+  await expect(row('node_true')).toContainText('North Node (Mean)'); await expect(row('snode_true')).toContainText('South Node (Mean)');
+  expect((await row('node_true').innerText()).replace('(Mean)', '(True)')).not.toBe(before);
+  // All points adds the version that is not chosen, under its own name
+  await page.evaluate(() => localStorage.setItem('natal-orrery.all', 'true')); await page.reload(); await page.locator('.tabs [data-tab=positions]').click();
+  await expect(chip('mean'), 'kept after a reload').toHaveAttribute('aria-pressed', 'true'); await expect(row('node_mean')).toContainText('North Node (True)');
+  await chip('true').click(); await expect(row('node_true')).toContainText('North Node (True)'); await expect(row('node_mean')).toContainText('North Node (Mean)');
+  expect(await row('node_true').innerText()).toBe(before);
+});
+
 test('the page also works opened straight from disk', async ({ page }) => {
   await knownVisitor(page); await page.goto('file://' + FILE); await page.locator('#impfile').setInputFiles(EXAMPLE);
   await expect(page.locator('.msgbar')).toContainText('Imported'); await expect(page.locator('.wheelwrap svg').first()).toBeVisible();

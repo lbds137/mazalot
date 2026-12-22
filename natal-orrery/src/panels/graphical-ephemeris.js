@@ -18,7 +18,7 @@ function ephSamples(t0, t1, sid) {
   const days = (t1 - t0) / 864e5, step = days > 800 ? 2 : 1, ts = [];
   for (let t = t0; t <= t1 + 1; t += step * 864e5) ts.push(t);
   const ay = ts.map(t => sid ? E.lahiri(E.time(new Date(t))) : 0), out = {};
-  for (const [id, name] of EPH_BODIES) out[id] = ts.map((t, i) => E.norm((id === 'node_true' ? E.trueNode(E.time(new Date(t))) : E.bodyEcl(name, new Date(t)).lon) - ay[i]));
+  for (const [id, name] of EPH_BODIES) out[id] = ts.map((t, i) => E.norm((id === 'node_true' ? E.nodeLon(E.time(new Date(t))) : E.bodyEcl(name, new Date(t)).lon) - ay[i]));
   EPH_CACHE = { key, val: { ts, out } }; return EPH_CACHE.val;
 }
 const EPH_LAB = { node_true: 'Rahu', snode_true: 'Ketu', lilith_mean: 'Black Moon', asc: 'Ascendant', mc: 'Midheaven' };
@@ -82,7 +82,7 @@ function ephPane() {
   h += `<div class="subnav" role="group" aria-label="Span"><span class="tiny" style="align-self:center">Span:</span>${tmChips('ephMonths', [[3, '3 months'], [6, '6 months'], [12, '12 months'], [24, '2 years'], [60, '5 years']])}<span style="width:8px"></span><button type="button" class="chip" data-ephshift="-1">Earlier</button><button type="button" class="chip" data-ephshift="0">This month</button><button type="button" class="chip" data-ephshift="1">Later</button></div>`;
   h += `<div class="ephlegend">${legend}</div><div class="zoomwrap ephwrap">${s}</div>`;
   h += `<p class="tiny">${marks.filter(m => !m.ecl).length} crossings and ${ecl.length} eclipses in this span. The dashed line is the date in the controls.</p>`;
-  h += GUESS_S('ephem', 'Longitudes are sampled once a day (every two days for spans over two years) from Astronomy Engine, with the true node for Rahu; crossings are interpolated between samples, so their dates can be a few hours off. The zodiac follows the active layer: sidereal (Lahiri) on the sidereal and divisional layers, tropical otherwise. Only exact conjunctions with natal points are marked.');
+  h += GUESS_S('ephem', 'Longitudes are sampled once a day (every two days for spans over two years) from Astronomy Engine, with the ' + nodeWord() + ' node for Rahu; crossings are interpolated between samples, so their dates can be a few hours off. The zodiac follows the active layer: sidereal (Lahiri) on the sidereal and divisional layers, tropical otherwise. Only exact conjunctions with natal points are marked.');
   return box('Graphical ephemeris', h);
 }
 function ephOpen(t) { S.date = new Date(+t.dataset.ephdate); S.layer = 'transits'; S.sel = null; CACHE = {}; persist(); REFOCUS = `[data-ephdate="${t.dataset.ephdate}"]`; render(); }
