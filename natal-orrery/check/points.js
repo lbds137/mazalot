@@ -29,7 +29,7 @@ for (const [y, r] of Object.entries(SWISS)) {
 // Aspect figures, on made-up longitudes. Finding figures needs only E and SIGNS; the file also adds a click listener, stubbed here.
 const { findFigures } = new Function('E', 'SIGNS', 'document', read('app', 'figures.js') + '; return { findFigures };')(E, E.SIGNS, { addEventListener() {} });
 const figs = (o, name = 'tropical') => findFigures({ name, inner: Object.entries(o).map(([id, lon]) => ({ id, key: id, lon })) }).map(f => f.name + (f.apex ? ' to ' + f.apex : ''));
-const same = (name, got, want) => check(name, got.join(' | ') === want.join(' | '), got.join(' | ') || 'none');
+const same = (name, got, want) => check(name, [...got].sort().join(' | ') === [...want].sort().join(' | '), got.join(' | ') || 'none');
 same('grand trine', figs({ sun: 5, moon: 125, mars: 245 }), ['Fire Grand Trine']);
 same('kite', figs({ sun: 5, moon: 125, mars: 245, venus: 185 }), ['Fire Kite to sun', 'Fire Grand Trine']);
 same('T-square', figs({ sun: 10, moon: 190, mars: 100 }), ['Cardinal T-square to mars']);

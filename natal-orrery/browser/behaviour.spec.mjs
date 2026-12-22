@@ -1,5 +1,7 @@
 import { test, expect, openChart, knownVisitor, isPhone, PAGE, FILE, EXAMPLE } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
 const advancedOn = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.advanced')));
 const madeUp = (name, birth) => ({ format: 'orrery-chart', version: 2, name, birth });
 const importChart = async (page, chart) => {
@@ -28,6 +30,15 @@ test('import from the foot of the birth form brings the message on screen', asyn
 test('the chart picker shows the date after a long name', async ({ page }) => {
   await openChart(page); expect(await page.locator('#chartsel option:checked').textContent()).toMatch(/\d{4}-\d{2}-\d{2}$/);
   const [need, has] = await page.locator('#chartsel').evaluate(s => { const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(s).font; return [c.measureText(s.selectedOptions[0].textContent).width, s.clientWidth - 30]; });
+  expect(need).toBeLessThanOrEqual(has);
+});
+
+test('charts with alike names and one date read differently in the picker', async ({ page }) => {
+  await openChart(page); const birth = { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 };
+  for (const name of ['Made-up Persephone of the long name, morning', 'Made-up Persephone of the long name, evening', 'Made-up twin', 'Made-up twin']) await importChart(page, madeUp(name, birth));
+  const names = (await page.locator('#chartsel option').allTextContents()).filter(t => t.endsWith(' · 1999-09-09')); expect(names).toHaveLength(4); expect(new Set(names).size, names.join(' | ')).toBe(4);
+  expect(names.filter(t => /…(.* )?(morning|evening) · /.test(t))).toHaveLength(2); expect(names.filter(t => /^Made-up twin [12] · /.test(t))).toHaveLength(2);
+  const [need, has] = await page.locator('#chartsel').evaluate(s => { const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(s).font; return [Math.max(...[...s.options].map(o => c.measureText(o.textContent).width)), s.clientWidth - 30]; });
   expect(need).toBeLessThanOrEqual(has);
 });
 
@@ -219,19 +230,37 @@ test('the 3D motion runs at the chosen speed, and the date under the chart follo
   await page.reload(); await expect(page.locator('#speed3d option:checked'), 'the choice is kept').toHaveText('4 months/s');
 });
 
-test('in the geocentric 3D view every planet sits on its own ring, in order from the Earth', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.drawn = {}; const own = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { window.drawn[t] = [x, y, this.measureText(t).width]; return own.apply(this, arguments); };
-  });
+// the 3D canvas: remembers where each text was last drawn; topDown3d opens the geocentric view looking straight down on the plane,
+// so that the distance on screen is the distance from the Earth
+const watchCanvas = page => page.addInitScript(() => {
+  window.drawn = {}; const own = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { window.drawn[t] = [x, y, this.measureText(t).width]; return own.apply(this, arguments); };
+});
+
+test('in the geocentric 3D view the asteroids sit between Mars and Jupiter, and Chiron between Saturn and Uranus', async ({ page }) => {
+  await page.addInitScript({ path: ASTEROIDS }); await page.addInitScript(() => localStorage.setItem('natal-orrery.astWheel', 'true'));
+  await watchCanvas(page); await topDown3d(page);
+  // Chiron, 1181 Lilith and 100 Hekate at their farthest from the plane (7.6 degrees south, 9.7 and 9.6 north)
+  for (const day of ['1992-01-15T12:00', '2047-09-23T12:00', '1976-05-08T12:00']) {
+    await page.locator('#dt').fill(day); await page.locator('#dt').dispatchEvent('change');
+    const [mars, jupiter, saturn, uranus, chiron, ...belt] = await fromEarth(page, ['♂', '♃', '♄', '♅', '⚷', 'Li', 'Ka', 'He']);
+    for (const d of belt) { expect(d, `${day}: outside Mars`).toBeGreaterThan(mars); expect(d, `${day}: inside Jupiter`).toBeLessThan(jupiter); }
+    expect(chiron, `${day}: outside Saturn`).toBeGreaterThan(saturn); expect(chiron, `${day}: inside Uranus`).toBeLessThan(uranus);
+  }
+});
+const topDown3d = async page => {
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
   const helio = page.locator('[data-act=helio3d]'); if (await helio.textContent() === 'Heliocentric') await helio.click();
-  // look straight down on the plane, so that the distance on screen is the distance from the Earth
   const box = await page.locator('#sky3d').boundingBox(), x = box.x + box.width / 2, y = box.y + 20; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + box.height - 40, { steps: 6 }); await page.mouse.up();
+};
+const fromEarth = (page, glyphs) => page.evaluate(glyphs => { const c = document.getElementById('sky3d'), cx = c.clientWidth / 2, cy = c.clientHeight * 0.51; return glyphs.map(g => Math.hypot(window.drawn[g][0] - cx, window.drawn[g][1] - cy)); }, glyphs);
+
+test('in the geocentric 3D view every planet sits on its own ring, in order from the Earth', async ({ page }) => {
+  await watchCanvas(page); await topDown3d(page);
   // Pluto far north, on the plane, and far south of it
   for (const day of ['1987-01-01T12:00', '2018-10-01T12:00', '2080-09-13T12:00']) {
     await page.locator('#dt').fill(day); await page.locator('#dt').dispatchEvent('change');
-    const far = await page.evaluate(() => { const c = document.getElementById('sky3d'), cx = c.clientWidth / 2, cy = c.clientHeight * 0.51; return [...'☽☿♀☉♂♃♄♅♆♇'].map(g => Math.hypot(window.drawn[g][0] - cx, window.drawn[g][1] - cy)); });
+    const far = await fromEarth(page, [...'☽☿♀☉♂♃♄♅♆♇']);
     for (let i = 1; i < far.length; i++) expect(far[i], `${day}: planet ${i} is outside planet ${i - 1} (${far.map(Math.round)})`).toBeGreaterThan(far[i - 1]);
   }
   // every row of the caption (drawn 12 px in) fits the width of the picture

@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.0.3
+
+- The chart list at the top tells apart charts with alike names and the same date. A shortened name keeps its end as well as its start ("Made-up P…morning"), and charts that still read the same are numbered.
+
 ## 1.0.2
 
 - Your layer, Eclipse hits: for a chart far in the past or future, an eclipse series outside the built-in table is searched for once, not once per eclipse. 1.0.1 had lost that. Nothing changes for charts between 1600 and 2399.

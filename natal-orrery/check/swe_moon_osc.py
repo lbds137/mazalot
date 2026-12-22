@@ -9,7 +9,8 @@ for k in range(751):
     r = math.hypot(x, y, z); v2 = vx*vx + vy*vy + vz*vz; rv = x*vx + y*vy + z*vz; kk = (v2 - mu / r) / mu
     lon = (math.degrees(math.atan2(kk*y - rv*vy/mu, kk*x - rv*vx/mu)) + 180) % 360
     (ref, *_), apog_flag = swe.calc_ut(jd, swe.OSCU_APOG, swe.FLG_SWIEPH)
-    if not moon_flag & apog_flag & swe.FLG_SWIEPH:
-        sys.exit("jd %s: Swiss files missing, Swiss fell back to Moshier" % jd)
+    for name, flag in (("Moon", moon_flag), ("true apogee", apog_flag)):
+        if not flag & swe.FLG_SWIEPH:
+            sys.exit("jd %s %s: Swiss files missing, Swiss fell back to Moshier (flag %d)" % (jd, name, flag))
     errs.append(abs((lon - ref + 540) % 360 - 180) * 60)
 print("max %.2f' mean %.2f'" % (max(errs), sum(errs) / len(errs)))

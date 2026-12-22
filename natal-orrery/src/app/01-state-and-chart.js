@@ -222,6 +222,18 @@ const effTimeText = () => {
   return `${p.hour}:${p.minute}:${p.second} (Δt ${S.rectSec > 0 ? '+' : ''}${S.rectSec}s)`;
 };
 const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
+// Names for a list of charts, each cut to `room` characters so that the date after it shows. Charts that would read the same
+// keep the end of the name as well as its start; if that does not tell them apart either, they are numbered.
+const chartLabels = (charts, room) => {
+  const cut = (c, max, tail) => {
+    const n = [...(c.name || '')]; if (n.length <= max) return c.name;
+    return n.slice(0, max - 1 - tail).join('').trim() + '…' + (tail ? n.slice(-tail).join('').trim() : '');
+  };
+  const label = (c, max, tail, no) => chartLabel({ name: (cut(c, max, tail) || 'Unnamed') + (no ? ' ' + no : ''), date: c.date });
+  const clash = (list, i) => list.filter(x => x === list[i]).length > 1, half = Math.floor(room / 2) - 1;
+  const start = charts.map(c => label(c, room, 0)), both = charts.map((c, i) => clash(start, i) ? label(c, room, half) : start[i]);
+  return charts.map((c, i) => { if (!clash(both, i)) return both[i]; const no = both.slice(0, i + 1).filter(x => x === both[i]).length; return label(c, room - 1 - String(no).length, half - 1, no); });
+};
 const birthLine = () => S.redact
   ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`
   : `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} ${esc(CUR.tz)} · ${CUR.lat.toFixed(4)}°, ${CUR.lng.toFixed(4)}°${CUR.place ? ' · ' + esc(CUR.place) : ''}`;

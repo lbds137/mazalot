@@ -7,10 +7,6 @@ history is in git.)
 
 ## Open
 
-- PR #101 review, one low left ((a) to (c) shipped with TASK-29, (e) and (f) with TASK-23; (d) ruled out: ten planets cannot
-  stack a label column past the edge, and `browser/map.spec.mjs` holds it): (g) two charts with the same first 17 characters
-  and date look alike in the phone picker (rare).
-
 - PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), one low left ((e) and (f) shipped with 1.0.2 and 1.0.1):
   (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee`, and `deepSkyNatal` runs two eclipse walks per
   `buildChartStateFromDate`, even with the switches off. Minor when measured: reopening a saved chart ran about 0.3 s of
@@ -19,9 +15,8 @@ history is in git.)
   years on the Deck. A list kept per span, or filled in after the first paint, would hide it.
 - PR #115 review low 2 (natal-orrery): `headOf` in natal-orrery/src/app/04-tabs-render-events.js walks every heading for every
   match, fine at today's pane sizes. Do one pass over the pane instead if a key press ever feels slow.
-- PR #117 review, two lows left (the rest shipped in the next PR): the asteroids share `geoPlace` with the planets but no
-  browser test checks their ring; the 3D speed test waits a fixed 1.5 s, so a runner under about 10 frames a second
-  could fail it (bounds are loose; loosen or poll if it ever flakes).
+- PR #117 review, one low left (the asteroid ring test shipped with 1.0.3): the 3D speed test waits a fixed 1.5 s, so a runner
+  under about 10 frames a second could fail it (bounds are loose; loosen or poll if it ever flakes).
 - PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
   four tested sizes). Ruled out there: `data-manssel` leaves the Stars thread alone on purpose, as the manazil ring shows without it.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
