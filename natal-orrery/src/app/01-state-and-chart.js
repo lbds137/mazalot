@@ -8,16 +8,17 @@ const ADV_START = (() => {
   store.set('advanced', known); return known;
 })();
 // ---------- state ----------
+const VIEWS = ['wheel', 'diamond', 'south', 'east', 'zenith3d', 'orrery3d'], viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', {}) || {};
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
-  threads: Object.assign({ lilith: false, serpent: false, mother: false, stars: false }, store.get('threads', {})),
+  threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
   all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: 'all', alfQ: '',
   shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
   partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
-  view: store.get('view', 'wheel'), zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
+  view: VIEWS.includes(viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
   paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
   form: null, msg: ''

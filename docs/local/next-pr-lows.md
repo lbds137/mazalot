@@ -26,39 +26,15 @@ history is in git.)
   behind the switch; (e) no Node pins for the
   new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
   numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni koota).
-- PR #112 review, lows: (1) from the PR #63 note, still open: a restored `S.view` and extra keys in `threads` are
-  taken unchecked (natal-orrery/src/app/01-state-and-chart.js, the `S` object); (2) the settings test plants a bad
-  `cring` and `alfSub` but asserts neither (behaviour.spec.mjs); (3) the ephemeris Tab stop falls back to the first
-  mark, the one nearest `S.date` would be friendlier; (4) the marks' container is `role="group"`, a `toolbar` role
-  would announce the arrow keys, and Up/Down stepping by date may surprise; (5) a merged glyph's `aria-label` leaves
-  out `ptLensTip(p)`, which its title has; (6) `EC_CACHE` drops the oldest window, not the least recently used;
-  (7) `pnodeOut` reads the UTC year, so a birth within hours of the end of 2050 can be off by one.
+- PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
+  `pnodeOut` reading the UTC year is right to within the elements' own error.
+- PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before
+  it tries the selected tab, so the details follow at once (`keyActivate` in natal-orrery/src/app/04-tabs-render-events.js).
 - PR #44 round 1 (mcp), ruled out: a scan running past year 9999 was said to answer as an internal error. The pinned
   ephemeris files end near 2400, so the scan is refused with a ChartError long before (probed for transits,
   eclipses and year). It would need far-future files installed.
 - PR #111 review low 2, ruled out: nothing calls `importText` with `asPartner`, so its partner branch cannot run and
   needs no import hint. If a partner import is ever wired up, add the hint there.
-- PR #59 round 2 (natal bridge): the refocus finds its target by `nth` among matches counted
-  before the click, so a render that adds or removes an earlier table holding the same star
-  (the `ringCard` star list, the point card's Alfonsine table) can land focus on an
-  equivalent row in another table; scope the second lookup to the original row's table
-  (natal-orrery/src/app/04-tabs-render-events.js:137).
-- PR #59 round 3 (natal bridge): the gone-target fallback focuses the Inspect tab, so the
-  inspector pane is still up to 10 Tab stops on; focusing the pane's first heading
-  (`tabindex="-1"`) would put the details one Tab away (natal-orrery/src/app/04-tabs-render-events.js:142).
-- PR #59 round 3 (natal bridge): Space activates on keydown, where a native button fires on
-  keyup (letting the user cancel by moving focus first); the orrery/ bridge does the same
-  (natal-orrery/src/app/04-tabs-render-events.js:129).
-- PR #60 (natal astrocartography): at 65% black the warm planets' light-theme lines lose
-  most of their hue (Sun dark olive, Mars maroon, Jupiter brown), so a busy map is read by
-  tracing lines to their labels; a per-planet mix would keep more chroma at AA
-  (natal-orrery/src/styles/app.css:7).
-- PR #60 (natal astrocartography): label halos use `--panel`, but the sea is 10% blue over
-  the panel, so a faint rim shows around labels over sea; halo in the sea colour instead
-  (natal-orrery/src/styles/app.css:246).
-- PR #60 (natal 3D view): `.c3dwrap` keeps the themed `--line` border around its fixed
-  night-sky box, a light beige rim in the light theme; a fixed dark border (e.g. `#23263b`)
-  would match the box.
 - PR #68 round 1 (natal UI text, taste): the "Sealed commentary" heading
   (natal-orrery/src/app/01-state-and-chart.js:78) could say what sets the section apart: it is
   left out of the AI reading (`.sealedbox` stripped at natal-orrery/src/panels/ai-reading.js:40).

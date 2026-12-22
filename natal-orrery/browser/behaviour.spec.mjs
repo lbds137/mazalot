@@ -132,10 +132,15 @@ test('an untimed public file in UTC says it may need exporting again', async ({ 
 
 test('saved settings this version does not know fall back to the defaults', async ({ page }) => {
   await openChart(page);
-  await page.evaluate(() => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('layer', 'no-such-layer'); put('tab', 'pro'); put('pro', { sub: 'dial', ptr: '<b id="planted">', horb: 0, mod: 0, harm: '7' }); put('cring', 'no-such-ring'); put('alfSub', 'no-such-tab'); });
+  await page.evaluate(() => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('layer', 'no-such-layer'); put('tab', 'pro'); put('pro', { sub: 'dial', ptr: '<b id="planted">', horb: 0, mod: 0, harm: '7' }); put('cring', 'no-such-ring'); put('alfSub', 'no-such-tab'); put('view', 'no-such-view'); put('threads', { stars: true, lilith: 'yes', nobody: true }); });
   await page.reload(); await expect(page.locator('.wheelwrap svg').first()).toBeVisible(); await expect(page.locator('#planted')).toHaveCount(0);
   expect(await page.evaluate(() => { document.querySelector('.tabs [data-tab=inspect]').click(); return JSON.parse(localStorage.getItem('natal-orrery.layer')); })).toBe('tropical');
   await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:harm"]').click(); await expect(page.locator('#proharm')).toHaveValue('7'); await expect(page.locator('.pane')).toContainText('A 6° conjunction here');
+  await page.locator('.tabs [data-tab=alfonsine]').click(); await expect(page.locator('[data-alfsub].on')).toHaveAttribute('data-alfsub', 'hits');
+  await expect(page.locator('[data-view].on')).toHaveAttribute('data-view', 'wheel');
+  const kept = await page.evaluate(() => Object.fromEntries(['view', 'threads'].map(k => [k, JSON.parse(localStorage.getItem('natal-orrery.' + k))])));
+  expect(kept).toEqual({ view: 'wheel', threads: { lilith: false, serpent: false, mother: false, stars: true } });
+  await page.locator('[data-ovtoggle]').click(); await expect(page.locator('#cringsel')).toHaveValue('');
 });
 
 test('a chart file keeps only the chakra placements of points the page knows', async ({ page }) => {
@@ -152,12 +157,32 @@ test('each glyph on the wheel is one Tab stop', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.all', 'true')); await openChart(page); const merged = page.locator('.wheelwrap .convg').first(); await expect(merged).toBeAttached(); // all points on: the true and mean nodes always merge
   await expect(page.locator('.wheelwrap [tabindex="0"] [tabindex="0"]')).toHaveCount(0); await expect(merged.locator('.convx')).toBeHidden();
   await merged.locator('[tabindex="0"]').focus(); await expect(merged.locator('.convx')).toBeVisible();
-  expect(await merged.locator('[tabindex="0"]').getAttribute('aria-label'), 'the button names every point in it').toMatch(/2 points within 3 degrees: .+; .+/);
+  expect(await merged.locator('[tabindex="0"]').getAttribute('aria-label'), 'the button names every point in it, and the deity lines its hover text has').toMatch(/2 points within 3 degrees: .+; .+\. \S+: \S+/);
+});
+
+test('Space on a chart target acts when it is let go, and moving focus away first cancels it', async ({ page }) => {
+  await openChart(page); const card = page.locator('.pane [data-selclose]'), glyph = page.locator('.wheelwrap g.pt[tabindex="0"]').first();
+  await glyph.focus(); await page.keyboard.down(' '); await expect(card).toHaveCount(0); await page.keyboard.press('Tab'); await page.keyboard.up(' '); await expect(card).toHaveCount(0);
+  await glyph.focus(); await page.keyboard.press(' '); await expect(card).toHaveCount(1); await expect(glyph).toBeFocused();
+});
+
+test('focus stays in the same table when a render adds an earlier table with the same row', async ({ page }) => {
+  await openChart(page);
+  // two made-up sections that redraw themselves on a click, the second time with a copy of the row above
+  await page.evaluate(() => {
+    const row = '<table><tbody><tr class="click" tabindex="0" data-key="made-up"><td>row</td></tr></tbody></table>', el = document.createElement('div');
+    el.id = 'two'; el.innerHTML = '<h3>Second</h3>' + row; document.querySelector('.pane').append(el);
+    el.addEventListener('click', ev => { ev.stopPropagation(); el.innerHTML = '<h3>First</h3>' + row + '<h3>Second</h3>' + row; });
+  });
+  await page.locator('#two tr').focus(); await page.keyboard.press('Enter'); await expect(page.locator('#two tr')).toHaveCount(2); await expect(page.locator('#two tr').nth(1)).toBeFocused();
 });
 
 test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys move between them', async ({ page }) => {
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
   await expect(stop).toHaveCount(1); const n = await marks.count(); expect(n).toBeGreaterThan(10);
+  // Tab lands on the mark nearest the date in the controls, here a day in the middle of the span
+  const days = await marks.evaluateAll(l => l.map(m => +m.dataset.ephdate)), mid = days[Math.floor(n / 2)]; await marks.nth(Math.floor(n / 2)).click(); await page.locator('[data-tstep="1"]').first().click();
+  const near = Math.min(...days.map(d => Math.abs(d - (mid + 864e5)))); expect(Math.abs(+(await stop.getAttribute('data-ephdate')) - (mid + 864e5))).toBe(near);
   await stop.focus(); await page.keyboard.press('Home'); await expect(marks.first()).toBeFocused(); await page.keyboard.press('ArrowRight'); await expect(marks.nth(1)).toBeFocused();
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await expect(marks.nth(n - 1)).toBeFocused(); await expect(stop).toHaveCount(1);
   const day = await marks.nth(n - 1).getAttribute('data-ephdate'); await page.keyboard.press('Enter'); await expect(page.locator(`.ephmark[data-ephdate="${day}"][tabindex="0"]`), 'the opened mark keeps the Tab stop').toBeFocused();

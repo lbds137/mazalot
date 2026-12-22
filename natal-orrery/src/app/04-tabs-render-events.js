@@ -130,32 +130,48 @@ document.addEventListener('click', ev => {
 // Keyboard bridge for the click targets (table rows with class "click", SVG and div targets with role="button"): Enter or Space
 // does what a click on the target does, and the arrows, Home and End walk the rows of the table focus sits in.
 // It only turns the key into a click; the delegate above still does the routing.
-const ROW_ATTRS = ['asp', 'natasp', 'key', 'house', 'ring', 'paranjump']; // the action attributes those targets carry
+const ROW_ATTRS = ['asp', 'natasp', 'key', 'house', 'ring', 'paranjump', 'ephdate']; // the action attributes those targets carry
 const ROW_ACTION = ROW_ATTRS.map(k => '[data-' + k + ']').join(',');
+const keyTarget = ev => {
+  const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
+  return t && t.matches(ROW_ACTION) && !ev.target.closest('a,button,input,select,textarea') ? t : null; // links and controls keep their own keys
+};
+// the heading an element sits under in the pane, '' outside it
+const headOf = el => { let last = ''; for (const h of document.querySelectorAll('.pane h3,.pane h4')) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
+function keyActivate(t) {
+  // the click re-renders the page, which drops focus: focus the same target again if the render produced it.
+  // The same star can head rows in several tables, so the target is found again by its position among its matches
+  // under the same heading, and only then among all of them.
+  const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
+  const all = () => [...document.querySelectorAll(again)], under = l => l.filter(el => headOf(el) === head);
+  const head = headOf(t), was = all(), nth = was.indexOf(t), nthUnder = under(was).indexOf(t);
+  t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
+  const found = all(), to = under(found)[nthUnder] || found[nth] || found[0];
+  // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the card's Back
+  // button, else its Close button, else the selected tab, which names the context.
+  if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('.pane [data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
+  const body = to.matches('tr.click') && to.closest('tbody');
+  if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
+  if (to.matches('.ephmark')) to.parentNode.querySelectorAll('.ephmark').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // and the ephemeris marks' to the first of the day
+  to.focus({ preventScroll: true });
+}
+// Space acts when it is let go, as on a native button, so moving focus away first cancels it; Enter acts at once
+let SPACE_ON = null;
+document.addEventListener('keyup', ev => { if (ev.key !== ' ') return; const t = SPACE_ON; SPACE_ON = null; if (t && t.isConnected && keyTarget(ev) === t) keyActivate(t); });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' || ev.key === ' ') {
+    const t = keyTarget(ev);
+    if (t && !(ev.altKey || ev.ctrlKey || ev.metaKey)) ev.preventDefault(); // also while the key is held: Space must not scroll the page
     if (ev.repeat) return; // holding the key must not re-fire the action
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified keys keep their own meanings
-    const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
-    if (!t || !t.matches(ROW_ACTION) || ev.target.closest('a,button,input,select,textarea')) return; // links and controls keep their own keys
-    // the click re-renders the page, which drops focus: focus the same target again if the render produced it.
-    // The same star can head rows in several tables, so the target is found again by its position among its matches.
-    const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-    const nth = [...document.querySelectorAll(again)].indexOf(t);
-    ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
-    const found = document.querySelectorAll(again), to = found[nth] || found[0];
-    // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the card's Back
-    // button, else its Close button, else the selected tab, which names the context.
-    if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('.pane [data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
-    const body = to.matches('tr.click') && to.closest('tbody');
-    if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
-    to.focus({ preventScroll: true });
+    if (!t) return;
+    if (ev.key === ' ') SPACE_ON = t; else keyActivate(t);
   } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return; // modified keys keep their own meanings
     // roving focus across a row table: the rows share one Tab stop, so the keys walk them
     const t = ev.target && ev.target.closest && ev.target.closest('tr.click');
     if (!t || ev.target.closest('a,button,input,select,textarea')) return;
-    const body = t.closest('tbody'); if (!body) return;
+    const body = t.closest('tbody');
     const rows = [...body.querySelectorAll('tr.click')], i = rows.indexOf(t);
     const to = ev.key === 'Home' ? rows[0] : ev.key === 'End' ? rows[rows.length - 1] : rows[(i + (ev.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length]; // arrows wrap at both ends; Home and End stop at them
     if (to && to !== t) { ev.preventDefault(); t.setAttribute('tabindex', '-1'); to.setAttribute('tabindex', '0'); to.focus(); } // roving tabindex moves with focus, and the page scrolls the row into view

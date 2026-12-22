@@ -27,4 +27,5 @@ function convDecor(q, X, Y, r) {
   p.conv.forEach((m, i) => { s += `<text x="${f1(bx + 10)}" y="${f1(by + 33 + i * 18)}" font-size="12" font-family="var(--mono)" fill="${ptColor(m, {}, false)}">${GLYPH[m.id] || ''}&#xFE0E; ${CONV_SHORT[m.id]} ${esc(posShort(m.lon))}</text>`; });
   return s + '</g>';
 }
-const convAria = p => p.conv ? `${p.conv.length} points within 3 degrees: ${p.conv.map(m => `${nm(m.id)} ${posShort(m.lon)}`).join('; ')}` : '';
+// a merged glyph's aria-label: its own position, every point in it, and the deity lines its hover text has
+const convAria = p => p.conv ? ` aria-label="${esc(`${p.name || nm(p.id)} ${posShort(p.lon)}. ${p.conv.length} points within 3 degrees: ${p.conv.map(m => `${nm(m.id)} ${posShort(m.lon)}`).join('; ')}${ptLensTip(p).replace(/\n/g, '. ')}`)}"` : '';

@@ -1,7 +1,7 @@
 // ---------- eclipse hit-scanner ----------
 const EC_CACHE = new Map(); // the ephemeris and the eclipse list ask for different windows
 function ecList(y0, years) {
-  const key = y0 + '|' + years; if (EC_CACHE.has(key)) return EC_CACHE.get(key);
+  const key = y0 + '|' + years; const kept = EC_CACHE.get(key); if (kept) { EC_CACHE.delete(key); EC_CACHE.set(key, kept); return kept; } // moved to the end: the first entry is the least recently used
   const A = E.A, t0 = A.MakeTime(new Date(Date.UTC(y0, 0, 1))), end = new Date(Date.UTC(y0 + years, 0, 1)), out = [];
   for (let e = A.SearchGlobalSolarEclipse(t0); e && e.peak.date < end; e = A.NextGlobalSolarEclipse(e.peak)) out.push({ sol: true, kind: e.kind, date: e.peak.date, lon: E.bodyEcl('Sun', e.peak.date).lon });
   for (let e = A.SearchLunarEclipse(t0); e && e.peak.date < end; e = A.NextLunarEclipse(e.peak)) out.push({ sol: false, kind: e.kind, date: e.peak.date, lon: E.bodyEcl('Moon', e.peak.date).lon });

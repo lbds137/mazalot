@@ -45,7 +45,7 @@ function acgPath(pts) {
 function acgPane() {
   if (tu()) return box('Astrocartography', '<p class="note" role="note">Astrocartography needs the exact birth time: the lines move about 15° of longitude for every hour. Press Edit and add the time to see them.</p>');
   const lines = acgLines(), show = PRO.acgSet || 'personal', ids = show === 'all' ? ACG_BODIES : ACG_BODIES.slice(0, 7);
-  const col = id => `color-mix(in srgb, ${(NAT[id] && NAT[id].color) || 'var(--gold)'} var(--planet-mix), var(--planet-mix-to))`, sh = id => esc((NAT[id] && NAT[id].data && NAT[id].data.short) || ACG_NAME[id].slice(0, 2));
+  const col = id => `color-mix(in srgb, ${(NAT[id] && NAT[id].color) || 'var(--gold)'} var(--mix-${id}, var(--planet-mix)), var(--planet-mix-to))`, sh = id => esc((NAT[id] && NAT[id].data && NAT[id].data.short) || ACG_NAME[id].slice(0, 2));
   let s = `<svg viewBox="0 0 720 360" class="acgmap" role="img" aria-label="World map with planetary lines"><rect width="720" height="360" class="acgsea"/>`;
   for (let g = -60; g <= 60; g += 30) s += `<line x1="0" x2="720" y1="${(90 - g) * 2}" y2="${(90 - g) * 2}" class="acggrid"/>`;
   for (let g = -150; g <= 150; g += 30) s += `<line y1="0" y2="360" x1="${(g + 180) * 2}" x2="${(g + 180) * 2}" class="acggrid"/>`;
