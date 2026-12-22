@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Puts the asteroid files build-asteroids.py reads into the ephemeris folder, from this repo's ephe-ast1 branch,
-# each checked against its pinned sha256. The planet files and 1181 Lilith come with `./transits` or .claude/cloud/setup.sh.
+# each checked against its pinned sha256. The planet files and 1181 Lilith come with `./transits` or .claude/cloud/setup.sh,
+# which use the default folder; with MAZALOT_EPHE_PATH set, copy those there yourself.
 set -euo pipefail
 cd "$(dirname "$0")"
 ephe="${MAZALOT_EPHE_PATH:-$HOME/.local/share/swisseph}"
-fetched=
+fetched= tmp=
+trap 'rm -f "$tmp"' EXIT
 while read -r sha dir file; do
   if echo "$sha  $ephe/$dir/$file" | sha256sum -c - >/dev/null 2>&1; then echo "ok (existing) $dir/$file"; continue; fi
-  if [ -z "$fetched" ]; then git fetch --quiet --depth 1 origin ephe-ast1; fetched=$(git rev-parse FETCH_HEAD); fi
+  # a named ref, because another git fetch in the same checkout can overwrite FETCH_HEAD
+  if [ -z "$fetched" ]; then git fetch --quiet origin +ephe-ast1:refs/remotes/origin/ephe-ast1; fetched=refs/remotes/origin/ephe-ast1; fi
   mkdir -p "$ephe/$dir"
   tmp="$ephe/$dir/$file.tmp.$$"
   git show "$fetched:$file" > "$tmp"
-  echo "$sha  $tmp" | sha256sum -c - >/dev/null 2>&1 || { rm -f "$tmp"; echo "FAILED $file: its sha256 is not the pinned one" >&2; exit 1; }
+  echo "$sha  $tmp" | sha256sum -c - >/dev/null 2>&1 || { echo "FAILED $file: its sha256 is not the pinned one" >&2; exit 1; }
   mv -fT "$tmp" "$ephe/$dir/$file"
   echo "fetched $dir/$file"
 done <<'FILES'

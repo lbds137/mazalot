@@ -13,7 +13,7 @@ bash natal-orrery/fetch-asteroid-files.sh
 .venv/bin/python natal-orrery/build-asteroids.py
 ```
 
-`build-asteroids.py --check` writes nothing and fails if the file differs from a fresh build; CI runs it on every pull request.
+`build-asteroids.py --check` writes nothing and fails if the file differs from a fresh build; CI runs it on every pull request into `main`.
 
 | Body | Swiss Ephemeris file | Longitude every | Orbit position every |
 |---|---|---|---|

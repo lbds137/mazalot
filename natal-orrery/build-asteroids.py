@@ -90,12 +90,12 @@ def main(args):
     except swe.Error as e:
         sys.exit('Swiss Ephemeris: %s' % e)
     if '--check' in args:
-        with open(out, encoding='utf-8') as f:
-            if f.read() != text:
+        with open(out, 'rb') as f:
+            if os.path.islink(out) or f.read() != text.encode('utf-8'):
                 sys.exit('%s differs from a fresh build: run natal-orrery/build-asteroids.py and commit the result' % out)
         print('asteroid data matches a fresh build')
         return
-    with open(out, 'w', encoding='utf-8') as f:
+    with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     print('wrote', out, len(text), 'characters')
 
