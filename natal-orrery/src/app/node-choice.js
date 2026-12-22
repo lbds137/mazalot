@@ -37,7 +37,7 @@ function nodeBox(L) {
   const t = NAT[S.node === 'true' ? 'node_true' : 'node_mean'], m = NAT[S.node === 'true' ? 'node_mean' : 'node_true'], gap = E.sep(t.trop, m.trop), mv = nodeMoves();
   const nk = p => { const x = E.nak(p.sid); return `${x.name} ${x.pada}`; };
   const chip = (v, lab) => `<button type="button" class="chip ${S.node === v ? 'on' : ''}" data-node="${v}" aria-pressed="${S.node === v}">${lab}</button>`;
-  let h = `<div class="subnav" role="group" aria-label="Lunar nodes"><span class="tiny muted">Rahu and Ketu from the</span>${chip('true', 'True node')}${chip('mean', 'Mean node')}</div>`;
+  let h = `<div class="subnav" role="group" aria-label="Lunar nodes"><span class="tiny muted rowlabel">Rahu and Ketu from the</span>${chip('true', 'True node')}${chip('mean', 'Mean node')}</div>`;
   h += `<p class="small">The nodes are the two points where the Moon's tilted path crosses the ecliptic. That crossing slides backward through the zodiac in about 18.6 years, and it wobbles as it goes. The <b>mean node</b> is the smooth average. The <b>true node</b> includes the wobble. They can be up to about 2° apart, and both are in ordinary use.</p>`;
   h += table(['', 'Rahu, sidereal', 'Nakshatra'], [tr(['True node', posShort(t.sid), nk(t)]), tr(['Mean node', posShort(m.sid), nk(m)]), tr(['Apart', orbSec(gap), ''])]);
   if (LAYERS[L.name].n) h += `<p class="small">${nodeNowLine(L)}</p>`;

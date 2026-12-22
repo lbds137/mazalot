@@ -281,6 +281,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
   .wtools .seg button{flex:1 1 0; min-width:0; padding:8px 2px; font-size:13px; white-space:nowrap}
   .chip{white-space:normal; max-width:100%}
   .subnav .chip{flex:1 1 auto}
+  .subnav .rowlabel{flex:1 0 100%}
   .small{font-size:13px} .tiny,.mono.tiny{font-size:12px}
   th{font-size:11px} table{font-size:13px}
   .pill,.el .tag,.citem .csub{font-size:12px}

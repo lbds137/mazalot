@@ -322,6 +322,7 @@ test('the true or mean node is one choice for the whole page', async ({ page }) 
   await openChart(page); await page.locator('.tabs [data-tab=positions]').click();
   const row = id => page.locator(`.pane tr[data-key="n:${id}"]`), chip = v => page.locator(`.pane [data-node=${v}]`);
   await expect(chip('true')).toHaveAttribute('aria-pressed', 'true'); await expect(row('node_true')).toContainText('North Node (True)');
+  const [a, b] = [await chip('true').boundingBox(), await chip('mean').boundingBox()]; expect(Math.abs(a.y - b.y), 'the two buttons share a row').toBeLessThan(2);
   const before = await row('node_true').innerText();
   await chip('mean').click(); await expect(chip('mean')).toHaveAttribute('aria-pressed', 'true'); await expect(chip('mean')).toBeFocused();
   await expect(row('node_true')).toContainText('North Node (Mean)'); await expect(row('snode_true')).toContainText('South Node (Mean)');
