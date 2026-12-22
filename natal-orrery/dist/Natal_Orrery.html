@@ -2805,7 +2805,7 @@ function drawOrrery3D(ctx, W, H, L) {
 function draw3DCanvas() {
   const cv = document.getElementById('sky3d'); if (!cv || !CUR || !BIRTH) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1), rect = cv.getBoundingClientRect();
-  const w = Math.max(320, Math.round(rect.width || 720)), h = Math.round(w * 0.88);
+  const w = Math.round(rect.width) || 720, h = Math.round(w * 0.88);
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   }

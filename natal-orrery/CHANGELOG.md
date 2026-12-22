@@ -14,6 +14,7 @@ True or mean node (Nevae):
 Also:
 
 - The chart list at the top tells apart charts with alike names and the same date. A shortened name keeps its end as well as its start ("Made-up P…morning"), and charts that still read the same, such as two public files without a name, are numbered.
+- The 3D views fit narrow phones exactly. They were drawn a little too wide there and squeezed, so a tap could land beside the planet it was meant for.
 
 ## 1.0.2
 
