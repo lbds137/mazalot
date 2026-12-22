@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.0.2
+
+- Your layer, Eclipse hits: for a chart far in the past or future, an eclipse series outside the built-in table is searched for once, not once per eclipse. 1.0.1 had lost that. Nothing changes for charts between 1600 and 2399.
+- More of the page is checked automatically: the galactic points and planet nodes against Swiss Ephemeris, the aspect figures, and the yoni table.
+
 ## 1.0.1
 
 - Your layer, Eclipse hits opens faster, most of all with "List every eclipse". An eclipse's place in its Saros series now comes from a table instead of about seven eclipse searches per series, and the next eclipse of a series is taken from the list when it is there. The numbers and dates are the same.

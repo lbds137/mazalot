@@ -18,7 +18,7 @@ for (const [jd, r] of Object.entries(ref)) {
   add('perigee (engine)', E.interpPerigee(t), r.perg);
   add('mean (engine)', mean, r.mean);
   add('true (engine)', tr, r.true);
-  if (first) { console.log('2000-01-01 12:00 UT: swiss mean', E.fmt(r.mean, 1), '| engine', E.fmt(mean, 1), '| swiss true', E.fmt(r.true, 1), '| engine true', E.fmt(tr, 1)); first = false; }
+  if (first) { console.log(t.date.toISOString().slice(0, 16).replace('T', ' ') + ' UT: swiss mean', E.fmt(r.mean, 1), '| engine', E.fmt(mean, 1), '| swiss true', E.fmt(r.true, 1), '| engine true', E.fmt(tr, 1)); first = false; }
 }
 for (const [k, s] of Object.entries(stats)) console.log(k.padEnd(17), 'max', s.max.toFixed(2) + "'", 'mean', (s.sum / s.n).toFixed(2) + "'", 'n', s.n, s.bad ? 'BAD ' + s.bad : '');
 // Limits, in arcminutes of maximum error over the reference set, set a little above what the engine measures today

@@ -17,8 +17,7 @@ for jd in jds:
                 sys.exit("jd %s %s: Swiss files missing, Swiss fell back to Moshier (flag %d)" % (jd, name, flag))
             row[name] = xx[0]
         except swe.Error as e:
-            print("jd %s %s: %s" % (jd, name, e), file=sys.stderr)
-            row[name] = None
+            sys.exit("jd %s %s: %s. Nothing written." % (jd, name, e))
     out[repr(jd)] = row
 with open(sys.argv[1], "w") as f:
     json.dump(out, f)

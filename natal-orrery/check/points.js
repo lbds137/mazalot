@@ -1,0 +1,62 @@
+// Pins for parts of the page that cmp.js does not cover: the galactic points, the planets' nodes, the aspect figures and
+// yoni koota. Plain node; exits nonzero on any failure.
+const fs = require('fs'), path = require('path');
+const E = require('./engine.js'), A = E.A;
+const read = (...p) => fs.readFileSync(path.join(__dirname, '..', 'src', ...p), 'utf8');
+let failed = 0;
+const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
+
+// Swiss Ephemeris 2.10.03, 1 January 12:00 UT of each year. gc, m87, pole: fixstar2_ut of the Galactic Center, Messier 87 and
+// the IAU 1958 galactic pole (its GP1958 entry, the definition the page uses; its plain GPol entry is a newer one, 0.05 degrees
+// away), without aberration or light deflection. nodes: nod_aps_ut, mean nodes, heliocentric.
+const SWISS = {
+  1900: { gc: [265.4601, -5.5945], m87: [180.6646, 14.4181], pole: 178.624, nodes: { mercury: 47.1498, venus: 75.7841, mars: 48.7909, jupiter: 99.4488, saturn: 112.7932, uranus: 73.491, neptune: 130.687, pluto: 108.8921 } },
+  2000: { gc: [266.8478, -5.6077], m87: [182.0554, 14.4167], pole: 180.0193, nodes: { mercury: 48.327, venus: 76.676, mars: 49.5542, jupiter: 100.4606, saturn: 113.6617, uranus: 74.0021, neptune: 131.7802, pluto: 110.283 } },
+  2050: { gc: [267.5545, -5.6143], m87: [182.7635, 14.416], pole: 180.7296, nodes: { mercury: 48.9283, venus: 77.1348, mars: 49.9484, jupiter: 100.9792, saturn: 114.1083, uranus: 74.2711, neptune: 132.3394, pluto: 111.0793 } }
+};
+// degrees. The nodes come from approximate elements: Pluto's is up to 0.10 off in these years, the others up to 0.04.
+const STAR_LIMIT = 0.001, NODE_LIMIT = k => k === 'pluto' ? 0.12 : 0.06;
+for (const [y, r] of Object.entries(SWISS)) {
+  const t = A.MakeTime(new Date(Date.UTC(+y, 0, 1, 12))), g = E.galactic(t), n = E.planetNodes(t);
+  const near = (p, [lon, lat]) => E.sep(p.lon, lon) < STAR_LIMIT && Math.abs(p.lat - lat) < STAR_LIMIT;
+  check(`${y}: Galactic Center and M87 match Swiss Ephemeris`, near(g.center, r.gc) && near(g.supergal, r.m87), `${g.center.lon.toFixed(4)}, ${g.supergal.lon.toFixed(4)}`);
+  // the galactic plane meets the ecliptic 90 degrees either side of the galactic pole's longitude
+  check(`${y}: the galactic plane crosses the ecliptic 90° from its pole, Center side first`, E.sep(g.plane.gcSide, r.pole + 90) < STAR_LIMIT && E.sep(g.plane.acSide, r.pole - 90) < STAR_LIMIT, g.plane.gcSide.toFixed(4));
+  const off = Object.keys(r.nodes).filter(k => !n[k] || !(E.sep(n[k].asc, r.nodes[k]) < NODE_LIMIT(k)));
+  check(`${y}: ascending nodes of the planets match Swiss Ephemeris`, !off.length, off.map(k => `${k} ${n[k] && n[k].asc.toFixed(4)}, Swiss ${r.nodes[k]}`).join('; '));
+}
+
+// Aspect figures, on made-up longitudes. Finding figures needs only E and SIGNS; the file also adds a click listener, stubbed here.
+const { findFigures } = new Function('E', 'SIGNS', 'document', read('app', 'figures.js') + '; return { findFigures };')(E, E.SIGNS, { addEventListener() {} });
+const figs = (o, name = 'tropical') => findFigures({ name, inner: Object.entries(o).map(([id, lon]) => ({ id, key: id, lon })) }).map(f => f.name + (f.apex ? ' to ' + f.apex : ''));
+const same = (name, got, want) => check(name, got.join(' | ') === want.join(' | '), got.join(' | ') || 'none');
+same('grand trine', figs({ sun: 5, moon: 125, mars: 245 }), ['Fire Grand Trine']);
+same('kite', figs({ sun: 5, moon: 125, mars: 245, venus: 185 }), ['Fire Kite to sun', 'Fire Grand Trine']);
+same('T-square', figs({ sun: 10, moon: 190, mars: 100 }), ['Cardinal T-square to mars']);
+same('grand cross, without its four T-squares', figs({ sun: 40, moon: 220, mars: 130, venus: 310 }), ['Fixed Grand Cross']);
+same('mystic rectangle', figs({ sun: 0, moon: 180, mars: 60, venus: 240 }), ['Mystic Rectangle']);
+same('yod', figs({ sun: 10, moon: 70, mars: 220 }), ['Yod to mars']);
+same('stellium', figs({ sun: 61, moon: 70, mars: 89 }), ['Stellium in ' + E.SIGNS[2]]);
+same('a trine 7° wide counts, across 0° Aries too', figs({ sun: 358, moon: 118, mars: 245 }), ['Water Grand Trine']);
+same('a trine 8° wide does not', figs({ sun: 0, moon: 128, mars: 240 }), []);
+same('no figures on a layer that has none', figs({ sun: 5, moon: 125, mars: 245 }, 'draconic'), []);
+
+// Yoni koota: the page's own tables, checked for what the method requires of them
+const yoniSrc = read('app', '03-wheel-diamond-3d.js').match(/^const YONI = \[.*?\];/m);
+check('the YONI list is where this check looks for it', !!yoniSrc);
+if (yoniSrc) {
+  const { YONI, YONI_ANIMALS, YONI_SEX, YONI_KOOTA, yoniKoota } = new Function('E', yoniSrc[0] + read('panels', 'yoni.js') + '; return { YONI, YONI_ANIMALS, YONI_SEX, YONI_KOOTA, yoniKoota };')(E);
+  const mid = i => (i + 0.5) * 40 / 3, N = YONI_ANIMALS.length;
+  check('27 nakshatras, each with a known animal and a sex', YONI.length === 27 && YONI_SEX.length === 27 && YONI.every(a => YONI_ANIMALS.includes(a)));
+  const pairs = YONI_ANIMALS.map(a => a + ' ' + [...YONI_SEX].filter((s, i) => YONI[i] === a).sort().join('')).filter(s => !s.endsWith(' fm'));
+  check('one female and one male nakshatra per animal, the mongoose alone', pairs.join() === 'mongoose m', pairs.join());
+  check('the table is square and the same both ways', YONI_KOOTA.length === N && YONI_KOOTA.every((r, i) => r.length === N && r.every((v, j) => v === YONI_KOOTA[j][i])));
+  const cells = v => YONI_KOOTA.flatMap((r, i) => r.map((x, j) => x === v && i <= j ? YONI_ANIMALS[i] + '-' + YONI_ANIMALS[j] : '')).filter(Boolean).sort().join();
+  check('4 points for the same animal only', cells(4) === YONI_ANIMALS.map(a => a + '-' + a).sort().join());
+  check('0 points for the seven sworn enemies only', cells(0) === ['horse-buffalo', 'elephant-lion', 'sheep-monkey', 'serpent-mongoose', 'dog-deer', 'cat-rat', 'cow-tiger'].sort().join(), cells(0));
+  const k = yoniKoota(mid(0), mid(12));   // Ashvini and Hasta
+  check('Ashvini and Hasta: horse and buffalo, 0 points', k.a.animal === 'horse' && k.b.animal === 'buffalo' && k.pts === 0 && k.word === 'sworn enemies', `${k.a.animal}, ${k.b.animal}, ${k.pts}`);
+}
+
+if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
+console.log('all point, figure and yoni checks passed');

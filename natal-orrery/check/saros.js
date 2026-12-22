@@ -3,7 +3,10 @@
 const fs = require('fs'), path = require('path');
 const E = require('./engine.js'), A = E.A;
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'panels', 'saros.js'), 'utf8');
-const { sarosOf, sarosNext, sarosMemberBySearch, SAROS_START } = new Function('E', 'PRENATAL', src + '; return { sarosOf, sarosNext, sarosMemberBySearch, SAROS_START };')(E, null);
+// The panel's file, loaded on its own. Of the page globals it reads, E (the chart engine) and PRENATAL (the chart's prenatal
+// eclipses, null here) are passed in; fdate and EC_KIND are used only by sarosCell, which this check does not call.
+const load = engine => new Function('E', 'PRENATAL', src + '; return { sarosSeries, sarosOf, sarosNext, sarosMemberBySearch, SAROS_START };')(engine, null);
+const { sarosSeries, sarosOf, sarosNext, sarosMemberBySearch, SAROS_START } = load(E);
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
 
@@ -28,6 +31,23 @@ for (const sol of [true, false]) {
   // the next eclipse of a series is one member on, whether it comes from a list or from a search
   const x = list[0], fromList = sarosNext(x, list), n = sarosOf({ sol, date: fromList.date }), s = sarosOf(x);
   check(`${kind}: the next eclipse of a series is one member on`, n.series === s.series && n.member === s.member + 1, `${s.series}: ${s.member} then ${n.member}`);
+  // a fresh copy has an empty cache, so without a list it has to search
+  const searched = load(E).sarosNext(x);
+  check(`${kind}: a search finds the same next eclipse as the list`, searched && Math.abs(searched.date - fromList.date) < 6e4 && searched.kind === fromList.kind, searched ? searched.date.toISOString() : 'none');
+  // a series whose last eclipse in the list is over a saros before the list's end has ended
+  const last = {}; for (const y of list) last[sarosOf(y).series] = y;
+  const ended = Object.values(last).filter(y => y.date.getTime() + 19 * 365.25 * 864e5 < end), alive = ended.filter(y => load(E).sarosNext(y) !== null);
+  check(`${kind}: a series that has ended has no next eclipse`, ended.length > 0 && !alive.length, `${ended.length} ended`);
+  // outside the table: the member number comes from a search, made once per series
+  let searches = 0;
+  const count = f => (...a) => { searches++; return f(...a); };
+  const counted = { A: Object.assign(Object.create(A), { SearchGlobalSolarEclipse: count(A.SearchGlobalSolarEclipse), SearchLunarEclipse: count(A.SearchLunarEclipse) }) };
+  const inTable = date => SAROS_START[kind].q[sarosSeries({ sol, date }).series - SAROS_START[kind].from] !== undefined;
+  let f = (sol ? A.SearchGlobalSolarEclipse : A.SearchLunarEclipse)(A.MakeTime(new Date(Date.UTC(3000, 0, 1))));
+  while (inTable(f.peak.date)) f = (sol ? A.NextGlobalSolarEclipse : A.NextLunarEclipse)(f.peak);
+  const far = load(counted), e1 = f.peak.date;
+  const one = far.sarosOf({ sol, date: e1 }), first = searches, two = far.sarosOf({ sol, date: new Date(e1.getTime() + 223 * 29.530588853 * 864e5) });
+  check(`${kind}: outside the table a series is searched for once`, first > 0 && searches === first && two.series === one.series && two.member === one.member + 1, `${one.series}: ${one.member} then ${two.member}, ${first} searches`);
 }
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }

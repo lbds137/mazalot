@@ -93,6 +93,12 @@ jobs:
     - name: Saros numbers (published eclipses, and the table against a search)
       run: node natal-orrery/check/saros.js
 
+    - name: Galactic points, planet nodes, aspect figures and yoni koota
+      run: node natal-orrery/check/points.js
+
+    - name: The accuracy check fails when it should
+      run: node natal-orrery/check/cmp-gate.js
+
     - name: Shakta tables are read only through lensDeity()
       run: node natal-orrery/check/lens.mjs natal-orrery/src
 

@@ -11,17 +11,10 @@ history is in git.)
   stack a label column past the edge, and `browser/map.spec.mjs` holds it): (g) two charts with the same first 17 characters
   and date look alike in the phone picker (rare).
 
-- PR #87 round 2 (natal-orrery/check harness), three lows left ((a), (b) and (d) shipped with TASK-32/33):
-  (c) `swe_ref.py` writes a partial set and exits 0 after a swallowed error, and `swe_moon_osc.py` never checks the
-  Moshier-fallback flag; (e) `cmp.js` hardcodes the first-row date label;
-  (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
-
-- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), two lows left ((f) of round 2 shipped with 1.0.1):
+- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), one low left ((e) and (f) shipped with 1.0.2 and 1.0.1):
   (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee`, and `deepSkyNatal` runs two eclipse walks per
   `buildChartStateFromDate`, even with the switches off. Minor when measured: reopening a saved chart ran about 0.3 s of
-  script on the Deck, of which `chart()` 0.12 s and `deepSkyNatal` 0.08 s; (e) no Node pins for `galactic` (GC longitude
-  ≈ 266.8° at J2000), a planet node against the Swiss Ephemeris mean node, `findFigures` and yoni koota (the Saros
-  numbers are pinned by `check/saros.js`).
+  script on the Deck, of which `chart()` 0.12 s and `deepSkyNatal` 0.08 s.
 - Eclipse hits (natal-orrery): finding the eclipses themselves (`ecList`) is now nearly all of the wait, about 1 s for 50
   years on the Deck. A list kept per span, or filled in after the first paint, would hide it.
 - PR #115 review low 2 (natal-orrery): `headOf` in natal-orrery/src/app/04-tabs-render-events.js walks every heading for every
