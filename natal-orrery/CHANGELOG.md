@@ -10,6 +10,13 @@ Vedic nakshatras linked to the lunar mansions (Nevae):
 - The nakshatra card names its mansion with links to the Agrippa and manazil cards; the mansion and manazil cards name the Vedic star (Abhijit for mansion 22, which has no slice on the 27-star ring) with a link to the nakshatra card.
 - Method note `nakmans`: the list of 28 (Atharvaveda 19.7, Taittiriya Brahmana), Lahiri 13°20′ sections, and the list-position pairing tagged as this tool's interpretation. Pairings by shared stars differ for some mansions; the note says so.
 
+The 3D views (v6.27+mazalot.12 and .13):
+
+- A Speed list beside the motion button in the 3D Orrery and the Zenith dome; the choice is saved. Motion goes by real time. Before, it moved 2 days per drawn frame, so its speed depended on the computer and the screen.
+- Geocentric view: every planet and asteroid stays over its own ring. The height above or below the plane is still exaggerated, but tapers off towards 20°. Before, Pluto could be drawn well inside Neptune's ring.
+- The date under the chart keeps up while the motion runs, and the caption inside the picture wraps on narrow screens.
+- The sealed commentary heading says that it is not in the AI reading.
+
 More fixes from review notes (v6.27+mazalot.10):
 
 - Graphical ephemeris: the marks are one Tab stop instead of up to a few hundred. The arrow keys, Home and End move between them in date order.

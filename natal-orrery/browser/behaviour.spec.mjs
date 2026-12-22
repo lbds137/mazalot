@@ -239,6 +239,20 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
   expect(lines).toBeGreaterThan(0); expect(over).toEqual([]);
 });
 
+test('a nakshatra, its lunar mansion and its Arabic station light up together, and their cards link to each other', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
+  const lit = async sel => { await page.locator(sel).first().focus(); return page.evaluate(() => [[...document.querySelectorAll('.mhl')].map(e => e.dataset.ring).sort(), document.querySelectorAll('.mconn').length]); };
+  // Abhijit is the 22nd of the 28, so the pairs move by one after Uttara Ashadha
+  expect(await lit('[data-ring="nak:0"]')).toEqual([['mans:0', 'nak:0'], 1]); expect(await lit('[data-ring="nak:20"]')).toEqual([['mans:20', 'nak:20'], 1]);
+  expect(await lit('[data-ring="nak:21"]')).toEqual([['mans:22', 'nak:21'], 1]); expect(await lit('[data-ring="mans:27"]')).toEqual([['mans:27', 'nak:26'], 1]);
+  expect(await lit('[data-ring="mans:21"]'), 'Abhijit has no slice to link to').toEqual([[], 0]);
+  await page.locator('[data-ring="mans:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('Abhijit, the star that the list of 28 adds');
+  await page.locator('[data-ring="nak:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('23 of 28');
+  await page.locator('.pane [data-mansag="22"]').click(); await expect(page.locator('.pane')).toContainText('Mansion 23'); await page.locator('.pane [data-naksel="21"]').click(); await expect(page.locator('.pane')).toContainText('22 of 27');
+  // with the Arabic ring on, all three are linked
+  await page.locator('.pane [data-manssel="22"]').first().click(); const [on, arcs] = await lit('[data-ring="nak:21"]'); expect(on).toHaveLength(3); expect(arcs).toBe(2);
+});
+
 test('planet nodes say when the birth is after the years their elements cover', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.pnodes', 'true')); await knownVisitor(page); await page.goto(PAGE);
   for (const [date, shown] of [['2080-06-01', 1], ['1950-06-01', 0]]) { await importChart(page, madeUp(`Made-up ${date}`, { date, time: '12:00', tz: 'UTC', lat: 45, lng: 0 })); await page.locator('.tabs [data-tab=positions]').click(); await expect(page.locator('.pane')).toContainText('Planetary nodes (heliocentric)'); await expect(page.getByText('The birth is after 2050')).toHaveCount(shown); }
