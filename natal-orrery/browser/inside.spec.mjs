@@ -7,8 +7,8 @@ const QUILL = { id: 'c', name: 'Quillon', date: '1975-11-11', time: '21:19', tz:
 const load = (page, people) => page.evaluate(p => { T.CHARTS.splice(0, Infinity, ...p); T.loadChart(T.CHARTS[0]); }, people);
 const PRIVATE = ['Ann', 'Zebulon', 'Testville', 'Nowhere', 'Mockton', 'Auckland', 'Tokyo', '1991', '1988', '05:07', '5:07', '05:08', '16:41', '4:41', 'Quillon', 'Sampleham', 'Lisbon', '1975', '21:19', '9:19'];
 
-for (const [who, people] of [['alone', [ANN]], ['with a partner', [ANN, ZEB]], ['with a partner of unknown time', [ANN, { ...ZEB, time: null }]]]) test(`no layer shows houses or a rising sign without a birth time: ${who}`, async ({ page }, ti) => {
-  await openInside(page, ti);
+for (const [who, people] of [['alone', [ANN]], ['with a partner', [ANN, ZEB]], ['with a partner of unknown time', [ANN, { ...ZEB, time: null }]]]) test(`no layer shows houses or a rising sign without a birth time: ${who}`, async ({ page }) => {
+  await openInside(page);
   const run = async time => { await load(page, [{ ...people[0], time }, ...people.slice(1)]); return page.evaluate(() => Object.keys(T.LAYERS).map(name => {
     T.S.layer = name; const L = T.layer(), pts = [...L.inner, ...(L.outer || [])];
     return { name, cusps: L.cusps, whole: L.whole, asc: L.asc, vlag: L.vlag ?? null, houses: pts.filter(p => p.house != null).length, angles: L.inner.filter(p => ['asc', 'mc'].includes(p.id)).length, rising: L.caption.includes('whole sign from'), n: L.inner.length };
@@ -20,8 +20,8 @@ for (const [who, people] of [['alone', [ANN]], ['with a partner', [ANN, ZEB]], [
   expect(timed.filter(l => l.rising).length).toBeGreaterThan(20); expect(timed.some(l => l.houses)).toBe(true);
 });
 
-test('no layer sends a name, place, date, time or zone to the AI, whichever partner is picked', async ({ page }, ti) => {
-  await openInside(page, ti); await load(page, [ANN, ZEB, QUILL]);
+test('no layer sends a name, place, date, time or zone to the AI, whichever partner is picked', async ({ page }) => {
+  await openInside(page); await load(page, [ANN, ZEB, QUILL]);
   const sent = await page.evaluate(() => { T.S.rectSec = 90; T.buildChartStateFromDate(T.CUR, new Date(T.BIRTH.date.getTime() + 90000), true); const read = l => { T.S.layer = l; return [l, T.aiSourceText(T.layer())]; };
     return [...Object.keys(T.LAYERS).map(read), ...['c', 'gone'].flatMap(id => { T.S.partnerId = id; return ['synastry', 'composite'].map(read); })]; });
   for (const [l, text] of sent) {
@@ -32,15 +32,15 @@ test('no layer sends a name, place, date, time or zone to the AI, whichever part
   const syn = sent.filter(([l]) => l === 'synastry'); expect(syn).toHaveLength(3); for (const [, text] of syn) expect(text).toContain('[withheld]\'s ');
 });
 
-test('a public file leaves out the name, the place and every note', async ({ page }, ti) => {
-  await openInside(page, ti); const notes = { overview: 'A made-up note' };
+test('a public file leaves out the name, the place and every note', async ({ page }) => {
+  await openInside(page); const notes = { overview: 'A made-up note' };
   const [pub, full] = await page.evaluate(r => [T.chartToFile(r, true), T.chartToFile(r)].map(x => JSON.parse(x)), { ...ANN, notes });
   expect(pub.name).toBe(''); expect(pub).not.toHaveProperty('notes'); for (const k of ['Ann', 'Testville', 'made-up']) expect(JSON.stringify(pub)).not.toContain(k);
   expect(full.name).toBe('Ann'); expect(full.notes).toEqual(notes);
 });
 
-test('the scrub withholds both people in every form the page writes', async ({ page }, ti) => {
-  await openInside(page, ti); await load(page, [ANN, ZEB]);
+test('the scrub withholds both people in every form the page writes', async ({ page }) => {
+  await openInside(page); await load(page, [ANN, ZEB]);
   const r = await page.evaluate(() => {
     T.S.partnerId = 'gone'; T.S.rectSec = 90; T.buildChartStateFromDate(T.CUR, new Date(T.BIRTH.date.getTime() + 90000), true);
     const d = T.BIRTH.date, z = T.CUR.tz, forms = { name: 'Ann', possessive: "Ann's", place: 'Testville, Nowhere', town: 'Mockton', partner: 'Zebulon', iso: '1991-01-01', partnerIso: '1988-03-03', time: '05:07', partnerTime: '16:41', zone: z, partnerZone: 'Asia/Tokyo', coords: '-36.90, 174.80',
@@ -52,8 +52,8 @@ test('the scrub withholds both people in every form the page writes', async ({ p
   expect(r.partnerId, 'the scrub only reads the partner pick').toBe('gone');
 });
 
-test('the scrub withholds a name as a word, not inside longer words', async ({ page }, ti) => {
-  await openInside(page, ti); await load(page, [{ ...ANN, name: 'Mar', place: 'Leo' }, { ...ZEB, name: 'ann' }]);
+test('the scrub withholds a name as a word, not inside longer words', async ({ page }) => {
+  await openInside(page); await load(page, [{ ...ANN, name: 'Mar', place: 'Leo' }, { ...ZEB, name: 'ann' }]);
   const scrub = t => page.evaluate(t => T.aiScrub(t), t), W = '[withheld]';
   expect(await scrub('Mars and Leonine, annual planning')).toBe('Mars and Leonine, annual planning');
   expect(await scrub('Mar, Leo; (ann) Mar\'s Moon')).toBe(`${W}, ${W}; (${W}) ${W}'s Moon`);
@@ -63,7 +63,7 @@ test('the scrub withholds a name as a word, not inside longer words', async ({ p
   expect(await scrub('exact\u200bann\u200bin Leo')).toBe(`exact${W}in ${W}`); expect(await scrub('M\u200bar')).toBe(W);
 });
 
-test('the scrub copes with punctuation in names', async ({ page }, ti) => {
-  await openInside(page, ti); await load(page, [{ ...ANN, name: 'A. (Test) O\'Mock-Smith+?', place: 'St. X/Y [Z]' }]);
+test('the scrub copes with punctuation in names', async ({ page }) => {
+  await openInside(page); await load(page, [{ ...ANN, name: 'A. (Test) O\'Mock-Smith+?', place: 'St. X/Y [Z]' }]);
   expect(await page.evaluate(() => T.aiScrub('A. (Test) O\'Mock-Smith+? of St. X/Y [Z]'))).toBe('[withheld] of [withheld]');
 });

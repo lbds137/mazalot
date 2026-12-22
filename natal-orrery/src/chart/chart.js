@@ -70,7 +70,9 @@
     };
     const dist = (x, y) => series(5, Math.cos, x, y);
     let x = anomaly - norm(Mm), h = 5;
-    for (let i = 0; i < 8; i++) {   // fit a parabola through three distances and step to its vertex
+    // Fit a parabola through three distances and step to its vertex. The three are a moment apart in real motion (y), as Swiss
+    // samples them, and only the Moon then moves (x): sampling along x instead is up to 26 arcminutes (perigee 209) off Swiss.
+    for (let i = 0; i < 8; i++) {
       const a = dist(x, -h), b = dist(x, 0), c = dist(x, h);
       x += h * (a - c) / (2 * (a - 2 * b + c)); h = Math.max(h / 4, 0.05);
     }

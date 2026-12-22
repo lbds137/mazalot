@@ -1,9 +1,10 @@
 ---
 id: TASK-23
 title: 'natal-orrery: automated contrast check for map lines and labels'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-21T01:22:02Z'
+updated_date: '2026-12-22T02:28:09Z'
 labels:
   - natal-orrery
   - tests
@@ -22,6 +23,12 @@ A small check in `natal-orrery/check/` would read the planet colours, `--planet-
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The check computes line and label contrast from the source values, opacity included, in both themes
-- [ ] #2 It runs in CI and reproduces the current worst cases
+- [x] #1 The check computes line and label contrast from the source values, opacity included, in both themes
+- [x] #2 It runs in CI and reproduces the current worst cases
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done as a browser test (natal-orrery/browser/map.spec.mjs) that reads the colours Chromium computes, not the source values: color-mix, the theme and the line opacity are then the real ones. Worst cases match the hand figures: lines 3.27:1 dark (Mars on land) and 3.93:1 light (Moon on land), labels 7.17:1 and 7.83:1. It fails with a weaker --planet-mix or a line opacity of .6. The coloured planet names in the panel's tables are checked at 4.5:1 too.
+<!-- SECTION:NOTES:END -->
