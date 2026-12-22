@@ -156,6 +156,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .menu[hidden]{display:none}
 .menuitem{display:block; width:100%; min-height:36px; padding:8px 14px; text-align:left; background:transparent; border:0; border-radius:10px; font-size:14px; color:var(--text)}
 .menuitem:hover,.menuitem:active{background:var(--panel2)}
+.menusep{border-top:1px solid var(--line); margin-top:4px; padding-top:4px}
 .menulab{font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); padding:10px 14px 4px; border-top:1px solid var(--line); margin-top:4px}
 .menu .themeseg{display:flex; margin:4px 8px 8px}
 .menu .themeseg button{flex:1}

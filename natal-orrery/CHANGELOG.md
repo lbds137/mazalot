@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
-A calmer layout, phone fixes and an icon (TASK-34):
+A calmer layout, phone fixes and an icon (TASK-34; the page now reads v6.27+mazalot.2):
 - The chart starts higher. The on/off extras for the wheel sit in one "Overlays: N on" panel, the divisional charts are one list, and Notes, Export Public, Paste JSON, Public mode, Delete and the theme are in the "⋯" menu.
 - A first visit starts in Simple. A browser that has used the page before stays in Advanced, and the choice is remembered.
 - Pick-one buttons are pills, on/off switches carry a tick box, and actions are squared off. The Threads row lines up with the layers above it, and every tab shows without scrolling sideways.
@@ -13,7 +13,7 @@ A calmer layout, phone fixes and an icon (TASK-34):
 - The page has an icon, held inside the file.
 - `browser/` tests the page in Chromium at four screen sizes, and CI runs them.
 
-Nevae's v5 and v6 lines, up to v6.27, merged into this package (the page now reads v6.27+mazalot.1):
+Nevae's v5 and v6 lines, up to v6.27, merged into this package (v6.27+mazalot.1):
 - v5.1 to v5.16: yogas, panchanga, shadbala, varshaphal, tithi pravesha, Kalachakra, ayurdaya (hidden in Public mode), Vimshottari to five levels, South and East Indian charts, variant switches, body chakras (Your layer; renamed `body-chakras.js` here so it sits beside the Shakta chakras panel), ayanamsa comparator, paran log, profection ring, the Simple-mode "Start here" guide.
 - v6.1 to v6.27: the World tab and outer-ring switcher (BaZi and Nayin, Da Yun, Tibetan elements, Maya Tzolk'in, manazil with Picatrix, Dendera decans, MUL.APIN, star-based Xiu, the seven gates), varga co-occupancy, the legend, the Shakta and classical Vedic lens (`lensDeity()`), the phone pass of v6.23, and the "this tool's interpretation" tag on cross-rule tallies (v6.24), the search box (v6.25), the Summary tab (v6.26), and thread descriptions moved from under the wheel into the Legend (v6.27).
 - Kept from this repository: the `natal-orrery.` storage prefix everywhere (the v6 line still uses `orrery.`; the one-time copy from the old `orrery.astdata` key is left out, so this page never moves another page's data), the source link, the review fixes, the deep-sky points, the chakras, Yogini, Saros, ephemeris, yoni and tally work and the AI provider presets above. The Yogini table's deity column now follows the lens.

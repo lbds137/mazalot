@@ -32,9 +32,11 @@ test('every tab can be seen without scrolling sideways', async ({ page }) => {
   for (const r of await page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e => { const r = e.getBoundingClientRect(), s = e.parentElement.getBoundingClientRect(); return [e.dataset.tab, r.left >= s.left - 1 && r.right <= s.right + 1, r.right]; }))) { expect(r[1], `${r[0]} inside the strip`).toBe(true); expect(r[2]).toBeLessThanOrEqual(vw); }
 });
 
-test('the Threads row starts at the left, under the layers', async ({ page }) => {
-  await openChart(page); const x = s => page.locator(s).first().evaluate(e => e.getBoundingClientRect().left);
-  expect(Math.abs(await x('.controls > *') - await x('.layers,.layerbar'))).toBeLessThanOrEqual(2);
+for (const advanced of [true, false]) test(`the Threads row lines up with the layers in ${advanced ? 'Advanced' : 'Simple'}`, async ({ page }) => {
+  // measure Threads itself: when the row wrapped, another control on the second line sat at the left and hid the fault
+  await openChart(page, { advanced }); const x = l => l.evaluate(e => e.getBoundingClientRect().left);
+  const threads = isPhone(page) ? page.locator('[data-thrtoggle]') : page.locator('.controls .lab', { hasText: 'Threads' }).first();
+  expect(Math.abs(await x(threads) - await x(page.locator('.layers,.layerbar').first()))).toBeLessThanOrEqual(2);
 });
 
 test('the chart starts high on the page', async ({ page }) => {
@@ -44,9 +46,9 @@ test('the chart starts high on the page', async ({ page }) => {
 });
 
 test('Sudarsana: planets in one sign stay apart in every house', async ({ page }) => {
-  // made-up births on 4 May 2000, when seven planets stood within two signs; the hours turn the wheel through its houses
+  // made-up births on 4 May 2000, when seven planets stood within two signs; the twelve hours bring each sign to the Ascendant in turn
   test.setTimeout(90000); await knownVisitor(page); await page.goto(PAGE);
-  for (let h = 0; h < 24; h += 4) {
+  for (let h = 0; h < 24; h += 2) {
     const chart = { format: 'orrery-chart', version: 1, name: `Made-up ${h}`, birth: { date: '2000-05-04', time: `${String(h).padStart(2, '0')}:00`, tz: 'UTC', lat: 10, lng: 0, place: 'Made-up place' } };
     await page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(chart)) });
     await expect(page.locator('.msgbar')).toContainText(`Made-up ${h}`);
