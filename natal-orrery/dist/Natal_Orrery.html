@@ -3675,7 +3675,7 @@ function threadsPane(L) {
 // ---------- Yogini dasha: mahadashas and antardashas with planet and Mahavidya ----------
 const YOGINI_ID = { Moon: 'moon', Sun: 'sun', Jupiter: 'jupiter', Mars: 'mars', Mercury: 'mercury', Saturn: 'saturn', Venus: 'venus', Rahu: 'node_true' };
 const ygCells = x => [`<strong>${esc(x.name)}</strong>`, `${glyphHTML(YOGINI_ID[x.ruler])} ${esc(x.ruler)}`, esc(lensDeity('graha', YOGINI_ID[x.ruler]) || '—')];
-function yoginiBox(now, yg) {
+function yoginiBox(yg) {
   const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
   const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
   const lastY = BIRTH.date.getUTCFullYear() + 108;
@@ -3698,7 +3698,7 @@ function timingPane(L) {
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   let h = temporalScrubberHTML();
   h += box(`1 · Vimshottari dasha (${S.advanced ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${S.advanced && pd ? vimDeepHTML(md, ad, pd, now) : ''}`);
-  if (S.advanced && YOGINI.length) h += yoginiBox(now, yg);
+  if (S.advanced && YOGINI.length) h += yoginiBox(yg);
   if (S.advanced) h += ephPane();
   if (S.advanced) h += zrPane() + charaPane();
   if (S.advanced && !tu() && fd.md) {
@@ -5419,7 +5419,7 @@ const AI_MODEL_DEFAULT = AI_PROV.anthropic.model;
 function aiKey(p = aiProv()) { return AI.keys[p] || store.get(AI_PROV[p].keyStore, ''); }
 function aiModel() { const P = AI_PROV[aiProv()]; return (store.get(P.modelStore, P.model) || P.model || '').trim(); }
 // the base URL: fixed per provider, or the one typed for Custom (https only, or plain http on this computer)
-function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s/]+/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u) ? u : ''; }
+function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^(https:\/\/[^\s/?#@\\]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/[^\s?#]*)?$/i.test(u) ? u : ''; }
 const aiHost = () => { try { return new URL(aiBase()).host; } catch (e) { return 'the endpoint'; } };
 // chat models only: speech, transcription, embedding, guard and image models are left out of the dropdown
 const AI_NOT_CHAT = /(whisper|tts|embed|bge|guard|moderation|rerank|playai|orpheus|imagen|veo|aqa|nvr-|vision-only)/i;
@@ -5461,6 +5461,7 @@ function aiScrub(txt) {
   const prec = partnerPick();
   if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, prec.tz); }
   // A name that is only the start or middle of a longer word stays ("Ann" in "Annual"); a capital right after it, as in "AnnMoon", still counts as its end.
+  // The two ends differ on purpose: a capitalised name is withheld even glued to what comes before it ("JoAnn"), since hiding too much is the safe side.
   const whole = k => new RegExp((/^\p{Ll}/u.test(k) ? '(?<![\\p{L}\\p{M}])' : /^\d/.test(k) ? '(?<!\\d)' : '') + k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + (/[\p{L}\p{M}]$/u.test(k) ? '(?![\\p{Ll}\\p{M}])' : /\d$/.test(k) ? '(?!\\d)' : ''), 'gu');
   const kills = kill.filter(Boolean).sort((a, b) => b.length - a.length).map(whole), run = () => kills.forEach(re => { s = s.replace(re, '[withheld]'); });
   // aiSourceText marks element edges with U+200B, so a name set against its neighbour with no space is still a whole word.
@@ -5830,7 +5831,7 @@ function sarosOf(x) {
   // member index: the number of earlier eclipses of this series (a series is unbroken, so "an eclipse k saros back" holds for
   // k = 0..n and fails beyond), found by bisection over k in 0..90 — about 7 eclipse searches, where stepping back one saros at
   // a time took up to 90 per series. Unlike that walk, the bisection does not re-anchor on each eclipse it finds; the 3-day match
-  // window of sarosNear is relied on to absorb the drift. Checked 12-21 against the old walk on 32 eclipses (16 solar, 16 lunar, 1900–2066, 27 distinct series): same member number every time; not a full sweep.
+  // window of sarosNear is relied on to absorb the drift. Checked against the old walk on 32 eclipses (16 solar, 16 lunar, 1900–2066, 27 distinct series): same member number every time; not a full sweep.
   const sk = (x.sol ? 'S' : 'L') + series, known = SAROS_SERIES[sk];
   let member = 1;
   if (known) member = known.member + Math.round((t - known.t) / SAROS_MS);

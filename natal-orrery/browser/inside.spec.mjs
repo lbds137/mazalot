@@ -67,3 +67,10 @@ test('the scrub copes with punctuation in names', async ({ page }) => {
   await openInside(page); await load(page, [{ ...ANN, name: 'A. (Test) O\'Mock-Smith+?', place: 'St. X/Y [Z]' }]);
   expect(await page.evaluate(() => T.aiScrub('A. (Test) O\'Mock-Smith+? of St. X/Y [Z]'))).toBe('[withheld] of [withheld]');
 });
+
+test('a custom AI address must be https (or this computer) and nothing but an address', async ({ page }) => {
+  await openInside(page);
+  const kept = u => page.evaluate(u => { localStorage.setItem('natal-orrery.aibase_custom', JSON.stringify(u)); return T.aiBase('custom'); }, u);
+  for (const u of ['https://example.com/v1', 'https://example.com:8443', 'http://localhost:11434/v1', 'http://127.0.0.1']) expect(await kept(u + '/')).toBe(u);
+  for (const u of ['http://example.com/v1', 'https://example.com/v1 extra', 'https://example.com/v1?key=x', 'https://example.com/v1#x', 'https://user@example.com', 'http://localhost.example.com', 'ftp://example.com', '']) expect(await kept(u), u).toBe('');
+});

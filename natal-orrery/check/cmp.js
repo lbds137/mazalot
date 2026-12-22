@@ -1,6 +1,6 @@
 // Compare natal-orrery's Lilith points and interpolated perigee with Swiss Ephemeris references (ref.json, neutral dates only).
 // Usage: node check/cmp.js [ref.json]   (default: ref.json beside this file; engine from ./engine.js)
-const E = require('./engine.js'), ref = require(process.argv[2] || './ref.json');
+const E = require('./engine.js'), ref = require(process.argv[2] ? require('path').resolve(process.argv[2]) : './ref.json');
 const A = E.A;
 const diff = (a, b) => ((a - b + 540) % 360) - 180;
 const stats = {};
@@ -29,16 +29,17 @@ const LIMITS = { 'mean (engine)': 0.5, 'true (engine)': 12, 'interp (engine)': 2
 let fail = 0;
 for (const [k, lim] of Object.entries(LIMITS)) {
   const s = stats[k];
+  if (!s) { console.log('FAIL', k, 'has no values in the reference set'); fail++; continue; }
   if (s.bad || !(s.max <= lim)) { console.log('FAIL', k, 'max', s.max.toFixed(2) + "' over", lim + "'", 'or', s.bad, 'unusable values'); fail++; }
 }
-// Far dates have no Swiss reference here. The interpolated points must still stay as near the mean ones as they do in the
-// tested centuries (5.8 and 25.3 degrees at most over 28,000 dates, 2000 BC to AD 5000): a search that ran off would not.
+// Far dates have no Swiss reference here. Over 28,000 dates from 2000 BC to AD 5000 the interpolated points stay within 5.8 (Lilith)
+// and 25.3 (perigee) degrees of the mean ones, and within 0.1 of that in 1800 to 2100 alone. A search that ran off would not.
 let far = [0, 0], unusable = 0;
 for (let i = 0; i < 2000; i++) {
   const t = A.MakeTime((-4000 + 3.5 * i) * 365.2425), mean = E.meanLilith(t);   // days from 2000
   [diff(E.interpLilith(t), mean), diff(E.interpPerigee(t), mean + 180)].forEach((v, k) => { if (Number.isFinite(v)) far[k] = Math.max(far[k], Math.abs(v)); else unusable++; });
 }
-console.log('2000 BC to AD 5000: interpolated Lilith within', far[0].toFixed(2), 'and perigee within', far[1].toFixed(2), 'degrees of the mean');
+console.log('years -2000 to 4996: interpolated Lilith within', far[0].toFixed(2), 'and perigee within', far[1].toFixed(2), 'degrees of the mean');
 if (unusable || far[0] > 6.5 || far[1] > 26.5) { console.log('FAIL far dates,', unusable, 'unusable values'); fail++; }
 if (fail) process.exit(1);
 console.log('accuracy within limits');

@@ -9,8 +9,8 @@ export const PAGE = 'https://orrery.test/';
 const serve = (page, html) => page.route(PAGE + '**', r => new URL(r.request().url()).pathname === '/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 404, body: '' }));
 export const EXAMPLE = here('../example-chart.json'); // the made-up example; never test with a real person's chart
 export { expect };
-// every test also fails on an uncaught script error
-export const test = base.extend({ page: async ({ page }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
+// every test also fails on an uncaught script error and has no network: any web request but the page's own is refused
+export const test = base.extend({ page: async ({ page }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route(/^https?:/, r => r.abort()); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
 // a browser that has used the page before (any saved natal-orrery.* key) starts in Advanced
 export const knownVisitor = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.theme') === null) localStorage.setItem('natal-orrery.theme', '"dark"'); });
 export async function openChart(page, { advanced = true } = {}) {
@@ -68,9 +68,10 @@ export const lowContrast = (page, scope) => page.evaluate(scope => {
 }, scope);
 
 // The built page with one line added inside its script's closure, so a test can call the page's own functions as window.T.
+// The names in window.T are the page's own: rename one in src/ and it must change here too, or the page stops with a ReferenceError.
 export async function openInside(page) {
   const html = await readFile(FILE, 'utf8'), end = html.lastIndexOf('})();\n</script>');
   expect(end, 'the end of the page script').toBeGreaterThan(0);
-  await serve(page, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, ord, V5, E, get NAT() { return NAT; }, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
+  await serve(page, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, ord, aiBase, V5, E, get NAT() { return NAT; }, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
   await knownVisitor(page); await page.goto(PAGE); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
 }

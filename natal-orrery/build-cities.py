@@ -84,7 +84,10 @@ print('cities: %d (min population %d), zones %d, regions %d, countries %d, bytes
 if dry:
     print('dry run: nothing written; target and markers found in', target)
     sys.exit(0)
-new = pat.sub(lambda m: block, src, count=1)
+src = open(target, encoding='utf-8').read()  # again: the download took a while, and the file may have been edited meanwhile
+new, n = pat.subn(lambda m: block, src, count=1)
+if n != 1:
+    sys.exit('the city markers are gone from %s; nothing written' % target)
 tmp = target + '.tmp'
 open(tmp, 'w', encoding='utf-8').write(new)
 os.replace(tmp, target)

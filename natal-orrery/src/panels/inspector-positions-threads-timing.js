@@ -287,7 +287,7 @@ function threadsPane(L) {
 // ---------- Yogini dasha: mahadashas and antardashas with planet and Mahavidya ----------
 const YOGINI_ID = { Moon: 'moon', Sun: 'sun', Jupiter: 'jupiter', Mars: 'mars', Mercury: 'mercury', Saturn: 'saturn', Venus: 'venus', Rahu: 'node_true' };
 const ygCells = x => [`<strong>${esc(x.name)}</strong>`, `${glyphHTML(YOGINI_ID[x.ruler])} ${esc(x.ruler)}`, esc(lensDeity('graha', YOGINI_ID[x.ruler]) || '—')];
-function yoginiBox(now, yg) {
+function yoginiBox(yg) {
   const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
   const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
   const lastY = BIRTH.date.getUTCFullYear() + 108;
@@ -310,7 +310,7 @@ function timingPane(L) {
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   let h = temporalScrubberHTML();
   h += box(`1 · Vimshottari dasha (${S.advanced ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${iso(md.start)} to ${iso(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${S.advanced && pd ? vimDeepHTML(md, ad, pd, now) : ''}`);
-  if (S.advanced && YOGINI.length) h += yoginiBox(now, yg);
+  if (S.advanced && YOGINI.length) h += yoginiBox(yg);
   if (S.advanced) h += ephPane();
   if (S.advanced) h += zrPane() + charaPane();
   if (S.advanced && !tu() && fd.md) {

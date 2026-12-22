@@ -25,7 +25,7 @@ const AI_MODEL_DEFAULT = AI_PROV.anthropic.model;
 function aiKey(p = aiProv()) { return AI.keys[p] || store.get(AI_PROV[p].keyStore, ''); }
 function aiModel() { const P = AI_PROV[aiProv()]; return (store.get(P.modelStore, P.model) || P.model || '').trim(); }
 // the base URL: fixed per provider, or the one typed for Custom (https only, or plain http on this computer)
-function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s/]+/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u) ? u : ''; }
+function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^(https:\/\/[^\s/?#@\\]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/[^\s?#]*)?$/i.test(u) ? u : ''; }
 const aiHost = () => { try { return new URL(aiBase()).host; } catch (e) { return 'the endpoint'; } };
 // chat models only: speech, transcription, embedding, guard and image models are left out of the dropdown
 const AI_NOT_CHAT = /(whisper|tts|embed|bge|guard|moderation|rerank|playai|orpheus|imagen|veo|aqa|nvr-|vision-only)/i;
@@ -67,6 +67,7 @@ function aiScrub(txt) {
   const prec = partnerPick();
   if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, prec.tz); }
   // A name that is only the start or middle of a longer word stays ("Ann" in "Annual"); a capital right after it, as in "AnnMoon", still counts as its end.
+  // The two ends differ on purpose: a capitalised name is withheld even glued to what comes before it ("JoAnn"), since hiding too much is the safe side.
   const whole = k => new RegExp((/^\p{Ll}/u.test(k) ? '(?<![\\p{L}\\p{M}])' : /^\d/.test(k) ? '(?<!\\d)' : '') + k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + (/[\p{L}\p{M}]$/u.test(k) ? '(?![\\p{Ll}\\p{M}])' : /\d$/.test(k) ? '(?!\\d)' : ''), 'gu');
   const kills = kill.filter(Boolean).sort((a, b) => b.length - a.length).map(whole), run = () => kills.forEach(re => { s = s.replace(re, '[withheld]'); });
   // aiSourceText marks element edges with U+200B, so a name set against its neighbour with no space is still a whole word.

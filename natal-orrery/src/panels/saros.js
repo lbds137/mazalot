@@ -21,7 +21,7 @@ function sarosOf(x) {
   // member index: the number of earlier eclipses of this series (a series is unbroken, so "an eclipse k saros back" holds for
   // k = 0..n and fails beyond), found by bisection over k in 0..90 — about 7 eclipse searches, where stepping back one saros at
   // a time took up to 90 per series. Unlike that walk, the bisection does not re-anchor on each eclipse it finds; the 3-day match
-  // window of sarosNear is relied on to absorb the drift. Checked 12-21 against the old walk on 32 eclipses (16 solar, 16 lunar, 1900–2066, 27 distinct series): same member number every time; not a full sweep.
+  // window of sarosNear is relied on to absorb the drift. Checked against the old walk on 32 eclipses (16 solar, 16 lunar, 1900–2066, 27 distinct series): same member number every time; not a full sweep.
   const sk = (x.sol ? 'S' : 'L') + series, known = SAROS_SERIES[sk];
   let member = 1;
   if (known) member = known.member + Math.round((t - known.t) / SAROS_MS);

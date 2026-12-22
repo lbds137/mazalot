@@ -26,6 +26,7 @@ test('crowded map labels stay on the map and apart', async ({ page }, ti) => {
   await page.evaluate(() => { T.S.tab = 'pro'; T.PRO.sub = 'acg'; T.PRO.acgSet = 'all'; });
   for (let h = 0; h < 24; h++) {
     await page.evaluate(h => { T.CHARTS.splice(0, Infinity, { id: 'm' + h, name: 'Made-up', date: '1962-02-05', time: `${String(h).padStart(2, '0')}:00`, tz: 'UTC', lat: 0, lng: 0 }); T.loadChart(T.CHARTS[0]); T.render(); }, h);
+    // the map is 720 × 360 units; a label starts at its x, is at most 32 wide and stands about 9 above its baseline y
     const at = await page.locator('.acglab').evaluateAll(t => t.map(e => [+e.getAttribute('x'), +e.getAttribute('y'), e.textContent])); expect(at).toHaveLength(40);
     expect.soft(at.filter(([x, y]) => x < 0 || x > 688 || y < 8 || y > 358), `${h}:00, off the map`).toEqual([]);
     expect.soft(at.filter((a, i) => at.some((b, j) => j < i && Math.abs(a[0] - b[0]) < 32 && Math.abs(a[1] - b[1]) < 9)), `${h}:00, on another label`).toEqual([]);

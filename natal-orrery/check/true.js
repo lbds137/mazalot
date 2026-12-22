@@ -1,7 +1,7 @@
 // Which Moon-state formula reproduces Swiss Ephemeris's osculating apogee best? Tries the eccentricity-vector
 // formula with GM(Earth)+GM(Moon) or GM(Earth) alone, on Astronomy Engine's Moon state or a finite difference of its position.
 // Usage: node check/true.js [ref.json]   (default: ref.json beside this file)
-const E = require('./engine.js'), ref = require(process.argv[2] || './ref.json'), A = E.A, r2d = 180 / Math.PI;
+const E = require('./engine.js'), ref = require(process.argv[2] ? require('path').resolve(process.argv[2]) : './ref.json'), A = E.A, r2d = 180 / Math.PI;
 const diff = (a, b) => ((a - b + 540) % 360) - 180, norm = x => ((x % 360) + 360) % 360;
 const GM_E = 398600.4418, GM_M = 4902.800066, AU = 149597870.7, D = 86400;
 function osc(t, mu, mode) {
@@ -15,6 +15,6 @@ function osc(t, mu, mode) {
 const muEM = (GM_E + GM_M) * D * D / AU ** 3, muE = GM_E * D * D / AU ** 3;
 for (const [lab, mu, mode] of [['EM state', muEM, 's'], ['E state', muE, 's'], ['EM fd', muEM, 'fd']]) {
   let mx = 0, s = 0, n = 0;
-  for (const [jd, r] of Object.entries(ref)) { const t = A.MakeTime(new Date((parseFloat(jd) - 2440587.5) * 864e5)); const d = Math.abs(diff(osc(t, mu, mode), r.true)) * 60; mx = Math.max(mx, d); s += d; n++; }
+  for (const [jd, r] of Object.entries(ref)) { const t = A.MakeTime(new Date((parseFloat(jd) - 2440587.5) * 864e5)); const d = Math.abs(diff(osc(t, mu, mode), r.true)) * 60; if (!Number.isFinite(d)) { console.error('FAIL', lab, 'unusable value at', jd); process.exit(1); } mx = Math.max(mx, d); s += d; n++; }
   console.log(lab, 'max', mx.toFixed(2), 'mean', (s / n).toFixed(2));
 }

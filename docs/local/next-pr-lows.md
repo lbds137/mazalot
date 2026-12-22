@@ -14,9 +14,6 @@ history is in git.)
   stack a label column past the edge, and `browser/map.spec.mjs` holds it): (g) two charts with the same first 17 characters
   and date look alike in the phone picker (rare).
 
-- PR #96 review (build-cities.py), one low left ((a) and (b) shipped with TASK-29): (c) `build-cities.py` reads the
-  target before the download and writes it after, so an edit to `cities.js` made meanwhile is overwritten: re-read it just
-  before `pat.sub`.
 
 - PR #92 review low: `pages.yml`'s freshness step runs `git diff --exit-code` on the one dist file, while
   `natal-orrery-fresh` in `ci.yml` also checks `git status --porcelain -- natal-orrery/dist`. Harmless today (CI runs
@@ -26,22 +23,15 @@ history is in git.)
   verify job fails by design), so it needs Lila's manual merge: ride it on the next PR that has to touch this workflow,
   or ask her for a one-comment PR. Drop from "NOT left out" to the sentence ending "stays in." and keep the fail-closed line.
 
-- PR #87 round 2 (natal-orrery/check harness), six lows not folded: (a) `cmp.js` and `true.js` hand the optional
-  `ref.json` argument to `require`, so it resolves against `check/`, not the cwd (use `path.resolve`); (b) `cmp.js`
-  throws a TypeError when a gated row has no stats (empty or renamed `ref.json`), guard with a clear FAIL;
+- PR #87 round 2 (natal-orrery/check harness), three lows left ((a), (b) and (d) shipped with TASK-32/33):
   (c) `swe_ref.py` writes a partial set and exits 0 after a swallowed error, and `swe_moon_osc.py` never checks the
-  Moshier-fallback flag; (d) `true.js` has no non-finite guard; (e) `cmp.js` hardcodes the first-row date label;
+  Moshier-fallback flag; (e) `cmp.js` hardcodes the first-row date label;
   (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
 
-- PR #75 round 4 (natal-orrery), two lows not folded: (l) the https check in `aiBase` (`ai-reading.js`) is
-  `/^https:\/\/[^\s/]+/i` with no end anchor, so `https://host/v1 extra` or `https://host/v1?x=` passes and reaches the
-  fetch URL — parse with `new URL()` and require protocol `https:`, no search or hash; (m) the Saros check comment in
-  `saros.js` dates itself "12-21" — write 2026-12-21.
-- PR #75 round 3 (natal-orrery), three lows not folded: (i) `parseChartFile` accepts any `chakramap` key up to 40
+- PR #75 round 3 (natal-orrery), two lows not folded: (i) `parseChartFile` accepts any `chakramap` key up to 40
   characters (only `__proto__` skipped) and `tallyTechniques` reads `Object.keys(map)`, so unknown or inherited names
   reach the tally — check keys against the known point ids on import; (j) every graphical-ephemeris mark is its own Tab
-  stop (`<g role="button" tabindex="0">`, a few hundred over 5 years) — group them or rove the tabindex; (k)
-  `yoginiBox(now, yg)` never reads `now` — drop the parameter.
+  stop (`<g role="button" tabindex="0">`, a few hundred over 5 years) — group them or rove the tabindex.
 - PR #75 round 2 (natal-orrery), three lows not folded: (f) the Saros column still costs about 800 global eclipse
   searches on first paint with "List every eclipse" over 50 years (80 series × 7 bisection searches, plus one "next"
   search per row) — a per-series table of first-eclipse dates would make the member free, and "next" could wait until
