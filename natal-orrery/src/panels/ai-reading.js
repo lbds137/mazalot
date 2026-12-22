@@ -25,7 +25,7 @@ const AI_MODEL_DEFAULT = AI_PROV.anthropic.model;
 function aiKey(p = aiProv()) { return AI.keys[p] || store.get(AI_PROV[p].keyStore, ''); }
 function aiModel() { const P = AI_PROV[aiProv()]; return (store.get(P.modelStore, P.model) || P.model || '').trim(); }
 // the base URL: fixed per provider, or the one typed for Custom (https only, or plain http on this computer)
-function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^(https:\/\/[^\s/?#@\\]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/[^\s?#]*)?$/i.test(u) ? u : ''; }
+function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^(https:\/\/([^\s:/?#@\\]+|\[[\da-f:.]+\])|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[^\s?#]*)?$/i.test(u) ? u : ''; }
 const aiHost = () => { try { return new URL(aiBase()).host; } catch (e) { return 'the endpoint'; } };
 // chat models only: speech, transcription, embedding, guard and image models are left out of the dropdown
 const AI_NOT_CHAT = /(whisper|tts|embed|bge|guard|moderation|rerank|playai|orpheus|imagen|veo|aqa|nvr-|vision-only)/i;

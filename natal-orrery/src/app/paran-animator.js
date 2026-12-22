@@ -32,7 +32,7 @@ let PA_TOP = null; // the log's scroll position to keep over the render a jump c
 function paranLogHTML() {
   if (!CUR || tu()) return '';
   const ev = paranEvents().filter(e => !e.b.star || S.paStars);
-  const at = Math.max(0, ev.findIndex(e => e.m >= (S.paranMin || 0) - 6)); // the row Tab lands on: the crossing at, or next after, the time shown
+  const next = ev.findIndex(e => e.m >= (S.paranMin || 0) - 6), at = next < 0 ? ev.length - 1 : next; // the row Tab lands on: the crossing at, or next after, the time shown, or else the last one
   return `<div class="c3dlog"><div class="subnav" role="group" aria-label="Paran animator"><span class="mono tiny gold">CROSSINGS ON THE BIRTH DAY</span><button type="button" class="chip ${S.paStars ? 'on' : ''}" data-act="pa-stars" aria-pressed="${!!S.paStars}">Stars too</button><span class="tiny muted">Play with "Rotate sky", or pick a row (click, or Enter) to jump to it.</span></div><div class="tw palog" id="palog" style="max-height:220px;overflow:auto"><table><tbody>${ev.map((e, i) => `<tr class="click" tabindex="${i === at ? 0 : -1}" aria-describedby="kb-hint" data-pam="${e.m.toFixed(2)}" data-paranjump="${e.m.toFixed(2)}"><td class="mono tiny">${paFmt(e.m)}</td><td>${e.b.star ? '✶ ' : ''}${esc(e.b.name)}</td><td>${PA_KIND[e.kind]}</td><td class="tiny">${e.parans && e.parans.length ? 'paran: ' + esc(e.parans.join(', ')) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function paranOverlay(ctx, sph, dt) { // called at the end of each Zenith draw

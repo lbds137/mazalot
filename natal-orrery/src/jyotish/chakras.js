@@ -24,7 +24,7 @@ const AVAKAHADA = [
 // the petal (chakra index, petal index) carrying a letter
 function petalOf(letter) { for (let c = 0; c < 6; c++) { const i = CHAKRAS[c][2].indexOf(letter); if (i >= 0) return { c, i }; } return null; }
 function padaSyllable(sid) { const nk = E.nak(sid), [syl, letter] = AVAKAHADA[nk.i][nk.pada - 1]; return { nk, syl, letter, petal: petalOf(letter) }; }
-// planet layer (modern convention): an editable map, saved per chart in this browser and written only to the private export
+// planet layer (modern convention): an editable map, saved per chart in this browser and written only to Export Full
 const CHAKRA_PTS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'uranus', 'neptune', 'pluto'];
 const CHAKRA_DEFAULT = { saturn: 0, jupiter: 1, mars: 2, venus: 3, mercury: 4, sun: 5, moon: 5, lilith_mean: 0 };
 function chakraMap() { const all = store.get('chakramap', {}), mine = (CUR && all && typeof all === 'object' && all[CUR.id]) || {}; const out = Object.assign({}, CHAKRA_DEFAULT); for (const k in mine) { const v = mine[k]; if (v === null || v === -1) delete out[k]; else if (Number.isInteger(v) && v >= 0 && v <= 6) out[k] = v; } return out; }
@@ -80,7 +80,7 @@ function chakraPane() {
       const sg = signOfSid(NAT[id].sid), nk = E.nak(NAT[id].sid), dg = dignity(id, sg);
       return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `<select data-chakramap="${id}" aria-label="Centre for ${esc(nm(id))}">${opts(map[id])}</select>`, SIGNS[sg], dg ? esc(dg) : '—', `${esc(nk.name)} ${nk.pada}`]);
     }));
-    h += `<p class="tiny">The map is saved for this chart in this browser. It goes into the private export only, never the public one.</p>`;
+    h += `<p class="tiny">The map is saved for this chart in this browser. It goes into Export Full only, never Export Public.</p>`;
   }
   h += GUESS_S('chakra', 'Petal counts, letters, bijas, elements, deities and Shaktis follow the Ṣaṭ-cakra-nirūpaṇa as Avalon gives it; the Sahasrara Shakti (Yakini) follows the Lalita Sahasranama. The planet layer is a modern pairing (Saturn to Muladhara, Jupiter to Svadhisthana, Mars to Manipura, Venus to Anahata, Mercury to Vishuddha, the Sun and Moon to Ajna); the mean Black Moon starts at Muladhara, and every point can be moved. The letter layer takes the avakahada syllable of the Moon\'s pada and the Lagna\'s pada, and lights the petal that carries its first letter.');
   return box('Chakras (Shakta reading)', h);

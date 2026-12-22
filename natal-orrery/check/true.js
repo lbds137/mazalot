@@ -16,5 +16,6 @@ const muEM = (GM_E + GM_M) * D * D / AU ** 3, muE = GM_E * D * D / AU ** 3;
 for (const [lab, mu, mode] of [['EM state', muEM, 's'], ['E state', muE, 's'], ['EM fd', muEM, 'fd']]) {
   let mx = 0, s = 0, n = 0;
   for (const [jd, r] of Object.entries(ref)) { const t = A.MakeTime(new Date((parseFloat(jd) - 2440587.5) * 864e5)); const d = Math.abs(diff(osc(t, mu, mode), r.true)) * 60; if (!Number.isFinite(d)) { console.error('FAIL', lab, 'unusable value at', jd); process.exit(1); } mx = Math.max(mx, d); s += d; n++; }
+  if (!n) { console.error('FAIL no reference values'); process.exit(1); }
   console.log(lab, 'max', mx.toFixed(2), 'mean', (s / n).toFixed(2));
 }

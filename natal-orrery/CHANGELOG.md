@@ -4,9 +4,11 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+The two exports have names that say which is which (v6.27+mazalot.8, TASK-31): "Export Full" holds the name, birthplace and every note, and "Export Public" leaves them out. The button's tooltip and the message after saving say so too. What each file holds has not changed.
+
 The list of crossings under the Zenith dome works from the keyboard (v6.27+mazalot.7, TASK-32): Tab reaches it at the time shown, the arrow keys walk it, and Enter jumps the dome. It opens at the time shown and keeps its place after a jump; before, it went back to the top.
 
-The custom AI address must be a plain https address, or one on this computer. One with a space, a "?" part or a name before an "@" is refused; before, it was accepted and the request failed or went somewhere unexpected.
+The custom AI address must be a plain https address, or one on this computer. One with a space, a "?" or "#" part, or a name before an "@" is refused; before, it was accepted and the request failed or went somewhere unexpected.
 
 What the AI reading and an untimed chart show (v6.27+mazalot.6, TASK-22):
 

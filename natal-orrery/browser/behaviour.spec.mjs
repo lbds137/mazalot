@@ -86,6 +86,19 @@ test('a switch between Simple and Advanced survives a reload', async ({ page }) 
   }
 });
 
+test('each export button and its message say what the file holds', async ({ page }) => {
+  await openChart(page); const menu = page.locator('#menubtn'), msg = page.locator('.msgbar');
+  const save = async b => { const [d] = await Promise.all([page.waitForEvent('download'), b.click()]); return JSON.parse(await readFile(await d.path(), 'utf8')); };
+  if (isPhone(page)) await menu.click();
+  const full = await save(page.getByRole('button', { name: 'Export Full', exact: true })); expect(full.name).not.toBe(''); expect(full.redact).toBeFalsy();
+  await expect(msg).toContainText('Exported Full. The file holds the name, birthplace and every note');
+  await menu.click(); const pub = await save(page.locator('#menu').getByRole('button', { name: 'Export Public', exact: true })); expect(pub.name).toBe(''); expect(pub.redact).toBe(true);
+  await expect(msg).toContainText('Exported Public. The file has no name, place or notes');
+  await menu.click(); await page.locator('#menu [data-act=redact]').click(); if (isPhone(page)) await menu.click();
+  await expect(page.getByRole('button', { name: 'Export Full', exact: true })).toHaveCount(0);
+  expect((await save(page.locator('[data-act=export]:visible, #menu [data-act=export-public]:visible').first())).redact).toBe(true);
+});
+
 const publicFile = async page => {
   await page.locator('#menubtn').click(); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#menu [data-act=export-public]').click()]);
   expect(d.suggestedFilename()).toBe('chart-public.orrery.json'); return JSON.parse(await readFile(await d.path(), 'utf8'));
@@ -132,6 +145,8 @@ test('the crossings under the Zenith dome can be jumped to by mouse and by keybo
   await expect.poll(() => log.evaluate(l => l.scrollTop)).toBeCloseTo(top, -1);
   // the mouse, on the last crossing of the day
   await rows.last().click(); await near(rows.last()); await expect(rows.last()).toBeInViewport();
+  // later than every crossing, Tab still lands on the last one
+  await scrub.fill('720'); await scrub.dispatchEvent('change'); expect(await min(rows.last())).toBeLessThan(714); await expect(rows.last()).toHaveAttribute('tabindex', '0');
 });
 
 test('the page also works opened straight from disk', async ({ page }) => {

@@ -82,6 +82,8 @@ check('focus stroke rings transparent hit circles and sector shapes', /circle\[f
 check('focused rows get an inset outline', /\.click:focus-visible\{outline:2px solid var\(--gold\); outline-offset:-2px\}/.test(page));
 const rowAttrs = (page.match(/ROW_ATTRS\s*=\s*\[([^\]]*)\]/) || [])[1] || '';
 const missing = ['asp', 'natasp', 'key', 'house', 'ring', 'paranjump'].filter(k => rowAttrs.indexOf("'" + k + "'") < 0);
+const paRow = (page.match(/<tr [^>]*data-paranjump=[^>]*>/) || [''])[0];
+check('the Zenith crossings rows are clickable and have a Tab stop', /class="click"/.test(paRow) && /tabindex=/.test(paRow));
 check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house', 'ring' and 'paranjump'", missing.length === 0, missing.length ? 'missing ' + missing.join(', ') : '');
 
 // (f) the hint span exists once and is referenced
@@ -93,6 +95,10 @@ check('id="kb-hint" appears exactly once', hints === 1, hints + ' found');
 check("paran glyph reads pr.star.bh (not pr.st)", /\$\{pr\.star\.bh \? '✶' : '✦'\}/.test(page) && !/\bpr\.st\b/.test(page));
 
 // (h), (i): what the AI scrub withholds and what a public file leaves out run on the page itself in browser/inside.spec.mjs.
+
+// (i2) the two exports are called Export Full and Export Public everywhere on the page
+const oldExport = ['Export Full Backup', 'Export JSON', 'Export Public JSON', '(scrubbed)', 'private export', 'sealed notes hidden', 'Overview note (public)', 'local-only', 'local sealed'].filter(s => page.toLowerCase().includes(s.toLowerCase()));
+check('no old name for an export or a note is left', oldExport.length === 0, oldExport.join(', '));
 
 // (j) a selected card carries a Back and a Close chip, wired end to end: the bar renders both, the click
 // delegate routes both and sets the back-stack, and the render restores the scroll

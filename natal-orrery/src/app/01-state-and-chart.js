@@ -283,7 +283,7 @@ function chartToFile(rec, forcePublic) {
   };
   if (rec.place && !pub) birth.place = rec.place;
   // A public file carries no name and no notes: public mode hides every note on screen, and the
-  // name would identify the person. The full backup (export-full) keeps both.
+  // name would identify the person. The full export keeps both.
   const o = { format: 'orrery-chart', version: 2, name: pub ? '' : rec.name || '', birth };
   if (pub || rec.redact) o.redact = true;
   if (!pub && rec.notes && Object.keys(rec.notes).length) o.notes = { ...rec.notes };

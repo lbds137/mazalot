@@ -61,7 +61,7 @@ The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build join
 - **No chart data in the file:** the page ships with no charts, birth data, places or coordinates. Charts live only in the browser's localStorage.
 - **No owner details:** the page has no author meta tag and no owner name, email, login or ID. The only email address in the file is in Astronomy Engine's MIT credit.
 - **Public mode:** hides chart notes, the devata map and its extended reading, and the birthplace dot and nearby-lines table on the astrocartography map.
-- **Two export types:** a private export keeps the place and the exact coordinates. A public export drops the place, the chart's name and every note, and rounds the coordinates to 0.5°.
+- **Two export types:** Export Full keeps the place and the exact coordinates. Export Public drops the place, the chart's name and every note, and rounds the coordinates to 0.5°.
 - **AI reading:**
   - It sends only the written reading text, after removing the name, date, time, time zone, place, coordinates, notes and sealed commentary (the partner's too, in synastry and composite), and every written-out date, such as a solar return date. The planet positions are sent: they are the chart itself, and the page says so.
   - The exact text that will be sent is shown before sending.

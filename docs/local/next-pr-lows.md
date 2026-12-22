@@ -143,10 +143,6 @@ history is in git.)
   AGPL only for the optional asteroid file (natal-orrery/PR_NOTES.md:53, natal-orrery/README.md:29),
   not for the page itself, which falls under the repo's root AGPL-3.0 LICENSE; one line in each
   saying so would close it (no separate LICENSE file needed in natal-orrery/).
-- PR #67 round 1 (natal UI text): no static check pins the corrected export wording, so a later
-  edit could bring back "sealed notes hidden" or "Overview note (public)" silently; a negative
-  check for the old strings in check/static.js would pin it. Per PR #68's review, that check
-  should also list "local-only" and "local sealed" among the old strings.
 - PR #68 round 1 (natal UI text, taste): the "Sealed commentary" heading
   (natal-orrery/src/app/01-state-and-chart.js:78) could say what sets the section apart: it is
   left out of the AI reading (`.sealedbox` stripped at natal-orrery/src/panels/ai-reading.js:40).

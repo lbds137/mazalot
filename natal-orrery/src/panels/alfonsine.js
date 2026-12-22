@@ -176,7 +176,7 @@ function notesEditorHTML() {
   const layerKey = S.layer, ptId = S.sel && S.sel.kind === 'point' ? S.sel.id : null;
   return `<div class="card notescard" role="region" aria-label="Edit notes and sealed commentary">
     <h3>Notes & Sealed Commentary · ${esc(CUR.name || 'Unnamed')}</h3>
-    <p class="small muted">Notes, <strong>sealed commentary</strong> included, travel only in a private export: Export with <em>Public mode</em> off, or <em>Export Full Backup</em>. A public export (<em>Export Public</em>, or Export with <em>Public mode</em> on) leaves out every note and the chart's name.</p>
+    <p class="small muted">Notes, <strong>sealed commentary</strong> included, travel only in <em>Export Full</em>. <em>Export Public</em> leaves out every note, the name and the place.</p>
     <div class="ngrid">
       <div><label for="nt-overview">Overview note</label><textarea id="nt-overview">${esc(noteOf('overview'))}</textarea></div>
       <div><label for="nt-layer">Active layer note: ${esc(LAYERS[layerKey].label)} (key: ${esc(layerKey)})</label><textarea id="nt-layer" data-nkey="${esc(layerKey)}">${esc(noteOf(layerKey))}</textarea></div>
@@ -185,8 +185,8 @@ function notesEditorHTML() {
     </div>
     <div class="row">
       <button type="button" class="chip on" data-act="notes-save">Save notes</button>
-      <button type="button" class="chip" data-act="export-public">Export Public JSON (scrubbed)</button>
-      <button type="button" class="chip" data-act="export-full">Export Full Backup JSON</button>
+      <button type="button" class="chip" data-act="export-public">Export Public</button>
+      <button type="button" class="chip" data-act="export-full">Export Full</button>
       <button type="button" class="chip" data-act="notes-close">Close</button>
     </div>
   </div>`;
