@@ -4,6 +4,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+The list of crossings under the Zenith dome works from the keyboard (v6.27+mazalot.7, TASK-32): Tab reaches it at the time shown, the arrow keys walk it, and Enter jumps the dome. It opens at the time shown and keeps its place after a jump; before, it went back to the top.
+
 What the AI reading and an untimed chart show (v6.27+mazalot.6, TASK-22):
 
 - Without a birth time, the divisional charts D2 to D9 no longer show an Ascendant or a Midheaven, or list aspects to them. They were computed from noon, so they meant nothing.

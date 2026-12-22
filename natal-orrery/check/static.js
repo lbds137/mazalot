@@ -81,8 +81,8 @@ check('focus stroke rings point hit circles (circle.hit)', /g\[role="button"\]:f
 check('focus stroke rings transparent hit circles and sector shapes', /circle\[fill="transparent"\]/.test(focusCss) && /path\[role="button"\]:focus-visible/.test(focusCss) && /polygon\[role="button"\]:focus-visible/.test(focusCss));
 check('focused rows get an inset outline', /\.click:focus-visible\{outline:2px solid var\(--gold\); outline-offset:-2px\}/.test(page));
 const rowAttrs = (page.match(/ROW_ATTRS\s*=\s*\[([^\]]*)\]/) || [])[1] || '';
-const missing = ['asp', 'natasp', 'key', 'house', 'ring'].filter(k => rowAttrs.indexOf("'" + k + "'") < 0);
-check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house' and 'ring'", missing.length === 0, missing.length ? 'missing ' + missing.join(', ') : '');
+const missing = ['asp', 'natasp', 'key', 'house', 'ring', 'paranjump'].filter(k => rowAttrs.indexOf("'" + k + "'") < 0);
+check("ROW_ATTRS serves 'asp', 'natasp', 'key', 'house', 'ring' and 'paranjump'", missing.length === 0, missing.length ? 'missing ' + missing.join(', ') : '');
 
 // (f) the hint span exists once and is referenced
 const hints = page.split('id="kb-hint"').length - 1;

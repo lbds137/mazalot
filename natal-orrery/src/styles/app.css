@@ -291,7 +291,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 }
 .zoomwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; margin:6px -4px; padding:0 4px; border-radius:10px}
 .zoomhint{margin:2px 0 8px; text-align:center}
-.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px}
+.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px; height:24px} .palog tr.cur td:first-child{box-shadow:inset 3px 0 var(--gold)}
 .gstep{display:flex; gap:12px; margin:14px 0}.gstep h4{margin:2px 0 4px; font-size:15px}.gstep p{margin:4px 0}
 .gnum{flex:0 0 28px; height:28px; border-radius:50%; background:color-mix(in srgb, var(--gold) 20%, transparent); color:var(--gold); font:700 13px var(--mono); display:flex; align-items:center; justify-content:center}
 .glegs{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0}.gleg{display:inline-flex; align-items:center; gap:5px; font-size:13px}.gleg .g{font-family:var(--glyph); font-size:16px; color:var(--gold)}

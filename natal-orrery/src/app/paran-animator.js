@@ -27,11 +27,13 @@ function paranEvents() {
     return out;
   });
 }
-const paFmt = m => { const s = m < 0 ? '−' : '+', a = Math.abs(m); return `${s}${Math.floor(a / 60)}h ${String(Math.round(a % 60)).padStart(2, '0')}m`; };
+const paFmt = m => { const s = m < 0 ? '−' : '+', a = Math.round(Math.abs(m)); return `${s}${Math.floor(a / 60)}h ${String(a % 60).padStart(2, '0')}m`; };
+let PA_TOP = null; // the log's scroll position to keep over the render a jump causes
 function paranLogHTML() {
   if (!CUR || tu()) return '';
   const ev = paranEvents().filter(e => !e.b.star || S.paStars);
-  return `<div class="c3dlog"><div class="subnav" role="group" aria-label="Paran animator"><span class="mono tiny gold">CROSSINGS ON THE BIRTH DAY</span><button type="button" class="chip ${S.paStars ? 'on' : ''}" data-act="pa-stars" aria-pressed="${!!S.paStars}">Stars too</button><span class="tiny muted">Play with "Rotate sky", or click a row to jump.</span></div><div class="tw palog" id="palog" style="max-height:220px;overflow:auto"><table><tbody>${ev.map((e, i) => `<tr data-pam="${e.m.toFixed(2)}" data-paranjump="${e.m.toFixed(2)}" style="cursor:pointer"><td class="mono tiny">${paFmt(e.m)}</td><td>${e.b.star ? '✶ ' : ''}${esc(e.b.name)}</td><td>${PA_KIND[e.kind]}</td><td class="tiny">${e.parans && e.parans.length ? 'paran: ' + esc(e.parans.join(', ')) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const at = Math.max(0, ev.findIndex(e => e.m >= (S.paranMin || 0) - 6)); // the row Tab lands on: the crossing at, or next after, the time shown
+  return `<div class="c3dlog"><div class="subnav" role="group" aria-label="Paran animator"><span class="mono tiny gold">CROSSINGS ON THE BIRTH DAY</span><button type="button" class="chip ${S.paStars ? 'on' : ''}" data-act="pa-stars" aria-pressed="${!!S.paStars}">Stars too</button><span class="tiny muted">Play with "Rotate sky", or pick a row (click, or Enter) to jump to it.</span></div><div class="tw palog" id="palog" style="max-height:220px;overflow:auto"><table><tbody>${ev.map((e, i) => `<tr class="click" tabindex="${i === at ? 0 : -1}" aria-describedby="kb-hint" data-pam="${e.m.toFixed(2)}" data-paranjump="${e.m.toFixed(2)}"><td class="mono tiny">${paFmt(e.m)}</td><td>${e.b.star ? '✶ ' : ''}${esc(e.b.name)}</td><td>${PA_KIND[e.kind]}</td><td class="tiny">${e.parans && e.parans.length ? 'paran: ' + esc(e.parans.join(', ')) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function paranOverlay(ctx, sph, dt) { // called at the end of each Zenith draw
   if (!CUR || tu()) return;
@@ -44,6 +46,17 @@ function paranOverlay(ctx, sph, dt) { // called at the end of each Zenith draw
     ctx.restore();
   });
   const log = document.getElementById('palog');
-  if (log) { let best = null; log.querySelectorAll('tr').forEach(r => { const m = +r.dataset.pam, on = Math.abs(m - now) <= 6; r.classList.toggle('cur', on); if (best === null && m >= now - 6) best = r; }); if (best && S.play3d) { const top = best.offsetTop - 60; if (Math.abs(log.scrollTop - top) > 40) log.scrollTop = top; } }
+  if (!log) return;
+  let best = null;
+  log.querySelectorAll('tr').forEach(r => {
+    const m = +r.dataset.pam, on = Math.abs(m - now) <= 6;
+    if (r.classList.contains('cur') !== on) { r.classList.toggle('cur', on); if (on) r.setAttribute('aria-current', 'time'); else r.removeAttribute('aria-current'); }
+    if (best === null && m >= now - 6) best = r;
+  });
+  // Every render builds the log anew, scrolled to its top: a jump puts it back where it was, anything else brings the time shown into view.
+  const fresh = !log.dataset.at; log.dataset.at = '1';
+  if (fresh && PA_TOP !== null) log.scrollTop = PA_TOP;
+  else if (best && (fresh || S.play3d)) { const top = best.offsetTop - 60; if (Math.abs(log.scrollTop - top) > 40) log.scrollTop = top; }
+  if (fresh) PA_TOP = null;
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-act="pa-stars"]'); if (!t) return; ev.stopPropagation(); S.paStars = !S.paStars; store.set('paStars', S.paStars); render(); }, true);

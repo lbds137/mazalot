@@ -118,6 +118,22 @@ test('a card opened from another tab goes back to it, at the same scroll', async
   await row.click(); await page.locator('.tabs [data-tab=aspects]').click(); await page.locator('.tabs [data-tab=inspect]').click(); await expect(back).toHaveCount(0);
 });
 
+test('the crossings under the Zenith dome can be jumped to by mouse and by keyboard', async ({ page }) => {
+  await openChart(page); await page.locator('[data-view=zenith3d]').click();
+  const log = page.locator('#palog'), rows = log.locator('tr'), scrub = page.locator('#paranrng'), at = () => page.evaluate(() => +document.getElementById('paranrng').value);
+  const min = async row => +(await row.getAttribute('data-pam')), near = async row => expect(Math.abs(await at() - await min(row))).toBeLessThanOrEqual(.5);
+  await expect(scrub).toHaveValue('0'); await expect(log.locator('tr[tabindex="0"]')).toHaveCount(1);
+  expect(await min(log.locator('tr[tabindex="0"]')), 'Tab lands on the next crossing').toBeGreaterThanOrEqual(-6);
+  expect(await rows.evaluateAll(l => Math.min(...l.map(r => r.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(24);
+  // the keyboard: walk two rows on, press Enter, and focus and place stay
+  await log.locator('tr[tabindex="0"]').focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+  const i = await rows.evaluateAll(l => l.indexOf(document.activeElement)), top = await log.evaluate(l => l.scrollTop);
+  await page.keyboard.press('Enter'); await near(rows.nth(i)); await expect(rows.nth(i)).toBeFocused(); await expect(rows.nth(i)).toHaveAttribute('aria-current', 'time');
+  await expect.poll(() => log.evaluate(l => l.scrollTop)).toBeCloseTo(top, -1);
+  // the mouse, on the last crossing of the day
+  await rows.last().click(); await near(rows.last()); await expect(rows.last()).toBeInViewport();
+});
+
 test('the page also works opened straight from disk', async ({ page }) => {
   await knownVisitor(page); await page.goto('file://' + FILE); await page.locator('#impfile').setInputFiles(EXAMPLE);
   await expect(page.locator('.msgbar')).toContainText('Imported'); await expect(page.locator('.wheelwrap svg').first()).toBeVisible();

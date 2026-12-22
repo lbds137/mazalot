@@ -117,6 +117,7 @@ document.addEventListener('click', ev => {
   }
   else if (t.dataset.paranjump) {
     S.paranMin = parseFloat(t.dataset.paranjump) || 0;
+    const log = document.getElementById('palog'); PA_TOP = log ? log.scrollTop : null;
     S.view = 'zenith3d'; S.play3d = false;
   }
   noteBack(sel0, tab0);
@@ -128,7 +129,7 @@ document.addEventListener('click', ev => {
 // Keyboard bridge for the click targets (table rows with class "click", SVG and div targets with role="button"): Enter or Space
 // does what a click on the target does, and the arrows, Home and End walk the rows of the table focus sits in.
 // It only turns the key into a click; the delegate above still does the routing.
-const ROW_ATTRS = ['asp', 'natasp', 'key', 'house', 'ring']; // the action attributes those targets carry
+const ROW_ATTRS = ['asp', 'natasp', 'key', 'house', 'ring', 'paranjump']; // the action attributes those targets carry
 const ROW_ACTION = ROW_ATTRS.map(k => '[data-' + k + ']').join(',');
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' || ev.key === ' ') {
