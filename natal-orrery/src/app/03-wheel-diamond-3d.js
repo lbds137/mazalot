@@ -141,15 +141,16 @@ function starsRing(L, X, Y) {
   for (let i = 0; i < 27; i++) {
     const a0 = sidFrame(i * 40 / 3, L), a1 = a0 + 40 / 3, g = ganaOf(i);
     const fill = g === 'Rakshasa' ? 'var(--violet)' : g === 'Deva' ? 'var(--gold)' : 'var(--faint)', op = g === 'Rakshasa' ? .85 : g === 'Deva' ? .45 : .45;
-    s += `<path data-ring="nak:${i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${g === 'Manushya' ? 'Manushya, human' : g} · yoni: ${YONI[i]}</title></path>`;
+    const nmid = a0 + 20 / 3, nlk = ` data-mansidx="${mansOfNak(i)}" data-mx="${f1(X(nmid, (nk0 + nk1) / 2))}" data-my="${f1(Y(nmid, (nk0 + nk1) / 2))}" aria-label="Nakshatra ${i + 1}, ${esc(E.NAK[i])}"`;
+    s += `<path data-ring="nak:${i}" role="button" tabindex="0"${nlk} style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${g === 'Manushya' ? 'Manushya, human' : g} · yoni: ${YONI[i]}</title></path>`;
   }
   [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
   const moonM = mansionOf(NAT.moon.trop);
   for (let i = 0; i < 28; i++) {
     const a0 = fromTrop(i * 360 / 28), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
     const held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && mansionOf(NAT[id].trop) === i).map(nm);
-    const lk = mansBoth(L) ? ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Agrippa mansion ${i + 1}, ${esc(MANSIONS[i])}"` : '';
-    s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${mansBoth(L) && mansDiffer() ? ' · same mansion as the manazil ring, different boundaries' : ''}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
+    const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Agrippa mansion ${i + 1}, ${esc(MANSIONS[i])}"`;
+    s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${mansBoth(L) && mansDiffer() ? ' · same mansion as the manazil ring, different boundaries' : ''}${nakOfMans(i) < 0 ? ' · Vedic star: Abhijit' : ' · Vedic star: ' + esc(E.NAK[nakOfMans(i)])}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += `<text x="${f1(X(mid, (m0 + m1) / 2))}" y="${f1(Y(mid, (m0 + m1) / 2))}" font-size="7.5" font-family="var(--mono)" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--bg)' : 'var(--muted)'}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${i + 1}</text>`;
   }
   if (alfOn) {
@@ -229,6 +230,7 @@ function ringCard(sel, L) {
     const i = sel.i, g = ganaOf(i), held = STAR_IDS.filter(id => NAT[id] && E.nak(NAT[id].sid).i === i).map(id => `${esc(nm(id))} (pada ${E.nak(NAT[id].sid).pada})`);
     let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], ['Points here', held.join(', ') || 'none']]);
     h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : 'No main point of the birth chart stands in this star.'))}</p>`;
+    h += kv(nakMansRows(i)) + NAKMANS_METHOD();
     return box(`<span class="g blue">✶</span> ${esc(E.NAK[i])}`, h);
   }
   if (sel.kind === 'knot') {
@@ -238,7 +240,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'mans') {
     const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i), w = 360 / 28;
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat(mansSpanRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button> · <button type="button" class="linkbtn" data-manssel="${i}">Arabic station on the manazil ring</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD());
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat(mansSpanRows(i), mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button> · <button type="button" class="linkbtn" data-manssel="${i}">Arabic station on the manazil ring</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);

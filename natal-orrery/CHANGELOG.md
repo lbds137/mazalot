@@ -4,6 +4,12 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+Vedic nakshatras linked to the lunar mansions (Nevae):
+
+- With the Stars thread on, each of the 27 nakshatras is linked to the mansion on the same index of the 28-star list (Abhijit counted 22nd): hover or focus a nakshatra, an Agrippa mansion or (with the manazil ring on) an Arabic station, and its counterparts light up with a connector between each ring. Agrippa and the nakshatras now link even without the manazil ring.
+- The nakshatra card names its mansion with links to the Agrippa and manazil cards; the mansion and manazil cards name the Vedic star (Abhijit for mansion 22, which has no slice on the 27-star ring) with a link to the nakshatra card.
+- Method note `nakmans`: the list of 28 (Atharvaveda 19.7, Taittiriya Brahmana), Lahiri 13°20′ sections, and the list-position pairing tagged as this tool's interpretation. Pairings by shared stars differ for some mansions; the note says so.
+
 More fixes from review notes (v6.27+mazalot.10):
 
 - Graphical ephemeris: the marks are one Tab stop instead of up to a few hundred. The arrow keys, Home and End move between them in date order.
