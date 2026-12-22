@@ -39,7 +39,7 @@ function baziPane() {
 }
 WS_SUBS.push(['bazi', 'BaZi']); WS_PANE.bazi = baziPane;
 // ---------- v6.8 Da Yun: the ten-year luck pillars ----------
-// per-chart setting in localStorage orrery.bzsex: { g: 'woman'|'man'|'other', pol: 'yin'|'yang', dir: ''|'fwd'|'back' }; older 'm'/'f' (male/female) values read as man/woman
+// per-chart setting in localStorage natal-orrery.bzsex: { g: 'woman'|'man'|'other', pol: 'yin'|'yang', dir: ''|'fwd'|'back' }; older 'm'/'f' (male/female) values read as man/woman
 const bzRec = () => { const m = store.get('bzsex', {}), v = m && CUR ? m[CUR.id] : null; if (!v) return {}; if (typeof v === 'string') return { g: /^(m|male)$/.test(v) ? 'man' : /^(f|female)$/.test(v) ? 'woman' : '' }; return v; };
 const bzPol = r => r.g === 'man' ? 'yang' : r.g === 'woman' ? 'yin' : r.g === 'other' ? (r.pol || '') : '';
 document.addEventListener('click', ev => {

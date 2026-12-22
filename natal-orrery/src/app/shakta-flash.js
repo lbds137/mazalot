@@ -3,7 +3,7 @@ const SHAKTA_DEF = 'Lens for deity names. Shakta lens (on, the default): each na
 let SHK_NOTE = '', SHK_T = 0;
 function shaktaChip() {
   const note = SHK_NOTE && Date.now() - SHK_T < 15000 ? SHK_NOTE : '';
-  return `<button type="button" class="chip ${S.shakta ? 'on' : ''}" id="shaktabtn" aria-pressed="${!!S.shakta}" aria-describedby="shaktanote" title="${esc(SHAKTA_DEF)}">Shakta</button>${note ? `<span id="shaktanote" class="tiny shknote" role="status">${esc(note)}</span>` : ''}`;
+  return `<button type="button" class="chip ${S.shakta ? 'on' : ''}" id="shaktabtn" aria-pressed="${!!S.shakta}"${note ? ' aria-describedby="shaktanote"' : ''} title="${esc(SHAKTA_DEF)}">Shakta</button>${note ? `<span id="shaktanote" class="tiny shknote" role="status">${esc(note)}</span>` : ''}`;
 }
 // direct text of an element (its own text nodes only), so a changed name inside a larger cell is found
 function shkOwnText(el) { let t = ''; for (const n of el.childNodes) if (n.nodeType === 3) t += n.nodeValue; return t.replace(/\s+/g, ' ').trim(); }
@@ -30,7 +30,7 @@ document.addEventListener('click', ev => {
     : `${lensName()}. Nothing on this view carries a deity name; the names appear in Positions, point cards and the Inspector, the Jyotish special stars, Panchanga and Your layer, and in the hover text of each point on the chart.`;
   SHK_T = Date.now();
   const ctl = document.getElementById('shaktabtn');
-  if (ctl) { const old = document.getElementById('shaktanote'); if (old) old.remove(); ctl.insertAdjacentHTML('afterend', `<span id="shaktanote" class="tiny shknote" role="status">${esc(SHK_NOTE)}</span>`); }
+  if (ctl) { const old = document.getElementById('shaktanote'); if (old) old.remove(); ctl.insertAdjacentHTML('afterend', `<span id="shaktanote" class="tiny shknote" role="status">${esc(SHK_NOTE)}</span>`); ctl.setAttribute('aria-describedby', 'shaktanote'); }
   const shown = lit.filter(el => el.getClientRects().length), inView = shown.some(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   if (shown.length && !inView) shown[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
 });

@@ -11,6 +11,7 @@ A calmer layout, phone fixes and an icon (TASK-34; the page now reads v6.27+maza
 - Delete asks inside the page. The chart picker always shows the date. Import messages scroll into view.
 - Phones: text is at least 12 px, controls at least 24 px, and wide diagrams scroll inside their own box. The Sudarsana, map and South Indian labels no longer cover each other, and zodiac signs no longer turn into emoji.
 - The page has an icon, held inside the file.
+- The Summary tab follows an edited birth date, time or place (before, it kept the old lines until something else changed).
 - `browser/` tests the page in Chromium at four screen sizes, and CI runs them.
 
 Nevae's v5 and v6 lines, up to v6.27, merged into this package (v6.27+mazalot.1):

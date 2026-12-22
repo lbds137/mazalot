@@ -51,3 +51,16 @@ test('the page has an icon that needs no second file', async ({ page }) => {
   await page.goto(PAGE); const href = await page.locator('link[rel=icon]').getAttribute('href'); expect(href).toMatch(/^data:image\/svg\+xml,/);
   expect(await page.evaluate(h => new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = h; }), href)).toBe(true);
 });
+
+test('the Summary follows an edited birth date', async ({ page }) => {
+  await openChart(page); const tab = page.locator('.tabs [data-tab=summary]'), star = page.locator('.sumline', { hasText: 'Birth star' });
+  await tab.click(); const before = await star.textContent();
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  await page.locator('[data-act=edit]:visible').click(); await page.locator('#f-date').fill('1970-03-03'); await page.locator('#chartform [type=submit]').click();
+  await tab.click(); await expect(star).toBeVisible(); expect(await star.textContent()).not.toBe(before);
+});
+
+test('the Shakta switch names its note only while the note is shown', async ({ page }) => {
+  await openChart(page); const b = page.locator('#shaktabtn'), ov = page.locator('[data-ovtoggle]'); if (await ov.count()) await ov.click(); await expect(b).not.toHaveAttribute('aria-describedby', /./);
+  await b.click(); await expect(b).toHaveAttribute('aria-describedby', 'shaktanote'); await expect(page.locator('#shaktanote')).toHaveCount(1);
+});

@@ -35,7 +35,8 @@ function sumRender(e, L) {
 }
 let SUM_CACHE = { key: '', rows: [] };
 function summaryRows(L) {
-  const key = JSON.stringify([CUR && CUR.id, CUR && CUR.notes, S.shakta, S.redact, S.advanced, S.date && S.date.toDateString(), S.yNodes, S.yLilith, S.yOuter, S.yAst, S.coLords, typeof V5 !== 'undefined' ? V5 : 0, store.get('devmap', {})]);
+  // editing a chart keeps its id, so the key holds the birth instant, place and time-known state too
+  const key = JSON.stringify([CUR && CUR.id, BIRTH && [BIRTH.date.getTime(), BIRTH.lat, BIRTH.lng, PLACES.birth && PLACES.birth.tz, tu()], CUR && CUR.notes,S.shakta, S.redact, S.advanced, S.date && S.date.toDateString(), S.yNodes, S.yLilith, S.yOuter, S.yAst, S.coLords, typeof V5 !== 'undefined' ? V5 : 0, store.get('devmap', {})]);
   if (SUM_CACHE.key === key) return SUM_CACHE.rows;
   const roots = {}, rows = [];
   SUM_LINES.forEach((e, i) => {
