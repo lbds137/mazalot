@@ -28,6 +28,9 @@ history is in git.)
   numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni koota).
 - PR #115 review low 2 (natal-orrery): `headOf` in natal-orrery/src/app/04-tabs-render-events.js walks every heading for every
   match, fine at today's pane sizes. Do one pass over the pane instead if a key press ever feels slow.
+- PR #117 review, two lows left (the rest shipped in the next PR): the asteroids share `geoPlace` with the planets but no
+  browser test checks their ring; the 3D speed test waits a fixed 1.5 s, so a runner under about 10 frames a second
+  could fail it (bounds are loose; loosen or poll if it ever flakes).
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before

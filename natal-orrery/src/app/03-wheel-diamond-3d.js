@@ -464,6 +464,7 @@ function diamondSVG(L) {
 let HIT3D = [], ANIM3D = 0;
 // How fast each kind of 3D motion runs, per second of real time whatever the screen's refresh rate: the timing layers
 // step the date (days), the other layers turn the camera (degrees), and the Zenith dome turns the sky (minutes).
+// The place in the list is what gets saved, so add new speeds at the end.
 const SPEED3D = {
   date: { start: 1, list: [[1, '1 day/s'], [7, '1 week/s'], [30, '1 month/s'], [120, '4 months/s']] },
   turn: { start: 1, list: [[4, 'Slow'], [10, 'Medium'], [21, 'Fast']] },
@@ -627,8 +628,8 @@ function vecScaled(v, innerOnly) {
   const r = Math.hypot(v.x, v.y, v.z) || 1e-9, s = scaleAU(r, innerOnly) / r;
   return { x: v.x * s, y: v.y * s, z: v.z * s };
 }
-// A body's place in the geocentric view: always over its own ring, lifted by its latitude. Small latitudes are drawn 3.5
-// times larger so the tilt shows; the lift levels off near 20 degrees, because Pluto reaches 17 and would swing by 60.
+// A body's place in the geocentric view: always over its own ring, lifted by its latitude. The lift starts at 3.5 times the
+// latitude so the tilt shows, then tapers off towards 20 degrees, because Pluto reaches 17 and would swing by 60.
 function geoPlace(rad, lon, lat) {
   const lam = lon * Math.PI / 180, lift = 20 * Math.tanh(lat * 3.5 / 20) * Math.PI / 180;
   return { x: rad * Math.cos(lam), y: rad * Math.sin(lam), z: rad * Math.sin(lift) };
@@ -758,7 +759,9 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  ctx.fillText(`${helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D'} · ${L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment'} · ${dt.toISOString().slice(0, 19).replace('T', ' ')} UT`, 12, H - 12);
+  const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'];
+  if (ctx.measureText(capt.join(' · ')).width <= W - 24) ctx.fillText(capt.join(' · '), 12, H - 12);
+  else { ctx.fillText(capt.slice(0, 2).join(' · '), 12, H - 27); ctx.fillText(capt[2], 12, H - 12); }
 }
 function draw3DCanvas() {
   const cv = document.getElementById('sky3d'); if (!cv || !CUR || !BIRTH) return;
@@ -838,7 +841,7 @@ function syncAnim3D() {
       if (rng) rng.value = S.paranMin;
       if (lbl) { const pSign = S.paranMin >= 0 ? '+' : '−', pAbs = Math.round(Math.abs(S.paranMin)); lbl.textContent = `${pSign}${Math.floor(pAbs / 60)}h ${String(pAbs % 60).padStart(2, '0')}m`; }
     } else if (kind === 'date') {
-      S.date = new Date(S.date.getTime() + step * 864e5); CACHE = {};
+      S.date = new Date(S.date.getTime() + step * 864e5);
       if (now - told > 250) { // the date under the chart and in the controls keeps up; the panels follow when the motion is paused
         told = now; const cap = document.getElementById('layercap'), dtEl = document.getElementById('dt');
         if (cap) cap.textContent = layer().caption;

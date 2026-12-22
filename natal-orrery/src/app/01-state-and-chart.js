@@ -10,7 +10,7 @@ const ADV_START = (() => {
 // ---------- state ----------
 // the chart styles, in button order; adv: only in Advanced
 const VIEWS = [{ id: 'wheel', label: 'Wheel' }, { id: 'diamond', label: 'Diamond' }, { id: 'south', label: 'South', title: 'South Indian chart' }, { id: 'east', label: 'East', title: 'East Indian chart' }, { id: 'zenith3d', label: 'Zenith 3D', adv: true }, { id: 'orrery3d', label: 'Orrery 3D', adv: true }];
-const viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', {}) || {};
+const viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', {}) || {}, speedKept = store.get('speed3d', {});
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
   threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
@@ -21,7 +21,7 @@ const S = {
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
   view: VIEWS.some(v => v.id === viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
-  paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), speed3d: store.get('speed3d', {}), play3d: false,
+  paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), speed3d: speedKept && typeof speedKept === 'object' && !Array.isArray(speedKept) ? speedKept : {}, play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
   form: null, msg: ''
 };
