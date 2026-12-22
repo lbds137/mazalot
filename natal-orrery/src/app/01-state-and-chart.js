@@ -288,7 +288,7 @@ function chartToFile(rec, forcePublic) {
   if (pub || rec.redact) o.redact = true;
   if (!pub && rec.notes && Object.keys(rec.notes).length) o.notes = { ...rec.notes };
   if (!pub) { const dm = (store.get('devmap', {}) || {})[rec.id]; if (dm && typeof dm === 'object' && Object.keys(dm).length) o.devmap = dm; }
-  if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id]; if (cm && typeof cm === 'object' && Object.keys(cm).length) o.chakramap = cm; }
+  if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id] || {}, known = CHAKRA_PTS.filter(k => cm[k] !== undefined); if (known.length) o.chakramap = Object.fromEntries(known.map(k => [k, cm[k]])); }
   return JSON.stringify(o, null, 2) + '\n';
 }
 function addChart(rec) {

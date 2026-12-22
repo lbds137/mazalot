@@ -19,24 +19,18 @@ history is in git.)
   Moshier-fallback flag; (e) `cmp.js` hardcodes the first-row date label;
   (f) the gate's exit-1 on a null and a shifted value was checked by hand (12-21), no self-test in the repo.
 
-- PR #75 round 3 (natal-orrery), one low left: (j) every graphical-ephemeris mark is its own Tab
-  stop (`<g role="button" tabindex="0">`, a few hundred over 5 years) — group them or rove the tabindex.
-- PR #75 round 2 (natal-orrery), three lows not folded: (f) the Saros column still costs about 800 global eclipse
+- PR #75 round 2 (natal-orrery), one low left: (f) the Saros column still costs about 800 global eclipse
   searches on first paint with "List every eclipse" over 50 years (80 series × 7 bisection searches, plus one "next"
   search per row) — a per-series table of first-eclipse dates would make the member free, and "next" could wait until
-  after the first paint; (g) `tallyTechniques` ignores `S.chLetters`/`S.chPlanets` and always counts `chakraLetterHits()`
-  and `chakraMap()` (same class as (b)); (h) `ephPane` (1–6 years) and `eclipsePane` (10–50 years) share one-entry
-  `EC_CACHE`, so moving between them rebuilds the list each time — key it like `AST_CACHE`.
-- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), five lows not folded into #75:
+  after the first paint.
+- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), two lows left:
   (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee` (a second 53-sample GeoMoon sweep), and
   `deepSkyNatal` runs two eclipse walks per `buildChartStateFromDate`, even with the switches off — compute lazily or
-  behind the switch; (b) `tallyTechniques` counts `galContactsAll()` with `S.galactic` off, against the CHANGELOG's
-  "off by default" — gate it or say so in the tally's method note; (c) done;
-  (d) `STANDISH_NODES` is valid 1800–2050 but
-  the page takes any date — flag dates outside it, as `astOut` does for the asteroid range; (e) no Node pins for the
+  behind the switch; (e) no Node pins for the
   new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
-  numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni
-  koota) and none that `chakramap` is written only under `!pub` and survives an import/export round trip.
+  numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni koota).
+- PR #111 review low 2, ruled out: nothing calls `importText` with `asPartner`, so its partner branch cannot run and
+  needs no import hint. If a partner import is ever wired up, add the hint there.
 - PR #42 round 1 (eclipses printer): `round(loc.alt_max)` is computed twice per branch and
   the result is formatted through `:.0f` — `round()` already returns an int, so binding
   `alt = round(loc.alt_max)` once per branch and printing `{alt}°` prints the same digits
@@ -118,13 +112,6 @@ history is in git.)
 - PR #60 (natal 3D view): `.c3dwrap` keeps the themed `--line` border around its fixed
   night-sky box, a light beige rim in the light theme; a fixed dark border (e.g. `#23263b`)
   would match the box.
-- PR #63 escaping read (natal state restore), partly done: an unknown saved `layer` or `tab` and the Pro numbers now fall back
-  to the default. The other restored values in `S` (`view`, `alfSub`, extra keys in `threads`) are still taken unchecked
-  (natal-orrery/src/app/01-state-and-chart.js, the `S` object).
-- PR #64 round 1 (natal licence): PR_NOTES' Licences section and the natal README name the
-  AGPL only for the optional asteroid file (natal-orrery/PR_NOTES.md:53, natal-orrery/README.md:29),
-  not for the page itself, which falls under the repo's root AGPL-3.0 LICENSE; one line in each
-  saying so would close it (no separate LICENSE file needed in natal-orrery/).
 - PR #68 round 1 (natal UI text, taste): the "Sealed commentary" heading
   (natal-orrery/src/app/01-state-and-chart.js:78) could say what sets the section apart: it is
   left out of the AI reading (`.sealedbox` stripped at natal-orrery/src/panels/ai-reading.js:40).

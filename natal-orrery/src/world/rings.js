@@ -1,6 +1,7 @@
 // ---------- v6: one cultural ring at a time around the 2D wheel ----------
 // S.cring: '' (none) | 'manazil' | 'xiu' | 'decans' | 'mulapin'. Advanced only (ADV_FLAGS).
 const CRING_OPTS = [['', 'None'], ['manazil', 'Arabic manazil'], ['xiu', 'Chinese Xiu'], ['decans', 'Egyptian decans'], ['mulapin', 'MUL.APIN paths']];
+if (!CRING_OPTS.some(([k]) => k === S_RAW.cring)) S.cring = ''; // a saved ring this version does not have
 // 28 manazil: transliterated name, stars, meaning of the name
 const MANAZIL = [
   ['al-Sharatan', 'β, γ Arietis', 'the two marks'], ['al-Butain', 'ε, δ, ρ Arietis', 'the little belly'], ['al-Thurayya', 'the Pleiades', 'the many little ones'], ['al-Dabaran', 'Aldebaran (α Tauri)', 'the follower'],

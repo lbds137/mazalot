@@ -68,15 +68,17 @@ function ephPane() {
     marks.push({ t: x.date.getTime(), lon, ecl: true, hit: hit.length > 0, title: `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'} eclipse, ${fdate(x.date, tz)}${hit.length ? ', within 3° of natal ' + hit.map(n => EPH_LAB[n.id] || nm(n.id)).join(', ') : ''}` });
   }
   marks.sort((a, b) => a.t - b.t);
-  for (const m of marks) {
-    const x = f1(X(m.t)), y = f1(Y(m.lon)), day = Math.floor(m.t / 864e5) * 864e5 + 12 * 36e5;
-    s += `<g class="ephmark" role="button" tabindex="0" data-ephdate="${day}" aria-label="${esc(m.title)}. Open this date in the transit layer"><title>${esc(m.title)}</title>`;
+  // one Tab stop for all the marks: the one on the date in the controls, or else the first
+  const dayOf = t => Math.floor(t / 864e5), tabAt = Math.max(0, marks.findIndex(m => dayOf(m.t) === dayOf(S.date.getTime())));
+  for (const [i, m] of marks.entries()) {
+    const x = f1(X(m.t)), y = f1(Y(m.lon)), day = dayOf(m.t) * 864e5 + 12 * 36e5;
+    s += `<g class="ephmark" role="button" tabindex="${i === tabAt ? 0 : -1}" data-ephdate="${day}" aria-label="${esc(m.title)}. Open this date in the transit layer"><title>${esc(m.title)}</title>`;
     s += m.ecl ? `<path d="M${x} ${f1(+y - 7)}L${f1(+x + 7)} ${y}L${x} ${f1(+y + 7)}L${f1(+x - 7)} ${y}Z" fill="${m.hit ? 'var(--rose)' : 'var(--panel)'}" stroke="var(--rose)" stroke-width="1.5"/>` : `<circle cx="${x}" cy="${y}" r="4.5" fill="${m.col}" stroke="var(--panel)" stroke-width="1.5"/>`;
     s += `</g>`;
   }
   s += `</svg>`;
   const legend = EPH_BODIES.map(([, name, col]) => `<span class="ephkey"><i style="background:${col}"></i>${esc(name)}</span>`).join('') + `<span class="ephkey"><i class="d"></i>eclipse</span><span class="ephkey"><i class="b"></i>natal point</span>`;
-  let h = `<p class="lead">Transiting planets from ${esc(fdate(new Date(t0), tz))} to ${esc(fdate(new Date(t1 - 864e5), tz))}, ${sid ? 'sidereal (Lahiri)' : 'tropical'}, against bands at the natal points. Retrograde loops show as lines turning back; a dot marks a crossing of a natal degree and a diamond an eclipse (filled when it falls within 3° of a natal point). Selecting a mark opens that date in the transit layer.</p>`;
+  let h = `<p class="lead">Transiting planets from ${esc(fdate(new Date(t0), tz))} to ${esc(fdate(new Date(t1 - 864e5), tz))}, ${sid ? 'sidereal (Lahiri)' : 'tropical'}, against bands at the natal points. Retrograde loops show as lines turning back; a dot marks a crossing of a natal degree and a diamond an eclipse (filled when it falls within 3° of a natal point). Selecting a mark opens that date in the transit layer. On a keyboard, the arrow keys, Home and End move between marks in date order.</p>`;
   h += `<div class="subnav" role="group" aria-label="Span"><span class="tiny" style="align-self:center">Span:</span>${tmChips('ephMonths', [[3, '3 months'], [6, '6 months'], [12, '12 months'], [24, '2 years'], [60, '5 years']])}<span style="width:8px"></span><button type="button" class="chip" data-ephshift="-1">Earlier</button><button type="button" class="chip" data-ephshift="0">This month</button><button type="button" class="chip" data-ephshift="1">Later</button></div>`;
   h += `<div class="ephlegend">${legend}</div><div class="zoomwrap ephwrap">${s}</div>`;
   h += `<p class="tiny">${marks.filter(m => !m.ecl).length} crossings and ${ecl.length} eclipses in this span. The dashed line is the date in the controls.</p>`;
@@ -94,4 +96,11 @@ document.addEventListener('keydown', ev => {
   if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.repeat) return;
   const m = ev.target && ev.target.closest && ev.target.closest('[data-ephdate]'); if (!m) return;
   ev.preventDefault(); ephOpen(m);
+});
+document.addEventListener('keydown', ev => {
+  const m = ev.target && ev.target.closest && ev.target.closest('.ephmark'); if (!m || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const all = [...m.parentNode.querySelectorAll('.ephmark')], i = all.indexOf(m), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[ev.key];
+  if (to === undefined) return;
+  ev.preventDefault(); const next = all[(to + all.length) % all.length];
+  m.setAttribute('tabindex', '-1'); next.setAttribute('tabindex', '0'); next.focus();
 });

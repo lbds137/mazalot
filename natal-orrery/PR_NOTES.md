@@ -46,6 +46,7 @@ The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build join
 
 ## Licences
 
+- **The page itself:** AGPL-3.0-only, like the rest of the repository (`LICENSE` in its root). The parts below keep their own licences.
 - **Astronomy Engine** by Don Cross: MIT. It is embedded unchanged, and the author's credit stays in the file.
 - **Inter, Cormorant Garamond and JetBrains Mono:** SIL Open Font License 1.1. They are embedded as woff2, with the credit in the `bundled-fonts` style block.
 - **City list:** GeoNames, CC BY 4.0. The credit is in the page.

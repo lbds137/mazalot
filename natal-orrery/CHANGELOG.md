@@ -4,6 +4,16 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+More fixes from review notes (v6.27+mazalot.10):
+
+- Graphical ephemeris: the marks are one Tab stop instead of up to a few hundred. The arrow keys, Home and End move between them in date order.
+- Points merged into one glyph on the wheel: the button's spoken name lists every point in it.
+- Planet nodes: a birth after 2050 gets a note that the nodes are less exact there.
+- Across systems: the method note says that techniques count whether or not their layer is switched on.
+- Saved Pro numbers outside their range, and a saved ring or Alfonsine tab this version does not know, go back to the default.
+- "Export Full" writes chakra placements only for points the page knows.
+- Eclipse lists are kept for the last six windows, so moving between the ephemeris and the eclipse list no longer computes them again.
+
 Small fixes from review notes (v6.27+mazalot.9):
 
 - Public mode on a wide screen showed "Export Public" twice; now it is in the header only.

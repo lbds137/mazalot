@@ -1,13 +1,14 @@
 // ---------- eclipse hit-scanner ----------
-let EC_CACHE = { key: '', list: [] };
+const EC_CACHE = new Map(); // the ephemeris and the eclipse list ask for different windows
 function ecList(y0, years) {
-  const key = y0 + '|' + years; if (EC_CACHE.key === key) return EC_CACHE.list;
+  const key = y0 + '|' + years; if (EC_CACHE.has(key)) return EC_CACHE.get(key);
   const A = E.A, t0 = A.MakeTime(new Date(Date.UTC(y0, 0, 1))), end = new Date(Date.UTC(y0 + years, 0, 1)), out = [];
   for (let e = A.SearchGlobalSolarEclipse(t0); e && e.peak.date < end; e = A.NextGlobalSolarEclipse(e.peak)) out.push({ sol: true, kind: e.kind, date: e.peak.date, lon: E.bodyEcl('Sun', e.peak.date).lon });
   for (let e = A.SearchLunarEclipse(t0); e && e.peak.date < end; e = A.NextLunarEclipse(e.peak)) out.push({ sol: false, kind: e.kind, date: e.peak.date, lon: E.bodyEcl('Moon', e.peak.date).lon });
   out.sort((a, b) => a.date - b.date);
   for (const x of out) x.sid = E.norm(x.lon - E.lahiri(E.time(x.date)));
-  EC_CACHE = { key, list: out }; return out;
+  if (EC_CACHE.size >= 6) EC_CACHE.delete(EC_CACHE.keys().next().value);
+  EC_CACHE.set(key, out); return out;
 }
 function ecTargets() {
   const T = [], add = (id, label, lon, zod) => { if (isFinite(lon)) T.push({ id, label, lon: E.norm(lon), zod }); };

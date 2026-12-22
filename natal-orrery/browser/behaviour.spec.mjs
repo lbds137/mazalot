@@ -132,21 +132,40 @@ test('an untimed public file in UTC says it may need exporting again', async ({ 
 
 test('saved settings this version does not know fall back to the defaults', async ({ page }) => {
   await openChart(page);
-  await page.evaluate(() => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('layer', 'no-such-layer'); put('tab', 'pro'); put('pro', { sub: 'dial', ptr: '<b id="planted">', horb: null, harm: '7' }); });
+  await page.evaluate(() => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('layer', 'no-such-layer'); put('tab', 'pro'); put('pro', { sub: 'dial', ptr: '<b id="planted">', horb: 0, mod: 0, harm: '7' }); put('cring', 'no-such-ring'); put('alfSub', 'no-such-tab'); });
   await page.reload(); await expect(page.locator('.wheelwrap svg').first()).toBeVisible(); await expect(page.locator('#planted')).toHaveCount(0);
   expect(await page.evaluate(() => { document.querySelector('.tabs [data-tab=inspect]').click(); return JSON.parse(localStorage.getItem('natal-orrery.layer')); })).toBe('tropical');
+  await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:harm"]').click(); await expect(page.locator('#proharm')).toHaveValue('7'); await expect(page.locator('.pane')).toContainText('A 6° conjunction here');
 });
 
 test('a chart file keeps only the chakra placements of points the page knows', async ({ page }) => {
   await knownVisitor(page); await page.goto(PAGE);
   await importChart(page, { ...madeUp('Made-up map', { date: '2001-07-15', time: '20:30', tz: 'UTC', lat: 45, lng: 0 }), chakramap: { saturn: 3, constructor: 2, nobody: 1, pluto: 9 } });
   expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('natal-orrery.chakramap'))))).toEqual([{ saturn: 3 }]);
+  // an older version could leave other names in the browser: they stay out of the file
+  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('natal-orrery.chakramap')); Object.values(m)[0].nobody = 1; localStorage.setItem('natal-orrery.chakramap', JSON.stringify(m)); });
+  await page.evaluate(() => { window.saved = null; const real = URL.createObjectURL; URL.createObjectURL = b => { window.saved = b.text(); return real(b); }; }); if (isPhone(page)) await page.locator('#menubtn').click();
+  await page.locator('[data-act=export]:visible').click(); expect(JSON.parse(await page.evaluate(() => window.saved)).chakramap).toEqual({ saturn: 3 });
 });
 
 test('each glyph on the wheel is one Tab stop', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.all', 'true')); await openChart(page); const merged = page.locator('.wheelwrap .convg').first(); await expect(merged).toBeAttached(); // all points on: the true and mean nodes always merge
   await expect(page.locator('.wheelwrap [tabindex="0"] [tabindex="0"]')).toHaveCount(0); await expect(merged.locator('.convx')).toBeHidden();
   await merged.locator('[tabindex="0"]').focus(); await expect(merged.locator('.convx')).toBeVisible();
+  expect(await merged.locator('[tabindex="0"]').getAttribute('aria-label'), 'the button names every point in it').toMatch(/2 points within 3 degrees: .+; .+/);
+});
+
+test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys move between them', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
+  await expect(stop).toHaveCount(1); const n = await marks.count(); expect(n).toBeGreaterThan(10);
+  await stop.focus(); await page.keyboard.press('Home'); await expect(marks.first()).toBeFocused(); await page.keyboard.press('ArrowRight'); await expect(marks.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await expect(marks.nth(n - 1)).toBeFocused(); await expect(stop).toHaveCount(1);
+  const day = await marks.nth(n - 1).getAttribute('data-ephdate'); await page.keyboard.press('Enter'); await expect(page.locator(`.ephmark[data-ephdate="${day}"][tabindex="0"]`), 'the opened mark keeps the Tab stop').toBeFocused();
+});
+
+test('planet nodes say when the birth is after the years their elements cover', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.pnodes', 'true')); await knownVisitor(page); await page.goto(PAGE);
+  for (const [date, shown] of [['2080-06-01', 1], ['1950-06-01', 0]]) { await importChart(page, madeUp(`Made-up ${date}`, { date, time: '12:00', tz: 'UTC', lat: 45, lng: 0 })); await page.locator('.tabs [data-tab=positions]').click(); await expect(page.locator('.pane')).toContainText('Planetary nodes (heliocentric)'); await expect(page.getByText('The birth is after 2050')).toHaveCount(shown); }
 });
 
 test('a card opened from another tab goes back to it, at the same scroll', async ({ page }) => {

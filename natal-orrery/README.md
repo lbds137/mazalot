@@ -110,4 +110,6 @@ pnpm test:browser
 
 ## Not built in
 
+The page falls under the repository's licence, AGPL-3.0-only (`LICENSE` in its root).
+
 `Natal_Orrery-asteroids.js` (Chiron, three asteroids and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Put it next to the built page to use it.

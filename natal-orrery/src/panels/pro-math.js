@@ -1,7 +1,7 @@
 // ---------- Pro math (v4.18): midpoints, 90° dial and Uranian points, harmonics, lots, parans, returns, primary directions ----------
 const PRO = Object.assign({ sub: 'mid', mod: 90, orb: 1.5, tnp: false, ptr: 0, focus: 'sun', harm: 5, horb: 6, pdKey: 'naibod', pdType: 'zod', pdWin: 'near', rSid: false, parOrb: 2.5, parStar: '' }, (() => { const v = store.get('pro', {}); return v && typeof v === 'object' ? v : {}; })());
-// the saved numbers reach the page as markup and arithmetic, so anything else goes back to the default
-for (const [k, d] of Object.entries({ mod: 90, orb: 1.5, ptr: 0, harm: 5, horb: 6, parOrb: 2.5 })) { const n = Number(PRO[k]); PRO[k] = PRO[k] !== null && Number.isFinite(n) ? n : d; }
+// the saved numbers reach the page as markup and arithmetic, so a value outside its range goes back to the default
+for (const [k, [d, lo, hi]] of Object.entries({ mod: [90, 45, 180], orb: [1.5, .5, 5], ptr: [0, 0, 90], harm: [5, 1, 180], horb: [6, 1, 15], parOrb: [2.5, .5, 10] })) { const v = PRO[k], n = typeof v === 'number' || (typeof v === 'string' && v.trim()) ? Number(v) : NaN; PRO[k] = n >= lo && n <= hi ? n : d; }
 const proSave = () => store.set('pro', PRO);
 const PRO_SUBS = [['mid', 'Midpoints'], ['dial', '90° dial'], ['harm', 'Harmonics'], ['lots', 'Lots'], ['parans', 'Parans'], ['returns', 'Returns'], ['primary', 'Primary directions'], ['ast', 'Chiron & asteroids'], ['acg', 'Astrocartography']];
 // Witte / Sieggrün Hamburg-school points (Neely's refined elements, as in the Swiss Ephemeris seorbel.txt): epoch and equinox J1900.

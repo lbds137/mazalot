@@ -2,6 +2,7 @@
 // Engine math lives in chart/chart.js (galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses).
 const PN_BODIES = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const GAL_IDS = ['gal_center', 'gal_anti'], SGC_ID = 'gal_super';
+const pnodeOut = d => d.getUTCFullYear() > 2050; // the page takes births from 1800 to 2100
 const PNODE_IDS = PN_BODIES.map(b => 'pan_' + b).concat(PN_BODIES.map(b => 'pdn_' + b));
 const PERI_IDS = ['peri_mean', 'peri_interp'];
 const DS_IDS = GAL_IDS.concat([SGC_ID], PNODE_IDS, PERI_IDS, ['syzygy']);
@@ -108,7 +109,7 @@ function deepSkyPositionsBox() {
   }
   if (S.pnodes) {
     const rows = PN_BODIES.map((b, i) => tr([`${glyphHTML('pan_' + b)} ${esc(cap(b))}`, pos(NAT['pan_' + b].trop), pos(NAT['pdn_' + b].trop), posShort(NAT['pan_' + b].sid)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:pan_${b}" data-id="pan_${b}"`));
-    h += box('Planetary nodes (heliocentric)', table(['Planet', 'Ascending node', 'Descending node', 'Asc. sidereal'], rows) +
+    h += box('Planetary nodes (heliocentric)', table(['Planet', 'Ascending node', 'Descending node', 'Asc. sidereal'], rows) + (BIRTH && pnodeOut(BIRTH.date) ? '<p class="note" role="note">The birth is after 2050. These elements are made for 1800 to 2050, so the nodes are less exact here.</p>' : '') +
       GUESS_S('pnodes', 'Mean heliocentric nodes from the inclination and longitude of the ascending node in JPL\'s approximate Keplerian elements (Table 1, valid 1800 to 2050), with their century rates. The orbit plane is carried from the J2000 ecliptic to the ecliptic of date; the node is where they meet. The descending node is opposite. Within about 0.1° of the Swiss Ephemeris mean nodes.'));
   }
   if (S.perigee) {

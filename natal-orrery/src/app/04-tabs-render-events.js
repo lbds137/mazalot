@@ -25,7 +25,7 @@ function threadsPanel() {
   return `<div id="thrpanel" class="thrpanel" role="group" aria-label="Threads shown on the wheel">${Object.keys(THREADS).map(t => `<button type="button" class="chip thread ${t} ${threadOn(t) ? 'on' : ''}" data-thread="${t}" aria-pressed="${threadOn(t)}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}: <b>${threadOn(t) ? 'on' : 'off'}</b></button>`).join('')}</div>`;
 }
 function chartRender(app) {
-  if (!Object.hasOwn(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
+  if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!S.advanced) { if (LAYERS[S.layer] && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical'; if (['zenith3d', 'orrery3d'].includes(S.view)) S.view = 'wheel'; }
   const L = layer();
   const tabs = visibleTabs();
