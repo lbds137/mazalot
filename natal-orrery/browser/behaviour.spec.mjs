@@ -1,4 +1,4 @@
-import { test, expect, openChart, knownVisitor, isPhone, PAGE, EXAMPLE } from './helpers.mjs';
+import { test, expect, openChart, knownVisitor, isPhone, PAGE, FILE, EXAMPLE } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 const advancedOn = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.advanced')));
 const madeUp = (name, birth) => ({ format: 'orrery-chart', version: 2, name, birth });
@@ -116,4 +116,9 @@ test('a card opened from another tab goes back to it, at the same scroll', async
   // Close leaves no way back; neither does opening another tab
   await row.click(); await page.locator('.pane [data-selclose]').click(); await expect(back).toHaveCount(0); await pos.click();
   await row.click(); await page.locator('.tabs [data-tab=aspects]').click(); await page.locator('.tabs [data-tab=inspect]').click(); await expect(back).toHaveCount(0);
+});
+
+test('the page also works opened straight from disk', async ({ page }) => {
+  await knownVisitor(page); await page.goto('file://' + FILE); await page.locator('#impfile').setInputFiles(EXAMPLE);
+  await expect(page.locator('.msgbar')).toContainText('Imported'); await expect(page.locator('.wheelwrap svg').first()).toBeVisible();
 });

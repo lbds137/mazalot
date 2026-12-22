@@ -1,12 +1,16 @@
 import { test as base, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 const here = p => fileURLToPath(new URL(p, import.meta.url));
-export const PAGE = 'file://' + (process.env.ORRERY_PAGE || here('../dist/Natal_Orrery.html')); // ORRERY_PAGE: run the same tests on another build
+export const FILE = process.env.ORRERY_PAGE || here('../dist/Natal_Orrery.html'); // ORRERY_PAGE: run the same tests on another build
+// Served to the browser from FILE, with no network, at a web address as on GitHub Pages. Opened as file://, Chromium's throwaway
+// test profile now and then loses localStorage on a reload (a saved profile does not), which failed the reload tests at random.
+export const PAGE = 'https://orrery.test/';
+const serve = (page, html) => page.route(PAGE + '**', r => new URL(r.request().url()).pathname === '/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 404, body: '' }));
 export const EXAMPLE = here('../example-chart.json'); // the made-up example; never test with a real person's chart
 export { expect };
 // every test also fails on an uncaught script error
-export const test = base.extend({ page: async ({ page }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
+export const test = base.extend({ page: async ({ page }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
 // a browser that has used the page before (any saved natal-orrery.* key) starts in Advanced
 export const knownVisitor = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.theme') === null) localStorage.setItem('natal-orrery.theme', '"dark"'); });
 export async function openChart(page, { advanced = true } = {}) {
@@ -64,10 +68,9 @@ export const lowContrast = (page, scope) => page.evaluate(scope => {
 }, scope);
 
 // The built page with one line added inside its script's closure, so a test can call the page's own functions as window.T.
-export async function openInside(page, testInfo) {
-  const html = await readFile(fileURLToPath(PAGE), 'utf8'), end = html.lastIndexOf('})();\n</script>');
+export async function openInside(page) {
+  const html = await readFile(FILE, 'utf8'), end = html.lastIndexOf('})();\n</script>');
   expect(end, 'the end of the page script').toBeGreaterThan(0);
-  const file = testInfo.outputPath('page.html');
-  await writeFile(file, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
-  await knownVisitor(page); await page.goto('file://' + file); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
+  await serve(page, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
+  await knownVisitor(page); await page.goto(PAGE); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
 }

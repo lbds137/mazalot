@@ -7,12 +7,12 @@ history is in git.)
 
 ## Open
 
-- PR #101 review (natal-orrery layout and browser tests), lows not folded ((a) to (c) shipped with TASK-29):
-  (d) `astrocartography.js` `lab()` steps a colliding label with
-  no limit, so labels near the bottom edge can leave the viewBox: clamp or flip direction; (e) spacing slips:
-  `REFOCUS ='` in `04-tabs-render-events.js`, `min-width:0;background` in `app.css`; (f) the `natal-orrery-browser` CI job
-  uses the runner's default Node: pin it; (g) two charts with the same first 17 characters and date look alike in the
-  phone picker (rare).
+- PR #105 review, one low left ((1) to (3) shipped with TASK-22): a public file exported before TASK-29 from a chart with no
+  birth time says `tz: "UTC"`, `time: null`, `redact: true`; the import could hint that it needs exporting again. A true UTC
+  birth looks the same, so it can only be a hint. The CHANGELOG already says it.
+- PR #101 review, one low left ((a) to (c) shipped with TASK-29, (e) and (f) with TASK-23; (d) ruled out: ten planets cannot
+  stack a label column past the edge, and `browser/map.spec.mjs` holds it): (g) two charts with the same first 17 characters
+  and date look alike in the phone picker (rare).
 
 - PR #96 review (build-cities.py), one low left ((a) and (b) shipped with TASK-29): (c) `build-cities.py` reads the
   target before the download and writes it after, so an edit to `cities.js` made meanwhile is overwritten: re-read it just
@@ -25,11 +25,6 @@ history is in git.)
   `orrery/orrery.html`, which no longer exists. A PR that touches this file gets no review (the action skips itself, the
   verify job fails by design), so it needs Lila's manual merge: ride it on the next PR that has to touch this workflow,
   or ask her for a one-comment PR. Drop from "NOT left out" to the sentence ending "stays in." and keep the fail-closed line.
-
-- PR #90 (natal-orrery browser pass), two lows: (a) `check/tz.js` pins only the first occurrence of the repeated hour
-  through `localInput`; add `localInput(new Date('2024-10-27T01:30:00Z'), 'Europe/Berlin')` = `2024-10-27T02:30`
-  (the second occurrence); (b) the Back guard is pinned by a source regex only, nothing runs the click path — TASK-22
-  (natal DOM-less check tier) is where a behavioural pin belongs.
 
 - PR #87 round 2 (natal-orrery/check harness), six lows not folded: (a) `cmp.js` and `true.js` hand the optional
   `ref.json` argument to `require`, so it resolves against `check/`, not the cwd (use `path.resolve`); (b) `cmp.js`

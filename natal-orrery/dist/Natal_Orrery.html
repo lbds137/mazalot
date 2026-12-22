@@ -79,7 +79,7 @@ tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
 .pill{display:inline-block; font-family:var(--mono); font-size:10px; padding:1px 7px; border-radius:999px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap}
 .pill.vs{border-color:var(--rose); color:var(--rose)} .pill.s{border-color:var(--gold); color:var(--gold)} .pill.m{border-color:var(--teal); color:var(--teal)} .pill.c{border-color:var(--blue); color:var(--blue)}
 .kv{display:flex; flex-wrap:wrap; gap:6px} /* flex, not grid: a short last row fills the width instead of leaving holes */
-.kv div{flex:1 1 150px; min-width:0;background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:6px 8px} .kv b{display:block; font-family:var(--mono); font-weight:500; font-size:9.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--faint)} .kv span{font-size:12.5px}
+.kv div{flex:1 1 150px; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:6px 8px} .kv b{display:block; font-family:var(--mono); font-weight:500; font-size:9.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--faint)} .kv span{font-size:12.5px}
 .prayer{white-space:pre-line; font-family:var(--serif); font-size:17px; line-height:1.45}
 .bar{position:relative; height:26px; border-radius:7px; overflow:hidden; display:flex; border:1px solid var(--line)}
 .bar > div{height:100%; font-size:10px; font-family:var(--mono); display:flex; align-items:center; justify-content:center; color:#0b0b12; overflow:hidden; white-space:nowrap; border-right:1px solid rgba(0,0,0,.25)}
@@ -224,7 +224,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .scrow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px}
 .scrow input[type=range]{flex:1 1 180px; accent-color:var(--gold); min-height:26px; padding:0; cursor:pointer}
 .clockgrid{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
-.citem{flex:1 1 195px; min-width:0;background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:6px 9px; font-size:12px}
+.citem{flex:1 1 195px; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:6px 9px; font-size:12px}
 .citem b{display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--faint); margin-bottom:2px}
 .citem .cval{font-weight:600; color:var(--text); font-size:12.5px}
 .citem .csub{font-size:11px; color:var(--muted); font-family:var(--mono)}
@@ -713,7 +713,9 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     };
     const dist = (x, y) => series(5, Math.cos, x, y);
     let x = anomaly - norm(Mm), h = 5;
-    for (let i = 0; i < 8; i++) {   // fit a parabola through three distances and step to its vertex
+    // Fit a parabola through three distances and step to its vertex. The three are a moment apart in real motion (y), as Swiss
+    // samples them, and only the Moon then moves (x): sampling along x instead is up to 26 arcminutes (perigee 209) off Swiss.
+    for (let i = 0; i < 8; i++) {
       const a = dist(x, -h), b = dist(x, 0), c = dist(x, h);
       x += h * (a - c) / (2 * (a - 2 * b + c)); h = Math.max(h / 4, 0.05);
     }
@@ -7380,7 +7382,7 @@ document.addEventListener('click', ev => {
   else if (t.dataset.jsub) { S.jsub = t.dataset.jsub; REFOCUS = '[data-jsub="' + t.dataset.jsub + '"]'; }
   else if (t.dataset.layer) { if (TU_OFF(t.dataset.layer)) { S.msg = 'That chart needs the birth time. Press Edit to add it.'; } else { S.layer = t.dataset.layer; S.sel = null; } }
   else if (t.dataset.tab) { S.tab = t.dataset.tab; if (S.tab !== tab0) S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; }
-  else if (t.dataset.thread) { S.threads[t.dataset.thread] = !S.threads[t.dataset.thread]; REFOCUS ='[data-thread="' + t.dataset.thread + '"]'; }
+  else if (t.dataset.thread) { S.threads[t.dataset.thread] = !S.threads[t.dataset.thread]; REFOCUS = '[data-thread="' + t.dataset.thread + '"]'; }
   else if ('thrtoggle' in t.dataset) { S.thrOpen = !S.thrOpen; REFOCUS = '[data-thrtoggle]'; }
   else if ('ovtoggle' in t.dataset) { S.ovOpen = !S.ovOpen; REFOCUS = '[data-ovtoggle]'; }
   else if (t.dataset.layerstep) { stepLayer(+t.dataset.layerstep); REFOCUS = '[data-layerstep="' + t.dataset.layerstep + '"]'; }
