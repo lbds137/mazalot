@@ -1,10 +1,10 @@
 ---
 id: TASK-34
 title: 'Natal orrery: calmer layout, phone fixes and favicon'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-22T00:42:55Z'
-updated_date: '2026-12-22T01:13:12Z'
+updated_date: '2026-12-22T01:43:50Z'
 labels: []
 dependencies: []
 priority: high
@@ -30,7 +30,7 @@ Lila reviewed the live page on 2026-12-21, found it busy and overwhelming, and a
 - [x] #9 Other fixes the old orrery had are carried over or ruled out by name
 - [x] #10 Every tab checked at phone width for clipped, overlapping or off-screen content
 - [x] #11 Hosted page has a favicon
-- [ ] #12 Playwright tests in the repo open the page at phone, tablet and desktop sizes and run in CI on every PR (Lila 2026-12-21: avoid regressions from Lammy's version)
+- [x] #12 Playwright tests in the repo open the page at phone, tablet and desktop sizes and run in CI on every PR (Lila 2026-12-21: avoid regressions from Lammy's version)
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -41,4 +41,6 @@ AC 9: all 110 functions and every data- attribute of the old orrery's ui.js (857
 Not covered by the tests: label overlap on the wheel itself (it has zoom, and Positions lists the same data) and on the Alfonsine star layer.
 
 AC 12 stays open until the natal-orrery-browser CI job has run green on the PR (the runner's fonts differ from this machine's). The desktop tests were also run on the old build: Threads row, tabs, picker, delete, divisional list, chart height and icon all fail there. The first version of the Threads test passed on the old build and was rewritten to measure the Threads label itself.
+
+Landed 12-21 through PR #101 (merge c53dec8), live on Pages. The natal-orrery-browser job passed on the runner in 1m2s. The review's lows are in docs/local/next-pr-lows.md.
 <!-- SECTION:NOTES:END -->

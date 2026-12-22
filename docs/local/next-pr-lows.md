@@ -7,6 +7,15 @@ history is in git.)
 
 ## Open
 
+- PR #101 review (natal-orrery layout and browser tests), lows not folded: (a) `browser/behaviour.spec.mjs`, the
+  decline-delete test throws inside a `dialog` listener, which may hang to the timeout; count dialogs, dismiss, assert 0;
+  (b) nothing tests confirming a delete (picker count, "Chart removed.", focus on `#menubtn`); (c) nothing tests a stored
+  `advanced: false` or the mode switch surviving a reload; (d) `astrocartography.js` `lab()` steps a colliding label with
+  no limit, so labels near the bottom edge can leave the viewBox: clamp or flip direction; (e) spacing slips:
+  `REFOCUS ='` in `04-tabs-render-events.js`, `min-width:0;background` in `app.css`; (f) the `natal-orrery-browser` CI job
+  uses the runner's default Node: pin it; (g) two charts with the same first 17 characters and date look alike in the
+  phone picker (rare).
+
 - PR #96 review (natal-orrery/README.md, build-cities.py), three lows: (a) the Chart file format section says the
   export is named `<chart name>.orrery.json`; the code lowercases and slugifies the name (`my-chart.orrery.json`, `chart`
   if empty) and a public export is always `chart-public.orrery.json` (`01-state-and-chart.js:293`); (b) the same section
