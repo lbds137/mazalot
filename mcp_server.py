@@ -63,10 +63,17 @@ _FAST = {"type": "boolean", "default": False, "description": (
     "Include the fast movers Sun, Moon, Mercury and Venus. Default false.")}
 
 
-def _start(noon):
+# The hour each tool reads its `start` at, on the chart's clock (the CLIs' --date: transits
+# at noon, eclipses at midnight). The schema text, _validate and the tools all read it here.
+# mazalot_year takes a `year`, not a `start`: it opens at midnight, _need_ut_day's default.
+_START_HOUR = {"mazalot_transits": 12, "mazalot_eclipses": 0}
+
+
+def _start(tool):
+    hour = {0: "local midnight", 12: "noon"}[_START_HOUR[tool]]
     return {"type": "string", "format": "date", "description": (
         "Window start as a calendar date, YYYY-MM-DD, e.g. 2027-03-01, read as "
-        + ("noon" if noon else "local midnight") + " on the chart's clock (tz). Default: now.")}
+        + hour + " on the chart's clock (tz). Default: now.")}
 
 
 TOOLS = [
@@ -92,7 +99,7 @@ TOOLS = [
      "inputSchema": {"$schema": _SCHEMA, "type": "object", "additionalProperties": False,
                      "required": ["datetime_utc", "lat", "lon"],
                      "properties": {"datetime_utc": _DT, "lat": _LAT, "lon": _LON,
-                                    "house_system": _HOUSE, "tz": _TZ, "start": _start(noon=True),
+                                    "house_system": _HOUSE, "tz": _TZ, "start": _start("mazalot_transits"),
                                     "days": {"type": "number", "exclusiveMinimum": 0, "maximum": MAX_DAYS,
                                              "default": 60, "description": (
                                                  f"How many days to scan for exact hits and stations: "
@@ -113,7 +120,7 @@ TOOLS = [
      "inputSchema": {"$schema": _SCHEMA, "type": "object", "additionalProperties": False,
                      "required": ["datetime_utc", "lat", "lon"],
                      "properties": {"datetime_utc": _DT, "lat": _LAT, "lon": _LON, "tz": _TZ,
-                                    "start": _start(noon=False),
+                                    "start": _start("mazalot_eclipses"),
                                     "days": {"type": "number", "exclusiveMinimum": 0, "maximum": MAX_DAYS,
                                              "default": 365, "description": (
                                                  f"How many days the window lasts: greater than 0, at most "
@@ -258,10 +265,6 @@ _VALIDATORS = {
     "mazalot_year": {**_CHART_ARGS, "year": _need_year, "fast": _need_flag},
 }
 _REQUIRED = ("datetime_utc", "lat", "lon")
-
-# The hour each tool reads its `start` at, on the chart's clock (the CLIs' --date: transits
-# at noon, eclipses at midnight). _validate and the tools both read it here.
-_START_HOUR = {"mazalot_transits": 12, "mazalot_eclipses": 0}
 
 
 def _validate(tool, args):

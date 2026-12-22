@@ -57,11 +57,14 @@ jobs:
 
       # deploy-pages looks the upload up by name, and right after the upload GitHub's list
       # sometimes does not show it yet ("Found 0 artifact(s)", though the run lists it
-      # later). So a failed first try waits and tries once more; a second failure fails
-      # the job.
+      # later). So a first try that fails, for this or any other reason, waits and tries
+      # once more; a second failure fails the job. The first try gives up after three
+      # minutes (milliseconds below), which leaves the second one room in the job's ten.
       - id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 180000
 
       - name: Wait before the second try
         if: steps.deployment.outcome == 'failure'

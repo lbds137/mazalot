@@ -128,8 +128,9 @@ def test_solar_alt_max_below_minus_half_rounds_below_horizon():
     assert "up at max" not in out
 
 
-def test_lunar_alt_max_just_below_zero_reads_up():
-    ev = lunar_total(local=lunar_total().local._replace(alt_max=-0.3))
+@pytest.mark.parametrize("alt_max", [-0.3, -0.5])
+def test_lunar_alt_max_just_below_zero_reads_up(alt_max):
+    ev = lunar_total(local=lunar_total().local._replace(alt_max=alt_max))
     out = eclipses.visibility(ev, UTC)
     assert "Moon 0° up at max" in out
     assert "below the horizon" not in out
