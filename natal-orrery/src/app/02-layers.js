@@ -124,7 +124,7 @@ function layer() {
     out.aspects = DRAC_CROSS.map(x => ({ a: x.drac, b: x.natal, type: x.type, glyph: x.glyph, orb: x.orbVal, orbStr: x.orb, desc: x.desc, cross: true }));
     out.caption = 'Draconic (inner) over natal tropical (outer)';
   } else if (LAYERS[L].n) {
-    const n = LAYERS[L].n, ids = vedicIds().filter(id => NAT[id]);
+    const n = LAYERS[L].n, ids = vedicIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
     out.inner = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
     const lag = E.varga(SID_ASC, n).sign; out.asc = lag * 30 + 15; out.cusps = [...Array(12)].map((_, i) => ((lag + i) % 12) * 30); out.whole = true; out.vlag = lag;
     out.caption = `${L} · whole sign from ${SIGNS[lag]}`;

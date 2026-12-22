@@ -58,18 +58,26 @@ function aiScrub(txt) {
     if (rec.date) kill.push(rec.date);
     if (rec.time) kill.push(rec.time);
     if (rec.tz) kill.push(rec.tz);
-    if (date) { try { kill.push(fdate(date, tz)); kill.push(fdt(date, tz)); } catch (e) { } }
+    // the birth moment as the birthplace's clock has it, and as the page's chosen place would show it
+    if (date) for (const z of [tz, tzOf()]) { try { kill.push(fdate(date, z)); kill.push(fdt(date, z)); } catch (e) { } }
   };
-  if (CUR) recKill(CUR, BIRTH && BIRTH.date);
+  if (CUR) recKill(CUR, BIRTH && BIRTH.date, CUR.tz);
   // The partner partnerRec() shows, read through partnerPick() (no S.partnerId write) and
   // without partnerBundle()'s chart: a scrub only reads.
   const prec = partnerPick();
   if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, prec.tz); }
-  kill.filter(Boolean).sort((a, b) => b.length - a.length).forEach(k => { s = s.split(k).join('[withheld]'); });
-  s = s.replace(/-?\d{1,3}\.\d{2,}°?\s*[NSEW]?/g, '[withheld]'); // decimal coordinates; also catches two-decimal ages and arcs
+  // A name that is only the start or middle of a longer word stays ("Ann" in "Annual"); a capital right after it, as in "AnnMoon", still counts as its end.
+  const whole = k => new RegExp((/^\p{Ll}/u.test(k) ? '(?<![\\p{L}\\p{M}])' : /^\d/.test(k) ? '(?<!\\d)' : '') + k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + (/[\p{L}\p{M}]$/u.test(k) ? '(?![\\p{Ll}\\p{M}])' : /\d$/.test(k) ? '(?!\\d)' : ''), 'gu');
+  const kills = kill.filter(Boolean).sort((a, b) => b.length - a.length).map(whole), run = () => kills.forEach(re => { s = s.replace(re, '[withheld]'); });
+  // aiSourceText marks element edges with U+200B, so a name set against its neighbour with no space is still a whole word.
+  // The second pass, with the marks gone, finds one that is split between elements.
+  run(); s = s.replace(/\u200b/g, ''); run();
+  s = s.replace(/-?\d{1,3}\.\d{2,}°?(\s*[NSEW]\b)?/g, '[withheld]'); // decimal coordinates; also catches two-decimal ages and arcs
   s = s.replace(/\b(1[89]|20|21)\d{2}-\d{2}-\d{2}\b/g, '[date withheld]');
   // Every date fdate/fdt writes ("Jul 15, 2026", "Jul 15, 2026, 3:42 PM"): a solar return or progression date gives away the birthday.
   s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}(, \d{1,2}:\d{2}\s?[AP]M)?/g, '[date withheld]');
+  // Any clock time left, the rectified birth time among them.
+  s = s.replace(/(?<!\d)\d{1,2}:\d{2}(:\d{2})?(\s?[AP]M)?(?!\d)/g, '[time withheld]');
   return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 function aiSourceText(L) {
@@ -77,6 +85,7 @@ function aiSourceText(L) {
   try { div.innerHTML = chartReading(L); } catch (e) { return ''; }
   div.querySelectorAll('svg, button, input, select, script, style, .note, .jyguess, .sealedbox, .empty, .notes').forEach(n => n.remove());
   div.querySelectorAll('h1,h2,h3,h4,p,li,div,tr,section').forEach(n => n.insertAdjacentText('afterend', '\n'));
+  div.querySelectorAll('*').forEach(n => { n.insertAdjacentText('beforebegin', '\u200b'); n.insertAdjacentText('afterend', '\u200b'); });
   return aiScrub(div.textContent.replace(/[ \t]+/g, ' '));
 }
 function aiMd(t) { return esc(t).split(/\n{2,}/).map(p => `<p>${p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>`).join(''); }
@@ -85,7 +94,7 @@ function aiPaint() { const o = document.getElementById('aiout'); if (o) o.innerH
 function aiBox(L) {
   const prov = aiProv(), P = AI_PROV[prov], src = aiSourceText(L), model = aiModel(), remembered = !!store.get(P.keyStore, ''), ml = AI.models[prov];
   if (P.list && !P.blocked && !P.custom) setTimeout(() => aiLoadModels(prov), 0);
-  let h = `<p class="small">Sends the written reading above, and nothing else, to the chosen model with your own API key (from the provider chosen below), and asks for one flowing interpretation. Your name, birth date, time, place and coordinates are never sent, and in synastry and composite neither are your partner's. Written-out dates, such as a return date or the end of a period, show as [date withheld], since they can give away the birthday; readings of timing layers are vaguer for it. The planet positions in the reading are sent, and they are the chart itself: someone with an ephemeris could work back from them to the birth date. The exact text that leaves this page is shown below.</p>`;
+  let h = `<p class="small">Sends the written reading above, and nothing else, to the chosen model with your own API key (from the provider chosen below), and asks for one flowing interpretation. Your name, birth date, time, place and coordinates are never sent, and in synastry and composite neither are your partner's. Written-out dates, such as a return date or the end of a period, show as [date withheld], and clock times as [time withheld], since they can give away the birthday; readings of timing layers are vaguer for it. The planet positions in the reading are sent, and they are the chart itself: someone with an ephemeris could work back from them to the birth date. The exact text that leaves this page is shown below.</p>`;
   h += `<div class="row"><span class="small">Provider</span>${Object.keys(AI_PROV).map(k => `<button type="button" class="chip ${k === prov ? 'on' : ''}" data-ai="prov:${k}" aria-pressed="${k === prov}">${AI_PROV[k].label}</button>`).join('')}</div>`;
   h += `<p class="tiny aiprovnote${P.blocked ? ' rose' : ''}" id="aiprovnote">${esc(P.label)}: ${esc(P.note)}</p>`;
   if (P.custom) h += `<div class="row"><label>Base URL <input type="url" id="aibase" value="${esc(store.get('aibase_custom', '') || '')}" placeholder="https://example.com/v1" spellcheck="false" maxlength="200"></label>${store.get('aibase_custom', '') && !aiBase() ? '<span class="tiny rose">The base URL must start with https:// (or http://localhost).</span>' : '<span class="tiny muted">Requests go to the base URL followed by /chat/completions and /models.</span>'}</div>`;

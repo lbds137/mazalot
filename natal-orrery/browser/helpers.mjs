@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { readFile, writeFile } from 'node:fs/promises';
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 export const PAGE = 'file://' + (process.env.ORRERY_PAGE || here('../dist/Natal_Orrery.html')); // ORRERY_PAGE: run the same tests on another build
 export const EXAMPLE = here('../example-chart.json'); // the made-up example; never test with a real person's chart
@@ -61,3 +62,12 @@ export const lowContrast = (page, scope) => page.evaluate(scope => {
   }
   return [...out];
 }, scope);
+
+// The built page with one line added inside its script's closure, so a test can call the page's own functions as window.T.
+export async function openInside(page, testInfo) {
+  const html = await readFile(fileURLToPath(PAGE), 'utf8'), end = html.lastIndexOf('})();\n</script>');
+  expect(end, 'the end of the page script').toBeGreaterThan(0);
+  const file = testInfo.outputPath('page.html');
+  await writeFile(file, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
+  await knownVisitor(page); await page.goto('file://' + file); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
+}
