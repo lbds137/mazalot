@@ -2,7 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.0.0
+
+The first release under one version number (see "Versions" in the README). It follows `v6.27+mazalot.13` and is newer than every page with a higher number: 6.27 was Nevae's own numbering, from before there was one shared source, and N in `+mazalot.N` counted the changes made here. This section holds everything since 4.43+mazalot.1; the notes below name the old numbers.
+
+New since v6.27+mazalot.13: the spoken name of a nakshatra slice says its gana and yoni, and that of an Agrippa mansion its Vedic star and the points it holds. Before, only the tooltip did.
 
 Vedic nakshatras linked to the lunar mansions (Nevae):
 

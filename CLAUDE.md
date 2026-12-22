@@ -34,5 +34,7 @@ pre-push green stamp: `cloud-test --label tests`, then `cloud-test record RUN`.
 - When the repo has an `automerge` CI job, never `gh pr merge` past it — green checks merge it.
 - `depends:` bumps for actions/deps land via Dependabot PRs; every `uses:` in a
   workflow stays SHA-pinned (`pin-actions --check`).
+- Orrery versions are `MAJOR.MINOR.PATCH`, one bump per batch of work, set in the PR that completes it and tagged once live; the rule is under
+  "Versions" in `natal-orrery/README.md`. Contributors never set the number.
 - Tracking surface is `backlog/` (backlog.md): `pnpm backlog task list` etc.
   File found work there instead of fixing silently; every task carries a priority.

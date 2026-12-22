@@ -126,5 +126,10 @@ const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].fi
 const broken = scripts.map((s, i) => { try { new vm.Script(s[2]); return ''; } catch (e) { return 'script ' + (i + 1) + ': ' + e; } }).filter(Boolean);
 check('every inline script parses', scripts.length > 0 && broken.length === 0, scripts.length + ' script(s)' + (broken.length ? ', ' + broken.join('; ') : ''));
 
+// The version is one number, MAJOR.MINOR.PATCH, written in the title and the header; the changelog's newest section is its entry.
+const newest = (/^## (.+)$/m.exec(fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'utf8')) || [])[1];
+const inTitle = (/<title>Natal Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
+check('the version is the same in the title, the header and the newest changelog section', /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && inTitle === newest, `title ${inTitle}, header ${inHeader}, changelog ${newest}`);
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

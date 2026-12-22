@@ -141,7 +141,7 @@ function starsRing(L, X, Y) {
   for (let i = 0; i < 27; i++) {
     const a0 = sidFrame(i * 40 / 3, L), a1 = a0 + 40 / 3, g = ganaOf(i);
     const fill = g === 'Rakshasa' ? 'var(--violet)' : g === 'Deva' ? 'var(--gold)' : 'var(--faint)', op = g === 'Rakshasa' ? .85 : g === 'Deva' ? .45 : .45;
-    const nmid = a0 + 20 / 3, nlk = ` data-mansidx="${mansOfNak(i)}" data-mx="${f1(X(nmid, (nk0 + nk1) / 2))}" data-my="${f1(Y(nmid, (nk0 + nk1) / 2))}" aria-label="Nakshatra ${i + 1}, ${esc(E.NAK[i])}"`;
+    const nmid = a0 + 20 / 3, nlk = ` data-mansidx="${mansOfNak(i)}" data-mx="${f1(X(nmid, (nk0 + nk1) / 2))}" data-my="${f1(Y(nmid, (nk0 + nk1) / 2))}" aria-label="Nakshatra ${i + 1}, ${esc(E.NAK[i])}, ${g === 'Manushya' ? 'Manushya, human' : g}, yoni ${YONI[i]}"`;
     s += `<path data-ring="nak:${i}" role="button" tabindex="0"${nlk} style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${g === 'Manushya' ? 'Manushya, human' : g} · yoni: ${YONI[i]}</title></path>`;
   }
   [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
@@ -149,7 +149,7 @@ function starsRing(L, X, Y) {
   for (let i = 0; i < 28; i++) {
     const a0 = fromTrop(i * 360 / 28), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
     const held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && mansionOf(NAT[id].trop) === i).map(nm);
-    const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Agrippa mansion ${i + 1}, ${esc(MANSIONS[i])}"`;
+    const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Agrippa mansion ${i + 1}, ${esc(MANSIONS[i])}, Vedic star ${nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)])}${held.length ? ', holds ' + esc(held.join(', ')) : ''}"`;
     s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${mansBoth(L) && mansDiffer() ? ' · same mansion as the manazil ring, different boundaries' : ''}${nakOfMans(i) < 0 ? ' · Vedic star: Abhijit' : ' · Vedic star: ' + esc(E.NAK[nakOfMans(i)])}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += `<text x="${f1(X(mid, (m0 + m1) / 2))}" y="${f1(Y(mid, (m0 + m1) / 2))}" font-size="7.5" font-family="var(--mono)" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--bg)' : 'var(--muted)'}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${i + 1}</text>`;
   }

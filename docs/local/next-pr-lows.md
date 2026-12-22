@@ -31,6 +31,8 @@ history is in git.)
 - PR #117 review, two lows left (the rest shipped in the next PR): the asteroids share `geoPlace` with the planets but no
   browser test checks their ring; the 3D speed test waits a fixed 1.5 s, so a runner under about 10 frames a second
   could fail it (bounds are loose; loosen or poll if it ever flakes).
+- PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
+  four tested sizes). Ruled out there: `data-manssel` leaves the Stars thread alone on purpose, as the manazil ring shows without it.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before

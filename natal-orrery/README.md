@@ -108,6 +108,16 @@ pnpm test:browser
 
 `ORRERY_PAGE=/absolute/path/page.html` runs the same tests on another build, such as an incoming version before a merge. CI runs them on every pull request.
 
+## Versions
+
+The page has one version number, `MAJOR.MINOR.PATCH`:
+
+- **MAJOR**: a chart file or saved settings that people already have stop working as they did. Rare, and only with the maintainer's OK.
+- **MINOR**: something new a reader can see or use.
+- **PATCH**: fixes only.
+
+One batch of work gets one new number, set in the pull request that completes it, by whoever lands it on `main`. A contribution leaves it alone and adds its changelog lines; two contributions can then never claim the same number. To set it, change the title in `src/index.html` and the header in `src/app/05-chrome-form-boot.js`, and give `CHANGELOG.md` a new top section with that number. `check/static.js` fails if the three differ. A change that doesn't alter the built page needs no new version. Once a version is live, its commit on `main` is tagged `natal-orrery-vMAJOR.MINOR.PATCH`.
+
 ## Not built in
 
 The page falls under the repository's licence, AGPL-3.0-only (`LICENSE` in its root).
