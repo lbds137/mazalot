@@ -29,7 +29,7 @@ test('the chart picker shows the date after a long name', async ({ page }) => {
 });
 
 test('delete asks in the page and can be declined', async ({ page }) => {
-  let dialogs = 0; page.on('dialog', d => { dialogs++; d.dismiss(); }); await openChart(page);
+  let dialogs = 0; page.on('dialog', d => { dialogs++; d.dismiss().catch(() => {}); }); await openChart(page);
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click();
   await expect(page.locator('#delno')).toBeFocused(); await page.locator('#delno').click(); await expect(page.locator('#chartsel option')).toHaveCount(1); expect(dialogs, 'native dialogs').toBe(0);
 });
@@ -97,7 +97,8 @@ for (const [tz, lat, lng] of [['Pacific/Auckland', -36.9, 174.8], ['America/Los_
   const before = await table(); expect(before).toContain('Moon');
   const file = await publicFile(page); expect(file.birth).toEqual({ date: '2001-07-15', time: null, tz, lat: Math.round(lat * 2) / 2, lng: Math.round(lng * 2) / 2 });
   expect(file.name).toBe(''); expect(file.redact).toBe(true); expect(JSON.stringify(file)).not.toContain('Made-up');
-  await importChart(page, file); await expect(page.locator('#chartsel option')).toHaveCount(2); expect(await table()).toBe(before);
+  // opening a public file switches Public mode on, so this also shows that the positions read the same in it
+  await importChart(page, file); await expect(page.locator('#chartsel option')).toHaveCount(2); expect(await page.evaluate(() => localStorage.getItem('natal-orrery.redact'))).toBe('true'); expect(await table()).toBe(before);
 });
 
 test('a public export with a birth time is written in UTC, to the second where the old offset needs it', async ({ page }) => {
@@ -105,4 +106,14 @@ test('a public export with a birth time is written in UTC, to the second where t
   for (const [birth, want] of [[{ date: '2001-07-15', time: '20:30', tz: 'America/Chicago' }, ['2001-07-16', '01:30']], [{ date: '1850-06-01', time: '12:00', tz: 'Europe/Paris' }, ['1850-06-01', '11:50:39']]]) {
     await importChart(page, madeUp(`Made-up ${birth.tz}`, { ...birth, lat: 45, lng: 0 })); const b = (await publicFile(page)).birth; expect([b.date, b.time, b.tz]).toEqual([...want, 'UTC']);
   }
+});
+
+test('a card opened from another tab goes back to it, at the same scroll', async ({ page }) => {
+  await openChart(page); const pos = page.locator('.tabs [data-tab=positions]'); await pos.click();
+  const row = page.locator('.pane tr[data-key]').last(); await row.scrollIntoViewIfNeeded(); const y = await page.evaluate(() => scrollY); await row.click();
+  const back = page.locator('.pane [data-selback]'); await expect(back).toHaveText('← Back to positions'); await back.click();
+  await expect(pos).toHaveAttribute('aria-selected', 'true'); await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, -1);
+  // Close leaves no way back; neither does opening another tab
+  await row.click(); await page.locator('.pane [data-selclose]').click(); await expect(back).toHaveCount(0); await pos.click();
+  await row.click(); await page.locator('.tabs [data-tab=aspects]').click(); await page.locator('.tabs [data-tab=inspect]').click(); await expect(back).toHaveCount(0);
 });

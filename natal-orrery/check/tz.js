@@ -32,5 +32,7 @@ check('localInput omits seconds by default', noSec === '2024-07-04T12:00', 'got 
 // the first occurrence of a repeated time reads back as the same wall clock
 const fb = localInput(new Date('2024-10-27T00:30:00Z'), 'Europe/Berlin');
 check('localInput formats a fall-back instant', fb === '2024-10-27T02:30', 'got ' + fb);
+const fb2 = localInput(new Date('2024-10-27T01:30:00Z'), 'Europe/Berlin');
+check('localInput formats the second pass of a repeated hour', fb2 === '2024-10-27T02:30', 'got ' + fb2);
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all checks passed');

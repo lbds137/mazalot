@@ -1,9 +1,10 @@
 ---
 id: TASK-22
 title: 'natal-orrery: DOM-less check tier for layer() and the AI scrub'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-21T01:22:02Z'
+updated_date: '2026-12-22T02:17:04Z'
 labels:
   - natal-orrery
   - tests
@@ -35,8 +36,16 @@ Runs in CI beside `natal-orrery-fresh`. The DOM-level keyboard-bridge tests stay
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A node check loads the chart and panel code without a browser and runs in CI
-- [ ] #2 It pins layer() under tu() for all layers, composite with no partner included, and chartToFile's public output
-- [ ] #3 It pins aiScrub's withheld fields and its read-only partner lookup
-- [ ] #4 PR #64's four scrub gaps are each pinned, and fixed where a pin fails
+- [x] #1 A node check loads the chart and panel code without a browser and runs in CI
+- [x] #2 It pins layer() under tu() for all layers, composite with no partner included, and chartToFile's public output
+- [x] #3 It pins aiScrub's withheld fields and its read-only partner lookup
+- [x] #4 PR #64's four scrub gaps are each pinned, and fixed where a pin fails
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done as Playwright tests on the real page (natal-orrery/browser/inside.spec.mjs), not a page-less Node loader: the browser job already runs in CI, and the real page needs no stand-ins. A test copy of the page exposes its own functions (openInside in browser/helpers.mjs). The runtime tests replace check/static.js sections (h) and (i).
+
+Found by the layer test and fixed: D2 to D9 showed an Ascendant and a Midheaven computed from noon when the birth time is unknown (src/app/02-layers.js). Three of PR #64's four gaps were real in the scrub, but no layer was found sending such text: bare clock times and the rectified time passed, and a short name blanked part of a longer word. Birth dates in both zones were already withheld by the general date rule; the birth zone is now passed as well.
+<!-- SECTION:NOTES:END -->

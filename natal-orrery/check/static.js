@@ -1,5 +1,5 @@
 // Static checks on the built natal orrery page: its keyboard guarantees and pinned fixes, read from the page's text,
-// since CI runs no browser. Plain node, no deps; exits nonzero on any failure.
+// so they run without a browser (browser/ holds the tests that run the page). Plain node, no deps; exits nonzero on any failure.
 // Usage: node check/static.js [path]   (default: dist/Natal_Orrery.html beside this checkout's natal-orrery/)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const file = process.argv[2] || path.join(__dirname, '..', 'dist', 'Natal_Orrery.html');
@@ -92,16 +92,7 @@ check('id="kb-hint" appears exactly once', hints === 1, hints + ' found');
 // (src/chart/chart.js builds each paran as { star, starEvt, body, ... }, with no st field)
 check("paran glyph reads pr.star.bh (not pr.st)", /\$\{pr\.star\.bh \? '✶' : '✦'\}/.test(page) && !/\bpr\.st\b/.test(page));
 
-// (h) the AI scrub withholds the partner the relationship layers show: both read partnerPick()
-// (src/app/02-layers.js), and the scrub neither saves a pick nor builds the partner's chart
-const scrubStart = page.indexOf('function aiScrub('), scrub = scrubStart >= 0 ? page.slice(scrubStart, page.indexOf('\nfunction ', scrubStart + 1)).replace(/^\s*\/\/.*$/gm, '') : '';
-check('AI scrub reads the partner through partnerPick() only', /const prec = partnerPick\(\);/.test(scrub) && !/partnerRec\(|partnerBundle\(|S\.partnerId\s*=/.test(scrub));
-check('partnerRec() picks through partnerPick()', /function partnerRec\(\) \{\s*const p = partnerPick\(\);/.test(page));
-
-// (i) a public chart file carries no name and no notes, in its contents or its file name
-// (src/app/01-state-and-chart.js chartToFile and exportCurrent; export-full keeps both)
-check('public export drops the name and every note', /name: pub \? '' : rec\.name \|\| ''/.test(page) && /if \(!pub && rec\.notes && /.test(page));
-check('public export file name leaves the chart name out', /const slug = pub \? 'chart-public' :/.test(page));
+// (h), (i): what the AI scrub withholds and what a public file leaves out run on the page itself in browser/inside.spec.mjs.
 
 // (j) a selected card carries a Back and a Close chip, wired end to end: the bar renders both, the click
 // delegate routes both and sets the back-stack, and the render restores the scroll

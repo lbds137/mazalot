@@ -4,6 +4,13 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+What the AI reading and an untimed chart show (v6.27+mazalot.6, TASK-22):
+
+- Without a birth time, the divisional charts D2 to D9 no longer show an Ascendant or a Midheaven, or list aspects to them. They were computed from noon, so they meant nothing.
+- The text sent for an AI reading now has clock times replaced with [time withheld], the rectified birth time included. No layer was found sending one; this closes the gap before one does.
+- A short name no longer blanks part of a longer word ("Ann" in "Annual").
+- The message after a public export says what the file leaves out.
+
 The interpolated Black Moon and the interpolated lunar perigee now match Swiss Ephemeris (v6.27+mazalot.5, TASK-26). Before, the page drew a straight line between the Moon's far (or near) points a month apart, which put the Black Moon up to 48′ off and the perigee up to about 8.5°. Now they are within about 2′ and 6′. The mean and true Black Moons are unchanged. A chart whose interpolated Black Moon sat near a sign or nakshatra edge may show it on the other side.
 
 A public export of a chart with no birth time keeps its time zone (v6.27+mazalot.4, TASK-29). Before, it was written as UTC, so opening the file moved the Moon by up to several degrees. Files exported before this need exporting again. Births from before standard time also keep the seconds of their old offset.
