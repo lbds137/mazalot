@@ -3,9 +3,10 @@ id: TASK-24
 title: >-
   natal-orrery: keep the asteroid data out of review diffs and rebuild-check it
   in CI
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-21T15:54:19Z'
+updated_date: '2026-12-22T02:46:44Z'
 labels:
   - natal-orrery
   - ci
@@ -23,7 +24,13 @@ The automated PR review cannot read natal-orrery/optional/Natal_Orrery-asteroids
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The review no longer lists the asteroid data file's contents as unreadable, and a PR touching only it can pass review
-- [ ] #2 A CI job rebuilds the file from the Swiss Ephemeris (ephemeris files from the ephe-ast1 branch) and fails on any difference from the committed file
-- [ ] #3 The generator lives in the repo, with its inputs and the body list documented in natal-orrery/optional/README.md
+- [x] #1 The review no longer lists the asteroid data file's contents as unreadable, and a PR touching only it can pass review
+- [x] #2 A CI job rebuilds the file from the Swiss Ephemeris (ephemeris files from the ephe-ast1 branch) and fails on any difference from the committed file
+- [x] #3 The generator lives in the repo, with its inputs and the body list documented in natal-orrery/optional/README.md
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Generator: natal-orrery/build-asteroids.py (longitudes calc_ut apparent; positions calc TT, heliocentric true). Against the file it replaces: longitudes differ by at most 1 arcsec in 100 samples across Chiron, Lilith, Kaali and Hekate, one Kaali position by 1e-4 AU, the six TNOs not at all. Likely cause (inferred): another build's delta-T table. The first sample (1800-01-01) needs the Sun just before sepl_18 begins, so the library's built-in Sun is used there; it is within 0.06 arcsec of the file's just after.
+<!-- SECTION:NOTES:END -->

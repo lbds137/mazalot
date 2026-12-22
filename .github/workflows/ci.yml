@@ -93,6 +93,30 @@ jobs:
     - name: Shakta tables are read only through lensDeity()
       run: node natal-orrery/check/lens.mjs natal-orrery/src
 
+  # The review leaves this data file's contents out of the diff it reads (claude-code-review.yml),
+  # so this job is what vouches for them.
+  natal-orrery-asteroids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.11"
+
+    - name: Build venv
+      run: python -m venv .venv
+
+    - name: Set up ephemeris files
+      run: |
+        bash .claude/cloud/setup.sh
+        bash natal-orrery/fetch-asteroid-files.sh
+
+    - name: Check the committed asteroid data rebuilds byte-identical
+      run: .venv/bin/python natal-orrery/build-asteroids.py --check
+
   # Opens the committed page in Chromium at two phone sizes, a tablet and a desktop
   # and walks every tab (natal-orrery/browser/). The source checks above never open one.
   natal-orrery-browser:

@@ -140,17 +140,21 @@ jobs:
             echo "::error::The diff could not be fetched (an API error, or the PR is over GitHub's diff size limit). Re-run the job; if it is too large, review and merge it by hand."
             exit 1
           }
-          # The natal page's dist is built only from natal-orrery/src (build.mjs inlines each
-          # include), and ci.yml's natal-orrery-fresh job fails unless a rebuild matches it, so
-          # its hunks repeat src/ changes the reviewer already sees. Its lines run past 100 KB,
-          # more than the reviewer can read, so the diff names it and leaves its hunks out.
+          # Two generated files are left out, each because a ci.yml job fails unless a rebuild
+          # matches it: the natal page's dist (natal-orrery-fresh rebuilds it from natal-orrery/src,
+          # so its hunks repeat changes the reviewer already sees) and the asteroid data
+          # (natal-orrery-asteroids rebuilds it from the Swiss Ephemeris). Their lines run past
+          # 100 KB, more than the reviewer can read, so the diff names them and leaves their hunks out.
           # Only the exact two-sided header matches: a rename to or from the path, or a path
-          # that merely starts with it, stays in. orrery/orrery.html is NOT left out: its build
-          # copies the CITIES block from the committed page instead of rebuilding it, so no CI
-          # job proves that block. A diff with lines too long to read fails closed below (the
-          # review posts nothing, and the verify step goes red).
-          awk -v h='diff --git a/natal-orrery/dist/Natal_Orrery.html b/natal-orrery/dist/Natal_Orrery.html' '
-            /^diff --git / { skip = ($0 == h); if (skip) print "# Generated file left out (natal-orrery-fresh rebuilds it from natal-orrery/src and checks it matches): natal-orrery/dist/Natal_Orrery.html" }
+          # that merely starts with it, stays in. A diff with lines too long to read fails closed
+          # below (the review posts nothing, and the verify step goes red).
+          awk '
+            BEGIN {
+              why["natal-orrery/dist/Natal_Orrery.html"] = "natal-orrery-fresh rebuilds it from natal-orrery/src and checks it matches"
+              why["natal-orrery/optional/Natal_Orrery-asteroids.js"] = "natal-orrery-asteroids rebuilds it from the Swiss Ephemeris and checks it matches; if ci.yml has no such job, say so"
+              for (f in why) left["diff --git a/" f " b/" f] = f
+            }
+            /^diff --git / { skip = ($0 in left); if (skip) print "# Generated file left out (" why[left[$0]] "): " left[$0] }
             !skip' .review-context/full.patch > .review-context/diff.patch
           rm .review-context/full.patch
           # Recent history of the changed files, from the API because the checkout holds one commit.

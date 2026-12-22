@@ -14,15 +14,9 @@ history is in git.)
   stack a label column past the edge, and `browser/map.spec.mjs` holds it): (g) two charts with the same first 17 characters
   and date look alike in the phone picker (rare).
 
-
 - PR #92 review low: `pages.yml`'s freshness step runs `git diff --exit-code` on the one dist file, while
   `natal-orrery-fresh` in `ci.yml` also checks `git status --porcelain -- natal-orrery/dist`. Harmless today (CI runs
   on the same commit); align them the next time `pages.yml` is touched.
-- TASK-25 cutover (PR #92): `.github/workflows/claude-code-review.yml` (around line 148) still has a comment about
-  `orrery/orrery.html`, which no longer exists. A PR that touches this file gets no review (the action skips itself, the
-  verify job fails by design), so it needs Lila's manual merge: ride it on the next PR that has to touch this workflow,
-  or ask her for a one-comment PR. Drop from "NOT left out" to the sentence ending "stays in." and keep the fail-closed line.
-
 - PR #87 round 2 (natal-orrery/check harness), three lows left ((a), (b) and (d) shipped with TASK-32/33):
   (c) `swe_ref.py` writes a partial set and exits 0 after a swallowed error, and `swe_moon_osc.py` never checks the
   Moshier-fallback flag; (e) `cmp.js` hardcodes the first-row date label;

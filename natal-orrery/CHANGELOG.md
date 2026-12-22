@@ -8,6 +8,8 @@ The list of crossings under the Zenith dome works from the keyboard (v6.27+mazal
 
 The custom AI address must be a plain https address, or one on this computer. One with a space, a "?" part or a name before an "@" is refused; before, it was accepted and the request failed or went somewhere unexpected.
 
+The optional asteroid file is rebuilt from the Swiss Ephemeris by a script in this repo, `build-asteroids.py`, and CI checks that the committed file matches (TASK-24). Some longitudes of Chiron, 1181 Lilith, 4227 Kaali and 100 Hekate moved by 1″; nothing else changed on the page.
+
 What the AI reading and an untimed chart show (v6.27+mazalot.6, TASK-22):
 
 - Without a birth time, the divisional charts D2 to D9 no longer show an Ascendant or a Midheaven, or list aspects to them. They were computed from noon, so they meant nothing.
