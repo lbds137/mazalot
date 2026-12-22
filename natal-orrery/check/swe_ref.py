@@ -1,5 +1,5 @@
 """Reference values from Swiss Ephemeris for checking the orrery engine.
-Usage: swe_ref.py OUT.json  -> {jd_ut: {mean, true, intp, chiron, ast}} for dates 1900-2100 every 97.3 days, plus three fixed neutral dates (2000-01-01, 2010-06-21, 2024-04-08, 12:00 UT)."""
+Usage: swe_ref.py OUT.json  -> {jd_ut: {mean, true, intp, perg, chiron, ast}} for dates 1900-2100 every 97.3 days, plus three fixed neutral dates (2000-01-01, 2010-06-21, 2024-04-08, 12:00 UT)."""
 import json, sys, os
 import swisseph as swe
 
@@ -9,7 +9,7 @@ out = {}
 jds = [swe.julday(2000, 1, 1, 12), swe.julday(2010, 6, 21, 12), swe.julday(2024, 4, 8, 12)] + [swe.julday(1900, 1, 1, 0) + 97.3 * k for k in range(751)]
 for jd in jds:
     row = {}
-    for name, body in (("mean", swe.MEAN_APOG), ("true", swe.OSCU_APOG), ("intp", swe.INTP_APOG),
+    for name, body in (("mean", swe.MEAN_APOG), ("true", swe.OSCU_APOG), ("intp", swe.INTP_APOG), ("perg", swe.INTP_PERG),
                        ("chiron", swe.CHIRON), ("ast", swe.AST_OFFSET + 1181)):
         try:
             xx, flag = swe.calc_ut(jd, body, F)
