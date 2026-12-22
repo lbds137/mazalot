@@ -26,6 +26,14 @@ history is in git.)
   behind the switch; (e) no Node pins for the
   new math (`galactic` GC longitude ≈ 266.8° at J2000, a planet node against the Swiss Ephemeris mean node, Saros
   numbers of two known eclipses incl. the bisection's member numbers against a step-back walk, `findFigures`, yoni koota).
+- PR #115 review (natal-orrery), lows: (1) the arrow-key row handler in natal-orrery/src/app/04-tabs-render-events.js lost
+  its `if (!body) return;` guard with no reason given: put it back; (2) `headOf` walks every heading for every match, fine
+  at today's pane sizes; (3) `VIEWS` in natal-orrery/src/app/01-state-and-chart.js repeats the `data-view` button list: share
+  one constant, or a new chart style is forgotten on reload; (4) no browser test for Space on an ephemeris mark, or for
+  a held Space leaving the page unscrolled.
+- PR #116 review, lows: (1) and (2) no test pins the "noon" and "local midnight" wording of the two `start`
+  descriptions, so a mistyped tool name in `_start(...)` (mcp_server.py) passes; (3) the second Pages try has no `timeout`
+  of its own, so a slow one ends as a job cancellation; (4) no lunar `alt_max=-0.6` case beside the solar one.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before
