@@ -528,6 +528,32 @@
     const tot = Math.round(norm(l) * 60) % 21600, s = Math.floor(tot / 1800);
     return String(Math.floor((tot % 1800) / 60)).padStart(2, '0') + '°' + String(tot % 60).padStart(2, '0') + '′ ' + SIGNS[s];
   };
-  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
+  // The Trutine of Hermes in Sepharial and Bailey's form. A waxing birth Moon puts the conception Moon on the birth Ascendant and the
+  // birth Moon's degree on the conception Ascendant; a waning one, the Descendant in both. The length is 273 days, changed by the birth
+  // Moon's shortest way to that angle at its mean daily motion: shorter when above the horizon and waxing or below and waning, else longer.
+  // The Moon alone fixes the moment. 'rise' is the nearest time the birth Moon's degree is on the angle; it never moves 'date'.
+  function conception(birth, lat, lng) {
+    const DAY = 864e5, RATE = 13.1764, turn = (a, b) => ((a - b + 540) % 360) - 180, moon = d => bodyEcl('Moon', d).lon;
+    const waxing = moonPhase(birth).waxing, ang = d => norm(angles(time(d), lat, lng).asc + (waxing ? 0 : 180));
+    const m0 = moon(birth), target = ang(birth), above = norm(m0 - angles(time(birth), lat, lng).asc) >= 180;
+    let t = birth.getTime() - 273 * DAY + turn(target, m0) / RATE * DAY;
+    for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY;
+    const date = new Date(t); let rise = null;
+    for (const dir of [-1, 1]) {
+      let a = t, fa = turn(ang(date), m0);
+      for (let k = 1; k <= 144; k++) { // twelve hours each way, five minutes at a time
+        const b = t + dir * k * 3e5, fb = turn(ang(new Date(b)), m0);
+        if (fa * fb <= 0 && Math.abs(fa - fb) < 90) {
+          let lo = a, hi = b, fl = fa;
+          for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2, fm = turn(ang(new Date(m)), m0); if (fl * fm <= 0) hi = m; else { lo = m; fl = fm; } }
+          if (!rise || Math.abs(lo - t) < Math.abs(rise.date - t)) rise = { date: new Date(lo), moonOff: sep(moon(new Date(lo)), target) };
+          break;
+        }
+        a = b; fa = fb;
+      }
+    }
+    return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
+  }
+  const API = { A, conception, SIGNS, NAK,NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Natal Orrery · v1.3.0</title>
+<title>Natal Orrery · v1.4.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -1191,7 +1191,33 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     const tot = Math.round(norm(l) * 60) % 21600, s = Math.floor(tot / 1800);
     return String(Math.floor((tot % 1800) / 60)).padStart(2, '0') + '°' + String(tot % 60).padStart(2, '0') + '′ ' + SIGNS[s];
   };
-  const API = { A, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
+  // The Trutine of Hermes in Sepharial and Bailey's form. A waxing birth Moon puts the conception Moon on the birth Ascendant and the
+  // birth Moon's degree on the conception Ascendant; a waning one, the Descendant in both. The length is 273 days, changed by the birth
+  // Moon's shortest way to that angle at its mean daily motion: shorter when above the horizon and waxing or below and waning, else longer.
+  // The Moon alone fixes the moment. 'rise' is the nearest time the birth Moon's degree is on the angle; it never moves 'date'.
+  function conception(birth, lat, lng) {
+    const DAY = 864e5, RATE = 13.1764, turn = (a, b) => ((a - b + 540) % 360) - 180, moon = d => bodyEcl('Moon', d).lon;
+    const waxing = moonPhase(birth).waxing, ang = d => norm(angles(time(d), lat, lng).asc + (waxing ? 0 : 180));
+    const m0 = moon(birth), target = ang(birth), above = norm(m0 - angles(time(birth), lat, lng).asc) >= 180;
+    let t = birth.getTime() - 273 * DAY + turn(target, m0) / RATE * DAY;
+    for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY;
+    const date = new Date(t); let rise = null;
+    for (const dir of [-1, 1]) {
+      let a = t, fa = turn(ang(date), m0);
+      for (let k = 1; k <= 144; k++) { // twelve hours each way, five minutes at a time
+        const b = t + dir * k * 3e5, fb = turn(ang(new Date(b)), m0);
+        if (fa * fb <= 0 && Math.abs(fa - fb) < 90) {
+          let lo = a, hi = b, fl = fa;
+          for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2, fm = turn(ang(new Date(m)), m0); if (fl * fm <= 0) hi = m; else { lo = m; fl = fm; } }
+          if (!rise || Math.abs(lo - t) < Math.abs(rise.date - t)) rise = { date: new Date(lo), moonOff: sep(moon(new Date(lo)), target) };
+          break;
+        }
+        a = b; fa = fb;
+      }
+    }
+    return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
+  }
+  const API = { A, conception, SIGNS, NAK,NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -1299,6 +1325,7 @@ Object.assign(METHOD_SRC, {
   tibetan: [['classical text', 'the nag rtsis (elemental) calculations of the Tibetan almanacs (lo tho)'], ['modern author', 'Philippe Cornu, Tibetan Astrology (1997); Men-Tsee-Khang almanac tables for la, sok, lu, wang and lungta']],
   maya: [['classical text', 'Dresden Codex and Classic-period inscriptions (the 260-day count, Haab\' and Long Count)'], ['modern author', 'J. T. Goodman (1905), J. Martínez Hernández (1926), J. E. S. Thompson (1927, 1935), the GMT correlation; F. Lounsbury on 584285'], ['software convention', 'Julian Day Number arithmetic']],
   gates: [['classical text', 'Inanna\'s descent to the nether world, ETCSL 1.4.1 (Sumerian); Descent of Ishtar to the Netherworld (Akkadian)'], ['modern author', 'Diane Wolkstein and Samuel Noah Kramer, Inanna, Queen of Heaven and Earth (1983)'], ['this tool\'s interpretation', 'the pairing of the gates with the planets in Chaldean order and of Ereshkigal with the IC']],
+  adhana: [['classical text', 'the Trutine of Hermes, linked to aphorism 51 of the Centiloquium ascribed to Ptolemy'], ['modern author', 'Sepharial and E. H. Bailey, The Prenatal Epoch (the 273 days, longer or shorter by the Moon\'s light and horizon)'], ['this tool\'s interpretation', 'the Moon alone sets the moment, and the two weeks either side']],
   cooc: [['classical text', 'Brihat Parashara Hora Shastra, ch. 6-7, the divisional charts'], ['software convention', 'the divisional formulas already used by this page\'s varga layers']],
   anglelock: [['modern author', 'synastry practice of angle-to-angle and planet-to-angle contacts'], ['this tool\'s interpretation', 'the 3° orb and conjunction only']],
   patterns: [['software convention', 'aspect-pattern names (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium)'], ['this tool\'s interpretation', 'orbs and detection']],
@@ -3320,7 +3347,7 @@ const FIND_TOPICS = {
   world: 'world traditions chinese tibetan maya arabic egyptian babylonian',
   reading: 'written reading interpretation ai reading text',
   sudarsana: 'sudarshana chakra three rings lagna moon sun agreement', ashtaka: 'ashtakavarga bindus sarva points', sbc: 'sarvatobhadra chakra vedha special stars star goddess',
-  kota: 'kota chakra fort stambha svami pala', arudha: 'arudha padas special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
+  kota: 'kota chakra fort stambha svami pala', adhana: 'conception chart adhana trutine of hermes prenatal epoch estimate', arudha: 'arudha padas 12th from arudha lagna ketu special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
   trident: 'shoola kalanala trident kali', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
   shadbala: 'shadbala strength rupas', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',
@@ -4562,19 +4589,20 @@ function kotaPane() {
 // ----- 5. Arudhas and special lagnas -----
 const ARUDHA_NAME = ['Arudha lagna (AL)', 'Dhana pada (A2)', 'Vikrama pada (A3)', 'Sukha pada (A4)', 'Mantra pada (A5)', 'Roga pada (A6)', 'Dara pada (A7)', 'Mrityu pada (A8)', 'Bhagya pada (A9)', 'Rajya pada (A10)', 'Labha pada (A11)', 'Upapada (UL)'];
 const ARUDHA_SENSE = ['the image the world holds of you', 'how wealth shows', 'courage and reach as seen', 'home and comforts as seen', 'mantra, children and learning as seen', 'enemies and illness as seen', 'the partner and trade as seen', 'crises and the hidden as seen', 'fortune and teachers as seen', 'the visible work', 'gains and circle as seen', 'the marriage and its vows'];
-function signLord(sg) {
+// N: the birth points to read, so the same count can be made with the other version of the nodes
+function signLord(sg, N = NAT) {
   if (sg === 7 || sg === 10) { // Scorpio and Aquarius have two lords: take the stronger
-    const a = sg === 7 ? 'mars' : 'saturn', b = sg === 7 ? 'snode_true' : 'node_true', inS = id => signOfSid(NAT[id].sid) === sg;
+    const a = sg === 7 ? 'mars' : 'saturn', b = sg === 7 ? 'snode_true' : 'node_true', inS = id => signOfSid(N[id].sid) === sg;
     if (inS(a) && !inS(b)) return b; if (inS(b) && !inS(a)) return a;
-    const with_ = id => JY_PL.filter(o => o !== id && signOfSid(NAT[o].sid) === signOfSid(NAT[id].sid)).length;
+    const with_ = id => JY_PL.filter(o => o !== id && signOfSid(N[o].sid) === signOfSid(N[id].sid)).length;
     return with_(b) > with_(a) ? b : a;
   }
   return RULER[sg];
 }
-function arudhas() {
-  const lag = signOfSid(NAT.asc.sid);
+function arudhas(N = NAT) {
+  const lag = signOfSid(N.asc.sid);
   return [...Array(12)].map((_, i) => {
-    const hs = (lag + i) % 12, lord = signLord(hs), ls = signOfSid(NAT[lord].sid), n = (ls - hs + 12) % 12;
+    const hs = (lag + i) % 12, lord = signLord(hs, N), ls = signOfSid(N[lord].sid), n = (ls - hs + 12) % 12;
     let a = (ls + n) % 12, ex = false;
     if (a === hs || a === (hs + 6) % 12) { a = (a + 9) % 12; ex = true; }
     return { h: i + 1, hs, lord, ls, a, ex, house: (a - lag + 12) % 12 + 1 };
@@ -4602,6 +4630,20 @@ function specialLagnas() {
   } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });
   return out.map(x => Object.assign(x, { sign: x.lon != null ? signOfSid(x.lon) : x.sign }));
 }
+// the 12th sign from the arudha lagna: what stands there, and where the count without the exception would have put the AL
+function arudha12(N = NAT) {
+  const x = arudhas(N)[0], sg = (x.a + 11) % 12, plain = (2 * x.ls - x.hs + 12) % 12;
+  return { al: x.a, ex: x.ex, onLagna: plain === x.hs, plain, sg, in: JY_PL.filter(id => signOfSid(N[id].sid) === sg) };
+}
+function arudha12Html() {
+  const x = arudha12(), y = arudha12({ ...NAT, node_true: NAT.node_mean, snode_true: NAT.snode_mean }), ketu = v => v.in.includes('snode_true');
+  const names = v => v.in.map(id => ({ node_true: 'Rahu', snode_true: 'Ketu' }[id] || esc(nm(id)))).join(', ') || 'no planet';
+  let h = `<h4>12th from the arudha lagna</h4><p><strong>${SIGNS[x.sg]}</strong> is 12th from the AL in ${SIGNS[x.al]}. In it: <strong>${names(x)}</strong>.${ketu(x) ? ' ' + tag('Ketu is here', 's') : ''}</p>`;
+  h += `<p class="small">Some Jaimini readers take this sign as what falls away from the public self.</p>`;
+  h += `<p class="small"><b>Rule used:</b> ${x.ex ? `counted plainly, the AL falls in ${x.onLagna ? 'the lagna itself' : 'the 7th from the lagna'} (${SIGNS[x.plain]}), so the usual exception moves it to the 10th from there, ${SIGNS[x.al]}. Without the exception this sign would be ${SIGNS[(x.plain + 11) % 12]}.` : 'the plain count, from the lagna to its lord and the same distance again. The usual exception (an AL in the lagna or the 7th moves to the 10th from there) was not needed.'}</p>`;
+  h += `<p class="small"><b>Nodes:</b> ${x.sg === y.sg && x.in.join() === y.in.join() ? 'the true and the mean node give the same answer.' : `this is with the ${nodeWord()} node. With the ${nodeOther()} node it would be ${SIGNS[y.sg]}, 12th from the AL in ${SIGNS[y.al]}, with ${names(y)} in it.${ketu(x) !== ketu(y) ? ` The two disagree about Ketu: only the ${ketu(x) ? nodeWord() : nodeOther()} node puts Ketu there.` : ''}`}</p>`;
+  return h;
+}
 function arudhaPane() {
   if (tu()) return jyNeedTime('Arudhas and special lagnas');
   const AR = arudhas(), lag = signOfSid(NAT.asc.sid), occ = sg => JY_PL.filter(id => signOfSid(NAT[id].sid) === sg).map(id => esc(nm(id))).join(', ');
@@ -4609,6 +4651,7 @@ function arudhaPane() {
   let h = `<p class="lead">An arudha is the image of a house: what the world sees of it, as against what it is. Count from the house to its lord, then the same distance again.</p>`;
   h += southGrid(grid.map(x => x || ''), { label: 'Arudha padas by sign', center: 'Arudha padas', center2: 'sidereal, whole sign', house: i => 'H' + ((i - lag + 12) % 12 + 1), sub: i => JY_PL.filter(id => signOfSid(NAT[id].sid) === i).map(id => JY_SHORT[id]).join(' '), cls: (v, i) => /AL|UL/.test(grid[i]) ? 'hi' : '' }).replace(/class="jybig">/g, 'class="jybig jymid">');
   h += table(['Pada', 'Of house', 'Lord', 'Falls in', 'House', 'Planets there', 'Reads as'], AR.map(x => tr([`<strong>${ARUDHA_NAME[x.h - 1]}</strong>`, `${x.h} (${SIGNS[x.hs]})`, `${esc(nm(x.lord))} in ${SIGNS[x.ls]}`, `${SIGNS[x.a]}${x.ex ? ' <span class="tiny">(moved to the 10th: it fell on the house or its 7th)</span>' : ''}`, x.house, occ(x.a) || '—', ARUDHA_SENSE[x.h - 1]])));
+  h += arudha12Html();
   const SL = specialLagnas();
   h += `<h4>Special lagnas</h4>` + table(['Lagna', 'Position', 'House', 'Reads as', 'How'], SL.map(x => tr([`<strong>${x.n}</strong>`, x.lon != null ? sidLabel(x.lon) : x.sign != null ? SIGNS[x.sign] : '—', x.sign != null ? (x.sign - lag + 12) % 12 + 1 : '—', x.sense, `<span class="tiny">${esc(x.why)}</span>`])));
   h += GUESS_S('arudha', 'Scorpio and Aquarius take the stronger of their two lords (Mars or Ketu, Saturn or Rahu) by the simplest test: the lord not sitting in the sign, then the one with more company. Sunrise is the Sun\'s upper limb at the birthplace with refraction. Varnada and pranapada lagna are not added yet.');
@@ -6751,6 +6794,33 @@ function tpPane() {
   return box('Tithi Pravesha', h);
 }
 JY_SUBS.push(['tithipravesha', 'Tithi Pravesha']); JY_EXTRA.tithipravesha = tpPane;
+// ---------- the conception chart (adhana) by the Trutine of Hermes: an estimate ----------
+// The Moon alone fixes the moment (E.conception). The Moon and the rising degree are the rule's own input, so the panel
+// gives no sign, nakshatra or gana for them.
+const ADHANA_PL = ['saturn', 'jupiter', 'node_true', 'snode_true', 'mars', 'sun', 'venus', 'mercury'], ADHANA_SPREAD = 14;
+function adhanaData() {
+  return jyMemo('adhana', '', () => { // holds node places: setNode empties JY_CACHE
+    const c = E.conception(BIRTH.date, BIRTH.lat, BIRTH.lng), C = v5Chart(c.date, BIRTH.lat, BIRTH.lng);
+    const signs = id => { const out = []; for (let n = -ADHANA_SPREAD; n <= ADHANA_SPREAD; n++) { const s = signOfSid(jySid(id, new Date(c.date.getTime() + n * 864e5))); if (!out.includes(s)) out.push(s); } return out; };
+    return { c, rows: ADHANA_PL.map(id => ({ id, sid: C[id].sid, retro: C[id].retro && !id.includes('node'), signs: signs(id) })) };
+  });
+}
+function adhanaPane() {
+  if (tu()) return jyNeedTime('Conception chart (estimate)');
+  const { c, rows } = adhanaData(), ang = c.waxing ? 'Ascendant' : 'Descendant', hrs = c.rise ? Math.abs(c.rise.date - c.date) / 3600e3 : 0;
+  let h = `<p class="lead">${tag('Estimate', 's')} An old Western rule, the Trutine of Hermes, works back from the birth chart to a conception date. Real pregnancies vary by weeks, so the date is a guess, not a record.</p>`;
+  h += `<div class="kv"><div><b>Estimated date</b><span>around ${fdate(c.date, PLACES.birth ? PLACES.birth.tz : undefined)}</span></div><div><b>Before birth</b><span>about ${Math.round(c.days)} days (the rule starts from 273)</span></div><div><b>Birth Moon</b><span>${c.waxing ? 'waxing' : 'waning'} and ${c.above ? 'above' : 'below'} the horizon, so ${c.waxing === c.above ? 'less' : 'more'} than 273 days</span></div></div>`;
+  h += `<h4>How well the two conditions are met</h4>` + table(['Condition', 'Off by'], [
+    tr([`The conception Moon stands on the birth ${ang}`, `${orbSec(c.moonOff)} (this sets the date)`]),
+    tr([`The birth Moon's degree is on the conception ${ang}`, `${orbSec(c.degOff)} at that moment`])]);
+  h += `<p class="small">The two can rarely be exact together. ${c.rise ? `The birth Moon's degree reaches the ${ang} ${hrs < 1 ? Math.round(hrs * 60) + ' minutes' : hrs.toFixed(1) + ' hours'} ${c.rise.date < c.date ? 'earlier' : 'later'}, but by then the Moon would be ${orbSec(c.rise.moonOff)} from its place. So the page keeps the Moon and leaves the second condition open.` : `At this latitude the birth Moon's degree does not reach the ${ang} within twelve hours of that moment.`}</p>`;
+  h += v5Need('The Moon and the rising sign of this chart come from the birth chart by the rule itself. They tell you nothing new, so their sign, nakshatra and gana are not shown.');
+  h += `<h4>The planets around that date</h4>` + table(['Graha', 'On the estimated date', 'Two weeks either side'], rows.map(x => tr([esc(nm(x.id)) + (x.retro ? ' ℞' : ''), posShort(x.sid), x.signs.length === 1 ? `stays in ${SIGNS[x.signs[0]]}` : `not settled: ${x.signs.map(s => SIGNS[s]).join(' or ')}`])));
+  h += `<p class="small">Only the slow ones (Saturn, Jupiter and the two nodes, Rahu and Ketu) mean much here. If the date is a few days out, the others have moved by degrees, or into another sign.</p>`;
+  h += GUESS_S('adhana', 'This is the Western (Hermetic) rule, not the one in Varahamihira\'s Brihat Jataka, which has its own chapter on conception. A waxing birth Moon puts the conception Moon on the birth Ascendant, a waning one on the Descendant. The count starts at 273 days and changes by one day for each 13°11′ between the birth Moon and that angle: shorter when the Moon is above the horizon and waxing or below and waning, longer in the other two cases. The moment used is the Moon\'s passage over the angle nearest to that day. Bailey\'s irregular epochs, which shift the count by two weeks, are left out. The place of conception is not known, so the rising degree is worked out for the birthplace; the date does not depend on it. Positions are sidereal (Lahiri).');
+  return box('Conception chart (estimate)', h);
+}
+JY_SUBS.push(['adhana', 'Conception (estimate)']); JY_EXTRA.adhana = adhanaPane;
 // ---------- v5 item 6: Kalachakra chart and (optional) Kalachakra dasha, Parashara method ----------
 const KC_GROUPS = [[0, 2, 6, 8, 12, 14, 18, 20, 24], [1, 7, 13, 19, 25, 26], [3, 9, 15, 21], [4, 5, 10, 11, 16, 17, 22, 23]];
 const KC_ROWS = [
@@ -7769,7 +7839,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.3.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.4.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

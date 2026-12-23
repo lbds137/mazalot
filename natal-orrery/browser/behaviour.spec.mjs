@@ -385,3 +385,33 @@ test('on a short window the wheel starts at its top at Fit, also after zooming',
   await page.locator('[data-zoom="1"]').click(); expect((await top()).y, 'zoomed, it starts near the middle').toBeGreaterThan(0);
   await page.locator('[data-zoom="0"]').click(); expect((await top()).y).toBe(0);
 });
+
+// Expected signs worked out by a separate count, not read off the page
+const openJyotish = async (page, date, time, sub, at = { tz: 'UTC', lat: 10, lng: 0 }) => {
+  await importChart(page, madeUp(`Made-up ${date} ${time || 'untimed'}`, { date, time, ...at, place: 'Made-up place' }));
+  await page.locator('.tabs [data-tab=jyotish]').click(); await page.locator(`.pane [data-jsub=${sub}]`).click(); return page.locator('.pane');
+};
+test('the 12th from the arudha lagna: the exception, Ketu, and the two versions of the nodes', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  let p = await openJyotish(page, '1990-01-02', '17:12', 'arudha');
+  await expect(p).toContainText('Cancer is 12th from the AL in Leo. In it: Ketu. Ketu is here'); await expect(p).toContainText('was not needed'); await expect(p).toContainText('the true and the mean node give the same answer');
+  p = await openJyotish(page, '1990-01-01', '12:00', 'arudha');
+  await expect(p).toContainText('Taurus is 12th from the AL in Gemini. In it: no planet.'); await expect(p).not.toContainText('Ketu is here'); await expect(p).toContainText('the 7th from the lagna (Virgo), so the usual exception moves it to the 10th from there, Gemini. Without the exception this sign would be Leo.');
+  p = await openJyotish(page, '1992-10-11', '06:54', 'arudha');
+  await expect(p).toContainText('Gemini is 12th from the AL in Cancer. In it: Mars.'); await expect(p).toContainText('the lagna itself (Libra)'); await expect(p).toContainText('only the mean node puts Ketu there');
+  // the node can be the arudha lagna's own lord, and then the sign itself changes
+  p = await openJyotish(page, '1992-10-14', '15:12', 'arudha');
+  await expect(p).toContainText('Aries is 12th from the AL in Taurus. In it: no planet.'); await expect(p).toContainText('With the mean node it would be Scorpio, 12th from the AL in Sagittarius, with Venus in it.');
+  await page.locator('.tabs [data-tab=positions]').click(); await page.locator('.pane [data-node=mean]').click(); await page.locator('.tabs [data-tab=jyotish]').click();
+  await expect(p).toContainText('Scorpio is 12th from the AL in Sagittarius. In it: Venus.'); await expect(p).toContainText('With the true node it would be Aries');
+});
+test('the conception estimate keeps the Moon, reports both conditions and claims nothing for the Moon or the rising sign', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  const p = await openJyotish(page, '2001-07-15', '14:30', 'adhana', { tz: 'America/Chicago', lat: 41.8781, lng: -87.6298 });
+  await expect(p).toContainText('Estimate'); await expect(p).toContainText(/about 2[5-9]\d days/); await expect(p).toContainText('0°00′00″ (this sets the date)'); await expect(p).toContainText(/\d+°\d\d′\d\d″ at that moment/);
+  await expect(p).toContainText('Brihat Jataka'); await expect(p).toContainText('Hermetic');
+  const graha = await p.locator('table').last().locator('tbody tr td:first-child').allInnerTexts(); expect(graha).toHaveLength(8); expect(graha.join(' ')).not.toMatch(/Moon|Ascendant|Lagna/);
+  expect(await p.locator('table').last().locator('tbody tr').first().innerText()).toMatch(/Saturn[\s\S]*stays in/);
+  // no birth time: the note, and no date
+  const q = await openJyotish(page, '2001-07-15', null, 'adhana'); await expect(q).toContainText('needs the birth time'); await expect(q).not.toContainText('Estimated date');
+});

@@ -15,7 +15,7 @@ const FIND_TOPICS = {
   world: 'world traditions chinese tibetan maya arabic egyptian babylonian',
   reading: 'written reading interpretation ai reading text',
   sudarsana: 'sudarshana chakra three rings lagna moon sun agreement', ashtaka: 'ashtakavarga bindus sarva points', sbc: 'sarvatobhadra chakra vedha special stars star goddess',
-  kota: 'kota chakra fort stambha svami pala', arudha: 'arudha padas special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
+  kota: 'kota chakra fort stambha svami pala', adhana: 'conception chart adhana trutine of hermes prenatal epoch estimate', arudha: 'arudha padas 12th from arudha lagna ketu special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
   trident: 'shoola kalanala trident kali', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
   shadbala: 'shadbala strength rupas', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',

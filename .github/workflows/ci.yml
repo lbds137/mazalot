@@ -96,6 +96,9 @@ jobs:
     - name: Galactic points, planet nodes, aspect figures and yoni koota
       run: node natal-orrery/check/points.js
 
+    - name: Conception estimate (the Trutine of Hermes on made-up births)
+      run: node natal-orrery/check/conception.js
+
     - name: The accuracy check fails when it should
       run: node natal-orrery/check/cmp-gate.js
 
