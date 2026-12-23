@@ -18,7 +18,7 @@ try {
       #card h1{font:700 104px/.95 var(--serif);margin:0 0 28px} #card h1 span{color:var(--gold)}
       #card p{font:400 31px/1.4 var(--sans);margin:0;color:var(--text)} #card .t{flex:1}
       #card svg{width:582px;height:582px;flex:none}</style>
-      <div class="t"><h1>Natal<br><span>Orrery</span></h1><p>Western and Vedic birth charts, drawn in your browser</p></div>`;
+      <div class="t"><h1>Mazalot<br><span>Orrery</span></h1><p>Western and Vedic birth charts, drawn in your browser</p></div>`;
     card.id = 'card'; card.append(wheel); document.body.append(card);
     await document.fonts.ready;
   });

@@ -30,9 +30,9 @@ BODIES = [
     ('orcus', AST + 90482, 'Orcus', '90482 Orcus', 10, None, None),
     ('quaoar', AST + 50000, 'Quaoar', '50000 Quaoar', 10, None, None),
 ]
-HEAD = '''/* Natal Orrery asteroid data: Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea, Makemake, Orcus and Quaoar, 1800-2099.
+HEAD = '''/* Mazalot Orrery asteroid data: Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea, Makemake, Orcus and Quaoar, 1800-2099.
    Derived from the Swiss Ephemeris (Astrodienst AG). Licence: GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence.
-   Optional: put this file beside the Natal Orrery page, or load it from the page. */
+   Optional: put this file beside the Mazalot Orrery page, or load it from the page. */
 '''
 
 

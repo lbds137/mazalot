@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.8.0
+
+- The page is now called Mazalot Orrery (it was Natal Orrery): in the header, the browser tab and the link preview, whose picture is redrawn. Saved charts and settings are kept, and the file is still `Natal_Orrery.html`.
+
 ## 1.7.1
 
 - All text now meets WCAG AA contrast (4.5:1, or 3:1 for large text) in both themes, in every section, chart style and layer. In the light theme teal, gold, the four element colours and the faint grey are darker; teal was as low as 2.9:1. In the dark theme the two greys are slightly lighter. The strongest cells of the varga pairs table are less yellow, and the names of the gana bar, the signs on the diamond and the constellation names are easier to read. The one exception is a wheel point that a thread filter dims on purpose.

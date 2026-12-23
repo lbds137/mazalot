@@ -1,4 +1,4 @@
-// Static checks on the built natal orrery page: its keyboard guarantees and pinned fixes, read from the page's text,
+// Static checks on the built Mazalot Orrery page: its keyboard guarantees and pinned fixes, read from the page's text,
 // so they run without a browser (browser/ holds the tests that run the page). Plain node, no deps; exits nonzero on any failure.
 // Usage: node check/static.js [path]   (default: dist/Natal_Orrery.html beside this checkout's natal-orrery/)
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -129,7 +129,7 @@ check('every inline script parses', scripts.length > 0 && broken.length === 0, s
 // The version is one number, MAJOR.MINOR.PATCH, written in the title and the header; the changelog's newest numbered section is
 // its entry, under an optional "Unreleased" one. Another build (a path was given) has its own changelog, so only the page is read.
 const heads = [...fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'utf8').matchAll(/^## (.+)$/gm)].map(m => m[1]), newest = heads[0] === 'Unreleased' ? heads[1] : heads[0], own = !process.argv[2];
-const inTitle = (/<title>Natal Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
+const inTitle = (/<title>Mazalot Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
 check('the version is the same in the title and the header' + (own ? ', and in the newest numbered changelog section' : ''), /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && (!own || inTitle === newest), `title ${inTitle}, header ${inHeader}${own ? ', changelog ' + newest : ''}`);
 
 // The link preview: chat apps read these tags from the page and fetch the picture from the site, where pages.yml puts social/card.png.
@@ -137,6 +137,7 @@ if (own) {
   const tag = n => (new RegExp(`<meta (?:property|name)="${n}" content="([^"]+)">`).exec(page) || [])[1];
   const png = fs.readFileSync(path.join(__dirname, '..', 'social', 'card.png')), isPng = png.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', size = png.readUInt32BE(16) + 'x' + png.readUInt32BE(20);
   check('the link preview has its text, and its picture is the size the tags say', !!tag('og:title') && !!tag('og:description') && tag('og:description') === tag('description') && tag('og:image') === tag('og:url') + 'card.png' && isPng && size === tag('og:image:width') + 'x' + tag('og:image:height'), `picture ${size}`);
+  check('the header and the link preview use the name in the title', page.includes('<h1>Mazalot <span>Orrery</span>') && tag('og:title') === 'Mazalot Orrery' && !page.includes('Natal Orrery'));
 }
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }

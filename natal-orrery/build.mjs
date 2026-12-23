@@ -1,4 +1,4 @@
-// Builds the single-file Natal Orrery page from src/.
+// Builds the single-file Mazalot Orrery page from src/.
 // No dependencies. Usage: node build.mjs [output path]   (default: dist/Natal_Orrery.html)
 // src/index.html is the page skeleton; each {{include:path}} is replaced by that file from src/, byte for byte.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

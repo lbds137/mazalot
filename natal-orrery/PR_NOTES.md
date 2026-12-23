@@ -1,4 +1,4 @@
-# Natal Orrery
+# Mazalot Orrery
 
 A natal chart and sky explorer that runs as one self-contained HTML file. It works offline with no install, and it makes no network requests unless the reader asks for an AI reading.
 

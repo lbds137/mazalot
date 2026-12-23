@@ -1,4 +1,4 @@
-# Natal Orrery
+# Mazalot Orrery
 
 One self-contained page, `dist/Natal_Orrery.html`: open it in a browser, enter birth data, and it draws the chart wheel with its layers (tropical, sidereal, draconic, divisional charts, transits, progressions, solar return) and the panels around it. The place search and the chart maths run in the page, offline. The one thing that talks to the network is the optional AI reading, which sends the reading text and your API key to the provider you pick. This file describes how the page behaves; each statement was checked against the source in this folder.
 
