@@ -1,9 +1,10 @@
 ---
 id: TASK-40
 title: 'natal-orrery: teal text is below AA contrast in the light theme'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23T21:40:57Z'
+updated_date: '2026-12-23T22:10:47Z'
 labels: []
 dependencies: []
 priority: low
@@ -18,5 +19,11 @@ The light theme's --teal (#0f8f7a, src/styles/app.css) on the panel colour (#fff
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every text use of teal in the light theme is at least 4.5:1, measured
+- [x] #1 Every text use of teal in the light theme is at least 4.5:1, measured
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Swept all text in both themes, not only teal: natal-orrery 1.7.1, pinned by natal-orrery/browser/contrast.spec.mjs.
+<!-- SECTION:NOTES:END -->

@@ -186,7 +186,7 @@ function starsRing(L, X, Y) {
       const p0x = X(a0, rMid), p0y = Y(a0, rMid), p1x = X(a1, rMid), p1y = Y(a1, rMid);
       s += `<path data-ring="const:${c.idx}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, c0, c1)}" fill="${zi % 2 ? 'color-mix(in srgb, var(--gold) 11%, var(--panel2))' : 'color-mix(in srgb, var(--blue) 9%, var(--panel))'}" stroke="var(--line2)" stroke-width=".7"${SL('const', c.idx)}><title>${esc(c.n)} (${esc(c.a)}) · ${esc(c.nt)} · ${posShort(c.s0)} to ${posShort(c.s1)}</title></path>`;
       s += `<path id="${pid}" d="${up ? `M${f1(p1x)} ${f1(p1y)} A${rMid} ${rMid} 0 0 1 ${f1(p0x)} ${f1(p0y)}` : `M${f1(p0x)} ${f1(p0y)} A${rMid} ${rMid} 0 0 0 ${f1(p1x)} ${f1(p1y)}`}" fill="none" pointer-events="none"/>`;
-      s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" opacity=".92" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
+      s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
   }
   // the birth points: short ticks just outside the edges of both rings, so that no line runs through a name
@@ -453,7 +453,7 @@ function diamondSVG(L) {
     s += `<polygon ${L.whole ? `class="hn" data-house="${house}" role="button" tabindex="0" aria-label="House ${house}"` : ''} points="${verts.map(v => v.join(',')).join(' ')}" fill="${selH ? 'color-mix(in srgb, var(--gold) 12%, var(--panel))' : i % 3 === 0 ? 'var(--panel2)' : 'var(--panel)'}" stroke="var(--gold2)" stroke-width="1" style="${L.whole ? 'cursor:pointer' : ''}"/>`;
     const lx = inner[0] + (cen[0] - inner[0]) * (hh.length === 5 ? .2 : .32), ly = inner[1] + (cen[1] - inner[1]) * (hh.length === 5 ? .2 : .32);
     s += `<text x="${f1(lx)}" y="${f1(ly)}" fill="var(--${el})" font-size="13" font-family="var(--mono)" font-weight="700" text-anchor="middle" dominant-baseline="central" pointer-events="none">${sign + 1}</text>`;
-    s += `<text x="${f1(lx)}" y="${f1(ly + 14)}" fill="var(--${el})" font-size="11" text-anchor="middle" dominant-baseline="central" pointer-events="none" opacity=".8">${SG[sign]}︎</text>`;
+    s += `<text x="${f1(lx)}" y="${f1(ly + 14)}" fill="var(--${el})" font-size="11" text-anchor="middle" dominant-baseline="central" pointer-events="none">${SG[sign]}︎</text>`;
     const inHouse = ring.filter(p => p.id !== 'asc' && Math.floor(E.norm(p.lon) / 30) === sign);
     const per = hh.length === 5 ? 4 : 3, gapX = 34, gapY = 34, rows = Math.ceil(inHouse.length / per);
     // triangles: shift points from the centroid toward the wide side

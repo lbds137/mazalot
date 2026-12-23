@@ -75,3 +75,37 @@ export async function openInside(page) {
   await serve(page, html.slice(0, end) + 'window.T = { S, CHARTS, LAYERS, layer, setNode, partnerBundle, ephSamples, flagScan, jySid, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, ord, aiBase, V5, E, get NAT() { return NAT; }, get CUR() { return CUR; }, get BIRTH() { return BIRTH; } };\n' + html.slice(end));
   await knownVisitor(page); await page.goto(PAGE); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
 }
+
+// Every piece of text on the page as it stands that is under AA: 4.5:1, or 3:1 for large text and for the ■ and ━ of a colour key.
+// A diagram's text is measured on the shapes painted under its middle, with every opacity counted. Left out: the wheel points that a
+// thread filter dims on purpose (Positions lists them at full strength), disabled controls, and the map's labels (map.spec.mjs has them).
+export const lowText = page => page.evaluate(() => {
+  const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), known = {};
+  const rgba = c => known[c] ??= (cv.clearRect(0, 0, 1, 1), cv.fillStyle = c, cv.fillRect(0, 0, 1, 1), (d => [d[0], d[1], d[2], d[3] / 255])(cv.getImageData(0, 0, 1, 1).data));
+  const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), faded = (c, o) => [c[0], c[1], c[2], c[3] * o];
+  const lum = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const ground = e => { const st = []; for (let p = e; p; p = p.parentElement) st.push(rgba(getComputedStyle(p).backgroundColor)); return st.reverse().reduce((b, c) => over(c, b), [255, 255, 255, 1]); };
+  const opacity = (e, end) => { let o = 1; for (let p = e; p && p !== end; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; };
+  const shapes = new Map(), low = new Set(); let n = 0;
+  for (const e of document.querySelectorAll('body *')) {
+    const own = [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join('').trim(), r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    if (!own || !r.width || !r.height || cs.visibility === 'hidden' || e.closest('script,style,title,defs,option,.sr,.imp-offscreen,#kb-hint,:disabled,.acgmap,.pt[opacity="0.3"]')) continue;
+    const svg = e.closest('svg'); let bg = ground(svg || e), fg = rgba(svg ? cs.fill : cs.color), size = parseFloat(cs.fontSize);
+    if (svg) {
+      if (cs.fill === 'none' || !fg[3]) continue; fg = faded(fg, +cs.fillOpacity);
+      if (svg.viewBox.baseVal?.width) size *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      if (!shapes.has(svg)) shapes.set(svg, [...svg.querySelectorAll('path,circle,rect,ellipse,polygon')].filter(s => !s.closest('defs,clipPath,mask')));
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      for (const s of shapes.get(svg)) {
+        if (!(s.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+        const b = s.getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top || y > b.bottom) continue;
+        const c = getComputedStyle(s); if (c.fill === 'none' || c.fill.startsWith('url') || c.visibility === 'hidden' || !s.isPointInFill(new DOMPoint(x, y).matrixTransform(s.getScreenCTM().inverse()))) continue;
+        bg = over(faded(rgba(c.fill), +c.fillOpacity * opacity(s, svg)), bg);
+      }
+    }
+    n++; const t = ratio(over(faded(fg, opacity(e)), bg), bg), key = /^[■━]+$/.test(own);
+    if (t < (key || size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700) ? 3 : 4.5)) low.add(`${t.toFixed(2)}:1 ${e.tagName.toLowerCase()}.${e.getAttribute('class') || ''} "${own.slice(0, 24)}"`);
+  }
+  return { n, low: [...low] };
+});
