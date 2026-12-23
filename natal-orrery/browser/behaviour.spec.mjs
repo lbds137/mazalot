@@ -268,26 +268,49 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
   expect(lines).toBeGreaterThan(0); expect(over).toEqual([]);
 });
 
-test('the nakshatra sphere in Orrery 3D shows each gana by a letter, and leaves out letters that would lie on each other', async ({ page }) => {
+test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of planets, text and other letters', async ({ page }) => {
+  test.setTimeout(90000);
   await page.addInitScript(() => {
-    window.text3d = []; const p = CanvasRenderingContext2D.prototype, clear = p.clearRect, fill = p.fillText;
-    p.clearRect = function () { if (this.canvas.id === 'sky3d') window.text3d = []; return clear.apply(this, arguments); };
-    p.fillText = function (t, x, y) { if (this.canvas.id === 'sky3d') window.text3d.push({ t, x, y, w: this.measureText(t).width }); return fill.apply(this, arguments); };
+    window.text3d = []; window.discs3d = []; const p = CanvasRenderingContext2D.prototype, { clearRect, fillText, arc } = p, sky = c => c.canvas.id === 'sky3d';
+    p.clearRect = function () { if (sky(this)) { window.text3d = []; window.discs3d = []; } return clearRect.apply(this, arguments); };
+    p.fillText = function (t, x, y) { if (sky(this)) window.text3d.push({ t, x, y, w: this.measureText(t).width }); return fillText.apply(this, arguments); };
+    p.arc = function (x, y, r) { if (sky(this)) window.discs3d.push({ x, y, r }); return arc.apply(this, arguments); };
   });
   await openChart(page); await page.locator('[data-view=orrery3d]').click(); const cv = page.locator('#sky3d');
-  const seen = () => page.evaluate(() => { const L = window.text3d.filter(d => /^[DMR]$/.test(d.t)); return { letters: L.map(d => d.t).sort().join(''), touching: L.filter((a, i) => L.some((b, j) => j > i && Math.abs(a.x - b.x) < 7 && Math.abs(a.y - b.y) < 9)).length, key: window.text3d.filter(d => d.t.startsWith('Gana: D Deva, M Manushya, R Rakshasa') && d.x + d.w <= document.getElementById('sky3d').clientWidth).length }; });
+  const DEVA = 'Ashw Mrig Puna Push Hast Swat Anur Shra Reva'.split(' '), RAK = 'Krit Ashl Magh Chit Vish Jyes Mula Dhan Shat'.split(' '), ganaLetter = name => DEVA.includes(name.slice(0, 4)) ? 'D' : RAK.includes(name.slice(0, 4)) ? 'R' : 'M';
+  // what is drawn, with everything that is wrong about it; the page's own hover text says which nakshatra is at a place
+  const look = async () => {
+    const s = await page.evaluate(() => {
+      const cv = document.getElementById('sky3d'), box = cv.getBoundingClientRect(), all = window.text3d, letters = all.filter(d => /^[DMR]$/.test(d.t)), names = all.filter(d => /^[A-Z][a-z]{3}$/.test(d.t)), rows = all.filter(d => d.t.length > 12);
+      const tipAt = d => { document.getElementById('c3dtip').hidden = true; cv.dispatchEvent(new PointerEvent('pointermove', { clientX: box.left + d.x, clientY: box.top + d.y })); const t = document.getElementById('c3dtip'); return t.hidden ? '' : t.textContent; };
+      const wrong = [], near = (a, b, w, h) => Math.abs(a.x - b.x) < w && Math.abs(a.y - b.y) < h, off = (a, b, size) => Math.max(0, Math.abs(a - b) - size / 2);
+      letters.forEach((a, i) => letters.forEach((b, j) => { if (j > i && near(a, b, 7, 9)) wrong.push(`${a.t} on ${b.t}`); }));
+      for (const [list, w, h] of [[letters, 7, 8], [names, 22, 7]]) for (const a of list) {
+        for (const d of window.discs3d) if (d.r > 4 && Math.hypot(off(d.x, a.x, w), off(d.y, a.y, h)) < d.r) wrong.push(`${a.t} on a disc`);
+        for (const r of rows) if (a.x + w / 2 > r.x && a.x - w / 2 < r.x + r.w && Math.abs(a.y - r.y) < 5 + h / 2) wrong.push(`${a.t} on the text ${r.t}`);
+      }
+      return { wrong, letters: letters.map(d => ({ ...d, tip: tipAt(d) })), names: names.map(n => ({ ...n, by: letters.filter(l => near(l, n, 17.5, 11.5)).map(l => l.t) })), key: rows.filter(d => d.t === 'Gana: D Deva, M Manushya, R Rakshasa' && d.x + d.w <= cv.clientWidth).length, mid: cv.clientHeight * .51 };
+    });
+    for (const l of s.letters) if (!l.tip || ganaLetter(l.tip) !== l.t) s.wrong.push(`${l.t} at ${l.tip || 'nothing'}`);
+    for (const n of s.names) if (!n.by.includes(ganaLetter(n.t))) s.wrong.push(`${n.t} without its letter`);
+    return s;
+  };
   const drag = async (dx, dy) => { await cv.scrollIntoViewIfNeeded(); const b = await cv.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); };
-  const all = { letters: 'D'.repeat(9) + 'M'.repeat(9) + 'R'.repeat(9), touching: 0, key: 1 };
+  const good = async (what, least, most = 27) => { const s = await look(); expect(s.wrong, what).toEqual([]); expect(s.key, what).toBe(1); expect(s.letters.length, what).toBeGreaterThanOrEqual(least); expect(s.letters.length, what).toBeLessThanOrEqual(most); expect(new Set(s.letters.map(l => l.tip)).size, what).toBe(s.letters.length); return s; };
   for (const mode of ['one centre', 'the other']) {
-    expect(await seen(), mode).toEqual(all); // at the tilt the view opens with, turned to several sides
-    for (let i = 0; i < 4; i++) { await drag(70, 0); expect(await seen(), `${mode}, turned ${i + 1} times`).toEqual(all); }
+    const s = await good(mode, 27); expect(s.names.length, mode).toBeGreaterThan(9); // the tilt the view opens with, then turned to several sides
+    for (let i = 1; i < 5; i++) { await drag(70, 0); await good(`${mode}, turned ${i} times`, 27); }
+    await drag(0, -55); await good(`${mode}, nearly edge-on`, 8); for (let i = 0; i < 7; i++) await cv.dispatchEvent('wheel', { deltaY: 1 });
+    const low = await good(`${mode}, nearly edge-on and zoomed out`, 5, isPhone(page) ? 24 : 27), nearer = low.letters.filter(l => l.y > low.mid).length; if (isPhone(page)) expect(nearer, 'the nearer half keeps its letters').toBeGreaterThan(low.letters.length / 2);
+    for (let i = 0; i < 7; i++) await cv.dispatchEvent('wheel', { deltaY: -1 });
+    await drag(0, 145); await good(`${mode}, from high above`, 18);
+    await page.locator('[data-act=cam-reset]').click(); await cv.dispatchEvent('wheel', { deltaY: 1 }); for (let i = 0; i < 7; i++) await cv.dispatchEvent('wheel', { deltaY: 1 });
+    await good(`${mode}, zoomed out`, 10); await page.locator('[data-act=cam-reset]').click();
     await page.locator('[data-act=helio3d]').click();
   }
-  // edge-on: fewer, and still none on another
-  await drag(0, -65); const flat = await seen(); expect(flat.touching).toBe(0); expect(flat.letters.length).toBeLessThan(27); expect(flat.letters.length).toBeGreaterThan(5);
-  // the inner orbits alone have no sphere, so no letters and no key
-  await page.locator('[data-act=cam-reset]').click(); if (await page.locator('[data-act=helio3d]').textContent() !== 'Heliocentric') await page.locator('[data-act=helio3d]').click();
-  await page.locator('[data-act=inner3d]').click(); const inner = await seen(); expect(inner.key).toBe(0); expect(inner.letters).toBe('');
+  // the inner orbits: round the Earth they keep the sphere, round the Sun they have none, so no letters and no key
+  await page.locator('[data-act=inner3d]').click(); const inner = [await look()]; await page.locator('[data-act=helio3d]').click(); inner.push(await look());
+  expect(inner.map(s => [s.letters.length, s.key]).sort((a, b) => a[0] - b[0])).toEqual([[0, 0], [27, 1]]); expect(inner.flatMap(s => s.wrong)).toEqual([]);
 });
 
 test('a nakshatra and its lunar mansion light up together, and their cards link to each other', async ({ page }) => {

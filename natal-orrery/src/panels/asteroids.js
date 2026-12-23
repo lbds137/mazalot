@@ -79,7 +79,7 @@ function astOrbitRing(k, date, steps = 96) {
 const AST3D_COL = { chiron: '#7dd3a8', ast_lilith: '#f0597a', kaali: '#c58cf5', hekate: '#9aa7ff' };
 function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
   if (!S.astWheel || !astHasHelio() || inner) return;
-  if (astOut(dt)) { ctx.save(); ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(`Asteroids not shown: file covers ${astRangeTxt()}`, 12, 22); ctx.restore(); return; }
+  if (astOut(dt)) { ctx.save(); ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(`Asteroids not shown: file covers ${astRangeTxt()}`, 12, 38); ctx.restore(); return; }
   const ev = helio ? null : E.helioEcl('Earth', dt);
   for (const k of AST_KEYS) {
     const col = AST3D_COL[k], nm = ID_NAME[k] || k, g = GLYPH[k] || '•';
