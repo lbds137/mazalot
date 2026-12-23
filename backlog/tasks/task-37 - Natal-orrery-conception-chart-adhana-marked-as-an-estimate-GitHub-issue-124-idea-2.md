@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T03:15:56Z'
-updated_date: '2026-12-23T03:51:45Z'
+updated_date: '2026-12-23T03:58:46Z'
 labels: []
 dependencies: []
 priority: medium
@@ -21,10 +21,10 @@ Nevae's suggestion, GitHub issue #124: the Trutine of Hermes. Moon at conception
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Moon condition is solved first and fixes the date; the search for the rising degree never moves the Moon; the panel shows how far off each condition is
-- [ ] #2 The panel says the Moon and rising sign come from the rule, and does not present their sign, nakshatra or gana as findings
-- [ ] #3 The date reads as an estimate, and the method note names the Hermetic rule and says Varahamihira's differs
-- [ ] #4 Hidden for charts without a birth time
+- [x] #1 The Moon condition is solved first and fixes the date; the search for the rising degree never moves the Moon; the panel shows how far off each condition is
+- [x] #2 The panel says the Moon and rising sign come from the rule, and does not present their sign, nakshatra or gana as findings
+- [x] #3 The date reads as an estimate, and the method note names the Hermetic rule and says Varahamihira's differs
+- [x] #4 Hidden for charts without a birth time
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -32,7 +32,7 @@ Nevae's suggestion, GitHub issue #124: the Trutine of Hermes. Moon at conception
 <!-- SECTION:NOTES:BEGIN -->
 Rule checked 2026-12-22, before building:
 - Principle: Ptolemaeus Arabus et Latinus, work 42 (https://ptolemaeus.badw.de/work/42), the Trutina Hermetis, tied to verse 51 of the Centiloquium.
-- Direction (Bailey/Sepharial's four orders, https://www.rosicrucian.com/zineen/pamen034.htm, read through a search summary only: open the page before citing it): Moon above the horizon and waxing 273 - x days; above and waning 273 + x; below and waxing 273 + x; below and waning 273 - x.
+- Direction (Bailey/Sepharial's four orders, https://www.rosicrucian.com/zineen/pamen034.htm, page read 2026-12-22): Moon above the horizon and waxing 273 - x days; above and waning 273 + x; below and waxing 273 + x; below and waning 273 - x.
 - So the direction needs BOTH the horizon and the phase; the issue's wording names only the horizon. In 20,000 random cases the four orders equal "the nearest pass of the Moon over the target to its birth place", so taking the pass nearest day 273 gives the same answer.
 - Bailey adds a 14-day variant for irregular epochs: leave it out, and say so.
 <!-- SECTION:NOTES:END -->
