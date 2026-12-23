@@ -2,6 +2,20 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.3.0
+
+Names on both rings of lunar mansions (Nevae):
+
+- The Stars & mansions thread now draws its two rings with names. The 27 nakshatras carry the Devanagari and Sanskrit names, the 28 mansions the Arabic name and the number with Agrippa's Latin form, and both a short English meaning. On a small wheel a slice shows its number, or its name alone; zoom in for all three lines. Pictures saved with SVG or PNG always carry the full names.
+- The separate Arabic manazil ring is gone from "Outer ring", since its names now stand on the ring of the 28. If you had it on, the page turns on the Stars & mansions thread instead and keeps the zodiac you had chosen for it.
+- New control above the wheel, in Simple too: the 28 mansions are counted in the tropical zodiac (as before) or in the sidereal one, which is what the manazil ring could show. The ring, the cards, the Moon's mansion and the table under World, Manazil follow it. The table's choice is now separate from the one for the Egyptian decans, so it starts at tropical.
+- Hovering or focusing a slice still links it to its counterpart on the other ring.
+- Birth points are marked by short ticks at the edges of the two rings, so no line runs through a name.
+
+Also:
+
+- The wheel zooms to 400% (it stopped at 300%), and a phone zooms in whole steps. A zoomed wheel starts at its middle and keeps its place when you tap something.
+
 ## 1.2.0
 
 - A link to the page shows a preview in Discord and other chat apps: the name, a line about it and a picture of the wheel (the made-up example chart).

@@ -18,10 +18,7 @@ history is in git.)
 - PR #117 review, one low left (the asteroid ring test shipped with 1.1.0): the 3D speed test waits a fixed 1.5 s, so a runner
   under about 10 frames a second could fail it (bounds are loose; loosen or poll if it ever flakes).
 - PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
-  four tested sizes). Ruled out there: `data-manssel` leaves the Stars thread alone on purpose, as the manazil ring shows without it.
-- PR #127 review (CLAUDE.md, the hand-merge exception), three wording lows: also ask for the fresh-context review the
-  workflow's own notice asks for; "edits" also covers adding, deleting or renaming the file; a PR of 3000 or more files
-  fails the review check and needs a hand merge too. Lila approved the present sentence, so show her the new one first.
+  four tested sizes).
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before

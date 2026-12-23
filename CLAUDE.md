@@ -32,8 +32,9 @@ pre-push green stamp: `cloud-test --label tests`, then `cloud-test record RUN`.
 
 - PR-only: branch off `main`, rebase merges only (no merge commits on PR branches).
 - When the repo has an `automerge` CI job, never `gh pr merge` past it — green checks merge it.
-  The exception is a PR that edits `.github/workflows/claude-code-review.yml`: its review is skipped, automerge
-  leaves it alone, and it needs a hand merge with Lila's yes.
+  The exceptions are a PR that edits, adds, deletes or renames `.github/workflows/claude-code-review.yml` (its review is
+  skipped) and one of 3000 or more files (the review check fails). Automerge leaves both alone: get a fresh-context
+  review, then a hand merge with Lila's yes.
 - `depends:` bumps for actions/deps land via Dependabot PRs; every `uses:` in a
   workflow stays SHA-pinned (`pin-actions --check`).
 - Orrery versions are `MAJOR.MINOR.PATCH`, one bump per batch of work, set in the PR that completes it and tagged once live; the rule is under

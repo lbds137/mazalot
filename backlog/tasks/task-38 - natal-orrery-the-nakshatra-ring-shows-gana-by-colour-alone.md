@@ -1,0 +1,23 @@
+---
+id: TASK-38
+title: 'natal-orrery: the nakshatra ring shows gana by colour alone'
+status: To Do
+assignee: []
+created_date: '2026-12-23T03:41:18Z'
+labels: []
+dependencies: []
+priority: low
+ordinal: 38000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The 27 ring's fill is the only visible sign of a slice's gana; the word is in the tooltip, the accessible name and the card. In light mode the Deva and Manushya fills are 1.01:1 against each other (1.5:1 in dark), so the two cannot be told apart by eye there. Older than 1.3.0; measured in the accessibility pass for TASK-35. Taste call for Lila: a small mark or letter per gana, or a pattern.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Each gana can be told apart without colour on the ring, in both themes
+- [ ] #2 The names on the slices still fit at every zoom step
+<!-- AC:END -->

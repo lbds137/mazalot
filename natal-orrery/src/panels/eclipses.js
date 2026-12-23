@@ -1,5 +1,5 @@
 // ---------- eclipse hit-scanner ----------
-const EC_CACHE = new Map(); // the ephemeris and the eclipse list ask for different windows
+const EC_CACHE = new Map(); // the ephemeris and the eclipse list ask for different windows; holds node places: setNode empties it
 function ecList(y0, years) {
   const key = y0 + '|' + years; const kept = EC_CACHE.get(key); if (kept) { EC_CACHE.delete(key); EC_CACHE.set(key, kept); return kept; } // moved to the end: the first entry is the least recently used
   const A = E.A, t0 = A.MakeTime(new Date(Date.UTC(y0, 0, 1))), end = new Date(Date.UTC(y0 + years, 0, 1)), out = [];

@@ -127,7 +127,6 @@ function alfLayerHits(L) {
   }
   return out.sort((a, b) => a.hits[0][1] - b.hits[0][1]);
 }
-const mansionOf = trop => Math.floor(E.norm(trop) / (360 / 28));
 function sector(X, Y, a0, a1, rIn, rOut) {
   return `M${f1(X(a0, rOut))} ${f1(Y(a0, rOut))} A${rOut} ${rOut} 0 0 0 ${f1(X(a1, rOut))} ${f1(Y(a1, rOut))} L${f1(X(a1, rIn))} ${f1(Y(a1, rIn))} A${rIn} ${rIn} 0 0 1 ${f1(X(a0, rIn))} ${f1(Y(a0, rIn))} Z`;
 }
@@ -135,23 +134,22 @@ function starsFrame(L) { const ay = E.norm(NAT.asc.trop - NAT.asc.sid); return s
 function starsRing(L, X, Y) {
   const fromTrop = starsFrame(L); if (!fromTrop) return '';
   let s = '<g>'; const SL = (k, i) => S.sel && S.sel.kind === k && S.sel.i === i ? ' stroke="var(--text)" stroke-width="2.2"' : '';
-  const alfOn = !!S.alfonsine;
-  const nk0 = 356, nk1 = 372, kn0 = 373.5, kn1 = 379, m0 = 382, m1 = 397, c0 = 400, c1 = 416;
-  const rDot = alfOn ? 432 : 420, rLab = alfOn ? 448 : 436;
+  const alfOn = !!S.alfonsine, { nk0, nk1, kn0, kn1, m0, m1, c0, c1, rDot, rLab } = starRadii(alfOn);
   for (let i = 0; i < 27; i++) {
     const a0 = sidFrame(i * 40 / 3, L), a1 = a0 + 40 / 3, g = ganaOf(i), gn = g === 'Manushya' ? 'Manushya, human' : g;
-    const fill = g === 'Rakshasa' ? 'var(--violet)' : g === 'Deva' ? 'var(--gold)' : 'var(--faint)', op = g === 'Rakshasa' ? .85 : g === 'Deva' ? .45 : .45;
-    const nmid = a0 + 20 / 3, nlk = ` data-mansidx="${mansOfNak(i)}" data-mx="${f1(X(nmid, (nk0 + nk1) / 2))}" data-my="${f1(Y(nmid, (nk0 + nk1) / 2))}" aria-label="Nakshatra ${i + 1}, ${esc(E.NAK[i])}, gana ${gn}, yoni ${YONI[i]}"`;
-    s += `<path data-ring="nak:${i}" role="button" tabindex="0"${nlk} style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${gn} · yoni: ${YONI[i]}</title></path>`;
+    const fill = g === 'Rakshasa' ? 'var(--violet)' : g === 'Deva' ? 'var(--gold)' : 'var(--faint)', op = g === 'Rakshasa' ? 1 : .45;
+    const nmid = a0 + 20 / 3, nlk = ` data-mansidx="${mansOfNak(i)}" data-mx="${f1(X(nmid, (nk0 + nk1) / 2))}" data-my="${f1(Y(nmid, (nk0 + nk1) / 2))}" aria-label="Nakshatra ${i + 1}, ${esc(E.NAK[i])}, ${esc(NAK_GLOSS[i])}, gana ${gn}, yoni ${YONI[i]}"`;
+    s += `<path data-ring="nak:${i}" role="button" tabindex="0"${nlk} style="cursor:pointer" d="${sector(X, Y, a0, a1, nk0, nk1)}" fill="${fill}" opacity="${op}" stroke="var(--bg)" stroke-width=".8"${SL('nak', i)}><title>${esc(E.NAK[i])} · ${esc(NAK_GLOSS[i])} · ${gn} · yoni: ${YONI[i]}</title></path>`;
+    s += nakLabel(X, Y, i, nmid, nk0, nk1, g === 'Rakshasa' ? 'var(--bg)' : 'var(--text)');
   }
   [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
   const moonM = mansionOf(NAT.moon.trop);
   for (let i = 0; i < 28; i++) {
-    const a0 = fromTrop(i * 360 / 28), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
+    const a0 = fromTrop(mansToTrop(i * 360 / 28)), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
     const held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && mansionOf(NAT[id].trop) === i).map(nm), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
-    const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Agrippa mansion ${i + 1}, ${esc(MANSIONS[i])}, Vedic star ${star}${held.length ? ', holds ' + esc(held.join(', ')) : ''}"`;
-    s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]}${mansBoth(L) && mansDiffer() ? ' · same mansion as the manazil ring, different boundaries' : ''} · Vedic star: ${star}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
-    s += `<text x="${f1(X(mid, (m0 + m1) / 2))}" y="${f1(Y(mid, (m0 + m1) / 2))}" font-size="7.5" font-family="var(--mono)" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--bg)' : 'var(--muted)'}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${i + 1}</text>`;
+    const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Lunar mansion ${i + 1}, ${esc(MANSIONS[i])}, Arabic ${esc(MANAZIL[i][0])}, ${esc(MANS_GLOSS[i])}, Vedic star ${star}${held.length ? ', holds ' + esc(held.join(', ')) : ''}"`;
+    s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]} · ${esc(MANAZIL[i][0])} · ${esc(MANS_GLOSS[i])} · Vedic star: ${star}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
+    s += mansLabel(X, Y, i, mid, m0, m1, on ? 'var(--bg)' : 'var(--text)');
   }
   if (alfOn) {
     const rMid = (c0 + c1) / 2;
@@ -165,7 +163,8 @@ function starsRing(L, X, Y) {
       s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" opacity=".92" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
   }
-  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; s += `<line x1="${f1(X(a, nk0 - 2))}" y1="${f1(Y(a, nk0 - 2))}" x2="${f1(X(a, alfOn ? c1 : m0 + 4))}" y2="${f1(Y(a, alfOn ? c1 : m0 + 4))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="1.5" pointer-events="none"/>`; });
+  // the birth points: short ticks at the edges of both rings, so that no line runs through a name
+  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 3, nk0 + 4], [nk1 - 1, m0 + 1], [m1 - 4, alfOn ? c1 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
   s += `<circle cx="360" cy="360" r="${rDot}" fill="none" stroke="var(--line)" stroke-dasharray="2 4" pointer-events="none"/>`;
   if (!alfOn) {
     // Original 15 Behenian stars
@@ -238,9 +237,9 @@ function ringCard(sel, L) {
     return box(`<span class="g rose">∞</span> Karma knot: ${esc(k[0])}`, kv([['Where', `The last 3°20′ of the water sign and the first 3°20′ of the fire sign (sidereal), ${esc(k[1])}`], ['Points here', held.join(', ') || 'none']]) + `<p>A gandanta, a knot between water and fire, is a threshold where prior-life lineage and raw spiritual pressure cut directly into the chart.</p>`);
   }
   if (sel.kind === 'mans') {
-    const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i), w = 360 / 28;
+    const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i);
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat(mansSpanRows(i), mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button> · <button type="button" class="linkbtn" data-manssel="${i}">Arabic station on the manazil ring</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
@@ -303,8 +302,8 @@ function starsPaneBox(L) {
   const knots = STAR_IDS.filter(id => NAT[id] && E.gandanta(NAT[id].sid)).map(nm);
   const yon = ['moon', 'asc', 'sun'].map(id => `${nm(id)}: ${E.nak(NAT[id].sid).name}, the ${YONI[E.nak(NAT[id].sid).i]}`);
   const mm = mansionOf(NAT.moon.trop);
-  let h = `<p class="lead">The nakshatras by gana, the karma knots, Agrippa's twenty-eight mansions of the Moon and the fifteen Behenian stars, drawn around the wheel when highlighted. Click any segment, mansion or star for its card in the Inspector.</p>`;
-  h += `<div class="lg" style="margin:4px 0 8px"><span class="tiny"><span style="display:inline-block;width:10px;height:10px;background:var(--violet);opacity:.85;vertical-align:middle"></span> Rakshasa &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--gold);opacity:.45;vertical-align:middle"></span> Deva &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--faint);opacity:.6;vertical-align:middle"></span> human &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--rose);vertical-align:middle"></span> knot &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--blue);vertical-align:middle"></span> the Moon's mansion</span></div>`;
+  let h = `<p class="lead">The nakshatras by gana, the karma knots, the twenty-eight mansions of the Moon with their Arabic and Latin names, and the fifteen Behenian stars, drawn around the wheel when highlighted. Click any segment, mansion or star for its card in the Inspector.</p>`;
+  h += `<div class="lg" style="margin:4px 0 8px"><span class="tiny"><span style="display:inline-block;width:10px;height:10px;background:var(--violet);vertical-align:middle"></span> Rakshasa &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--gold);opacity:.45;vertical-align:middle"></span> Deva &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--faint);opacity:.6;vertical-align:middle"></span> human &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--rose);vertical-align:middle"></span> knot &nbsp; <span style="display:inline-block;width:10px;height:10px;background:var(--blue);vertical-align:middle"></span> the Moon's mansion</span></div>`;
   h += ul([
     `<strong>Rakshasa stars, the night-walkers':</strong> ${by('Rakshasa').join(', ')}.`,
     `<strong>Deva stars:</strong> ${by('Deva').join(', ')}. <strong>Human stars:</strong> ${by('Manushya').join(', ')}.`,
@@ -353,7 +352,7 @@ function wheelSVG(L) {
   const asc = L.asc == null ? 0 : L.asc;
   const ang = lon => (180 + (lon - asc)) * Math.PI / 180;
   const X = (lon, r) => cx + r * Math.cos(ang(lon)), Y = (lon, r) => cy - r * Math.sin(ang(lon));
-  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); const CRG = cringGeom(L, STW); const vbH = Math.max(STW ? (S.alfonsine ? 585 : 545) : 360, CRG ? CRG.H : 0); let s = `<svg viewBox="${f1(360 - vbH)} ${f1(360 - vbH)} ${f1(2 * vbH)} ${f1(2 * vbH)}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
+  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); const CRG = cringGeom(L, STW); const vbH = Math.max(STW ? starRadii(S.alfonsine).H : 360, CRG ? CRG.H : 0); let s = `<svg viewBox="${f1(360 - vbH)} ${f1(360 - vbH)} ${f1(2 * vbH)} ${f1(2 * vbH)}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
   s += SERP_DEFS;
   s += `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="${rZo}" fill="var(--panel2)" stroke="var(--line2)"/><circle cx="${cx}" cy="${cy}" r="${rZi}" fill="var(--panel)" stroke="var(--line2)"/>`;
   for (let i = 0; i < 12; i++) {

@@ -268,21 +268,57 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
   expect(lines).toBeGreaterThan(0); expect(over).toEqual([]);
 });
 
-test('a nakshatra, its lunar mansion and its Arabic station light up together, and their cards link to each other', async ({ page }) => {
+test('a nakshatra and its lunar mansion light up together, and their cards link to each other', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
-  const lit = async sel => { await page.locator(sel).first().focus(); return page.evaluate(() => [[...document.querySelectorAll('.mhl')].map(e => e.dataset.ring).sort(), document.querySelectorAll('.mconn').length]); };
+  const lit = async sel => { await page.locator(sel).first().focus(); return page.evaluate(() => [[...document.querySelectorAll('.mhl')].map(e => e.dataset.ring).sort(), document.querySelectorAll('.mconn:not(.under)').length]); };
   // Abhijit is the 22nd of the 28, so the pairs move by one after Uttara Ashadha
   expect(await lit('[data-ring="nak:0"]')).toEqual([['mans:0', 'nak:0'], 1]); expect(await lit('[data-ring="nak:20"]')).toEqual([['mans:20', 'nak:20'], 1]);
   expect(await lit('[data-ring="nak:21"]')).toEqual([['mans:22', 'nak:21'], 1]); expect(await lit('[data-ring="mans:27"]')).toEqual([['mans:27', 'nak:26'], 1]);
   expect(await lit('[data-ring="mans:21"]'), 'Abhijit has no slice to link to, but the focus shows').toEqual([['mans:21'], 0]);
   // the spoken names carry what the tooltips show
-  await expect(page.locator('[data-ring="nak:0"]').first()).toHaveAttribute('aria-label', /^Nakshatra 1, Ashwini, gana Deva, yoni \S/); await expect(page.locator('[data-ring="mans:21"]').first()).toHaveAttribute('aria-label', /^Agrippa mansion 22, .+, Vedic star Abhijit/);
+  await expect(page.locator('[data-ring="nak:0"]').first()).toHaveAttribute('aria-label', /^Nakshatra 1, Ashwini, The Horse Twins, gana Deva, yoni \S/); await expect(page.locator('[data-ring="mans:21"]').first()).toHaveAttribute('aria-label', /^Lunar mansion 22, Sadahacha, Arabic Sa'd al-Dhabih, Slayer's Luck, Vedic star Abhijit/);
   const holds = await page.locator('[data-ring^="mans:"]').evaluateAll(els => els.map(e => e.getAttribute('aria-label')).filter(a => /, holds (.+, )?Moon(,|$)/.test(a))); expect(holds, 'one mansion says that it holds the Moon').toHaveLength(1);
   await page.locator('[data-ring="mans:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('Abhijit, the star that the list of 28 adds');
   await page.locator('[data-ring="nak:21"]').first().press('Enter'); await expect(page.locator('.pane')).toContainText('23 of 28');
   await page.locator('.pane [data-mansag="22"]').click(); await expect(page.locator('.pane')).toContainText('Mansion 23'); await page.locator('.pane [data-naksel="21"]').click(); await expect(page.locator('.pane')).toContainText('22 of 27');
-  // with the Arabic ring on, all three are linked
-  await page.locator('.pane [data-manssel="22"]').first().click(); const [on, arcs] = await lit('[data-ring="nak:21"]'); expect(on).toHaveLength(3); expect(arcs).toBe(2);
+});
+
+test('the 28 mansions are counted in the tropical or the sidereal zodiac, and the ring, the card and the World table agree', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
+  const moon = () => page.locator('[data-ring^="mans:"]').evaluateAll(els => els.filter(e => /, holds (.+, )?Moon(,|$)/.test(e.getAttribute('aria-label'))).map(e => +e.dataset.ring.split(':')[1] + 1));
+  const at = () => page.evaluate(() => document.querySelector('[data-ring="mans:0"]').getAttribute('d'));
+  const world = async () => { await page.locator('.pane [data-mansrow]').click(); return page.locator('.pane tr.cur[id^="mans-row-"]').evaluateAll(r => r.map(x => +x.id.slice(9))); };
+  const trop = await moon(), edge = await at(); expect(trop).toHaveLength(1);
+  await page.locator(`[data-ring="mans:${trop[0] - 1}"]`).press('Enter'); await expect(page.locator('.pane')).toContainText('(tropical)'); await expect(page.locator('.pane')).not.toContainText('(Lahiri sidereal)'); expect(await world()).toEqual(trop);
+  const sid = page.locator('.mansnote [data-v5="mansFrame:sid"]'); await sid.click(); await expect(sid).toHaveAttribute('aria-pressed', 'true'); await expect(sid).toBeFocused();
+  const moved = await moon(); expect(moved).toHaveLength(1); expect(await at(), 'the sections move by the ayanamsa').not.toBe(edge);
+  await page.locator(`[data-ring="mans:${moved[0] - 1}"]`).press('Enter'); await expect(page.locator('.pane')).toContainText('(Lahiri sidereal)'); expect(await world()).toEqual(moved);
+});
+
+test('a browser that had the separate manazil ring on gets the named ring, in the zodiac it had chosen', async ({ page }) => {
+  await openChart(page);
+  for (const frame of ['sid', 'trop']) {
+    await page.evaluate(f => { const put = (k, v) => localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); put('advanced', true); put('cring', 'manazil'); put('threads', {}); put('v5', { ringFrame: f }); }, frame);
+    await page.reload(); await expect(page.locator('[data-ring^="mans:"]')).toHaveCount(28); await expect(page.locator(`.mansnote [data-v5="mansFrame:${frame}"]`)).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.cring')))).toBe('');
+  }
+});
+
+test('the mansion rings show what fits: numbers on a small wheel, names on a larger one, and always the names in a saved picture', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
+  // the labels that are drawn: their kind, the size of the smallest as seen on the screen, and whether each stays inside its slice
+  const seen = () => page.evaluate(() => {
+    const svg = document.querySelector('.wzoom svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, kinds = new Set(), long = []; let px = 99;
+    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const ring = i < 27 ? 2 * Math.PI * 354 / 27 : 2 * Math.PI * 419 / 28; if (t.getComputedTextLength() > ring) long.push(t.textContent); } });
+    return { slices: document.querySelectorAll('.rlab').length, kinds: [...kinds], px, long };
+  });
+  const fit = await seen(); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px).toBeGreaterThan(10);
+  for (let i = 0; i < 6; i++) await page.locator('[data-zoom="1"]').click();
+  const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
+  const mid = await page.evaluate(() => { const w = document.querySelector('.wscroll'); return (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth; }); expect(mid, 'zooming keeps the middle').toBeCloseTo(.5, 1);
+  await page.locator('[data-zoom="0"]').click();
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]), svg = await readFile(await d.path(), 'utf8'); expect(svg).toContain('पूर्वाषाढा'); expect(svg).toContain('سعد السعود'); expect(svg.match(/display:\s*none/g)?.length, 'the numbers and the short names are hidden').toBe(110);
+  expect(await seen()).toEqual(fit);
 });
 
 test('planet nodes say when the birth is after the years their elements cover', async ({ page }) => {

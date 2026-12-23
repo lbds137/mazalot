@@ -1,7 +1,8 @@
-# Publishes the orrery to GitHub Pages: natal-orrery/dist/Natal_Orrery.html is one
-# self-contained static page (no framework, TASK-15), so the workflow stages it
-# as index.html, with the link-preview picture beside it, and deploys it. Before staging, a freshness check rebuilds the
-# page and fails the deploy if the committed page does not reproduce.
+# Publishes the orrery to GitHub Pages: natal-orrery/dist/Natal_Orrery.html is
+# one self-contained static page (no framework, TASK-15), so the workflow stages
+# it as index.html, with the link-preview picture beside it, and deploys it.
+# Before staging, a freshness check rebuilds the page and fails the deploy if
+# the committed page does not reproduce.
 # Actions are SHA-pinned (repo rule); the pins match the tags checked 2026-12-18.
 
 name: Pages

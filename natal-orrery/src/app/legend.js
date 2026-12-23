@@ -12,7 +12,7 @@ function legendHTML() {
     ['Decans', 'A ring of the 36 decans with their minor tarot cards and Chaldean rulers.', 'Advanced'],
     ['Profection', 'The sign of the current profected year, outlined in gold with the ages of the next twelve years; the year\'s time lord is circled and the month\'s sign marked in violet.', 'Advanced; needs the birth time'],
     ['Antiscia', 'Mirror points across the solstice axis (antiscia) and the equinox axis (contra-antiscia) as faint ticks on the tropical wheel, with a table of mirrors, parallels and out-of-bounds planets under Positions.', 'Advanced'],
-    ['Outer ring', 'One cultural ring outside the zodiac: Arabic manazil, Chinese Xiu, Egyptian decans or the MUL.APIN paths. Click a slice for its card. Ring frame sets the manazil and decan rings in the tropical or sidereal zodiac.', 'Advanced'],
+    ['Outer ring', 'One cultural ring outside the zodiac: Chinese Xiu, Egyptian decans or the MUL.APIN paths. Click a slice for its card. Ring frame sets the decan ring in the tropical or sidereal zodiac.', 'Advanced'],
     ['Apsides', 'Planetary aphelia, the Sun\'s apogee (mandoccas) and the apsidal skeleton.', 'Advanced'],
     ['Alfonsine', 'Stars of the Alfonsine Tables and the twelve classical zodiac constellations around the wheel.', 'Advanced'],
     ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal and composite layers'],
