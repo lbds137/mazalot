@@ -7,8 +7,10 @@ const MANS_GLOSS = ['The Two Signs', 'The Little Belly', 'The Many Ones', 'The F
 const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 522 : 504, H: alf ? 660 : 614 });
 // The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (Agrippa) or of the Lahiri sidereal one.
 const mansSid = () => V5.mansFrame === 'sid';
-const mansToTrop = l => E.norm(mansSid() ? l + ringAy() : l);
-const mansFromTrop = l => E.norm(mansSid() ? l - ringAy() : l);
+// a place between the tropical zodiac and the one a ring is cut in ('sid' = Lahiri)
+const frameToTrop = (frame, l) => E.norm(frame === 'sid' ? l + ringAy() : l), frameFromTrop = (frame, l) => E.norm(frame === 'sid' ? l - ringAy() : l);
+const mansToTrop = l => frameToTrop(V5.mansFrame, l);
+const mansFromTrop = l => frameFromTrop(V5.mansFrame, l);
 const mansionOf = trop => Math.floor(mansFromTrop(trop) / (360 / 28));
 // Width of a label in em: as the browser draws it at 14px (Inter's letters are relatively widest at small sizes), and never under the estimate, which also covers a font that has not loaded yet.
 const LABEL_CV = document.createElement('canvas').getContext('2d');

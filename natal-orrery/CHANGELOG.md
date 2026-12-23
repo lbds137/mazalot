@@ -21,7 +21,7 @@ Names on both rings of lunar mansions (Nevae):
 
 Also:
 
-- The wheel zooms to 400% (it stopped at 300%), and a phone zooms in whole steps. A zoomed wheel starts at its middle and keeps its place when you tap something.
+- The wheel zooms to 400% (it stopped at 300%), and a phone zooms in whole steps. A zoomed wheel keeps the part you were looking at, also when you tap something.
 
 ## 1.2.0
 
