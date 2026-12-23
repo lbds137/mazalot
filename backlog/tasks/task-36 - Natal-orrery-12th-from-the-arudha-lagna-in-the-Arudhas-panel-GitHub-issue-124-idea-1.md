@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T03:15:55Z'
+updated_date: '2026-12-23T03:58:45Z'
 labels: []
 dependencies: []
 priority: medium
@@ -20,6 +21,6 @@ Nevae's suggestion, GitHub issue #124. The Arudhas panel names the sign 12th fro
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The panel says which arudha rule was used, the exception for the lagna and the 7th included
-- [ ] #2 It says so when the true and the mean node put Ketu in different signs and that changes the answer
+- [x] #1 The panel says which arudha rule was used, the exception for the lagna and the 7th included
+- [x] #2 It says so when the true and the mean node put Ketu in different signs and that changes the answer
 <!-- AC:END -->

@@ -265,19 +265,20 @@ function kotaPane() {
 // ----- 5. Arudhas and special lagnas -----
 const ARUDHA_NAME = ['Arudha lagna (AL)', 'Dhana pada (A2)', 'Vikrama pada (A3)', 'Sukha pada (A4)', 'Mantra pada (A5)', 'Roga pada (A6)', 'Dara pada (A7)', 'Mrityu pada (A8)', 'Bhagya pada (A9)', 'Rajya pada (A10)', 'Labha pada (A11)', 'Upapada (UL)'];
 const ARUDHA_SENSE = ['the image the world holds of you', 'how wealth shows', 'courage and reach as seen', 'home and comforts as seen', 'mantra, children and learning as seen', 'enemies and illness as seen', 'the partner and trade as seen', 'crises and the hidden as seen', 'fortune and teachers as seen', 'the visible work', 'gains and circle as seen', 'the marriage and its vows'];
-function signLord(sg) {
+// N: the birth points to read, so the same count can be made with the other version of the nodes
+function signLord(sg, N = NAT) {
   if (sg === 7 || sg === 10) { // Scorpio and Aquarius have two lords: take the stronger
-    const a = sg === 7 ? 'mars' : 'saturn', b = sg === 7 ? 'snode_true' : 'node_true', inS = id => signOfSid(NAT[id].sid) === sg;
+    const a = sg === 7 ? 'mars' : 'saturn', b = sg === 7 ? 'snode_true' : 'node_true', inS = id => signOfSid(N[id].sid) === sg;
     if (inS(a) && !inS(b)) return b; if (inS(b) && !inS(a)) return a;
-    const with_ = id => JY_PL.filter(o => o !== id && signOfSid(NAT[o].sid) === signOfSid(NAT[id].sid)).length;
+    const with_ = id => JY_PL.filter(o => o !== id && signOfSid(N[o].sid) === signOfSid(N[id].sid)).length;
     return with_(b) > with_(a) ? b : a;
   }
   return RULER[sg];
 }
-function arudhas() {
-  const lag = signOfSid(NAT.asc.sid);
+function arudhas(N = NAT) {
+  const lag = signOfSid(N.asc.sid);
   return [...Array(12)].map((_, i) => {
-    const hs = (lag + i) % 12, lord = signLord(hs), ls = signOfSid(NAT[lord].sid), n = (ls - hs + 12) % 12;
+    const hs = (lag + i) % 12, lord = signLord(hs, N), ls = signOfSid(N[lord].sid), n = (ls - hs + 12) % 12;
     let a = (ls + n) % 12, ex = false;
     if (a === hs || a === (hs + 6) % 12) { a = (a + 9) % 12; ex = true; }
     return { h: i + 1, hs, lord, ls, a, ex, house: (a - lag + 12) % 12 + 1 };
@@ -305,6 +306,20 @@ function specialLagnas() {
   } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });
   return out.map(x => Object.assign(x, { sign: x.lon != null ? signOfSid(x.lon) : x.sign }));
 }
+// the 12th sign from the arudha lagna: what stands there, and where the count without the exception would have put the AL
+function arudha12(N = NAT) {
+  const x = arudhas(N)[0], sg = (x.a + 11) % 12, plain = (2 * x.ls - x.hs + 12) % 12;
+  return { al: x.a, ex: x.ex, onLagna: plain === x.hs, plain, sg, in: JY_PL.filter(id => signOfSid(N[id].sid) === sg) };
+}
+function arudha12Html() {
+  const x = arudha12(), y = arudha12({ ...NAT, node_true: NAT.node_mean, snode_true: NAT.snode_mean }), ketu = v => v.in.includes('snode_true');
+  const names = v => v.in.map(id => ({ node_true: 'Rahu', snode_true: 'Ketu' }[id] || esc(nm(id)))).join(', ') || 'no planet';
+  let h = `<h4>12th from the arudha lagna</h4><p><strong>${SIGNS[x.sg]}</strong> is 12th from the AL in ${SIGNS[x.al]}. In it: <strong>${names(x)}</strong>.${ketu(x) ? ' ' + tag('Ketu is here', 's') : ''}</p>`;
+  h += `<p class="small">Some Jaimini readers take this sign as what falls away from the public self.</p>`;
+  h += `<p class="small"><b>Rule used:</b> ${x.ex ? `counted plainly, the AL falls in ${x.onLagna ? 'the lagna itself' : 'the 7th from the lagna'} (${SIGNS[x.plain]}), so the usual exception moves it to the 10th from there, ${SIGNS[x.al]}. Without the exception this sign would be ${SIGNS[(x.plain + 11) % 12]}.` : 'the plain count, from the lagna to its lord and the same distance again. The usual exception (an AL in the lagna or the 7th moves to the 10th from there) was not needed.'}</p>`;
+  h += `<p class="small"><b>Nodes:</b> ${x.sg === y.sg && x.in.join() === y.in.join() ? 'the true and the mean node give the same answer.' : `this is with the ${nodeWord()} node. With the ${nodeOther()} node it would be ${SIGNS[y.sg]}, 12th from the AL in ${SIGNS[y.al]}, with ${names(y)} in it.${ketu(x) !== ketu(y) ? ` The two disagree about Ketu: only the ${ketu(x) ? nodeWord() : nodeOther()} node puts Ketu there.` : ''}`}</p>`;
+  return h;
+}
 function arudhaPane() {
   if (tu()) return jyNeedTime('Arudhas and special lagnas');
   const AR = arudhas(), lag = signOfSid(NAT.asc.sid), occ = sg => JY_PL.filter(id => signOfSid(NAT[id].sid) === sg).map(id => esc(nm(id))).join(', ');
@@ -312,6 +327,7 @@ function arudhaPane() {
   let h = `<p class="lead">An arudha is the image of a house: what the world sees of it, as against what it is. Count from the house to its lord, then the same distance again.</p>`;
   h += southGrid(grid.map(x => x || ''), { label: 'Arudha padas by sign', center: 'Arudha padas', center2: 'sidereal, whole sign', house: i => 'H' + ((i - lag + 12) % 12 + 1), sub: i => JY_PL.filter(id => signOfSid(NAT[id].sid) === i).map(id => JY_SHORT[id]).join(' '), cls: (v, i) => /AL|UL/.test(grid[i]) ? 'hi' : '' }).replace(/class="jybig">/g, 'class="jybig jymid">');
   h += table(['Pada', 'Of house', 'Lord', 'Falls in', 'House', 'Planets there', 'Reads as'], AR.map(x => tr([`<strong>${ARUDHA_NAME[x.h - 1]}</strong>`, `${x.h} (${SIGNS[x.hs]})`, `${esc(nm(x.lord))} in ${SIGNS[x.ls]}`, `${SIGNS[x.a]}${x.ex ? ' <span class="tiny">(moved to the 10th: it fell on the house or its 7th)</span>' : ''}`, x.house, occ(x.a) || '—', ARUDHA_SENSE[x.h - 1]])));
+  h += arudha12Html();
   const SL = specialLagnas();
   h += `<h4>Special lagnas</h4>` + table(['Lagna', 'Position', 'House', 'Reads as', 'How'], SL.map(x => tr([`<strong>${x.n}</strong>`, x.lon != null ? sidLabel(x.lon) : x.sign != null ? SIGNS[x.sign] : '—', x.sign != null ? (x.sign - lag + 12) % 12 + 1 : '—', x.sense, `<span class="tiny">${esc(x.why)}</span>`])));
   h += GUESS_S('arudha', 'Scorpio and Aquarius take the stronger of their two lords (Mars or Ketu, Saturn or Rahu) by the simplest test: the lord not sitting in the sign, then the one with more company. Sunrise is the Sun\'s upper limb at the birthplace with refraction. Varnada and pranapada lagna are not added yet.');
