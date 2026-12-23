@@ -152,7 +152,9 @@ function starLabels(items, X, Y, rDot, rLab) {
   return items.map((p, i) => {
     const turn = pos[i] - p.a, k = Math.max(1, Math.ceil(Math.abs(turn) / 3)); let d = `M${f1(X(p.a, rDot))} ${f1(Y(p.a, rDot))}`;
     for (let q = 0; q <= k; q++) { const a = p.a + turn * q / k, r = rOut + (rLab - 4 - rOut) * q / k; d += ` L${f1(X(a, r))} ${f1(Y(a, r))}`; } // a long way round follows the ring, so it cannot cut back through the dots
-    return { x: box[i].x, y: box[i].y, d };
+    // free: how far a round target on the name may reach before it touches another name
+    const free = Math.min(...box.map((b, j) => j === i ? Infinity : Math.hypot(Math.max(0, Math.abs(b.x - box[i].x) - size[j][0]), Math.max(0, Math.abs(b.y - box[i].y) - size[j][1]))));
+    return { x: box[i].x, y: box[i].y, d, free };
   });
 }
 function starsRing(L, X, Y) {
@@ -198,7 +200,7 @@ function starsRing(L, X, Y) {
       const col = p.hit ? 'var(--rose)' : 'var(--blue)', lab = labs[i];
       const tip = p.hit ? `${p.n} · within 1.5° of ${p.hit[2].map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}` : p.n;
       const sel_ = S.sel && S.sel.kind === 'star' && S.sel.i === p.idx;
-      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="14" fill="transparent"/><path d="${lab.d}" fill="none" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
+      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="${f1(Math.min(14, lab.free))}" fill="transparent"/><path d="${lab.d}" fill="none" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text text-rendering="geometricPrecision" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
     });
   } else {
     // Alfonsine Tables star ring: all 127 stars plotted as clickable dots; hits + major classical stars labeled
@@ -227,7 +229,7 @@ function starsRing(L, X, Y) {
       if (p.nh) tip += ` · natal: ${p.nh.map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       if (p.th) tip += ` · active: ${p.th.map(h => (h[0].name || nm(h[0].id)) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       const sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
-      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="11" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="${f1(Math.min(11, lab.free))}" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text text-rendering="geometricPrecision" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
     });
   }
   return s + '</g>';
@@ -261,7 +263,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'mans') {
     const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i);
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
@@ -661,26 +663,27 @@ function geoPlace(rad, lon, lat) {
 // The gana letter on each nakshatra's arc, and beside it the short name of every other one and of all Rakshasas. Drawn last, and clear of the
 // planets, knots and lines of text already there: a letter whose place is taken moves along its own arc, or just outside it. Nearly
 // edge-on, or zoomed far out, there is no room for all: letters go before names, the nearer choose first, and one that finds no room is left out, a name with its letter.
-const GANA_INK = { Deva: '#e6c35c', Manushya: '#d6d5e2', Rakshasa: '#c58cf5' };
+const GANA_3D = { Deva: { ink: '#e6c35c', arc: 'rgba(230,195,92,0.5)', width: 2 }, Manushya: { ink: '#d6d5e2', arc: 'rgba(131,135,163,0.35)', width: 2 }, Rakshasa: { ink: '#c58cf5', arc: 'rgba(197,140,245,0.65)', width: 3.2 } };
 function nakMarks3D(ctx, marks, cx, cy, W, H, put) {
   const discs = HIT3D.slice(), beside = (a, b, size) => Math.max(0, Math.abs(a - b) - size / 2);
-  const room = (x, y, w, h) => Math.abs(x - W / 2) < (W - w) / 2 && Math.abs(y - H / 2) < (H - h) / 2 && !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && !discs.some(d => Math.hypot(beside(d.sx, x, w), beside(d.sy, y, h)) < d.r - 1.5) && put.push({ x, y, w, h });
+  const isFree = (x, y, w, h) => Math.abs(x - W / 2) < (W - w) / 2 && Math.abs(y - H / 2) < (H - h) / 2 && !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && !discs.some(d => Math.hypot(beside(d.sx, x, w), beside(d.sy, y, h)) < d.r - 1.5);
+  const claim = (x, y, w, h) => isFree(x, y, w, h) && !!put.push({ x, y, w, h }); // takes the place, if it is free
   marks.sort((a, b) => b.at(.5).depth - a.at(.5).depth);
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5;
   ctx.font = '700 11px "JetBrains Mono", monospace';
   const along = [.5, .4, .6, .3, .7, .2, .8, .1, .9], by = (p, q) => Math.hypot(p.sx - q.sx, p.sy - q.sy) < 22; // outside the arc, but still beside it
   for (const places of [[[.5]], along.map(k => [k]), [1.08, 1.16, 1.24].flatMap(out => along.map(k => [k, out]))]) for (const m of marks) {
-    m.p = m.p || places.filter(([k, out]) => !out || by(m.at(k, out), m.at(k))).map(k => m.at(...k)).find(p => room(p.sx, p.sy, 8, 10)); if (!m.p || m.drawn) continue;
-    m.drawn = true; ctx.strokeText(m.g[0], m.p.sx, m.p.sy); ctx.fillStyle = GANA_INK[m.g]; ctx.fillText(m.g[0], m.p.sx, m.p.sy); // the dark edge leaves a gap in the arc
+    m.p = m.p || places.filter(([k, out]) => !out || by(m.at(k, out), m.at(k))).map(k => m.at(...k)).find(p => claim(p.sx, p.sy, 8, 10)); if (!m.p || m.drawn) continue;
+    m.drawn = true; ctx.strokeText(m.g[0], m.p.sx, m.p.sy); ctx.fillStyle = GANA_3D[m.g].ink; ctx.fillText(m.g[0], m.p.sx, m.p.sy); // the dark edge leaves a gap in the arc
   }
   ctx.font = '9.5px "JetBrains Mono", monospace';
   marks.forEach(({ i, g, p, at }) => {
     const { sx, sy } = p || at(.5), sel = { kind: 'nak', i }, tip = `${E.NAK[i]} (${g} gana)`;
-    HIT3D.push({ sx, sy, r: 9, sel, tip });
+    HIT3D.push({ sx, sy, r: 9, sel, tip, last: !p }); // a letter left out keeps its hover text, but gives way to anything drawn there
     // outwards from the centre, just far enough to clear the letter
     const ux = sx - cx, uy = sy - cy, out = Math.min(17 / Math.abs(ux || .01), 11 / Math.abs(uy || .01)), x = sx + ux * out, y = sy + uy * out;
-    if (!p || (i % 2 && g !== 'Rakshasa') || !room(x, y, 23, 9)) return;
-    ctx.fillStyle = g === 'Rakshasa' ? GANA_INK[g] : 'rgba(154,156,180,0.85)'; ctx.fillText(E.NAK[i].slice(0, 4), x, y);
+    if (!p || (i % 2 && g !== 'Rakshasa') || !claim(x, y, 23, 9)) return;
+    ctx.fillStyle = g === 'Rakshasa' ? GANA_3D[g].ink : 'rgba(154,156,180,0.85)'; ctx.fillText(E.NAK[i].slice(0, 4), x, y);
     HIT3D.push({ sx: x, sy: y, r: 9, sel, tip });
   });
   ctx.restore();
@@ -698,8 +701,8 @@ function drawOrrery3D(ctx, W, H, L) {
     const rSph = 1.04;
     for (let i = 0; i < 27; i++) {
       const a0 = E.norm(i * 40 / 3 + ay) * Math.PI / 180, a1 = E.norm((i + 1) * 40 / 3 + ay) * Math.PI / 180;
-      const g = ganaOf(i), col = g === 'Rakshasa' ? 'rgba(197,140,245,0.65)' : g === 'Deva' ? 'rgba(230,195,92,0.5)' : 'rgba(131,135,163,0.35)';
-      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = g === 'Rakshasa' ? 3.2 : 2;
+      const g = ganaOf(i);
+      ctx.save(); ctx.strokeStyle = GANA_3D[g].arc; ctx.lineWidth = GANA_3D[g].width;
       ctx.beginPath();
       for (let k = 0; k <= 8; k++) {
         const th = a0 + (((a1 - a0 + Math.PI * 2) % (Math.PI * 2))) * (k / 8);
@@ -803,12 +806,13 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT']
-    .reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + ' · ' + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
-  const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })); if (marks.length) lines.push({ t: 'Gana: D Deva, M Manushya, R Rakshasa', y: 14 });
+  const wrap = (parts, sep) => parts.reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + sep + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
+  const top = (marks.length ? wrap(['Gana: D Deva,', 'M Manushya,', 'R Rakshasa'], ' ') : []).concat(note ? wrap(note.split(' '), ' ') : []);
+  const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })).concat(top.map((t, i) => ({ t, y: 14 + 15 * i })));
   ctx.textBaseline = 'middle'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
   const taken = lines.map(({ t, y }) => { const w = ctx.measureText(t).width; ctx.strokeText(t, 12, y); ctx.fillText(t, 12, y); return { x: 12 + w / 2, y, w: w + 4, h: 14 }; });
-  taken.push({ x: cx, y: cy, w: 15, h: 15 }); if (note) taken.push(note); // the Sun or Earth in the centre, and the line about asteroids
+  taken.push({ x: cx, y: cy, w: 15, h: 15 }); // the Sun or Earth in the centre
   nakMarks3D(ctx, marks, cx, cy, W, H, taken);
 }
 function draw3DCanvas() {
@@ -835,7 +839,7 @@ function mount3DCanvas() {
   const hitAt = ev => {
     const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     let best = null, bd = 1e9;
-    for (const h of HIT3D) { const d = Math.hypot(h.sx - x, h.sy - y); if (d <= h.r && d < bd) { bd = d; best = h; } }
+    for (const h of HIT3D) { const d = Math.hypot(h.sx - x, h.sy - y), rank = h.last ? d + 1000 : d; if (d <= h.r && rank < bd) { bd = rank; best = h; } }
     return { best, x, y, w: r.width };
   };
   cv.addEventListener('pointerdown', ev => {

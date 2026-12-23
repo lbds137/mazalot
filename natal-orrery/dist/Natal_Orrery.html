@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Natal Orrery · v1.6.0</title>
+<title>Natal Orrery · v1.7.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -2241,7 +2241,9 @@ function starLabels(items, X, Y, rDot, rLab) {
   return items.map((p, i) => {
     const turn = pos[i] - p.a, k = Math.max(1, Math.ceil(Math.abs(turn) / 3)); let d = `M${f1(X(p.a, rDot))} ${f1(Y(p.a, rDot))}`;
     for (let q = 0; q <= k; q++) { const a = p.a + turn * q / k, r = rOut + (rLab - 4 - rOut) * q / k; d += ` L${f1(X(a, r))} ${f1(Y(a, r))}`; } // a long way round follows the ring, so it cannot cut back through the dots
-    return { x: box[i].x, y: box[i].y, d };
+    // free: how far a round target on the name may reach before it touches another name
+    const free = Math.min(...box.map((b, j) => j === i ? Infinity : Math.hypot(Math.max(0, Math.abs(b.x - box[i].x) - size[j][0]), Math.max(0, Math.abs(b.y - box[i].y) - size[j][1]))));
+    return { x: box[i].x, y: box[i].y, d, free };
   });
 }
 function starsRing(L, X, Y) {
@@ -2287,7 +2289,7 @@ function starsRing(L, X, Y) {
       const col = p.hit ? 'var(--rose)' : 'var(--blue)', lab = labs[i];
       const tip = p.hit ? `${p.n} · within 1.5° of ${p.hit[2].map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}` : p.n;
       const sel_ = S.sel && S.sel.kind === 'star' && S.sel.i === p.idx;
-      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="14" fill="transparent"/><path d="${lab.d}" fill="none" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
+      s += `<g data-ring="star:${p.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="${f1(Math.min(14, lab.free))}" fill="transparent"/><path d="${lab.d}" fill="none" stroke="${col}" stroke-width=".7" stroke-linejoin="round"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="3.6" fill="${col}"/><text text-rendering="geometricPrecision" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="11" font-family="var(--sans)" font-weight="${p.hit ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">✶ ${esc(p.n)}</text></g>`;
     });
   } else {
     // Alfonsine Tables star ring: all 127 stars plotted as clickable dots; hits + major classical stars labeled
@@ -2316,7 +2318,7 @@ function starsRing(L, X, Y) {
       if (p.nh) tip += ` · natal: ${p.nh.map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       if (p.th) tip += ` · active: ${p.th.map(h => (h[0].name || nm(h[0].id)) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       const sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
-      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="11" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="${f1(Math.min(11, lab.free))}" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text text-rendering="geometricPrecision" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
     });
   }
   return s + '</g>';
@@ -2350,7 +2352,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'mans') {
     const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i);
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
@@ -2750,26 +2752,27 @@ function geoPlace(rad, lon, lat) {
 // The gana letter on each nakshatra's arc, and beside it the short name of every other one and of all Rakshasas. Drawn last, and clear of the
 // planets, knots and lines of text already there: a letter whose place is taken moves along its own arc, or just outside it. Nearly
 // edge-on, or zoomed far out, there is no room for all: letters go before names, the nearer choose first, and one that finds no room is left out, a name with its letter.
-const GANA_INK = { Deva: '#e6c35c', Manushya: '#d6d5e2', Rakshasa: '#c58cf5' };
+const GANA_3D = { Deva: { ink: '#e6c35c', arc: 'rgba(230,195,92,0.5)', width: 2 }, Manushya: { ink: '#d6d5e2', arc: 'rgba(131,135,163,0.35)', width: 2 }, Rakshasa: { ink: '#c58cf5', arc: 'rgba(197,140,245,0.65)', width: 3.2 } };
 function nakMarks3D(ctx, marks, cx, cy, W, H, put) {
   const discs = HIT3D.slice(), beside = (a, b, size) => Math.max(0, Math.abs(a - b) - size / 2);
-  const room = (x, y, w, h) => Math.abs(x - W / 2) < (W - w) / 2 && Math.abs(y - H / 2) < (H - h) / 2 && !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && !discs.some(d => Math.hypot(beside(d.sx, x, w), beside(d.sy, y, h)) < d.r - 1.5) && put.push({ x, y, w, h });
+  const isFree = (x, y, w, h) => Math.abs(x - W / 2) < (W - w) / 2 && Math.abs(y - H / 2) < (H - h) / 2 && !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && !discs.some(d => Math.hypot(beside(d.sx, x, w), beside(d.sy, y, h)) < d.r - 1.5);
+  const claim = (x, y, w, h) => isFree(x, y, w, h) && !!put.push({ x, y, w, h }); // takes the place, if it is free
   marks.sort((a, b) => b.at(.5).depth - a.at(.5).depth);
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5;
   ctx.font = '700 11px "JetBrains Mono", monospace';
   const along = [.5, .4, .6, .3, .7, .2, .8, .1, .9], by = (p, q) => Math.hypot(p.sx - q.sx, p.sy - q.sy) < 22; // outside the arc, but still beside it
   for (const places of [[[.5]], along.map(k => [k]), [1.08, 1.16, 1.24].flatMap(out => along.map(k => [k, out]))]) for (const m of marks) {
-    m.p = m.p || places.filter(([k, out]) => !out || by(m.at(k, out), m.at(k))).map(k => m.at(...k)).find(p => room(p.sx, p.sy, 8, 10)); if (!m.p || m.drawn) continue;
-    m.drawn = true; ctx.strokeText(m.g[0], m.p.sx, m.p.sy); ctx.fillStyle = GANA_INK[m.g]; ctx.fillText(m.g[0], m.p.sx, m.p.sy); // the dark edge leaves a gap in the arc
+    m.p = m.p || places.filter(([k, out]) => !out || by(m.at(k, out), m.at(k))).map(k => m.at(...k)).find(p => claim(p.sx, p.sy, 8, 10)); if (!m.p || m.drawn) continue;
+    m.drawn = true; ctx.strokeText(m.g[0], m.p.sx, m.p.sy); ctx.fillStyle = GANA_3D[m.g].ink; ctx.fillText(m.g[0], m.p.sx, m.p.sy); // the dark edge leaves a gap in the arc
   }
   ctx.font = '9.5px "JetBrains Mono", monospace';
   marks.forEach(({ i, g, p, at }) => {
     const { sx, sy } = p || at(.5), sel = { kind: 'nak', i }, tip = `${E.NAK[i]} (${g} gana)`;
-    HIT3D.push({ sx, sy, r: 9, sel, tip });
+    HIT3D.push({ sx, sy, r: 9, sel, tip, last: !p }); // a letter left out keeps its hover text, but gives way to anything drawn there
     // outwards from the centre, just far enough to clear the letter
     const ux = sx - cx, uy = sy - cy, out = Math.min(17 / Math.abs(ux || .01), 11 / Math.abs(uy || .01)), x = sx + ux * out, y = sy + uy * out;
-    if (!p || (i % 2 && g !== 'Rakshasa') || !room(x, y, 23, 9)) return;
-    ctx.fillStyle = g === 'Rakshasa' ? GANA_INK[g] : 'rgba(154,156,180,0.85)'; ctx.fillText(E.NAK[i].slice(0, 4), x, y);
+    if (!p || (i % 2 && g !== 'Rakshasa') || !claim(x, y, 23, 9)) return;
+    ctx.fillStyle = g === 'Rakshasa' ? GANA_3D[g].ink : 'rgba(154,156,180,0.85)'; ctx.fillText(E.NAK[i].slice(0, 4), x, y);
     HIT3D.push({ sx: x, sy: y, r: 9, sel, tip });
   });
   ctx.restore();
@@ -2787,8 +2790,8 @@ function drawOrrery3D(ctx, W, H, L) {
     const rSph = 1.04;
     for (let i = 0; i < 27; i++) {
       const a0 = E.norm(i * 40 / 3 + ay) * Math.PI / 180, a1 = E.norm((i + 1) * 40 / 3 + ay) * Math.PI / 180;
-      const g = ganaOf(i), col = g === 'Rakshasa' ? 'rgba(197,140,245,0.65)' : g === 'Deva' ? 'rgba(230,195,92,0.5)' : 'rgba(131,135,163,0.35)';
-      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = g === 'Rakshasa' ? 3.2 : 2;
+      const g = ganaOf(i);
+      ctx.save(); ctx.strokeStyle = GANA_3D[g].arc; ctx.lineWidth = GANA_3D[g].width;
       ctx.beginPath();
       for (let k = 0; k <= 8; k++) {
         const th = a0 + (((a1 - a0 + Math.PI * 2) % (Math.PI * 2))) * (k / 8);
@@ -2892,12 +2895,13 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT']
-    .reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + ' · ' + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
-  const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })); if (marks.length) lines.push({ t: 'Gana: D Deva, M Manushya, R Rakshasa', y: 14 });
+  const wrap = (parts, sep) => parts.reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + sep + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
+  const top = (marks.length ? wrap(['Gana: D Deva,', 'M Manushya,', 'R Rakshasa'], ' ') : []).concat(note ? wrap(note.split(' '), ' ') : []);
+  const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })).concat(top.map((t, i) => ({ t, y: 14 + 15 * i })));
   ctx.textBaseline = 'middle'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
   const taken = lines.map(({ t, y }) => { const w = ctx.measureText(t).width; ctx.strokeText(t, 12, y); ctx.fillText(t, 12, y); return { x: 12 + w / 2, y, w: w + 4, h: 14 }; });
-  taken.push({ x: cx, y: cy, w: 15, h: 15 }); if (note) taken.push(note); // the Sun or Earth in the centre, and the line about asteroids
+  taken.push({ x: cx, y: cy, w: 15, h: 15 }); // the Sun or Earth in the centre
   nakMarks3D(ctx, marks, cx, cy, W, H, taken);
 }
 function draw3DCanvas() {
@@ -2924,7 +2928,7 @@ function mount3DCanvas() {
   const hitAt = ev => {
     const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     let best = null, bd = 1e9;
-    for (const h of HIT3D) { const d = Math.hypot(h.sx - x, h.sy - y); if (d <= h.r && d < bd) { bd = d; best = h; } }
+    for (const h of HIT3D) { const d = Math.hypot(h.sx - x, h.sy - y), rank = h.last ? d + 1000 : d; if (d <= h.r && rank < bd) { bd = rank; best = h; } }
     return { best, x, y, w: r.width };
   };
   cv.addEventListener('pointerdown', ev => {
@@ -2997,7 +3001,7 @@ const NAK_GLOSS = ['The Horse Twins', 'The Bearer', 'The Cutters', 'The Red One'
 const MANS_GLOSS = ['The Two Signs', 'The Little Belly', 'The Many Ones', 'The Follower', 'The White Spot', 'The Brand', 'The Forearm', 'The Nose Tip', 'The Glance', 'The Forehead', 'The Mane', 'The Changer', 'The Howler', 'The Lofty One', 'The Covering', 'The Claws', 'The Crown', 'The Heart', 'The Raised Sting', 'The Ostriches', 'The Empty Place', 'Slayer\'s Luck', 'Swallower\'s Luck', 'Luck of Lucks', 'Luck of Tents', 'First Spout', 'Later Spout', 'Fish\'s Belly'];
 // Radii of everything the Stars thread draws outside the zodiac (its rim is 350). H is half the picture's side, star names included.
 const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 534 : 512, H: alf ? 660 : 614 });
-// The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (Agrippa) or of the Lahiri sidereal one.
+// The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (the usual modern reading of Agrippa) or of the Lahiri sidereal one.
 const mansSid = () => V5.mansFrame === 'sid';
 // a place between the tropical zodiac and the one a ring is cut in ('sid' = Lahiri)
 const ringAy = () => E.norm(NAT.asc.trop - NAT.asc.sid);
@@ -3006,9 +3010,11 @@ const mansToTrop = l => frameToTrop(V5.mansFrame, l);
 const mansFromTrop = l => frameFromTrop(V5.mansFrame, l);
 const mansionOf = trop => Math.floor(mansFromTrop(trop) / (360 / 28));
 // Width of a label in em: as the browser draws it at 14px (Inter's letters are relatively widest at small sizes), and never under the estimate, which also covers a font that has not loaded yet.
+// Measured both ways a browser can set text. The ring labels are drawn with geometricPrecision, which does not round each letter's width; the boxes a browser without
+// a Devanagari or Arabic font draws come out 5 to 13% wider that way, enough to leave their slices.
 const LABEL_CV = document.createElement('canvas').getContext('2d');
 let LABEL_FONT = '';
-function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
+function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, ...['auto', 'geometricPrecision'].map(way => { LABEL_CV.textRendering = way; return LABEL_CV.measureText(t).width / 14; })); }
 // One slice's label, in three sizes of which app.css shows one by the drawn width of the wheel: .rn a number, .rm script and name, .rl all three lines.
 // A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang, mark]; a long one is made smaller until it fits its slice.
 // A mark (the nakshatras' gana letter) stands before the text, or after the number. The numbers are in the mono font: its narrow M leaves room for both on a phone.
@@ -3016,7 +3022,7 @@ function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full, mark) {
   const up = Y(a, r1) < 360, rot = Math.atan2(Y(a, r1) - 360, X(a, r1) - 360) * 180 / Math.PI + (up ? 90 : -90);
   const text = (off, max, em, attr, body) => { // em: the width of the whole text
     const r = up ? r1 - off : r0 + off, size = Math.min(max, (span * Math.PI / 180 * r - 9) / em);
-    return `<text transform="translate(${f1(X(a, r))} ${f1(Y(a, r))}) rotate(${f1(rot)})" font-size="${f1(size)}"${attr}>${body}</text>`;
+    return `<text transform="translate(${f1(X(a, r))} ${f1(Y(a, r))}) rotate(${f1(rot)})" font-size="${Math.floor(size * 10) / 10}"${attr}>${body}</text>`;
   };
   const line = ([t, max, em, off, lang, m]) => {
     const at = lang ? ` lang="${lang}"` : '';
@@ -5577,7 +5583,7 @@ function astOrbitRing(k, date, steps = 96) {
 const AST3D_COL = { chiron: '#7dd3a8', ast_lilith: '#f0597a', kaali: '#c58cf5', hekate: '#9aa7ff' };
 function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
   if (!S.astWheel || !astHasHelio() || inner) return;
-  if (astOut(dt)) { ctx.save(); ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; const t = `Asteroids not shown: file covers ${astRangeTxt()}`, w = ctx.measureText(t).width; ctx.fillText(t, 12, 38); ctx.restore(); return { x: 12 + w / 2, y: 34, w: w + 4, h: 14 }; } // the room it takes
+  if (astOut(dt)) return `Asteroids not shown: file covers ${astRangeTxt()}`; // a line for drawOrrery3D to write
   const ev = helio ? null : E.helioEcl('Earth', dt);
   for (const k of AST_KEYS) {
     const col = AST3D_COL[k], nm = ID_NAME[k] || k, g = GLYPH[k] || '•';
@@ -7277,19 +7283,22 @@ const nakSpan = n => `${posShort(n * 40 / 3)} to ${posShort((n + 1) * 40 / 3)} (
 const mansNakRows = i => { const n = nakOfMans(i); return [['Vedic star (nakshatra)', n < 0 ? 'Abhijit, the star that the list of 28 adds: the last quarter of Uttara Ashadha and the first fifteenth of Shravana (sidereal). It has no slice on the 27-star ring.' : `${esc(E.NAK[n])} (${n + 1} of 27; ${i + 1} of 28 with Abhijit) · ${nakSpan(n)} · <button type="button" class="linkbtn" data-naksel="${n}">Open on the nakshatra ring</button>`]]; };
 const nakMansRows = n => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${mansSpan(i)}`], ['Arabic', `${esc(MANAZIL[i][0])} <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
 const NAKMANS_METHOD = () => GUESS_S('nakmans', 'The 27 nakshatras are paired with the 28 mansions by their place in the list: counted from Ashvini, the Vedic list of 28 stars puts Abhijit 22nd, between Uttara Ashadha and Shravana, so Ashvini to Uttara Ashadha share the index of the first 21 mansions and Shravana to Revati the index of the last six. The nakshatras are equal 13°20′ sections of the sidereal zodiac (Lahiri), the mansions equal 12°51′26″ sections of the tropical zodiac (or of the sidereal one, when that is chosen), so paired sections overlap but do not share boundaries. Pairings made by shared stars differ for some of the 28.');
-const MANS_METHOD = () => GUESS_S('mans', `The Arabic manazil and Agrippa's mansions are taken as one system of 28 equal mansions of 12°51′26″ (360/28°), counted from 0° Aries of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, with one shared index: Agrippa's list is the Latin form of the Arabic stations (Alnath = al-Sharatan, and so on).${mansSid() ? ' The books count from the tropical 0° Aries; in the sidereal frame the sections move by the ayanamsa and the texts stay with their number.' : ''} The English words on the ring are short glosses of the names.`);
+const MANS_METHOD = () => GUESS_S('mans', `The Arabic manazil and Agrippa's mansions are taken as one system of 28 equal mansions of 12°51′26″ (360/28°), counted from 0° Aries of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, with one shared index: Agrippa's list is the Latin form of the Arabic stations (Alnath = al-Sharatan, and so on).${mansSid() ? ' The books count from the head of Aries, often read as the tropical 0°, though Agrippa (II.33) says “of the eighth sphere”, that of the fixed stars; in the sidereal frame the sections move by the ayanamsa and the texts stay with their number.' : ''} The English words on the ring are short glosses of the names.`);
+// World → Manazil. The World tab is an Advanced one, so a link to it from Simple changes the view first, as Find does.
+function openManazil() { if (!S.advanced) { S.advanced = true; store.set('advanced', true); } S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); persist(); render(); }
+const inAdvanced = () => S.advanced ? '' : ' (opens the Advanced view)';
 document.addEventListener('click', ev => {
   const a = ev.target.closest && ev.target.closest('[data-mansrow],[data-mansag],[data-naksel]'); if (!a) return; ev.preventDefault();
   if (a.dataset.mansag != null) { S.threads.stars = true; S.sel = { kind: 'mans', i: +a.dataset.mansag }; S.tab = 'inspect'; persist(); render(); return; }
   if (a.dataset.naksel != null) { S.threads.stars = true; S.sel = { kind: 'nak', i: +a.dataset.naksel }; S.tab = 'inspect'; persist(); render(); return; }
-  const n = +a.dataset.mansrow; S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); render();
+  const n = +a.dataset.mansrow; openManazil();
   const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
 });
 const mansSpan = i => { const a = mansToTrop(i * 360 / 28), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (Lahiri sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
 const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button type="button" class="chip ${on ? 'on' : ''}" data-mansring aria-pressed="${on}">${on ? 'Shown on the wheel with the Stars thread (hide)' : 'Show on the wheel (turns on the Stars thread)'}</button></p>`; };
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
-const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}<p><button type="button" class="linkbtn" data-starstations>The stars of the stations, and how the sidereal sky is kept</button></p></div>` : '';
+const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}<p><button type="button" class="linkbtn" data-starstations>The stars of the stations, and how the sidereal sky is kept${inAdvanced()}</button></p></div>` : '';
 // hover / focus link between the two mansion rings
 function mansLink(i) {
   mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role="img"]'); if (!svg) return;
@@ -7570,32 +7579,32 @@ function manazilPane() {
   const h = `<p class="lead">The Moon stands in station <b>${mo + 1}, ${esc(MANAZIL[mo][0])}</b>, “${esc(MANAZIL[mo][2])}” (${esc(MANAZIL[mo][1])}).</p>` + mansFrameChips() + table(['Point', 'Station', 'Meaning', 'Stars', 'Into the station'], rows) + mansRingBtn();
   const held = i => crIds().filter(id => mansionOf(NAT[id].trop) === i).map(id => GLYPH[id] ? `<span class="g" title="${esc(nm(id))}">${GLYPH[id]}&#xFE0E;</span>` : esc(nm(id))).join(' ');
   const xr = MANAZIL.map((m, i) => tr([`${i + 1}`, `<button type="button" class="linkbtn" data-mansag="${i}" title="Open on the ring of the 28 mansions">${esc(m[0])}</button><br><span lang="ar" dir="rtl" class="tiny">${MANAZIL_AR[i]}</span>`, `<b>${esc(MANSIONS[i])}</b>, ${esc(MANS_INFO[i][0])}<br><span class="tiny">${esc(MANS_INFO[i][1])}</span><br><span class="tiny muted">Image: ${esc(MANS_INFO[i][2])}</span>`, esc(PICATRIX_MANS[i][0]), esc(PICATRIX_MANS[i][1]), held(i)], `id="mans-row-${i + 1}"${i === mo ? ' class="cur"' : ''}`));
-  const xh = `<h4 style="margin-top:16px">The 28 mansions: Arabic, Agrippa and Picatrix</h4>` + table(['#', 'Station', 'Agrippa (II.33, II.46)', 'Picatrix I.4 favours', 'Picatrix I.4 turned to', 'Here'], xr) + `<p class="tiny">Both books count the stations in equal parts from 0° Aries of the tropical zodiac; on the Sidereal frame the birth points move but the texts stay with the station number. Agrippa's list descends from the same Arabic sources as Picatrix, so the two often agree; where they differ, both are shown.</p>`;
+  const xh = `<h4 style="margin-top:16px">The 28 mansions: Arabic, Agrippa and Picatrix</h4>` + table(['#', 'Station', 'Agrippa (II.33, II.46)', 'Picatrix I.4 favours', 'Picatrix I.4 turned to', 'Here'], xr) + `<p class="tiny">Both books count the stations in equal parts from the head of Aries. The Tropical setting takes that as 0° of the tropical zodiac, as modern handbooks often do; Agrippa's own words are “the head of Aries of the eighth sphere”, the sphere of the fixed stars, which is closer to the Sidereal setting. There the birth points move but the texts stay with the station number. Agrippa's list descends from the same Arabic sources as Picatrix, so the two often agree; where they differ, both are shown.</p>`;
   return box('Arabic manazil: the 28 lunar stations', h + xh + cringMethod('manazil')) + starStationsBox();
 }
 // ---------- the stars the 28 stations are named after, and how the page keeps the sidereal sky ----------
-// [station index, star of the Alfonsine catalog]: only stars that the station list (MANAZIL) names
-const STATION_STARS = [[0, 'Sheratan'], [2, 'Pleiades'], [3, 'Aldebaran'], [5, 'Alhena'], [6, 'Castor'], [6, 'Pollux'], [7, 'Praesepe'], [9, 'Regulus'], [11, 'Denebola'], [12, 'Zavijava'], [13, 'Spica'], [15, 'Zubenelgenubi'], [16, 'Dschubba'], [17, 'Antares'], [18, 'Shaula'], [21, 'Dabih'], [23, 'Sadalsuud'], [25, 'Markab'], [26, 'Algenib'], [27, 'Mirach']];
+// [station index, star of the Alfonsine catalog]: every star that the station list (MANAZIL) names and the catalog has, so that the count below is not a selection
+const STATION_STARS = [[0, 'Sheratan'], [0, 'Mesarthim'], [2, 'Pleiades'], [3, 'Aldebaran'], [5, 'Alhena'], [6, 'Castor'], [6, 'Pollux'], [7, 'Praesepe'], [7, 'Asellus Borealis'], [7, 'Asellus Australis'], [9, 'Algieba'], [9, 'Regulus'], [10, 'Zosma'], [11, 'Denebola'], [12, 'Zavijava'], [12, 'Porrima'], [12, 'Vindemiatrix'], [13, 'Spica'], [15, 'Zubenelgenubi'], [15, 'Zubeneschamali'], [16, 'Dschubba'], [16, 'Graffias'], [17, 'Antares'], [18, 'Shaula'], [18, 'Lesath'], [19, 'Kaus Australis'], [19, 'Nunki'], [19, 'Ascella'], [21, 'Algedi'], [21, 'Dabih'], [23, 'Sadalsuud'], [25, 'Markab'], [25, 'Scheat'], [26, 'Algenib'], [26, 'Alpheratz'], [27, 'Mirach']];
 function starStationsBox() {
   const w = 360 / 28, ay = ringAy(), yr = BIRTH.date.getUTCFullYear(), of = l => Math.floor(E.norm(l) / w);
   const S28 = STATION_STARS.map(([i, n]) => { const st = ALF_NOW.find(x => x.n === n); return st && { i, st, t: of(st.lon), s: of(st.lon - ay) }; }).filter(Boolean);
-  const cell = (k, i) => k === i ? `<b class="teal">${k + 1}, its own</b>` : `${k + 1}, ${esc(MANAZIL[k][0])}`, cnt = f => S28.filter(x => x[f] === x.i).length;
+  const cell = (k, i) => k === i ? `<b>✓ ${k + 1}, its own</b>` : `${k + 1}, ${esc(MANAZIL[k][0])}`, cnt = f => S28.filter(x => x[f] === x.i).length;
   const rows = S28.map(x => tr([`${x.i + 1}. ${esc(MANAZIL[x.i][0])}<br><span class="tiny muted">Agrippa: ${esc(MANSIONS[x.i])}</span>`, `${esc(x.st.n)} <span class="tiny muted">${esc(x.st.by)}</span>`, posShort(x.st.lon), cell(x.t, x.i), posShort(E.norm(x.st.lon - ay)), cell(x.s, x.i)]));
   const deg = `${Math.floor(ay)}°${String(Math.floor(ay % 1 * 60)).padStart(2, '0')}′`;
-  const h = `<p>The Arabic manazil are named after real stars: al-Dabaran is Aldebaran, al-Qalb is Antares, the Scorpion's heart. Agrippa's 28 mansions are the same stations with Latin names. Both he and the Picatrix cut them as 28 equal parts from 0° Aries of the <b>tropical</b> zodiac, which begins at the spring equinox.</p>
-<p>The equinox moves back through the stars by about 1° in 72 years, so in a tropical count the stars slowly leave the sections that carry their names. In the <b>sidereal</b> zodiac they keep their places. The two zodiacs agreed around 285 CE by the Lahiri reckoning; at this birth (${yr}) they stand <b>${deg}</b> apart, nearly two whole stations.</p>
-<p class="lead">Of the ${S28.length} station stars below, <b>${cnt('s')}</b> stand in their own station by the sidereal count and <b>${cnt('t')}</b> by the tropical one.</p>
+  const h = `<p>Nearly all the Arabic manazil are named after real stars: al-Dabaran is Aldebaran, al-Qalb is Antares, the Scorpion's heart. Agrippa's 28 mansions are the same stations with Latin names. Both he and the Picatrix cut them as 28 equal parts from the head of Aries. Modern handbooks often take that as 0° of the <b>tropical</b> zodiac, which begins at the spring equinox. Agrippa's own words are “the head of Aries of the eighth sphere” (II.33), and the eighth sphere is that of the fixed stars.</p>
+<p>The equinox moves back through the stars by about 1° in 72 years, so in a tropical count the stars slowly leave the sections that carry their names. In the <b>sidereal</b> zodiac they keep their places. The two zodiacs agreed around 285 CE by the Lahiri reckoning; at this birth (${yr}) they stand <b>${deg}</b> apart, the width of ${(ay / w).toFixed(1)} stations.</p>
+<p class="lead">Of the ${S28.length} station stars in this page's catalog, <b>${cnt('s')}</b> stand in their own station by the sidereal count and <b>${cnt('t')}</b> by the tropical one.</p>
 <p>Tropical counts from the seasons, sidereal from the stars; this table tests only the star match.</p>`
     + table(['Station', 'Its star', 'Tropical', 'Tropical station', 'Sidereal', 'Sidereal station'], rows)
     + `<h4 style="margin-top:16px">How the page keeps the sidereal sky</h4>` + ul([
       `<b>One offset.</b> Every sidereal place is the tropical one less the ayanamsa of the birth moment (Lahiri, ${deg} here).`,
       `<b>The nakshatras are always sidereal.</b> The ring of 27 is cut from 0° of the sidereal zodiac on every wheel that shows it. The choice of zodiac for the 28 mansions never moves it.`,
       `<b>The stars move with the sky.</b> Their catalog places for the year 2000 are carried to the birth date by precession, so on the tropical, sidereal and draconic wheels each star keeps its distance from the birth points and the nakshatras.`,
-      `<b>The 28 mansions can be read either way,</b> with the Tropical and Sidereal buttons above. Tropical is how Agrippa and the Picatrix count. Sidereal ties the count to the stars. The names, images and texts stay with the station's number in both.`
-    ]) + `<p class="tiny">The stations are equal parts, but their stars are not evenly spaced, so a few stars miss their own station in either count. The oldest Arabic stations were the stars themselves, watched as they rose and set, with no equal parts. The fifteen Behenian stars are a separate list, whose images Agrippa gives in II.47. A star's own small motion since the year 2000 is left out here.</p>`;
+      `<b>The 28 mansions can be read either way,</b> with the Tropical and Sidereal buttons above. Tropical is how modern handbooks often read Agrippa and the Picatrix. Sidereal ties the count to the stars, as Agrippa's “eighth sphere” does; his sphere is not exactly the Lahiri zodiac. The names, images and texts stay with the station's number in both.`
+    ]) + `<p class="tiny">The stations are equal parts, but their stars are not evenly spaced, so some stars miss their own station in either count. The oldest Arabic stations were the stars themselves, watched as they rose and set, with no equal parts. The fifteen Behenian stars are a separate list, whose images Agrippa gives in II.47. A star's own small motion since the year 2000 is left out here.</p>`;
   return `<div id="starstations">${box('The stars of the Arabic and Agrippan stations, and how the sidereal sky is kept', h)}</div>`;
 }
-document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-starstations]'))) return; S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); persist(); render(); const b = document.getElementById('starstations'); if (b) b.scrollIntoView({ block: 'start' }); });
+document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-starstations]'))) return; openManazil(); const h = document.querySelector('#starstations h3'); if (h) { h.scrollIntoView({ block: 'start' }); h.tabIndex = -1; h.focus({ preventScroll: true }); } });
 function egDecanPane() {
   const rows = crIds().map(id => { const i = Math.floor(ringFromTrop(NAT[id].trop) / 10), x = EG_DECANS[i]; return tr([ptRow(id), `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`, esc(x[0]), esc(x[1]), i === 9 ? 'Sothis, Sirius: the decan whose rising opened the year' : '']); });
   const h = v5Chips('ringFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], 'Frame') + table(['Point', 'Decan', 'Egyptian name', 'Greco-Egyptian', 'Note'], rows) + ringBtn('decans');
@@ -7919,7 +7928,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.6.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.7.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

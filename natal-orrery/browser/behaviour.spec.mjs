@@ -280,7 +280,7 @@ test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of pl
     p.stroke = function () { if (sky(this)) window.paths3d.push(path); return stroke.apply(this, arguments); };
   });
   await openChart(page); await page.locator('[data-view=orrery3d]').click(); const cv = page.locator('#sky3d');
-  const ORDER = 'Ashw Bhar Krit Rohi Mrig Ardr Puna Push Ashl Magh Purv Utta Hast Chit Swat Vish Anur Jyes Mula Purv Utta Shra Dhan Shat Purv Utta Reva'.split(' ');
+  const ORDER = ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'];
   const DEVA = 'Ashw Mrig Puna Push Hast Swat Anur Shra Reva'.split(' '), RAK = 'Krit Ashl Magh Chit Vish Jyes Mula Dhan Shat'.split(' '), ganaLetter = name => DEVA.includes(name.slice(0, 4)) ? 'D' : RAK.includes(name.slice(0, 4)) ? 'R' : 'M';
   // what is drawn, with everything that is wrong about it; the page's own hover text says which nakshatra is at a place
   const look = async () => {
@@ -300,7 +300,8 @@ test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of pl
     for (const l of s.letters) if (!l.tip || ganaLetter(l.tip) !== l.t) s.wrong.push(`${l.t} at ${l.tip || 'nothing'}`);
     // the 27 arcs are the first lines drawn: each letter is on the arc of the nakshatra that its hover text names, or close beside it
     const toLine = (l, [a, b]) => { const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((l.x - a.x) * dx + (l.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(l.x - a.x - k * dx, l.y - a.y - k * dy); };
-    for (const l of s.letters) { const far = Math.min(...s.arcs.filter((_, i) => ORDER[i] === l.tip.slice(0, 4)).flatMap(arc => arc.slice(1).map((b, i) => toLine(l, [arc[i], b])))); if (!(far < 22.5)) s.wrong.push(`${l.t} is ${Math.round(far)} px from the arc of ${l.tip}`); }
+    if (s.letters.length) expect(s.arcs.map(a => a.length), 'the first 27 lines are the arcs').toEqual(Array(27).fill(9));
+    for (const l of s.letters) { const far = Math.min(...s.arcs.filter((_, i) => l.tip.startsWith(ORDER[i] + ' (')).flatMap(arc => arc.slice(1).map((b, i) => toLine(l, [arc[i], b])))); if (!(far < 22.5)) s.wrong.push(`${l.t} is ${Math.round(far)} px from the arc of ${l.tip}`); }
     for (const n of s.names) if (!n.by.includes(n.t)) s.wrong.push(`${n.t} without its letter`);
     return s;
   };
@@ -486,4 +487,48 @@ test('the conception estimate keeps the Moon, reports both conditions and claims
 test('a zoom saved on a larger screen goes on in whole steps on a phone', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.zoom', '1.5')); await openChart(page); await page.locator('[data-zoom="1"]').click();
   expect(await page.evaluate(() => +localStorage.getItem('natal-orrery.zoom'))).toBe(isPhone(page) ? 3 : 2);
+});
+
+test('the names round the wheel keep clear of each other, and each can be clicked', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
+  for (const [ring, least] of [['star', 15], ['alf', 40]]) for (const hour of ['00', '05', '10', '14', '19']) { // each time of day turns the wheel another way
+    if (ring === 'alf' && hour === '00') { await page.evaluate(() => localStorage.setItem('natal-orrery.alfonsine', 'true')); await page.reload(); }
+    await importChart(page, madeUp(`Made-up ${ring} ${hour}`, { date: '1990-03-21', time: hour + ':00', tz: 'UTC', lat: 45, lng: 0 }));
+    const s = await page.evaluate(ring => {
+      // not getBBox: on a phone's small wheel its boxes are much taller than the letters
+      const box = t => { const w = t.getComputedTextLength(), height = t.getAttribute('font-size') * 1; return { x: t.getAttribute('x') - w / 2, y: t.getAttribute('y') - height / 2, width: w, height }; };
+      const T = [...document.querySelectorAll(`[data-ring^="${ring}:"] > text`)].map(t => ({ t: t.textContent, b: box(t), g: t.parentNode })), over = [], stolen = [];
+      T.forEach((a, i) => T.forEach((c, j) => {
+        if (j > i && Math.min(a.b.x + a.b.width, c.b.x + c.b.width) - Math.max(a.b.x, c.b.x) > 0 && Math.min(a.b.y + a.b.height, c.b.y + c.b.height) - Math.max(a.b.y, c.b.y) > 0) over.push(`${a.t} and ${c.t}`);
+        if (j !== i) for (const k of a.g.querySelectorAll('circle[fill=transparent]')) { const x = +k.getAttribute('cx'), y = +k.getAttribute('cy'), my = c.b.y + c.b.height / 2; if (Math.hypot(Math.max(0, c.b.x - x, x - c.b.x - c.b.width), y - my) < +k.getAttribute('r')) stolen.push(`${a.t} covers ${c.t}`); }
+      }));
+      return { n: T.length, over, stolen };
+    }, ring);
+    const at = `${ring} at ${hour}:00`; expect(s.n, at).toBeGreaterThanOrEqual(least); expect(s.over, at).toEqual([]); expect(s.stolen, at).toEqual([]);
+  }
+});
+
+test('the button under the wheel opens the section on the station stars, from the Simple view too, and takes the keyboard there', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}'));
+  const simple = async () => { if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator('[data-adv="0"]').click(); };
+  for (const view of ['Advanced', 'Simple']) {
+    if (view === 'Advanced') await openChart(page); else await simple();
+    const b = page.locator('[data-starstations]'); if (view === 'Simple') await expect(b).toContainText('opens the Advanced view'); else await expect(b).not.toContainText('Advanced');
+    await b.press('Enter'); const head = page.locator('#starstations h3'); await expect(head).toBeFocused(); await expect(head).toBeInViewport();
+  }
+  // every row's own-station mark agrees with the count in the sentence above the table
+  const own = await page.locator('#starstations tbody tr').evaluateAll(rows => [5, 3].map(c => rows.filter(r => r.cells[c].textContent.includes('its own')).length)), all = await page.locator('#starstations tbody tr').count();
+  expect(all).toBe(36); await expect(page.locator('#starstations .lead')).toHaveText(`Of the ${all} station stars in this page's catalog, ${own[0]} stand in their own station by the sidereal count and ${own[1]} by the tropical one.`); expect(own).toEqual([25, 0]);
+  // a mansion's card leads to its row in the table from Simple too
+  await simple(); await page.locator('[data-ring="mans:3"]').press('Enter'); await page.locator('.pane [data-mansrow]').click(); await expect(page.locator('#mans-row-4 button')).toBeFocused();
+});
+
+test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the classical one', async ({ page }) => {
+  await openChart(page); const b = page.locator('#shaktabtn'), ov = page.locator('[data-ovtoggle]'), name = [];
+  for (let i = 0; i < 2; i++) {
+    await page.locator('.tabs [data-tab=jyotish]').click(); const chip = page.getByRole('button', { name: /'s trident$/ }); await chip.click(); name.push((await chip.innerText()).trim());
+    await expect(page.locator('.pane h3').filter({ hasText: 'Shoola and Kalanala' })).toHaveText(`Shoola and Kalanala: ${name[i]}`);
+    if (!i) { if (!await b.count()) await ov.click(); await b.click(); }
+  }
+  expect(name.sort()).toEqual(["Adi Devi's trident", "Shiva's trident"]);
 });

@@ -2,16 +2,20 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.7.0
 
 - Star names round the 2D wheel no longer overlap, and their leader lines no longer cross each other or run over other stars' dots.
 - The birth-point ticks stop at the edges of the two rings of mansions, and aspect lines no longer run through the letters AC, MC, DC and IC.
 - World → Manazil has a new section on the stars the 28 stations are named after, checked against the loaded chart in both zodiacs, and on how the page keeps the sidereal sky.
 - The Shoola and Kalanala trident is Adi Devi's under the Shakta lens and Shiva's under the classical one.
+- The notes on the 28 mansions no longer say that Agrippa counts from the tropical zodiac. His words are "the head of Aries of the eighth sphere", the sphere of the fixed stars; the tropical count is how modern handbooks often read him. The count itself is unchanged, and both zodiacs can still be chosen.
+- In a browser without a Devanagari or Arabic font, the labels on the rings of mansions stay inside their slices.
+- The link from a mansion's card to its row in the mansions table works in the Simple view too: it opens the Advanced view, where that table is.
+- Orrery 3D: on a very narrow screen the line that explains the gana letters, and the one about asteroids, wrap. Where a letter is left out for lack of room, hovering there finds the planet first.
 
 ## 1.6.0
 
-- Orrery 3D: each nakshatra on the outer sphere carries the letter of its gana too (D, M or R), on its arc or, where a planet covers that, just outside it, and a line at the top of the view explains the letters. The short names stand just outside the letters, and the grey ones are lighter, so easier to read. Letters and names keep clear of the planets, the text and each other. When the sphere is turned nearly edge-on or zoomed far out there is no room for all of them: the names go first, then some letters where the arcs crowd together.
+- Orrery 3D: each nakshatra on the outer sphere carries the letter of its gana too (D, M or R), on its arc or, where a planet covers that, just outside it, and a line at the top of the view explains the letters. The short names stand just outside the letters, and the grey ones are lighter, so easier to read. Letters and names keep clear of the planets, the text and each other. When the sphere is turned nearly edge-on or zoomed far out there is no room for all of them: the names go first, then some letters where the arcs crowd together. The lines of text in the view have a dark outline, so they stay readable over the drawing.
 
 ## 1.5.0
 

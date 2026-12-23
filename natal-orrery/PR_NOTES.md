@@ -7,7 +7,7 @@ A natal chart and sky explorer that runs as one self-contained HTML file. It wor
 - **Charts:** tropical, sidereal and draconic wheels, a North Indian diamond, Zenith 3D and Orrery 3D views, divisional charts (vargas), transits, synastry and composite charts.
 - **Inspector and Positions:** an inspector for every point, plus positions, aspects, lots, apsides, the Black Moon (mean, interpolated and true), decans with upright tarot meanings, and an Alfonsine star and constellation layer.
 - **Timing:** Vimshottari and Yogini dashas, Zodiacal Releasing, Chara dasha, Firdaria, profections, the progressed Moon, and muhurta (Tara bala, Chandrabala and night planetary hours).
-- **Jyotish:** Sudarsana chakra, Ashtakavarga, Sarvatobhadra, Kota chakra, arudhas and special lagnas, a Saturn timeline, Shoola and Kalanala drawn as Kali's trident, and a Tripataki year chart.
+- **Jyotish:** Sudarsana chakra, Ashtakavarga, Sarvatobhadra, Kota chakra, arudhas and special lagnas, a Saturn timeline, Shoola and Kalanala drawn as a trident, and a Tripataki year chart.
 - **Your layer:** gana counts, gandanta knots, the ishta-devata seat, transit flags, an eclipse hit scanner, and the Tree of Life (Sefirot, with a Qliphothic view). All of it is built from standard correspondences and works for any chart.
 - **Pro math:** midpoints, a 90° dial, harmonics, lots, parans, returns, primary directions, Chiron and asteroids, and astrocartography.
 - **Reading:** a written reading for each chart, plus an optional AI reading that uses the reader's own API key.
