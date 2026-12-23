@@ -12,7 +12,8 @@ const mansFromTrop = l => E.norm(mansSid() ? l - ringAy() : l);
 const mansionOf = trop => Math.floor(mansFromTrop(trop) / (360 / 28));
 // Width of a label in em: as the browser draws it at 14px (Inter's letters are relatively widest at small sizes), and never under the estimate, which also covers a font that has not loaded yet.
 const LABEL_CV = document.createElement('canvas').getContext('2d');
-function labelEm(t, em) { LABEL_CV.font = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
+let LABEL_FONT = '';
+function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
 // One slice's label, in three sizes of which app.css shows one by the drawn width of the wheel: .rn a number, .rm script and name, .rl all three lines.
 // A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang]; a long one is made smaller until it fits its slice.
 function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full) {

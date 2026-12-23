@@ -4,8 +4,9 @@ function exportSVGText(withFonts) {
   const src = document.querySelector('.wzoom svg'); if (!src) return null;
   const clone = src.cloneNode(true), a = [src, ...src.querySelectorAll('*')], b = [clone, ...clone.querySelectorAll('*')];
   const box = src.closest('.wzoom'); box.classList.add('exporting'); // a picture carries the full ring labels at any size
-  a.forEach((el, i) => { const cs = getComputedStyle(el); b[i].setAttribute('style', EXP_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); b[i].removeAttribute('class'); });
-  box.classList.remove('exporting');
+  try { a.forEach((el, i) => { const cs = getComputedStyle(el); b[i].setAttribute('style', EXP_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); b[i].removeAttribute('class'); }); }
+  finally { box.classList.remove('exporting'); }
+  clone.querySelectorAll('*').forEach(e => { if (e.style.display === 'none') e.remove(); }); // the label sizes not shown: an editor that ignores display would draw them on top
   clone.querySelectorAll('title').forEach(t => t.remove());
   for (const at of ['aria-label', 'role', 'data-asp']) { clone.removeAttribute(at); clone.querySelectorAll('[' + at + ']').forEach(e => e.removeAttribute(at)); }
   clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });

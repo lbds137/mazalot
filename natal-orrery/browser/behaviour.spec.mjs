@@ -309,7 +309,7 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   // the labels that are drawn: their kind, the size of the smallest as seen on the screen, and whether each stays inside its slice
   const seen = () => page.evaluate(() => {
     const svg = document.querySelector('.wzoom svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, kinds = new Set(), long = []; let px = 99;
-    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const ring = i < 27 ? 2 * Math.PI * 354 / 27 : 2 * Math.PI * 419 / 28; if (t.getComputedTextLength() > ring) long.push(t.textContent); } });
+    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), slice = 2 * Math.PI * Math.hypot(x - 360, y - 360) / (i < 27 ? 27 : 28); if (t.getComputedTextLength() > slice - 6) long.push(t.textContent); } });
     return { slices: document.querySelectorAll('.rlab').length, kinds: [...kinds], px, long };
   });
   const fit = await seen(); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px).toBeGreaterThan(10);
@@ -317,7 +317,7 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
   const mid = await page.evaluate(() => { const w = document.querySelector('.wscroll'); return (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth; }); expect(mid, 'zooming keeps the middle').toBeCloseTo(.5, 1);
   await page.locator('[data-zoom="0"]').click();
-  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]), svg = await readFile(await d.path(), 'utf8'); expect(svg).toContain('पूर्वाषाढा'); expect(svg).toContain('سعد السعود'); expect(svg.match(/display:\s*none/g)?.length, 'the numbers and the short names are hidden').toBe(110);
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]), svg = await readFile(await d.path(), 'utf8'); expect(svg).toContain('पूर्वाषाढा'); expect(svg).toContain('سعد السعود'); expect(svg, 'the numbers and the short names are left out').not.toMatch(/display:\s*none/);
   expect(await seen()).toEqual(fit);
 });
 

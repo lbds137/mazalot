@@ -2225,7 +2225,7 @@ function starsRing(L, X, Y) {
     });
   }
   // the birth points: short ticks at the edges of both rings, so that no line runs through a name
-  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 3, nk0 + 4], [nk1 - 1, m0 + 1], [m1 - 4, alfOn ? c1 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
+  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 3, nk0 + 4], [nk1 - 1, m0 + 1], [m1 - 4, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
   s += `<circle cx="360" cy="360" r="${rDot}" fill="none" stroke="var(--line)" stroke-dasharray="2 4" pointer-events="none"/>`;
   if (!alfOn) {
     // Original 15 Behenian stars
@@ -2929,7 +2929,8 @@ const mansFromTrop = l => E.norm(mansSid() ? l - ringAy() : l);
 const mansionOf = trop => Math.floor(mansFromTrop(trop) / (360 / 28));
 // Width of a label in em: as the browser draws it at 14px (Inter's letters are relatively widest at small sizes), and never under the estimate, which also covers a font that has not loaded yet.
 const LABEL_CV = document.createElement('canvas').getContext('2d');
-function labelEm(t, em) { LABEL_CV.font = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
+let LABEL_FONT = '';
+function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
 // One slice's label, in three sizes of which app.css shows one by the drawn width of the wheel: .rn a number, .rm script and name, .rl all three lines.
 // A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang]; a long one is made smaller until it fits its slice.
 function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full) {
@@ -6171,8 +6172,9 @@ function exportSVGText(withFonts) {
   const src = document.querySelector('.wzoom svg'); if (!src) return null;
   const clone = src.cloneNode(true), a = [src, ...src.querySelectorAll('*')], b = [clone, ...clone.querySelectorAll('*')];
   const box = src.closest('.wzoom'); box.classList.add('exporting'); // a picture carries the full ring labels at any size
-  a.forEach((el, i) => { const cs = getComputedStyle(el); b[i].setAttribute('style', EXP_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); b[i].removeAttribute('class'); });
-  box.classList.remove('exporting');
+  try { a.forEach((el, i) => { const cs = getComputedStyle(el); b[i].setAttribute('style', EXP_PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); b[i].removeAttribute('class'); }); }
+  finally { box.classList.remove('exporting'); }
+  clone.querySelectorAll('*').forEach(e => { if (e.style.display === 'none') e.remove(); }); // the label sizes not shown: an editor that ignores display would draw them on top
   clone.querySelectorAll('title').forEach(t => t.remove());
   for (const at of ['aria-label', 'role', 'data-asp']) { clone.removeAttribute(at); clone.querySelectorAll('[' + at + ']').forEach(e => e.removeAttribute(at)); }
   clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });
@@ -7124,7 +7126,7 @@ JY_SUBS.push(['tally', 'Across systems']); JY_EXTRA.tally = tallyPane;
 // ---------- v6: one cultural ring at a time around the 2D wheel ----------
 // S.cring: '' (none) | 'xiu' | 'decans' | 'mulapin'. Advanced only (ADV_FLAGS). The Arabic manazil share the 28 ring of the Stars thread (app/mansion-rings.js).
 const CRING_OPTS = [['', 'None'], ['xiu', 'Chinese Xiu'], ['decans', 'Egyptian decans'], ['mulapin', 'MUL.APIN paths']];
-// before 1.3 the manazil were an outer ring of their own: a browser that had it on gets the named 28 ring, in the frame that ring had
+// before 1.3 the manazil were an outer ring of their own: a browser that had it on gets the named 28 ring, in the frame that ring had. In Simple mode the ring was hidden, so the Stars thread stays as it is
 if (S_RAW.cring === 'manazil') { V5.mansFrame = V5.ringFrame; v5Save(); if (S.advanced) { S.threads.stars = true; store.set('threads', S.threads); } S.cring = ''; store.set('cring', ''); }
 if (!CRING_OPTS.some(([k]) => k === S_RAW.cring)) S.cring = ''; // a saved ring this version does not have
 // 28 manazil: transliterated name, stars, meaning of the name

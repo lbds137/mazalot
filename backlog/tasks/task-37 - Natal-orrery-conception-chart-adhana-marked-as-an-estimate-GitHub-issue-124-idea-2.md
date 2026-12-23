@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-23T03:15:56Z'
+updated_date: '2026-12-23T03:51:45Z'
 labels: []
 dependencies: []
 priority: medium
@@ -25,3 +26,13 @@ Nevae's suggestion, GitHub issue #124: the Trutine of Hermes. Moon at conception
 - [ ] #3 The date reads as an estimate, and the method note names the Hermetic rule and says Varahamihira's differs
 - [ ] #4 Hidden for charts without a birth time
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Rule checked 2026-12-22, before building:
+- Principle: Ptolemaeus Arabus et Latinus, work 42 (https://ptolemaeus.badw.de/work/42), the Trutina Hermetis, tied to verse 51 of the Centiloquium.
+- Direction (Bailey/Sepharial's four orders, https://www.rosicrucian.com/zineen/pamen034.htm, read through a search summary only: open the page before citing it): Moon above the horizon and waxing 273 - x days; above and waning 273 + x; below and waxing 273 + x; below and waning 273 - x.
+- So the direction needs BOTH the horizon and the phase; the issue's wording names only the horizon. In 20,000 random cases the four orders equal "the nearest pass of the Moon over the target to its birth place", so taking the pass nearest day 273 gives the same answer.
+- Bailey adds a 14-day variant for irregular epochs: leave it out, and say so.
+<!-- SECTION:NOTES:END -->

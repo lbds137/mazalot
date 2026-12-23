@@ -1,7 +1,7 @@
 // ---------- v6: one cultural ring at a time around the 2D wheel ----------
 // S.cring: '' (none) | 'xiu' | 'decans' | 'mulapin'. Advanced only (ADV_FLAGS). The Arabic manazil share the 28 ring of the Stars thread (app/mansion-rings.js).
 const CRING_OPTS = [['', 'None'], ['xiu', 'Chinese Xiu'], ['decans', 'Egyptian decans'], ['mulapin', 'MUL.APIN paths']];
-// before 1.3 the manazil were an outer ring of their own: a browser that had it on gets the named 28 ring, in the frame that ring had
+// before 1.3 the manazil were an outer ring of their own: a browser that had it on gets the named 28 ring, in the frame that ring had. In Simple mode the ring was hidden, so the Stars thread stays as it is
 if (S_RAW.cring === 'manazil') { V5.mansFrame = V5.ringFrame; v5Save(); if (S.advanced) { S.threads.stars = true; store.set('threads', S.threads); } S.cring = ''; store.set('cring', ''); }
 if (!CRING_OPTS.some(([k]) => k === S_RAW.cring)) S.cring = ''; // a saved ring this version does not have
 // 28 manazil: transliterated name, stars, meaning of the name
