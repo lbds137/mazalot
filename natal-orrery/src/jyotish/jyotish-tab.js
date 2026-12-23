@@ -317,7 +317,7 @@ function arudha12Html() {
   let h = `<h4>12th from the arudha lagna</h4><p><strong>${SIGNS[x.sg]}</strong> is 12th from the AL in ${SIGNS[x.al]}. In it: <strong>${names(x)}</strong>.${ketu(x) ? ' ' + tag('Ketu is here', 's') : ''}</p>`;
   h += `<p class="small">Some Jaimini readers take this sign as what falls away from the public self.</p>`;
   h += `<p class="small"><b>Rule used:</b> ${x.ex ? `counted plainly, the AL falls in ${x.onLagna ? 'the lagna itself' : 'the 7th from the lagna'} (${SIGNS[x.plain]}), so the usual exception moves it to the 10th from there, ${SIGNS[x.al]}. Without the exception this sign would be ${SIGNS[(x.plain + 11) % 12]}.` : 'the plain count, from the lagna to its lord and the same distance again. The usual exception (an AL in the lagna or the 7th moves to the 10th from there) was not needed.'}</p>`;
-  h += `<p class="small"><b>Nodes:</b> ${x.sg === y.sg && x.in.join() === y.in.join() ? 'the true and the mean node give the same answer.' : `this is with the ${nodeWord()} node. With the ${nodeOther()} node it would be ${SIGNS[y.sg]}, 12th from the AL in ${SIGNS[y.al]}, with ${names(y)} in it.${ketu(x) !== ketu(y) ? ` The two disagree about Ketu: only the ${ketu(x) ? nodeWord() : nodeOther()} node puts Ketu there.` : ''}`}</p>`;
+  h += `<p class="small"><b>Nodes:</b> ${x.sg === y.sg && x.in.join() === y.in.join() ? 'the true and the mean node give the same answer.' : `this is with the ${nodeWord()} node. With the ${nodeOther()} node it would be ${SIGNS[y.sg]}, 12th from the AL in ${SIGNS[y.al]}, with ${names(y)} in it.${ketu(x) !== ketu(y) ? ` The two disagree about Ketu: only the ${ketu(x) ? nodeWord() : nodeOther()} node puts Ketu in the 12th from the AL.` : ''}`}</p>`;
   return h;
 }
 function arudhaPane() {

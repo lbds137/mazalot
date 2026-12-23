@@ -98,8 +98,8 @@ const MUL_COL = { Enlil: 'var(--gold)', Anu: 'var(--blue)', Ea: 'var(--teal)' };
 function mulEdges(d) { const r = Math.PI / 180, l1 = Math.asin(Math.sin(MULAPIN_DEC * r) / Math.sin(wOblq(d) * r)) / r; return [['Anu', -l1, l1], ['Enlil', l1, 180 - l1], ['Anu', 180 - l1, 180 + l1], ['Ea', 180 + l1, 360 - l1]]; }
 // tropical longitude of a ring point given in the chosen frame (tropical or Lahiri sidereal)
 const ringAy = () => E.norm(NAT.asc.trop - NAT.asc.sid);
-const ringToTrop = l => V5.ringFrame === 'sid' ? E.norm(l + ringAy()) : E.norm(l);
-const ringFromTrop = l => V5.ringFrame === 'sid' ? E.norm(l - ringAy()) : E.norm(l);
+const ringToTrop = l => frameToTrop(V5.ringFrame, l);
+const ringFromTrop = l => frameFromTrop(V5.ringFrame, l);
 // segments in tropical longitude: { i, a0, a1, short, title }
 function cringSegs(kind, d) {
   if (kind === 'decans') return EG_DECANS.map((x, i) => ({ i, a0: ringToTrop(i * 10), a1: ringToTrop(i * 10) + 10, short: x[1].split(' ')[0], title: `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}: ${x[0]} (${x[1]})` }));

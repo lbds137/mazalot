@@ -398,7 +398,7 @@ test('the 12th from the arudha lagna: the exception, Ketu, and the two versions 
   p = await openJyotish(page, '1990-01-01', '12:00', 'arudha');
   await expect(p).toContainText('Taurus is 12th from the AL in Gemini. In it: no planet.'); await expect(p).not.toContainText('Ketu is here'); await expect(p).toContainText('the 7th from the lagna (Virgo), so the usual exception moves it to the 10th from there, Gemini. Without the exception this sign would be Leo.');
   p = await openJyotish(page, '1992-10-11', '06:54', 'arudha');
-  await expect(p).toContainText('Gemini is 12th from the AL in Cancer. In it: Mars.'); await expect(p).toContainText('the lagna itself (Libra)'); await expect(p).toContainText('only the mean node puts Ketu there');
+  await expect(p).toContainText('Gemini is 12th from the AL in Cancer. In it: Mars.'); await expect(p).toContainText('the lagna itself (Libra)'); await expect(p).toContainText('only the mean node puts Ketu in the 12th from the AL');
   // the node can be the arudha lagna's own lord, and then the sign itself changes
   p = await openJyotish(page, '1992-10-14', '15:12', 'arudha');
   await expect(p).toContainText('Aries is 12th from the AL in Taurus. In it: no planet.'); await expect(p).toContainText('With the mean node it would be Scorpio, 12th from the AL in Sagittarius, with Venus in it.');
