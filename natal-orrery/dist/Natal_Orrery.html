@@ -2725,7 +2725,7 @@ function geoPlace(rad, lon, lat) {
 }
 // The gana letter on each nakshatra's arc, and beside it the short name of every other one and of all Rakshasas. Drawn last, and clear of the
 // planets, knots and lines of text already there: a letter whose place is taken moves along its own arc, or just outside it. Nearly
-// edge-on, or zoomed far out, there is no room for all: the nearest go first, letters before names, and one that finds no room is left out, a name with its letter.
+// edge-on, or zoomed far out, there is no room for all: letters go before names, the nearer choose first, and one that finds no room is left out, a name with its letter.
 const GANA_INK = { Deva: '#e6c35c', Manushya: '#d6d5e2', Rakshasa: '#c58cf5' };
 function nakMarks3D(ctx, marks, cx, cy, W, H, put) {
   const discs = HIT3D.slice(), beside = (a, b, size) => Math.max(0, Math.abs(a - b) - size / 2);
@@ -2866,13 +2866,14 @@ function drawOrrery3D(ctx, W, H, L) {
     ctx.fillText('⚸', pLil.sx, pLil.sy + 0.5); ctx.restore();
     HIT3D.push({ sx: pLil.sx, sy: pLil.sy, r: 12, sel: { kind: 'point', key: 'n:lilith_mean', id: 'lilith_mean' }, tip: `Black Moon Lilith (Lunar Apogee) · ${posShort(chNow.pts.Lilith.lon)}` });
   }
-  drawAst3D(ctx, cx, cy, R, dt, helio, inner);
+  const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
   const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT']
     .reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + ' · ' + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
   const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })); if (marks.length) lines.push({ t: 'Gana: D Deva, M Manushya, R Rakshasa', y: 14 });
   ctx.textBaseline = 'middle'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
   const taken = lines.map(({ t, y }) => { const w = ctx.measureText(t).width; ctx.strokeText(t, 12, y); ctx.fillText(t, 12, y); return { x: 12 + w / 2, y, w: w + 4, h: 14 }; });
+  taken.push({ x: cx, y: cy, w: 15, h: 15 }); if (note) taken.push(note); // the Sun or Earth in the centre, and the line about asteroids
   nakMarks3D(ctx, marks, cx, cy, W, H, taken);
 }
 function draw3DCanvas() {
@@ -5551,7 +5552,7 @@ function astOrbitRing(k, date, steps = 96) {
 const AST3D_COL = { chiron: '#7dd3a8', ast_lilith: '#f0597a', kaali: '#c58cf5', hekate: '#9aa7ff' };
 function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
   if (!S.astWheel || !astHasHelio() || inner) return;
-  if (astOut(dt)) { ctx.save(); ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(`Asteroids not shown: file covers ${astRangeTxt()}`, 12, 38); ctx.restore(); return; }
+  if (astOut(dt)) { ctx.save(); ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; const t = `Asteroids not shown: file covers ${astRangeTxt()}`, w = ctx.measureText(t).width; ctx.fillText(t, 12, 38); ctx.restore(); return { x: 12 + w / 2, y: 34, w: w + 4, h: 14 }; } // the room it takes
   const ev = helio ? null : E.helioEcl('Earth', dt);
   for (const k of AST_KEYS) {
     const col = AST3D_COL[k], nm = ID_NAME[k] || k, g = GLYPH[k] || '•';

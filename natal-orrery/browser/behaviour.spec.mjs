@@ -271,12 +271,16 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
 test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of planets, text and other letters', async ({ page }) => {
   test.setTimeout(90000);
   await page.addInitScript(() => {
-    window.text3d = []; window.discs3d = []; const p = CanvasRenderingContext2D.prototype, { clearRect, fillText, arc } = p, sky = c => c.canvas.id === 'sky3d';
-    p.clearRect = function () { if (sky(this)) { window.text3d = []; window.discs3d = []; } return clearRect.apply(this, arguments); };
+    window.text3d = []; window.discs3d = []; window.paths3d = []; let path = []; const p = CanvasRenderingContext2D.prototype, { clearRect, fillText, arc, beginPath, moveTo, lineTo, stroke } = p, sky = c => c.canvas.id === 'sky3d';
+    p.clearRect = function () { if (sky(this)) { window.text3d = []; window.discs3d = []; window.paths3d = []; } return clearRect.apply(this, arguments); };
     p.fillText = function (t, x, y) { if (sky(this)) window.text3d.push({ t, x, y, w: this.measureText(t).width }); return fillText.apply(this, arguments); };
     p.arc = function (x, y, r) { if (sky(this)) window.discs3d.push({ x, y, r }); return arc.apply(this, arguments); };
+    p.beginPath = function () { path = []; return beginPath.apply(this, arguments); };
+    p.moveTo = function (x, y) { path.push({ x, y }); return moveTo.apply(this, arguments); }; p.lineTo = function (x, y) { path.push({ x, y }); return lineTo.apply(this, arguments); };
+    p.stroke = function () { if (sky(this)) window.paths3d.push(path); return stroke.apply(this, arguments); };
   });
   await openChart(page); await page.locator('[data-view=orrery3d]').click(); const cv = page.locator('#sky3d');
+  const ORDER = 'Ashw Bhar Krit Rohi Mrig Ardr Puna Push Ashl Magh Purv Utta Hast Chit Swat Vish Anur Jyes Mula Purv Utta Shra Dhan Shat Purv Utta Reva'.split(' ');
   const DEVA = 'Ashw Mrig Puna Push Hast Swat Anur Shra Reva'.split(' '), RAK = 'Krit Ashl Magh Chit Vish Jyes Mula Dhan Shat'.split(' '), ganaLetter = name => DEVA.includes(name.slice(0, 4)) ? 'D' : RAK.includes(name.slice(0, 4)) ? 'R' : 'M';
   // what is drawn, with everything that is wrong about it; the page's own hover text says which nakshatra is at a place
   const look = async () => {
@@ -290,10 +294,14 @@ test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of pl
         for (const d of window.discs3d) if (d.r > 4 && Math.hypot(off(d.x, a.x, w), off(d.y, a.y, h)) < d.r) wrong.push(`${a.t} on a disc`);
         for (const r of rows) if (a.x + w / 2 > r.x && a.x - w / 2 < r.x + r.w && Math.abs(a.y - r.y) < 5 + h / 2) wrong.push(`${a.t} on the text ${r.t}`);
       }
-      return { wrong, letters: letters.map(d => ({ ...d, tip: tipAt(d) })), names: names.map(n => ({ ...n, by: letters.filter(l => near(l, n, 17.5, 11.5)).map(l => l.t) })), key: rows.filter(d => d.t === 'Gana: D Deva, M Manushya, R Rakshasa' && d.x + d.w <= cv.clientWidth).length, mid: cv.clientHeight * .51 };
+      const half = d => d.w / 2 - 1; names.forEach((a, i) => { for (const b of [...names.slice(i + 1), ...letters]) if (near(a, b, half(a) + half(b), 7)) wrong.push(`${a.t} on ${b.t}`); });
+      return { wrong, letters: letters.map(d => ({ ...d, tip: tipAt(d) })), names: names.map(n => ({ ...n, by: letters.filter(l => near(l, n, 17.5, 11.5)).map(l => tipAt(l).slice(0, 4)) })), arcs: window.paths3d.slice(0, 27), key: rows.filter(d => d.t === 'Gana: D Deva, M Manushya, R Rakshasa' && d.x + d.w <= cv.clientWidth).length, mid: cv.clientHeight * .51 };
     });
     for (const l of s.letters) if (!l.tip || ganaLetter(l.tip) !== l.t) s.wrong.push(`${l.t} at ${l.tip || 'nothing'}`);
-    for (const n of s.names) if (!n.by.includes(ganaLetter(n.t))) s.wrong.push(`${n.t} without its letter`);
+    // the 27 arcs are the first lines drawn: each letter is on the arc of the nakshatra that its hover text names, or close beside it
+    const toLine = (l, [a, b]) => { const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((l.x - a.x) * dx + (l.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(l.x - a.x - k * dx, l.y - a.y - k * dy); };
+    for (const l of s.letters) { const far = Math.min(...s.arcs.filter((_, i) => ORDER[i] === l.tip.slice(0, 4)).flatMap(arc => arc.slice(1).map((b, i) => toLine(l, [arc[i], b])))); if (!(far < 22.5)) s.wrong.push(`${l.t} is ${Math.round(far)} px from the arc of ${l.tip}`); }
+    for (const n of s.names) if (!n.by.includes(n.t)) s.wrong.push(`${n.t} without its letter`);
     return s;
   };
   const drag = async (dx, dy) => { await cv.scrollIntoViewIfNeeded(); const b = await cv.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); };
@@ -301,7 +309,9 @@ test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of pl
   for (const mode of ['one centre', 'the other']) {
     const s = await good(mode, 27); expect(s.names.length, mode).toBeGreaterThan(9); // the tilt the view opens with, then turned to several sides
     for (let i = 1; i < 5; i++) { await drag(70, 0); await good(`${mode}, turned ${i} times`, 27); }
-    await drag(0, -55); await good(`${mode}, nearly edge-on`, 8); for (let i = 0; i < 7; i++) await cv.dispatchEvent('wheel', { deltaY: 1 });
+    await drag(0, -55); await good(`${mode}, nearly edge-on`, 8);
+    await drag(125, -10); await drag(105, 0); for (let i = 0; i < 6; i++) { await good(`${mode}, exactly edge-on, turned ${i} times`, 5); await drag(20, 0); } await drag(-125, 10); await drag(-105, 0); await drag(-120, 0); // the ring crosses the Sun or the Earth in the centre
+    for (let i = 0; i < 7; i++) await cv.dispatchEvent('wheel', { deltaY: 1 });
     const low = await good(`${mode}, nearly edge-on and zoomed out`, 5, isPhone(page) ? 24 : 27), nearer = low.letters.filter(l => l.y > low.mid).length; if (isPhone(page)) expect(nearer, 'the nearer half keeps its letters').toBeGreaterThan(low.letters.length / 2);
     for (let i = 0; i < 7; i++) await cv.dispatchEvent('wheel', { deltaY: -1 });
     await drag(0, 145); await good(`${mode}, from high above`, 18);

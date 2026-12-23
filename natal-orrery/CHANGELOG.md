@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## 1.6.0
 
-- Orrery 3D: each nakshatra on the outer sphere carries the letter of its gana too (D, M or R), on its arc or, where a planet covers that, just outside it, and a line at the top of the view explains the letters. The short names stand just outside the letters, and the grey ones are lighter, so easier to read. Letters and names keep clear of the planets, the text and each other. When the sphere is turned nearly edge-on or zoomed far out there is no room for all of them: names go first, then the farther letters.
+- Orrery 3D: each nakshatra on the outer sphere carries the letter of its gana too (D, M or R), on its arc or, where a planet covers that, just outside it, and a line at the top of the view explains the letters. The short names stand just outside the letters, and the grey ones are lighter, so easier to read. Letters and names keep clear of the planets, the text and each other. When the sphere is turned nearly edge-on or zoomed far out there is no room for all of them: the names go first, then some letters where the arcs crowd together.
 
 ## 1.5.0
 
