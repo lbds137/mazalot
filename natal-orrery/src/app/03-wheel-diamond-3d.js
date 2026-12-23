@@ -460,14 +460,19 @@ function diamondSVG(L) {
     let ccx = cen[0], ccy = cen[1];
     if (hh.length === 4) { ccx = cen[0] + (cen[0] - inner[0]) * .12; ccy = cen[1] + (cen[1] - inner[1]) * .12; }
     if (house === 1) { s += `<text x="${h}" y="${q - 52}" fill="var(--gold)" font-size="10" font-family="var(--mono)" font-weight="700" text-anchor="middle" pointer-events="none">LAGNA · ${LAYERS[L.name].n ? SIGNS[lagSign].toUpperCase() : posShort(L.asc)}</text>`; ccy += 10; }
-    inHouse.forEach((p, k) => {
+    const side = hh.length === 4 && [3, 5, 9, 11].includes(house);
+    const block = inHouse.map((_, k) => {
       const row = Math.floor(k / per), inRow = Math.min(per, inHouse.length - row * per), col = k % per;
-      const side = hh.length === 4 && [3, 5, 9, 11].includes(house);
-      let x = side ? ccx + (row - (rows - 1) / 2) * gapX : ccx + (col - (inRow - 1) / 2) * gapX, y = side ? ccy + (col - (inRow - 1) / 2) * gapY : ccy + (row - (rows - 1) / 2) * gapY;
-      x = Math.max(16, Math.min(Sz - 16, x)); y = Math.max(16, Math.min(Sz - 16, y));
+      const x = side ? ccx + (row - (rows - 1) / 2) * gapX : ccx + (col - (inRow - 1) / 2) * gapX, y = side ? ccy + (col - (inRow - 1) / 2) * gapY : ccy + (row - (rows - 1) / 2) * gapY;
+      return [Math.max(16, Math.min(Sz - 16, x)), Math.max(16, Math.min(Sz - 16, y))];
+    });
+    const keep = [[lx - 9, ly - 8, 18, 30]].concat(house === 1 ? [[h - (LAYERS[L.name].n ? 60 : 85), q - 61, LAYERS[L.name].n ? 120 : 170, 12]] : []);
+    const spots = inHouse.length ? cellSpots(verts, block, keep) : null;
+    inHouse.forEach((p, k) => {
+      const [x, y] = spots.at[k], z = spots.k;
       const dim = T.any && !T.set.has(p.id), selected = S.sel && S.sel.kind === 'point' && S.sel.key === p.key, colr = ptColor(p, L, false);
       const g = GLYPH[p.id] || '•', isTxt = g.length > 1;
-      s += `<g class="pt" role="button" tabindex="0"${convAria(p)} data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}${esc(ptLensTip(p))}</title>`;
+      s += `<g class="pt" role="button" tabindex="0"${convAria(p)} data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"${z < 1 ? ` transform="translate(${f1(x * (1 - z))} ${f1(y * (1 - z))}) scale(${z.toFixed(2)})"` : ''}><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}${esc(ptLensTip(p))}</title>`;
       if (st && st.bodyIds.includes(p.id)) s += `<circle class="pulse" cx="${f1(x)}" cy="${f1(y)}" r="17" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
       if (T.any && T.set.has(p.id)) { T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach((tc, i) => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="15" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; }); }
       s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="12.5" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : colr}" stroke-width="${selected ? 2 : 1.1}"/>`;

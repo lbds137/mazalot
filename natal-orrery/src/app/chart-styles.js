@@ -20,6 +20,20 @@ function signGridCells(style, Sz) {
   }
   return cells;
 }
+// Where a cell's points go. The chart's own block of places is kept when it stays inside the cell and clear of the labels; a crowded cell takes free
+// places inside its outline instead, at a smaller size when needed.
+function cellSpots(P, block, keep) {
+  const n = block.length, m = P.length, cx = P.reduce((a, v) => a + v[0], 0) / m, cy = P.reduce((a, v) => a + v[1], 0) / m;
+  const clear = (x, y, r) => P.every((a, i) => { const b = P[(i + 1) % m], dx = b[0] - a[0], dy = b[1] - a[1], side = v => dx * (v[1] - a[1]) - dy * (v[0] - a[0]); return side([x, y]) * side([cx, cy]) > 0 && Math.abs(side([x, y])) / Math.hypot(dx, dy) >= r; })
+    && keep.every(([kx, ky, w, h]) => Math.hypot(x - Math.max(kx, Math.min(x, kx + w)), y - Math.max(ky, Math.min(y, ky + h))) >= r);
+  if (block.every(([x, y]) => clear(x, y, 13))) return { k: 1, at: block };
+  const xs = P.map(v => v[0]), ys = P.map(v => v[1]);
+  for (let k = 1; ; k -= .05) {
+    const step = 28 * k, free = [];
+    for (let y = Math.min(...ys); y <= Math.max(...ys); y += step) for (let x = Math.min(...xs); x <= Math.max(...xs); x += step / 4) if (clear(x, y, 13 * k) && free.every(f => Math.hypot(f[0] - x, f[1] - y) >= step - .01)) free.push([x, y]);
+    if (free.length >= n || k < .4) { const near = free.sort((u, v) => Math.hypot(u[0] - cx, u[1] - cy) - Math.hypot(v[0] - cx, v[1] - cy)).slice(0, n).sort((u, v) => u[1] - v[1] || u[0] - v[0]); return { k, at: near.length < n ? block : near }; }
+  }
+}
 function signGridSVG(L, style) {
   const Sz = 700, o = 10, W = 720, cells = signGridCells(style, Sz);
   const ring = ['transits', 'progressed', 'solararc'].includes(L.name) ? L.outer : L.inner, T = threadIds();
@@ -32,12 +46,15 @@ function signGridSVG(L, style) {
     s += `<text x="${f1(c.lab[0])}" y="${f1(c.lab[1])}" fill="var(--${el})" font-size="11" font-family="var(--mono)" font-weight="700" text-anchor="${c.lab[2]}" dominant-baseline="central" pointer-events="none">${SG[i]}︎ ${SIGNS[i].slice(0, 3)}${house ? ' · ' + house : ''}</text>`;
     if (i === lagSign) { const b = c.box; s += style === 'south' ? `<line x1="${f1(b[0])}" y1="${f1(b[1] + b[3] * .38)}" x2="${f1(b[0] + b[2] * .38)}" y2="${f1(b[1])}" stroke="var(--gold)" stroke-width="1.5" pointer-events="none"/>` : ''; s += `<text x="${f1(b[0] + b[2] / 2)}" y="${f1(b[1] + b[3] - 9)}" fill="var(--gold)" font-size="9.5" font-family="var(--mono)" font-weight="700" text-anchor="middle" pointer-events="none">LAGNA ${LAYERS[L.name].n ? '' : posShort(L.asc)}</text>`; }
     const inS = ring.filter(p => p.id !== 'asc' && Math.floor(E.norm(p.lon) / 30) === i), b = c.box;
+    const keep = [[c.lab[2] === 'middle' ? c.lab[0] - 40 : c.lab[0], c.lab[1] - 7, c.lab[2] === 'middle' ? 80 : 70, 14]];
+    if (i === lagSign) { const w = LAYERS[L.name].n ? 40 : 100; keep.push([b[0] + b[2] / 2 - w / 2, b[1] + b[3] - 15, w, 12]); }
     const per = Math.max(1, Math.floor((b[2] - 8) / 32)), rows = Math.ceil(inS.length / per), y0 = b[1] + b[3] / 2 + 4 - (rows - 1) * 15;
+    const block = inS.map((_, k) => { const row = Math.floor(k / per), inRow = Math.min(per, inS.length - row * per); return [b[0] + b[2] / 2 + (k % per - (inRow - 1) / 2) * 32, y0 + row * 30]; });
+    const spots = inS.length ? cellSpots(c.poly, block, keep) : null;
     inS.forEach((p, k) => {
-      const row = Math.floor(k / per), inRow = Math.min(per, inS.length - row * per), col = k % per;
-      const x = b[0] + b[2] / 2 + (col - (inRow - 1) / 2) * 32, y = y0 + row * 30;
+      const [x, y] = spots.at[k], z = spots.k;
       const dim = T.any && !T.set.has(p.id), selected = S.sel && S.sel.kind === 'point' && S.sel.key === p.key, colr = ptColor(p, L, false), g = GLYPH[p.id] || '•', isTxt = g.length > 1;
-      s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}${esc(ptLensTip(p))}</title>`;
+      s += `<g class="pt" role="button" tabindex="0" data-key="${p.key}" data-id="${p.id}" style="cursor:pointer" opacity="${dim ? .3 : 1}"${z < 1 ? ` transform="translate(${f1(x * (1 - z))} ${f1(y * (1 - z))}) scale(${z.toFixed(2)})"` : ''}><title>${esc(p.name || nm(p.id))} ${posShort(p.lon)}${esc(ptLensTip(p))}</title>`;
       if (T.any && T.set.has(p.id)) T.on.filter(t => THREADS[t].ids.includes(p.id)).forEach(tc => { s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="14.5" fill="none" stroke="var(--${tc === 'lilith' ? 'rose' : tc === 'serpent' ? 'teal' : 'violet'})" stroke-width="1.8"/>`; });
       s += `<circle class="hit" cx="${f1(x)}" cy="${f1(y)}" r="12" fill="${selected ? 'color-mix(in srgb, var(--gold) 28%, var(--panel))' : 'var(--panel)'}" stroke="${selected ? 'var(--gold)' : colr}" stroke-width="${selected ? 2 : 1.1}"/>`;
       s += `<text x="${f1(x)}" y="${f1(y + .5)}" fill="${colr}" font-size="${isTxt ? 9 : 14}" ${isTxt ? 'font-family="var(--mono)" font-weight="700"' : ''} text-anchor="middle" dominant-baseline="central" pointer-events="none">${g}${isTxt ? '' : '︎'}</text>`;

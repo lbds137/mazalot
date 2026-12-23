@@ -4,6 +4,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- The South, East and diamond charts no longer say "whole sign from" twice.
+- A crowded house or sign in the East chart or the diamond keeps its points inside its outline and off the labels, smaller if need be.
 - On a zoomed or saved wheel, the Phalguni, Ashadha and Bhadrapada pairs are stacked on more lines, so their names are as large as their neighbours'.
 
 ## 1.8.0
