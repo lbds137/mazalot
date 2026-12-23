@@ -7652,7 +7652,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.ysubgo) S.ysub = t.dataset.ysubgo;
   S.msg = '';
   if (t.dataset.view) S.view = t.dataset.view;
-  else if (t.dataset.zoom) { const z = +t.dataset.zoom; S.zoom = z === 0 ? 1 : Math.max(1, Math.min(4, (S.zoom || 1) + z * (MOB() ? 1 : .5))); }
+  else if (t.dataset.zoom) { const z = +t.dataset.zoom; S.zoom = z === 0 ? 1 : Math.max(1, Math.min(4, MOB() ? Math.round(S.zoom || 1) + z : (S.zoom || 1) + z * .5)); }
   else if (t.dataset.station) { const n = +t.dataset.station; S.station = n || null; if (n) S.threads.serpent = true; }
   else if (t.dataset.rsub) S.rsub = t.dataset.rsub;
   else if (t.dataset.sbcmotion) { S.sbcMotion = !S.sbcMotion; REFOCUS = '[data-sbcmotion]'; }

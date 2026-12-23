@@ -9,6 +9,8 @@ Two ideas for the Jyotish tab (Nevae):
 - Arudhas & lagnas names the sign 12th from the arudha lagna and what stands in it, with a mark when Ketu is there. It says whether the exception for the lagna and the 7th was used, and what changes with the other version of the nodes.
 - New panel, Conception (estimate): the conception chart by the Trutine of Hermes. The Moon alone sets the date. The panel shows how far off each of the rule's two conditions is, and which planets keep their sign for two weeks either side. It needs a birth time.
 
+Also: a zoom saved on a larger screen now goes on in whole steps on a phone.
+
 ## 1.3.0
 
 Names on both rings of lunar mansions (Nevae):

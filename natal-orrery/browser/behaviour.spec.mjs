@@ -422,3 +422,8 @@ test('the conception estimate keeps the Moon, reports both conditions and claims
   // no birth time: the note, and no date
   const q = await openJyotish(page, '2001-07-15', null, 'adhana'); await expect(q).toContainText('needs the birth time'); await expect(q).not.toContainText('Estimated date');
 });
+
+test('a zoom saved on a larger screen goes on in whole steps on a phone', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.zoom', '1.5')); await openChart(page); await page.locator('[data-zoom="1"]').click();
+  expect(await page.evaluate(() => +localStorage.getItem('natal-orrery.zoom'))).toBe(isPhone(page) ? 3 : 2);
+});
