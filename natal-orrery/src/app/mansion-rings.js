@@ -37,6 +37,8 @@ function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full, mark) {
 }
 function nakLabel(X, Y, i, a, r0, r1, fill) {
   const two = E.NAK[i].split(' '), g = ganaOf(i)[0]; // Purva and Uttara pairs: the name takes both lines of the middle size
-  return ringLabel(X, Y, a, 40 / 3, r0, r1, i + 1, fill, two.length > 1 ? [[two[0], 18, .58, 15, '', g], [two[1], 18, .58, 38]] : [[NAK_DEV[i], 21, .5, 15, 'sa', g], [two[0], 18, .58, 38]], [[NAK_DEV[i], 15, .5, 10, 'sa', g], [E.NAK[i], 12.5, .58, 26], [NAK_GLOSS[i], 11, .54, 41]], g);
+  return ringLabel(X, Y, a, 40 / 3, r0, r1, i + 1, fill, two.length > 1 ? [[two[0], 18, .58, 15, '', g], [two[1], 18, .58, 38]] : [[NAK_DEV[i], 21, .5, 15, 'sa', g], [two[0], 18, .58, 38]], two.length > 1
+    ? [[NAK_DEV[i], 14, .5, 8, 'sa'], [two[0], 13, .58, 21.5, '', g], [two[1], 14, .58, 34], [NAK_GLOSS[i], 10, .54, 46]]
+    : [[NAK_DEV[i], 15, .5, 10, 'sa', g], [E.NAK[i], 12.5, .58, 26], [NAK_GLOSS[i], 11, .54, 41]], g);
 }
 const mansLabel = (X, Y, i, a, r0, r1, fill) => ringLabel(X, Y, a, 360 / 28, r0, r1, i + 1, fill, [[MANAZIL_AR[i], 21, .5, 15, 'ar'], [MANSIONS[i], 18, .58, 38]], [[MANAZIL_AR[i], 15, .5, 10, 'ar'], [`${i + 1} · ${MANSIONS[i]}`, 12.5, .58, 26], [MANS_GLOSS[i], 11, .54, 41]]);

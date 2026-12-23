@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- On a zoomed or saved wheel, the Phalguni, Ashadha and Bhadrapada pairs are stacked on more lines, so their names are as large as their neighbours'.
+
 ## 1.8.0
 
 - The page is now called Mazalot Orrery (it was Natal Orrery): in the header, the browser tab and the link preview, whose picture is redrawn. Saved charts and settings are kept, and the file is still `Natal_Orrery.html`.
