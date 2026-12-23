@@ -120,6 +120,10 @@ The page has one version number, `MAJOR.MINOR.PATCH`:
 
 One batch of work gets one new number, set in the pull request that completes it, by whoever lands it on `main`. A contribution leaves it alone and puts its changelog lines under a `## Unreleased` heading at the top; two contributions can then never claim the same number. To set it, change the title in `src/index.html` and the header in `src/app/05-chrome-form-boot.js`, and turn "Unreleased" in `CHANGELOG.md` into a section with that number. `check/static.js` fails if the three differ. A change that doesn't alter the built page needs no new version. Once a version is live, its commit on `main` is tagged `natal-orrery-vMAJOR.MINOR.PATCH`.
 
+## Link preview
+
+The `og:` tags in `src/index.html` give chat apps the title, text and picture they show under a link to the page. The picture is `social/card.png`, which the Pages workflow puts beside the page. `node natal-orrery/social/make-card.mjs` redraws it from the built page and the made-up example chart; run it by hand when the wheel's look changes. Discord keeps its copy of a picture for a while, so a new one can take time to show.
+
 ## Not built in
 
 The page falls under the repository's licence, AGPL-3.0-only (`LICENSE` in its root).

@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.2.0
+
+- A link to the page shows a preview in Discord and other chat apps: the name, a line about it and a picture of the wheel (the made-up example chart).
+
 ## 1.1.1
 
 - The chart list never gives an unnamed chart a number that another chart already has as its name.

@@ -132,5 +132,12 @@ const heads = [...fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'u
 const inTitle = (/<title>Natal Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
 check('the version is the same in the title and the header' + (own ? ', and in the newest numbered changelog section' : ''), /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && (!own || inTitle === newest), `title ${inTitle}, header ${inHeader}${own ? ', changelog ' + newest : ''}`);
 
+// The link preview: chat apps read these tags from the page and fetch the picture from the site, where pages.yml puts social/card.png.
+if (own) {
+  const tag = n => (new RegExp(`<meta (?:property|name)="${n}" content="([^"]+)">`).exec(page) || [])[1];
+  const png = fs.readFileSync(path.join(__dirname, '..', 'social', 'card.png')), size = png.readUInt32BE(16) + 'x' + png.readUInt32BE(20);
+  check('the link preview has its text, and its picture is the size the tags say', !!tag('og:title') && !!tag('og:description') && tag('og:description') === tag('description') && tag('og:image') === tag('og:url') + 'card.png' && size === tag('og:image:width') + 'x' + tag('og:image:height'), `picture ${size}`);
+}
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

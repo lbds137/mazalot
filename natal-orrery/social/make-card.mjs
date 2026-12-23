@@ -1,0 +1,24 @@
+// Draws social/card.png, the picture chat apps show under a link to the page: the wheel of the made-up example chart, in the page's
+// own fonts and colours. Run by hand from the repository root when the wheel's look changes: node natal-orrery/social/make-card.mjs
+import { chromium } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
+const here = p => fileURLToPath(new URL(p, import.meta.url));
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark' });
+  await page.goto(new URL('../dist/Natal_Orrery.html', import.meta.url).href);
+  await page.locator('#impfile').setInputFiles(here('../example-chart.json')); // never a real person's chart
+  await page.locator('.msgbar').waitFor();
+  await page.evaluate(async () => {
+    const wheel = document.querySelector('.wzoom svg'), card = document.createElement('div');
+    card.innerHTML = `<style>
+      #card{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;gap:44px;padding:0 32px 0 64px;background:radial-gradient(circle at 74% 50%,var(--panel2),var(--bg) 62%)}
+      #card h1{font:700 104px/.95 var(--serif);margin:0 0 28px} #card h1 span{color:var(--gold)}
+      #card p{font:400 31px/1.4 var(--sans);margin:0;color:var(--text)} #card .t{flex:1}
+      #card svg{width:582px;height:582px;flex:none}</style>
+      <div class="t"><h1>Natal<br><span>Orrery</span></h1><p>Western and Vedic birth charts, drawn in your browser</p></div>`;
+    card.id = 'card'; card.append(wheel); document.body.append(card);
+    await document.fonts.ready;
+  });
+  await page.screenshot({ path: here('card.png') });
+} finally { await browser.close(); }
