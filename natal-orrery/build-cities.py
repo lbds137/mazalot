@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the offline birthplace list for the natal orrery from GeoNames cities15000 (CC BY 4.0).
+"""Build the offline birthplace list for the Mazalot Orrery from GeoNames cities15000 (CC BY 4.0).
 
 Usage: python3 build-cities.py [--min-pop N] [--target FILE] [--dry]
 --target defaults to src/data/cities.js beside this script; a path you give is resolved from the current directory.

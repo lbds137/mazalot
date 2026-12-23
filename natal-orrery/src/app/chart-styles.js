@@ -20,13 +20,13 @@ function signGridCells(style, Sz) {
   }
   return cells;
 }
-// Where a cell's points go. The chart's own block of places is kept when it stays inside the cell and clear of the labels; a crowded cell takes free
+// Where a cell's points go. The chart's own block of places is kept when it stays inside the cell, clear of the labels and apart; a crowded cell takes free
 // places inside its outline instead, at a smaller size when needed.
 function cellSpots(P, block, keep) {
   const n = block.length, m = P.length, cx = P.reduce((a, v) => a + v[0], 0) / m, cy = P.reduce((a, v) => a + v[1], 0) / m;
   const clear = (x, y, r) => P.every((a, i) => { const b = P[(i + 1) % m], dx = b[0] - a[0], dy = b[1] - a[1], side = v => dx * (v[1] - a[1]) - dy * (v[0] - a[0]); return side([x, y]) * side([cx, cy]) > 0 && Math.abs(side([x, y])) / Math.hypot(dx, dy) >= r; })
     && keep.every(([kx, ky, w, h]) => Math.hypot(x - Math.max(kx, Math.min(x, kx + w)), y - Math.max(ky, Math.min(y, ky + h))) >= r);
-  if (block.every(([x, y]) => clear(x, y, 13))) return { k: 1, at: block };
+  if (block.every(([x, y], i) => clear(x, y, 13) && block.slice(i + 1).every(b => Math.hypot(b[0] - x, b[1] - y) >= 26))) return { k: 1, at: block };
   const xs = P.map(v => v[0]), ys = P.map(v => v[1]);
   for (let k = 1; ; k -= .05) {
     const step = 28 * k, free = [];
