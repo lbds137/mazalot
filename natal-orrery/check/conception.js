@@ -20,7 +20,7 @@ for (let i = 0; i < 240; i++) {
   if (Math.abs(c.rise.moonOff - E.sep(R.Moon.lon, side(N))) > 1e-6) fail(who, 'the Moon at the rising time is misreported');
   const k = `${above ? 'above' : 'below'} ${waxing ? 'waxing' : 'waning'}`; seen[k] = (seen[k] || 0) + 1;
 }
-// Near the pole some degrees never rise: then there is no rising time (the panel says so), and the date stands all the same
+// Near the pole some degrees never rise: then there is no rising time within 12 hours of the date (the panel says so), and the date stands all the same
 {
   const c = E.conception(new Date('2001-01-01T12:00:00Z'), 70, 20);
   if (c.rise !== null) fail('70° N: a rising time where the degree does not rise', c.rise);

@@ -1,9 +1,10 @@
 ---
 id: TASK-39
 title: 'natal-orrery: Zenith 3D and Orrery 3D show a nakshatra''s gana by colour alone'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T10:47:38Z'
+updated_date: '2026-12-23T11:06:28Z'
 labels: []
 dependencies: []
 priority: low
@@ -20,3 +21,9 @@ The arcs of the 27 nakshatras on the 3D sphere (src/app/03-wheel-diamond-3d.js, 
 <!-- AC:BEGIN -->
 - [ ] #1 Each gana can be told apart without colour on the 3D sphere, in both themes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Built as natal-orrery 1.6.0; not shipped until Lila has seen the pictures. Only Orrery 3D draws the nakshatra sphere: Zenith 3D has no nakshatra arcs, so the title is wrong about it and nothing changes there. The letter (D, M, R) stays the cue: measured, all 27 letters have room at the opening tilt at canvas widths 300, 330 and 700 px. Nearly edge-on or zoomed far out some do not, and those are left out, the farthest first. A dash pattern was ruled out: at those tilts the arcs are only a few pixels long. The 3D canvas has the same dark background in both themes. Contrast on it: letters 7.3 or better; the grey short names went from 3.8 to 5.2 or better.
+<!-- SECTION:NOTES:END -->

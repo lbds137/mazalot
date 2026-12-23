@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Natal Orrery · v1.5.0</title>
+<title>Natal Orrery · v1.6.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -2723,6 +2723,26 @@ function geoPlace(rad, lon, lat) {
   const lam = lon * Math.PI / 180, lift = 20 * Math.tanh(lat * 3.5 / 20) * Math.PI / 180;
   return { x: rad * Math.cos(lam), y: rad * Math.sin(lam), z: rad * Math.sin(lift) };
 }
+// The gana letter on each nakshatra's arc, and beside it the short name of every other one and of all Rakshasas. Nearly edge-on, or zoomed
+// far out, there is no room for all: the nearest go first, letters before names, and one that would touch another is left out.
+const GANA_INK = { Deva: '#e6c35c', Manushya: '#d6d5e2', Rakshasa: '#c58cf5' };
+function nakMarks3D(ctx, marks, cx, cy) {
+  const put = [], room = (x, y, w, h) => !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && put.push({ x, y, w, h });
+  marks.sort((a, b) => b.depth - a.depth);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5;
+  ctx.font = '700 11px "JetBrains Mono", monospace';
+  marks.forEach(({ g, sx, sy }) => { if (room(sx, sy, 8, 10)) { ctx.strokeText(g[0], sx, sy); ctx.fillStyle = GANA_INK[g]; ctx.fillText(g[0], sx, sy); } }); // the dark edge leaves a gap in the arc
+  ctx.font = '9.5px "JetBrains Mono", monospace';
+  marks.forEach(({ i, g, sx, sy }) => {
+    // outwards from the centre, just far enough to clear the letter
+    const ux = sx - cx, uy = sy - cy, out = Math.min(17 / Math.abs(ux || .01), 11 / Math.abs(uy || .01)), x = sx + ux * out, y = sy + uy * out, sel = { kind: 'nak', i }, tip = `${E.NAK[i]} (${g} gana)`;
+    HIT3D.push({ sx, sy, r: 9, sel, tip });
+    if ((i % 2 && g !== 'Rakshasa') || !room(x, y, 23, 9)) return;
+    ctx.fillStyle = g === 'Rakshasa' ? GANA_INK[g] : 'rgba(154,156,180,0.85)'; ctx.fillText(E.NAK[i].slice(0, 4), x, y);
+    HIT3D.push({ sx: x, sy: y, r: 9, sel, tip });
+  });
+  ctx.restore();
+}
 function drawOrrery3D(ctx, W, H, L) {
   const cx = W / 2, cy = H * 0.51, R = Math.min(W, H) * 0.41 * (S.camZoom || 1);
   const useTiming = ['transits', 'progressed', 'solararc', 'return'].includes(L.name);
@@ -2733,7 +2753,7 @@ function drawOrrery3D(ctx, W, H, L) {
 
   // Outer 27-Nakshatra Celestial Sphere (in full view or geocentric)
   if (!inner || !helio) {
-    const rSph = 1.04;
+    const rSph = 1.04, marks = [];
     for (let i = 0; i < 27; i++) {
       const a0 = E.norm(i * 40 / 3 + ay) * Math.PI / 180, a1 = E.norm((i + 1) * 40 / 3 + ay) * Math.PI / 180;
       const g = ganaOf(i), col = g === 'Rakshasa' ? 'rgba(197,140,245,0.65)' : g === 'Deva' ? 'rgba(230,195,92,0.5)' : 'rgba(131,135,163,0.35)';
@@ -2746,14 +2766,9 @@ function drawOrrery3D(ctx, W, H, L) {
       }
       ctx.stroke(); ctx.restore();
       const mid = a0 + (20 / 3) * Math.PI / 180;
-      const pm = project3D((rSph + 0.055) * Math.cos(mid), (rSph + 0.055) * Math.sin(mid), 0, cx, cy, R);
-      if (i % 2 === 0 || g === 'Rakshasa') {
-        ctx.fillStyle = g === 'Rakshasa' ? '#c58cf5' : 'rgba(154,156,180,0.68)';
-        ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(E.NAK[i].slice(0, 4), pm.sx, pm.sy);
-      }
-      HIT3D.push({ sx: pm.sx, sy: pm.sy, r: 9, sel: { kind: 'nak', i }, tip: `${E.NAK[i]} (${g} gana)` });
+      marks.push({ i, g, ...project3D(rSph * Math.cos(mid), rSph * Math.sin(mid), 0, cx, cy, R) });
     }
+    nakMarks3D(ctx, marks, cx, cy);
     // 3 Gandanta water-fire knots on the sphere
     [0, 120, 240].forEach((sidK, j) => {
       const th = E.norm(sidK + ay) * Math.PI / 180;
@@ -2850,6 +2865,7 @@ function drawOrrery3D(ctx, W, H, L) {
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
   const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT']
     .reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + ' · ' + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  if (!inner || !helio) ctx.fillText('Gana: D Deva, M Manushya, R Rakshasa', 12, 14);
   capt.forEach((row, i) => ctx.fillText(row, 12, H - 12 - 15 * (capt.length - 1 - i)));
 }
 function draw3DCanvas() {
@@ -2972,9 +2988,9 @@ function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full, mark) {
   };
   const line = ([t, max, em, off, lang, m]) => {
     const at = lang ? ` lang="${lang}"` : '';
-    return m ? text(off, max, labelEm(`${m} · ${t}`, em), '', `<tspan class="rg">${m}</tspan> · <tspan${at}>${esc(t)}</tspan>`) : text(off, max, labelEm(t, em), at, esc(t));
+    return m ? text(off, max, labelEm(`${m} · ${t}`, em), '', `<tspan class="rg">${esc(m)}</tspan> · <tspan${at}>${esc(t)}</tspan>`) : text(off, max, labelEm(t, em), at, esc(t));
   };
-  const number = text(26, 42, String(num).length * .6 + (mark ? .8 : 0), ' font-family="var(--mono)"', num + (mark ? `<tspan class="rg" dx=".2em">${mark}</tspan>` : ''));
+  const number = text(26, 42, String(num).length * .6 + (mark ? .8 : 0), ' font-family="var(--mono)"', esc(num) + (mark ? `<tspan class="rg" dx=".2em">${esc(mark)}</tspan>` : ''));
   return `<g class="rlab" text-rendering="geometricPrecision" fill="${fill}" font-family="var(--sans)" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none"><g class="rn">${number}</g><g class="rm">${mid.map(line).join('')}</g><g class="rl">${full.map(line).join('')}</g></g>`;
 }
 function nakLabel(X, Y, i, a, r0, r1, fill) {
@@ -7847,7 +7863,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.5.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.6.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

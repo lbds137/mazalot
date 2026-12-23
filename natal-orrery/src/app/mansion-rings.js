@@ -28,9 +28,9 @@ function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full, mark) {
   };
   const line = ([t, max, em, off, lang, m]) => {
     const at = lang ? ` lang="${lang}"` : '';
-    return m ? text(off, max, labelEm(`${m} · ${t}`, em), '', `<tspan class="rg">${m}</tspan> · <tspan${at}>${esc(t)}</tspan>`) : text(off, max, labelEm(t, em), at, esc(t));
+    return m ? text(off, max, labelEm(`${m} · ${t}`, em), '', `<tspan class="rg">${esc(m)}</tspan> · <tspan${at}>${esc(t)}</tspan>`) : text(off, max, labelEm(t, em), at, esc(t));
   };
-  const number = text(26, 42, String(num).length * .6 + (mark ? .8 : 0), ' font-family="var(--mono)"', num + (mark ? `<tspan class="rg" dx=".2em">${mark}</tspan>` : ''));
+  const number = text(26, 42, String(num).length * .6 + (mark ? .8 : 0), ' font-family="var(--mono)"', esc(num) + (mark ? `<tspan class="rg" dx=".2em">${esc(mark)}</tspan>` : ''));
   return `<g class="rlab" text-rendering="geometricPrecision" fill="${fill}" font-family="var(--sans)" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none"><g class="rn">${number}</g><g class="rm">${mid.map(line).join('')}</g><g class="rl">${full.map(line).join('')}</g></g>`;
 }
 function nakLabel(X, Y, i, a, r0, r1, fill) {

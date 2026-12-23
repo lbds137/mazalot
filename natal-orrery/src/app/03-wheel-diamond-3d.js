@@ -635,6 +635,26 @@ function geoPlace(rad, lon, lat) {
   const lam = lon * Math.PI / 180, lift = 20 * Math.tanh(lat * 3.5 / 20) * Math.PI / 180;
   return { x: rad * Math.cos(lam), y: rad * Math.sin(lam), z: rad * Math.sin(lift) };
 }
+// The gana letter on each nakshatra's arc, and beside it the short name of every other one and of all Rakshasas. Nearly edge-on, or zoomed
+// far out, there is no room for all: the nearest go first, letters before names, and one that would touch another is left out.
+const GANA_INK = { Deva: '#e6c35c', Manushya: '#d6d5e2', Rakshasa: '#c58cf5' };
+function nakMarks3D(ctx, marks, cx, cy) {
+  const put = [], room = (x, y, w, h) => !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && put.push({ x, y, w, h });
+  marks.sort((a, b) => b.depth - a.depth);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5;
+  ctx.font = '700 11px "JetBrains Mono", monospace';
+  marks.forEach(({ g, sx, sy }) => { if (room(sx, sy, 8, 10)) { ctx.strokeText(g[0], sx, sy); ctx.fillStyle = GANA_INK[g]; ctx.fillText(g[0], sx, sy); } }); // the dark edge leaves a gap in the arc
+  ctx.font = '9.5px "JetBrains Mono", monospace';
+  marks.forEach(({ i, g, sx, sy }) => {
+    // outwards from the centre, just far enough to clear the letter
+    const ux = sx - cx, uy = sy - cy, out = Math.min(17 / Math.abs(ux || .01), 11 / Math.abs(uy || .01)), x = sx + ux * out, y = sy + uy * out, sel = { kind: 'nak', i }, tip = `${E.NAK[i]} (${g} gana)`;
+    HIT3D.push({ sx, sy, r: 9, sel, tip });
+    if ((i % 2 && g !== 'Rakshasa') || !room(x, y, 23, 9)) return;
+    ctx.fillStyle = g === 'Rakshasa' ? GANA_INK[g] : 'rgba(154,156,180,0.85)'; ctx.fillText(E.NAK[i].slice(0, 4), x, y);
+    HIT3D.push({ sx: x, sy: y, r: 9, sel, tip });
+  });
+  ctx.restore();
+}
 function drawOrrery3D(ctx, W, H, L) {
   const cx = W / 2, cy = H * 0.51, R = Math.min(W, H) * 0.41 * (S.camZoom || 1);
   const useTiming = ['transits', 'progressed', 'solararc', 'return'].includes(L.name);
@@ -645,7 +665,7 @@ function drawOrrery3D(ctx, W, H, L) {
 
   // Outer 27-Nakshatra Celestial Sphere (in full view or geocentric)
   if (!inner || !helio) {
-    const rSph = 1.04;
+    const rSph = 1.04, marks = [];
     for (let i = 0; i < 27; i++) {
       const a0 = E.norm(i * 40 / 3 + ay) * Math.PI / 180, a1 = E.norm((i + 1) * 40 / 3 + ay) * Math.PI / 180;
       const g = ganaOf(i), col = g === 'Rakshasa' ? 'rgba(197,140,245,0.65)' : g === 'Deva' ? 'rgba(230,195,92,0.5)' : 'rgba(131,135,163,0.35)';
@@ -658,14 +678,9 @@ function drawOrrery3D(ctx, W, H, L) {
       }
       ctx.stroke(); ctx.restore();
       const mid = a0 + (20 / 3) * Math.PI / 180;
-      const pm = project3D((rSph + 0.055) * Math.cos(mid), (rSph + 0.055) * Math.sin(mid), 0, cx, cy, R);
-      if (i % 2 === 0 || g === 'Rakshasa') {
-        ctx.fillStyle = g === 'Rakshasa' ? '#c58cf5' : 'rgba(154,156,180,0.68)';
-        ctx.font = '9.5px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(E.NAK[i].slice(0, 4), pm.sx, pm.sy);
-      }
-      HIT3D.push({ sx: pm.sx, sy: pm.sy, r: 9, sel: { kind: 'nak', i }, tip: `${E.NAK[i]} (${g} gana)` });
+      marks.push({ i, g, ...project3D(rSph * Math.cos(mid), rSph * Math.sin(mid), 0, cx, cy, R) });
     }
+    nakMarks3D(ctx, marks, cx, cy);
     // 3 Gandanta water-fire knots on the sphere
     [0, 120, 240].forEach((sidK, j) => {
       const th = E.norm(sidK + ay) * Math.PI / 180;
@@ -762,6 +777,7 @@ function drawOrrery3D(ctx, W, H, L) {
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
   const capt = [helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? 'solar return' : useTiming ? LAYERS[L.name].label.toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT']
     .reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + ' · ' + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  if (!inner || !helio) ctx.fillText('Gana: D Deva, M Manushya, R Rakshasa', 12, 14);
   capt.forEach((row, i) => ctx.fillText(row, 12, H - 12 - 15 * (capt.length - 1 - i)));
 }
 function draw3DCanvas() {

@@ -2,9 +2,14 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.6.0
+
+- Orrery 3D: each nakshatra on the outer sphere carries the letter of its gana too (D, M or R), on its arc, and a line above the sphere explains the letters. The short names stand a little farther out, and the grey ones are lighter, so easier to read. When the sphere is turned nearly edge-on or zoomed far out, letters and names that would lie on top of each other are left out, the farther ones first.
+
 ## 1.5.0
 
 - Each slice of the ring of 27 nakshatras carries a letter for its gana: D for Deva, M for Manushya, R for Rakshasa. Until now only the colour of the slice showed it, and two of the three colours look nearly the same in the light theme. The note above the wheel and the Legend explain the letters.
+- On a small wheel the numbers of both rings of mansions are in the monospaced font, and those on the ring of 27 are smaller, to make room for the letter.
 
 ## 1.4.0
 

@@ -268,6 +268,28 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
   expect(lines).toBeGreaterThan(0); expect(over).toEqual([]);
 });
 
+test('the nakshatra sphere in Orrery 3D shows each gana by a letter, and leaves out letters that would lie on each other', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.text3d = []; const p = CanvasRenderingContext2D.prototype, clear = p.clearRect, fill = p.fillText;
+    p.clearRect = function () { if (this.canvas.id === 'sky3d') window.text3d = []; return clear.apply(this, arguments); };
+    p.fillText = function (t, x, y) { if (this.canvas.id === 'sky3d') window.text3d.push({ t, x, y, w: this.measureText(t).width }); return fill.apply(this, arguments); };
+  });
+  await openChart(page); await page.locator('[data-view=orrery3d]').click(); const cv = page.locator('#sky3d');
+  const seen = () => page.evaluate(() => { const L = window.text3d.filter(d => /^[DMR]$/.test(d.t)); return { letters: L.map(d => d.t).sort().join(''), touching: L.filter((a, i) => L.some((b, j) => j > i && Math.abs(a.x - b.x) < 7 && Math.abs(a.y - b.y) < 9)).length, key: window.text3d.filter(d => d.t.startsWith('Gana: D Deva, M Manushya, R Rakshasa') && d.x + d.w <= document.getElementById('sky3d').clientWidth).length }; });
+  const drag = async (dx, dy) => { await cv.scrollIntoViewIfNeeded(); const b = await cv.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); };
+  const all = { letters: 'D'.repeat(9) + 'M'.repeat(9) + 'R'.repeat(9), touching: 0, key: 1 };
+  for (const mode of ['one centre', 'the other']) {
+    expect(await seen(), mode).toEqual(all); // at the tilt the view opens with, turned to several sides
+    for (let i = 0; i < 4; i++) { await drag(70, 0); expect(await seen(), `${mode}, turned ${i + 1} times`).toEqual(all); }
+    await page.locator('[data-act=helio3d]').click();
+  }
+  // edge-on: fewer, and still none on another
+  await drag(0, -65); const flat = await seen(); expect(flat.touching).toBe(0); expect(flat.letters.length).toBeLessThan(27); expect(flat.letters.length).toBeGreaterThan(5);
+  // the inner orbits alone have no sphere, so no letters and no key
+  await page.locator('[data-act=cam-reset]').click(); if (await page.locator('[data-act=helio3d]').textContent() !== 'Heliocentric') await page.locator('[data-act=helio3d]').click();
+  await page.locator('[data-act=inner3d]').click(); const inner = await seen(); expect(inner.key).toBe(0); expect(inner.letters).toBe('');
+});
+
 test('a nakshatra and its lunar mansion light up together, and their cards link to each other', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
   const lit = async sel => { await page.locator(sel).first().focus(); return page.evaluate(() => [[...document.querySelectorAll('.mhl')].map(e => e.dataset.ring).sort(), document.querySelectorAll('.mconn:not(.under)').length]); };
@@ -311,12 +333,12 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   const seen = () => page.evaluate(() => {
     const svg = document.querySelector('.wzoom svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, kinds = new Set(), long = [], gana = []; let px = 99;
     // the gana letter that is drawn on each nakshatra, beside the gana its spoken name gives
-    document.querySelectorAll('[data-ring^="nak:"]').forEach(p => gana.push([...p.nextElementSibling.querySelectorAll('.rg')].filter(t => t.getClientRects().length).map(t => t.textContent).join() + ' ' + p.getAttribute('aria-label').match(/gana (\w+)/)[1]));
+    document.querySelectorAll('[data-ring^="nak:"]').forEach(p => gana.push([...p.nextElementSibling.querySelectorAll('.rg')].filter(t => t.getClientRects().length).map(t => t.textContent).join() + ' ' + (p.getAttribute('aria-label').match(/gana (\w+)/) || [])[1]));
     document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), slice = 2 * Math.PI * Math.hypot(x - 360, y - 360) / (i < 27 ? 27 : 28); const p = t.getStartPositionOfChar(0), q = t.getEndPositionOfChar(t.getNumberOfChars() - 1); if (Math.max(t.getComputedTextLength(), Math.abs(q.x - p.x)) > slice - 8.9) long.push(t.textContent); } });
     return { slices: document.querySelectorAll('.rlab').length, kinds: [...kinds], px, long, gana };
   });
   const lettered = s => { expect(s.gana).toHaveLength(27); for (const w of ['D Deva', 'M Manushya', 'R Rakshasa']) expect(s.gana.filter(g => g === w), w).toHaveLength(9); };
-  const fit = await seen(); lettered(fit); await expect(page.locator('.mansnote')).toContainText('D Deva, the gods; M Manushya, humankind; R Rakshasa'); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px).toBeGreaterThan(10);
+  const fit = await seen(); lettered(fit); await expect(page.locator('.mansnote')).toContainText('D Deva, the gods; M Manushya, humankind; R Rakshasa'); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px, 'little to spare: 10.3 at 360 px wide').toBeGreaterThan(10);
   for (let i = 0; i < 6; i++) { await page.locator('[data-zoom="1"]').click(); const s = await seen(); lettered(s); expect(s.long, `zoom step ${i + 1}`).toEqual([]); }
   const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
   const mid = await page.evaluate(() => { const w = document.querySelector('.wscroll'); return (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth; }); expect(mid, 'zooming keeps the middle').toBeCloseTo(.5, 1);
@@ -328,6 +350,7 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   await page.locator('[data-zoom="0"]').click();
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]), svg = await readFile(await d.path(), 'utf8'); expect(svg).toContain('पूर्वाषाढा'); expect(svg).toContain('سعد السعود'); expect(svg, 'the numbers and the short names are left out').not.toMatch(/display:\s*none/);
   expect(await seen()).toEqual(fit);
+  await page.locator('[data-legend]').click(); await expect(page.locator('#legendpanel')).toContainText('D Deva, M Manushya, R Rakshasa');
 });
 
 test('planet nodes say when the birth is after the years their elements cover', async ({ page }) => {
