@@ -639,15 +639,15 @@ function geoPlace(rad, lon, lat) {
 // planets, knots and lines of text already there: a letter whose place is taken moves along its own arc, or just outside it. Nearly
 // edge-on, or zoomed far out, there is no room for all: the nearest go first, letters before names, and one that finds no room is left out, a name with its letter.
 const GANA_INK = { Deva: '#e6c35c', Manushya: '#d6d5e2', Rakshasa: '#c58cf5' };
-function nakMarks3D(ctx, marks, cx, cy, put) {
+function nakMarks3D(ctx, marks, cx, cy, W, H, put) {
   const discs = HIT3D.slice(), beside = (a, b, size) => Math.max(0, Math.abs(a - b) - size / 2);
-  const room = (x, y, w, h) => !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && !discs.some(d => Math.hypot(beside(d.sx, x, w), beside(d.sy, y, h)) < d.r - 1.5) && put.push({ x, y, w, h });
+  const room = (x, y, w, h) => Math.abs(x - W / 2) < (W - w) / 2 && Math.abs(y - H / 2) < (H - h) / 2 && !put.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < (b.h + h) / 2) && !discs.some(d => Math.hypot(beside(d.sx, x, w), beside(d.sy, y, h)) < d.r - 1.5) && put.push({ x, y, w, h });
   marks.sort((a, b) => b.at(.5).depth - a.at(.5).depth);
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5;
   ctx.font = '700 11px "JetBrains Mono", monospace';
-  const along = [.5, .4, .6, .3, .7, .2, .8, .1, .9];
+  const along = [.5, .4, .6, .3, .7, .2, .8, .1, .9], by = (p, q) => Math.hypot(p.sx - q.sx, p.sy - q.sy) < 22; // outside the arc, but still beside it
   for (const places of [[[.5]], along.map(k => [k]), [1.08, 1.16, 1.24].flatMap(out => along.map(k => [k, out]))]) for (const m of marks) {
-    m.p = m.p || places.map(k => m.at(...k)).find(p => room(p.sx, p.sy, 8, 10)); if (!m.p || m.drawn) continue;
+    m.p = m.p || places.filter(([k, out]) => !out || by(m.at(k, out), m.at(k))).map(k => m.at(...k)).find(p => room(p.sx, p.sy, 8, 10)); if (!m.p || m.drawn) continue;
     m.drawn = true; ctx.strokeText(m.g[0], m.p.sx, m.p.sy); ctx.fillStyle = GANA_INK[m.g]; ctx.fillText(m.g[0], m.p.sx, m.p.sy); // the dark edge leaves a gap in the arc
   }
   ctx.font = '9.5px "JetBrains Mono", monospace';
@@ -785,7 +785,7 @@ function drawOrrery3D(ctx, W, H, L) {
   const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })); if (marks.length) lines.push({ t: 'Gana: D Deva, M Manushya, R Rakshasa', y: 14 });
   ctx.textBaseline = 'middle'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
   const taken = lines.map(({ t, y }) => { const w = ctx.measureText(t).width; ctx.strokeText(t, 12, y); ctx.fillText(t, 12, y); return { x: 12 + w / 2, y, w: w + 4, h: 14 }; });
-  nakMarks3D(ctx, marks, cx, cy, taken);
+  nakMarks3D(ctx, marks, cx, cy, W, H, taken);
 }
 function draw3DCanvas() {
   const cv = document.getElementById('sky3d'); if (!cv || !CUR || !BIRTH) return;

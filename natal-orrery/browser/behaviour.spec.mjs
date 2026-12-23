@@ -286,6 +286,7 @@ test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of pl
       const wrong = [], near = (a, b, w, h) => Math.abs(a.x - b.x) < w && Math.abs(a.y - b.y) < h, off = (a, b, size) => Math.max(0, Math.abs(a - b) - size / 2);
       letters.forEach((a, i) => letters.forEach((b, j) => { if (j > i && near(a, b, 7, 9)) wrong.push(`${a.t} on ${b.t}`); }));
       for (const [list, w, h] of [[letters, 7, 8], [names, 22, 7]]) for (const a of list) {
+        if (a.x < w / 2 || a.x > cv.clientWidth - w / 2 || a.y < h / 2 || a.y > cv.clientHeight - h / 2) wrong.push(`${a.t} over the edge`);
         for (const d of window.discs3d) if (d.r > 4 && Math.hypot(off(d.x, a.x, w), off(d.y, a.y, h)) < d.r) wrong.push(`${a.t} on a disc`);
         for (const r of rows) if (a.x + w / 2 > r.x && a.x - w / 2 < r.x + r.w && Math.abs(a.y - r.y) < 5 + h / 2) wrong.push(`${a.t} on the text ${r.t}`);
       }
