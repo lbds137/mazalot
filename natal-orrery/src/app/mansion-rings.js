@@ -18,17 +18,23 @@ const LABEL_CV = document.createElement('canvas').getContext('2d');
 let LABEL_FONT = '';
 function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
 // One slice's label, in three sizes of which app.css shows one by the drawn width of the wheel: .rn a number, .rm script and name, .rl all three lines.
-// A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang]; a long one is made smaller until it fits its slice.
-function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full) {
+// A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang, mark]; a long one is made smaller until it fits its slice.
+// A mark (the nakshatras' gana letter) stands before the text, or after the number. The numbers are in the mono font: its narrow M leaves room for both on a phone.
+function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full, mark) {
   const up = Y(a, r1) < 360, rot = Math.atan2(Y(a, r1) - 360, X(a, r1) - 360) * 180 / Math.PI + (up ? 90 : -90);
-  const line = ([t, max, em, off, lang]) => {
-    const r = up ? r1 - off : r0 + off, size = Math.min(max, (span * Math.PI / 180 * r - 9) / labelEm(t, em));
-    return `<text transform="translate(${f1(X(a, r))} ${f1(Y(a, r))}) rotate(${f1(rot)})" font-size="${f1(size)}"${lang ? ` lang="${lang}"` : ''}>${esc(t)}</text>`;
+  const text = (off, max, em, attr, body) => { // em: the width of the whole text
+    const r = up ? r1 - off : r0 + off, size = Math.min(max, (span * Math.PI / 180 * r - 9) / em);
+    return `<text transform="translate(${f1(X(a, r))} ${f1(Y(a, r))}) rotate(${f1(rot)})" font-size="${f1(size)}"${attr}>${body}</text>`;
   };
-  return `<g class="rlab" text-rendering="geometricPrecision" fill="${fill}" font-family="var(--sans)" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none"><g class="rn">${line([String(num), 42, .6, 26])}</g><g class="rm">${mid.map(line).join('')}</g><g class="rl">${full.map(line).join('')}</g></g>`;
+  const line = ([t, max, em, off, lang, m]) => {
+    const at = lang ? ` lang="${lang}"` : '';
+    return m ? text(off, max, labelEm(`${m} · ${t}`, em), '', `<tspan class="rg">${m}</tspan> · <tspan${at}>${esc(t)}</tspan>`) : text(off, max, labelEm(t, em), at, esc(t));
+  };
+  const number = text(26, 42, String(num).length * .6 + (mark ? .8 : 0), ' font-family="var(--mono)"', num + (mark ? `<tspan class="rg" dx=".2em">${mark}</tspan>` : ''));
+  return `<g class="rlab" text-rendering="geometricPrecision" fill="${fill}" font-family="var(--sans)" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none"><g class="rn">${number}</g><g class="rm">${mid.map(line).join('')}</g><g class="rl">${full.map(line).join('')}</g></g>`;
 }
 function nakLabel(X, Y, i, a, r0, r1, fill) {
-  const two = E.NAK[i].split(' '); // Purva and Uttara pairs: the name takes both lines of the middle size
-  return ringLabel(X, Y, a, 40 / 3, r0, r1, i + 1, fill, two.length > 1 ? two.map((t, k) => [t, 18, .58, k ? 38 : 15]) : [[NAK_DEV[i], 21, .5, 15, 'sa'], [two[0], 18, .58, 38]], [[NAK_DEV[i], 15, .5, 10, 'sa'], [E.NAK[i], 12.5, .58, 26], [NAK_GLOSS[i], 11, .54, 41]]);
+  const two = E.NAK[i].split(' '), g = ganaOf(i)[0]; // Purva and Uttara pairs: the name takes both lines of the middle size
+  return ringLabel(X, Y, a, 40 / 3, r0, r1, i + 1, fill, two.length > 1 ? [[two[0], 18, .58, 15, '', g], [two[1], 18, .58, 38]] : [[NAK_DEV[i], 21, .5, 15, 'sa', g], [two[0], 18, .58, 38]], [[NAK_DEV[i], 15, .5, 10, 'sa', g], [E.NAK[i], 12.5, .58, 26], [NAK_GLOSS[i], 11, .54, 41]], g);
 }
 const mansLabel = (X, Y, i, a, r0, r1, fill) => ringLabel(X, Y, a, 360 / 28, r0, r1, i + 1, fill, [[MANAZIL_AR[i], 21, .5, 15, 'ar'], [MANSIONS[i], 18, .58, 38]], [[MANAZIL_AR[i], 15, .5, 10, 'ar'], [`${i + 1} · ${MANSIONS[i]}`, 12.5, .58, 26], [MANS_GLOSS[i], 11, .54, 41]]);

@@ -309,12 +309,15 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   await page.addInitScript(() => localStorage.setItem('natal-orrery.threads', '{"stars":true}')); await openChart(page);
   // the labels that are drawn: their kind, the size of the smallest as seen on the screen, and whether each stays inside its slice
   const seen = () => page.evaluate(() => {
-    const svg = document.querySelector('.wzoom svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, kinds = new Set(), long = []; let px = 99;
-    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), slice = 2 * Math.PI * Math.hypot(x - 360, y - 360) / (i < 27 ? 27 : 28); if (t.getComputedTextLength() > slice - 8.9) long.push(t.textContent); } });
-    return { slices: document.querySelectorAll('.rlab').length, kinds: [...kinds], px, long };
+    const svg = document.querySelector('.wzoom svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, kinds = new Set(), long = [], gana = []; let px = 99;
+    // the gana letter that is drawn on each nakshatra, beside the gana its spoken name gives
+    document.querySelectorAll('[data-ring^="nak:"]').forEach(p => gana.push([...p.nextElementSibling.querySelectorAll('.rg')].filter(t => t.getClientRects().length).map(t => t.textContent).join() + ' ' + p.getAttribute('aria-label').match(/gana (\w+)/)[1]));
+    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), slice = 2 * Math.PI * Math.hypot(x - 360, y - 360) / (i < 27 ? 27 : 28); const p = t.getStartPositionOfChar(0), q = t.getEndPositionOfChar(t.getNumberOfChars() - 1); if (Math.max(t.getComputedTextLength(), Math.abs(q.x - p.x)) > slice - 8.9) long.push(t.textContent); } });
+    return { slices: document.querySelectorAll('.rlab').length, kinds: [...kinds], px, long, gana };
   });
-  const fit = await seen(); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px).toBeGreaterThan(10);
-  for (let i = 0; i < 6; i++) await page.locator('[data-zoom="1"]').click();
+  const lettered = s => { expect(s.gana).toHaveLength(27); for (const w of ['D Deva', 'M Manushya', 'R Rakshasa']) expect(s.gana.filter(g => g === w), w).toHaveLength(9); };
+  const fit = await seen(); lettered(fit); await expect(page.locator('.mansnote')).toContainText('D Deva, the gods; M Manushya, humankind; R Rakshasa'); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px).toBeGreaterThan(10);
+  for (let i = 0; i < 6; i++) { await page.locator('[data-zoom="1"]').click(); const s = await seen(); lettered(s); expect(s.long, `zoom step ${i + 1}`).toEqual([]); }
   const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
   const mid = await page.evaluate(() => { const w = document.querySelector('.wscroll'); return (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth; }); expect(mid, 'zooming keeps the middle').toBeCloseTo(.5, 1);
   // a tap on a slice draws the page again; the part in view stays, down as well as across

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Natal Orrery · v1.4.0</title>
+<title>Natal Orrery · v1.5.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -1197,10 +1197,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   // The Moon alone fixes the moment. 'rise' is the nearest time the birth Moon's degree is on the angle; it never moves 'date'.
   function conception(birth, lat, lng) {
     const DAY = 864e5, RATE = 13.1764, turn = (a, b) => ((a - b + 540) % 360) - 180, moon = d => bodyEcl('Moon', d).lon;
-    const waxing = moonPhase(birth).waxing, ang = d => norm(angles(time(d), lat, lng).asc + (waxing ? 0 : 180));
-    const m0 = moon(birth), target = ang(birth), above = norm(m0 - angles(time(birth), lat, lng).asc) >= 180;
+    const waxing = moonPhase(birth).waxing, asc = d => angles(time(d), lat, lng).asc, side = a => norm(a + (waxing ? 0 : 180)), ang = d => side(asc(d));
+    const m0 = moon(birth), asc0 = asc(birth), target = side(asc0), above = norm(m0 - asc0) >= 180;
     let t = birth.getTime() - 273 * DAY + turn(target, m0) / RATE * DAY;
-    for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY;
+    for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY; // more than needed: the 8th step moved under a second on 2000 made-up moments
     const date = new Date(t); let rise = null;
     for (const dir of [-1, 1]) {
       let a = t, fa = turn(ang(date), m0);
@@ -2962,18 +2962,24 @@ const LABEL_CV = document.createElement('canvas').getContext('2d');
 let LABEL_FONT = '';
 function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, LABEL_CV.measureText(t).width / 14); }
 // One slice's label, in three sizes of which app.css shows one by the drawn width of the wheel: .rn a number, .rm script and name, .rl all three lines.
-// A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang]; a long one is made smaller until it fits its slice.
-function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full) {
+// A line is [text, largest size, least letter width in em, distance from the ring's top edge, lang, mark]; a long one is made smaller until it fits its slice.
+// A mark (the nakshatras' gana letter) stands before the text, or after the number. The numbers are in the mono font: its narrow M leaves room for both on a phone.
+function ringLabel(X, Y, a, span, r0, r1, num, fill, mid, full, mark) {
   const up = Y(a, r1) < 360, rot = Math.atan2(Y(a, r1) - 360, X(a, r1) - 360) * 180 / Math.PI + (up ? 90 : -90);
-  const line = ([t, max, em, off, lang]) => {
-    const r = up ? r1 - off : r0 + off, size = Math.min(max, (span * Math.PI / 180 * r - 9) / labelEm(t, em));
-    return `<text transform="translate(${f1(X(a, r))} ${f1(Y(a, r))}) rotate(${f1(rot)})" font-size="${f1(size)}"${lang ? ` lang="${lang}"` : ''}>${esc(t)}</text>`;
+  const text = (off, max, em, attr, body) => { // em: the width of the whole text
+    const r = up ? r1 - off : r0 + off, size = Math.min(max, (span * Math.PI / 180 * r - 9) / em);
+    return `<text transform="translate(${f1(X(a, r))} ${f1(Y(a, r))}) rotate(${f1(rot)})" font-size="${f1(size)}"${attr}>${body}</text>`;
   };
-  return `<g class="rlab" text-rendering="geometricPrecision" fill="${fill}" font-family="var(--sans)" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none"><g class="rn">${line([String(num), 42, .6, 26])}</g><g class="rm">${mid.map(line).join('')}</g><g class="rl">${full.map(line).join('')}</g></g>`;
+  const line = ([t, max, em, off, lang, m]) => {
+    const at = lang ? ` lang="${lang}"` : '';
+    return m ? text(off, max, labelEm(`${m} · ${t}`, em), '', `<tspan class="rg">${m}</tspan> · <tspan${at}>${esc(t)}</tspan>`) : text(off, max, labelEm(t, em), at, esc(t));
+  };
+  const number = text(26, 42, String(num).length * .6 + (mark ? .8 : 0), ' font-family="var(--mono)"', num + (mark ? `<tspan class="rg" dx=".2em">${mark}</tspan>` : ''));
+  return `<g class="rlab" text-rendering="geometricPrecision" fill="${fill}" font-family="var(--sans)" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none"><g class="rn">${number}</g><g class="rm">${mid.map(line).join('')}</g><g class="rl">${full.map(line).join('')}</g></g>`;
 }
 function nakLabel(X, Y, i, a, r0, r1, fill) {
-  const two = E.NAK[i].split(' '); // Purva and Uttara pairs: the name takes both lines of the middle size
-  return ringLabel(X, Y, a, 40 / 3, r0, r1, i + 1, fill, two.length > 1 ? two.map((t, k) => [t, 18, .58, k ? 38 : 15]) : [[NAK_DEV[i], 21, .5, 15, 'sa'], [two[0], 18, .58, 38]], [[NAK_DEV[i], 15, .5, 10, 'sa'], [E.NAK[i], 12.5, .58, 26], [NAK_GLOSS[i], 11, .54, 41]]);
+  const two = E.NAK[i].split(' '), g = ganaOf(i)[0]; // Purva and Uttara pairs: the name takes both lines of the middle size
+  return ringLabel(X, Y, a, 40 / 3, r0, r1, i + 1, fill, two.length > 1 ? [[two[0], 18, .58, 15, '', g], [two[1], 18, .58, 38]] : [[NAK_DEV[i], 21, .5, 15, 'sa', g], [two[0], 18, .58, 38]], [[NAK_DEV[i], 15, .5, 10, 'sa', g], [E.NAK[i], 12.5, .58, 26], [NAK_GLOSS[i], 11, .54, 41]], g);
 }
 const mansLabel = (X, Y, i, a, r0, r1, fill) => ringLabel(X, Y, a, 360 / 28, r0, r1, i + 1, fill, [[MANAZIL_AR[i], 21, .5, 15, 'ar'], [MANSIONS[i], 18, .58, 38]], [[MANAZIL_AR[i], 15, .5, 10, 'ar'], [`${i + 1} · ${MANSIONS[i]}`, 12.5, .58, 26], [MANS_GLOSS[i], 11, .54, 41]]);
 // ---------- v5 item 9: South Indian and East Indian charts beside the North Indian diamond ----------
@@ -7234,7 +7240,7 @@ const mansSpan = i => { const a = mansToTrop(i * 360 / 28), at = l => `${posShor
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
 const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button type="button" class="chip ${on ? 'on' : ''}" data-mansring aria-pressed="${on}">${on ? 'Shown on the wheel with the Stars thread (hide)' : 'Show on the wheel (turns on the Stars thread)'}</button></p>`; };
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
-const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p>${mansFrameChips()}</div>` : '';
+const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}</div>` : '';
 // hover / focus link between the two mansion rings
 function mansLink(i) {
   mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role="img"]'); if (!svg) return;
@@ -7602,7 +7608,7 @@ const THREAD_INFO = {
   lilith: 'The Black Moon, the Moon\'s far point from the Earth, in its three calculations (mean, interpolated, true), with the Sun\'s far point and the lunar nodes. It marks where the chart meets the untamed, refused and unassimilated: what will not be domesticated.',
   serpent: 'The lunar nodes, Rahu and Ketu, the points where eclipses happen, with every point caught in a gandanta knot (where a water sign tips into a fire sign) and every planet within 10° of a node. It marks the chart\'s fate line: its hungers, its karmic debts and the knots it was born tied in.',
   mother: 'The Moon (mind, body, mother) and Saturn (time, karma, limits), with the Black Moon, the Ascendant, and this chart\'s own atmakaraka (soul planet) and chart lord. Saturn passing over the Moon is sade sati in Jyotish; this thread follows the mind under the weight of time.',
-  stars: 'The fixed-star layer: points within 1.5° of the fifteen Behenian stars and the tightest birth-day parans, with the nakshatras by gana, the gandanta knots and the twenty-eight lunar mansions drawn around the wheel, both with their names. Each nakshatra is linked to the mansion on the same list index (Abhijit counted 22nd): hover one to see its counterparts. A control above the wheel counts the mansions in the tropical or the sidereal zodiac. Click a star or mansion for its card.'
+  stars: 'The fixed-star layer: points within 1.5° of the fifteen Behenian stars and the tightest birth-day parans, with the nakshatras by gana (a letter on each: D Deva, M Manushya, R Rakshasa), the gandanta knots and the twenty-eight lunar mansions drawn around the wheel, both with their names. Each nakshatra is linked to the mansion on the same list index (Abhijit counted 22nd): hover one to see its counterparts. A control above the wheel counts the mansions in the tropical or the sidereal zodiac. Click a star or mansion for its card.'
 };
 function threadsPanel() {
   return `<div id="thrpanel" class="thrpanel" role="group" aria-label="Threads shown on the wheel">${Object.keys(THREADS).map(t => `<button type="button" class="chip thread ${t} ${threadOn(t) ? 'on' : ''}" data-thread="${t}" aria-pressed="${threadOn(t)}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}: <b>${threadOn(t) ? 'on' : 'off'}</b></button>`).join('')}</div>`;
@@ -7841,7 +7847,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.4.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Natal <span>Orrery</span> <small class="vtag">v1.5.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

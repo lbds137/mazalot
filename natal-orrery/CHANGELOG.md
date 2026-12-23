@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.5.0
+
+- Each slice of the ring of 27 nakshatras carries a letter for its gana: D for Deva, M for Manushya, R for Rakshasa. Until now only the colour of the slice showed it, and two of the three colours look nearly the same in the light theme. The note above the wheel and the Legend explain the letters.
+
 ## 1.4.0
 
 Two ideas for the Jyotish tab (Nevae):

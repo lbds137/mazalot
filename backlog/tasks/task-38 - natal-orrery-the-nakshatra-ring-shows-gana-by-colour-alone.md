@@ -1,9 +1,10 @@
 ---
 id: TASK-38
 title: 'natal-orrery: the nakshatra ring shows gana by colour alone'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T03:41:18Z'
+updated_date: '2026-12-23T10:45:05Z'
 labels: []
 dependencies: []
 priority: low
@@ -21,3 +22,9 @@ The 27 ring's fill is the only visible sign of a slice's gana; the word is in th
 - [ ] #1 Each gana can be told apart without colour on the ring, in both themes
 - [ ] #2 The names on the slices still fit at every zoom step
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Lila's choice (2026-12-23): a small letter for the gana on each slice, D, M or R, explained in the legend.
+<!-- SECTION:NOTES:END -->

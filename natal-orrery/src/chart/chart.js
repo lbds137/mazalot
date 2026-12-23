@@ -534,10 +534,10 @@
   // The Moon alone fixes the moment. 'rise' is the nearest time the birth Moon's degree is on the angle; it never moves 'date'.
   function conception(birth, lat, lng) {
     const DAY = 864e5, RATE = 13.1764, turn = (a, b) => ((a - b + 540) % 360) - 180, moon = d => bodyEcl('Moon', d).lon;
-    const waxing = moonPhase(birth).waxing, ang = d => norm(angles(time(d), lat, lng).asc + (waxing ? 0 : 180));
-    const m0 = moon(birth), target = ang(birth), above = norm(m0 - angles(time(birth), lat, lng).asc) >= 180;
+    const waxing = moonPhase(birth).waxing, asc = d => angles(time(d), lat, lng).asc, side = a => norm(a + (waxing ? 0 : 180)), ang = d => side(asc(d));
+    const m0 = moon(birth), asc0 = asc(birth), target = side(asc0), above = norm(m0 - asc0) >= 180;
     let t = birth.getTime() - 273 * DAY + turn(target, m0) / RATE * DAY;
-    for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY;
+    for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY; // more than needed: the 8th step moved under a second on 2000 made-up moments
     const date = new Date(t); let rise = null;
     for (const dir of [-1, 1]) {
       let a = t, fa = turn(ang(date), m0);
