@@ -380,6 +380,19 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   const fit = await seen(); lettered(fit); await expect(page.locator('.mansnote')).toContainText('D Deva, the gods; M Manushya, humankind; R Rakshasa'); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px, 'little to spare: 10.3 at 360 px wide').toBeGreaterThan(10);
   for (let i = 0; i < 6; i++) { await page.locator('[data-zoom="1"]').click(); const s = await seen(); lettered(s); expect(s.long, `zoom step ${i + 1}`).toEqual([]); }
   const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
+  // the frame round a chosen slice reaches 4.5 into it (.mhlo in app.css): no line of the names' font lies under it
+  const framed = await page.evaluate(() => {
+    const cv = document.createElement('canvas').getContext('2d'), sans = getComputedStyle(document.documentElement).getPropertyValue('--sans'), out = [];
+    document.querySelectorAll('[data-ring^="nak:"]').forEach(p => {
+      const radii = p.getAttribute('d').match(/A\s*[\d.]+/g).map(a => +a.slice(1)), r0 = Math.min(...radii) + 4.4, r1 = Math.max(...radii) - 4.4;
+      for (const t of p.nextElementSibling.querySelectorAll('.rl text')) {
+        if (t.matches('[lang]') || t.querySelector('[lang]')) continue; // the Devanagari font is the reader's own
+        const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), r = Math.hypot(x - 360, y - 360), out1 = y < 360 ? 1 : -1; cv.font = `600 ${t.getAttribute('font-size') * 10}px ${sans}`;
+        const m = cv.measureText(t.textContent), mid = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2, top = r + out1 * (m.actualBoundingBoxAscent - mid) / 10, foot = r - out1 * (m.actualBoundingBoxDescent + mid) / 10;
+        if (Math.min(top, foot) < r0 || Math.max(top, foot) > r1) out.push(`${t.textContent}: ${foot.toFixed(1)} to ${top.toFixed(1)}, free ${r0.toFixed(1)} to ${r1.toFixed(1)}`);
+      }
+    }); return out;
+  }); expect(framed).toEqual([]);
   const mid = await page.evaluate(() => { const w = document.querySelector('.wscroll'); return (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth; }); expect(mid, 'zooming keeps the middle').toBeCloseTo(.5, 1);
   // a tap on a slice draws the page again; the part in view stays, down as well as across
   const place = () => page.evaluate(() => { const w = document.querySelector('.wscroll'); return [w.scrollLeft, w.scrollTop]; });
