@@ -1,12 +1,12 @@
 // ---------- v5 shared helpers: settings, signs, houses, drishti, dignity ----------
-const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, coA: 'sun', coB: 'moon' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
+const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, coA: 'sun', coB: 'moon' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
 const v5Save = () => store.set('v5', V5);
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-v5]'); if (!t) return;
   const i = t.dataset.v5.indexOf(':'), k = t.dataset.v5.slice(0, i), v = t.dataset.v5.slice(i + 1);
   if (!(k in V5)) return;
   V5[k] = typeof V5[k] === 'number' ? +v : typeof V5[k] === 'boolean' ? v === '1' : v;
-  v5Save(); REFOCUS = KEEP = `[data-v5="${t.dataset.v5}"]`; render();
+  v5Save(); REFOCUS = KEEP = `${t.closest('.pane') ? '.pane ' : ''}[data-v5="${t.dataset.v5}"]`; render();
 });
 const v5Chips = (k, opts, label) => `<div class="subnav" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${label ? `<span class="tiny muted">${esc(label)}</span>` : ''}${opts.map(([v, lab]) => { const on = String(V5[k]) === String(typeof V5[k] === 'boolean' ? (v ? true : false) : v); return `<button type="button" class="chip ${on ? 'on' : ''}" data-v5="${k}:${typeof v === 'boolean' ? (v ? 1 : 0) : v}" aria-pressed="${on}">${lab}</button>`; }).join('')}</div>`;
 const v5Sgn = id => signOfSid(NAT[id].sid);

@@ -1,6 +1,8 @@
 // ---------- v6: one cultural ring at a time around the 2D wheel ----------
-// S.cring: '' (none) | 'manazil' | 'xiu' | 'decans' | 'mulapin'. Advanced only (ADV_FLAGS).
-const CRING_OPTS = [['', 'None'], ['manazil', 'Arabic manazil'], ['xiu', 'Chinese Xiu'], ['decans', 'Egyptian decans'], ['mulapin', 'MUL.APIN paths']];
+// S.cring: '' (none) | 'xiu' | 'decans' | 'mulapin'. Advanced only (ADV_FLAGS). The Arabic manazil share the 28 ring of the Stars thread (app/mansion-rings.js).
+const CRING_OPTS = [['', 'None'], ['xiu', 'Chinese Xiu'], ['decans', 'Egyptian decans'], ['mulapin', 'MUL.APIN paths']];
+// before 1.3 the manazil were an outer ring of their own: a browser that had it on gets the named 28 ring, in the frame that ring had
+if (S_RAW.cring === 'manazil') { V5.mansFrame = V5.ringFrame; v5Save(); if (S.advanced) { S.threads.stars = true; store.set('threads', S.threads); } S.cring = ''; store.set('cring', ''); }
 if (!CRING_OPTS.some(([k]) => k === S_RAW.cring)) S.cring = ''; // a saved ring this version does not have
 // 28 manazil: transliterated name, stars, meaning of the name
 const MANAZIL = [
@@ -13,49 +15,46 @@ const MANAZIL = [
   ['Sa\'d al-Akhbiya', 'γ, ζ, η, π Aquarii', 'luck of the tents'], ['al-Fargh al-Muqaddam', 'α, β Pegasi', 'the fore spout'], ['al-Fargh al-Mu\'akhkhar', 'γ Pegasi, α Andromedae', 'the rear spout'], ['Batn al-Hut', 'β Andromedae and the fish\'s belly', 'the belly of the fish']
 ];
 const MANAZIL_AR = ['الشرطان', 'البطين', 'الثريا', 'الدبران', 'الهقعة', 'الهنعة', 'الذراع', 'النثرة', 'الطرف', 'الجبهة', 'الزبرة', 'الصرفة', 'العواء', 'السماك', 'الغفر', 'الزبانى', 'الإكليل', 'القلب', 'الشولة', 'النعائم', 'البلدة', 'سعد الذابح', 'سعد بلع', 'سعد السعود', 'سعد الأخبية', 'الفرغ المقدم', 'الفرغ المؤخر', 'بطن الحوت'];
-// one mansion index (0-27) shared by the Arabic manazil and Agrippa's mansions: both are equal 360/28 sections from 0° Aries
+// one mansion index (0-27) shared by the Arabic manazil and Agrippa's mansions: both are equal 360/28 sections from 0° Aries, tropical or sidereal (mansFrame)
 const mansLinkRows = i => [['Mansion', `${i + 1} of 28 (shared index)`], ['Arabic', `<span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][0])}, “${esc(MANAZIL[i][2])}”`], ['Stars', esc(MANAZIL[i][1])], ['Agrippa (Latin)', `${esc(MANSIONS[i])}, ${esc(MANS_INFO[i][0])}`], ['Effect (Agrippa II.33)', esc(MANS_INFO[i][1])], ['Image (Agrippa II.46)', esc(MANS_INFO[i][2])], ['Picatrix I.4 favours', esc(PICATRIX_MANS[i][0])], ['Picatrix I.4 turned to', esc(PICATRIX_MANS[i][1])]];
 // Vedic stars on the same index: the 28-star list with Abhijit as the 22nd (mansion index 21). The 27-star ring has no Abhijit slice.
 const nakOfMans = i => i < 21 ? i : i === 21 ? -1 : i - 1;
 const mansOfNak = n => n < 21 ? n : n + 1;
 const nakSpan = n => `${posShort(n * 40 / 3)} to ${posShort((n + 1) * 40 / 3)} (sidereal, equal 13°20′)`;
 const mansNakRows = i => { const n = nakOfMans(i); return [['Vedic star (nakshatra)', n < 0 ? 'Abhijit, the star that the list of 28 adds: the last quarter of Uttara Ashadha and the first fifteenth of Shravana (sidereal). It has no slice on the 27-star ring.' : `${esc(E.NAK[n])} (${n + 1} of 27; ${i + 1} of 28 with Abhijit) · ${nakSpan(n)} · <button type="button" class="linkbtn" data-naksel="${n}">Open on the nakshatra ring</button>`]]; };
-const nakMansRows = n => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${posShort(i * 360 / 28)} to ${posShort((i + 1) * 360 / 28)} (tropical)`], ['Arabic', `<button type="button" class="linkbtn" data-manssel="${i}">${esc(MANAZIL[i][0])}</button> <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
-const NAKMANS_METHOD = () => GUESS_S('nakmans', 'The 27 nakshatras are paired with the 28 mansions by their place in the list: counted from Ashvini, the Vedic list of 28 stars puts Abhijit 22nd, between Uttara Ashadha and Shravana, so Ashvini to Uttara Ashadha share the index of the first 21 mansions and Shravana to Revati the index of the last six. The nakshatras are equal 13°20′ sections of the sidereal zodiac (Lahiri), the mansions equal 12°51′26″ sections of the tropical zodiac, so paired sections overlap but do not share boundaries. Pairings made by shared stars differ for some of the 28.');
-const MANS_METHOD = () => GUESS_S('mans', `The Arabic manazil and Agrippa's mansions are taken as one system of 28 equal mansions of 12°51′26″ (360/28°), counted from 0° Aries of the tropical zodiac, with one shared index: Agrippa's list is the Latin form of the Arabic stations (Alnath = al-Sharatan, and so on).${V5.ringFrame === 'sid' ? ' The manazil ring is set to the Sidereal frame, so its sections are shifted by the ayanamsa; the shared index still pairs the texts.' : ''}`);
+const nakMansRows = n => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${mansSpan(i)}`], ['Arabic', `${esc(MANAZIL[i][0])} <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
+const NAKMANS_METHOD = () => GUESS_S('nakmans', 'The 27 nakshatras are paired with the 28 mansions by their place in the list: counted from Ashvini, the Vedic list of 28 stars puts Abhijit 22nd, between Uttara Ashadha and Shravana, so Ashvini to Uttara Ashadha share the index of the first 21 mansions and Shravana to Revati the index of the last six. The nakshatras are equal 13°20′ sections of the sidereal zodiac (Lahiri), the mansions equal 12°51′26″ sections of the tropical zodiac (or of the sidereal one, when that is chosen), so paired sections overlap but do not share boundaries. Pairings made by shared stars differ for some of the 28.');
+const MANS_METHOD = () => GUESS_S('mans', `The Arabic manazil and Agrippa's mansions are taken as one system of 28 equal mansions of 12°51′26″ (360/28°), counted from 0° Aries of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, with one shared index: Agrippa's list is the Latin form of the Arabic stations (Alnath = al-Sharatan, and so on).${mansSid() ? ' The books count from the tropical 0° Aries; in the sidereal frame the sections move by the ayanamsa and the texts stay with their number.' : ''} The English words on the ring are short glosses of the names.`);
 document.addEventListener('click', ev => {
-  const a = ev.target.closest && ev.target.closest('[data-mansrow],[data-manssel],[data-mansag],[data-naksel]'); if (!a) return; ev.preventDefault();
+  const a = ev.target.closest && ev.target.closest('[data-mansrow],[data-mansag],[data-naksel]'); if (!a) return; ev.preventDefault();
   if (a.dataset.mansag != null) { S.threads.stars = true; S.sel = { kind: 'mans', i: +a.dataset.mansag }; S.tab = 'inspect'; persist(); render(); return; }
   if (a.dataset.naksel != null) { S.threads.stars = true; S.sel = { kind: 'nak', i: +a.dataset.naksel }; S.tab = 'inspect'; persist(); render(); return; }
-  if (a.dataset.manssel != null) { S.cring = 'manazil'; store.set('cring', S_RAW.cring); S.sel = { kind: 'cr', i: +a.dataset.manssel }; S.tab = 'inspect'; render(); return; }
   const n = +a.dataset.mansrow; S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); render();
   const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
 });
-const mansBoth = L => S.cring === 'manazil' && S.threads.stars && !!starsFrame(L);
-const mansDiffer = () => V5.ringFrame === 'sid';
-const mansSpanAgr = i => `${posShort(i * 360 / 28)} to ${posShort((i + 1) * 360 / 28)} (tropical)`;
-const mansSpanMan = i => { const a = ringToTrop(i * 360 / 28); return `${posShort(a)} to ${posShort(E.norm(a + 360 / 28))} (tropical degrees; ${mansDiffer() ? 'Lahiri sidereal frame' : 'tropical frame'})`; };
-const mansSpanRows = i => [['Span on the Agrippa ring', mansSpanAgr(i)], ['Span on the manazil ring', mansSpanMan(i) + (mansDiffer() ? ' · <b>same mansion, different boundaries</b>' : '')]];
-const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<p class="tiny muted mansnote">Mansion rings: innermost = the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice), next = Agrippa (equal 12°51′26″, tropical)${mansBoth(L) ? `, outer = Arabic manazil (equal 12°51′26″, ${mansDiffer() ? 'Lahiri sidereal frame: same mansion, different boundaries' : 'tropical: the same boundaries'})` : ''}. Hover or focus one to link it to its counterparts; Escape clears.</p>` : '';
-// hover / focus link between the two rings
+const mansSpan = i => { const a = mansToTrop(i * 360 / 28), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (Lahiri sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
+const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
+const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button type="button" class="chip ${on ? 'on' : ''}" data-mansring aria-pressed="${on}">${on ? 'Shown on the wheel with the Stars thread (hide)' : 'Show on the wheel (turns on the Stars thread)'}</button></p>`; };
+document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
+const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, Lahiri sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p>${mansFrameChips()}</div>` : '';
+// hover / focus link between the two mansion rings
 function mansLink(i) {
   mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role="img"]'); if (!svg) return;
   const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; // a slice with no counterpart is still marked, so that focus shows
-  els.forEach(e => e.classList.add('mhl'));
-  const cx = 360, cy = 360, pts = els.map(e => [+e.dataset.mx, +e.dataset.my]).sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
-  for (let j = 1; j < pts.length; j++) { // inner to outer, one arc per neighbouring pair
-    const p = pts[j - 1], q = pts[j], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = mx - cx, dy = my - cy, dl = Math.hypot(dx, dy) || 1, k = 18 + Math.hypot(p[0] - q[0], p[1] - q[1]) * .25;
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('class', 'mconn'); path.setAttribute('d', `M${p[0]} ${p[1]} Q${mx + dx / dl * k} ${my + dy / dl * k} ${q[0]} ${q[1]}`); svg.appendChild(path);
-  }
+  const draw = (cls, d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); svg.appendChild(p); };
+  els.forEach(e => { e.classList.add('mhl'); draw('mhlo under', e.getAttribute('d')); draw('mhlo', e.getAttribute('d')); }); // light on dark (or dark on light), so it shows on a slice of any colour
+  if (els.length < 2) return; // the link runs in the gap between the two rings, so it crosses no name
+  const G = starRadii(S.alfonsine), r = (G.nk1 + G.m0) / 2, [a, b] = els.map(e => Math.atan2(e.dataset.my - 360, e.dataset.mx - 360)), at = (t, q) => `${f1(360 + q * Math.cos(t))} ${f1(360 + q * Math.sin(t))}`;
+  const nak = els[0].dataset.ring.startsWith('nak'), cw = Math.sin(b - a) > 0 ? 1 : 0, d = `M${at(a, nak ? G.nk1 : G.m0)} L${at(a, r)} A${r} ${r} 0 0 ${cw} ${at(b, r)} L${at(b, nak ? G.m0 : G.nk1)}`;
+  draw('mconn under', d); draw('mconn', d);
 }
-function mansUnlink() { document.querySelectorAll('.mhl').forEach(e => e.classList.remove('mhl')); document.querySelectorAll('.mconn').forEach(e => e.remove()); }
+function mansUnlink() { document.querySelectorAll('.mhl').forEach(e => e.classList.remove('mhl')); document.querySelectorAll('.mconn,.mhlo').forEach(e => e.remove()); }
 const mansTarget = ev => ev.target.closest && ev.target.closest('[data-mansidx]');
 document.addEventListener('pointerover', ev => { const t = mansTarget(ev); if (t) mansLink(t.dataset.mansidx); });
 document.addEventListener('pointerout', ev => { const t = mansTarget(ev); if (t && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest(`[data-mansidx="${t.dataset.mansidx}"]`))) mansUnlink(); });
 document.addEventListener('focusin', ev => { const t = mansTarget(ev); if (t) mansLink(t.dataset.mansidx); });
 document.addEventListener('focusout', ev => { if (mansTarget(ev)) mansUnlink(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.querySelector('.mhl')) { mansUnlink(); if (document.activeElement && document.activeElement.blur && mansTarget({ target: document.activeElement })) document.activeElement.blur(); } });
-const MAN_SHORT = ['Sharatan', 'Butain', 'Thurayya', 'Dabaran', 'Haq\'a', 'Han\'a', 'Dhira\'', 'Nathra', 'Tarf', 'Jabha', 'Zubra', 'Sarfa', '\'Awwa', 'Simak', 'Ghafr', 'Zubana', 'Iklil', 'Qalb', 'Shawla', 'Na\'a\'im', 'Balda', 'Dhabih', 'Bula\'', 'Su\'ud', 'Akhbiya', 'Fargh I', 'Fargh II', 'Batn'];
 // 36 decans: Egyptian name (Budge's transliteration of the Ptolemaic list) and Greco-Egyptian name
 const EG_DECANS = [['Khent-kheru', 'Chontare'], ['Qet', 'Chontachre'], ['Sasaqet', 'Siket'], ['Art', 'Chau'], ['Khau', 'Arat'], ['Remen-heru-an-Sah', 'Remenhare'], ['Mestcher-Sah', 'Thosalk'], ['Remen-kher-Sah', 'Ouaret'], ['A-Sah', 'Phouhor'], ['Septet', 'Sopdet (Sothis)'], ['Tepa-Kenmut', 'Seta'], ['Kenmut', 'Knum'],
   ['Kher-khept-Kenmut', 'Charknum'], ['Ha-tchat', 'Hatet'], ['Pehui-tchat', 'Phoutet'], ['Themat-hert', 'Tom'], ['Themat-khert', 'Ouestebikot'], ['Ustha', 'Aposot'], ['Bekatha', 'Sobchos'], ['Tepa-khentet', 'Tpachont'], ['Khentet-hert', 'Chontare'], ['Khentet-khert', 'Spt-chne'], ['Themes-en-khentet', 'Sesme'], ['Sapt-khennu', 'Sisesme'],
@@ -103,7 +102,6 @@ const ringToTrop = l => V5.ringFrame === 'sid' ? E.norm(l + ringAy()) : E.norm(l
 const ringFromTrop = l => V5.ringFrame === 'sid' ? E.norm(l - ringAy()) : E.norm(l);
 // segments in tropical longitude: { i, a0, a1, short, title }
 function cringSegs(kind, d) {
-  if (kind === 'manazil') { const w = 360 / 28; return MANAZIL.map((m, i) => ({ i, a0: ringToTrop(i * w), a1: ringToTrop(i * w) + w, short: MAN_SHORT[i], title: `${i + 1}. ${m[0]}, ${m[2]} (${m[1]})${V5.ringFrame === 'sid' ? ' · sidereal frame: same mansion as Agrippa\'s, different boundaries' : ''}` })); }
   if (kind === 'decans') return EG_DECANS.map((x, i) => ({ i, a0: ringToTrop(i * 10), a1: ringToTrop(i * 10) + 10, short: x[1].split(' ')[0], title: `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}: ${x[0]} (${x[1]})` }));
   if (kind === 'xiu') return xiuEdges(d).map(x => ({ i: x.i, a0: x.l0, a1: x.l0 + E.norm(x.l1 - x.l0), short: XIU[x.i][0], sub: XIU[x.i][1], title: `${x.i + 1}. ${XIU[x.i][0]} ${XIU[x.i][1]}, ${XIU[x.i][2]} · ${x.width.toFixed(1)}° of right ascension from ${XIU[x.i][3]}` }));
   if (kind === 'mulapin') return mulEdges(d).map((m, i) => ({ i, a0: E.norm(m[1]), a1: E.norm(m[1]) + (m[2] - m[1]), short: `Path of ${m[0]}`, path: m[0], title: `Path of ${m[0]}: ecliptic ${m[0] === 'Enlil' ? 'north of' : m[0] === 'Ea' ? 'south of' : 'within'} ${m[0] === 'Anu' ? '±' : m[0] === 'Ea' ? '-' : '+'}${MULAPIN_DEC}° declination` }));
@@ -117,18 +115,15 @@ function cringFill(kind, s, k) {
 // geometry used by wheelSVG: returns { r0, r1, H } or null
 function cringGeom(L, STW) {
   if (!S.cring || !starsFrame(L) || !BIRTH) return null;
-  const r0 = STW ? (S.alfonsine ? 592 : 552) : 360, r1 = r0 + 26;
+  const r0 = STW ? starRadii(S.alfonsine).H + 7 : 360, r1 = r0 + 26;
   return { r0, r1, H: r1 + 18 };
 }
 function cringSVG(L, X, Y, G) {
   const fr = starsFrame(L), segs = cringSegs(S.cring, BIRTH.date), on = S.sel && S.sel.kind === 'cr';
-  const both = mansBoth(L);
   let s = '<g>';
   segs.forEach((sg, k) => {
     const w = sg.a1 - sg.a0, a0 = fr(sg.a0), a1 = a0 + w, mid = a0 + w / 2, sel = on && S.sel.i === sg.i;
-    const lk = both ? ` data-mansidx="${sg.i}" data-mx="${f1(X(mid, (G.r0 + G.r1) / 2))}" data-my="${f1(Y(mid, (G.r0 + G.r1) / 2))}" aria-label="Manazil ${sg.i + 1}, ${esc(MANAZIL[sg.i][0])}"` : '';
-    if (both) s += `<text x="${f1(X(a0 + 1.6, G.r0 + 5))}" y="${f1(Y(a0 + 1.6, G.r0 + 5))}" font-size="6.5" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central" pointer-events="none">${sg.i + 1}</text>`;
-    s += `<path data-ring="cr:${sg.i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, G.r0, G.r1)}" fill="${cringFill(S.cring, sg, k)}" stroke="${sel ? 'var(--text)' : 'var(--line2)'}" stroke-width="${sel ? 2 : .6}"><title>${esc(sg.title)}</title></path>`;
+    s += `<path data-ring="cr:${sg.i}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a0, a1, G.r0, G.r1)}" fill="${cringFill(S.cring, sg, k)}" stroke="${sel ? 'var(--text)' : 'var(--line2)'}" stroke-width="${sel ? 2 : .6}"><title>${esc(sg.title)}</title></path>`;
     const arc = w * Math.PI / 180 * (G.r0 + 13), txt = S.cring === 'mulapin' ? sg.short : sg.short;
     const fs = S.cring === 'xiu' ? 12 : S.cring === 'mulapin' ? 10 : 8;
     if (arc > (S.cring === 'xiu' ? 13 : txt.length * fs * .55)) s += `<text x="${f1(X(mid, (G.r0 + G.r1) / 2))}" y="${f1(Y(mid, (G.r0 + G.r1) / 2))}" fill="var(--text)" font-size="${fs}" font-family="${S.cring === 'xiu' ? 'var(--sans)' : 'var(--mono)'}" text-anchor="middle" dominant-baseline="central" pointer-events="none">${esc(txt)}</text>`;
@@ -139,7 +134,6 @@ function cringSVG(L, X, Y, G) {
 function cringIndexOf(kind, trop, d, lat) {
   if (kind === 'xiu') { const x = xiuOfRA(eclToRA(trop, lat, d), d); return x ? x.i : -1; }
   if (kind === 'mulapin') return mulPathOfDec(eclToDec(trop, lat, d));
-  if (kind === 'manazil') return Math.floor(ringFromTrop(trop) / (360 / 28));
   if (kind === 'decans') return Math.floor(ringFromTrop(trop) / 10);
   return -1;
 }
@@ -149,13 +143,12 @@ const CR_BODY = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', 
 // ecliptic latitude at birth (planets only; nodes, Lilith and angles lie on the ecliptic here)
 const crLat = id => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat', id, () => E.bodyEcl(CR_BODY[id], BIRTH.date).lat) : 0;
 function cringCard(i, L) {
-  const kind = S.cring || 'manazil', d = BIRTH.date, kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
+  const kind = S.cring, d = BIRTH.date, kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   const seg = cringSegs(kind, d).find(x => x.i === i); if (!seg) return '';
   const span = `${posShort(E.norm(seg.a0))} to ${posShort(E.norm(seg.a1))} (tropical)`;
   const key = kind === 'mulapin' ? seg.path : i;
   const held = crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
-  const rows = kind === 'manazil' ? [] : [['Span', span]];
-  if (kind === 'manazil') rows.push(...mansLinkRows(i), ...mansSpanRows(i), ...mansNakRows(i), ['Table', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table</button>`]);
+  const rows = [['Span', span]];
   if (kind === 'decans') rows.push(['Egyptian name', esc(EG_DECANS[i][0])], ['Greco-Egyptian name', esc(EG_DECANS[i][1])], ['Sign', `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`]);
   if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the birth date`]); }
   if (kind === 'mulapin') rows.push(['Path', `${seg.path} (${seg.path === 'Enlil' ? 'northern' : seg.path === 'Ea' ? 'southern' : 'middle'} band)`]);
@@ -164,10 +157,10 @@ function cringCard(i, L) {
 }
 function cringMethod(kind) {
   const fr = V5.ringFrame === 'sid' ? 'counted from 0° of the Lahiri sidereal zodiac' : 'counted from 0° of the tropical zodiac';
-  if (kind === 'manazil') return MANS_METHOD() + GUESS_S('manazil', `Twenty-eight equal stations of 12°51′26″, ${fr}, as in the Arabic astrological manuals; the older Bedouin anwa' stations were marked by their stars and were not equal. Names and stars follow the standard list of al-Biruni.`);
+  if (kind === 'manazil') return MANS_METHOD() + GUESS_S('manazil', `Twenty-eight equal stations of 12°51′26″, counted from 0° of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, as in the Arabic astrological manuals; the older Bedouin anwa' stations were marked by their stars and were not equal. Names and stars follow the standard list of al-Biruni.`);
   if (kind === 'decans') return GUESS_S('egdecans', `Thirty-six decans of 10° each, ${fr}, three to a sign, in the order of the Ptolemaic decan list carved around the Dendera round zodiac. Egyptian names in Budge's transliteration, with the Greco-Egyptian forms. The older star-clock decans were rising stars, not ecliptic sections; the 10° alignment is the Greco-Roman convention.`);
   if (kind === 'xiu') return GUESS_S('xiu', 'Each lodge runs eastward in right ascension from its determinative star to the next one, so the widths are uneven. Star positions are Hipparcos J2000 values with proper motion, precessed to the birth date; a point belongs to the lodge that holds its right ascension of date, and the ring shows where those hour circles cross the ecliptic. In the present epoch δ Orionis (Shen) lies west of λ Orionis (Zi), so the two lodges appear in the order Shen, Zi.');
   return GUESS_S('mulapin', `MUL.APIN divides the eastern horizon into three paths: Enlil to the north, Anu in the middle, Ea to the south. The band edges are taken at ±${MULAPIN_DEC}° declination, the usual modern approximation; a planet's path uses its own declination at birth, and the ring shows the ecliptic's share of each path.`);
 }
-document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'cringsel') { S.cring = t.value; store.set('cring', S_RAW.cring); REFOCUS = KEEP = '#cringsel'; render(); } });
-const cringCtl = () => `<label>Outer ring <select id="cringsel">${CRING_OPTS.map(([k, l]) => `<option value="${k}" ${(S.cring || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${S.cring && ['manazil', 'decans'].includes(S.cring) ? v5Chips('ringFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], 'Ring frame') : ''}`;
+document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'cringsel') { S.cring = t.value; if (S.sel && S.sel.kind === 'cr') S.sel = null; store.set('cring', S_RAW.cring); REFOCUS = KEEP = '#cringsel'; render(); } });
+const cringCtl = () => `<label>Outer ring <select id="cringsel">${CRING_OPTS.map(([k, l]) => `<option value="${k}" ${(S.cring || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${S.cring === 'decans' ? v5Chips('ringFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], 'Ring frame') : ''}`;
