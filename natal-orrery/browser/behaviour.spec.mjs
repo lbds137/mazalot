@@ -293,6 +293,7 @@ test('the 28 mansions are counted in the tropical or the sidereal zodiac, and th
   const sid = page.locator('.mansnote [data-v5="mansFrame:sid"]'); await sid.click(); await expect(sid).toHaveAttribute('aria-pressed', 'true'); await expect(sid).toBeFocused();
   const moved = await moon(); expect(moved).toHaveLength(1); expect(await at(), 'the sections move by the ayanamsa').not.toBe(edge);
   await page.locator(`[data-ring="mans:${moved[0] - 1}"]`).press('Enter'); await expect(page.locator('.pane')).toContainText('(Lahiri sidereal)'); expect(await world()).toEqual(moved);
+  const inPane = page.locator('.pane [data-v5="mansFrame:trop"]'); await inPane.click(); await expect(inPane).toHaveAttribute('aria-pressed', 'true'); await expect(inPane, 'the copy in the pane keeps the focus, not the one by the wheel').toBeFocused();
 });
 
 test('a browser that had the separate manazil ring on gets the named ring, in the zodiac it had chosen', async ({ page }) => {
@@ -309,7 +310,7 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   // the labels that are drawn: their kind, the size of the smallest as seen on the screen, and whether each stays inside its slice
   const seen = () => page.evaluate(() => {
     const svg = document.querySelector('.wzoom svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, kinds = new Set(), long = []; let px = 99;
-    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), slice = 2 * Math.PI * Math.hypot(x - 360, y - 360) / (i < 27 ? 27 : 28); if (t.getComputedTextLength() > slice - 6) long.push(t.textContent); } });
+    document.querySelectorAll('.rlab').forEach((g, i) => { for (const t of g.querySelectorAll('text')) { if (!t.getClientRects().length) continue; kinds.add(t.parentNode.getAttribute('class')); px = Math.min(px, k * t.getAttribute('font-size')); const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), slice = 2 * Math.PI * Math.hypot(x - 360, y - 360) / (i < 27 ? 27 : 28); if (t.getComputedTextLength() > slice - 8.9) long.push(t.textContent); } });
     return { slices: document.querySelectorAll('.rlab').length, kinds: [...kinds], px, long };
   });
   const fit = await seen(); expect(fit.slices).toBe(55); expect(fit.long).toEqual([]); expect(fit.kinds).toEqual([isPhone(page) ? 'rn' : 'rm']); if (isPhone(page)) expect(fit.px).toBeGreaterThan(10);
@@ -375,4 +376,12 @@ test('the true or mean node is one choice for the whole page', async ({ page }) 
 test('the page also works opened straight from disk', async ({ page }) => {
   await knownVisitor(page); await page.goto('file://' + FILE); await page.locator('#impfile').setInputFiles(EXAMPLE);
   await expect(page.locator('.msgbar')).toContainText('Imported'); await expect(page.locator('.wheelwrap svg').first()).toBeVisible();
+});
+
+test('on a short window the wheel starts at its top at Fit, also after zooming', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize().width, height: 420 }); await openChart(page);
+  const top = () => page.evaluate(() => { const w = document.querySelector('.wscroll'); return { cut: w.scrollHeight > w.clientHeight, y: w.scrollTop }; });
+  const fit = await top(); if (!isPhone(page)) expect(fit.cut, 'the wheel is taller than its box').toBe(true); expect(fit.y).toBe(0);
+  await page.locator('[data-zoom="1"]').click(); expect((await top()).y, 'zoomed, it starts near the middle').toBeGreaterThan(0);
+  await page.locator('[data-zoom="0"]').click(); expect((await top()).y).toBe(0);
 });
