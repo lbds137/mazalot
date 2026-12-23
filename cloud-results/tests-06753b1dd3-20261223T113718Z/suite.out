@@ -1,0 +1,17 @@
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+........................                                                 [100%]
+============================= slowest 10 durations =============================
+3.78s call     tests/test_transits_cli.py::test_year_main_smoke
+3.56s call     tests/test_mcp_server.py::test_year_round_trip
+0.68s call     tests/test_mcp_server.py::test_transits_round_trip
+0.41s call     tests/test_ingresses.py::test_every_crossing_adjacent_signs
+0.31s call     tests/test_ingresses.py::test_retro_matches_crossing_direction
+0.29s call     tests/test_mcp_server.py::test_house_and_tz_validation_matches_engine
+0.18s call     tests/test_ingresses.py::test_saturn_2027_forward_and_retro_pair
+0.16s call     tests/test_ingresses.py::test_default_movers_exclude_moon
+0.16s call     tests/test_ingresses.py::test_jupiter_retrograde_back_into_cancer
+0.14s call     tests/test_ingresses.py::test_moon_fast_walk_2027_count
+312 passed in 13.33s
