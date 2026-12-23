@@ -317,6 +317,11 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   for (let i = 0; i < 6; i++) await page.locator('[data-zoom="1"]').click();
   const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
   const mid = await page.evaluate(() => { const w = document.querySelector('.wscroll'); return (w.scrollLeft + w.clientWidth / 2) / w.scrollWidth; }); expect(mid, 'zooming keeps the middle').toBeCloseTo(.5, 1);
+  // a tap on a slice draws the page again; the part in view stays, down as well as across
+  const place = () => page.evaluate(() => { const w = document.querySelector('.wscroll'); return [w.scrollLeft, w.scrollTop]; });
+  await page.evaluate(() => { const w = document.querySelector('.wscroll'); w.scrollLeft = 90; w.scrollTop = 40; }); const was = await place(); expect(was).toEqual([90, 40]);
+  await page.locator('[data-ring^="mans:"]').first().dispatchEvent('click'); await expect(page.locator('.pane [data-selclose]')).toHaveCount(1);
+  const now = await place(); expect(Math.abs(now[0] - was[0]), 'a tap keeps the place across').toBeLessThan(3); expect(Math.abs(now[1] - was[1]), 'a tap keeps the place down').toBeLessThan(3);
   await page.locator('[data-zoom="0"]').click();
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]), svg = await readFile(await d.path(), 'utf8'); expect(svg).toContain('पूर्वाषाढा'); expect(svg).toContain('سعد السعود'); expect(svg, 'the numbers and the short names are left out').not.toMatch(/display:\s*none/);
   expect(await seen()).toEqual(fit);

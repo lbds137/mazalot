@@ -3,10 +3,10 @@ id: TASK-37
 title: >-
   Natal orrery: conception chart (adhana), marked as an estimate (GitHub issue
   124, idea 2)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-23T03:15:56Z'
-updated_date: '2026-12-23T04:18:28Z'
+updated_date: '2026-12-23T04:35:27Z'
 labels: []
 dependencies: []
 priority: medium
@@ -25,7 +25,7 @@ Nevae's suggestion, GitHub issue #124: the Trutine of Hermes. Moon at conception
 - [x] #2 The panel says the Moon and rising sign come from the rule, and does not present their sign, nakshatra or gana as findings
 - [x] #3 The date reads as an estimate, and the method note names the Hermetic rule and says Varahamihira's differs
 - [x] #4 A chart without a birth time gets the "needs the birth time" note, as in the other Jyotish panels, and no date
-- [ ] #5 Lila has seen the pictures, phone included, before it goes live
+- [x] #5 Lila has seen the pictures, phone included, before it goes live
 <!-- AC:END -->
 
 ## Implementation Notes

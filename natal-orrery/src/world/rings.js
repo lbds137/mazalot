@@ -96,8 +96,7 @@ const MULAPIN_DEC = 17;
 const mulPathOfDec = dec => dec > MULAPIN_DEC ? 'Enlil' : dec < -MULAPIN_DEC ? 'Ea' : 'Anu';
 const MUL_COL = { Enlil: 'var(--gold)', Anu: 'var(--blue)', Ea: 'var(--teal)' };
 function mulEdges(d) { const r = Math.PI / 180, l1 = Math.asin(Math.sin(MULAPIN_DEC * r) / Math.sin(wOblq(d) * r)) / r; return [['Anu', -l1, l1], ['Enlil', l1, 180 - l1], ['Anu', 180 - l1, 180 + l1], ['Ea', 180 + l1, 360 - l1]]; }
-// tropical longitude of a ring point given in the chosen frame (tropical or Lahiri sidereal)
-const ringAy = () => E.norm(NAT.asc.trop - NAT.asc.sid);
+// tropical longitude of a point on the chosen ring, and back (frameToTrop is in app/mansion-rings.js)
 const ringToTrop = l => frameToTrop(V5.ringFrame, l);
 const ringFromTrop = l => frameFromTrop(V5.ringFrame, l);
 // segments in tropical longitude: { i, a0, a1, short, title }

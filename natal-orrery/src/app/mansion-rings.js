@@ -8,6 +8,7 @@ const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1:
 // The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (Agrippa) or of the Lahiri sidereal one.
 const mansSid = () => V5.mansFrame === 'sid';
 // a place between the tropical zodiac and the one a ring is cut in ('sid' = Lahiri)
+const ringAy = () => E.norm(NAT.asc.trop - NAT.asc.sid);
 const frameToTrop = (frame, l) => E.norm(frame === 'sid' ? l + ringAy() : l), frameFromTrop = (frame, l) => E.norm(frame === 'sid' ? l - ringAy() : l);
 const mansToTrop = l => frameToTrop(V5.mansFrame, l);
 const mansFromTrop = l => frameFromTrop(V5.mansFrame, l);
