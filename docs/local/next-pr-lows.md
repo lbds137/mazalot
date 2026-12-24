@@ -22,8 +22,16 @@ history is in git.)
 - PR #144 review round 1, two reuse lows carried (chart.js was not this PR's file to restructure): lift the closed-form
   ascensional difference at(oa, pole) out of chart.js's houseCusps, or expose it on E, so the hyleg panel's brute-force
   hyAtOA scan can use it; and expose the true obliquity chart.js computes, so the panel's hyRA/hyDec stop re-deriving
-  mean obliquity from wOblq. Also the III.14 min-scheme table prints unrounded rising-time years (35.1864…), round them
-  to two decimals when the next same-area PR touches the panel.
+  mean obliquity from wOblq.
+- PR #144 review round 4 (merged with the PASS verdict, so its lows ride here). The wording low: the Dorothean walk says
+  "cadent" but passes to the other light whenever the sect light is outside the good places — the angular 4th, the 7th by
+  day and the unrisen part of the 1st included — so either word the note and method-sources line as "not in one of his
+  places", or limit the pass to cadent houses (3, 6, 9, 12) and state that reading. The test lows in
+  `browser/inside.spec.mjs`: forced chart (f) uses absolute longitudes where cases (a)–(e) are relative to `ascS` (and
+  never checks day/night); no forced case covers the Dorotheus `lum2` path, a Fortune or syzygy hyleg, or Ptolemy's night
+  Fortune fallback. The code low: `hylegCalc` assumes `E.prenatalSyzygy` never returns null (`sy.lastNew` would throw);
+  add `|| {}` or an early fallback. (The stale III.14 sentence the same round flagged is dropped above; the TASK-41 card
+  status and the TASK-42 card's local path are fixed in the bookkeeping PR that carried this file.)
 - Cross-family review of 91283f5..8c9c79b (GLM 5.4, read-only): tree text sizes — `.jysvg text{font-size:11px}` (app.css:237)
   beats the `font-size="13"`/`"9"` attributes at tree-of-life.js:66-67, and the halo there uses `--panel` where the box
   behind it is `--panel2`; look at it rendered before changing. And star-name click targets get smaller where names stack

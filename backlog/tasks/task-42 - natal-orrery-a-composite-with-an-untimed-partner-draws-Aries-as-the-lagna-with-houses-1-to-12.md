@@ -13,7 +13,7 @@ ordinal: 42000
 ---
 
 Found by the cross-family review of 91283f5..8c9c79b (GLM 5.4, read-only; full text
-in ~/.local/state/deck-job/maz-review.log). Older than that range, still on main.
+in the Deck review log). Older than that range, still on main.
 
 A composite (Diamond, South or East) with a partner whose birth time is unknown
 draws Aries (LAGNA 00°00′) as the lagna and numbers houses 1 to 12.
