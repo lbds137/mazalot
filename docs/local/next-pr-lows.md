@@ -24,6 +24,11 @@ history is in git.)
   hyAtOA scan can use it; and expose the true obliquity chart.js computes, so the panel's hyRA/hyDec stop re-deriving
   mean obliquity from wOblq. Also the III.14 min-scheme table prints unrounded rising-time years (35.1864…), round them
   to two decimals when the next same-area PR touches the panel.
+- Cross-family review of 91283f5..8c9c79b (GLM 5.4, read-only): tree text sizes — `.jysvg text{font-size:11px}` (app.css:237)
+  beats the `font-size="13"`/`"9"` attributes at tree-of-life.js:66-67, and the halo there uses `--panel` where the box
+  behind it is `--panel2`; look at it rendered before changing. And star-name click targets get smaller where names stack
+  (03-wheel-diamond-3d.js, vertical padding 2) — an estimate, not measured; measure in the browser first, drop it if
+  they're big enough.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before
