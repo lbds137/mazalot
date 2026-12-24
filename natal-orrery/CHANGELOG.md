@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.11.0
+
+- Timing → Periods has a Hyleg & kadkhuda box: the length-of-life candidates of Ptolemy (Tetrabiblos III.10) and Dorotheus (Carmen Astrologicum III.1–2), tested in order with what passed or failed; the hyleg named with its place; the kadkhuda named with the reason it was chosen; and Valens's years arithmetic (the vital sector by rising times, the houseruler's span, the minimum scheme) shown line by line, beside the year tables of Valens and Lilly. A switch offers the two authors side by side. Hidden in public mode; needs the birth time. Shown as the texts' arithmetic only — no date of death is computed.
+- The Persia panel no longer says the hyleg and the kadkhuda are not included; they are under Timing.
+
 ## 1.10.0
 
 - Positions has a Zodiac and houses box: one choice of ayanamsa (Lahiri, True Chitra, Raman, Krishnamurti or Surya Siddhanta) and one of eight house systems, for the whole page.

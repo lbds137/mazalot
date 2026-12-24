@@ -1,0 +1,163 @@
+// ---------- Hyleg & kadkhuda: the length-of-life arithmetic of Ptolemy III.10, Dorotheus III, Valens III and Lilly CA, shown as arithmetic only ----------
+const HY_MIN = { sun: 19, moon: 25, mercury: 20, venus: 8, mars: 15, jupiter: 12, saturn: 30 }; // Valens III.14
+const HY_MEAN = { sun: 64, moon: 67, mercury: 48, venus: 46, mars: 42, jupiter: 49, saturn: 45 }; // Valens III.15
+const HY_MAX = { sun: 120, moon: 108, mercury: 76, venus: 84, mars: 66, jupiter: 79, saturn: 57 }; // Valens IV.6
+const HY_LILLY = { sun: [1460, 120, 69, 19], moon: ['320 or 321', 108, '66 or 66½', 25], mercury: [450, 76, 48, 20], venus: [151, 82, 45, 8], mars: [264, 66, 40, 15], jupiter: [428, 79, 45, 12], saturn: [465, 57, '43½', 30] }; // Lilly, Christian Astrology ch. CIV
+const hyYr = y => { const s = y < 0 ? '−' : ''; y = Math.abs(y); const v = Math.floor(y), m = Math.floor((y - v) * 12), d = Math.round(((y - v) * 12 - m) * 30); return `${s}${v ? v + 'y ' : ''}${m ? m + 'm ' : ''}${d ? d + 'd' : ''}`.trim() || '0y'; };
+// Valens III.3's deduction: maximum years less a twelfth of that span per temporal hour (15°) of distance from the nearest angle. His own example: Mercury's 76 maximum, 35° from the ascendent, leaves 61y 2m 20d.
+const hySpan = (mx, dist) => mx - mx / 12 * (dist / 15);
+const hyD = x => x * Math.PI / 180, hyR = x => x * 180 / Math.PI;
+const hyRA = l => { const t = hyD(E.norm(l)); return hyR(Math.atan2(Math.sin(t) * Math.cos(hyD(wOblq(BIRTH.date))), Math.cos(t))); };
+const hyDec = l => hyR(Math.asin(Math.sin(hyD(E.norm(l))) * Math.sin(hyD(wOblq(BIRTH.date)))));
+// oblique ascension of an ecliptic degree at the birth latitude; degrees that never rise there are clamped
+const hyOA = l => E.norm(hyRA(l) - hyR(Math.asin(Math.max(-1, Math.min(1, Math.tan(hyD(BIRTH.lat)) * Math.tan(hyD(hyDec(l))))))));
+// the ecliptic degree rising at a given oblique ascension, to a fifth of a degree
+function hyAtOA(target) { let best = 0, bd = 999; for (let d = 0; d < 360; d += 0.2) { const df = Math.abs((((hyOA(d) - target) % 360) + 540) % 360 - 180); if (df < bd) { bd = df; best = d; } } return best; }
+// the longitude of the last new moon (full = false) or full moon (full = true) before birth, by phase crossing
+function hySyzygy(full) {
+  const e = t => { const g = E.norm(E.bodyEcl('Moon', new Date(t)).lon - E.bodyEcl('Sun', new Date(t)).lon); return ((g - (full ? 180 : 0)) % 360 + 540) % 360 - 180; };
+  let hi = +BIRTH.date, loT = null, hiT = null, a = e(hi), aT = hi;
+  for (let k = 1; k <= 270; k++) { const t = hi - k * 3 * 36e5, b = e(t); if (Math.abs(a - b) < 20 && (a > 0) !== (b > 0)) { loT = a <= 0 ? t : aT; hiT = a <= 0 ? aT : t; break; } a = b; aT = t; }
+  if (loT == null) return null;
+  for (let i = 0; i < 30; i++) { const m = (loT + hiT) / 2; if (e(m) > 0) hiT = m; else loT = m; }
+  return E.bodyEcl('Moon', new Date((loT + hiT) / 2)).lon;
+}
+const hySign = l => Math.floor(E.norm(l) / 30), hyDeg = l => E.norm(l) % 30;
+const hyTerm = l => EGYPT_TERMS[hySign(l)].find(x => hyDeg(l) < x[1])[0];
+const hyTri = (l, day) => ALM_TRI[hySign(l) % 4][day ? 0 : 1], hyFace = l => ALM_FACE[(hySign(l) * 3 + Math.floor(hyDeg(l) / 10)) % 7];
+const hyHouse = l => { for (let i = 0; i < 12; i++) { const a = NAT_CUSPS[i], b = NAT_CUSPS[(i + 1) % 12]; if (((E.norm(l) - a) % 360 + 360) % 360 < ((b - a) % 360 + 360) % 360) return i + 1; } return 1; };
+// classical configuration between two longitudes, whole signs: same sign, sextile, quartile, trine or opposition
+const hyConfig = (a, b) => [0, 2, 3, 4, 6, 8, 9, 10].includes(((hySign(a) - hySign(b)) % 12 + 12) % 12);
+const HY_ASP = d => ({ 0: 'present with it', 2: 'from sextile', 3: 'from quartile', 4: 'from trine', 6: 'from opposition', 8: 'from trine', 9: 'from quartile', 10: 'from sextile' })[((d % 12) + 12) % 12];
+// Ptolemy's five modes of domination (III.2), counted over a point
+const hyDom = (g, lon, day) => { const s = hySign(lon), out = []; if (RULER[s] === g) out.push('house'); if (EXALT[g] === s) out.push('exaltation'); if (hyTerm(lon) === g) out.push('term'); if (hyTri(lon, day) === g) out.push('trigon'); if (hyConfig(NAT[g].trop, lon)) out.push('phase or aspect'); return out; };
+function hylegCalc() {
+  return jyMemo('hyleg', '', () => {
+    const day = E.norm(NAT.asc.trop - NAT.sun.trop) < 180, sy = E.prenatalSyzygy(BIRTH.date);
+    const asc = NAT.asc.trop, mc = NAT.mc.trop, ascS = hySign(asc), fort = NAT.lot_fortune.trop;
+    const conjLon = hySyzygy(false), fullLon = hySyzygy(true), syzNew = !sy.full;
+    // Ptolemy's prorogative places (III.10): the horoscope's twelfth-part from 5° above the horizon up to the 25° that remains, then the whole signs in sextile dexter, quartile, trine and opposition
+    const hyPlace = l => {
+      const rel = ((E.norm(l) - asc) % 360 + 360) % 360;
+      if (rel <= 25 || rel >= 355) return { p: 1, name: 'the horoscope, 5° above the horizon to the 25° that remains' };
+      const off = ((hySign(l) - ascS) % 12 + 12) % 12;
+      if (off === 9) return { p: 0, name: 'the mid-heaven' };
+      if (off === 2) return { p: 2, name: 'the eleventh place, the Good Daemon' };
+      if (off === 6) return { p: 3, name: 'the occident' };
+      if (off === 8) return { p: 4, name: 'the ninth place, the God' };
+      return { p: 99, name: hyHouse(l) >= 7 ? 'above the earth, outside the five places (the 8th and 12th are excluded)' : 'below the earth, outside the horoscope’s own degrees' };
+    };
+    // Dorotheus (III.2): a candidate needs a witnessing lord — of its term, then its triplicity, house, exaltation or face — beholding it
+    const witnesses = lon => {
+      const cand = [[hyTerm(lon), 'the lord of its term'], [hyTri(lon, day), 'the lord of its triplicity'], [RULER[hySign(lon)], 'the lord of its house']];
+      Object.keys(EXALT).forEach(g => { if (EXALT[g] === hySign(lon)) cand.push([g, 'the lord of its exaltation']); });
+      cand.push([hyFace(lon), 'the lord of its face']);
+      return cand.map(([g, why]) => ({ g, why, ok: !!g && hyConfig(NAT[g].trop, lon), from: g ? HY_ASP(hySign(NAT[g].trop) - hySign(lon)) : '' }));
+    };
+    // Ptolemy: relations of domination of a planet over three points — the sect light, the preceding conjunction (day) or full moon (night), and the horoscope (day) or Fortune (night)
+    const dominators = (base, lightLon, syzLon) => SB_G.map(g => { const L = hyDom(g, lightLon, day), S = hyDom(g, syzLon, day), B = hyDom(g, base, day); return { g, n: L.length + S.length + B.length, all: L.length && S.length && B.length, L, S, B }; }).sort((a, b) => b.n - a.n);
+    // --- Ptolemy's walk, in the order tested ---
+    const sect = day ? 'sun' : 'moon', other = day ? 'moon' : 'sun';
+    const pSect = hyPlace(NAT[sect].trop), pOther = hyPlace(NAT[other].trop), bothIn = pSect.p < 99 && pOther.p < 99;
+    const lightName = g => g === 'sun' ? 'Sun' : 'Moon';
+    const domRaw = dominators(day ? asc : fort, NAT[sect].trop, day ? conjLon : fullLon);
+    let domWin = domRaw[0].all && domRaw[0].n >= 3 && (!domRaw[1] || domRaw[1].n < 3 || domRaw[0].n > domRaw[1].n) ? domRaw[0] : null;
+    if (domWin && bothIn && !(hyPlace(NAT[domWin.g].trop).p < Math.min(pSect.p, pOther.p) && hyConfig(NAT[domWin.g].trop, NAT.sun.trop) && hyConfig(NAT[domWin.g].trop, NAT.moon.trop))) domWin = null;
+    const rows = [], mark = key => rows.some(r => r.key === key && r.ok) ? ' class="cur"' : '';
+    rows.push({ key: 'lum1', who: lightName(sect), rule: `by ${day ? 'day' : 'night'} the ${day ? 'Sun' : 'Moon'} is taken first, if it is in one of the five prorogative places`, ok: pSect.p < 99, why: pSect.p < 99 ? `in ${pSect.name}` : `not in a prorogative place (${pSect.name})` });
+    rows.push({ key: 'lum2', who: lightName(other), rule: `if not the ${day ? 'Sun' : 'Moon'}, then the ${day ? 'Moon' : 'Sun'}, if it is in a prorogative place`, ok: pSect.p === 99 && pOther.p < 99, why: pSect.p < 99 ? `the ${day ? 'Sun' : 'Moon'} was taken first` : pOther.p < 99 ? `in ${pOther.name}` : `not in a prorogative place (${pOther.name})` });
+    if (bothIn) rows.push({ key: 'both', who: 'both lights', rule: 'when both luminaries are in prorogative places, the one in the place of greatest authority is taken', ok: true, why: `${pSect.p <= pOther.p ? lightName(sect) : lightName(other)} stands in the better place` });
+    rows.push({ key: 'planet', who: 'a dominating planet', rule: `else the planet with the most relations of domination to the ${day ? 'Sun' : 'Moon'}, to the preceding ${day ? 'conjunction' : 'full moon'}, and to the ${day ? 'horoscope' : 'Lot of Fortune'}, with three of the five modes or more over all three`, ok: !!domWin, why: domWin ? `${nm(domWin.g)}: ${domWin.n} relations over all three points (${domWin.L.join(', ')} to the light; ${domWin.S.join(', ')} to the syzygy; ${domWin.B.join(', ')} to the ${day ? 'horoscope' : 'Fortune'})` : domRaw[0].all ? `${nm(domRaw[0].g)} leads with ${domRaw[0].n} relations but does not clearly outrank ${nm(domRaw[1].g)} (${domRaw[1].n})` : 'no planet dominates all three points' });
+    rows.push({ key: 'fall', who: day ? 'the horoscope' : syzNew ? 'the horoscope' : 'the Lot of Fortune', rule: day ? 'else, finally, the horoscope' : `the preceding syzygy was ${syzNew ? 'a new moon, so finally the horoscope' : 'a full moon, so finally the Lot of Fortune'}`, ok: !domWin, why: 'the texts’ last resort' });
+    let ptPick;
+    if (bothIn) ptPick = domWin ? { kind: 'planet', id: domWin.g, place: hyPlace(NAT[domWin.g].trop), note: 'the ruling planet is preferred to both luminaries, because it stands in a place of greater authority and dominates both sect lights' } : { kind: 'planet', id: pSect.p <= pOther.p ? sect : other, place: pSect.p <= pOther.p ? pSect : pOther, note: 'both luminaries qualified; the one in the place of greatest authority is taken' };
+    else if (pSect.p < 99) ptPick = { kind: 'planet', id: sect, place: pSect, note: `by ${day ? 'day' : 'night'} the ${day ? 'Sun' : 'Moon'} in a prorogative place comes first` };
+    else if (pOther.p < 99) ptPick = { kind: 'planet', id: other, place: pOther, note: `the ${day ? 'Sun' : 'Moon'} is not in a prorogative place, so the other light is taken` };
+    else if (domWin) ptPick = { kind: 'planet', id: domWin.g, place: hyPlace(NAT[domWin.g].trop), note: 'the planet with the most relations of domination over all three points' };
+    else if (day || syzNew) ptPick = { kind: 'degree', key: 'fall', lon: asc, name: 'the degree of the horoscope', place: hyPlace(asc), note: day ? 'no luminary or planet qualified, so finally the horoscope' : 'nothing qualified, and the preceding syzygy was a new moon, so finally the horoscope' };
+    else ptPick = { kind: 'degree', key: 'fall', lon: fort, name: 'the degree of the Lot of Fortune', place: hyPlace(fort), note: 'nothing qualified, and the preceding syzygy was a full moon, so finally the Lot of Fortune' };
+    if (ptPick.kind === 'planet') ptPick.key = domWin && ptPick.id === domWin.g ? 'planet' : pSect.p < 99 || pOther.p < 99 ? (ptPick.id === sect ? 'lum1' : 'lum2') : 'both';
+    else ptPick.key = 'fall';
+    // the kadkhuda under Ptolemy: he names no separate governor; when the prorogator is a degree, the nearest thing is the planet with the most dominations over it (III.10 counts "the rulers of these regions" among the prorogatives)
+    let ptKadh;
+    if (ptPick.kind === 'planet') ptKadh = { g: ptPick.id, why: 'the prorogator itself; Ptolemy has no separate kadkhuda, and the planet taken as prorogator is its own lord of the prorogation' };
+    else { const d = SB_G.map(g => ({ g, H: hyDom(g, ptPick.lon, day) })).sort((a, b) => b.H.length - a.H.length); ptKadh = d[0].H.length ? { g: d[0].g, why: `the planet with the most dominations over the prorogating degree (${d[0].H.join(', ')}) — the texts’ “rulers of these regions”` } : null; }
+    // --- Dorotheus's walk (III.2), in the order tested ---
+    const doOK = id => NAT[id].placH === 1 || NAT[id].placH === 10 || NAT[id].placH === 11 || (!day && id === 'moon' && NAT[id].placH === 7);
+    const doName = id => NAT[id].placH === 1 ? 'the ascendent, above the earth' : NAT[id].placH === 10 ? 'the mid-heaven' : NAT[id].placH === 11 ? 'the eleventh sign, the sign of good fortune' : !day && id === 'moon' && NAT[id].placH === 7 ? 'the cardine of the west, which III.1 allows the Moon by night' : `cadent or elsewhere (house ${NAT[id].placH})`;
+    const wSect = witnesses(NAT[sect].trop), wOther = witnesses(NAT[other].trop), wAsc = witnesses(asc), wFort = witnesses(fort), wSyz = witnesses(sy.lon);
+    const okW = wl => wl.find(w => w.ok), hasW = wl => wl.some(w => w.ok);
+    const drows = [];
+    drows.push({ key: 'lum1', who: lightName(sect), rule: `by ${day ? 'day' : 'night'} the ${day ? 'Sun' : 'Moon'} is the haylāj, standing in the ascendent above the earth, the mid-heaven or the eleventh sign, with a witnessing lord`, ok: doOK(sect) && hasW(wSect), why: `${doName(sect)}; ${hasW(wSect) ? `witnessed by ${nm(okW(wSect).g)}, ${okW(wSect).from}` : 'no witnessing lord beholds it'}` });
+    drows.push({ key: 'lum2', who: lightName(other), rule: `if the ${day ? 'Sun' : 'Moon'} is cadent or injured, the other luminary is looked at in those places`, ok: !doOK(sect) && doOK(other) && hasW(wOther), why: doOK(sect) ? `the ${day ? 'Sun' : 'Moon'} stands well, so the other light is not taken` : `${doName(other)}; ${hasW(wOther) ? `witnessed by ${nm(okW(wOther).g)}, ${okW(wOther).from}` : 'no witnessing lord beholds it'}` });
+    drows.push({ key: 'term', who: 'the ascendent’s term degrees', rule: 'else the degrees of the term of the ascendent, with a lord to witness them', ok: hasW(wAsc), why: hasW(wAsc) ? `the ascendent at ${posShort(asc)}, witnessed by ${nm(okW(wAsc).g)}, ${okW(wAsc).from}` : 'no witnessing lord beholds the ascendent' });
+    drows.push({ key: 'fort', who: 'the Lot of Fortune', rule: 'else the lot of fortune, looked at in the same way', ok: hasW(wFort), why: hasW(wFort) ? `witnessed by ${nm(okW(wFort).g)}, ${okW(wFort).from}` : 'no witnessing lord beholds it' });
+    drows.push({ key: 'syz', who: sy.full ? 'the full moon before birth' : 'the conjunction before birth', rule: `the nativity falls ${sy.full ? 'between fullness and conjunction, so the fullness’ degree' : 'from conjunction to fullness, so the conjunction’s degree'} is looked at last`, ok: hasW(wSyz), why: hasW(wSyz) ? `witnessed by ${nm(okW(wSyz).g)}, ${okW(wSyz).from}` : 'no witnessing lord beholds it' });
+    let doPick;
+    if (doOK(sect) && hasW(wSect)) doPick = { kind: 'planet', key: 'lum1', id: sect, place: { p: 0, name: doName(sect) }, note: `by ${day ? 'day' : 'night'} the ${day ? 'Sun' : 'Moon'} stands well and is witnessed` };
+    else if (!doOK(sect) && doOK(other) && hasW(wOther)) doPick = { kind: 'planet', key: 'lum2', id: other, place: { p: 0, name: doName(other) }, note: `the ${day ? 'Sun' : 'Moon'} is cadent, so the other light is taken` };
+    else if (hasW(wAsc)) doPick = { kind: 'degree', key: 'term', lon: asc, name: 'the degree of the ascendent', place: { p: 0, name: 'the first place' }, note: 'neither luminary stands in the five places, so the ascendent’s term degrees are the haylāj' };
+    else if (hasW(wFort)) doPick = { kind: 'degree', key: 'fort', lon: fort, name: 'the Lot of Fortune', place: { p: 0, name: `house ${hyHouse(fort)}` }, note: 'neither luminary nor the ascendent qualifies, so the lot of fortune' };
+    else if (hasW(wSyz)) doPick = { kind: 'degree', key: 'syz', lon: sy.lon, name: sy.full ? 'the full moon before birth' : 'the conjunction before birth', place: { p: 0, name: `house ${hyHouse(sy.lon)}` }, note: 'last of all, the syzygy degree' };
+    // the Dorothean kadkhuda: the witnessing lord, the lord of the term first, then the lord of the triplicity; under III.1 a governor under the Sun's rays does not rule
+    let doKadh = null;
+    if (doPick) {
+      const wl = witnesses(doPick.kind === 'planet' ? NAT[doPick.id].trop : doPick.lon);
+      const good = wl.filter(w => w.ok && !(doPick.kind === 'planet' && w.g === doPick.id) && !v5Combust(w.g));
+      doKadh = good.length ? { g: good[0].g, why: `${good[0].why} of the haylāj, beholding it ${good[0].from}, free of the Sun’s rays`, skipped: wl.filter(w => w.ok && !good.includes(w)).map(w => `${nm(w.g)} (${doPick.kind === 'planet' && w.g === doPick.id ? 'the haylāj itself' : v5Combust(w.g) ? 'under the Sun’s rays' : 'later in the order of precedence'})`) } : null;
+    }
+    // --- Valens's arithmetic (III.3 and III.14), applied with the chosen haylāj as the apheta ---
+    function valens(pick) {
+      const aphLon = pick.kind === 'planet' ? NAT[pick.id].trop : pick.lon, aphId = pick.kind === 'planet' ? pick.id : null;
+      // the houseruler: the lord of the apheta's term; its span is the maximum years less a twelfth of that span per temporal hour of distance from the nearest angle
+      const hr = hyTerm(aphLon), hrLon = NAT[hr].trop, configured = hyConfig(hrLon, aphLon);
+      const angs = [asc, mc, E.norm(asc + 180), E.norm(mc + 180)], angNames = ['the ascendent', 'the mid-heaven', 'the occident', 'the lower mid-heaven'];
+      let dist = 999, ai = 0;
+      angs.forEach((a, i) => { const d = ((hrLon - a) % 360 + 360) % 360, dd = d > 180 ? 360 - d : d; if (dd < dist) { dist = dd; ai = i; } });
+      const hours = dist / 15, ded = HY_MAX[hr] / 12 * hours, hrSpan = hySpan(HY_MAX[hr], dist);
+      // the vital sector: the apheta treated as mid-heaven; the sector runs in the zodiac to the degree that is then ascendent, and its years are the rising times of that arc, sign by sign
+      const secEnd = hyAtOA(E.norm(hyRA(aphLon) + 90));
+      const lines = []; let left = ((secEnd - aphLon) % 360 + 360) % 360, cur = aphLon;
+      for (let i = 0; i < 14 && left > 0.05; i++) {
+        const s = hySign(cur), piece = Math.min(left, ((s + 1) * 30 - E.norm(cur)) % 360 || 30);
+        const rt = ((hyOA(E.norm(cur + piece)) - hyOA(cur)) % 360 + 360) % 360;
+        lines.push({ txt: `${piece.toFixed(2)}° of ${SIGNS[s]} at its rising time`, yrs: rt });
+        left -= piece; cur = E.norm(cur + piece);
+      }
+      const sector = lines.reduce((a, l) => a + l.yrs, 0);
+      // III.14's minimum scheme, for the star that governs the apheta: its minimum, its sign's rising time, and its houseruler's minimum
+      const gx = aphId || hr, gxT = NAT[gx].trop;
+      const minLines = [[`minimum of ${nm(gx)}`, HY_MIN[gx]], [`rising time of ${SIGNS[hySign(gxT)]} at this latitude`, ((hyOA((hySign(gxT) + 1) * 30) - hyOA(hySign(gxT) * 30)) % 360 + 360) % 360]];
+      const gxTerm = hyTerm(gxT);
+      if (gxTerm !== gx) minLines.push([`minimum of ${nm(gxTerm)}, the houseruler of ${nm(gx)}`, HY_MIN[gxTerm]]); else minLines.push([`the houseruler of ${nm(gx)} is ${nm(gx)} itself, so the texts’ third line has nothing to add`, null]);
+      return { hr, configured, dist, angName: angNames[ai], hours, ded, hrSpan, secEnd, lines, sector, lesser: Math.min(hrSpan, sector), byHr: hrSpan <= sector, minLines, minTotal: minLines.reduce((a, l) => a + (l[1] || 0), 0) };
+    }
+    return { day, sy, conjLon, fullLon, rows, ptPick, ptKadh, drows, doPick, doKadh, vPt: valens(ptPick), vDo: valens(doPick || ptPick) };
+  });
+}
+function hylegPane() {
+  if (S.redact) return box('7 · Hyleg & kadkhuda (length of life)', v5Need('Hyleg is hidden in public mode.'));
+  if (tu()) return box('7 · Hyleg & kadkhuda (length of life)', v5Need('The hyleg needs the birth time.'));
+  const C = hylegCalc(), isDo = V5.hylegVar === 'dorotheus';
+  const rows = isDo ? C.drows : C.rows, pick = isDo ? C.doPick : C.ptPick, kadh = isDo ? C.doKadh : C.ptKadh, V = isDo ? C.vDo : C.vPt;
+  let h = v5Chips('hylegVar', [['ptolemy', 'Ptolemy (III.10)'], ['dorotheus', 'Dorotheus (III.1–2)']], 'Hyleg by') + `<p class="note" role="note"><b>The texts’ arithmetic, not a prediction.</b> The hyleg (haylāj) is the star or degree the old authors made the starting point of a span of life, and the kadkhuda (kadhkhudāh) its governor. This panel shows their arithmetic as history only. It says nothing about any real lifespan, and no date of death is computed.</p>`;
+  h += `<h4>The candidates, in the order tested</h4>` + table(['Candidate', 'The rule applied', 'What happened'], rows.map(r => tr([`<strong>${esc(r.who)}</strong>`, `<span class="tiny">${esc(r.rule)}</span>`, `${r.ok ? '<strong>passed:</strong> ' : 'failed: '}${esc(r.why)}`], r.key === pick.key ? 'class="cur"' : '')));
+  if (!pick) return box('7 · Hyleg & kadkhuda (length of life)', h + `<p class="note" role="note">No candidate qualified under this author’s rules on this chart.</p>`);
+  const aphLon = pick.kind === 'planet' ? NAT[pick.id].trop : pick.lon;
+  h += `<h4>The hyleg</h4><p class="lead">${pick.kind === 'planet' ? `<strong>${esc(nm(pick.id))}</strong> at ${posShort(aphLon)}, in ${esc(pick.place.name)}.` : `<strong>${esc(pick.name)}</strong> at ${posShort(aphLon)}, in ${esc(pick.place.name)}.`} ${esc(pick.note)}.</p>`;
+  h += kadh ? `<h4>The kadkhuda</h4><p class="lead"><strong>${esc(nm(kadh.g))}</strong>: ${esc(kadh.why)}.</p>` + (kadh.skipped && kadh.skipped.length ? `<p class="tiny">Passed over: ${esc(kadh.skipped.join('; '))}.</p>` : '') : `<p class="note" role="note">No kadkhuda could be named under this author’s rules.</p>`;
+  h += `<h4>The years, as the texts’ arithmetic</h4><p class="small">Valens makes the apheta’s span from rising times: the apheta is treated as if it stood on the mid-heaven, and the vital sector runs to the degree that is then the ascendent, a degree of rising time being a year (III.3). The houseruler — the lord of the apheta’s term — allots its maximum years, less a twelfth of that span for each temporal hour of its distance from the nearest angle. The lesser of the two governs.</p>`;
+  h += `<div class="kv"><div><b>Houseruler</b><span>${esc(nm(V.hr))}, ${V.configured ? 'configured with the apheta' : `not configured with the apheta (house ${NAT[V.hr].placH})`}</span></div><div><b>Its span</b><span>${HY_MAX[V.hr]}y − (${HY_MAX[V.hr]} ÷ 12 = ${hyYr(HY_MAX[V.hr] / 12)} per hour) × ${V.hours.toFixed(2)} h from ${esc(V.angName)} = ${HY_MAX[V.hr]}y − ${hyYr(V.ded)} = <strong>${hyYr(V.hrSpan)}</strong></span></div><div><b>Vital sector</b><span>${posShort(aphLon)} → ${posShort(V.secEnd)} = <strong>${hyYr(V.sector)}</strong></span></div><div><b>The lesser governs</b><span><strong>${hyYr(V.lesser)}</strong> — ${V.byHr ? 'the houseruler’s span is shorter' : 'the apheta’s sector is shorter'}</span></div></div>`;
+  h += table(['Rising-time line (III.3)', 'Years'], V.lines.map(l => tr([esc(l.txt), l.yrs.toFixed(2)])));
+  h += `<p class="small">Valens’s first scheme (III.14) takes a star’s minimum, its sign’s rising time and its houseruler’s minimum:</p>` + table(['Line (III.14)', 'Years'], V.minLines.map(l => tr([esc(l[0]), l[1] == null ? '—' : l[1]]))) + `<p class="tiny">Total ${V.minTotal.toFixed(2)} years. His sect-fellow rule — that members of the same sect in conjunction, aspect or their own signs add to the allotment — is real, but the texts fix no amount for it, so it is not counted here.</p>`;
+  const g = kadh ? kadh.g : V.hr;
+  h += `<h4>The year tables for ${esc(nm(g))}</h4>` + table(['Table', 'Least / minimum', 'Mean', 'Greater / maximum', 'Greatest'], [
+    ['Valens III.14, III.15, IV.6', HY_MIN[g], HY_MEAN[g], HY_MAX[g], '—'],
+    [`Valens III.15, second system (${HY_MAX[g]} + ${HY_MIN[g]}) ÷ 2`, HY_MIN[g], (HY_MAX[g] + HY_MIN[g]) / 2, '—', HY_MAX[g]],
+    ['Lilly CA ch. CIV', ...HY_LILLY[g]]
+  ].map((r, i) => tr(r.map(String), i === 2 ? 'class="cur"' : '')));
+  h += `<p class="tiny">Lilly’s one explicit word on choosing a tier: an angular, strong kadkhuda “in the 1st or 10th may possibly give his greater years”. Here ${esc(nm(g))} stands in house ${NAT[g].placH}${NAT[g].placH === 1 || NAT[g].placH === 10 ? ', so by Lilly’s hint the greater years are in view' : ', not angular, so no tier is preferred'}. Valens adds only that a star at an angle allows the full amount of its times (III.14). The texts give no rule that fixes one number, and this panel invents none.</p>`;
+  h += `<p class="tiny">Not weighed here: the destroying rays — Ptolemy’s anaeretic places, Dorotheus’s malefic meetings, Valens’s anaereta. The texts deduct for them before any span is final, so these figures are the arithmetic before that judgement. Ptolemy measures the years by directions of equinoctial times, benefics adding and malefics subtracting by the hourly periods of their degrees; that measure is not computed on this page.</p>`;
+  h += GUESS_S('hyleg', 'Every rule is taken from the sources read for this panel; where the tool had to choose a reading, the line below names it.');
+  return box('7 · Hyleg & kadkhuda (length of life)', h);
+}

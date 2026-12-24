@@ -607,3 +607,26 @@ test('the Hebrew names mark uncertain vowels and the gap in the list, reach the 
   const pair = page.locator('#treepair'), trees = pane.locator('svg[role=img]'); await pair.click(); await expect(pair).toBeFocused(); await expect(pair).toHaveAttribute('aria-pressed', 'true'); await expect(trees).toHaveCount(2);
   await pair.press('Enter'); await expect(pair).toBeFocused(); await expect(pair).toHaveAttribute('aria-pressed', 'false'); await expect(trees).toHaveCount(1);
 });
+
+test('the hyleg box tests its candidates in order, names a kadkhuda, switches authors and computes no date', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=periods]').click();
+  const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))');
+  await expect(pane).toContainText('The candidates, in the order tested');
+  await expect(pane).toContainText('The kadkhuda');
+  await expect(pane).toContainText('The lesser governs');
+  await expect(pane.locator('td', { hasText: 'passed:' }).first()).toBeVisible();
+  await expect(pane, 'no death date is computed').not.toContainText(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}/);
+  await page.locator('[data-v5="hylegVar:dorotheus"]').click();
+  await expect(page.locator('[data-v5="hylegVar:dorotheus"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pane).toContainText(/witnessed by|no witnessing lord/);
+  await expect(pane).toContainText('The lesser governs');
+});
+
+test('the hyleg box asks for a birth time and hides in public mode', async ({ page }) => {
+  await openChart(page); await importChart(page, madeUp('Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=periods]').click();
+  const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))');
+  await expect(pane).toContainText('needs the birth time');
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+  await expect(pane).toContainText('hidden in public mode');
+});

@@ -190,3 +190,19 @@ test('the Moon is void from her last exact aspect until she changes sign', async
   expect(got.length).toBeGreaterThan(11);
   for (const v of got) { expect(v.end).toBeLessThan(0.05); expect(v.start).toBeLessThan(0.05); expect(v.inside).toBeGreaterThan(0.05); expect(v.sign).toBe(true); expect(v.hours).toBeGreaterThanOrEqual(0); }
 });
+
+test('the hyleg arithmetic reproduces Valens, and the phase-crossing syzygy agrees with the page syzygy', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const wrap = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
+    const C = T.hylegCalc(), s = T.E.prenatalSyzygy(T.BIRTH.date), mine = T.hySyzygy(s.full);
+    return { ded: T.hyYr(T.hySpan(76, 35)), rows: C.rows.length, pick: C.ptPick && C.ptPick.key, kadh: C.ptKadh && C.ptKadh.g, doPick: C.doPick && C.doPick.key, doKadh: C.doKadh && C.doKadh.g, sector: +C.vPt.sector.toFixed(2), lines: C.vPt.lines.length, hrSpan: +C.vPt.hrSpan.toFixed(3), min: C.vPt.minTotal, syErr: mine == null ? 999 : wrap(mine, s.lon), doSector: +C.vDo.sector.toFixed(2) };
+  });
+  expect(got.ded, 'Valens III.3: a 76-year maximum, 35° from the angle').toBe('61y 2m 20d');
+  expect(got.rows).toBeGreaterThanOrEqual(4); expect(got.pick).toBeTruthy(); expect(got.kadh).toBeTruthy();
+  expect(got.doPick).toBeTruthy(); expect(got.doKadh).toBeTruthy();
+  expect(got.sector).toBeGreaterThan(60); expect(got.sector).toBeLessThan(130); expect(got.lines).toBeGreaterThanOrEqual(1);
+  expect(got.doSector).toBeGreaterThan(60); expect(got.doSector).toBeLessThan(130);
+  expect(got.hrSpan).toBeGreaterThan(0); expect(got.min).toBeGreaterThan(0);
+  expect(got.syErr, 'phase-crossing syzygy vs the page syzygy').toBeLessThan(1.5);
+});
