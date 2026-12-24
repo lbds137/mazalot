@@ -649,3 +649,17 @@ test('the Whose you are panel asks for a birth time', async ({ page }) => {
   const p = await openJyotish(page, '1985-06-20', null, 'hold');
   await expect(p).toContainText('needs the birth time');
 });
+
+test('the Whose you are claimant follows the co-lords setting on an empty Scorpio seat', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  await importChart(page, madeUp('Made-up Scorpio seat', { date: '1980-05-03', time: '04:12', tz: 'UTC', lat: 10, lng: 0 }));
+  const pane = page.locator('.pane');
+  const toHold = async () => { await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'hold'); };
+  const setCo = async k => { await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=ishta]').click(); await page.locator(`[data-colords=${k}]`).click(); };
+  await setCo('jaimini'); await toHold();
+  await expect(pane).toContainText('It is empty, so its lord speaks for it');
+  await expect(pane).toContainText('has two lords:'); await expect(pane).toContainText('is taken over');
+  await setCo('classical'); await toHold();
+  await expect(pane).toContainText('It is empty, so its lord speaks for it');
+  await expect(pane, 'classical: the two-lords note is gone').not.toContainText('has two lords:');
+});

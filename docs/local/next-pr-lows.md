@@ -7,6 +7,7 @@ ride TASK-19; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
+- PR #148 review round 1: the seat arithmetic (soul planet → karakamsha → the 12th from it) is copied in four places (your-layer.js ishtaPane, tally.js tallyTechniques, release-markers.js, whose-you-are.js); a small shared `ishtaSeat()` returning `{ ak, kk, seat, occ }` would remove the copies — a follow-up refactor, not this PR's files to restructure.
 - PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), one low left ((e) and (f) shipped with 1.0.2 and 1.0.1):
   (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee`, and `deepSkyNatal` runs two eclipse walks per
   `buildChartStateFromDate`, even with the switches off. Minor when measured: reopening a saved chart ran about 0.3 s of
