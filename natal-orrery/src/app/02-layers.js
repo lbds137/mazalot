@@ -108,6 +108,8 @@ function natalRing(field) {
   if (S.astWheel && AST_DATA) { const A = astNatal(), dOff = NAT.sun.drac - NAT.sun.trop; for (const k of AST_KEYS) { const P = A[k]; if (!P) continue; out.push({ id: k, key: 'n:' + k, lon: field === 'sid' ? P.sid : field === 'drac' ? E.norm(P.trop + dOff) : P.trop, sid: P.sid, retro: P.retro, name: nm(k) }); } }
   return out;
 }
+// The rising sign at the end of a caption is left out where the chart says it itself, or has no birth time to know it.
+function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
@@ -207,7 +209,7 @@ function layer() {
     out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null;
     // Only points that carry a house get it cleared, so ring objects without one gain no house key.
     [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; }));
-    out.caption = out.caption.replace(/ · whole sign from \S+$/, '');
+    out.caption = captionNoLagna(out.caption);
   }
   CACHE = { key, val: out }; return out;
 }

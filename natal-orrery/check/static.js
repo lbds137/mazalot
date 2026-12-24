@@ -120,6 +120,10 @@ let ex = null; try { ex = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 
 check('example chart is labelled made-up', !!ex && /made-up/i.test(ex.name || ''));
 check('example chart has the format and version the import reads', !!ex && ex.format === 'orrery-chart' && /o\.format !== 'orrery-chart'/.test(page) && /o\.version !== 1 && o\.version !== 2/.test(page) && (ex.version === 1 || ex.version === 2));
 
+// one table of aspect colours, so the wheel, its legend and the trees cannot disagree
+const aspTables = ownText.match(/\btrine: *['"`](?:var\(|#)/g) || [];
+check('the aspect colours are defined once, for the wheel, its legend and the trees', aspTables.length === 1, aspTables.length + ' tables');
+
 // (l) every inline script parses: src/ is joined into one script, so a syntax error in any file leaves the page blank.
 // vm.Script compiles without running anything.
 const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(s => !/\bsrc=/.test(s[1]));

@@ -382,9 +382,9 @@ test('the mansion rings show what fits: numbers on a small wheel, names on a lar
   const big = await seen(); expect(big.kinds).toEqual(['rl']); expect(big.long).toEqual([]); expect(big.px).toBeGreaterThan(8);
   // the frame round a chosen slice reaches 4.5 into it (.mhlo in app.css): no line of the names' font lies under it
   const framed = await page.evaluate(() => {
-    const cv = document.createElement('canvas').getContext('2d'), sans = getComputedStyle(document.documentElement).getPropertyValue('--sans'), out = [];
+    const cv = document.createElement('canvas').getContext('2d'), sans = getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif', out = [];
     document.querySelectorAll('[data-ring^="nak:"]').forEach(p => {
-      const radii = p.getAttribute('d').match(/A\s*[\d.]+/g).map(a => +a.slice(1)), r0 = Math.min(...radii) + 4.4, r1 = Math.max(...radii) - 4.4;
+      const radii = p.getAttribute('d').match(/A\s*[\d.]+/g).map(a => +a.slice(1)), r0 = Math.min(...radii) + 4.5, r1 = Math.max(...radii) - 4.5;
       for (const t of p.nextElementSibling.querySelectorAll('.rl text')) {
         if (t.matches('[lang]') || t.querySelector('[lang]')) continue; // the Devanagari font is the reader's own
         const [x, y] = t.getAttribute('transform').match(/-?[\d.]+/g).map(Number), r = Math.hypot(x - 360, y - 360), out1 = y < 360 ? 1 : -1; cv.font = `600 ${t.getAttribute('font-size') * 10}px ${sans}`;
