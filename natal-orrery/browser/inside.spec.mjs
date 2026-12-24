@@ -443,11 +443,16 @@ test('the hyleg walk covers the rest of the paths: Dorotheus passes from an unpl
         put(blocker, ((signOf(T.NAT[blocker].trop) + 5) % 12) * 30 + 15); // five signs off everything: no configuration left
       }
       out.night = { key: C.ptPick && C.ptPick.key, name: C.ptPick && C.ptPick.name, who: (C.rows.find(r => r.key === 'fall') || {}).who, day: C.day };
-      // --- a missing syzygy does not throw and renders nothing undefined
+      // --- a missing syzygy does not throw and renders nothing undefined, under Ptolemy and Dorotheus alike
       T.E.prenatalSyzygy = () => null;
       clear();
       const C2 = T.hylegCalc();
       out.nullSy = { keys: C2 && C2.rows ? C2.rows.map(r => r.key) : [], noUndefined: !T.hylegPane().includes('undefined') };
+      T.V5.hylegVar = 'dorotheus';
+      clear();
+      const C3 = T.hylegCalc();
+      out.nullSy.dNoSyz = !(C3.drows || []).some(r => r.key === 'syz');
+      out.nullSy.dNoUndefined = !T.hylegPane().includes('undefined');
     } finally { T.E.prenatalSyzygy = real; }
     return out;
   });
@@ -463,5 +468,7 @@ test('the hyleg walk covers the rest of the paths: Dorotheus passes from an unpl
   expect(got.night.name).toBe('the degree of the Lot of Fortune');
   expect(got.night.who).toBe('the Lot of Fortune');
   expect(got.nullSy.keys, 'the walk returns all its rows with no syzygy at all (no both-lights row: neither light is in a place on this chart)').toEqual(['lum1', 'lum2', 'planet', 'fall']);
+  expect(got.nullSy.dNoSyz, 'the Dorothean walk adds no syzygy row when the syzygy is missing').toBe(true);
+  expect(got.nullSy.dNoUndefined, 'the Dorothean pane renders no “undefined” with no syzygy').toBe(true);
   expect(got.nullSy.noUndefined, 'the pane renders no “undefined” with no syzygy').toBe(true);
 });

@@ -7,14 +7,15 @@ const hyYr = y => { const s = y < 0 ? '−' : ''; y = Math.abs(y); let v = Math.
 // Valens III.3's deduction: maximum years less a twelfth of that span per temporal hour (15°) of distance from the nearest angle. His own example: Mercury's 76 maximum, 35° from the ascendent, leaves 61y 2m 20d.
 const hySpan = (mx, dist) => mx - mx / 12 * (dist / 15);
 const hyD = x => x * Math.PI / 180, hyR = x => x * 180 / Math.PI;
-const hyOblq = () => E.obliq(BIRTH.date); // the chart's own true obliquity, not the mean one
+const hyOblq = (() => { let d = null, v = 0; return () => (d === BIRTH.date ? v : (d = BIRTH.date, v = E.obliq(BIRTH.date))); })(); // the chart's own true obliquity, not the mean one; one e_tilt per birth date, not per call
 const hyRA = l => { const t = hyD(E.norm(l)); return hyR(Math.atan2(Math.sin(t) * Math.cos(hyD(hyOblq())), Math.cos(t))); };
 const hyDec = l => hyR(Math.asin(Math.sin(hyD(E.norm(l))) * Math.sin(hyD(hyOblq()))));
 // oblique ascension of an ecliptic degree at the birth latitude; degrees that never rise there are clamped
 const hyOA = l => E.norm(hyRA(l) - hyR(Math.asin(Math.max(-1, Math.min(1, Math.tan(hyD(BIRTH.lat)) * Math.tan(hyD(hyDec(l))))))));
-// the ecliptic degree rising at a given oblique ascension: the closed form, inverse of hyOA
+// the ecliptic degree rising at a given oblique ascension: the closed form, inverse of hyOA — except above the polar circle, where a degree can sit that never rises: hyOA clamps that asin argument, the closed form has no inverse there, so the two disagree
 const hyAtOA = target => E.risingPoint(target, BIRTH.lat, hyOblq());
 const hySign = l => Math.floor(E.norm(l) / 30), hyDeg = l => E.norm(l) % 30;
+// the term and triplicity tables cover every sign today; the guards are for a future partial table, and a null keeps the walk's candidate list intact instead of throwing
 const hyTerm = l => { const t = EGYPT_TERMS[hySign(l)]; return t ? t.find(x => hyDeg(l) < x[1])[0] : null; };
 const hyTri = (l, day) => { const t = ALM_TRI[hySign(l) % 4]; return t ? t[day ? 0 : 1] : null; }, hyFace = l => ALM_FACE[(hySign(l) * 3 + Math.floor(hyDeg(l) / 10)) % 7];
 // Ptolemy's five prorogative places (III.10): the horoscope's twelfth-part from 5° above the horizon up to the 25° that remains, then the whole signs in sextile dexter (the 11th), quartile (the 10th), trine (the 9th) and opposition (the 7th)

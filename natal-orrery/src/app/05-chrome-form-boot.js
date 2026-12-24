@@ -136,7 +136,7 @@ function formHTML() {
   const hasPlace = f.lat !== '' && f.lat != null && f.lng !== '' && f.lng != null;
   return `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
   <p class="small intro">Enter the birth details; your charts stay on this device.</p>
-  ${f.id ? '' : `<p class="lead">This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first.</p><p><button type="button" class="linkbtn" data-act="load-example">See an example chart</button></p>`}
+  ${f.id || CHARTS.length ? '' : `<p class="lead">This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first.</p><p><button type="button" class="linkbtn" data-act="load-example">See an example chart</button></p>`}
   <form id="chartform" autocomplete="off" novalidate>
     <div class="ffield"><label for="f-name">Name (optional)</label><input id="f-name" name="name" maxlength="120" autocomplete="off" value="${v('name')}"></div>
     <div class="ffield"><label for="f-date">Birth date</label><input id="f-date" name="date" type="date" min="1800-01-01" max="2100-12-31" required value="${v('date')}"></div>

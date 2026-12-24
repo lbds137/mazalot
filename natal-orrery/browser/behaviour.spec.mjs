@@ -677,6 +677,12 @@ test('the first screen says what the page is and loads the made-up example', asy
   await expect(page.locator('.formcard h2')).toHaveText('Edit chart');
   await expect(page.locator('[data-act="load-example"]')).toHaveCount(0);
   await expect(page.locator('.formcard .lead')).toHaveCount(0);
+  // nor does the New form bring them back once charts exist
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  await page.locator('[data-act="new"]').click();
+  await expect(page.locator('.formcard h2')).toHaveText('Birth details');
+  await expect(page.locator('[data-act="load-example"]'), 'New with charts shows no example button').toHaveCount(0);
+  await expect(page.locator('.formcard .lead'), 'New with charts shows no first-screen sentence').toHaveCount(0);
 });
 
 test('a composite with an untimed partner draws no lagna and says so in the caption', async ({ page }) => {

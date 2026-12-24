@@ -440,7 +440,7 @@ function diamondSVG(L) {
   const H = [['TM', 'b', 'C', 'a', 'C'], ['TL', 'TM', 'a', 'a'], ['TL', 'a', 'ML', 'a'], ['ML', 'a', 'C', 'c', 'C'], ['ML', 'c', 'BL', 'c'], ['BL', 'c', 'BM', 'c'], ['BM', 'c', 'C', 'd', 'C'], ['BM', 'd', 'BR', 'd'], ['BR', 'd', 'MR', 'd'], ['MR', 'd', 'C', 'b', 'C'], ['MR', 'b', 'TR', 'b'], ['TR', 'b', 'TM', 'b']];
   const ring = ['transits', 'progressed', 'solararc'].includes(L.name) ? L.outer : L.inner;
   const vedicFrame = L.name === 'sidereal' || !!LAYERS[L.name].n;
-  const lagSign = Math.floor(E.norm(L.asc) / 30);
+  const lagSign = lagnaSign(L);
   const T = threadIds();
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(x => x.num === S.station) : null;
   let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">${SERP_DEFS}<g transform="translate(${o} ${o})">`;
