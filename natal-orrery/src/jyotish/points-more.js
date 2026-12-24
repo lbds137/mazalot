@@ -52,7 +52,7 @@ function pointsPane() {
 JY_SUBS.push(['points', 'Upagrahas & karakas']); JY_EXTRA.points = pointsPane;
 // ----- Sahams of the birth chart, and the sphutas -----
 function natalSahams() {
-  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = !!(sr.rise && sr.set && BIRTH.date >= sr.rise && BIRTH.date < sr.set), p = id => NAT[id].sid, L = p('asc'), Su = p('sun'), Mo = p('moon'), Ma = p('mars'), Me = p('mercury'), Ju = p('jupiter'), Ve = p('venus'), Sa = p('saturn');
+  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), p = id => NAT[id].sid, L = p('asc'), Su = p('sun'), Mo = p('moon'), Ma = p('mars'), Me = p('mercury'), Ju = p('jupiter'), Ve = p('venus'), Sa = p('saturn');
   const dn = (a, b, c) => day ? tjSaham(a, b, c) : tjSaham(b, a, c), pu = dn(Mo, Su, L);
   return { day, rows: [['Punya', 'fortune and merit', pu, 'Moon − Sun + lagna'], ['Vidya', 'learning', dn(Su, Mo, L), 'Sun − Moon + lagna'], ['Yasas', 'fame', dn(Ju, pu, L), 'Jupiter − Punya + lagna'], ['Mitra', 'friends', dn(Ju, pu, Ve), 'Jupiter − Punya + Venus'], ['Mahatmya', 'greatness', dn(pu, Ma, L), 'Punya − Mars + lagna'], ['Asha', 'desires', dn(Sa, Ma, L), 'Saturn − Mars + lagna'], ['Matri', 'the mother', dn(Mo, Ve, L), 'Moon − Venus + lagna'], ['Pitri', 'the father', dn(Sa, Su, L), 'Saturn − Sun + lagna'], ['Bhratri', 'siblings', tjSaham(Ju, Sa, L), 'Jupiter − Saturn + lagna, day and night'], ['Gaurava', 'the teacher, honour', dn(Su, Mo, Ju), 'Sun − Moon + Jupiter'], ['Putra', 'children', dn(Ju, Mo, L), 'Jupiter − Moon + lagna'], ['Karma', 'work', dn(Ma, Me, L), 'Mars − Mercury + lagna'], ['Vivaha', 'partnership', dn(Ve, Sa, L), 'Venus − Saturn + lagna']] };
 }

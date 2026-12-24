@@ -15,7 +15,7 @@ const ALM_TRI = [['sun', 'jupiter'], ['venus', 'moon'], ['saturn', 'mercury'], [
 // The Egyptian terms. The Tajika list is the same but for the end of Sagittarius, where Saturn comes before Mars here.
 const EGYPT_TERMS = TJ_HADDA.map((t, s) => s === 8 ? [...t.slice(0, 3), ['saturn', 26], ['mars', 30]] : t);
 // Where the Sun does not rise or set that day, his height decides between day and night.
-const sunIsUp = (sr, date, lat, lng) => sr.rise && sr.set ? date >= sr.rise && date < sr.set : E.eclToHor(NAT.sun.trop, 0, date, lat, lng).alt > 0;
+const sunIsUp = (sr, date, lat, lng) => sr.rise && sr.set ? date >= sr.rise && date < sr.set : E.eclToHor(E.bodyEcl('Sun', date).lon, 0, date, lat, lng).alt > 0;
 function almuten() {
   const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), sy = E.prenatalSyzygy(BIRTH.date), P = [['Sun', NAT.sun.trop], ['Moon', NAT.moon.trop], ['Ascendant', NAT.asc.trop], ['Lot of Fortune', NAT.lot_fortune.trop], [sy.full ? 'Full Moon before birth' : 'New Moon before birth', sy.lon]], pts = Object.fromEntries(SB_G.map(g => [g, { dig: P.map(() => 0), house: 0, day: 0, hour: 0 }]));
   P.forEach(([, l], i) => { const s = Math.floor(E.norm(l) / 30), d = E.norm(l) % 30; pts[RULER[s]].dig[i] += 5; for (const g in EXALT) if (EXALT[g] === s) pts[g].dig[i] += 4; pts[ALM_TRI[s % 4][day ? 0 : 1]].dig[i] += 3; pts[EGYPT_TERMS[s].find(x => d < x[1])[0]].dig[i] += 2; pts[ALM_FACE[(s * 3 + Math.floor(d / 10)) % 7]].dig[i] += 1; });

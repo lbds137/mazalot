@@ -10,7 +10,7 @@ for (const sys of SYSTEMS) {
   E.setHouses(sys);
   let bad = 0, wrong = 0, fell = 0, low = 0;
   for (const lat of [-75, -70, -40, 0, 40, 60, 70, 75]) for (let h = 0; h < 24; h++) {
-    const d = at(1990, h), c = E.chart(d, lat, 25, { fast: true }), raw = inOrder(E.houseCusps(d, lat, 25));
+    const d = at(1990, h), c = E.chart(d, lat, 25, { fast: true }), raw = inOrder(E.houseCusps(E.time(d), lat, 25));
     if (!inOrder(c.cusps)) bad++;
     if (c.houseFallback === raw) wrong++;
     if (c.houseFallback) { fell++; if (Math.abs(lat) <= 60) low++; }
@@ -19,6 +19,12 @@ for (const sys of SYSTEMS) {
   check(`${sys}: whole signs stand in exactly where the system fails, never at 60° or below`, wrong === 0 && low === 0, `${fell} of 192 charts`);
   if (['whole', 'equal'].includes(sys)) check(`${sys}: never needs a stand-in`, fell === 0);
   else check(`${sys}: the grid reaches charts where it fails`, fell > 0, String(fell));
+}
+// against Swiss Ephemeris (check/swe_cusps.py makes the file)
+for (const sys of SYSTEMS) {
+  E.setHouses(sys); let worst = 0;
+  for (const r of require('./cusps.json')) { const [y, m, day, h] = r.t, c = E.chart(new Date(Date.UTC(y, m - 1, day) + h * 3600e3), r.lat, r.lng, { fast: true }).cusps; r.c[sys].forEach((x, i) => { worst = Math.max(worst, E.sep(c[i], x)); }); }
+  check(`${sys}: nine charts agree with Swiss Ephemeris`, worst < 0.01, `worst ${(worst * 3600).toFixed(1)}"`);
 }
 E.setHouses('placidus');
 console.log(failed ? failed + ' FAILED' : 'all house checks passed'); process.exit(failed ? 1 : 0);

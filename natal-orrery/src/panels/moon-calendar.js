@@ -3,14 +3,14 @@ const MC_ASP = [0, 60, 90, 120, 180, 240, 270, 300], MC_BODY = ['Sun', 'Mercury'
 // void of course: from the Moon's last exact major aspect to the Sun and the five planets until she leaves the sign
 function moonVoids(a, b) {
   return jyMemo('mvoid', a + '|' + b, () => {
-    const st = 3 * 3600e3, W = [], n = Math.ceil((b - a + 8 * 864e5) / st), t0 = a - 4 * 864e5; let last = null; const out = [];
+    const st = 3 * 3600e3, W = [], n = Math.ceil((b - a + 8 * 864e5) / st), t0 = a - 4 * 864e5; let last = null, lastIn = null; const out = [];
     for (let i = 0; i <= n; i++) { const t = t0 + i * st, d = new Date(t), m = E.bodyEcl('Moon', d).lon; W.push({ t, m, b: MC_BODY.map(x => E.norm(m - E.bodyEcl(x, d).lon)) }); }
     const hits = [];
     for (let i = 1; i < W.length; i++) { const p = W[i - 1], q = W[i];
       if (Math.floor(p.m / 30) !== Math.floor(q.m / 30)) { const k = Math.floor(q.m / 30) * 30, f = E.norm(k - p.m) / E.norm(q.m - p.m); hits.push({ t: p.t + f * st, sign: Math.floor(q.m / 30) }); }
       p.b.forEach((v, j) => { const w = q.b[j], dv = E.norm(w - v); MC_ASP.forEach(g => { const f = E.norm(g - v); if (f > 0 && f <= dv) hits.push({ t: p.t + f / dv * st }); }); }); }
-    hits.sort((x, y) => x.t - y.t).forEach(x => { if (x.sign == null) last = x.t; else { if (last != null && out.length + 1) out.push({ a: out.lastIn && out.lastIn > last ? out.lastIn : last, b: x.t, sign: x.sign }); out.lastIn = x.t; } });
-    return out.map(x => ({ ...x }));
+    hits.sort((x, y) => x.t - y.t).forEach(x => { if (x.sign == null) last = x.t; else { if (last != null) out.push({ a: Math.max(last, lastIn || 0), b: x.t, sign: x.sign }); lastIn = x.t; } });
+    return out;
   });
 }
 // how much of the Moon is lit, and which way she is going; the day's ruler by name

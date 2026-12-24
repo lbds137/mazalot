@@ -403,7 +403,7 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 
 .jumpbar{position:sticky; top:0; z-index:5; display:flex; gap:6px; overflow-x:auto; padding:8px 0; margin-bottom:8px; background:var(--panel); scrollbar-width:thin}
 .jumpbar .chip{flex:none; white-space:nowrap}
-.box[tabindex="-1"]:focus{outline:none}
+.box[tabindex="-1"]:focus:not(:focus-visible){outline:none}
 .jygroups{margin-bottom:4px} .jypanels{padding-left:8px; border-left:2px solid var(--line2)}
 .mcday{display:grid; grid-template-columns:104px 1fr; align-items:center; gap:2px 10px; padding:8px 4px; border-top:1px solid var(--line)}
 .mcday.cur{outline:2px solid var(--gold); outline-offset:-2px}
@@ -4236,8 +4236,7 @@ function timingExtras(L) {
   const name = L.name, M = MN(); let h = '';
   if (name === 'transits') {
     const { md, ad } = currentDasha(S.date);
-    const lk = l => ({ rahu: 'node_true', ketu: 'snode_true' })[l.toLowerCase()] || l.toLowerCase();
-    h += box('The period', md ? `<p>Vimshottari: <strong>${md.lord}–${ad.lord}</strong>, until ${fdate(ad.end)}. The chapter is set by ${PL(lk(md.lord))[0]}; the sub-period is coloured by ${PL(lk(ad.lord))[1]}.</p>` : '');
+    h += box('The period', md ? `<p>Vimshottari: <strong>${md.lord}–${ad.lord}</strong>, until ${fdate(ad.end)}. The chapter is set by ${PL(lordId(md.lord))[0]}; the sub-period is coloured by ${PL(lordId(ad.lord))[1]}.</p>` : '');
     // gochara from the Moon and the lagna
     const GOOD = { sun: [3, 6, 10, 11], moon: [1, 3, 6, 7, 10, 11], mars: [3, 6, 11], mercury: [2, 4, 6, 8, 10, 11], jupiter: [2, 5, 7, 9, 11], venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], saturn: [3, 6, 11], node_true: [3, 6, 11], snode_true: [3, 6, 11] };
     const moonS = Math.floor(NAT.moon.sid / 30), lagS = Math.floor(SID_ASC / 30);
@@ -4265,13 +4264,15 @@ function timingExtras(L) {
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
   let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
-  h += timingExtras(L);
-  h += galReadingBox(L);
-  h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + els.map(e => elementHTML(e, L)).join(''));
-  h += box('How the elements interact', interactions(L, els));
+  // the generated text speaks of a year; a lunar return is about a month. Your own notes above stay as written.
+  const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
+  h += span(timingExtras(L));
+  h += span(galReadingBox(L));
+  h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + span(els.map(e => elementHTML(e, L)).join('')));
+  h += box('How the elements interact', span(interactions(L, els)));
   const links = echoes(L);
-  if (links.length) h += box('How this chart speaks to the others', ul(links));
-  return L.lunar ? h.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : h;
+  if (links.length) h += box('How this chart speaks to the others', span(ul(links)));
+  return h;
 }
 function synthesisReading() {
   let h = '';
@@ -6513,6 +6514,7 @@ function qlCond(id) {
 const treeKey = () => { const ln = (c, w, d, t) => `<span style="display:inline-flex;align-items:center;gap:6px"><svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="${c}" stroke-width="${w}"${d ? ' stroke-dasharray="3 4"' : ''}/></svg>${t}</span>`; return `<div class="tiny" style="display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:6px 0 10px" role="note" aria-label="Key to the lines">${ln('var(--muted)', 2.4, 0, 'solid: an aspect along a path')}${ln('var(--muted)', 1.2, 1, 'dashed: an aspect with no path')}${ln('var(--line2)', 1.2, 0, 'faint: a path with no aspect')}${['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'].map(t => ln(ASP_COLOR[t], 2.4, 0, t.toLowerCase())).join('')}</div>`; };
 // the partner's tree beside this one: the same drawing, run on the partner's points
 let TREE_BARE = false;
+// Draws the partner's tree by lending the page their chart for one call. Nothing qliphPane() calls may use jyMemo: its key would mix the two charts.
 function partnerTreeSVG() {
   const PB = partnerBundle(); if (!PB) return ''; const keep = [CUR, NAT, NATAL_ASPECTS];
   try { TREE_BARE = true; CUR = PB.rec; NAT = PB.nat; NATAL_ASPECTS = buildAspects(); const m = qliphPane().match(/<svg viewBox="-36[\s\S]*?<\/svg>/); return m ? m[0] : ''; }
@@ -6984,7 +6986,7 @@ function shadbala() {
     const out = {};
     // time facts
     const sr = v5Sunrises(d, BIRTH.lat, BIRTH.lng), rise = sr.rise, set = sr.set, next = sr.next;
-    const isDay = rise && set && d >= rise && d < set;
+    const isDay = sunIsUp(sr, d, BIRTH.lat, BIRTH.lng);
     const ha = A.HourAngle(A.Body.Sun, t, obs) * 15, fromMid = 180 - sbFold(ha); // degrees of hour angle from local midnight
     const jdLocal = d.getTime() / 864e5 + 2440587.5 + BIRTH.lng / 360, ah = Math.floor(jdLocal - 588465.5), epochWd = 5;
     const abda = SB_WEEK[(epochWd + Math.floor(ah / 360) * 360) % 7], masa = SB_WEEK[(epochWd + Math.floor(ah / 30) * 30) % 7];
@@ -7145,7 +7147,7 @@ function varshaData() {
   Y = base.y + V5.vyOff;
   return jyMemo('varsha', Y + '|' + p.lat + '|' + p.lng, () => {
     const rd = siderealReturn(Y, p.lat, p.lng), C = v5Chart(rd, p.lat, p.lng), sr = v5Sunrises(rd, p.lat, p.lng);
-    const day = !!(sr.rise && sr.set && rd >= sr.rise && rd < sr.set), completed = Y - by;
+    const day = sunIsUp(sr, rd, p.lat, p.lng), completed = Y - by;
     const vl = signOfSid(C.asc.sid), nl = signOfSid(NAT.asc.sid), mun = (nl + completed) % 12;
     const sg = id => signOfSid(C[id].sid);
     const PV = pvBala(C);
@@ -7483,7 +7485,7 @@ function frameBox() {
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-frame]'); if (!b) return;
-  const [k, v] = b.dataset.frame.split(':'); if (S[k] === v) return;
+  const [k, v] = b.dataset.frame.split(':'); if (!['ay', 'houses'].includes(k) || S[k] === v) return;
   S[k] = v; store.set(k, v); applyFrame(); frameReset(); REFOCUS = KEEP = `[data-frame="${b.dataset.frame}"]`; render();
 });
 applyFrame();
@@ -7630,14 +7632,14 @@ const MC_ASP = [0, 60, 90, 120, 180, 240, 270, 300], MC_BODY = ['Sun', 'Mercury'
 // void of course: from the Moon's last exact major aspect to the Sun and the five planets until she leaves the sign
 function moonVoids(a, b) {
   return jyMemo('mvoid', a + '|' + b, () => {
-    const st = 3 * 3600e3, W = [], n = Math.ceil((b - a + 8 * 864e5) / st), t0 = a - 4 * 864e5; let last = null; const out = [];
+    const st = 3 * 3600e3, W = [], n = Math.ceil((b - a + 8 * 864e5) / st), t0 = a - 4 * 864e5; let last = null, lastIn = null; const out = [];
     for (let i = 0; i <= n; i++) { const t = t0 + i * st, d = new Date(t), m = E.bodyEcl('Moon', d).lon; W.push({ t, m, b: MC_BODY.map(x => E.norm(m - E.bodyEcl(x, d).lon)) }); }
     const hits = [];
     for (let i = 1; i < W.length; i++) { const p = W[i - 1], q = W[i];
       if (Math.floor(p.m / 30) !== Math.floor(q.m / 30)) { const k = Math.floor(q.m / 30) * 30, f = E.norm(k - p.m) / E.norm(q.m - p.m); hits.push({ t: p.t + f * st, sign: Math.floor(q.m / 30) }); }
       p.b.forEach((v, j) => { const w = q.b[j], dv = E.norm(w - v); MC_ASP.forEach(g => { const f = E.norm(g - v); if (f > 0 && f <= dv) hits.push({ t: p.t + f / dv * st }); }); }); }
-    hits.sort((x, y) => x.t - y.t).forEach(x => { if (x.sign == null) last = x.t; else { if (last != null && out.length + 1) out.push({ a: out.lastIn && out.lastIn > last ? out.lastIn : last, b: x.t, sign: x.sign }); out.lastIn = x.t; } });
-    return out.map(x => ({ ...x }));
+    hits.sort((x, y) => x.t - y.t).forEach(x => { if (x.sign == null) last = x.t; else { if (last != null) out.push({ a: Math.max(last, lastIn || 0), b: x.t, sign: x.sign }); lastIn = x.t; } });
+    return out;
   });
 }
 // how much of the Moon is lit, and which way she is going; the day's ruler by name
@@ -7758,7 +7760,7 @@ function pointsPane() {
 JY_SUBS.push(['points', 'Upagrahas & karakas']); JY_EXTRA.points = pointsPane;
 // ----- Sahams of the birth chart, and the sphutas -----
 function natalSahams() {
-  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = !!(sr.rise && sr.set && BIRTH.date >= sr.rise && BIRTH.date < sr.set), p = id => NAT[id].sid, L = p('asc'), Su = p('sun'), Mo = p('moon'), Ma = p('mars'), Me = p('mercury'), Ju = p('jupiter'), Ve = p('venus'), Sa = p('saturn');
+  const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), p = id => NAT[id].sid, L = p('asc'), Su = p('sun'), Mo = p('moon'), Ma = p('mars'), Me = p('mercury'), Ju = p('jupiter'), Ve = p('venus'), Sa = p('saturn');
   const dn = (a, b, c) => day ? tjSaham(a, b, c) : tjSaham(b, a, c), pu = dn(Mo, Su, L);
   return { day, rows: [['Punya', 'fortune and merit', pu, 'Moon − Sun + lagna'], ['Vidya', 'learning', dn(Su, Mo, L), 'Sun − Moon + lagna'], ['Yasas', 'fame', dn(Ju, pu, L), 'Jupiter − Punya + lagna'], ['Mitra', 'friends', dn(Ju, pu, Ve), 'Jupiter − Punya + Venus'], ['Mahatmya', 'greatness', dn(pu, Ma, L), 'Punya − Mars + lagna'], ['Asha', 'desires', dn(Sa, Ma, L), 'Saturn − Mars + lagna'], ['Matri', 'the mother', dn(Mo, Ve, L), 'Moon − Venus + lagna'], ['Pitri', 'the father', dn(Sa, Su, L), 'Saturn − Sun + lagna'], ['Bhratri', 'siblings', tjSaham(Ju, Sa, L), 'Jupiter − Saturn + lagna, day and night'], ['Gaurava', 'the teacher, honour', dn(Su, Mo, Ju), 'Sun − Moon + Jupiter'], ['Putra', 'children', dn(Ju, Mo, L), 'Jupiter − Moon + lagna'], ['Karma', 'work', dn(Ma, Me, L), 'Mars − Mercury + lagna'], ['Vivaha', 'partnership', dn(Ve, Sa, L), 'Venus − Saturn + lagna']] };
 }
@@ -7937,7 +7939,6 @@ document.addEventListener('click', ev => {
 JY_SUBS.push(['chakra', 'Chakras']); JY_EXTRA.chakra = chakraPane;
 // ---------- Jyotish sub "Across systems": which techniques name each planet and point ----------
 const TALLY_PTS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'asc', 'mc'];
-const LORD_ID = n => n === 'Rahu' ? 'node_true' : n === 'Ketu' ? 'snode_true' : String(n || '').toLowerCase();
 const TALLY_ANGLE_ORB = 5;
 function tallyTechniques() {
   const T = [], add = (key, label, ids, note) => T.push({ key, label, ids: [...new Set(ids.filter(id => id && NAT[id]))], note: note || '' });
@@ -7956,8 +7957,8 @@ function tallyTechniques() {
   }
   // period lords at the date in the controls
   const { md, ad } = currentDasha(S.date), yg = currentYogini(S.date);
-  add('vim', 'Vimshottari lords now (MD, AD)', [md && LORD_ID(md.lord), ad && LORD_ID(ad.lord)], `at ${fdate(S.date)}`);
-  add('yog', 'Yogini lords now (MD, AD)', [yg.md && LORD_ID(yg.md.ruler), yg.ad && LORD_ID(yg.ad.ruler)], `at ${fdate(S.date)}`);
+  add('vim', 'Vimshottari lords now (MD, AD)', [md && lordId(md.lord), ad && lordId(ad.lord)], `at ${fdate(S.date)}`);
+  add('yog', 'Yogini lords now (MD, AD)', [yg.md && lordId(yg.md.ruler), yg.ad && lordId(yg.ad.ruler)], `at ${fdate(S.date)}`);
   // Kalanala: grahas whose star, counted from the birth Sun's star, sits on a named point of the trident (1, 2, 28 tips; 9, 21 side prongs)
   const s28 = nak28(NAT.sun.sid), kOf = id => (nak28(NAT[id].sid) - s28 + 28) % 28 + 1;
   add('kalanala', 'Kalanala named points (counts 1, 2, 28, 9, 21 from the Sun\'s star)', JY_PL.filter(id => id !== 'sun' && [1, 2, 28, 9, 21].includes(kOf(id))), 'the Sun is the base star and is not counted');
@@ -8401,7 +8402,7 @@ function hebFromJDN(j) {
   return { y, i, ...M[i], d: d + 1, leap: hebLeap(y), len: hebYearLen(y) };
 }
 function hebMolad(y, i) { // the i-th month from Tishrei: weekday (from 18:00 the evening before), hour and parts
-  const p = (hebMonthsTo(y) + i) * 765433 + 31524 + 0, t = ((p % 181440) + 181440) % 181440, D = Math.floor(t / 25920), h = Math.floor(t % 25920 / 1080), c = t % 1080; return { day: D, h, c };
+  const p = (hebMonthsTo(y) + i) * 765433 + 31524, t = ((p % 181440) + 181440) % 181440, D = Math.floor(t / 25920), h = Math.floor(t % 25920 / 1080), c = t % 1080; return { day: D, h, c };
 }
 function hebrewBirth() {
   const l = wsLocal(BIRTH.date, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;
@@ -8463,7 +8464,7 @@ const ALM_TRI = [['sun', 'jupiter'], ['venus', 'moon'], ['saturn', 'mercury'], [
 // The Egyptian terms. The Tajika list is the same but for the end of Sagittarius, where Saturn comes before Mars here.
 const EGYPT_TERMS = TJ_HADDA.map((t, s) => s === 8 ? [...t.slice(0, 3), ['saturn', 26], ['mars', 30]] : t);
 // Where the Sun does not rise or set that day, his height decides between day and night.
-const sunIsUp = (sr, date, lat, lng) => sr.rise && sr.set ? date >= sr.rise && date < sr.set : E.eclToHor(NAT.sun.trop, 0, date, lat, lng).alt > 0;
+const sunIsUp = (sr, date, lat, lng) => sr.rise && sr.set ? date >= sr.rise && date < sr.set : E.eclToHor(E.bodyEcl('Sun', date).lon, 0, date, lat, lng).alt > 0;
 function almuten() {
   const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), sy = E.prenatalSyzygy(BIRTH.date), P = [['Sun', NAT.sun.trop], ['Moon', NAT.moon.trop], ['Ascendant', NAT.asc.trop], ['Lot of Fortune', NAT.lot_fortune.trop], [sy.full ? 'Full Moon before birth' : 'New Moon before birth', sy.lon]], pts = Object.fromEntries(SB_G.map(g => [g, { dig: P.map(() => 0), house: 0, day: 0, hour: 0 }]));
   P.forEach(([, l], i) => { const s = Math.floor(E.norm(l) / 30), d = E.norm(l) % 30; pts[RULER[s]].dig[i] += 5; for (const g in EXALT) if (EXALT[g] === s) pts[g].dig[i] += 4; pts[ALM_TRI[s % 4][day ? 0 : 1]].dig[i] += 3; pts[EGYPT_TERMS[s].find(x => d < x[1])[0]].dig[i] += 2; pts[ALM_FACE[(s * 3 + Math.floor(d / 10)) % 7]].dig[i] += 1; });

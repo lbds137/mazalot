@@ -25,7 +25,7 @@ function hebFromJDN(j) {
   return { y, i, ...M[i], d: d + 1, leap: hebLeap(y), len: hebYearLen(y) };
 }
 function hebMolad(y, i) { // the i-th month from Tishrei: weekday (from 18:00 the evening before), hour and parts
-  const p = (hebMonthsTo(y) + i) * 765433 + 31524 + 0, t = ((p % 181440) + 181440) % 181440, D = Math.floor(t / 25920), h = Math.floor(t % 25920 / 1080), c = t % 1080; return { day: D, h, c };
+  const p = (hebMonthsTo(y) + i) * 765433 + 31524, t = ((p % 181440) + 181440) % 181440, D = Math.floor(t / 25920), h = Math.floor(t % 25920 / 1080), c = t % 1080; return { day: D, h, c };
 }
 function hebrewBirth() {
   const l = wsLocal(BIRTH.date, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;

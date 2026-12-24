@@ -1,6 +1,5 @@
 // ---------- Jyotish sub "Across systems": which techniques name each planet and point ----------
 const TALLY_PTS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'uranus', 'neptune', 'pluto', 'lilith_mean', 'asc', 'mc'];
-const LORD_ID = n => n === 'Rahu' ? 'node_true' : n === 'Ketu' ? 'snode_true' : String(n || '').toLowerCase();
 const TALLY_ANGLE_ORB = 5;
 function tallyTechniques() {
   const T = [], add = (key, label, ids, note) => T.push({ key, label, ids: [...new Set(ids.filter(id => id && NAT[id]))], note: note || '' });
@@ -19,8 +18,8 @@ function tallyTechniques() {
   }
   // period lords at the date in the controls
   const { md, ad } = currentDasha(S.date), yg = currentYogini(S.date);
-  add('vim', 'Vimshottari lords now (MD, AD)', [md && LORD_ID(md.lord), ad && LORD_ID(ad.lord)], `at ${fdate(S.date)}`);
-  add('yog', 'Yogini lords now (MD, AD)', [yg.md && LORD_ID(yg.md.ruler), yg.ad && LORD_ID(yg.ad.ruler)], `at ${fdate(S.date)}`);
+  add('vim', 'Vimshottari lords now (MD, AD)', [md && lordId(md.lord), ad && lordId(ad.lord)], `at ${fdate(S.date)}`);
+  add('yog', 'Yogini lords now (MD, AD)', [yg.md && lordId(yg.md.ruler), yg.ad && lordId(yg.ad.ruler)], `at ${fdate(S.date)}`);
   // Kalanala: grahas whose star, counted from the birth Sun's star, sits on a named point of the trident (1, 2, 28 tips; 9, 21 side prongs)
   const s28 = nak28(NAT.sun.sid), kOf = id => (nak28(NAT[id].sid) - s28 + 28) % 28 + 1;
   add('kalanala', 'Kalanala named points (counts 1, 2, 28, 9, 21 from the Sun\'s star)', JY_PL.filter(id => id !== 'sun' && [1, 2, 28, 9, 21].includes(kOf(id))), 'the Sun is the base star and is not counted');

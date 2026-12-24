@@ -33,7 +33,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Each time-lord ring on the wheel has its own line pattern, with a key under the button. In Zodiacal Releasing, a small triangle marks a peak.
 - Each day in the month of the Moon says waxing or waning, and how much of the Moon is lit.
 - Find leads from Simple to the period systems in Advanced.
-- The victor of the chart uses the Egyptian terms, also at the end of Sagittarius. Where the Sun does not set, a birth counts as day.
+- The victor of the chart uses the Egyptian terms, also at the end of Sagittarius. Where the Sun does not set, a birth counts as day, there and in the Sahams, Shadbala and the year chart.
 - Yogas also tests Vajra and Yava. Without a birth time, the yoga named for the count of signs is marked partial.
 - Buttons in Timing and on the trees keep the keyboard focus when pressed, and "Beside the partner's tree" tells screen readers when it is on.
 

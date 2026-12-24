@@ -38,7 +38,7 @@ function shadbala() {
     const out = {};
     // time facts
     const sr = v5Sunrises(d, BIRTH.lat, BIRTH.lng), rise = sr.rise, set = sr.set, next = sr.next;
-    const isDay = rise && set && d >= rise && d < set;
+    const isDay = sunIsUp(sr, d, BIRTH.lat, BIRTH.lng);
     const ha = A.HourAngle(A.Body.Sun, t, obs) * 15, fromMid = 180 - sbFold(ha); // degrees of hour angle from local midnight
     const jdLocal = d.getTime() / 864e5 + 2440587.5 + BIRTH.lng / 360, ah = Math.floor(jdLocal - 588465.5), epochWd = 5;
     const abda = SB_WEEK[(epochWd + Math.floor(ah / 360) * 360) % 7], masa = SB_WEEK[(epochWd + Math.floor(ah / 30) * 30) % 7];

@@ -118,8 +118,7 @@ function timingExtras(L) {
   const name = L.name, M = MN(); let h = '';
   if (name === 'transits') {
     const { md, ad } = currentDasha(S.date);
-    const lk = l => ({ rahu: 'node_true', ketu: 'snode_true' })[l.toLowerCase()] || l.toLowerCase();
-    h += box('The period', md ? `<p>Vimshottari: <strong>${md.lord}–${ad.lord}</strong>, until ${fdate(ad.end)}. The chapter is set by ${PL(lk(md.lord))[0]}; the sub-period is coloured by ${PL(lk(ad.lord))[1]}.</p>` : '');
+    h += box('The period', md ? `<p>Vimshottari: <strong>${md.lord}–${ad.lord}</strong>, until ${fdate(ad.end)}. The chapter is set by ${PL(lordId(md.lord))[0]}; the sub-period is coloured by ${PL(lordId(ad.lord))[1]}.</p>` : '');
     // gochara from the Moon and the lagna
     const GOOD = { sun: [3, 6, 10, 11], moon: [1, 3, 6, 7, 10, 11], mars: [3, 6, 11], mercury: [2, 4, 6, 8, 10, 11], jupiter: [2, 5, 7, 9, 11], venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], saturn: [3, 6, 11], node_true: [3, 6, 11], snode_true: [3, 6, 11] };
     const moonS = Math.floor(NAT.moon.sid / 30), lagS = Math.floor(SID_ASC / 30);
@@ -147,13 +146,15 @@ function timingExtras(L) {
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
   let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
-  h += timingExtras(L);
-  h += galReadingBox(L);
-  h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + els.map(e => elementHTML(e, L)).join(''));
-  h += box('How the elements interact', interactions(L, els));
+  // the generated text speaks of a year; a lunar return is about a month. Your own notes above stay as written.
+  const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
+  h += span(timingExtras(L));
+  h += span(galReadingBox(L));
+  h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + span(els.map(e => elementHTML(e, L)).join('')));
+  h += box('How the elements interact', span(interactions(L, els)));
   const links = echoes(L);
-  if (links.length) h += box('How this chart speaks to the others', ul(links));
-  return L.lunar ? h.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : h;
+  if (links.length) h += box('How this chart speaks to the others', span(ul(links)));
+  return h;
 }
 function synthesisReading() {
   let h = '';

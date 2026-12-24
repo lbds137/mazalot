@@ -41,6 +41,7 @@ function qlCond(id) {
 const treeKey = () => { const ln = (c, w, d, t) => `<span style="display:inline-flex;align-items:center;gap:6px"><svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="${c}" stroke-width="${w}"${d ? ' stroke-dasharray="3 4"' : ''}/></svg>${t}</span>`; return `<div class="tiny" style="display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:6px 0 10px" role="note" aria-label="Key to the lines">${ln('var(--muted)', 2.4, 0, 'solid: an aspect along a path')}${ln('var(--muted)', 1.2, 1, 'dashed: an aspect with no path')}${ln('var(--line2)', 1.2, 0, 'faint: a path with no aspect')}${['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'].map(t => ln(ASP_COLOR[t], 2.4, 0, t.toLowerCase())).join('')}</div>`; };
 // the partner's tree beside this one: the same drawing, run on the partner's points
 let TREE_BARE = false;
+// Draws the partner's tree by lending the page their chart for one call. Nothing qliphPane() calls may use jyMemo: its key would mix the two charts.
 function partnerTreeSVG() {
   const PB = partnerBundle(); if (!PB) return ''; const keep = [CUR, NAT, NATAL_ASPECTS];
   try { TREE_BARE = true; CUR = PB.rec; NAT = PB.nat; NATAL_ASPECTS = buildAspects(); const m = qliphPane().match(/<svg viewBox="-36[\s\S]*?<\/svg>/); return m ? m[0] : ''; }

@@ -32,7 +32,7 @@ function varshaData() {
   Y = base.y + V5.vyOff;
   return jyMemo('varsha', Y + '|' + p.lat + '|' + p.lng, () => {
     const rd = siderealReturn(Y, p.lat, p.lng), C = v5Chart(rd, p.lat, p.lng), sr = v5Sunrises(rd, p.lat, p.lng);
-    const day = !!(sr.rise && sr.set && rd >= sr.rise && rd < sr.set), completed = Y - by;
+    const day = sunIsUp(sr, rd, p.lat, p.lng), completed = Y - by;
     const vl = signOfSid(C.asc.sid), nl = signOfSid(NAT.asc.sid), mun = (nl + completed) % 12;
     const sg = id => signOfSid(C[id].sid);
     const PV = pvBala(C);

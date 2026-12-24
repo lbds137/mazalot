@@ -102,8 +102,10 @@ test('a custom AI address must be https (or this computer) and nothing but an ad
 
 test('a lunar return shows its own notes, not those of the year', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
-  const [year, month] = await page.evaluate(() => { T.CUR.notes = { ...T.CUR.notes, return: 'about the year', lunar: 'about the month' }; T.S.advanced = true; return ['return', 'lunar'].map(k => { T.S.layer = k; return T.chartReading(T.layer()); }); });
-  expect(year).toContain('about the year'); expect(year).not.toContain('about the month'); expect(month).toContain('about the month'); expect(month).not.toContain('about the year');
+  const [year, month] = await page.evaluate(() => { T.CUR.notes = { ...T.CUR.notes, return: 'about the year', lunar: 'the year in one month', sealed_lunar: 'The year, sealed' }; T.S.redact = false; T.S.advanced = true; return ['return', 'lunar'].map(k => { T.S.layer = k; return T.chartReading(T.layer()); }); });
+  expect(year).toContain('about the year'); expect(year).not.toContain('in one month'); expect(month).not.toContain('about the year');
+  expect(month).toContain('the year in one month'); expect(month).toContain('The year, sealed'); // your own words are never reworded
+  expect(year).toContain("The year's frame"); expect(month).toContain("The month's frame"); expect(month).not.toContain("The year's frame");
 });
 
 test('every aspect, the six minor ones too, reads as a whole sentence', async ({ page }) => {
@@ -137,4 +139,54 @@ test('Vajra and Yava form from benefics and malefics in the kendras, and the yog
   const vajra = await formed({ jupiter: 1, mercury: 1, venus: 7, moon: 7, sun: 4, mars: 4, saturn: 10 }); expect(vajra.formed).toContain('Vajra'); expect(vajra.formed).not.toContain('Yava'); expect(vajra.cancelled).toEqual(['Kedara']);
   const yava = await formed({ jupiter: 4, mercury: 4, venus: 10, moon: 10, sun: 1, mars: 7, saturn: 7 }); expect(yava.formed).toContain('Yava'); expect(yava.formed).not.toContain('Vajra');
   const spread = await formed({ jupiter: 2, mercury: 4, venus: 5, moon: 8, sun: 4, mars: 11, saturn: 12 }); expect(spread.formed).not.toContain('Vajra'); expect(spread.formed).not.toContain('Yava');
+});
+
+test('birth under a midnight sun counts as day in the Sahams and Shadbala too', async ({ page }) => {
+  await openInside(page); const at = async lat => { await load(page, [{ ...ANN, date: '1985-06-20', time: '23:30', tz: 'UTC', lat, lng: 20 }]); return page.evaluate(() => [T.natalSahams().day, !!T.shadbala().facts.isDay]); };
+  expect(await at(75)).toEqual([true, true]); expect(await at(45)).toEqual([false, false]);
+});
+
+test('the Hebrew date agrees with the browser\'s own Hebrew calendar, and the molad with its two classical anchors', async ({ page }) => {
+  await openInside(page);
+  const { n, off, molad } = await page.evaluate(() => {
+    const f = new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }), off = []; let n = 0;
+    const plain = s => ({ Tishri: 'Tishrei', Tamuz: 'Tammuz' })[s] || s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (let j = T.wsJDN(1900, 1, 1); j < T.wsJDN(2100, 1, 1); j += 17) { n++; const p = Object.fromEntries(f.formatToParts(new Date((j - 2440588) * 864e5)).map(x => [x.type, x.value])), h = T.hebFromJDN(j); if (+p.day !== h.d || +p.year !== h.y || plain(p.month) !== plain(h.name)) off.push([j, p.day, p.month, p.year, h.d, h.name, h.y]); }
+    return { n, off: off.slice(0, 5), molad: [T.hebMolad(1, 0), T.hebMolad(2, 0)] };
+  });
+  expect(n).toBeGreaterThan(4000); expect(off).toEqual([]);
+  expect(molad).toEqual([{ day: 1, h: 5, c: 204 }, { day: 5, h: 14, c: 0 }]); // Monday, 5 hours 204 parts; Friday, 14 hours
+});
+
+test('the three Zoroastrian calendars start their years on the known days', async ({ page }) => {
+  await openInside(page); const on = (y, m, d) => page.evaluate(([y, m, d]) => { const z = T.zorDates(T.wsJDN(y, m, d)); return [z.shen, z.kad, z.fas].map(T.zorTxt); }, [y, m, d]);
+  const first = 'Roj Hormazd, Mah Fravardin, 1394 Y.Z.';
+  expect((await on(2024, 8, 15))[0]).toBe(first); expect((await on(2024, 7, 16))[1]).toBe(first); expect((await on(2024, 3, 21))[2]).toBe(first); expect((await on(2024, 3, 20))[2]).toContain('the leap day');
+});
+
+test('the orb settings narrow, hide, show and reset the natal aspects', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const press = (k, n = 1) => { for (let i = 0; i < n; i++) { const b = document.createElement('button'); b.dataset.orb = k; document.body.append(b); b.click(); b.remove(); } }, kind = (d, lum) => T.natalAspect(0, d, lum)?.type ?? null, out = {};
+    out.usual = [kind(5.9), kind(7), kind(7, true), kind(8.1, true), kind(45)]; press('Conjunction:-', 2); out.narrow = [kind(4.9), kind(5.9), kind(6.9, true)]; press('lum:-', 4); out.noExtra = kind(6.9, true);
+    press('Conjunction:t'); out.hidden = kind(0); press('Semisquare:t'); out.minor = kind(45); press('reset'); out.reset = [kind(5.9), kind(7, true), kind(45)]; return out;
+  });
+  expect(got).toEqual({ usual: ['Conjunction', null, 'Conjunction', null, null], narrow: ['Conjunction', null, 'Conjunction'], noExtra: null, hidden: null, minor: 'Semisquare', reset: ['Conjunction', 'Conjunction', null] });
+});
+
+test('the lunar return finds the Moon back at her birth place', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => [Date.UTC(2024, 0, 5), Date.UTC(2024, 5, 20), Date.UTC(2031, 10, 2)].map(t => { const r = T.lunarReturnDate(new Date(t)); return { days: (t - r) / 864e5, off: T.E.sep(T.E.bodyEcl('Moon', r).lon, T.NAT.moon.trop) }; }));
+  for (const { days, off } of got) { expect(days).toBeGreaterThanOrEqual(0); expect(days).toBeLessThan(27.6); expect(off).toBeLessThan(0.02); }
+});
+
+test('the Moon is void from her last exact aspect until she changes sign', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const lon = (b, t) => T.E.bodyEcl(b, new Date(t)).lon, bodies = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'], turn = x => Math.abs(((x + 180) % 360 + 360) % 360 - 180);
+    const off = t => Math.min(...bodies.flatMap(b => [0, 60, 90, 120, 180, 240, 270, 300].map(g => turn(lon('Moon', t) - lon(b, t) - g)))), edge = t => { const m = lon('Moon', t) % 30; return Math.min(m, 30 - m); };
+    return T.moonVoids(Date.UTC(2024, 3, 1), Date.UTC(2024, 4, 1)).map(v => { let inside = 9; for (let t = v.a + 36e5; t < v.b - 6e5; t += 6e5) inside = Math.min(inside, off(t)); return { end: edge(v.b), start: Math.min(off(v.a), edge(v.a)), inside, sign: Math.floor(lon('Moon', v.b + 36e5) / 30) === v.sign, hours: (v.b - v.a) / 36e5 }; });
+  });
+  expect(got.length).toBeGreaterThan(11);
+  for (const v of got) { expect(v.end).toBeLessThan(0.05); expect(v.start).toBeLessThan(0.05); expect(v.inside).toBeGreaterThan(0.05); expect(v.sign).toBe(true); expect(v.hours).toBeGreaterThanOrEqual(0); }
 });

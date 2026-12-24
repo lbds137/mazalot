@@ -18,7 +18,7 @@ function frameBox() {
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-frame]'); if (!b) return;
-  const [k, v] = b.dataset.frame.split(':'); if (S[k] === v) return;
+  const [k, v] = b.dataset.frame.split(':'); if (!['ay', 'houses'].includes(k) || S[k] === v) return;
   S[k] = v; store.set(k, v); applyFrame(); frameReset(); REFOCUS = KEEP = `[data-frame="${b.dataset.frame}"]`; render();
 });
 applyFrame();
