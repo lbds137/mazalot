@@ -441,6 +441,8 @@ function diamondSVG(L) {
   const ring = ['transits', 'progressed', 'solararc'].includes(L.name) ? L.outer : L.inner;
   const vedicFrame = L.name === 'sidereal' || !!LAYERS[L.name].n;
   const lagSign = lagnaSign(L);
+  // a direct caller (export, a redraw) can hand over a layer with no lagna; say so instead of drawing Aries as house 1
+  if (lagSign == null) return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart: drawn from the rising sign, which this chart does not have" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)"><text x="${W / 2}" y="${W / 2}" text-anchor="middle" font-size="14" fill="var(--text)">The diamond is drawn from the rising sign; this chart has none. Use the wheel.</text></svg>`;
   const T = threadIds();
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(x => x.num === S.station) : null;
   let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">${SERP_DEFS}<g transform="translate(${o} ${o})">`;
