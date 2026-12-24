@@ -66,7 +66,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.12.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.13.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -136,6 +136,7 @@ function formHTML() {
   const hasPlace = f.lat !== '' && f.lat != null && f.lng !== '' && f.lng != null;
   return `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
   <p class="small intro">Enter the birth details; your charts stay on this device.</p>
+  ${f.id ? '' : `<p class="lead">This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first.</p><p><button type="button" class="linkbtn" data-act="load-example">See an example chart</button></p>`}
   <form id="chartform" autocomplete="off" novalidate>
     <div class="ffield"><label for="f-name">Name (optional)</label><input id="f-name" name="name" maxlength="120" autocomplete="off" value="${v('name')}"></div>
     <div class="ffield"><label for="f-date">Birth date</label><input id="f-date" name="date" type="date" min="1800-01-01" max="2100-12-31" required value="${v('date')}"></div>
@@ -349,6 +350,7 @@ function actOn(act) {
   else if (act === 'export' || act === 'export-public') { const pub = act === 'export-public' || S.redact; exportCurrent(pub); S.msg = pub ? 'Exported Public. ' + EXPORT_HOLDS.pub : 'Exported Full. ' + EXPORT_HOLDS.full; }
   else if (act === 'export-full') { const prev = S.redact; S.redact = false; exportCurrent(false); S.redact = prev; S.msg = 'Exported Full. ' + EXPORT_HOLDS.full; }
   else if (act === 'import') { triggerImportPicker(); }
+  else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
   else if (act === 'redact') { S.redact = !S.redact; CACHE = {}; }
