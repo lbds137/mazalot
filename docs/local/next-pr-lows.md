@@ -19,6 +19,11 @@ history is in git.)
   under about 10 frames a second could fail it (bounds are loose; loosen or poll if it ever flakes).
 - PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
   four tested sizes).
+- PR #144 review round 1, two reuse lows carried (chart.js was not this PR's file to restructure): lift the closed-form
+  ascensional difference at(oa, pole) out of chart.js's houseCusps, or expose it on E, so the hyleg panel's brute-force
+  hyAtOA scan can use it; and expose the true obliquity chart.js computes, so the panel's hyRA/hyDec stop re-deriving
+  mean obliquity from wOblq. Also the III.14 min-scheme table prints unrounded rising-time years (35.1864…), round them
+  to two decimals when the next same-area PR touches the panel.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before
