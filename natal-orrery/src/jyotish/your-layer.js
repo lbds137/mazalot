@@ -144,7 +144,7 @@ function currentFlags() {
 }
 function flagScan() {
   const d0 = new Date(S.date.getFullYear(), S.date.getMonth(), S.date.getDate());
-  return jyMemo('flags', d0.getTime() + '|' + S.yNodes + S.yLilith + S.yOuter + V5.vainasika, () => {
+  return jyMemo('flags', d0.getTime() + '|' + S.yNodes + S.yLilith + S.yOuter + V5.vainasika + V5.karakas, () => {
     const sens = sensitiveNaks(), out = [], from = d0.getTime() - 365 * 864e5, to = d0.getTime() + 12 * E.YEAR * 864e5;
     const scan = (id, step, nameOf) => {
       const nk = t => E.nak(jySid(id, new Date(t))).i;

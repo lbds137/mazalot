@@ -58,12 +58,13 @@ function sudarsanaData(n = 1, pts = 'grahas') {
     const good = hs.every(h => ['kendra', 'trikona'].includes(HCLASS(h))), hard = cls.every(c => c === 'dusthana'), same = cls.every(c => c === cls[0]);
     return { id, sh, name, s, hs, cls, agree: good ? 'good' : hard ? 'hard' : same ? 'same' : '' };
   });
-  return { refs, rows };
+  return { refs, rows, n };
 }
+const SUD_YEAR = 365.256364 * 864e5; // a sidereal solar year
 function sudarsanaDasha(D, age) { // twelve years, one house each, and the twelve parts of the running year
-  const Y = 365.256364 * 864e5, at = k => new Date(BIRTH.date.getTime() + k * Y), y0 = age - age % 12, now = S.date, yh = age % 12, lord = V5.sudFrom === 'lord';
+  const Y = SUD_YEAR, at = k => new Date(BIRTH.date.getTime() + k * Y), y0 = age - age % 12, now = S.date, yh = age % 12, lord = V5.sudFrom === 'lord';
   const rows = [...Array(12)].map((_, i) => tr([`${y0 + i}`, fdate(at(y0 + i)), ORD(i + 1), ...D.refs.map(r => SIGNS[(r[2] + i) % 12])], i === yh ? 'class="cur"' : ''));
-  const t0 = at(age).getTime(), st = D.refs.map(r => { const s = (r[2] + yh) % 12; return lord ? signOfSid(NAT[RULER[s]].sid) : s; });
+  const t0 = at(age).getTime(), st = D.refs.map(r => { const s = (r[2] + yh) % 12; return lord ? E.varga(NAT[RULER[s]].sid, D.n).sign : s; });
   const sub = [...Array(12)].map((_, i) => { const a = t0 + i * Y / 12, b = a + Y / 12; return tr([fdate(new Date(a)), fdate(new Date(b)), ...st.map(s => SIGNS[(s + i) % 12])], now >= a && now < b ? 'class="cur"' : ''); });
   return `<h4>The twelve years around this one</h4>` + table(['Age', 'From', 'House', ...D.refs.map(r => 'From the ' + r[1])], rows) + `<h4>The twelve parts of this year</h4>` + v5Chips('sudFrom', [['sign', 'The year\'s sign'], ['lord', 'The sign its lord is in']], 'Start from') + table(['From', 'To', ...D.refs.map(r => r[1] + ' ring')], sub) + '<p class="tiny">Years are counted in sidereal solar years from birth; each part is a twelfth of one. Starting from the year\'s sign is the plainer count. Starting from its lord is offered because some software does so.</p>';
 }
@@ -92,7 +93,7 @@ function sudarsanaSVG(D, yrHouse) {
   return s + '</svg>';
 }
 function sudarsanaPane() {
-  const vs = coVargas(), vn = vs.includes(V5.sudV) ? V5.sudV : 1, pts = tu() ? 'grahas' : V5.sudPts, D = sudarsanaData(vn, pts), age = Math.max(0, Math.floor((S.date - BIRTH.date) / (E.YEAR * 864e5))), yh = (age % 12) + 1;
+  const vs = coVargas(), vn = vs.includes(V5.sudV) ? V5.sudV : 1, pts = tu() ? 'grahas' : V5.sudPts, D = sudarsanaData(vn, pts), age = Math.max(0, Math.floor((S.date - BIRTH.date) / SUD_YEAR)), yh = (age % 12) + 1;
   const agreeRows = D.rows.filter(r => r.agree);
   const line = r => `<strong>${esc(r.name)}</strong>: ${r.hs.map((h, i) => `${ORD(h)} from the ${D.refs[i][1]}`).join(', ')}`;
   let h = `<p class="lead">Three charts on one wheel: the houses counted from the ${D.refs.map(r => r[1]).join(', the ').replace(/, the ([^,]*)$/, ' and the $1')}. A planet that lands in the same kind of house in every ring speaks with one voice.</p>`;
@@ -230,7 +231,7 @@ function sbcPane() {
   h += `<h4>The special stars</h4>` + table(['Count', 'Name', 'Star', lensHead('nak'), 'Carries', 'Birth planets', 'Sky now'], sp.map(x => tr([x.k, `<strong>${x.name}</strong>`, esc(x.nak), esc(lensDeity('nak', x.nak)), esc(x.desc), (natIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—', (trIn[x.nak] || []).map(i => esc(nm(i))).join(', ') || '—'])));
   h += `<h4>Touched now</h4>` + (hits.length ? ul(hits.map(x => `${x.ben ? tag('benefic', 'm') : tag('malefic', 'vs')} transiting <strong>${esc(nm(x.id))}</strong>${T[x.id].retro && !x.id.includes('node') ? ' ℞' : ''} ${x.how} your <strong>${spOf[x.target].name}</strong> star (${esc(x.target)})${x.from && x.from !== x.target ? `, from ${esc(x.from)}${S.sbcMotion && x.mo !== 'all' ? `, ${SBC_MOTION_TXT[x.mo]}` : ''}` : ''}.`)) : '<p class="muted small">No transiting planet sits in or strikes a special star on this date.</p>');
   h += `<h4>Struck inside the grid</h4><p class="small">A vedha also reaches the signs, letters, tithi groups and weekdays it passes over. In gold: the cells of this chart. <label>First letter of a name <select id="sbletter"><option value="">none</option>${SBC_LETTERS.map(l => `<option ${l === V5.sbLetter ? 'selected' : ''}>${l}</option>`).join('')}</select></label></p>` + (inHits.length ? ul(inHits.map(x => `${x.ben ? tag('benefic', 'm') : tag('malefic', 'vs')} <strong>${esc(nm(x.id))}</strong>${lensTag(x.id)} in ${esc(x.from)} passes over ${esc(x.what)}.`)) : '<p class="muted small">No transiting planet passes over one of these cells on this date.</p>');
-  h += GUESS_S('sbc', `Counts use 27 stars from the birth star, the birth star counted as the 1st. Vainasika is the 23rd star, as in the Sarvatobhadra list; other teachings use the 22nd star from the Moon\'s star, or the star holding the 88th pada from the Moon\'s pada, and these can name a different star. Jati, Desha and Abhisheka need caste, country and coronation data, so they are left out. The grid uses 28 stars with Abhijit; counting the special stars with it too moves most of those from the 10th on. Each weekday shares a cell with one of the five tithi groups. Both vedha rules are taught. By default every planet strikes in all three directions (front, left diagonal and right diagonal). With Vedha by motion on, a retrograde planet strikes only to the right, a fast one only to the left and one at mean speed only to the front; the Sun, the Moon, Rahu and Ketu keep all three. Fast means quicker than the planet\'s mean daily motion. ${S.sbcMotion ? 'Vedha by motion is on.' : 'All three directions are in use.'}`);
+  h += GUESS_S('sbc', `Counts use ${V5.sbCount === '28' ? '28 stars, with Abhijit,' : '27 stars'} from the ${V5.sbBase === 'asc' && !tu() ? 'rising star' : 'birth star'}, that star counted as the 1st. Vainasika is the 23rd star, as in the Sarvatobhadra list; other teachings use the 22nd star from the Moon\'s star, or the star holding the 88th pada from the Moon\'s pada, and these can name a different star. Jati, Desha and Abhisheka need caste, country and coronation data, so they are left out. The grid uses 28 stars with Abhijit; counting the special stars with it too moves most of those from the 10th on. Each weekday shares a cell with one of the five tithi groups. Both vedha rules are taught. By default every planet strikes in all three directions (front, left diagonal and right diagonal). With Vedha by motion on, a retrograde planet strikes only to the right, a fast one only to the left and one at mean speed only to the front; the Sun, the Moon, Rahu and Ketu keep all three. Fast means quicker than the planet\'s mean daily motion. ${S.sbcMotion ? 'Vedha by motion is on.' : 'All three directions are in use.'}`);
   return box('Sarvatobhadra: special nakshatras', h);
 }
 
