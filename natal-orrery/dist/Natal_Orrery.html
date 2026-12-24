@@ -1345,6 +1345,7 @@ Object.assign(METHOD_SRC, {
   yogas: [['classical text', 'Brihat Parashara Hora Shastra (raja, dhana, viparita and neecha-bhanga yogas); Mantreswara, Phaladeepika (Pancha Mahapurusha, Gajakesari, Kemadruma, Adhi, Parivartana)'], ['modern author', 'B. V. Raman, Three Hundred Important Combinations (the wording of each rule)'], ['this tool\'s interpretation', 'the formed / partial / cancelled grading and which variants count as partial']],
   argala: [['classical text', 'Brihat Parashara Hora Shastra, chapter on argala; Jaimini, Upadesha Sutras'], ['this tool\'s interpretation', 'comparing the two sides by number, and naming equal sides evenly matched']],
   release: [['classical text', 'Jaimini, Upadesha Sutras, and Brihat Parashara Hora Shastra, effects of the karakamsha; Mantreswara, Phaladeepika; Varahamihira, Brihat Jataka'], ['this tool\'s interpretation', 'which tests are listed, and showing them without a total']],
+  hold: [['classical text', 'Jaimini, Upadesha Sutras (the seat of the chosen deity); Brihat Parashara Hora Shastra (ishta and kashta phala)'], ['this tool\'s interpretation', 'the six questions, their order, and putting them together: made for this page in 2026']],
   natures: [['classical text', 'Laghu Parashari (Jataka Chandrika)'], ['this tool\'s interpretation', 'the order of the rules and the word mixed']],
   ages: [['software convention', 'the commonly printed list of maturity ages; no single verse is claimed for it']],
   doshas: [['modern author', 'common practice in printed almanacs and textbooks; Kala Sarpa and Shrapit are late names'], ['this tool\'s interpretation', 'which exceptions are tested']],
@@ -3530,7 +3531,7 @@ const FIND_TOPICS = {
   trident: 'shoola kalanala trident trishula adi devi durga kali shiva', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
   hebrew: 'hebrew jewish birth date molad mazal sefer yetzirah letters talmud shabbat 156a planetary hour', babylon: 'babylonian horoscope tablet micro-zodiac dodecatemoria secret places bit nisirti ishtar', persia: 'persian zoroastrian yazata roj mah shahenshahi kadmi fasli almuten figuris victor great conjunctions jupiter saturn',
   points: 'upagrahas gulika mandi dhuma varnada pranapada lagna chara karakas seven eight', sahams: 'sahams sphutas yogi avayogi duplicate yogi punya matri trisphuta beeja kshetra', directions: 'kalachakra wheel of directions dikpalas guardians spokes hub', vpair: 'two vargas together mixed divisional charts',
-  argala: 'argala virodhargala intervention obstruction bolt', release: 'release markers moksha kaivalya ketu 12th karakamsha', natures: 'laghu parashari functional nature yogakaraka maturity ages', doshas: 'doshas kuja manglik kala sarpa ganda mula pitru shrapit exceptions',
+  argala: 'argala virodhargala intervention obstruction bolt', release: 'release markers moksha kaivalya ketu 12th karakamsha', hold: 'whose you are devotee shakta bhakti ishta devata claims bond kaula test', natures: 'laghu parashari functional nature yogakaraka maturity ages', doshas: 'doshas kuja manglik kala sarpa ganda mula pitru shrapit exceptions',
   shadbala: 'shadbala strength rupas ishta kashta phala vimshopaka vaisheshikamsha', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',
   gana: 'gana deva manushya rakshasa host clan counts', knots: 'gandanta knots water fire junction', ishta: 'ishta devata seat karakamsha atmakaraka deity of the heart mahavidya tally extended reading devata map',
@@ -5043,7 +5044,7 @@ function tripatakiPane() {
 }
 
 // the panels by kind, so the menu stays short; a panel no group names goes to the last one
-const JY_GROUPS = [['Chart & strength', ['sudarsana', 'ashtaka', 'shadbala', 'yogas', 'doshas', 'natures', 'argala', 'arudha']], ['Points', ['points', 'sahams', 'release']], ['Wheels & grids', ['sbc', 'kota', 'trident', 'directions', 'chakra']], ['Vargas & systems', ['vpair', 'cooc', 'ayanamsa', 'tally']], ['Time & birth day', ['panchanga', 'saturn', 'tripataki', 'varsha', 'tithipravesha', 'kalachakra', 'adhana', 'ayurdaya']]];
+const JY_GROUPS = [['Chart & strength', ['sudarsana', 'ashtaka', 'shadbala', 'yogas', 'doshas', 'natures', 'argala', 'arudha']], ['Points', ['points', 'sahams', 'release', 'hold']], ['Wheels & grids', ['sbc', 'kota', 'trident', 'directions', 'chakra']], ['Vargas & systems', ['vpair', 'cooc', 'ayanamsa', 'tally']], ['Time & birth day', ['panchanga', 'saturn', 'tripataki', 'varsha', 'tithipravesha', 'kalachakra', 'adhana', 'ayurdaya']]];
 function jyGroups() { const all = JY_SUBS.map(x => x[0]), named = JY_GROUPS.flatMap(g => g[1]), G = JY_GROUPS.map(([n, l]) => [n, l.filter(k => all.includes(k))]); G[G.length - 1][1].push(...all.filter(k => !named.includes(k))); return G; }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-jgroup]'); if (!t) return; const k = t.dataset.jgroup, g = jyGroups().find(x => x[1][0] === k); if (g && g[1].includes(S.jsub)) return; S.jsub = k; REFOCUS = KEEP = `[data-jgroup="${k}"]`; render(); });
 function jyotishPane(L) {
@@ -7037,6 +7038,38 @@ function releasePane() {
   return box('Release markers', h);
 }
 JY_SUBS.push(['release', 'Release markers']); JY_EXTRA.release = releasePane;
+// ---------- Whose you are: six questions about the deity who claims a chart, asked in the Shakta way. This page's own test, not a classical one ----------
+// how often a yes comes up: 20,000 made-up births, 1950 to 2010, with the rules as below
+const HOLD_RATE = { touch: 40, road: 28, soul: 26, gives: 46, now: 20 };
+function holdPhala(g) { // ishta and kashta, as under Shadbala
+  const o = shadbala().out[g], u = o.uchcha, c = g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : o.cheshta;
+  return [Math.sqrt(u * c), Math.sqrt((60 - u) * (60 - c))];
+}
+const holdNm = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : id === 'lilith_mean' ? 'the mean Black Moon' : nm(id);
+function holdRead() {
+  const d9 = id => E.varga(NAT[id].sid, 9).sign, ak = atmaOf(), kk = d9(ak), seat = (kk + 11) % 12, occ = JY_PL.filter(id => d9(id) === seat), co = { 10: 'node_true', 7: 'snode_true' }[seat];
+  const who = occ.length ? occ : [RULER[seat]].concat(co ? [co] : []), l5 = v5Lord(5), l9 = v5Lord(9), { md, ad } = currentDasha(S.date), run = [md, ad].filter(Boolean).map(p => lordId(p.lord)), up = s => s[0].toUpperCase() + s.slice(1);
+  const read = id => {
+    const same = id === ak, how = same ? 'is the soul planet itself' : v5Sgn(id) === v5Sgn(ak) ? 'stands with it' : v5Asp(id, ak) ? 'aspects it' : v5Asp(ak, id) ? 'is aspected by it' : '';
+    const h = v5H(id), roads = [[5, 9].includes(h) && `in the ${ord(h)}, the house of ${h === 5 ? 'mantra and worship' : 'grace and the teacher'}`, v5H(l5) === 9 && `the 5th lord, ${holdNm(l5)}, is in the 9th`, v5H(l9) === 5 && `the 9th lord, ${holdNm(l9)}, is in the 5th`].filter(Boolean);
+    const lag = d9('asc'), st = [...new Set([id, 'lilith_mean'])].filter(p => NAT[p]).flatMap(p => [d9(p) === lag && `${holdNm(p)} on the rising sign of D9`, p !== ak && d9(p) === kk && `${holdNm(p)} with the soul planet in D9`].filter(Boolean));
+    const g = SB_G.includes(id) ? id : RULER[v5Sgn(id)], [gi, wi] = holdPhala(g);
+    return { id, touch: [!!how, how ? `${holdNm(id)} ${how}` : `${holdNm(id)} neither stands with ${holdNm(ak)} nor shares an aspect with it`], road: [roads.length > 0, roads.length ? roads.join('; ') : `in the ${ord(h)}, and the 5th and 9th lords are not in each other's houses`], soul: [st.length > 0, st.length ? st.join('; ') : 'neither on the rising sign of D9 nor with the soul planet there'], gives: [gi > wi, `${g === id ? '' : `through ${holdNm(g)}, lord of the sign: `}gives ${gi.toFixed(0)}, withholds ${wi.toFixed(0)}`], now: [run.includes(id), run.includes(id) ? `rules the running ${run[0] === id && run[1] === id ? 'main period and sub-period' : run[0] === id ? 'main period' : 'sub-period'}` : `the running periods are ${[md, ad].filter(Boolean).map(p => p.lord).join(' and ')}`] };
+  };
+  return { ak, seat, kk, occ, list: who.map(read), up };
+}
+function holdPane() {
+  if (tu()) return jyNeedTime('Whose you are');
+  const R = holdRead(), Q = [['touch', 'Does the soul planet touch this deity?'], ['road', 'Is there a road between them?'], ['soul', 'Does the deity stand in the soul\'s chart?'], ['gives', 'Does the deity give?'], ['now', 'Is the deity active now?']], nmOf = id => lensOf(id) || holdNm(id);
+  let h = `<p class="lead">The old tests for release were written with the one who leaves the world in mind. A devotee asks something else: <strong>whose am I, and how am I held?</strong> These six questions ask that, about the bond as it is lived in this life.</p>`;
+  h += v5Need('<b>This test is new.</b> It was made for this page in 2026. No old text lays it out, though each piece of it is an ordinary rule of Jyotish. It says nothing of death or of what comes after.');
+  h += `<h4>1 · Who claims this chart?</h4><p>The soul planet is ${esc(holdNm(R.ak))}, in ${SIGNS[R.kk]} in the navamsha. The seat of the chosen deity is the 12th from there, ${SIGNS[R.seat]}. ${R.occ.length ? `It holds ${R.list.map(x => `<strong>${esc(nmOf(x.id))}</strong> (${esc(holdNm(x.id))})`).join(' and ')}.` : R.list.length > 1 ? `It is empty and has two lords, so there are two claims: ${R.list.map(x => `<strong>${esc(nmOf(x.id))}</strong> (${esc(holdNm(x.id))})`).join(' and ')}. The older rule takes the first; Jaimini's may take either.` : `It is empty, so its lord speaks for it: <strong>${esc(nmOf(R.list[0].id))}</strong> (${esc(holdNm(R.list[0].id))}).`}</p>`;
+  h += table(['Question', ...R.list.map(x => esc(nmOf(x.id))), 'Charts that say yes'], Q.map(([k, q], i) => tr([`<strong>${i + 2} · ${esc(q)}</strong>`, ...R.list.map(x => `${x[k][0] ? tag('yes', 'm') : tag('no', '')}<br><span class="small">${esc(R.up(x[k][1]))}.</span>`), `about ${HOLD_RATE[k]} in 100`])));
+  h += '<p class="small">The answers are not added up. A bond is not a score, and a no here does not mean refused.</p>';
+  h += GUESS_S('hold', 'Sidereal (Lahiri), whole signs; aspects by sign, with Rahu and Ketu aspecting only the 7th. 2: the planet is the soul planet, shares its sign, or either aspects the other. 3: the planet is in the 5th or 9th, or the 5th lord is in the 9th, or the 9th lord in the 5th. 4: the planet or the mean Black Moon is on the rising sign of D9 or with the soul planet there. 5: ishta phala against kashta phala; for Rahu and Ketu, those of the lord of their sign. 6: the planet rules the Vimshottari main period or sub-period on the date in the controls. When the soul planet is also the claimant, question 2 is a yes from the start and some of the others come more easily. The last column was counted on 20,000 made-up births between 1950 and 2010, with seven karakas and Jaimini\'s choice of lord, on one date; with the older lords each figure moves by a point at most.');
+  return box('Whose you are', h);
+}
+JY_SUBS.push(['hold', 'Whose you are']); JY_EXTRA.hold = holdPane;
 // ---------- Functional natures for the lagna (Laghu Parashari), and the ages at which grahas mature ----------
 function lpNature(id) {
   const o = v5Owns(id), has = l => o.some(h => l.includes(h)), good = jyIsBenefic(id, NAT, natElong()), hl = o.map(ord).join(' and ');
@@ -7672,6 +7705,7 @@ const PLAIN = {
   yogas: 'Lists the named planet patterns in this chart, and says why each one counts or does not.',
   argala: 'Shows who has a hand in each part of life, and who holds them back.',
   release: 'Lists the old signs of release from rebirth, one at a time, without adding them into a verdict.',
+  hold: 'Asks which deity claims this chart, and how close the two stand.',
   natures: 'Says which planets help and which trouble this rising sign, and at what age each one ripens.',
   panchanga: 'The five parts of the birth day in the Indian calendar.',
   shadbala: 'Measures how strong each planet is, by six tests.',

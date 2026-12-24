@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.12.0
+
+- New Jyotish panel, Whose you are: six questions about the deity who claims a chart, asked in the Shakta way. It is this page's own test and says so, gives no total, and shows how often each answer comes up in random charts.
+
 ## 1.11.0
 
 - Timing → Periods has a Hyleg & kadkhuda box: the length-of-life candidates of Ptolemy (Tetrabiblos III.10) and Dorotheus (Carmen Astrologicum III.1–2), tested in order with what passed or failed; the hyleg named with its place; the kadkhuda named with the reason it was chosen; and Valens's years arithmetic (the vital sector by rising times, the houseruler's span, the minimum scheme) shown line by line, beside the year tables of Valens and Lilly. A switch offers the two authors side by side. Hidden in public mode; needs the birth time. Shown as the texts' arithmetic only — no date of death is computed.

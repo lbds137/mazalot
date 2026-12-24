@@ -12,6 +12,7 @@ const PLAIN = {
   yogas: 'Lists the named planet patterns in this chart, and says why each one counts or does not.',
   argala: 'Shows who has a hand in each part of life, and who holds them back.',
   release: 'Lists the old signs of release from rebirth, one at a time, without adding them into a verdict.',
+  hold: 'Asks which deity claims this chart, and how close the two stand.',
   natures: 'Says which planets help and which trouble this rising sign, and at what age each one ripens.',
   panchanga: 'The five parts of the birth day in the Indian calendar.',
   shadbala: 'Measures how strong each planet is, by six tests.',
