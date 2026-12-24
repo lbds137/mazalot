@@ -12,7 +12,7 @@ function vargaTimes(n) {
   });
 }
 function vargaTimesHTML(n) {
-  const btn = `<div class="subnav" role="group" aria-label="Birth time check"><button type="button" class="chip ${V5.vtOpen ? 'on' : ''}" data-v5="vtOpen:${V5.vtOpen ? 0 : 1}" aria-pressed="${!!V5.vtOpen}">What if the birth time is off?</button></div>`;
+  const btn = `<div class="subnav" role="group" aria-label="Birth time check"><button type="button" class="chip ${V5.vtOpen ? 'on' : ''}" id="vtopen" data-v5="vtOpen:${V5.vtOpen ? 0 : 1}" aria-pressed="${!!V5.vtOpen}">What if the birth time is off?</button></div>`;
   if (!V5.vtOpen) return btn;
   const f = s => { const a = Math.round(Math.abs(s)); return (s < 0 ? '−' : '+') + (a >= 60 ? `${Math.floor(a / 60)}m ${String(a % 60).padStart(2, '0')}s` : `${a}s`); }, R = vargaTimes(n);
   return btn + `<p class="small">Each row is one rising sign of D${n}, with how far the birth time would have to move to reach it and the house every point then falls in. The highlighted row is the chart as entered.</p>` + table(['Rising', 'From', 'To', 'Houses'], R.map(r => tr([`<strong>${SIGNS[r.sign]}</strong>`, f(r.a), f(r.b), `<span class="small">${r.H.map((l, i) => l.length ? `<b>${i + 1}</b> ${l.map(id => esc(nm(id).replace(/ \(.*\)/, ''))).join(', ')}` : '').filter(Boolean).join(' · ')}</span>`], r.now ? 'class="cur"' : ''))) + `<p class="tiny">Goes to ten minutes or ${VT_ROWS} signs either way, whichever comes first. Each row is worked out for the middle of its window, so the Moon's own movement is included.</p>`;

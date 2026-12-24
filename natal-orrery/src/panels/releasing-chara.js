@@ -4,7 +4,7 @@ const tmSave = () => store.set('tm', TM);
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-tmset]'); if (!t) return;
   const [k, v] = t.dataset.tmset.split(':'); if (!(k in TM)) return;
-  TM[k] = typeof TM[k] === 'number' ? +v : (TM[k] === v && k === 'zrOpen' ? '' : v); tmSave(); render();
+  TM[k] = typeof TM[k] === 'number' ? +v : (TM[k] === v && k === 'zrOpen' ? '' : v); tmSave(); REFOCUS = KEEP = `${t.closest('.pane') ? '.pane ' : ''}${t.id ? '#' + t.id : `[data-tmset="${t.dataset.tmset}"]`}`; render();
 });
 const tmChips = (k, opts) => opts.map(([v, lab]) => `<button type="button" class="chip ${String(TM[k]) === String(v) ? 'on' : ''}" data-tmset="${k}:${v}" aria-pressed="${String(TM[k]) === String(v)}">${lab}</button>`).join('');
 const ZR_YEARS = [15, 8, 20, 25, 19, 20, 8, 15, 12, 27, 30, 12];

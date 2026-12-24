@@ -12,7 +12,7 @@ const SUM_LINES = [
   { panel: 'Inspector', tab: 'inspect', pick: r => sumKV(r, 'Atmakaraka') },
   { panel: 'Inspector', tab: 'inspect', pick: r => sumKV(r, 'Birth star') },
   { panel: 'Inspector', tab: 'inspect', pick: r => sumKV(r, 'Birth Nitya') || sumKV(r, 'Birth tithi') },
-  { panel: 'Timing', tab: 'timing', pick: r => sumCitem(r, '4 · Profections') },
+  { panel: 'Timing', tab: 'timing', part: 'now', pick: r => sumCitem(r, '4 · Profections') },
   { panel: 'Gana counts', tab: 'yours', sub: ['ysub', 'gana'], adv: 1, pick: r => sumKV(r, /count/) },
   { panel: 'Ishta-devata seat', tab: 'yours', sub: ['ysub', 'ishta'], adv: 1, pick: r => sumSel(r, '.seatsum', '') },
   { panel: 'Transit flags', tab: 'yours', sub: ['ysub', 'flags'], adv: 1, pick: r => sumSel(r, '.youhere', '') },
@@ -58,5 +58,5 @@ function summaryPane(L) {
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-sumgo]'); if (!b) return;
   const e = SUM_LINES[+b.dataset.sumgo]; if (!e) return;
-  findGo({ go: [['data-tab', e.tab]].concat(e.sub ? [[{ ysub: 'data-ysub', jsub: 'data-jsub', wsub: 'data-wsub' }[e.sub[0]], e.sub[1]]] : []), adv: e.adv });
+  findGo({ go: [['data-tab', e.tab]].concat(e.sub ? [[{ ysub: 'data-ysub', jsub: 'data-jsub', wsub: 'data-wsub' }[e.sub[0]], e.sub[1]]] : e.part ? [['data-tgroup', e.part]] : []), adv: e.adv });
 });

@@ -193,7 +193,7 @@ function houseCard(n, L) {
 function aspectCard(a, L) {
   if (LAYERS[L.name] && LAYERS[L.name].n) { const x = (L.aspects || []).find(y => y.a === a[0] && y.b === a[1] && y.type === a[2]); if (x) return box(`${x.glyph} ${esc(nm(x.a))} ${x.type} ${esc(nm(x.b))}`, `<p class="mono small muted">by sign in the ${L.name}: ${SIGNS[x.sa]}${x.sa === x.sb ? '' : ' and ' + SIGNS[x.sb]}</p>`); }
   const nat = ['tropical', 'sidereal'].includes(L.name) ? NATAL_ASPECTS.find(x => (x.p1 === a[0] && x.p2 === a[1]) || (x.id === a[0])) : null;
-  if (nat) return box(`${nat.glyph} ${esc(nm(nat.p1))} ${nat.type} ${esc(nm(nat.p2))}`, `<p class="mono small muted">orb ${nat.orb}</p><p>${PL(nat.p1)[1]} and ${PL(nat.p2)[1]} ${(MN().asp || {})[nat.type] || ''}.</p>`);
+  if (nat) return box(`${nat.glyph} ${esc(nm(nat.p1))} ${nat.type} ${esc(nm(nat.p2))}`, `<p class="mono small muted">orb ${nat.orb}</p><p>${PL(nat.p1)[1]} and ${PL(nat.p2)[1]} ${aspSays(nat.type)}.</p>`);
   const x = (L.aspects || []).find(y => y.a === a[0] && y.b === a[1] && y.type === a[2]);
   if (x) return box(`${x.glyph} ${esc(x.a.slice(2) ? nm(x.aid || x.a) : x.a)} ${x.type} natal ${esc(nm(x.b))}`, `<p class="mono small muted">orb ${x.orbStr || orbFmt(x.orb)}</p>`);
   return overview(L);

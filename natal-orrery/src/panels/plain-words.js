@@ -62,8 +62,8 @@ const PLAIN_TAB = {
   alfonsine: 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.',
   reading: 'Puts the chart into sentences.'
 };
-const PLAIN_TIMING = { now: 'Shows what is running now and what changes next.', periods: 'Lists the chapters of life, by six ways of dividing it, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
-const withPlainTab = (html, k) => { const t = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k]; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
+const PLAIN_TIMING = { now: () => S.advanced ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => S.advanced ? 'Lists the chapters of life, by several ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
+const withPlainTab = (html, k) => { const p = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k], t = typeof p === 'function' ? p() : p; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
 // ---------- pins: a star on each panel, and a row of the starred ones above the tabs that have panels ----------
 const PIN_TABS = { jyotish: [() => JY_SUBS, 'jsub'], yours: [() => YL_SUBS, 'ysub'], pro: [() => PRO_SUBS, null], world: [() => WS_SUBS, null], timing: [() => timingGroups(), null] };
 let PINS = store.get('pins', []); if (!Array.isArray(PINS)) PINS = [];

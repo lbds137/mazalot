@@ -8,7 +8,7 @@ const FIND_TOPICS = {
   synastry: 'synastry partner relationship compatibility composite atmakaraka darakaraka ak dk angle locks yoni koota',
   threads: 'lilith black moon serpent nodes rahu ketu mind and time saturn moon sade sati stars mansions nakshatra lunar mansion linked behenian parans eclipses',
   alfonsine: 'alfonsine tables fixed stars constellations parans star hits',
-  timing: 'dasha vimshottari yogini zodiacal releasing chara dasha firdaria profections muhurta tara bala chandrabala planetary hours progressed moon solar arc time lords scrubber transits graphical ephemeris crossings retrograde loops',
+  timing: 'dasha vimshottari profections muhurta tara bala chandrabala planetary hours solar arc scrubber transits',
   jyotish: 'jyotish vedic indian astrology',
   yours: 'your layer personal',
   pro: 'pro math technical',
@@ -38,7 +38,7 @@ function findIndex() {
   TABS.forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], ADV_TABS.includes(k)));
   const subs = [['jyotish', 'data-jsub', JY_SUBS], ['yours', 'data-ysub', YL_SUBS], ['world', 'data-wsub', WS_SUBS], ['pro', 'data-pro', PRO_SUBS.map(([k, v]) => ['sub:' + k, v])], ['alfonsine', 'data-alfsub', [['hits', 'Chart hits'], ['parans', 'Parans'], ['stars', 'Stars'], ['consts', '48 Constellations']]], ['reading', 'data-rsub', [['chart', 'This chart'], ['all', 'Across all charts']]]];
   subs.forEach(([tab, attr, list]) => list.forEach(([k, v]) => add(v, tabLab[tab], FIND_TOPICS[k.replace('sub:', '')], [['data-tab', tab], [attr, k]], ADV_TABS.includes(tab))));
-  [['now', 'Now: time lords and the next changes', 'scrubber sky phase day ruler hour'], ['periods', 'Periods', 'vimshottari yogini zodiacal releasing chara firdaria profections dasha tree'], ['moon', 'Moon & hours', 'moon calendar void of course planetary hours muhurta tara bala choosing a night'], ['slow', 'Slow sky', 'graphical ephemeris progressed moon']].forEach(([k, n, kw]) => add(n, 'Timing', kw, [['data-tab', 'timing'], ['data-tgroup', k]], k === 'slow'));
+  [['now', 'Now', 'scrubber sky phase day ruler hour profections'], ['now', 'Time lords and the next changes', 'timeline all period systems', true], ['periods', 'Periods', 'vimshottari dasha tree'], ['periods', 'More period systems', 'yogini zodiacal releasing chara dasha firdaria profections', true], ['moon', 'Moon & hours', 'moon calendar void of course planetary hours muhurta tara bala choosing a night'], ['slow', 'Slow sky', 'graphical ephemeris progressed moon crossings retrograde loops', true]].forEach(([k, n, kw, adv]) => add(n, 'Timing', kw, [['data-tab', 'timing'], ['data-tgroup', k]], !!adv));
   Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], !!l.n); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;

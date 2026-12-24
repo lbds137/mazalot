@@ -57,7 +57,9 @@ function elementHTML(e, L) {
 }
 // interactions
 const ASPN = { Conjunction: 'conjunct', Opposition: 'opposite', Square: 'square', Trine: 'trine', Sextile: 'sextile', Quincunx: 'quincunx' };
-function aspectSentence(a, pa, pb, prefix) { const M = MN(); return `${prefix || ''}${esc(nm(pa))} ${ASPN[a.type] || a.type.toLowerCase()} ${esc(nm(pb))} (${a.orbStr || orbFmt(a.orb)}): ${PL(pa)[1]} and ${PL(pb)[1]} ${(M.asp || {})[a.type] || ''}.`; }
+// what an aspect does, or for a minor one without a reading, how far apart the two stand
+const aspSays = type => (MN().asp || {})[type] || `stand ${(ASP_ALL.find(x => x[0] === type) || [0, 0])[1]}° apart, a minor aspect`;
+function aspectSentence(a, pa, pb, prefix) { return `${prefix || ''}${esc(nm(pa))} ${ASPN[a.type] || a.type.toLowerCase()} ${esc(nm(pb))} (${a.orbStr || orbFmt(a.orb)}): ${PL(pa)[1]} and ${PL(pb)[1]} ${aspSays(a.type)}.`; }
 function drishti(L, els) {
   const res = [], byHouse = {}; els.forEach(e => { (byHouse[e.house] = byHouse[e.house] || []).push(e); });
   const SPEC = { mars: [4, 7, 8], jupiter: [5, 7, 9], saturn: [3, 7, 10] };
@@ -80,7 +82,7 @@ function interactions(L, els) {
   const name = L.name, n = LAYERS[name].n, M = MN(); let h = '';
   if (name === 'tropical') {
     h += figuresReadingHTML(L);
-    h += ul(NATAL_ASPECTS.filter(a => (S.all || (natalIds().includes(a.p1) && natalIds().includes(a.p2)))).map(a => `<a href="#" data-natasp="${a.id}"><strong>${esc(nm(a.p1))} ${ASPN[a.type] || a.type} ${esc(nm(a.p2))}</strong></a> <span class="mono tiny">${a.orb}</span><br><span class="small">${R(a.desc)} ${PL(a.p1)[1]} and ${PL(a.p2)[1]} ${(M.asp || {})[a.type] || ''}.</span>`));
+    h += ul(NATAL_ASPECTS.filter(a => (S.all || (natalIds().includes(a.p1) && natalIds().includes(a.p2)))).map(a => `<a href="#" data-natasp="${a.id}"><strong>${esc(nm(a.p1))} ${ASPN[a.type] || a.type} ${esc(nm(a.p2))}</strong></a> <span class="mono tiny">${a.orb}</span><br><span class="small">${R(a.desc)} ${PL(a.p1)[1]} and ${PL(a.p2)[1]} ${aspSays(a.type)}.</span>`));
   } else if (name === 'sidereal' || n) {
     const cj = conjGroups(els), dr = drishti(L, els);
     if (name === 'sidereal') h += figuresReadingHTML(L);
@@ -143,8 +145,8 @@ function timingExtras(L) {
   return h;
 }
 function chartReading(L) {
-  const name = L.name, els = elementsFor(L), note = noteOf(name);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(name);
+  const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   h += timingExtras(L);
   h += galReadingBox(L);
   h += box('Every element in this chart', `<p class="small muted">Select a name to see it on the chart.</p>` + els.map(e => elementHTML(e, L)).join(''));
