@@ -196,16 +196,17 @@ test('the hyleg arithmetic reproduces Valens, and the prenatal syzygy carries th
   const got = await page.evaluate(() => {
     const wrap = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
     const C = T.hylegCalc(), s = T.E.prenatalSyzygy(T.BIRTH.date);
-    return { ded: T.hyYr(T.hySpan(76, 35)), rows: C.rows.length, okKeys: C.rows.filter(r => r.ok).map(r => r.key), pick: C.ptPick && C.ptPick.key, kadh: C.ptKadh && C.ptKadh.g, doPick: C.doPick && C.doPick.key, doKadh: C.doKadh && C.doKadh.g, sector: +C.vPt.sector.toFixed(2), lines: C.vPt.lines.length, hrSpan: +C.vPt.hrSpan.toFixed(3), min: C.vPt.minTotal, noHrOk: C.vPt.noHr === (!C.vPt.configured && ![1, 10].includes(T.NAT[C.vPt.hr].placH)), lesserOk: C.vPt.noHr ? C.vPt.lesser === C.vPt.sector : Math.abs(C.vPt.lesser - Math.min(C.vPt.span, C.vPt.sector)) < 1e-9, gNew: s.lastNew ? wrap(s.lastNew.sun, s.lastNew.moon) : 999, gFull: s.lastFull ? Math.abs(wrap(s.lastFull.sun, s.lastFull.moon) - 180) : 999, gap: s.lastNew && s.lastFull ? Math.abs(s.lastNew.date - s.lastFull.date) / 864e5 : 999, matches: s.lastNew && s.lastFull ? Math.abs(wrap(s.lon, (s.full ? s.lastFull : s.lastNew).lon)) < 0.05 : false, doSector: +C.vDo.sector.toFixed(2) };
+    return { ded: T.hyYr(T.hySpan(76, 35)), rows: C.rows.length, okKeys: C.rows.filter(r => r.ok).map(r => r.key), pick: C.ptPick && C.ptPick.key, kadh: C.ptKadh && C.ptKadh.g, doPick: C.doPick && C.doPick.key, doKadh: C.doKadh && C.doKadh.g, domIds: C.domIds, lines: C.vPt.lines.length, min: C.vDo.minTotal, vPt: { hr: C.vPt.hr, noHr: C.vPt.noHr, hrSpan: +C.vPt.hrSpan.toFixed(2), sector: +C.vPt.sector.toFixed(2), lesser: +C.vPt.lesser.toFixed(2) }, vDo: { hr: C.vDo.hr, noHr: C.vDo.noHr, sector: +C.vDo.sector.toFixed(2) }, gNew: s.lastNew ? wrap(s.lastNew.sun, s.lastNew.moon) : 999, gFull: s.lastFull ? Math.abs(wrap(s.lastFull.sun, s.lastFull.moon) - 180) : 999, gap: s.lastNew && s.lastFull ? Math.abs(s.lastNew.date - s.lastFull.date) / 864e5 : 999, matches: s.lastNew && s.lastFull ? Math.abs(wrap(s.lon, (s.full ? s.lastFull : s.lastNew).lon)) < 0.05 : false };
   });
   expect(got.ded, 'Valens III.3: a 76-year maximum, 35° from the angle').toBe('61y 2m 20d');
-  expect(got.rows).toBeGreaterThanOrEqual(4); expect(got.okKeys, 'exactly one accepted candidate, the one taken').toEqual([got.pick]); expect(got.kadh).toBeTruthy();
-  expect(got.doPick).toBeTruthy(); expect(got.doKadh).toBeTruthy();
-  expect(got.sector).toBeGreaterThan(60); expect(got.sector).toBeLessThan(130); expect(got.lines).toBeGreaterThanOrEqual(1);
-  expect(got.doSector).toBeGreaterThan(60); expect(got.doSector).toBeLessThan(130);
-  expect(got.hrSpan).toBeGreaterThan(0); expect(got.min).toBeGreaterThan(0);
-  expect(got.noHrOk, 'the no-houseruler rule tracks configuration and angularity').toBe(true);
-  expect(got.lesserOk, 'the governing span tracks the houseruler rule').toBe(true);
+  expect(got.rows).toBeGreaterThanOrEqual(4); expect(got.okKeys, 'exactly one accepted candidate, the one taken').toEqual([got.pick]);
+  expect(got.pick, 'the Sun is the hyleg on this chart').toBe('lum2'); expect(got.kadh, 'its own kadkhuda').toBe('sun');
+  expect(got.doPick, 'the ascendent term degrees under Dorotheus').toBe('term'); expect(got.doKadh, 'witnessed by Jupiter').toBe('jupiter');
+  expect(got.domIds, 'the lights never stand for the domination').toEqual(['mercury', 'jupiter', 'mars', 'venus', 'saturn']);
+  expect(got.lines).toBeGreaterThanOrEqual(1); expect(got.min).toBeCloseTo(65.19, 2);
+  expect(got.vPt.hr).toBe('jupiter'); expect(got.vPt.noHr, 'the turned-away houseruler is set aside on this chart').toBe(true);
+  expect(got.vPt.hrSpan).toBeCloseTo(69.13, 2); expect(got.vPt.sector).toBeCloseTo(108.55, 2); expect(got.vPt.lesser).toBeCloseTo(108.55, 2);
+  expect(got.vDo.hr).toBe('saturn'); expect(got.vDo.noHr).toBe(true); expect(got.vDo.sector).toBeCloseTo(109, 2);
   expect(got.gNew, 'last new moon: Sun and Moon together to 0.05°').toBeLessThan(0.05);
   expect(got.gFull, 'last full moon: Sun and Moon opposed to 0.05°').toBeLessThan(0.05);
   expect(got.gap, 'the last new and full moons are about half a lunation apart').toBeGreaterThan(12); expect(got.gap).toBeLessThan(18);
@@ -238,4 +239,47 @@ test('the hyleg box renders its no-candidate note when the walk qualifies nothin
     return T.hylegPane();
   });
   expect(txt, 'the pane survives a candidate walk with no qualifier').toContain('No candidate qualified');
+});
+
+test('the hyleg walks on forced charts: the lights never dominate, the both-lights rule names its winner, the houseruler rules hold', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const clear = () => { for (const k of Object.keys(T.JY_CACHE)) if (k.startsWith('hyleg|')) delete T.JY_CACHE[k]; };
+    // a poison sets the derived house fields with the longitude, or the walk reads stale houses
+    const put = (id, lon) => { const c = T.E.houseCusps(T.BIRTH.date, T.BIRTH.lat, T.BIRTH.lng); T.NAT[id].trop = T.E.norm(lon); T.NAT[id].placH = T.E.houseOf(T.NAT[id].trop, c); T.NAT[id].wsH = ((Math.floor(T.NAT[id].trop / 30) - Math.floor(T.NAT.asc.trop / 30)) % 12 + 12) % 12 + 1; };
+    const asc = T.NAT.asc.trop, ascS = Math.floor(asc / 30), out = {};
+    // a day chart where only the Sun stands in a prorogative place (the 11th sign, at a degree whose term lord is no light); the Moon parked in the 3rd sign, which is no place
+    const sunDeg = [15, 5, 25, 8, 22].map(d => ((ascS + 10) * 30 + d) % 360).find(lon => { const t = T.EGYPT_TERMS[Math.floor(lon / 30) % 12].find(x => T.E.norm(lon) % 30 < x[1])[0]; return t !== 'sun' && t !== 'moon'; });
+    put('sun', sunDeg); put('moon', (ascS + 2) * 30 + 15);
+    clear(); let C = T.hylegCalc();
+    const hr = C.vPt.hr;
+    out.a = { day: C.day, pick: C.ptPick.key, lum1ok: C.rows[0].ok, planetok: C.rows.find(r => r.key === 'planet').ok, domIds: C.domIds, hr };
+    // both lights in places, the Moon better placed on the mid-heaven: the both-lights rule decides and its winner's row says so
+    put('moon', (ascS + 9) * 30 + 15);
+    clear(); C = T.hylegCalc();
+    out.b = { pick: C.ptPick.key, lum1: C.rows.find(r => r.key === 'lum1').why, lum2: C.rows.find(r => r.key === 'lum2').why };
+    // the houseruler poisoned into the descendant: no houseruler even configured (III.1), the sector governs
+    put('moon', (ascS + 2) * 30 + 15); put(hr, asc + 180 + 5);
+    clear(); C = T.hylegCalc();
+    out.c = { placH: T.NAT[hr].placH, noHr: C.vPt.noHr, pane: T.hylegPane().includes('lacks a houseruler') };
+    // the same houseruler at the mid-heaven: turned away but favored, so the full undiminished span (III.3); the ascendent sign would always configure with a light standing in one of the places, since the places are the ascendent's aspects
+    put(hr, T.NAT.mc.trop + 5);
+    clear(); C = T.hylegCalc();
+    out.d = { placH: T.NAT[hr].placH, configured: C.vPt.configured, favorable: C.vPt.hrFavorable, noHr: C.vPt.noHr, undiminished: C.vPt.span > C.vPt.hrSpan, paneInMc: T.hylegPane().includes('standing in the mid-heaven') };
+    return out;
+  });
+  expect(got.a.day, 'the poisoned chart is a day chart').toBe(true);
+  expect(got.a.pick, 'the Sun stays the lum1 candidate, never "a dominating planet"').toBe('lum1');
+  expect(got.a.lum1ok).toBe(true); expect(got.a.planetok).toBe(false);
+  expect(got.a.domIds.every(g => g !== 'sun' && g !== 'moon'), 'the lights are out of the domination').toBe(true);
+  expect(got.b.pick, 'the both-lights rule decides').toBe('both');
+  expect(got.b.lum2, 'the winner says it was taken under the rule').toContain('taken under the both-lights rule');
+  expect(got.b.lum1, 'the loser names the better place').toContain('stands in the better place');
+  expect(got.c.placH, 'the poison landed in the descendant').toBe(7);
+  expect(got.c.noHr, 'no houseruler in the descendant (III.1)').toBe(true);
+  expect(got.c.pane, 'the pane says the nativity lacks a houseruler').toBe(true);
+  expect(got.d.placH, 'the poison landed at the mid-heaven').toBe(10);
+  expect(got.d.configured).toBe(false); expect(got.d.favorable).toBe(true); expect(got.d.noHr).toBe(false);
+  expect(got.d.undiminished, 'the span is full: no deduction for the turned-away but favored ruler (III.3)').toBe(true);
+  expect(got.d.paneInMc, 'the pane names the mid-heaven as the favored place').toBe(true);
 });
