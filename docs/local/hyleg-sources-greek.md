@@ -1,4 +1,4 @@
-All items below were read in raw downloaded text unless marked otherwise. Working copies are in /tmp/claude-1000/s/066727641856/scratchpad/hyl/.
+All items below were read in raw downloaded text unless marked otherwise.
 
 **PTOLEMY, Tetr. III.10** (Robbins; whole chapter read; III.2 by search only)
 URL: http://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ptolemy/Tetrabiblos/3B*.html (III.2 is in 3A*.html)

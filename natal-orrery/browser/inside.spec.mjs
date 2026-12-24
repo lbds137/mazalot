@@ -191,18 +191,51 @@ test('the Moon is void from her last exact aspect until she changes sign', async
   for (const v of got) { expect(v.end).toBeLessThan(0.05); expect(v.start).toBeLessThan(0.05); expect(v.inside).toBeGreaterThan(0.05); expect(v.sign).toBe(true); expect(v.hours).toBeGreaterThanOrEqual(0); }
 });
 
-test('the hyleg arithmetic reproduces Valens, and the phase-crossing syzygy agrees with the page syzygy', async ({ page }) => {
+test('the hyleg arithmetic reproduces Valens, and the prenatal syzygy carries the last new and full moons', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
   const got = await page.evaluate(() => {
     const wrap = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
-    const C = T.hylegCalc(), s = T.E.prenatalSyzygy(T.BIRTH.date), mine = T.hySyzygy(s.full);
-    return { ded: T.hyYr(T.hySpan(76, 35)), rows: C.rows.length, pick: C.ptPick && C.ptPick.key, kadh: C.ptKadh && C.ptKadh.g, doPick: C.doPick && C.doPick.key, doKadh: C.doKadh && C.doKadh.g, sector: +C.vPt.sector.toFixed(2), lines: C.vPt.lines.length, hrSpan: +C.vPt.hrSpan.toFixed(3), min: C.vPt.minTotal, syErr: mine == null ? 999 : wrap(mine, s.lon), doSector: +C.vDo.sector.toFixed(2) };
+    const C = T.hylegCalc(), s = T.E.prenatalSyzygy(T.BIRTH.date);
+    return { ded: T.hyYr(T.hySpan(76, 35)), rows: C.rows.length, okKeys: C.rows.filter(r => r.ok).map(r => r.key), pick: C.ptPick && C.ptPick.key, kadh: C.ptKadh && C.ptKadh.g, doPick: C.doPick && C.doPick.key, doKadh: C.doKadh && C.doKadh.g, sector: +C.vPt.sector.toFixed(2), lines: C.vPt.lines.length, hrSpan: +C.vPt.hrSpan.toFixed(3), min: C.vPt.minTotal, noHrOk: C.vPt.noHr === (!C.vPt.configured && ![1, 10].includes(T.NAT[C.vPt.hr].placH)), lesserOk: C.vPt.noHr ? C.vPt.lesser === C.vPt.sector : Math.abs(C.vPt.lesser - Math.min(C.vPt.span, C.vPt.sector)) < 1e-9, gNew: s.lastNew ? wrap(s.lastNew.sun, s.lastNew.moon) : 999, gFull: s.lastFull ? Math.abs(wrap(s.lastFull.sun, s.lastFull.moon) - 180) : 999, gap: s.lastNew && s.lastFull ? Math.abs(s.lastNew.date - s.lastFull.date) / 864e5 : 999, matches: s.lastNew && s.lastFull ? Math.abs(wrap(s.lon, (s.full ? s.lastFull : s.lastNew).lon)) < 0.05 : false, doSector: +C.vDo.sector.toFixed(2) };
   });
   expect(got.ded, 'Valens III.3: a 76-year maximum, 35° from the angle').toBe('61y 2m 20d');
-  expect(got.rows).toBeGreaterThanOrEqual(4); expect(got.pick).toBeTruthy(); expect(got.kadh).toBeTruthy();
+  expect(got.rows).toBeGreaterThanOrEqual(4); expect(got.okKeys, 'exactly one accepted candidate, the one taken').toEqual([got.pick]); expect(got.kadh).toBeTruthy();
   expect(got.doPick).toBeTruthy(); expect(got.doKadh).toBeTruthy();
   expect(got.sector).toBeGreaterThan(60); expect(got.sector).toBeLessThan(130); expect(got.lines).toBeGreaterThanOrEqual(1);
   expect(got.doSector).toBeGreaterThan(60); expect(got.doSector).toBeLessThan(130);
   expect(got.hrSpan).toBeGreaterThan(0); expect(got.min).toBeGreaterThan(0);
-  expect(got.syErr, 'phase-crossing syzygy vs the page syzygy').toBeLessThan(1.5);
+  expect(got.noHrOk, 'the no-houseruler rule tracks configuration and angularity').toBe(true);
+  expect(got.lesserOk, 'the governing span tracks the houseruler rule').toBe(true);
+  expect(got.gNew, 'last new moon: Sun and Moon together to 0.05°').toBeLessThan(0.05);
+  expect(got.gFull, 'last full moon: Sun and Moon opposed to 0.05°').toBeLessThan(0.05);
+  expect(got.gap, 'the last new and full moons are about half a lunation apart').toBeGreaterThan(12); expect(got.gap).toBeLessThan(18);
+  expect(got.matches, 'the prenatal syzygy is its matching quarter').toBe(true);
+});
+
+test('the hyleg place maps, the risen ascendent and the year carry follow the texts', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const asc = T.NAT.asc.trop, P = o => T.hyPlace(((Math.floor(asc / 30) + o) * 30 + 15) % 360, asc);
+    return { mc: P(9).name, eleventh: P(10).name, west: P(6).name, ninth: P(8).name, third: P(2).p, band: T.hyPlace(asc, asc).p, carry: T.hyYr(5 + 11 / 12 + 29.6 / 360), risen: T.doRisen(((asc - Math.min(10, (asc % 30) / 2)) % 360 + 360) % 360, asc), below: T.doRisen(((asc + Math.min(10, (30 - (asc % 30)) / 2)) % 360 + 360) % 360, asc), prevSign: T.doRisen(((Math.floor(asc / 30) + 11) * 30 + 15) % 360, asc) };
+  });
+  expect(got.mc).toBe('the mid-heaven'); expect(got.eleventh, 'the 11th sign from the ascendent is the eleventh place').toBe('the eleventh place, the Good Daemon');
+  expect(got.west).toBe('the occident'); expect(got.ninth).toBe('the ninth place, the God');
+  expect(got.third, 'the 3rd sign is not a prorogative place').toBe(99);
+  expect(got.band, 'the ascendent degree is in the 5°–25° band').toBe(1);
+  expect(got.carry, '30 days carry into months, 12 months into years').toBe('6y');
+  expect(got.risen, 'the risen part of the rising sign is above the earth').toBe(true);
+  expect(got.below, 'the part of the rising sign still to rise is below the earth').toBe(false);
+  expect(got.prevSign, 'the previous sign is not the ascendent').toBe(false);
+});
+
+test('the hyleg box renders its no-candidate note when the walk qualifies nothing', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const txt = await page.evaluate(() => {
+    T.hylegCalc(); // populate the memo entry that the poisoned render must read
+    const k = Object.keys(T.JY_CACHE).find(k => k.startsWith('hyleg|'));
+    if (k) T.JY_CACHE[k] = { ...T.JY_CACHE[k], doPick: undefined };
+    T.V5.hylegVar = 'dorotheus';
+    return T.hylegPane();
+  });
+  expect(txt, 'the pane survives a candidate walk with no qualifier').toContain('No candidate qualified');
 });

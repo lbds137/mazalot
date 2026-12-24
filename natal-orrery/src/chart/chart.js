@@ -123,13 +123,13 @@
     }
     return out;
   }
-  // The syzygy before birth: the last new or full moon before the moment, with the Sun's and Moon's longitudes then.
+  // The syzygy before birth: the last new or full moon before the moment, with the Sun's and Moon's longitudes then; lastNew and lastFull carry both kinds for the panels that need each.
   function prenatalSyzygy(date) {
-    let q = A.SearchMoonQuarter(A.MakeTime(new Date(date.getTime() - 40 * 864e5))), best = null;
-    for (let i = 0; i < 8 && q.time.date < date; i++) { if (q.quarter === 0 || q.quarter === 2) best = q; q = A.NextMoonQuarter(q); }
+    let q = A.SearchMoonQuarter(A.MakeTime(new Date(date.getTime() - 40 * 864e5))), best = null, lastNew = null, lastFull = null;
+    for (let i = 0; i < 8 && q.time.date < date; i++) { if (q.quarter === 0 || q.quarter === 2) { best = q; if (q.quarter === 0) lastNew = q; else lastFull = q; } q = A.NextMoonQuarter(q); }
     if (!best) return null;
-    const tt = best.time, sun = lon('Sun', tt), moon = lon('Moon', tt);
-    return { date: tt.date, full: best.quarter === 2, sun, moon, lon: moon };
+    const tt = best.time, sun = lon('Sun', tt), moon = lon('Moon', tt), qd = q => ({ date: q.time.date, sun: lon('Sun', q.time), moon: lon('Moon', q.time), lon: lon('Moon', q.time) });
+    return { date: tt.date, full: best.quarter === 2, sun, moon, lon: moon, lastNew: lastNew && qd(lastNew), lastFull: lastFull && qd(lastFull) };
   }
   // The last solar and the last lunar eclipse before the moment, from Astronomy Engine's eclipse searches.
   function prenatalEclipses(date) {
