@@ -261,9 +261,8 @@ document.addEventListener('input', ev => {
     if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     else {
       const wz = document.querySelector('.wzoom');
-      // With the time unknown the diamond pane holds a note, not a chart.
-      const showsChart = !(S.view === 'diamond' && tu());
-      if (wz && showsChart) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
+      // With the time unknown, or on a layer with no rising sign, the diamond pane holds a note, not a chart — the same guard as chartView.
+      if (wz && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
     }
     return;
   }
@@ -271,7 +270,7 @@ document.addEventListener('input', ev => {
     S.rectSec = parseInt(ev.target.value, 10) || 0;
     recomputeRectified();
     const wz = document.querySelector('.wzoom');
-    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && tu())) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
     else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     return;
   }

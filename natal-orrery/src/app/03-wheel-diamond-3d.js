@@ -441,8 +441,8 @@ function diamondSVG(L) {
   const ring = ['transits', 'progressed', 'solararc'].includes(L.name) ? L.outer : L.inner;
   const vedicFrame = L.name === 'sidereal' || !!LAYERS[L.name].n;
   const lagSign = lagnaSign(L);
-  // no lagna reaches here live: the zoom-pane redraw (05-chrome-form-boot.js:266, :274) checks only tu(), so an untimed-partner composite on the diamond lands here — say so instead of drawing Aries as house 1
-  if (lagSign == null) { const t = noLagnaText(L), c = t.indexOf(';'), l1 = c > 0 ? t.slice(0, c + 1) : t, l2 = c > 0 ? t.slice(c + 1).trim() + ' Use the wheel.' : 'Use the wheel.'; return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart: ${t} Use the wheel." xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)"><text x="${W / 2}" y="${W / 2 - 10}" text-anchor="middle" font-size="16" fill="var(--text)">${l1}</text><text x="${W / 2}" y="${W / 2 + 14}" text-anchor="middle" font-size="16" fill="var(--text)">${l2}</text></svg>`; }
+  // no live path reaches here: chartView and the scrub/rectrng zoom-pane redraws hold the diamond note with the same (tu() || L.asc == null) guard — this placeholder is a backstop, and it says so instead of drawing Aries as house 1
+  if (lagSign == null) { const [l1, t] = noLagnaText(L); return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart: ${t} Use the wheel." xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)"><text x="${W / 2}" y="${W / 2 - 10}" text-anchor="middle" font-size="16" fill="var(--text)">${l1}</text><text x="${W / 2}" y="${W / 2 + 14}" text-anchor="middle" font-size="16" fill="var(--text)">Use the wheel.</text></svg>`; }
   const T = threadIds();
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(x => x.num === S.station) : null;
   let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">${SERP_DEFS}<g transform="translate(${o} ${o})">`;
@@ -524,7 +524,7 @@ function canvas3DHTML(L) {
 function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
-  const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && (tu() || L.asc == null) ? `<p class="empty" role="note">${noLagnaText(L)}${tu() ? ' Use the wheel, or add the time with Edit.' : ' Use the wheel.'}</p>` : flatChartSVG(L));
+  const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && (tu() || L.asc == null) ? `<p class="empty" role="note">${noLagnaText(L)[1]}${tu() ? ' Use the wheel, or add the time with Edit.' : ' Use the wheel.'}</p>` : flatChartSVG(L));
   return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {

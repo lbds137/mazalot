@@ -176,10 +176,26 @@ test('the Persian panel scores four places when the syzygy search comes up empty
 
 test('the diamond drawn with no lagna says so instead of inventing Aries', async ({ page }) => {
   await openInside(page); await load(page, [ANN]); // a timed chart, so tu() is false and asc: null alone drives the guard
-  const svg = await page.evaluate(() => T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }));
-  expect(svg, 'the note names the wheel').toContain('Use the wheel');
-  expect(svg).toContain('aria-label="North Indian chart');
-  expect(svg, 'no invented house numbers or an undefined label').not.toContain('undefined');
+  const svgs = await page.evaluate(() => {
+    const out = { generic: T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }), composite: T.diamondSVG({ name: 'composite', whole: true, asc: null, inner: [] }) };
+    const was = T.CUR.time; T.CUR.time = null; // dies with this page; restored below anyway
+    out.untimed = T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] });
+    T.CUR.time = was;
+    return out;
+  });
+  const lines = svg => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
+  for (const [cause, svg] of Object.entries(svgs)) {
+    expect(lines(svg), `${cause}: the note is two lines`).toHaveLength(2);
+    for (const t of lines(svg)) expect(t.length, `${cause}: "${t}" fits the 720-wide box`).toBeLessThanOrEqual(60);
+    expect(svg, `${cause}: the note names the wheel`).toContain('Use the wheel');
+    expect(svg).toContain('aria-label="North Indian chart');
+    expect(svg, 'no invented house numbers or an undefined label').not.toContain('undefined');
+  }
+  expect(lines(svgs.generic).join(' '), 'the timed-chart cause is not worded as a composite').not.toContain('composite');
+  expect(lines(svgs.composite).join(' '), 'the composite cause names the other chart').toContain('One chart has no birth time');
+  expect(svgs.composite, 'the composite full sentence rides in the aria-label').toContain('this composite has none');
+  expect(lines(svgs.untimed).join(' '), 'the untimed cause names the birth time').toContain('No birth time');
+  expect(svgs.untimed, 'the untimed aria-label carries the full sentence').toContain('needs the birth time');
 });
 
 test('the orb settings narrow, hide, show and reset the natal aspects', async ({ page }) => {
