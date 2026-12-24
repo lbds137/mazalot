@@ -215,6 +215,8 @@
     const [c11, c12, c2, c3] = q.map(norm);
     return [asc, c2, c3, norm(mc + 180), norm(c11 + 180), norm(c12 + 180), norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12];
   }
+  // Inside the polar circles a system can give no cusp at all, or cusps that do not follow one another round the zodiac.
+  const cuspsInOrder = c => c.every(isFinite) && Math.abs(c.reduce((sum, x, i) => sum + norm(c[(i + 1) % 12] - x), 0) - 360) < 1e-6;
   function houseOf(l, cusps) { for (let h = 0; h < 12; h++) { const a = cusps[h], b = cusps[(h + 1) % 12]; if (norm(l - a) < norm(b - a)) return h + 1; } return 12; }
   const sign = l => SIGNS[Math.floor(norm(l) / 30)];
   const degIn = l => norm(l) % 30;
@@ -257,7 +259,7 @@
   function chart(date, lat, lng, opts = {}) {
     const t = time(date), ay = lahiri(t), ang = angles(t, lat, lng);
     let cusps = houseCusps(t, lat, lng), wholeSign = HSYS === 'whole', houseFallback = false;
-    if (cusps.some(c => !isFinite(c))) { wholeSign = houseFallback = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
+    if (!cuspsInOrder(cusps)) { wholeSign = houseFallback = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
     pts['North Node'] = { lon: nodeLon(t) };

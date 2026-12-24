@@ -123,6 +123,9 @@ check('example chart has the format and version the import reads', !!ex && ex.fo
 // one table of aspect colours, so the wheel, its legend and the trees cannot disagree (it finds a copy written as trine: 'var(...)' or a # colour)
 const aspTables = ownText.match(/\btrine: *['"`](?:var\(|#)/g) || [];
 check('the aspect colours are defined once, for the wheel, its legend and the trees', aspTables.length === 1, aspTables.length + ' tables');
+// the wheel's legend has one entry for the square and the opposition, drawn in the square's colour
+const aspCol = n => (new RegExp('const ASP_COLOR = \\{[^}]*\\b' + n + ": '([^']+)'").exec(page) || [])[1];
+check('the square and the opposition share the one colour their legend entry shows', !!aspCol('Square') && aspCol('Square') === aspCol('Opposition'), aspCol('Square') + ', ' + aspCol('Opposition'));
 
 // (l) every inline script parses: src/ is joined into one script, so a syntax error in any file leaves the page blank.
 // vm.Script compiles without running anything.

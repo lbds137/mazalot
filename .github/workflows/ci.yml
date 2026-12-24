@@ -96,6 +96,9 @@ jobs:
     - name: Galactic points, planet nodes, aspect figures and yoni koota
       run: node natal-orrery/check/points.js
 
+    - name: House systems near the poles
+      run: node natal-orrery/check/houses.js
+
     - name: Points of a crowded South, East or North Indian cell stay inside it and apart
       run: node natal-orrery/check/cells.js
 
