@@ -4,13 +4,16 @@ const fs = require('fs'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'app', f), 'utf8');
 const wheel = read('03-wheel-diamond-3d.js'), from = wheel.indexOf('function diamondSVG('), to = wheel.indexOf('\n}\n', from) + 3;
 if (from < 0 || to < 3) throw new Error('diamondSVG not found in 03-wheel-diamond-3d.js');
+// lagnaSign rides along: chart-styles.js and diamondSVG call it, and the page defines it in 02-layers.js
+const layers = read('02-layers.js'), lfrom = layers.indexOf('function lagnaSign('), lto = layers.indexOf('\n', lfrom);
+if (lfrom < 0 || lto < lfrom) throw new Error('lagnaSign not found in 02-layers.js');
 const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 const page = {
   E: { norm: v => ((v % 360) + 360) % 360 }, C: {}, S: { threads: {} }, V5: {}, SIGNS, SG: Array(12).fill('S'), ELEM: ['fire', 'earth', 'air', 'water'], GLYPH: {}, SUB: {}, THREADS: {}, SERP_DEFS: '',
   LAYERS: { sidereal: { label: 'Sidereal' }, d9: { label: 'D9', n: 9 } }, f1: v => v.toFixed(1), esc: String, nm: String, tu: () => false, posShort: () => "29°59' Sag", ptColor: () => 'red', ptLensTip: () => '', convAria: () => '',
   threadIds: () => ({ any: false, set: new Set(), on: [] })
 };
-const { signGridSVG, diamondSVG } = new Function(...Object.keys(page), read('chart-styles.js') + wheel.slice(from, to) + 'return { signGridSVG, diamondSVG };')(...Object.values(page));
+const { signGridSVG, diamondSVG } = new Function(...Object.keys(page), layers.slice(lfrom, lto) + '\n' + read('chart-styles.js') + wheel.slice(from, to) + 'return { signGridSVG, diamondSVG };')(...Object.values(page));
 
 const attr = (tag, name) => (new RegExp(` ${name}="([^"]*)"`).exec(tag) || [])[1], num = (tag, name) => +attr(tag, name);
 // distance from a point to a cell's outline, below 0 outside it
