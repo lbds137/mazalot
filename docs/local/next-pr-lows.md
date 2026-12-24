@@ -1,9 +1,10 @@
 # Carried lows
 
 Lows from PR review that didn't fit their PR land here as they arise. Fold each into the
-next same-area PR and move its line down to the folded list citing that PR. (The older
-eras bundled their lines into backlog TASK-18 instead, now Done — its remaining lows
-ride TASK-19; this file's pre-TASK-18 history is in git.)
+next same-area PR, noting what shipped inline under its line until the whole line is done,
+then move the line down to the folded list citing that PR. (The older eras bundled their
+lines into backlog TASK-18 instead, now Done; PR #45's overflow lows ride TASK-19; this
+file's pre-TASK-18 history is in git.)
 
 ## Open
 
@@ -20,24 +21,6 @@ ride TASK-19; this file's pre-TASK-18 history is in git.)
   under about 10 frames a second could fail it (bounds are loose; loosen or poll if it ever flakes).
 - PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
   four tested sizes).
-- PR #144 review round 1, two reuse lows carried (chart.js was not this PR's file to restructure): lift the closed-form
-  ascensional difference at(oa, pole) out of chart.js's houseCusps, or expose it on E, so the hyleg panel's brute-force
-  hyAtOA scan can use it; and expose the true obliquity chart.js computes, so the panel's hyRA/hyDec stop re-deriving
-  mean obliquity from wOblq.
-- PR #144 review round 4 (merged with the PASS verdict, so its lows ride here), three kinds:
-  - wording: the Dorothean walk says "cadent" but passes to the other light whenever the sect light is outside the good
-    places — the angular 4th, the 7th by day and the unrisen part of the 1st included — so either word the note and
-    method-sources line as "not in one of his places", or limit the pass to cadent houses (3, 6, 9, 12) and state that
-    reading.
-  - tests (`browser/inside.spec.mjs`): forced chart (f) uses absolute longitudes where cases (a)–(e) are relative to
-    `ascS`, and it never checks day/night; and no forced case covers the Dorotheus `lum2` path, a Fortune or syzygy
-    hyleg, or Ptolemy's night Fortune fallback.
-  - code: `hylegCalc` assumes `E.prenatalSyzygy` never returns null (`sy.lastNew` would throw); add `|| {}` or an early
-    fallback.
-
-  (The stale III.14 sentence the same round flagged is dropped above; the TASK-41 card status and the TASK-42 card's
-  local path were fixed in PR #146, whose round-1 review's three markdown lows — the AC session-voice wording, this
-  header's TASK-18 sentence, this bullet's split — are fixed in the PR that landed that very edit.)
 - Cross-family review of 91283f5..8c9c79b (GLM 5.4, read-only): tree text sizes — `.jysvg text{font-size:11px}` (app.css:237)
   beats the `font-size="13"`/`"9"` attributes at tree-of-life.js:66-67, and the halo there uses `--panel` where the box
   behind it is `--panel2`; look at it rendered before changing. And star-name click targets get smaller where names stack
@@ -109,4 +92,11 @@ the hint's missing Space, the kb-hint browse-mode reading, Home/End) plus its tw
 re-raised round-1 items (runtime bridge test coverage, wheel tab-stop grouping)
 ride backlog TASK-19, deferred there with its promotion trigger. PR #49 round 1's two
 CI lows (the freshness jobs' `git status --porcelain` check, natal's static check) —
-shipped in the TASK-21 natal keyboard PR.)
+shipped in the TASK-21 natal keyboard PR; PR #144 review round 1's two reuse lows
+(risingPoint hoisted out of houseCusps and exposed, the panel's hyAtOA scan now the
+closed form; the true obliquity exposed as E.obliq, hyRA/hyDec off the mean) and its
+round 4's three kinds (the wording now "not in one of his places" in the three rule
+strings and the method-sources cell; the forced-walk test made ascS-relative with a
+day/night pin, and a coverage test for the Dorothean lum2, Fortune and syzygy paths
+and Ptolemy's night Fortune fallback; the prenatal-syzygy empty result guarded at
+every use) — shipped in PR #149.)
