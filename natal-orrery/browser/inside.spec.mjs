@@ -205,8 +205,8 @@ test('the hyleg arithmetic reproduces Valens, and the prenatal syzygy carries th
   expect(got.domIds, 'the lights never stand for the domination').toEqual(['mercury', 'jupiter', 'mars', 'venus', 'saturn']);
   expect(got.lines).toBeGreaterThanOrEqual(1); expect(got.min).toBeCloseTo(65.19, 2);
   expect(got.vPt.hr).toBe('jupiter'); expect(got.vPt.noHr, 'the turned-away houseruler is set aside on this chart').toBe(true);
-  expect(got.vPt.hrSpan).toBeCloseTo(69.13, 2); expect(got.vPt.sector).toBeCloseTo(108.55, 2); expect(got.vPt.lesser).toBeCloseTo(108.55, 2);
-  expect(got.vDo.hr).toBe('saturn'); expect(got.vDo.noHr).toBe(true); expect(got.vDo.sector).toBeCloseTo(109, 2);
+  expect(got.vPt.hrSpan).toBeCloseTo(69.13, 2); expect(got.vPt.sector, 'the vital sector at the chart’s true obliquity').toBeCloseTo(108.66, 2); expect(got.vPt.lesser).toBeCloseTo(108.66, 2);
+  expect(got.vDo.hr).toBe('saturn'); expect(got.vDo.noHr).toBe(true); expect(got.vDo.sector, 'the Dorothean vital sector at the chart’s true obliquity').toBeCloseTo(108.93, 2);
   expect(got.gNew, 'last new moon: Sun and Moon together to 0.05°').toBeLessThan(0.05);
   expect(got.gFull, 'last full moon: Sun and Moon opposed to 0.05°').toBeLessThan(0.05);
   expect(got.gap, 'the last new and full moons are about half a lunation apart').toBeGreaterThan(12); expect(got.gap).toBeLessThan(18);
@@ -309,6 +309,20 @@ test('the hyleg box renders its no-candidate note when the walk qualifies nothin
   expect(txt, 'the pane survives a candidate walk with no qualifier').toContain('No candidate qualified');
 });
 
+test('the hyleg year tables lay Lilly out in the page’s column order', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const el = document.createElement('div'); el.innerHTML = T.hylegPane();
+    const tbl = [...el.querySelectorAll('table')].find(t => [...t.querySelectorAll('thead th')].some(c => c.textContent.trim() === 'Table'));
+    const rows = [...tbl.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent.trim()));
+    const C = T.hylegCalc(), g = C.ptKadh ? C.ptKadh.g : C.vPt.hr;
+    return { head: rows[0], lilly: rows.find(r => r[0] === 'Lilly CA ch. CIV'), g, ofG: T.HY_LILLY[g], venus: T.HY_LILLY.venus };
+  });
+  expect(got.head, 'the columns run least, mean, greater, greatest').toEqual(['Table', 'Least / minimum', 'Mean', 'Greater / maximum', 'Greatest']);
+  expect(got.venus, 'Lilly’s Venus years as CA ch. CIV has them: greatest, greater, mean, least').toEqual([151, 82, 45, 8]);
+  expect(got.lilly, `the Lilly row reads ${got.g}’s numbers reversed into the page’s columns`).toEqual(['Lilly CA ch. CIV', ...[3, 2, 1, 0].map(i => String(got.ofG[i]))]);
+});
+
 test('the hyleg walks on forced charts: the lights never dominate, the both-lights rule names its winner, the houseruler rules hold', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
   const got = await page.evaluate(() => {
@@ -343,7 +357,8 @@ test('the hyleg walks on forced charts: the lights never dominate, the both-ligh
     clear(); C = T.hylegCalc();
     out.e = { placH: T.NAT[hrE].placH, configured: C.vPt.configured, favorable: C.vPt.hrFavorable, noHr: C.vPt.noHr, undiminished: C.vPt.span > C.vPt.hrSpan, pane: T.hylegPane().includes('well placed in the mid-heaven') };
     // both lights in the seventh place, Mercury better placed in the eleventh and dominating both: the planet displaces them
-    put('sun', 2 * 30 + 3); put('moon', 2 * 30 + 3); put('mercury', 6 * 30 + 15);
+    // (the longitudes are the ascendent's sign + these offsets, like cases (a)-(e), so the case holds for any rising sign)
+    put('sun', (ascS + 6) * 30 + 3); put('moon', (ascS + 6) * 30 + 3); put('mercury', (ascS + 10) * 30 + 15);
     clear(); C = T.hylegCalc();
     out.f = { pick: C.ptPick.key, id: C.ptPick.id, both: C.rows.find(r => r.key === 'both').why, lum1: C.rows.find(r => r.key === 'lum1').why };
     return out;
@@ -371,4 +386,82 @@ test('the hyleg walks on forced charts: the lights never dominate, the both-ligh
   expect(got.f.id).toBe('mercury');
   expect(got.f.both, 'the both row names the displacement').toContain('place of greater authority');
   expect(got.f.lum1).toContain('Mercury');
+});
+
+test('the hyleg walk covers the rest of the paths: Dorotheus passes from an unplaced light, the Fortune and the syzygy can carry the walk, Ptolemy’s night Fortune fallback holds, and a missing syzygy does not throw', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const clear = () => { for (const k of Object.keys(T.JY_CACHE)) if (k.startsWith('hyleg|')) delete T.JY_CACHE[k]; };
+    const put = (id, lon) => { const c = T.E.houseCusps(T.BIRTH.date, T.BIRTH.lat, T.BIRTH.lng); T.NAT[id].trop = T.E.norm(lon); T.NAT[id].placH = T.E.houseOf(T.NAT[id].trop, c); T.NAT[id].wsH = ((Math.floor(T.NAT[id].trop / 30) - Math.floor(T.NAT.asc.trop / 30)) % 12 + 12) % 12 + 1; };
+    const asc = T.NAT.asc.trop, ascS = Math.floor(asc / 30), out = {};
+    const signOf = l => Math.floor(T.E.norm(l) / 30);
+    const config = (a, b) => [0, 2, 3, 4, 6, 8, 9, 10].includes(((signOf(a) - signOf(b)) % 12 + 12) % 12);
+    const termLord = lon => T.EGYPT_TERMS[signOf(lon)].find(x => T.E.norm(lon) % 30 < x[1])[0];
+    const ID_BY_NAME = { Sun: 'sun', Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Rahu: 'node_true', Ketu: 'snode_true' };
+    const witnessId = why => { const m = /witnessed by ([^,]+),/.exec(why); return m ? ID_BY_NAME[m[1].trim()] : null; };
+    // --- Dorotheus lum2: the day Sun parked outside his places (sign +7 keeps the chart day and is no place of his), the other light in the eleventh sign with a witnessing term lord
+    put('sun', (ascS + 7) * 30 + 15);
+    const moonDeg = [2, 7, 12, 17, 22, 27].map(d => (ascS + 10) * 30 + d).find(lon => config(T.NAT[termLord(lon)].trop, lon));
+    put('moon', moonDeg);
+    T.V5.hylegVar = 'dorotheus'; clear();
+    let C = T.hylegCalc();
+    out.lum2 = { key: C.doPick && C.doPick.key, id: C.doPick && C.doPick.id, rule: C.drows.find(r => r.key === 'lum2').rule, sunWsH: T.NAT.sun.wsH, sunRisen: T.doRisen(T.NAT.sun.trop, asc), moonWsH: T.NAT.moon.wsH, moonDeg: moonDeg, day: C.day };
+    // --- Dorotheus fort: both lights unplaced, and every witness of the ascendent driven out of aspect, one at a time
+    put('moon', (ascS + 2) * 30 + 15);
+    for (let i = 0; i < 10 && !(C && C.doPick && C.doPick.key === 'fort'); i++) {
+      clear(); C = T.hylegCalc();
+      if (C.doPick && C.doPick.key === 'fort') break;
+      const w = witnessId(C.drows.find(r => r.key === 'term').why);
+      if (!w) break;
+      put(w, asc + 150 + i * 12);
+    }
+    out.fort = { key: C.doPick && C.doPick.key, name: C.doPick && C.doPick.name };
+    // --- Dorotheus syz: a stubbed prenatal syzygy, and the Fortune's witnesses driven out the same way
+    const real = T.E.prenatalSyzygy;
+    const fort = T.NAT.lot_fortune.trop;
+    const syzDeg = [5, 10, 15, 20, 25].map(d => (ascS + 4) * 30 + d).find(lon => config(T.NAT[termLord(lon)].trop, lon));
+    T.E.prenatalSyzygy = () => ({ date: T.BIRTH.date, full: false, sun: T.E.norm(syzDeg - 10), moon: syzDeg, lon: syzDeg, lastNew: { lon: syzDeg, sun: T.E.norm(syzDeg - 10), moon: syzDeg }, lastFull: null });
+    try {
+      for (let i = 0; i < 10; i++) {
+        clear(); C = T.hylegCalc();
+        if (C.doPick && C.doPick.key === 'syz') break;
+        const w = witnessId(C.drows.find(r => r.key === 'fort').why);
+        if (!w) break;
+        put(w, fort + 150 + i * 12);
+      }
+      out.syz = { key: C.doPick && C.doPick.key, name: C.doPick && C.doPick.name, row: C.drows.some(r => r.key === 'syz') };
+      // --- Ptolemy's night Fortune fallback: night, no light in a place, a preceding full moon, no planet left dominating all three points
+      T.V5.hylegVar = 'ptolemy';
+      T.E.prenatalSyzygy = () => ({ date: T.BIRTH.date, full: true, sun: T.E.norm(syzDeg - 180), moon: syzDeg, lon: syzDeg, lastNew: null, lastFull: { lon: syzDeg, sun: T.E.norm(syzDeg - 180), moon: syzDeg } });
+      put('sun', asc + 150); // sign +5 from the ascendent: no prorogative place, and norm(asc − sun) = 210, so night
+      put('moon', (ascS + 5) * 30 + 15);
+      for (let i = 0; i < 8; i++) {
+        clear(); C = T.hylegCalc();
+        if (C.ptPick && C.ptPick.key === 'fall') break;
+        const blocker = C.domIds && C.domIds[0];
+        if (!blocker) break;
+        put(blocker, ((signOf(T.NAT[blocker].trop) + 5) % 12) * 30 + 15); // five signs off everything: no configuration left
+      }
+      out.night = { key: C.ptPick && C.ptPick.key, name: C.ptPick && C.ptPick.name, who: (C.rows.find(r => r.key === 'fall') || {}).who, day: C.day };
+      // --- a missing syzygy does not throw and renders nothing undefined
+      T.E.prenatalSyzygy = () => null;
+      clear();
+      const C2 = T.hylegCalc();
+      out.nullSy = { keys: C2 && C2.rows ? C2.rows.map(r => r.key) : [], noUndefined: !T.hylegPane().includes('undefined') };
+    } finally { T.E.prenatalSyzygy = real; }
+    return out;
+  });
+  expect(got.lum2.key, 'the Dorothean walk passes to the other light').toBe('lum2');
+  expect(got.lum2.id).toBe('moon');
+  expect(got.lum2.rule, 'the lum2 rule reads “not in one of his places”, the wording fix').toBe('if the Sun is not in one of his places, the other luminary is looked at in those places');
+  expect(got.fort.key, 'the Fortune carries the Dorothean walk when nothing earlier qualifies').toBe('fort');
+  expect(got.fort.name).toBe('the Lot of Fortune');
+  expect(got.syz.key, 'the syzygy degree is the last resort of the Dorothean walk').toBe('syz');
+  expect(got.syz.row, 'the syzygy row renders').toBe(true);
+  expect(got.night.day, 'the poisoned chart is a night chart').toBe(false);
+  expect(got.night.key, 'Ptolemy’s night fallback lands on the Fortune when a full moon preceded').toBe('fall');
+  expect(got.night.name).toBe('the degree of the Lot of Fortune');
+  expect(got.night.who).toBe('the Lot of Fortune');
+  expect(got.nullSy.keys, 'the walk returns all its rows with no syzygy at all (no both-lights row: neither light is in a place on this chart)').toEqual(['lum1', 'lum2', 'planet', 'fall']);
+  expect(got.nullSy.noUndefined, 'the pane renders no “undefined” with no syzygy').toBe(true);
 });

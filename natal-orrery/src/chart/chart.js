@@ -197,6 +197,8 @@
     c[5] = norm(c[11] + 180); c[6] = norm(c[12] + 180); c[8] = norm(c[2] + 180); c[9] = norm(c[3] + 180);
     return [1,2,3,4,5,6,7,8,9,10,11,12].map(h => c[h]);
   }
+  // The ecliptic point that rises at this oblique ascension under this pole, closed form — the inverse of the oblique-ascension scan; houseCusps's non-Placidus systems and the hyleg panel's vital sector use it. Angles in degrees.
+  function risingPoint(oa, pole, e) { const R = (oa - 90) * d2r, er = e * d2r, pr = pole * d2r; return norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(er) + Math.tan(pr) * Math.sin(er))) * r2d); }
   // Other house systems, from the same angles. Each gives cusps 11, 12, 2 and 3; the opposite ones follow.
   let HSYS = 'placidus';
   const setHouses = v => { HSYS = v || 'placidus'; };
@@ -204,7 +206,7 @@
     if (sys === 'placidus') return placidus(t, lat, lng);
     const { mc, asc, ramc, e } = angles(t, lat, lng), ph = lat * d2r;
     if (sys === 'whole' || sys === 'equal') { const s = sys === 'whole' ? Math.floor(asc / 30) * 30 : asc; return [...Array(12)].map((_, i) => norm(s + i * 30)); }
-    const at = (oa, pole) => { const R = (oa - 90) * d2r; return norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(pole) * Math.sin(e))) * r2d); }; // the ecliptic point rising at this oblique ascension under this pole
+    const at = (oa, pole) => risingPoint(oa, pole / d2r, e / d2r); // the ecliptic point rising at this oblique ascension under this pole (e and pole here are radians)
     const ra = x => norm(Math.atan2(Math.sin(x * d2r), Math.cos(x * d2r) * Math.cos(e)) * r2d); // right ascension to longitude
     let q; // [11, 12, 2, 3]
     if (sys === 'porphyry') { const a = norm(asc - mc) / 3, b = norm(mc + 180 - asc) / 3; q = [mc + a, mc + 2 * a, asc + b, asc + 2 * b]; }
@@ -578,6 +580,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS };
+  const API = { A, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
