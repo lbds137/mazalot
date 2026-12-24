@@ -553,7 +553,6 @@ test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the cl
 });
 
 test('the Tree of Life starts with the common names, and the Hebrew ones reach every label and are remembered', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('natal-orrery.tm', localStorage.getItem('natal-orrery.tm') || '{}'));
   const open = async () => { await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click(); };
   const press = v => page.locator(`[data-tmset="${v}"]`).click(), svg = page.locator('.pane svg[role=img]'), names = () => svg.locator('text[font-size="9"]').allTextContents();
   const common = [['Kether', 'Chokmah', 'Binah', 'Daath', 'Chesed', 'Geburah', 'Tiphareth', 'Netzach', 'Hod', 'Yesod', 'Malkuth'], ['Thaumiel', 'Ghagiel', 'Satariel', 'Daath', "Gha'agsheblah", 'Golachab', 'Thagirion', "A'arab Zaraq", 'Samael', 'Gamaliel', 'Nahemoth']];
@@ -567,4 +566,44 @@ test('the Tree of Life starts with the common names, and the Hebrew ones reach e
   // the lines have the wheel's colours
   const lines = await svg.locator('line').evaluateAll(l => l.map(e => [/ (trine|sextile) /.exec(e.textContent)?.[1], e.getAttribute('stroke')]).filter(x => x[0])); expect(lines.length).toBeGreaterThan(0); for (const [asp, c] of lines) expect(c, asp).toBe(asp === 'trine' ? 'var(--teal)' : 'var(--blue)');
   await press('treeNames:common'); expect(await names()).toEqual(common[0]);
+});
+
+test('the ayanamsa and the house system are named wherever the page states them', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=positions]').click(); await page.locator('[data-frame="ay:raman"]').click(); await page.locator('[data-frame="houses:koch"]').click();
+  await expect(page.locator('[data-frame="houses:koch"]')).toBeFocused(); await page.locator('#footmethod summary').click();
+  await expect(page.locator('#footmethod')).toContainText('Raman ayanamsa'); await expect(page.locator('#footmethod')).toContainText('Koch, or whole sign'); await expect(page.locator('#footmethod')).not.toContainText(/Lahiri|Placidus/);
+});
+
+test('in Timing the keyboard stays on the button pressed, and the rings and the Moon say in words what they show', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=now]').click();
+  await page.locator('#tlhalo').click(); await expect(page.locator('#tlhalo')).toBeFocused(); await expect(page.locator('.pane ul.small').first()).toContainText('Vimshottari');
+  await page.locator('[data-tgroup=moon]').click(); const month = page.locator('.pane h4', { hasText: /^[A-Z][a-z]+ \d{4}$/ }), was = await month.textContent();
+  await page.locator('#mcnext').click(); await expect(page.locator('#mcnext')).toBeFocused(); await expect(month).not.toHaveText(was);
+  const cells = await page.locator('td:has([data-mcday]),.mcday').allTextContents(); expect(cells.length).toBeGreaterThan(27); for (const c of cells) expect(c).toMatch(/(waxing|waning), \d+%/);
+});
+
+test('Find leads from Simple to the period systems in Advanced', async ({ page }) => {
+  await openChart(page, { advanced: false }); expect(await advancedOn(page)).toBe(false); const opts = page.locator('.findopt');
+  for (const q of ['firdaria', 'yogini dasha', 'releasing', 'time lords']) { await page.locator('#findq').fill(q); await expect(opts.first(), q).toBeVisible(); for (const t of await opts.allTextContents()) expect(t, q).toContain('switches to Advanced'); }
+  await page.locator('#findq').fill('firdaria'); await page.keyboard.press('Enter'); await expect(page.locator('.pane')).toContainText('Persian Firdaria'); expect(await advancedOn(page)).toBe(true);
+});
+
+test('under a midnight sun the Persian and Babylonian panels count the birth as day and say what is missing', async ({ page }) => {
+  await openChart(page); await importChart(page, madeUp('Made-up midnight sun', { date: '1985-06-20', time: '23:30', tz: 'UTC', lat: 75, lng: 20 }));
+  await page.locator('.tabs [data-tab=world]').click(); await page.locator('[data-wsub=persia]').click(); await expect(page.locator('.pane')).toContainText('no lord of the day or the hour');
+  await page.locator('[data-wsub=babylon]').click(); await expect(page.locator('.pane blockquote')).toContainText('was born'); await expect(page.locator('.pane blockquote')).not.toContainText('in the night');
+});
+
+test('without a birth time the Babylonian panel says its places are those of noon', async ({ page }) => {
+  await openChart(page); await importChart(page, madeUp('Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  await page.locator('.tabs [data-tab=world]').click(); await page.locator('[data-wsub=babylon]').click(); await expect(page.locator('.pane .note').first()).toContainText('those of noon');
+});
+
+test('the Hebrew names mark uncertain vowels and the gap in the list, reach the Black Moon buttons, and the trees of two people keep the keyboard', async ({ page }) => {
+  await openChart(page); await importChart(page, madeUp('Made-up partner', { date: '1985-06-20', time: '12:00', tz: 'UTC', lat: 40, lng: 20 }));
+  await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click(); const press = v => page.locator(`[data-tmset="${v}"]`).click(), pane = page.locator('.pane');
+  await press('tree:qliph'); await press('treeNames:hebrew'); await expect(pane.locator('td', { hasText: '(vowels uncertain)' })).toHaveCount(7); await expect(pane.locator('td', { hasText: '(none in this list)' })).toHaveCount(1);
+  await expect(page.locator('[data-tmset="bmSphere:malkuth"]')).toHaveText('Lilith (Malkhut)'); await press('treeNames:common'); await expect(page.locator('[data-tmset="bmSphere:malkuth"]')).toHaveText('Nahemoth');
+  const pair = page.locator('#treepair'), trees = pane.locator('svg[role=img]'); await pair.click(); await expect(pair).toBeFocused(); await expect(pair).toHaveAttribute('aria-pressed', 'true'); await expect(trees).toHaveCount(2);
+  await pair.press('Enter'); await expect(pair).toBeFocused(); await expect(pair).toHaveAttribute('aria-pressed', 'false'); await expect(trees).toHaveCount(1);
 });

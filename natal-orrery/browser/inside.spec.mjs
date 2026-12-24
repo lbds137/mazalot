@@ -99,3 +99,42 @@ test('a custom AI address must be https (or this computer) and nothing but an ad
   for (const u of ['https://example.com/v1', 'https://example.com:8443', 'http://localhost:11434/v1', 'http://127.0.0.1', 'https://[2001:db8::1]:8443/v1']) expect(await kept(u + '/')).toBe(u);
   for (const u of ['http://example.com/v1', 'https://example.com/v1 extra', 'https://example.com/v1?key=x', 'https://example.com/v1#x', 'https://user@example.com', 'http://localhost.example.com', 'https://a:b', 'https://:443', 'ftp://example.com', '']) expect(await kept(u), u).toBe('');
 });
+
+test('a lunar return shows its own notes, not those of the year', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const [year, month] = await page.evaluate(() => { T.CUR.notes = { ...T.CUR.notes, return: 'about the year', lunar: 'about the month' }; T.S.advanced = true; return ['return', 'lunar'].map(k => { T.S.layer = k; return T.chartReading(T.layer()); }); });
+  expect(year).toContain('about the year'); expect(year).not.toContain('about the month'); expect(month).toContain('about the month'); expect(month).not.toContain('about the year');
+});
+
+test('every aspect, the six minor ones too, reads as a whole sentence', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const said = await page.evaluate(() => T.ASP_ALL.map(([type]) => T.aspectSentence({ type, orb: 1 }, 'sun', 'moon'))); expect(said).toHaveLength(11);
+  for (const s of said) expect(s).not.toMatch(/undefined| \.$/); expect(said.filter(s => /stand (30|45|72|135|144)° apart, a minor aspect/.test(s))).toHaveLength(5); // the quincunx has words of its own
+});
+
+test('the soul planet in Threads follows the choice of seven or eight karakas', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  // Rahu is counted backwards, so at the start of a sign he has gone furthest: only the list of eight has him first
+  const [eight, seven] = await page.evaluate(() => { for (const id of ['node_true', 'node_mean']) T.NAT[id].sid = 30 * Math.floor(T.NAT[id].sid / 30) + .01; T.render();
+    return ['8', '7'].map(k => { T.V5.karakas = k; T.computeThreads(); return [T.atmaOf(), [...T.THREADS.mother.ids]]; }); });
+  expect(eight[0]).toMatch(/^node_/); expect(eight[1]).toContain(eight[0]); expect(seven[0]).not.toMatch(/^node_/); expect(seven[1]).toContain(seven[0]); expect(seven[1]).not.toContain(eight[0]);
+});
+
+test('the victor of the chart uses the Egyptian terms, the year chart the Tajika ones', async ({ page }) => {
+  await openInside(page); const [egypt, tajika] = await page.evaluate(() => [T.EGYPT_TERMS, T.TJ_HADDA]);
+  for (const list of [egypt, tajika]) for (const sign of list) { expect(sign).toHaveLength(5); expect(sign[4][1]).toBe(30); expect(new Set(sign.map(x => x[0])).size).toBe(5); for (let i = 1; i < 5; i++) expect(sign[i][1]).toBeGreaterThan(sign[i - 1][1]); }
+  expect(egypt[8].slice(3)).toEqual([['saturn', 26], ['mars', 30]]); expect(tajika[8].slice(3)).toEqual([['mars', 26], ['saturn', 30]]); expect(egypt.filter((_, i) => i !== 8)).toEqual(tajika.filter((_, i) => i !== 8));
+});
+
+test('the victor under a midnight sun is judged by day', async ({ page }) => {
+  await openInside(page); const at = async lat => { await load(page, [{ ...ANN, date: '1985-06-20', time: '23:30', tz: 'UTC', lat, lng: 20 }]); return page.evaluate(() => { const a = T.almuten(); return [a.day, a.noHours]; }); };
+  expect(await at(75)).toEqual([true, true]); expect(await at(45)).toEqual([false, false]);
+});
+
+test('Vajra and Yava form from benefics and malefics in the kendras, and the yoga named for the count of signs gives way to them', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const formed = places => page.evaluate(places => { const lag = Math.floor(T.NAT.asc.sid / 30); for (const [id, h] of Object.entries(places)) T.NAT[id].sid = (lag + h - 1) % 12 * 30 + 15; const out = {}; T.yogaMore((g, n, state) => { if (g.startsWith('Nabhasa')) (out[state] ??= []).push(n.replace(' yoga', '')); }); return out; }, places);
+  const vajra = await formed({ jupiter: 1, mercury: 1, venus: 7, moon: 7, sun: 4, mars: 4, saturn: 10 }); expect(vajra.formed).toContain('Vajra'); expect(vajra.formed).not.toContain('Yava'); expect(vajra.cancelled).toEqual(['Kedara']);
+  const yava = await formed({ jupiter: 4, mercury: 4, venus: 10, moon: 10, sun: 1, mars: 7, saturn: 7 }); expect(yava.formed).toContain('Yava'); expect(yava.formed).not.toContain('Vajra');
+  const spread = await formed({ jupiter: 2, mercury: 4, venus: 5, moon: 8, sun: 4, mars: 11, saturn: 12 }); expect(spread.formed).not.toContain('Vajra'); expect(spread.formed).not.toContain('Yava');
+});

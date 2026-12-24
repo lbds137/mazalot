@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.10.0
 
 - Positions has a Zodiac and houses box: one choice of ayanamsa (Lahiri, True Chitra, Raman, Krishnamurti or Surya Siddhanta) and one of eight house systems, for the whole page.
 - Aspects has an Orbs box: each natal aspect can be hidden, narrowed or widened, and six minor aspects can be shown. The usual orbs have not changed.
@@ -26,6 +26,16 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - World has three new panels. Hebrew: the birth date, its molad and mazal, the letters of Sefer Yetzirah, and the weekday and hour of Shabbat 156a. Babylonian: a birth note in the manner of the horoscope tablets, with the star-fixed zodiac, the micro-zodiac and the secret places. Persian: the Zoroastrian birth day in three calendars, the almuten figuris, and the Jupiter and Saturn conjunctions.
 - In a return chart, Threads gives Lilith her house. It said "undefined".
 - Both trees have a key to their lines.
+- Near the poles, a house system whose cusps do not follow one another round the zodiac now gives way to whole signs, and the page says so. Before, only a system that gave no cusp at all did.
+- A lunar return shows its own notes and sealed commentary, not those of the solar return.
+- Minor aspects are described in full sentences.
+- The ayanamsa and the house system you choose are named wherever the page states them, and asteroid places follow the ayanamsa.
+- Each time-lord ring on the wheel has its own line pattern, with a key under the button. In Zodiacal Releasing, a small triangle marks a peak.
+- Each day in the month of the Moon says waxing or waning, and how much of the Moon is lit.
+- Find leads from Simple to the period systems in Advanced.
+- The victor of the chart uses the Egyptian terms, also at the end of Sagittarius. Where the Sun does not set, a birth counts as day.
+- Yogas also tests Vajra and Yava. Without a birth time, the yoga named for the count of signs is marked partial.
+- Buttons in Timing and on the trees keep the keyboard focus when pressed, and "Beside the partner's tree" tells screen readers when it is on.
 
 ## 1.9.0
 
