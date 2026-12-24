@@ -9,10 +9,14 @@ function vimshopaka(g) {
   out.own = Object.keys(VMS[10]).map(Number).filter(n => pts(n) === 20);
   return out;
 }
+// uchcha, the Sun's and Moon's cheshta as the note below states, and the ishta/kashta phala built from them
+function phalaOf(O, g) {
+  const c = g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : O[g].cheshta, u = O[g].uchcha;
+  return { u, c, i: Math.sqrt(u * c), x: Math.sqrt((60 - u) * (60 - c)) };
+}
 function phalaHTML(O) {
-  const c = g => g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : O[g].cheshta, f = v => v.toFixed(1);
-  const R = SB_G.map(g => { const u = O[g].uchcha, k = c(g); return { g, u, k, i: Math.sqrt(u * k), x: Math.sqrt((60 - u) * (60 - k)) }; });
-  return `<p>Ishta phala is how much of what is wished for a graha gives, and kashta phala how much of what is not. Each runs from 0 to 60. They come from only two strengths, exaltation and motion.</p>` + table(['Graha', 'Uchcha', 'Cheshta', 'Ishta', 'Kashta', ''], R.map(r => tr([grahaCell(r.g), f(r.u), f(r.k), f(r.i), f(r.x), r.i > r.x ? tag('gives more', 'm') : tag('withholds more', 's')]))) + '<p class="tiny">Ishta = √(uchcha × cheshta); kashta = √((60 − uchcha) × (60 − cheshta)). For the Sun, cheshta is taken from its tropical longitude plus 90°; for the Moon, from its distance from the Sun.</p>';
+  const f = v => v.toFixed(1), R = SB_G.map(g => ({ g, ...phalaOf(O, g) }));
+  return `<p>Ishta phala is how much of what is wished for a graha gives, and kashta phala how much of what is not. Each runs from 0 to 60. They come from only two strengths, exaltation and motion.</p>` + table(['Graha', 'Uchcha', 'Cheshta', 'Ishta', 'Kashta', ''], R.map(r => tr([grahaCell(r.g), f(r.u), f(r.c), f(r.i), f(r.x), r.i > r.x ? tag('gives more', 'm') : tag('withholds more', 's')]))) + '<p class="tiny">Ishta = √(uchcha × cheshta); kashta = √((60 − uchcha) × (60 − cheshta)). For the Sun, cheshta is taken from its tropical longitude plus 90°; for the Moon, from its distance from the Sun.</p>';
 }
 function vimsHTML() {
   const f = v => v.toFixed(1), R = SB_G.map(g => ({ g, ...vimshopaka(g) }));

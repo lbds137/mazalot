@@ -630,3 +630,22 @@ test('the hyleg box asks for a birth time and hides in public mode', async ({ pa
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
   await expect(pane).toContainText('hidden in public mode');
 });
+
+test('the Whose you are panel asks its six questions, shows the made-up-chart rates and adds nothing up', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  const p = await openJyotish(page, '1990-01-02', '17:12', 'hold');
+  await expect(p).toContainText('Who claims this chart?');
+  await expect(p).toContainText('The seat of the chosen deity is the 12th from there');
+  for (const q of ['Does the soul planet touch this deity?', 'Is there a road between them?', "Does the deity stand in the soul's chart?", 'Does the deity give?', 'Is the deity active now?']) await expect(p).toContainText(q);
+  await expect(p, 'the honesty notice').toContainText('This test is new');
+  await expect(p).toContainText('The answers are not added up');
+  await expect(p).toContainText('Gives '); await expect(p).toContainText('withholds ');
+  for (const n of [40, 28, 26, 46, 20]) await expect(p).toContainText(`about ${n} in 100`);
+  await expect(p, 'no date is computed').not.toContainText(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}/);
+});
+
+test('the Whose you are panel asks for a birth time', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  const p = await openJyotish(page, '1985-06-20', null, 'hold');
+  await expect(p).toContainText('needs the birth time');
+});

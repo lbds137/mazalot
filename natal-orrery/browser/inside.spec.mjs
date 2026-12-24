@@ -229,6 +229,56 @@ test('the hyleg place maps, the risen ascendent and the year carry follow the te
   expect(got.prevSign, 'the previous sign is not the ascendent').toBe(false);
 });
 
+test('the Whose you are seat is the 12th from the soul planet in D9, and its five answers follow the stated rules', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const fold = a => { a = ((a % 360) + 360) % 360; return a > 180 ? 360 - a : a; };
+    const D9 = lon => { const s = Math.floor(lon / 30), r = Math.floor((lon % 30) / (10 / 3)); return (s + (s % 3 === 0 ? 0 : s % 3 === 1 ? 8 : 4) + r) % 12; }; // the classical navamsha: movable, fixed and dual signs start at themselves, the 9th and the 5th
+    const P = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'];
+    const sid = Object.fromEntries(P.map(g => [g, T.NAT[g].sid]));
+    const wrongD9 = P.filter(g => D9(sid[g]) !== T.E.varga(sid[g], 9).sign);
+    const seven = P.slice(0, 7), inSign = g => sid[g] % 30;
+    const ak = seven.reduce((a, b) => inSign(b) > inSign(a) ? b : a); // seven karakas: the furthest through its sign
+    const kk = D9(sid[ak]), seat = (kk + 11) % 12;
+    const occ = P.filter(g => D9(sid[g]) === seat);
+    const RULER = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'mars'];
+    const co = { 7: 'snode_true', 10: 'node_true' }[seat];
+    const claimants = occ.length ? occ : [RULER[seat], ...(co ? [co] : [])];
+    const lag = Math.floor(T.NAT.asc.sid / 30), house = g => (Math.floor(sid[g] / 30) - lag + 12) % 12 + 1;
+    const l5 = RULER[(lag + 4) % 12], l9 = RULER[(lag + 8) % 12], d9lag = D9(T.NAT.asc.sid);
+    const asp = (a, b) => { const d = (Math.floor(sid[b] / 30) - Math.floor(sid[a] / 30) + 12) % 12; const more = { mars: [3, 7], jupiter: [4, 8], saturn: [2, 9] }[a] || []; return d === 6 || more.includes(d); }; // by sign: all 7th, Mars also 4th and 8th, Jupiter 5th and 9th, Saturn 3rd and 10th, the nodes only the 7th
+    const days = T.E.time(T.BIRTH.date).ut, ml = k => { const [a, r] = T.SB_ML[k]; return ((a + r * days) % 360 + 360) % 360; };
+    const EXALT = { sun: 10, moon: 33, mars: 298, mercury: 165, jupiter: 95, venus: 357, saturn: 200 }; // deep exaltation points
+    const answer = id => {
+      const touch = id === ak || Math.floor(sid[id] / 30) === Math.floor(sid[ak] / 30) || asp(id, ak) || asp(ak, id);
+      const road = [5, 9].includes(house(id)) || house(l5) === 9 || house(l9) === 5;
+      const d9q = q => D9(T.NAT[q].sid);
+      const soul = [id, 'lilith_mean'].filter(q => q in T.NAT).some(q => d9q(q) === d9lag || (q !== ak && d9q(q) === kk));
+      const g = seven.includes(id) ? id : RULER[Math.floor(sid[id] / 30)];
+      const u = fold(sid[g] - (EXALT[g] + 180)) / 3;
+      const c = g === 'sun' ? fold(T.NAT.sun.trop + 90) / 3 : g === 'moon' ? fold(T.NAT.moon.trop - T.NAT.sun.trop) / 3 : (() => { const inner = ['mercury', 'venus'].includes(g), sigh = inner ? ml(g) : ml('sun'), mean = inner ? ml('sun') : ml(g); return fold(sigh - (T.NAT[g].trop + mean) / 2) / 3; })();
+      const gives = u + c > 60; // √(u·c) > √((60−u)(60−c)) exactly when u + c > 60
+      const { md, ad } = T.currentDasha(T.S.date), run = [md, ad].filter(Boolean).map(p => T.lordId(p.lord));
+      return { id, touch, road, soul, gives, now: run.includes(id), g, u, c, ph: T.holdPhala(g) };
+    };
+    const R = T.holdRead();
+    return { wrongD9, ak, kk, seat, occ, claimants, pageAk: R.ak, pageKk: R.kk, pageSeat: R.seat, pageOcc: R.occ, list: R.list.map(x => ({ id: x.id, touch: x.touch[0], road: x.road[0], soul: x.soul[0], gives: x.gives[0], now: x.now[0], msg: x.gives[1] })), want: claimants.map(answer) };
+  });
+  expect(got.wrongD9, "the page's navamsha is the classical rule on every body").toEqual([]);
+  expect(got.pageAk).toBe(got.ak); expect(got.pageKk).toBe(got.kk); expect(got.pageSeat).toBe(got.seat); expect(got.pageOcc).toEqual(got.occ);
+  expect(got.list.map(x => x.id), "the claimants: the seat's occupants, or its lord and any co-lord").toEqual(got.claimants);
+  for (const [x, w] of got.list.map((x, i) => [x, got.want[i]])) {
+    for (const k of ['touch', 'road', 'soul', 'gives', 'now']) expect(x[k], `${k} for ${w.id}`).toBe(w[k]);
+    expect(w.u, `uchcha in range for ${w.g}`).toBeGreaterThanOrEqual(0); expect(w.u).toBeLessThanOrEqual(60);
+    expect(w.c, `cheshta in range for ${w.g}`).toBeGreaterThanOrEqual(0); expect(w.c).toBeLessThanOrEqual(60);
+    expect(w.ph[0], `ishta follows the formula for ${w.g}`).toBeCloseTo(Math.sqrt(w.u * w.c), 9);
+    expect(w.ph[1], `kashta follows the formula for ${w.g}`).toBeCloseTo(Math.sqrt((60 - w.u) * (60 - w.c)), 9);
+    expect(x.msg, `the gives sentence for ${w.id}`).toMatch(/\bgives \d+, withholds \d+$/);
+    if (w.g !== w.id) expect(x.msg, `a sign-lord stand-in is named for ${w.id}`).toContain('through ');
+  }
+});
+
+
 test('the hyleg box renders its no-candidate note when the walk qualifies nothing', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
   const txt = await page.evaluate(() => {

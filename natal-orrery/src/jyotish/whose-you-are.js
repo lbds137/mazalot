@@ -2,8 +2,8 @@
 // how often a yes comes up: 20,000 made-up births, 1950 to 2010, with the rules as below
 const HOLD_RATE = { touch: 40, road: 28, soul: 26, gives: 46, now: 20 };
 function holdPhala(g) { // ishta and kashta, as under Shadbala
-  const o = shadbala().out[g], u = o.uchcha, c = g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : o.cheshta;
-  return [Math.sqrt(u * c), Math.sqrt((60 - u) * (60 - c))];
+  const { i, x } = phalaOf(shadbala().out, g);
+  return [i, x];
 }
 const holdNm = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : id === 'lilith_mean' ? 'the mean Black Moon' : nm(id);
 function holdRead() {

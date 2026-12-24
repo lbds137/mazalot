@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.11.0</title>
+<title>Mazalot Orrery · v1.12.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -7042,8 +7042,8 @@ JY_SUBS.push(['release', 'Release markers']); JY_EXTRA.release = releasePane;
 // how often a yes comes up: 20,000 made-up births, 1950 to 2010, with the rules as below
 const HOLD_RATE = { touch: 40, road: 28, soul: 26, gives: 46, now: 20 };
 function holdPhala(g) { // ishta and kashta, as under Shadbala
-  const o = shadbala().out[g], u = o.uchcha, c = g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : o.cheshta;
-  return [Math.sqrt(u * c), Math.sqrt((60 - u) * (60 - c))];
+  const { i, x } = phalaOf(shadbala().out, g);
+  return [i, x];
 }
 const holdNm = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : id === 'lilith_mean' ? 'the mean Black Moon' : nm(id);
 function holdRead() {
@@ -7290,10 +7290,14 @@ function vimshopaka(g) {
   out.own = Object.keys(VMS[10]).map(Number).filter(n => pts(n) === 20);
   return out;
 }
+// uchcha, the Sun's and Moon's cheshta as the note below states, and the ishta/kashta phala built from them
+function phalaOf(O, g) {
+  const c = g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : O[g].cheshta, u = O[g].uchcha;
+  return { u, c, i: Math.sqrt(u * c), x: Math.sqrt((60 - u) * (60 - c)) };
+}
 function phalaHTML(O) {
-  const c = g => g === 'sun' ? sbFold(NAT.sun.trop + 90) / 3 : g === 'moon' ? sbFold(natElong()) / 3 : O[g].cheshta, f = v => v.toFixed(1);
-  const R = SB_G.map(g => { const u = O[g].uchcha, k = c(g); return { g, u, k, i: Math.sqrt(u * k), x: Math.sqrt((60 - u) * (60 - k)) }; });
-  return `<p>Ishta phala is how much of what is wished for a graha gives, and kashta phala how much of what is not. Each runs from 0 to 60. They come from only two strengths, exaltation and motion.</p>` + table(['Graha', 'Uchcha', 'Cheshta', 'Ishta', 'Kashta', ''], R.map(r => tr([grahaCell(r.g), f(r.u), f(r.k), f(r.i), f(r.x), r.i > r.x ? tag('gives more', 'm') : tag('withholds more', 's')]))) + '<p class="tiny">Ishta = √(uchcha × cheshta); kashta = √((60 − uchcha) × (60 − cheshta)). For the Sun, cheshta is taken from its tropical longitude plus 90°; for the Moon, from its distance from the Sun.</p>';
+  const f = v => v.toFixed(1), R = SB_G.map(g => ({ g, ...phalaOf(O, g) }));
+  return `<p>Ishta phala is how much of what is wished for a graha gives, and kashta phala how much of what is not. Each runs from 0 to 60. They come from only two strengths, exaltation and motion.</p>` + table(['Graha', 'Uchcha', 'Cheshta', 'Ishta', 'Kashta', ''], R.map(r => tr([grahaCell(r.g), f(r.u), f(r.c), f(r.i), f(r.x), r.i > r.x ? tag('gives more', 'm') : tag('withholds more', 's')]))) + '<p class="tiny">Ishta = √(uchcha × cheshta); kashta = √((60 − uchcha) × (60 − cheshta)). For the Sun, cheshta is taken from its tropical longitude plus 90°; for the Moon, from its distance from the Sun.</p>';
 }
 function vimsHTML() {
   const f = v => v.toFixed(1), R = SB_G.map(g => ({ g, ...vimshopaka(g) }));
@@ -8981,7 +8985,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.11.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.12.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
