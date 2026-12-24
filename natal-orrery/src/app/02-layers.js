@@ -118,6 +118,8 @@ const layerLabel = L => LAYERS[L.lunar ? 'lunar' : L.name].label;
 function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 // the whole-sign index of the layer's lagna, or null where it has none: the birth time is unknown, or a composite lacks a timed partner
 function lagnaSign(L) { return !tu() && L.asc != null ? Math.floor(E.norm(L.asc) / 30) : null; }
+// why the diamond cannot be drawn from this layer — the shared wording for the chart view's note and the diamond's own placeholder
+function noLagnaText(L) { return tu() ? 'The diamond chart is drawn from the rising sign, which needs the birth time.' : 'The diamond chart is drawn from the rising sign; this composite has none, because one of the two charts has no birth time.'; }
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;

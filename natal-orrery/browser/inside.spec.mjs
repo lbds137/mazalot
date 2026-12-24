@@ -168,14 +168,14 @@ test('the Persian panel scores four places when the syzygy search comes up empty
   await openInside(page); await load(page, [ANN]);
   await page.evaluate(() => { T.E.prenatalSyzygy = () => null; T.render(); }); // dies with this page; no restore needed
   await page.locator('.tabs [data-tab=world]').click(); await page.locator('[data-wsub=persia]').click();
-  await expect(page.locator('.pane'), 'the victor still computes, over four places').toContainText('the 4 places');
+  await expect(page.locator('.pane'), 'the victor still computes, over four places').toContainText('the four places');
   await expect(page.locator('.pane')).toContainText('came up empty');
   await expect(page.locator('.pane'), 'no syzygy column and no error box').not.toContainText('Moon before birth');
   await expect(page.locator('.pane')).not.toContainText('Something went wrong');
 });
 
 test('the diamond drawn with no lagna says so instead of inventing Aries', async ({ page }) => {
-  await openInside(page);
+  await openInside(page); await load(page, [ANN]); // a timed chart, so tu() is false and asc: null alone drives the guard
   const svg = await page.evaluate(() => T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }));
   expect(svg, 'the note names the wheel').toContain('Use the wheel');
   expect(svg).toContain('aria-label="North Indian chart');
