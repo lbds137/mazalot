@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.9.0
+
+- The Tree of Life can show the names in Hebrew: press Hebrew beside Names. Each sphere gets its Hebrew spelling with a romanized form under it, and the table gives the common name too. The qelipot are the ones Moses of Burgos lists. The common names stay the default, and the page remembers your choice.
+- On both trees, a line that runs behind a name no longer strikes it through.
+
 ## 1.8.2
 
 - On the Tree of Life and the Qliphothic tree, trines are teal and sextiles blue, as on the wheel and in its legend. They were the other way round.

@@ -549,3 +549,20 @@ test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the cl
   }
   const both = ["Shiva's trident", "Adi Devi's trident"]; expect(name).toEqual(await b.getAttribute('aria-pressed') === 'true' ? both : both.reverse());
 });
+
+test('the Tree of Life starts with the common names, and the Hebrew ones reach every label and are remembered', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.tm', localStorage.getItem('natal-orrery.tm') || '{}'));
+  const open = async () => { await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click(); };
+  const press = v => page.locator(`[data-tmset="${v}"]`).click(), svg = page.locator('.pane svg[role=img]'), names = () => svg.locator('text[font-size="9"]').allTextContents();
+  const common = [['Kether', 'Chokmah', 'Binah', 'Daath', 'Chesed', 'Geburah', 'Tiphareth', 'Netzach', 'Hod', 'Yesod', 'Malkuth'], ['Thaumiel', 'Ghagiel', 'Satariel', 'Daath', "Gha'agsheblah", 'Golachab', 'Thagirion', "A'arab Zaraq", 'Samael', 'Gamaliel', 'Nahemoth']];
+  const hebrew = [['Keter', 'Ḥokhmah', 'Binah', 'Daʿat', 'Ḥesed', 'Gevurah', 'Tifʾeret', 'Netzaḥ', 'Hod', 'Yesod', 'Malkhut'], ['Taʾumiel', 'ʿOgiel', 'Satriel', 'Daʿat', 'Gaʿashekhlah', 'Golahab', 'Tagiriron', 'ʿOrev Zaraq', 'Samael', 'Gamliel', 'Lilith']];
+  await openChart(page); await open(); expect(await names()).toEqual(common[0]); await expect(svg.locator('.heb')).toHaveCount(0);
+  await press('tree:qliph'); expect(await names()).toEqual(common[1]);
+  await press('treeNames:hebrew'); expect(await names()).toEqual(hebrew[1]); await expect(svg.locator('.heb')).toHaveText(['תאומיאל', 'עוגיאל', 'סתריאל', 'דעת', 'געשכלה', 'גולהב', 'תגירירון', 'ערב זרק', 'סמאל', 'גמליאל', 'לילית']);
+  // a common name stays only where the table and the method note say what it is
+  const old = common.flat().filter(n => !hebrew.flat().includes(n)), said = await page.locator('.pane').evaluate(p => { const c = p.cloneNode(true); c.querySelectorAll('td .tiny, .jyguess').forEach(e => e.remove()); return c.textContent; }); expect(old.filter(n => said.includes(n))).toEqual([]);
+  await page.reload(); await open(); expect(await names()).toEqual(hebrew[1]); await press('tree:seph'); expect(await names()).toEqual(hebrew[0]);
+  // the lines have the wheel's colours
+  const lines = await svg.locator('line').evaluateAll(l => l.map(e => [/ (trine|sextile) /.exec(e.textContent)?.[1], e.getAttribute('stroke')]).filter(x => x[0])); expect(lines.length).toBeGreaterThan(0); for (const [asp, c] of lines) expect(c, asp).toBe(asp === 'trine' ? 'var(--teal)' : 'var(--blue)');
+  await press('treeNames:common'); expect(await names()).toEqual(common[0]);
+});
