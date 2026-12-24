@@ -18,7 +18,7 @@ The Persian/Hellenistic longevity technique, as the counterpart of the Ayurdaya 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 Every rule is taken from a source that was read, and the panel cites it — sources read raw this session (Ptolemy III.10 Robbins, Dorotheus III.1–2 Pingree/Houlding, Valens III Riley PDF, Lilly CA CIV); `docs/local/hyleg-sources-greek.md` records them and the panel's method note cites each (PR #144, four review rounds)
+- [x] #1 Every rule is taken from a source that was read, and the panel cites it — sources read in the original (Ptolemy III.10 Robbins, Dorotheus III.1–2 Pingree/Houlding, Valens III Riley PDF, Lilly CA CIV); `docs/local/hyleg-sources-greek.md` records them and the panel's method note cites each (PR #144, four review rounds)
 - [x] #2 Candidates are listed in the order tested, each with what passed or failed — the candidates table, both walks, `ok` = reached and accepted (pinned by the inside spec)
 - [x] #3 The kadkhuda is named with the reason it was chosen — the kadkhuda section names the star and its reason under both authors
 - [x] #4 Where the authors disagree, the variants are offered side by side or by a switch — the Ptolemy/Dorotheus chip switch; Valens's schemes shown as arithmetic beside each other
