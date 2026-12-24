@@ -1,4 +1,4 @@
-import { test, expect, openChart, knownVisitor, isPhone, PAGE, FILE, EXAMPLE } from './helpers.mjs';
+import { test, expect, openChart, openInside, knownVisitor, isPhone, PAGE, FILE, EXAMPLE } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
@@ -662,4 +662,40 @@ test('the Whose you are claimant follows the co-lords setting on an empty Scorpi
   await setCo('classical'); await toHold();
   await expect(pane).toContainText('It is empty, so its lord speaks for it');
   await expect(pane, 'classical: the two-lords note is gone').not.toContainText('has two lords:');
+});
+
+test('the first screen says what the page is and loads the made-up example', async ({ page }) => {
+  await page.goto(PAGE); // a fresh visit: no saved charts, no visitor marks
+  await expect(page.locator('.formcard h2'), 'a fresh visit opens the birth-details form').toHaveText('Birth details');
+  await expect(page.locator('.formcard .lead')).toContainText('This page draws a birth chart — the sky of one moment');
+  await page.locator('[data-act="load-example"]').click();
+  await expect(page.locator('.msgbar')).toContainText('Imported "Example (made-up data)"');
+  await expect(page.locator('.wheelwrap svg')).toBeVisible();
+  // the Edit form is not the first screen: it carries neither the sentence nor the button
+  if (isPhone(page)) await page.locator('#menubtn').click(); // on phones Edit lives in the actions menu
+  await page.locator('[data-act="edit"]').click();
+  await expect(page.locator('.formcard h2')).toHaveText('Edit chart');
+  await expect(page.locator('[data-act="load-example"]')).toHaveCount(0);
+  await expect(page.locator('.formcard .lead')).toHaveCount(0);
+});
+
+test('a composite with an untimed partner draws no lagna and says so in the caption', async ({ page }) => {
+  await openInside(page);
+  const timed = { id: 'a', name: 'Rowan', date: '1990-04-12', time: '08:16', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const untimed = { id: 'b', name: 'Sage', date: '1988-09-03', time: null, tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  const timed2 = { id: 'c', name: 'Aldous', date: '1992-01-20', time: '19:03', tz: 'Europe/Paris', place: 'Made-up town', lat: 48.85, lng: 2.35 };
+  await page.evaluate(([a, b, c]) => { T.CHARTS.splice(0, Infinity, a, b, c); T.loadChart(T.CHARTS[0]); }, [timed, untimed, timed2]);
+  await page.evaluate(() => { T.S.partnerId = T.CHARTS[1].id; T.S.layer = 'composite'; T.render(); });
+  for (const view of ['south', 'east']) {
+    await page.evaluate(v => { T.S.view = v; T.render(); }, view);
+    await expect(page.locator('.wheelwrap svg'), `${view} draws no LAGNA mark`).not.toContainText('LAGNA');
+    await expect(page.locator('.caption'), `${view} names no lagna in the sign clause`).not.toContainText('lagna in');
+    await expect(page.locator('#layercap')).toContainText('no lagna: one of the two charts has no birth time');
+  }
+  await page.evaluate(() => { T.S.view = 'diamond'; T.render(); });
+  await expect(page.locator('.wheelwrap'), 'the diamond explains itself instead of drawing a lagna').toContainText('this composite has none');
+  // the same pair both timed: the lagna is back, mark and caption
+  await page.evaluate(() => { T.S.partnerId = T.CHARTS[2].id; T.render(); });
+  await expect(page.locator('.wheelwrap svg')).toContainText('LAGNA');
+  await expect(page.locator('.caption')).toContainText('North Indian diamond · whole sign from');
 });

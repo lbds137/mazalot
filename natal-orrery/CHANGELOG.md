@@ -2,6 +2,15 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.13.0
+
+- The first screen says what the page is: "This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first." — with a button that loads the made-up example chart the page ships for trying things.
+- The year tables under the hyleg put Lilly's numbers in the right columns: his own order is greatest, greater, mean, least, and the row was being laid out un-reversed, which read Venus's 151 greatest years as a least span. The panel's note now says plainly that the year spans are the texts' arithmetic, not a prediction.
+- The Dorothean walk says "not in one of his places" where it checks the ascendent, mid-heaven, eleventh sign and the night Moon's west cardine — it passed to the other light from angular places too, so "cadent" was the wrong word.
+- The Start here guide's layer step names the Lunar return beside the Solar return.
+- A composite with an untimed partner no longer draws Aries as the lagna with houses 1 to 12: the layer now says it has no lagna, in the caption, and the diamond view explains itself instead of drawing one.
+- The hyleg panel's rising-time arithmetic uses the chart's own true obliquity and a closed form for the degree that rises at a given oblique ascension, instead of the mean obliquity and a scan; and a missing prenatal syzygy no longer risks a thrown error in the candidate walk.
+
 ## 1.12.0
 
 - New Jyotish panel, Whose you are: six questions about the deity who claims a chart, asked in the Shakta way. It is this page's own test and says so, gives no total, and shows how often each answer comes up in random charts.
