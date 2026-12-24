@@ -7,6 +7,7 @@
   --planet-mix:100%; --mix-mars:70%; --mix-neptune:90%; --mix-pluto:75%; --planet-mix-to:#ffffff;
   --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif; --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   --glyph:'Segoe UI Symbol','Noto Sans Symbols 2','Noto Sans Symbols','Apple Symbols','DejaVu Sans',sans-serif;
+  --heb:"Noto Sans Hebrew","Arial Hebrew",Arial,"Segoe UI","Liberation Sans","DejaVu Sans",sans-serif;
 }
 @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f6f3ec; --panel:#fffdf8; --panel2:#f3efe4; --line:#e2dccb; --line2:#d1c8b1; --text:#1f1c2a; --muted:#5d5a6e; --faint:#625f6f; --ctl:#7b7690; --ongold:#ffffff; color-scheme:light; --gold:#775b0e; --gold2:#a6811d; --rose:#b8304f; --teal:#0b6c5c; --violet:#7a3fb0; --blue:#2c5fb3; --orange:#a86a14; --fire:#a94025; --earth:#73601c; --air:#2b63a3; --water:#136d67; --planet-mix:40%; --mix-sun:55%; --mix-mercury:55%; --mix-venus:60%; --mix-mars:75%; --mix-jupiter:45%; --mix-saturn:50%; --mix-uranus:45%; --mix-neptune:65%; --mix-pluto:75%; --planet-mix-to:#000000; } }
 :root[data-theme="light"]{ --bg:#f6f3ec; --panel:#fffdf8; --panel2:#f3efe4; --line:#e2dccb; --line2:#d1c8b1; --text:#1f1c2a; --muted:#5d5a6e; --faint:#625f6f; --ctl:#7b7690; --ongold:#ffffff; color-scheme:light; --gold:#775b0e; --gold2:#a6811d; --rose:#b8304f; --teal:#0b6c5c; --violet:#7a3fb0; --blue:#2c5fb3; --orange:#a86a14; --fire:#a94025; --earth:#73601c; --air:#2b63a3; --water:#136d67; --planet-mix:40%; --mix-sun:55%; --mix-mercury:55%; --mix-venus:60%; --mix-mars:75%; --mix-jupiter:45%; --mix-saturn:50%; --mix-uranus:45%; --mix-neptune:65%; --mix-pluto:75%; --planet-mix-to:#000000; }
@@ -368,3 +369,4 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .ephlegend{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin:6px 0} .ephkey{display:inline-flex; align-items:center; gap:5px} .ephkey i{display:inline-block; width:14px; height:3px; border-radius:2px} .ephkey i.d{width:9px; height:9px; transform:rotate(45deg); border:1.5px solid var(--rose); border-radius:0} .ephkey i.b{height:6px; background:color-mix(in srgb, var(--gold) 35%, transparent)}
 .chakragrid > *{min-width:0}
 .aiprovnote{margin:4px 0 8px; max-width:70ch} #aimodelsel{max-width:100%}
+.heb{font-family:var(--heb)}

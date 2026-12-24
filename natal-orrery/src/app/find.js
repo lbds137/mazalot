@@ -20,7 +20,7 @@ const FIND_TOPICS = {
   shadbala: 'shadbala strength rupas', varsha: 'varshaphal tajika annual chart muntha year lord', tithipravesha: 'tithi pravesha birthday lunar return year', kalachakra: 'kalachakra dasha',
   ayurdaya: 'ayurdaya longevity', ayanamsa: 'ayanamsa lahiri raman krishnamurti comparator', cooc: 'varga co-occupancy divisional signs shared grid pairs',
   gana: 'gana deva manushya rakshasa host clan counts', knots: 'gandanta knots water fire junction', ishta: 'ishta devata seat karakamsha atmakaraka deity of the heart mahavidya tally extended reading devata map',
-  flags: 'transit flags sensitive stars saturn nodes', eclipses: 'eclipse hits solar lunar eclipses knots angles saros series', qliph: 'tree of life sephiroth qliphoth kabbalah spheres paths black moon gamaliel',
+  flags: 'transit flags sensitive stars saturn nodes', eclipses: 'eclipse hits solar lunar eclipses knots angles saros series', qliph: 'tree of life sephiroth qliphoth kabbalah spheres paths black moon gamaliel hebrew names sefirot qelipot burgos',
   chakras: 'body chakras', chakra: 'chakras shakta petals letters bija dakini rakini lakini kakini shakini hakini yakini avakahada syllable planet layer', tally: 'across systems convergence tally techniques count this tool interpretation', gates: 'seven gates inanna ereshkigal descent ascent underworld',
   mid: 'midpoints trees', dial: '90 degree dial uranian hamburg', harm: 'harmonics', lots: 'lots arabic parts fortune spirit eros necessity', parans: 'parans rising setting culminating',
   returns: 'returns solar return lunar return', primary: 'primary directions placidus naibod ptolemy', ast: 'chiron asteroids lilith 1181 kaali hekate tno', acg: 'astrocartography map lines places relocation',

@@ -1,5 +1,5 @@
 // ---------- Zodiacal Releasing and Jaimini Chara dasha ----------
-const TM = Object.assign({ zrLot: 'spirit', zrYear: 360, zrOpen: '', muNights: 14, muSel: 0, ecFrom: new Date().getUTCFullYear(), ecYears: 10, ecOrb: 3, ecPlanets: 0, ecAll: 0, tree: 'seph', bmSphere: 'yesod' }, (() => { const v = store.get('tm', {}); return v && typeof v === 'object' ? v : {}; })());
+const TM = Object.assign({ zrLot: 'spirit', zrYear: 360, zrOpen: '', muNights: 14, muSel: 0, ecFrom: new Date().getUTCFullYear(), ecYears: 10, ecOrb: 3, ecPlanets: 0, ecAll: 0, tree: 'seph', treeNames: 'common', bmSphere: 'yesod' }, (() => { const v = store.get('tm', {}); return v && typeof v === 'object' ? v : {}; })());
 const tmSave = () => store.set('tm', TM);
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-tmset]'); if (!t) return;
