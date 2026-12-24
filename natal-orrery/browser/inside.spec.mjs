@@ -265,7 +265,19 @@ test('the hyleg walks on forced charts: the lights never dominate, the both-ligh
     // the same houseruler at the mid-heaven: turned away but favored, so the full undiminished span (III.3); the ascendent sign would always configure with a light standing in one of the places, since the places are the ascendent's aspects
     put(hr, T.NAT.mc.trop + 5);
     clear(); C = T.hylegCalc();
-    out.d = { placH: T.NAT[hr].placH, configured: C.vPt.configured, favorable: C.vPt.hrFavorable, noHr: C.vPt.noHr, undiminished: C.vPt.span > C.vPt.hrSpan, paneInMc: T.hylegPane().includes('standing in the mid-heaven') };
+    out.d = { placH: T.NAT[hr].placH, configured: C.vPt.configured, favorable: C.vPt.hrFavorable, noHr: C.vPt.noHr, undiminished: C.vPt.span > C.vPt.hrSpan, paneInMc: T.hylegPane().includes('well placed in the mid-heaven') };
+    // a configured houseruler at the mid-heaven is also well placed: the full undiminished span, not the deduction (III.3)
+    put('sun', [15, 5, 25, 8, 22].map(d => ((ascS + 9) * 30 + d) % 360).find(lon => { const t = T.EGYPT_TERMS[Math.floor(lon / 30) % 12].find(x => T.E.norm(lon) % 30 < x[1])[0]; return t !== 'sun' && t !== 'moon'; }));
+    put('moon', (ascS + 2) * 30 + 15);
+    clear(); C = T.hylegCalc();
+    const hrE = C.vPt.hr;
+    put(hrE, T.NAT.mc.trop + 2);
+    clear(); C = T.hylegCalc();
+    out.e = { placH: T.NAT[hrE].placH, configured: C.vPt.configured, favorable: C.vPt.hrFavorable, noHr: C.vPt.noHr, undiminished: C.vPt.span > C.vPt.hrSpan, pane: T.hylegPane().includes('well placed in the mid-heaven') };
+    // both lights in the seventh place, Mercury better placed in the eleventh and dominating both: the planet displaces them
+    put('sun', 2 * 30 + 3); put('moon', 2 * 30 + 3); put('mercury', 6 * 30 + 15);
+    clear(); C = T.hylegCalc();
+    out.f = { pick: C.ptPick.key, id: C.ptPick.id, both: C.rows.find(r => r.key === 'both').why, lum1: C.rows.find(r => r.key === 'lum1').why };
     return out;
   });
   expect(got.a.day, 'the poisoned chart is a day chart').toBe(true);
@@ -282,4 +294,13 @@ test('the hyleg walks on forced charts: the lights never dominate, the both-ligh
   expect(got.d.configured).toBe(false); expect(got.d.favorable).toBe(true); expect(got.d.noHr).toBe(false);
   expect(got.d.undiminished, 'the span is full: no deduction for the turned-away but favored ruler (III.3)').toBe(true);
   expect(got.d.paneInMc, 'the pane names the mid-heaven as the favored place').toBe(true);
+  expect(got.e.placH, 'the poison landed at the mid-heaven').toBe(10);
+  expect(got.e.configured, 'the ruler is configured with the apheta').toBe(true);
+  expect(got.e.favorable).toBe(true); expect(got.e.noHr).toBe(false);
+  expect(got.e.undiminished, 'a configured ruler in a favored house gets the full span too, not the deduction (III.3)').toBe(true);
+  expect(got.e.pane, 'the pane says well placed').toBe(true);
+  expect(got.f.pick, 'the dominating planet displaces both lights').toBe('planet');
+  expect(got.f.id).toBe('mercury');
+  expect(got.f.both, 'the both row names the displacement').toContain('place of greater authority');
+  expect(got.f.lum1).toContain('Mercury');
 });
