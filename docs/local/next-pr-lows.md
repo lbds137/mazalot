@@ -99,4 +99,6 @@ round 4's three kinds (the wording now "not in one of his places" in the three r
 strings and the method-sources cell; the forced-walk test made ascS-relative with a
 day/night pin, and a coverage test for the Dorothean lum2, Fortune and syzygy paths
 and Ptolemy's night Fortune fallback; the prenatal-syzygy empty result guarded at
-every use) — shipped in PR #149.)
+every use once the TASK-43 persia guard lands) — shipped in PR #149; PR #146 round
+1's three markdown lows (the AC session-voice wording, the header's TASK-18
+sentence, the round-4 bullet's split) — fixed in PR #147.)
