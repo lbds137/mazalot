@@ -205,7 +205,7 @@ function layer() {
       } else { out.asc = 0; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
       out.partner = PB; out.compositeNoTime = !bothTime;
-      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal Lahiri' : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}`;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}`;
     } else {
       out.inner = natalRing(f); out.asc = NAT.asc[f]; out.cusps = NAT_CUSPS;
       out.caption = 'Composite · add or import a second chart to build midpoints';

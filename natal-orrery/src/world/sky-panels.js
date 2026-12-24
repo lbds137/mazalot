@@ -26,7 +26,7 @@ function starStationsBox() {
 <p>Tropical counts from the seasons, sidereal from the stars; this table tests only the star match.</p>`
     + table(['Station', 'Its star', 'Tropical', 'Tropical station', 'Sidereal', 'Sidereal station'], rows)
     + `<h4 style="margin-top:16px">How the page keeps the sidereal sky</h4>` + ul([
-      `<b>One offset.</b> Every sidereal place is the tropical one less the ayanamsa of the birth moment (Lahiri, ${deg} here).`,
+      `<b>One offset.</b> Every sidereal place is the tropical one less the ayanamsa of the birth moment (${ayWord()}, ${deg} here).`,
       `<b>The nakshatras are always sidereal.</b> The ring of 27 is cut from 0° of the sidereal zodiac on every wheel that shows it. The choice of zodiac for the 28 mansions never moves it.`,
       `<b>The stars move with the sky.</b> Their catalog places for the year 2000 are carried to the birth date by precession, so on the tropical, sidereal and draconic wheels each star keeps its distance from the birth points and the nakshatras.`,
       `<b>The 28 mansions can be read either way,</b> with the Tropical and Sidereal buttons above. Tropical is how modern handbooks often read Agrippa and the Picatrix. Sidereal ties the count to the stars, as Agrippa's “eighth sphere” does; his sphere is not exactly the Lahiri zodiac. The names, images and texts stay with the station's number in both.`

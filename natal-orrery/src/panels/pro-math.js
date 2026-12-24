@@ -194,7 +194,7 @@ function lotsPane() {
   let h = `<p class="lead">A lot takes the arc from one point to another and lays it off from the Ascendant. This is a ${day ? 'day' : 'night'} chart (the Sun is ${day ? 'above' : 'below'} the horizon), so lots marked "reversed by night" ${day ? 'run as written' : 'swap their two points'}.</p>`;
   h += table(['Lot', 'Arc (as used here)', 'Tropical', 'Sidereal', 'House', 'Lord', 'Source'], out.map(l => { const s = Math.floor(l.lon / 30); return tr([`<b>${esc(l.name)}</b>`, `from ${esc(lotTerm(l.from))} to ${esc(lotTerm(l.to))}, from ${esc(l.base)}${l.rev === true ? '<br><span class="tiny muted">reversed by night</span>' : typeof l.rev === 'string' ? '<br><span class="tiny muted">by night: Moon to 3° Taurus</span>' : '<br><span class="tiny muted">same by day and night</span>'}`, posShort(l.lon), posShort(E.norm(l.lon - ay)), `${E.houseOf(l.lon, natalChart.cusps)} <span class="tiny muted">(whole sign ${(s - Math.floor(NAT.asc.trop / 30) + 12) % 12 + 1})</span>`, esc(nm(RULER[s])), `<span class="tiny">${esc(l.src)}</span>`]); }));
   h += `<p class="tiny">Fortune, Spirit, Eros and Necessity match the four lots the wheel can show (the ⊗ button).</p>`;
-  h += GUESS_S('lots', 'Lots of Eros and Necessity follow Paulus (Valens gives other formulas). Siblings and both Marriage lots are taken the same by day and night, after Dorotheus; Illness is reversed by night. The Lot of Death is cast from Saturn: from the Moon to the 8th cusp (Placidus), after al-Biruni. Exaltation: by day from the Sun to 19° Aries, by night from the Moon to 3° Taurus. No lot here is cast from another house cusp or adjusted when a point is under the Sun\'s beams.');
+  h += GUESS_S('lots', 'Lots of Eros and Necessity follow Paulus (Valens gives other formulas). Siblings and both Marriage lots are taken the same by day and night, after Dorotheus; Illness is reversed by night. The Lot of Death is cast from Saturn: from the Moon to the 8th cusp of the page\'s house system, after al-Biruni. Exaltation: by day from the Sun to 19° Aries, by night from the Moon to 3° Taurus. No lot here is cast from another house cusp or adjusted when a point is under the Sun\'s beams.');
   return box('Lots', h);
 }
 
@@ -289,7 +289,7 @@ function returnsPane() {
   const sid = !!PRO.rSid, p = place(), now = S.date, Y = 365.2422 * 864e5, tz = tzOf();
   const nat = k => sid ? NAT[k].sid : NAT[k].trop;
   let h = `<p class="lead">A return is the moment a planet comes back to its birth degree. Each return opens that planet's cycle again; the chart of the moment, cast for where you are, colours the cycle.</p>`;
-  h += proChips('rSid', [[0, 'Tropical'], [1, 'Sidereal (Lahiri)']], sid ? 1 : 0, 'Zodiac');
+  h += proChips('rSid', [[0, 'Tropical'], [1, frameText('Sidereal (Lahiri)')]], sid ? 1 : 0, 'Zodiac');
   const moon = jyMemo('lret', sid + '|' + Math.floor(now / 864e5), () => findCrossings('Moon', nat('moon'), new Date(now - 30 * 864e5), new Date(now.getTime() + 90 * 864e5), STEP.Moon, sid).map(x => x.date.getTime()));
   const ang = d => tu() ? null : jyMemo('rang', d + '|' + p.lat + '|' + p.lng, () => { const c = E.chart(new Date(d), p.lat, p.lng, { fast: true }); return { asc: c.pts.Ascendant.lon, mc: c.pts.Midheaven.lon, cusps: c.cusps, moon: c.pts.Moon.lon }; });
   const ap = d => { const a = ang(d); return a ? [posShort(a.asc), posShort(a.mc), String(E.houseOf(a.moon, a.cusps))] : ['—', '—', '—']; };

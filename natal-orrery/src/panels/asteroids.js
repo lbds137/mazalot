@@ -115,7 +115,7 @@ function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
 }
 function astAt(date) {
   if (!AST_DATA || !date) return {};
-  const key = date.getTime() + '|' + S.tnoExtra; if (AST_CACHE[key]) return AST_CACHE[key];
+  const key = date.getTime() + '|' + S.tnoExtra + S.ay; if (AST_CACHE[key]) return AST_CACHE[key];
   const ay = E.lahiri(E.time(date)), out = {};
   for (const k of AST_KEYS) { if (!astOn(k)) continue; const r = astLon(k, date); if (r) out[k] = { id: k, trop: r.lon, sid: E.norm(r.lon - ay), speed: r.speed, retro: r.speed < 0 }; }
   const ks = Object.keys(AST_CACHE); if (ks.length > 20) AST_CACHE = {};
@@ -142,7 +142,7 @@ function astPane() {
   }
   const T = astAt(S.date), N = astNatal();
   const row = (k, P) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${E.nak(P.sid).pada}`, SIGNS[E.varga(P.sid, 9).sign], `${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
-  const head = ['Point', 'Tropical', 'Sidereal (Lahiri)', 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
+  const head = ['Point', 'Tropical', frameText('Sidereal (Lahiri)'), 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
   h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, N[k]))));
   h += `<h4>Sky on ${fdate(S.date)}</h4>` + (astOut(S.date) ? `<p class="muted" role="note">${esc(astOutTxt('this date'))}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, T[k]))));
   h += `<p class="tiny">Devatas for these points are set in the Extended reading of the ishta panel (Your layer).</p>` + astLoaderHTML();

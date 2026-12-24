@@ -4,7 +4,7 @@ S.ay = store.get('ay', 'lahiri'); if (!AYANAMSAS.some(a => a[0] === S.ay)) S.ay 
 S.houses = store.get('houses', 'placidus'); if (!HOUSE_SYS.some(h => h[0] === S.houses)) S.houses = 'placidus';
 function ayWord() { return AYANAMSAS.find(a => a[0] === S.ay)[1]; }
 function houseWord() { return HOUSE_SYS.find(h => h[0] === S.houses)[1]; }
-function frameText(t) { return S.ay === 'lahiri' ? t : t.replace(/\(Lahiri\)/g, `(${ayWord()})`); } // the method notes name the ayanamsa in use
+function frameText(t) { return S.ay === 'lahiri' ? t : t.replace(/\(Lahiri\)|\bLahiri(?= (?:ayanamsa|sidereal)\b)/g, m => m.replace('Lahiri', ayWord())); } // the method notes and captions name the ayanamsa in use
 const FRAME_DESC = { trop: LAYERS.tropical.desc, sid: LAYERS.sidereal.desc, tr: LAYERS.transits.desc };
 function applyFrame() {
   E.setAyanamsa(S.ay === 'lahiri' ? null : AYANAMSAS.find(a => a[0] === S.ay)[2]); E.setHouses(S.houses);

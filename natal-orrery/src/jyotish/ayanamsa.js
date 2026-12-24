@@ -41,8 +41,8 @@ function ayanamsaPane() {
   } else {
     h += table(['Graha'].concat(R.map(r => r.n.replace(' (this page)', ''))), ids.map(id => tr([lbl(id)].concat(R.map(r => { const n = r.pos[id].nak, rn = ref.pos[id].nak, diff = n.i !== rn.i || n.pada !== rn.pada; return `<span class="${diff ? 'gold' : 'muted'}">${esc(NAK_SHORT(n.name))} ${n.pada}</span><br><span class="tiny">${posShort(r.pos[id].sid)}</span>`; })))));
   }
-  h += `<p class="tiny">Gold: differs from ${esc(ref.n)}. Signs here are computed from the birth positions with each ayanamsa; the rest of the page keeps Lahiri.</p>`;
-  h += GUESS_S('ayanamsa', 'Lahiri is the page\'s own (mean, precessed from the 1956 Calendar Reform value). Raman, Krishnamurti and Surya Siddhanta use the Swiss Ephemeris starting values (J1900 for Raman and KP, 499 CE for Surya Siddhanta) carried by the IAU general precession in longitude; Swiss Ephemeris applies its own precession models, so its figures can differ by a few arcseconds. The Surya Siddhanta value is the zero-point only: the text\'s own trepidation (an oscillation of up to 27°) is not modelled. True Chitra puts Spica (Hipparcos J2000 position with proper motion, precessed and nutated to the date) at exactly 180°.');
+  h += `<p class="tiny">Gold: differs from ${esc(ref.n)}. Signs here are computed from the birth positions with each ayanamsa; the rest of the page keeps ${ayWord()}.</p>`;
+  h += GUESS_S('ayanamsa', 'Lahiri is the page\'s default (mean, precessed from the 1956 Calendar Reform value). Raman, Krishnamurti and Surya Siddhanta use the Swiss Ephemeris starting values (J1900 for Raman and KP, 499 CE for Surya Siddhanta) carried by the IAU general precession in longitude; Swiss Ephemeris applies its own precession models, so its figures can differ by a few arcseconds. The Surya Siddhanta value is the zero-point only: the text\'s own trepidation (an oscillation of up to 27°) is not modelled. True Chitra puts Spica (Hipparcos J2000 position with proper motion, precessed and nutated to the date) at exactly 180°.');
   return box('Ayanamsa comparator', h);
 }
 JY_SUBS.push(['ayanamsa', 'Ayanamsas']); JY_EXTRA.ayanamsa = ayanamsaPane;
