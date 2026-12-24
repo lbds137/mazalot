@@ -37,7 +37,7 @@ function cellSpots(P, block, keep) {
 function signGridSVG(L, style) {
   const Sz = 700, o = 10, W = 720, cells = signGridCells(style, Sz);
   const ring = ['transits', 'progressed', 'solararc'].includes(L.name) ? L.outer : L.inner, T = threadIds();
-  const lagSign = tu() ? null : Math.floor(E.norm(L.asc) / 30);
+  const lagSign = lagnaSign(L);
   let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="${style === 'south' ? 'South' : 'East'} Indian chart" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)"><g transform="translate(${o} ${o})">`;
   s += `<rect x="0" y="0" width="${Sz}" height="${Sz}" fill="var(--panel)" stroke="var(--gold2)" stroke-width="1.5"/>`;
   for (let i = 0; i < 12; i++) {

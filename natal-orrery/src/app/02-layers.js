@@ -116,6 +116,8 @@ function lunarReturnDate(d) {
 }
 const layerLabel = L => LAYERS[L.lunar ? 'lunar' : L.name].label;
 function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
+// the whole-sign index of the layer's lagna, or null where it has none: the birth time is unknown, or a composite lacks a timed partner
+function lagnaSign(L) { return !tu() && L.asc != null ? Math.floor(E.norm(L.asc) / 30) : null; }
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
@@ -202,10 +204,10 @@ function layer() {
           out.asc = compHouse.asc; out.cusps = compHouse.cusps; out.whole = compHouse.wholeSign;
         }
         out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
-      } else { out.asc = 0; out.cusps = null; out.whole = false; }
+      } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
-      out.partner = PB; out.compositeNoTime = !bothTime;
-      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}`;
+      out.partner = PB;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
       out.inner = natalRing(f); out.asc = NAT.asc[f]; out.cusps = NAT_CUSPS;
       out.caption = 'Composite · add or import a second chart to build midpoints';
