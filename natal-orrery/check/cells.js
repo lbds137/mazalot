@@ -7,6 +7,10 @@ if (from < 0 || to < 3) throw new Error('diamondSVG not found in 03-wheel-diamon
 // lagnaSign and noLagnaText ride along: chart-styles.js and diamondSVG call them, and the page defines them in 02-layers.js
 const layers = read('02-layers.js'), lfrom = layers.indexOf('function lagnaSign('), lto = layers.indexOf('\n', lfrom), nfrom = layers.indexOf('function noLagnaText('), nto = layers.indexOf('\n', nfrom);
 if (lfrom < 0 || lto < lfrom || nfrom < 0 || nto < nfrom) throw new Error('lagnaSign or noLagnaText not found in 02-layers.js');
+// both are extracted by their first line, so each must be a complete one-line function; if either is ever
+// wrapped, say so here rather than letting the sliced snippet below die as a bare syntax error
+if (!layers.slice(lfrom, lto).endsWith('}') || !layers.slice(nfrom, nto).endsWith('}'))
+  throw new Error('lagnaSign and noLagnaText in 02-layers.js must each stay on one line: cells.js extracts them by their first line');
 const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 const page = {
   E: { norm: v => ((v % 360) + 360) % 360 }, C: {}, S: { threads: {} }, V5: {}, SIGNS, SG: Array(12).fill('S'), ELEM: ['fire', 'earth', 'air', 'water'], GLYPH: {}, SUB: {}, THREADS: {}, SERP_DEFS: '',

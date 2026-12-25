@@ -178,9 +178,9 @@ test('the diamond drawn with no lagna says so instead of inventing Aries', async
   await openInside(page); await load(page, [ANN]); // a timed chart, so tu() is false and asc: null alone drives the guard
   const svgs = await page.evaluate(() => {
     const out = { generic: T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }), composite: T.diamondSVG({ name: 'composite', whole: true, asc: null, inner: [] }) };
-    const was = T.CUR.time; T.CUR.time = null; // dies with this page; restored below anyway
-    out.untimed = T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] });
-    T.CUR.time = was;
+    const was = T.CUR.time;
+    try { T.CUR.time = null; out.untimed = T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }); }
+    finally { T.CUR.time = was; } // dies with this page; restored even if the draw above throws
     return out;
   });
   const lines = svg => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
