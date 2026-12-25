@@ -17,8 +17,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - The Inspector reads the Davison chart itself: as in the Composite layer since 1.14.0, it no longer shows the active chart's birth data for a joint chart.
 - Two more house systems: Topocentric and Morinus.
 - The written reading of the Composite layer calls both ends of an aspect composite. It called the second one natal.
-- `check/western.js` holds the new rules to reference values from Swiss Ephemeris and to small worked cases.
 - Whose you are follows the Include Lilith switch, and has the switch in the panel. With it off, question 4 asks only about the claiming planet, and its rate in made-up charts is the one counted that way: about 12 in 100, against 26 with the Black Moon counted.
+- `check/western.js` holds the new rules to reference values from Swiss Ephemeris and to small worked cases.
 
 ## 1.14.0
 
