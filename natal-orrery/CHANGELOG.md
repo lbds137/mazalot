@@ -30,6 +30,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
   - Eleven rare ones: Lagnamsaka, Padanadhamsa, Sandhya, Tara Lagna, Chakra, Rashiyanka (or Rashyamshaka), Chaturvidha Uttara with its four beginnings, Panchasvara, Rashmi, Saptarishi and Ayu. Ayu orders the Ayurdaya panel's years, leaves its last period open and is hidden in public mode.
   - Two for one year at a time, beside the Mudda dasha: Patyayini and Varsha Narayana.
   - `check/dashas.js` holds the rules to sequences from PyJHora 5 for 80 random skies, 40 for each rule file.
+- Whose you are follows the Include Lilith switch, and has the switch in the panel. With it off, question 4 asks only about the claiming planet, and its rate in made-up charts is the one counted that way: about 12 in 100, against 26 with the Black Moon counted.
 
 ## 1.13.0
 

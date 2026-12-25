@@ -644,6 +644,14 @@ test('the Whose you are panel asks its six questions, shows the made-up-chart ra
   await expect(p, 'no date is computed').not.toContainText(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}/);
 });
 
+test('the Include Lilith switch in Whose you are changes the rate beside question 4', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  const p = await openJyotish(page, '1990-01-02', '17:12', 'hold'), sw = p.locator('[data-ytog="lilith"]');
+  await expect(sw).toHaveAttribute('aria-pressed', 'true'); await expect(p).toContainText('about 26 in 100');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-pressed', 'false'); await expect(p).toContainText('about 12 in 100'); await expect(p).not.toContainText('about 26 in 100');
+});
+
 test('the Whose you are panel asks for a birth time', async ({ page }) => {
   await knownVisitor(page); await page.goto(PAGE);
   const p = await openJyotish(page, '1985-06-20', null, 'hold');

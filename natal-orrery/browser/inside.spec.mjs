@@ -330,6 +330,22 @@ test('the Whose you are seat is the 12th from the soul planet in D9, and its fiv
   }
 });
 
+test('Whose you are leaves the Black Moon out of question 4 while Include Lilith is off', async ({ page }) => {
+  await openInside(page);
+  const r = await page.evaluate(() => {
+    const D9 = id => T.E.varga(T.NAT[id].sid, 9).sign, out = [];
+    for (let i = 0; i < 40; i++) { // made-up births, 13 hours apart
+      const at = new Date(Date.UTC(1980, 4, 3) + i * 13 * 36e5).toISOString(), c = { id: 'm' + i, name: 'Made up', date: at.slice(0, 10), time: at.slice(11, 16), tz: 'UTC', place: 'Made-up place', lat: 10, lng: 0 };
+      T.CHARTS.splice(0, Infinity, c); T.loadChart(c);
+      const read = on => { T.S.yLilith = on; return T.holdRead().list; }, on = read(true), off = read(false), ak = T.atmaOf();
+      off.forEach((x, k) => out.push({ id: x.id, on: on[k].soul[0], off: x.soul[0], want: D9(x.id) === D9('asc') || (x.id !== ak && D9(x.id) === D9(ak)), msg: x.soul[1], rest: JSON.stringify({ ...x, soul: 0 }) === JSON.stringify({ ...on[k], soul: 0 }) }));
+    }
+    return out;
+  });
+  for (const x of r) { expect(x.off).toBe(x.want); expect(x.msg).not.toContain('Black Moon'); expect(x.rest, 'the other answers do not move').toBe(true); }
+  expect(r.some(x => x.on && !x.off), 'the switch changes some answers').toBe(true);
+});
+
 
 test('the hyleg box renders its no-candidate note when the walk qualifies nothing', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
