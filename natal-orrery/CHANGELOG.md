@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.15.0
 
 - New tab, Western, with eleven panels. Simple mode shows the first four; Advanced shows them all.
   - Transit dates: the exact dates of transits, secondary progressions and solar arcs to the birth chart for one month to ten years ahead, in one list, with retrograde passes counted, sign changes and stations, in the tropical or the sidereal zodiac.
