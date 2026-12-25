@@ -1,11 +1,10 @@
 ---
 id: TASK-49
-title: >-
-  Whose you are: a check script reproducing the HOLD_RATE and HOLD_SOUL_ALONE
-  counts
+title: 'natal-orrery: a check script reproducing the Whose-you-are rate counts'
 status: To Do
 assignee: []
 created_date: '2026-12-25T18:13:37Z'
+updated_date: '2026-12-25T18:24:47Z'
 labels:
   - tooling
 dependencies: []

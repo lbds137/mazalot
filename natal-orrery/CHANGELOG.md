@@ -14,9 +14,11 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - New Jyotish panel, Prashna: the chart of a question by the moment, by a number from 1 to 108, or by Krishnamurti's 1 to 249.
 - Synastry has a new section, Kuta matching: the eight kutas with their 36 points, or the ten southern poruthams, counted with each person in either seat, with the exceptions that lift the Bhakuta and Nadi faults, Kuja (Manglik) in both charts, and the range of points where a birth time is unknown. `check/kuta.js` holds the rules to worked pairs. The cells of the Vashya and Gana tables follow Panditsuman01/kundli (AGPL-3.0).
 - New layer, Davison: the chart for the moment and place midway between two births.
+- The Inspector reads the Davison chart itself: as in the Composite layer since 1.14.0, it no longer shows the active chart's birth data for a joint chart.
 - Two more house systems: Topocentric and Morinus.
 - The written reading of the Composite layer calls both ends of an aspect composite. It called the second one natal.
 - `check/western.js` holds the new rules to reference values from Swiss Ephemeris and to small worked cases.
+- Whose you are follows the Include Lilith switch, and has the switch in the panel. With it off, question 4 asks only about the claiming planet, and its rate in made-up charts is the one counted that way: about 12 in 100, against 26 with the Black Moon counted.
 
 ## 1.14.0
 
@@ -30,7 +32,6 @@ All versions are single offline HTML pages. Charts used in testing are made up.
   - Eleven rare ones: Lagnamsaka, Padanadhamsa, Sandhya, Tara Lagna, Chakra, Rashiyanka (or Rashyamshaka), Chaturvidha Uttara with its four beginnings, Panchasvara, Rashmi, Saptarishi and Ayu. Ayu orders the Ayurdaya panel's years, leaves its last period open and is hidden in public mode.
   - Two for one year at a time, beside the Mudda dasha: Patyayini and Varsha Narayana.
   - `check/dashas.js` holds the rules to sequences from PyJHora 5 for 80 random skies, 40 for each rule file.
-- Whose you are follows the Include Lilith switch, and has the switch in the panel. With it off, question 4 asks only about the claiming planet, and its rate in made-up charts is the one counted that way: about 12 in 100, against 26 with the Black Moon counted.
 
 ## 1.13.0
 
