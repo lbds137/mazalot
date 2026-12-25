@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.14.0
 
 - The Inspector shows the composite's own signs, rising sign, Moon's star and closest aspect in the Composite layer. It was showing the active chart's birth date, signs, atmakaraka, dasha and apsides under the title "Composite".
 - A point pressed in the Composite layer shows its midpoint, its composite house, where it stands in each person's chart and its composite aspects, in place of the active chart's own cards, and says so when the two places are so nearly opposite that the midpoint could turn over.
