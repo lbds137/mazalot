@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-26T00:51:49Z'
-updated_date: '2026-12-26T00:53:51Z'
+updated_date: '2026-12-26T21:04:44Z'
 labels: []
 dependencies: []
 priority: medium
@@ -16,7 +16,7 @@ ordinal: 50000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review and land Nevae's fork PR lbds137/mazalot#162 (kuta matching opening note on whom it was not written for, plus Two Moons only view). Full diff, fresh build, static/kuta checks, test coverage, and WCAG AA accessibility verified; approved on PR; awaiting Lila's merge yes for rebase merge onto main.
+Review and land fork PR lbds137/mazalot#162 (kuta matching opening note on whom it was not written for, plus Two Moons only view). Full diff, fresh build, static/kuta checks, test coverage, and WCAG AA accessibility verified; approved on PR and rebase-merged onto main as 621199d.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

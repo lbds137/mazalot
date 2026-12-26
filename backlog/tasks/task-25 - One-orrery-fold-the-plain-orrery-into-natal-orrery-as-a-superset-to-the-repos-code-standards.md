@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-21T16:27:01Z'
-updated_date: '2026-12-21T21:32:13Z'
+updated_date: '2026-12-26T21:04:23Z'
 labels:
   - orrery
   - natal-orrery
@@ -23,16 +23,17 @@ Lila 12-21: two orreries is duplication (zonedToUtc needed the same fix twice, T
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Parity table: every orrery feature (layers, tabs, threads, selection bar, inspector, keyboard bridge, example chart) mapped to its natal counterpart or listed as a gap, with the gap closed or ruled out
-- [ ] #2 Engine comparison recorded: orrery/build/src/engine.js vs natal-orrery/src/engine, and the whole orrery/check harness (cmp.js, ref.json, true.js, swe_ref.py, swe_moon_osc.py, static.js, tz.js) run against the engine natal ships, or ported
-- [ ] #3 One zonedToUtc and one time-helper module; no function defined in two pages
-- [ ] #4 Pages serves the merged page; orrery/ and its CI jobs removed in the same PR as the cutover (Lila's go on the cutover)
-- [ ] #5 Code to repo standards: modules under a size budget, no dead code, checks (static, tz, rebuild-identical) green; a tz check keeps its Berlin/Sydney/New York pins
-- [ ] #6 Any standalone single-file page is a build output of the merged natal-orrery source (build.mjs, rebuilt byte-identical in CI); no second hand-maintained codebase, no hand-edited built page
+- [x] #1 Parity table: every orrery feature (layers, tabs, threads, selection bar, inspector, keyboard bridge, example chart) mapped to its natal counterpart or listed as a gap, with the gap closed or ruled out
+- [x] #2 Engine comparison recorded: orrery/build/src/engine.js vs natal-orrery/src/engine, and the whole orrery/check harness (cmp.js, ref.json, true.js, swe_ref.py, swe_moon_osc.py, static.js, tz.js) run against the engine natal ships, or ported
+- [x] #3 One zonedToUtc and one time-helper module; no function defined in two pages
+- [x] #4 Pages serves the merged page; orrery/ and its CI jobs removed in the same PR as the cutover (Lila's go on the cutover)
+- [x] #5 Code to repo standards: modules under a size budget, no dead code, checks (static, tz, rebuild-identical) green; a tz check keeps its Berlin/Sydney/New York pins
+- [x] #6 Any standalone single-file page is a build output of the merged natal-orrery source (build.mjs, rebuilt byte-identical in CI); no second hand-maintained codebase, no hand-edited built page
 <!-- AC:END -->
 
 ## Implementation Notes
 
+<!-- SECTION:NOTES:BEGIN -->
 ### Parity table, first pass (static reading, 12-21; nothing run)
 
 Method: orrery source `orrery/build/src/ui.js` read against all 44 files under `natal-orrery/src`. A match by name or text shows the feature exists in natal, not that it behaves the same; behaviour checks stay in the next pass.
@@ -53,3 +54,6 @@ Method: orrery source `orrery/build/src/ui.js` read against all 44 files under `
 Time helpers: DONE (PR #89, `natal-orrery/src/app/time.js` with its own `check/tz.js` in CI).
 Browser pass: DONE 12-21 on the built page served from localhost, example chart (made-up data), Chrome. Passed: row to Back returns to Positions; row to Close clears the card; Enter on a Positions row lands focus on Back; a click on another tab clears Back; a 3D-orrery pick reads "Back to aspects" and Back returns to Aspects with the 3D view still open; no console errors on load. One defect found and fixed (guard `S.tab !== tab0` so a click on the already-open Inspector tab keeps Back), pinned in `check/static.js`.
 Cutover: Lila said go 12-21 ("works for me", after the full cutover was named: Pages serves the natal page; orrery/ and the orrery-fresh job deleted, recoverable from git history). Done in PR #92 (merged 12-21, review PASS on round 2). `orrery-fresh` was not a required check (rulesets "Repo standard" require test 3.10/3.11 only). Deployed page confirmed 12-21: the live Pages index is byte-identical to natal-orrery/dist/Natal_Orrery.html on main (2143722 bytes, cmp clean). The merge itself did not trigger pages.yml (automerge pushes with GITHUB_TOKEN); the deploy was dispatched by hand, run 50903919040. Filed as TASK-28. Follow-ups filed separately: TASK-26 (interp Lilith), TASK-27 (user-facing docs port), TASK-22/23 (natal DOM-less checks, contrast).
+
+2026-12-26 EST: Verified and ticked all 6 ACs against git/code: #1 parity table closed (57196b0, da6a12c); #2 engine comparison & accuracy harness ported (234b573, c0c6fda); #3 single time-helper module & tz check (bb2eee9, da6a12c); #4 Pages cutover & orrery/ removed (857703d, 8facf57); #5 static/tz/rebuild checks green in CI; #6 single page built by natal-orrery/build.mjs.
+<!-- SECTION:NOTES:END -->

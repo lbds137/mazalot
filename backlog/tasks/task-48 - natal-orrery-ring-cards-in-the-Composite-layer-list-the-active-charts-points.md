@@ -4,7 +4,7 @@ title: 'natal-orrery: ring cards in the Composite layer list the active chart''s
 status: Done
 assignee: []
 created_date: '2026-12-25T06:42:06Z'
-updated_date: '2026-12-26T05:35:29Z'
+updated_date: '2026-12-26T21:04:24Z'
 labels: []
 dependencies: []
 priority: low
@@ -21,6 +21,8 @@ Found 2026-12-25 by the fresh-context review of PR #153 (nit, non-blocking, pre-
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-25 EST: Guarded ringCard (nak, knot, mans, star, alf, const), decanCard, profCard, and cringCard with isComposite(L) so Composite and Davison ring cards read L.inner and label the joint chart instead of the active birth chart. Added red-before-fix browser test in inside.spec.mjs.
+
+2026-12-26 EST: Cross-reference closed — the sidereal-ring follow-up noted in Final Summary shipped in PR #169 (f0ec922, TASK-54 Done).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
