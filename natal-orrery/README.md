@@ -15,7 +15,7 @@ Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
 
 ### On a phone (640 px wide or narrower)
 
-The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export Full, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". The thread toggles collapse into one "Threads: N on" button, beside "Overlays: N on" (Advanced) and the Legend. Wide diagrams scroll sideways inside their own box; the page itself never does.
+The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export Full, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". The date, the place, the thread toggles ("Threads: N on"), "Overlays: N on" (Advanced) and the Legend fold into one line above the wheel that says what they are set to (`src/app/phone-fold.js`; open or closed is saved as `natal-orrery.controls`). A year or a partner that a layer needs stays outside the fold. Wide diagrams scroll sideways inside their own box; the page itself never does.
 
 ### Simple and Advanced
 

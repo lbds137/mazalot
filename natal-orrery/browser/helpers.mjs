@@ -13,8 +13,10 @@ export { expect };
 export const test = base.extend({ page: async ({ page }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route(/^https?:/, r => r.abort()); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
 // a browser that has used the page before (any saved natal-orrery.* key) starts in Advanced
 export const knownVisitor = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.theme') === null) localStorage.setItem('natal-orrery.theme', '"dark"'); });
-export async function openChart(page, { advanced = true } = {}) {
-  if (advanced) await knownVisitor(page);
+// controls: the fold above the wheel on a phone. The tests open it first, so they reach its switches; a new visitor finds it closed.
+export const controlsOpen = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.controls') === null) localStorage.setItem('natal-orrery.controls', 'true'); });
+export async function openChart(page, { advanced = true, controls = true } = {}) {
+  if (advanced) await knownVisitor(page); if (controls && advanced) await controlsOpen(page);
   await page.goto(PAGE); await page.locator('#impfile').setInputFiles(EXAMPLE);
   await expect(page.locator('.msgbar')).toContainText('Imported');
 }

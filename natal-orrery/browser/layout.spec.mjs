@@ -40,14 +40,15 @@ test('every tab can be seen without scrolling sideways', async ({ page }) => {
 for (const advanced of [true, false]) test(`the Threads row lines up with the layers in ${advanced ? 'Advanced' : 'Simple'}`, async ({ page }) => {
   // measure Threads itself: when the row wrapped, another control on the second line sat at the left and hid the fault
   await openChart(page, { advanced }); const x = l => l.evaluate(e => e.getBoundingClientRect().left);
+  if (isPhone(page) && !advanced) await page.locator('[data-ctltoggle]').click();
   const threads = isPhone(page) ? page.locator('[data-thrtoggle]') : page.locator('.controls .lab', { hasText: 'Threads' }).first();
   expect(Math.abs(await x(threads) - await x(page.locator('.layers,.layerbar').first()))).toBeLessThanOrEqual(2);
 });
 
 test('the chart starts high on the page', async ({ page }) => {
-  await openChart(page); const top = await page.locator('.wheelwrap').evaluate(e => e.getBoundingClientRect().top + scrollY);
-  // measured with the import message and a flag bar showing: 517 phone, 353 tablet; the build before this test had 684 on a phone
-  expect(top).toBeLessThan(isPhone(page) ? 560 : 390);
+  await openChart(page, { controls: false }); const top = await page.locator('.wheelwrap').evaluate(e => e.getBoundingClientRect().top + scrollY);
+  // with the import message and a flag bar showing, and on a phone the controls folded as a new visitor finds them: 484 phone, 388 desktop, 319 tablet
+  expect(top).toBeLessThan(isPhone(page) ? 500 : 390);
 });
 
 test('Sudarsana: planets in one sign stay apart in every house', async ({ page }) => {

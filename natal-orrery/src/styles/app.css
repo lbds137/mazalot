@@ -388,3 +388,5 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .sysbar{padding:8px 6px 4px} .syspanel{display:grid; gap:8px; margin:8px 0; max-width:520px} .sysrow{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,240px); gap:10px; align-items:center} .syslab{font-size:13px} .syslab b,.syslab .tiny{display:block} .sysrow .themeseg{display:flex} .sysrow .seg button{flex:1; padding:6px 4px}
 @media (max-width:640px){.sysbar .chip[data-sysopen]{width:100%; justify-content:center} .sysrow{grid-template-columns:1fr; gap:4px} .sysrow .seg button{font-size:14px}}
 .pane .linkbtn{min-height:24px}
+/* phones: the folded controls above the wheel */
+.ctlfold{flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left}

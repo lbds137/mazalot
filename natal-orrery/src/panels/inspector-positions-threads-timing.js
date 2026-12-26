@@ -43,16 +43,8 @@ function temporalScrubberHTML() {
       <span class="mono tiny gold">SCRUB THROUGH TIME</span>
       <span class="mono small" id="tslbl">${esc(fdate(now))} · age ${ageYr >= 0 ? ageYr.toFixed(2) : '0.00'}y</span>
       <input type="range" id="tscrub" min="0" max="100" step="0.002738" value="${sliderVal}" aria-label="Scrub timeline from birth to age 100">
-      <button type="button" class="chip" data-tstep="-3652.4">-10y</button>
-      <button type="button" class="chip" data-tstep="-365.24">-1y</button>
-      <button type="button" class="chip" data-tstep="-30.44">-1m</button>
-      <button type="button" class="chip" data-tstep="-1">-1d</button>
-      <button type="button" class="chip" data-tstep="birth">Birth</button>
-      <button type="button" class="chip" id="nowbtn2" data-tstep="now">Now</button>
-      <button type="button" class="chip" data-tstep="1">+1d</button>
-      <button type="button" class="chip" data-tstep="30.44">+1m</button>
-      <button type="button" class="chip" data-tstep="365.24">+1y</button>
-      <button type="button" class="chip" data-tstep="3652.4">+10y</button>
+      ${[['-3652.4', '-10y', 1], ['-365.24', '-1y'], ['-30.44', '-1m'], ['-1', '-1d', 1], ['birth', 'Birth', 1], ['now', 'Now'], ['1', '+1d', 1], ['30.44', '+1m'], ['365.24', '+1y'], ['3652.4', '+10y', 1]].filter(x => !x[2] || !MOB() || STEPS_OPEN).map(([v, l]) => `<button type="button" class="chip" ${v === 'now' ? 'id="nowbtn2" ' : ''}data-tstep="${v}">${l}</button>`).join('\n      ')}
+      ${MOB() ? `<button type="button" class="chip fold" data-stepsmore aria-expanded="${STEPS_OPEN}">${STEPS_OPEN ? 'Fewer steps ▴' : 'More steps ▾'}</button>` : ''}
     </div>
     <div class="clockgrid" id="clockgrid">
       ${sysOn('vedic') ? `<div class="citem"><b><span>1 · Vimshottari</span><span>to ${pd ? fdate(pd.end) : ad ? fdate(ad.end) : '—'}</span></b><div class="cval">${md ? `${md.lord} · ${ad ? ad.lord : ''}${pd ? ' · ' + pd.lord : ''}` : 'Before birth'}</div><div class="csub">${md && ad ? `MD ${iso(md.start)}..${iso(md.end)} · AD to ${iso(ad.end)}` : '—'}</div><div class="cbar2"><span style="width:${ad ? pctSpan(now, ad.start, ad.end).toFixed(1) : 0}%"></span></div></div>` : ''}

@@ -14,7 +14,7 @@ const toTransits = page => isPhone(page) ? page.locator('#layersel').selectOptio
 
 test('a new visitor starts in Simple and stays there', async ({ page }) => {
   await page.goto(PAGE); expect(await advancedOn(page)).toBe(false); await page.reload(); expect(await advancedOn(page)).toBe(false);
-  await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.tabs [data-tab=guide]')).toBeVisible(); await expect(page.locator('[data-ovtoggle]')).toHaveCount(0); await expect(page.locator('#allbtn')).toBeVisible();
+  await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.tabs [data-tab=guide]')).toBeVisible(); if (isPhone(page)) await page.locator('[data-ctltoggle]').click(); await expect(page.locator('[data-ovtoggle]')).toHaveCount(0); await expect(page.locator('#allbtn')).toBeVisible();
 });
 
 test('a browser that has used the page before stays in Advanced', async ({ page }) => {
@@ -209,7 +209,7 @@ test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys 
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=slow]').click(); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
   await expect(stop).toHaveCount(1); const n = await marks.count(); expect(n).toBeGreaterThan(10);
   // Tab lands on the mark nearest the date in the controls, here a day in the middle of the span
-  const days = await marks.evaluateAll(l => l.map(m => +m.dataset.ephdate)), mid = days[Math.floor(n / 2)]; await marks.nth(Math.floor(n / 2)).click(); await page.locator('[data-tstep="1"]').first().click();
+  const days = await marks.evaluateAll(l => l.map(m => +m.dataset.ephdate)), mid = days[Math.floor(n / 2)]; await marks.nth(Math.floor(n / 2)).click(); if (isPhone(page)) await page.locator('[data-stepsmore]').click(); await page.locator('[data-tstep="1"]').first().click();
   const near = Math.min(...days.map(d => Math.abs(d - (mid + 864e5)))); expect(Math.abs(+(await stop.getAttribute('data-ephdate')) - (mid + 864e5))).toBe(near);
   await stop.focus(); await page.keyboard.press('Home'); await expect(marks.first()).toBeFocused(); await page.keyboard.press('ArrowRight'); await expect(marks.nth(1)).toBeFocused();
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await expect(marks.nth(n - 1)).toBeFocused(); await expect(stop).toHaveCount(1);
@@ -841,4 +841,16 @@ test('the birthplace search finds towns in the packed list, by plain and by acce
   const q = page.locator('#f-q'), first = page.locator('#res .opt').first(); await q.fill('sao paulo'); await expect(first).toContainText('São Paulo'); await expect(first).toContainText('Brazil');
   await q.fill('london'); await expect(first).toContainText('United Kingdom'); await first.click();
   await expect(page.locator('[name=lat]')).toHaveValue('51.51'); await expect(page.locator('[name=lng]')).toHaveValue('-0.13');
+});
+
+test('on a phone the controls above the wheel are one line that says what they are set to; Find opens it, and a reload keeps it', async ({ page }) => {
+  await openChart(page, { controls: false }); const fold = page.locator('[data-ctltoggle]'), date = page.locator('#dt'), legend = page.locator('[data-legend]'); await page.locator('.tabs [data-tab=timing]').click();
+  if (!isPhone(page)) { await expect(fold).toHaveCount(0); await expect(date).toBeVisible(); await expect(legend).toBeVisible(); await expect(page.locator('[data-stepsmore]')).toHaveCount(0); await expect(page.locator('[data-tstep]')).toHaveCount(10); return; }
+  await expect(fold).toHaveText(/Date & display: now · birthplace/); await expect(date).toHaveCount(0); await expect(legend).toHaveCount(0); expect(await faults(page)).toEqual([]);
+  await expect(page.locator('[data-tstep]')).toHaveCount(5); await page.locator('[data-tstep="365.24"]').click(); await expect(fold).not.toContainText('now'); const said = (await fold.textContent()).match(/\d{4}/)[0]; expect(+said).toBe(new Date(Date.now() + 365.24 * 864e5).getFullYear());
+  await page.locator('[data-stepsmore]').click(); await expect(page.locator('[data-stepsmore]')).toBeFocused(); await expect(page.locator('[data-tstep]')).toHaveCount(10); await page.locator('[data-tstep="now"]').click();
+  await fold.click(); await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'true'); await expect(date).toBeVisible(); await expect(legend).toBeVisible(); await fold.click(); await expect(date).toHaveCount(0);
+  await page.locator('#layersel').selectOption('return'); await expect(page.locator('#sry')).toBeVisible();
+  await page.locator('#findq').fill('all points'); await page.locator('.findopt').first().click(); await expect(page.locator('#allbtn')).toBeVisible();
+  await page.reload(); await expect(legend).toBeVisible();
 });
