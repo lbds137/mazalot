@@ -4,7 +4,7 @@ title: 'natal-orrery: ring cards in the Composite layer list the active chart''s
 status: Done
 assignee: []
 created_date: '2026-12-25T06:42:06Z'
-updated_date: '2026-12-26T00:58:07Z'
+updated_date: '2026-12-26T05:35:29Z'
 labels: []
 dependencies: []
 priority: low
@@ -26,5 +26,5 @@ Found 2026-12-25 by the fresh-context review of PR #153 (nit, non-blocking, pre-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Fixed ring cards in Composite and Davison layers (TASK-48); pending PR merge.
+Merged as ee229c7 (PR #163): ring cards in Composite and Davison layers read the joint chart; the outer ring is drawn for the joint date and the nakshatra, knot and mansion rings at the joint ayanamsa, in both zodiacs.
 <!-- SECTION:FINAL_SUMMARY:END -->
