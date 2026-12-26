@@ -817,7 +817,13 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  const wrap = (parts, sep) => parts.reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + sep + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  const wrap = (parts, sep) => parts.reduce((rows, part) => {
+    const wide = rows.length ? rows[rows.length - 1] + sep + part : part;
+    if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide;
+    else if (sep !== ' ' && ctx.measureText(part).width > W - 24 && part.includes(' ')) rows.push(...wrap(part.split(' '), ' '));
+    else rows.push(part);
+    return rows;
+  }, []);
   const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? layerLabel(L).toLowerCase() : useTiming ? layerLabel(L).toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
   const top = (marks.length ? wrap(['Gana: D Deva,', 'M Manushya,', 'R Rakshasa'], ' ') : []).concat(note ? wrap(note.split(' '), ' ') : []);
   const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })).concat(top.map((t, i) => ({ t, y: 14 + 15 * i })));

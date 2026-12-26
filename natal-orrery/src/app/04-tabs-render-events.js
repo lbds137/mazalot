@@ -141,16 +141,24 @@ const keyTarget = ev => {
   return t && t.matches(ROW_ACTION) && !ev.target.closest('a,button,input,select,textarea') ? t : null; // links and controls keep their own keys
 };
 // the heading an element sits under in the pane, '' outside it
-const headOf = el => { let last = ''; for (const h of document.querySelectorAll('.pane h3,.pane h4')) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
+const headOf = (el, heads) => { let last = ''; for (const h of heads) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
+// matches (in document order) sitting under heading `want` in the pane, in a single pass over headings and matches
+function underHead(list, want, heads) {
+  let i = 0, last = '';
+  return list.filter(el => {
+    while (i < heads.length && (heads[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) last = heads[i++].textContent;
+    return last === want;
+  });
+}
 function keyActivate(t) {
   // the click re-renders the page, which drops focus: focus the same target again if the render produced it.
   // The same star can head rows in several tables, so the target is found again by its position among its matches
   // under the same heading, and only then among all of them.
   const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-  const all = () => [...document.querySelectorAll(again)], under = l => l.filter(el => headOf(el) === head);
-  const head = headOf(t), was = all(), nth = was.indexOf(t), nthUnder = under(was).indexOf(t);
+  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4');
+  const h0 = headsNow(), head = headOf(t, h0), was = all(), nth = was.indexOf(t), nthUnder = underHead(was, head, h0).indexOf(t);
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
-  const found = all(), to = under(found)[nthUnder] || found[nth] || found[0];
+  const found = all(), to = underHead(found, head, headsNow())[nthUnder] || found[nth] || found[0];
   // A row outside the inspector opens the Inspect tab, and its table goes with the render: focus the card's Back
   // button, else its Close button, else the selected tab, which names the context.
   if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('.pane [data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }

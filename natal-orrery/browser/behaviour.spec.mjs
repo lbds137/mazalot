@@ -203,9 +203,15 @@ test('arrow keys on a single-row clickable table leave focus and tabindex on tha
   await openChart(page);
   await page.evaluate(() => {
     const el = document.createElement('div');
-    el.id = 'one-row'; el.innerHTML = '<table><tbody><tr class="click" tabindex="0" data-key="made-up"><td>only row</td></tr></tbody></table>';
+    el.id = 'row-nav';
+    el.innerHTML = '<table id="one-row"><tbody><tr class="click" tabindex="0" data-key="made-up"><td>only row</td></tr></tbody></table>'
+      + '<table id="two-rows"><tbody><tr class="click" tabindex="0" data-key="made-up-1"><td>row 1</td></tr><tr class="click" tabindex="-1" data-key="made-up-2"><td>row 2</td></tr></tbody></table>';
     document.querySelector('.pane').append(el);
   });
+  // positive control: confirm the delegated arrow handler reaches this fixture
+  const two = page.locator('#two-rows tr.click');
+  await two.first().focus(); await page.keyboard.press('ArrowDown');
+  await expect(two.nth(1)).toBeFocused(); await expect(two.nth(1)).toHaveAttribute('tabindex', '0');
   const row = page.locator('#one-row tr.click'); await row.focus();
   for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
     await page.keyboard.press(key);
@@ -243,9 +249,16 @@ test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys 
 test('the 3D motion runs at the chosen speed, and the date under the chart follows it', async ({ page }) => {
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
   const speed = page.locator('#speed3d'), play = page.locator('[data-act=play3d]'), cap = page.locator('#layercap'), at = async () => Date.parse(await page.locator('#dt').inputValue()) / 864e5;
-  const run = async i => { await speed.selectOption(String(i)); const a = await at(); await play.click(); await page.waitForTimeout(1500); await play.click(); return await at() - a; };
+  // poll until simulated time advances enough to measure days per real second without relying on a fixed sleep
+  const run = async (i, minDays) => {
+    await speed.selectOption(String(i)); const a = await at(), t0 = Date.now();
+    await play.click();
+    await expect.poll(async () => await at() - a, { timeout: 10000 }).toBeGreaterThanOrEqual(minDays);
+    await play.click();
+    return (await at() - a) / ((Date.now() - t0) / 1000);
+  };
   await expect(speed.locator('option:checked')).toHaveText('1 week/s');
-  const day = await run(0), months = await run(3); expect(day).toBeGreaterThan(0.2); expect(day).toBeLessThan(4); expect(months).toBeGreaterThan(day * 8);
+  const day = await run(0, 0.25), months = await run(3, 20); expect(day).toBeGreaterThan(0.05); expect(day).toBeLessThan(4); expect(months).toBeGreaterThan(day * 8);
   const was = await cap.textContent(); await play.click(); await expect.poll(() => cap.textContent(), 'while it still runs').not.toBe(was); await expect(play).toContainText('Pause'); await play.click();
   await page.reload(); await expect(page.locator('#speed3d option:checked'), 'the choice is kept').toHaveText('4 months/s');
 });
@@ -283,9 +296,13 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
     const far = await fromEarth(page, [...'☽☿♀☉♂♃♄♅♆♇']);
     for (let i = 1; i < far.length; i++) expect(far[i], `${day}: planet ${i} is outside planet ${i - 1} (${far.map(Math.round)})`).toBeGreaterThan(far[i - 1]);
   }
-  // every row of the caption (drawn 12 px in) fits the width of the picture
-  const { over, lines } = await page.evaluate(() => { const w = document.getElementById('sky3d').clientWidth, l = Object.entries(window.drawn).filter(([, [x]]) => x === 12); return { lines: l.length, over: l.filter(([, [x, , wide]]) => x + wide > w).map(([t]) => t) }; });
-  expect(lines).toBeGreaterThan(0); expect(over).toEqual([]);
+  // every row of the caption (drawn 12 px in) fits the width of the picture, including on a narrow canvas where one part exceeds it
+  const fitCheck = () => page.evaluate(() => { const w = document.getElementById('sky3d').clientWidth, l = Object.entries(window.drawn).filter(([, [x]]) => x === 12); return { lines: l.length, over: l.filter(([, [x, , wide]]) => x + wide > w).map(([t]) => t) }; });
+  const normal = await fitCheck(); expect(normal.lines).toBeGreaterThan(0); expect(normal.over).toEqual([]);
+  await page.addStyleTag({ content: '#sky3d{width:150px!important}' });
+  await page.evaluate(() => { window.drawn = {}; });
+  await page.locator('#dt').fill('2080-09-14T12:00'); await page.locator('#dt').dispatchEvent('change');
+  const narrow = await fitCheck(); expect(narrow.lines).toBeGreaterThan(3); expect(narrow.over).toEqual([]);
 });
 
 test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of planets, text and other letters', async ({ page }) => {

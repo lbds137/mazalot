@@ -7,7 +7,8 @@ if (from < 0 || to < 3) throw new Error('diamondSVG not found in 03-wheel-diamon
 // lagnaSign and noLagnaText ride along: chart-styles.js and diamondSVG call them, and the page defines them in 02-layers.js.
 // Extract each by its first line and parse the cut so CRLF, trailing comments or a wrapped first line ending in '}' behave cleanly.
 function cutOneLine(src, name) {
-  const m = new RegExp(`^function ${name}\\(`, 'm').exec(src);
+  const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp(`^function ${safe}\\(`, 'm').exec(src);
   if (!m) throw new Error(`${name} not found in 02-layers.js`);
   const from = m.index, nl = src.indexOf('\n', from), line = (nl < 0 ? src.slice(from) : src.slice(from, nl)).replace(/\r$/, '');
   try { new Function(line); } catch (e) {
@@ -70,6 +71,7 @@ let failed = 0;
   eq('trailing comment', cutOneLine('function f() { return 1; } // }\n', 'f'), 'function f() { return 1; } // }');
   eq('EOF', cutOneLine('function f() { return 1; }', 'f'), 'function f() { return 1; }');
   eq('line anchor', cutOneLine('// function f() {\n  function f() { return 0; }\nfunction f() { return 1; }\n', 'f'), 'function f() { return 1; }');
+  eq('$ name', cutOneLine('function $f() { return 1; }\n', '$f'), 'function $f() { return 1; }');
   throws('wrapped }', () => cutOneLine('function f(x) { if (x) { return 1; }\n  return 2;\n}\n', 'f'), /must stay on one line/, SyntaxError);
   throws('missing', () => cutOneLine('// function f() {}\n', 'f'), /not found/);
   const ok = !badCut.length; if (!ok) failed++;

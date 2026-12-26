@@ -811,6 +811,7 @@ test('synastry, partnerless joint and timing layers align zodiac rings without a
     expect(g.nak0Off, `${g.name} synSid=${g.synSid} nak0`).toBeLessThan(1e-6);
     expect(g.sunOff, `${g.name} synSid=${g.synSid} sun`).toBeLessThan(1e-6);
     expect(g.dec0Off, `${g.name} synSid=${g.synSid} dec0`).toBeLessThan(0.1);
+    expect('wholeSid' in g !== 'natalAy' in g, `${g.name} synSid=${g.synSid} mode`).toBe(true);
     if ('wholeSid' in g) expect(g.wholeSid, `${g.name} synSid=${g.synSid} cusps`).toBe(true);
     if ('natalAy' in g) expect(g.natalAy, `${g.name} natalAy`).toBe(true);
   }

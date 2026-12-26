@@ -3011,7 +3011,13 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  const wrap = (parts, sep) => parts.reduce((rows, part) => { const wide = rows.length ? rows[rows.length - 1] + sep + part : part; if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide; else rows.push(part); return rows; }, []);
+  const wrap = (parts, sep) => parts.reduce((rows, part) => {
+    const wide = rows.length ? rows[rows.length - 1] + sep + part : part;
+    if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide;
+    else if (sep !== ' ' && ctx.measureText(part).width > W - 24 && part.includes(' ')) rows.push(...wrap(part.split(' '), ' '));
+    else rows.push(part);
+    return rows;
+  }, []);
   const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? layerLabel(L).toLowerCase() : useTiming ? layerLabel(L).toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
   const top = (marks.length ? wrap(['Gana: D Deva,', 'M Manushya,', 'R Rakshasa'], ' ') : []).concat(note ? wrap(note.split(' '), ' ') : []);
   const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })).concat(top.map((t, i) => ({ t, y: 14 + 15 * i })));
@@ -9368,13 +9374,20 @@ const keyTarget = ev => {
   const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
   return t && t.matches(ROW_ACTION) && !ev.target.closest('a,button,input,select,textarea') ? t : null; // links and controls keep their own keys
 };
-const headOf = el => { let last = ''; for (const h of document.querySelectorAll('.pane h3,.pane h4')) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
+const headOf = (el, heads) => { let last = ''; for (const h of heads) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
+function underHead(list, want, heads) {
+  let i = 0, last = '';
+  return list.filter(el => {
+    while (i < heads.length && (heads[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) last = heads[i++].textContent;
+    return last === want;
+  });
+}
 function keyActivate(t) {
   const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-  const all = () => [...document.querySelectorAll(again)], under = l => l.filter(el => headOf(el) === head);
-  const head = headOf(t), was = all(), nth = was.indexOf(t), nthUnder = under(was).indexOf(t);
+  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4');
+  const h0 = headsNow(), head = headOf(t, h0), was = all(), nth = was.indexOf(t), nthUnder = underHead(was, head, h0).indexOf(t);
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
-  const found = all(), to = under(found)[nthUnder] || found[nth] || found[0];
+  const found = all(), to = underHead(found, head, headsNow())[nthUnder] || found[nth] || found[0];
   if (!to) { const next = document.querySelector('.pane [data-selback]') || document.querySelector('.pane [data-selclose]') || document.querySelector('[role="tab"][aria-selected="true"]'); if (next) next.focus({ preventScroll: true }); return; }
   const body = to.matches('tr.click') && to.closest('tbody');
   if (body) body.querySelectorAll('tr.click').forEach(r => r.setAttribute('tabindex', r === to ? '0' : '-1')); // the render reset the table's Tab stop to its first row
