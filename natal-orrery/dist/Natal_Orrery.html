@@ -5903,6 +5903,7 @@ document.addEventListener('click', ev => {
   else if (t.dataset.ai === 'forget') { const P = AI_PROV[aiProv()]; AI.keys[aiProv()] = ''; try { localStorage.removeItem('natal-orrery.' + P.keyStore); } catch (e) { } render(); }
   else if (t.dataset.ai.startsWith('prov:') && !AI.busy) { const k = t.dataset.ai.slice(5); if (AI_PROV[k]) { store.set('aiprov', k); AI.err = ''; render(); } }
 });
+// Land outline: Natural Earth 1:110m (public domain) via world-atlas 2.0.2 (ISC), equirectangular, 2 px per degree.
 const ACG_BODIES = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const ACG_NAME = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 const ACG_ANG = { MC: 'Midheaven (MC)', IC: 'Lower heaven (IC)', AS: 'Rising (AS)', DS: 'Setting (DS)' };
