@@ -180,7 +180,7 @@ test('the diamond drawn with no lagna says so instead of inventing Aries', async
     const out = { generic: T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }), composite: T.diamondSVG({ name: 'composite', whole: true, asc: null, inner: [] }) };
     const was = T.CUR.time;
     try { T.CUR.time = null; out.untimed = T.diamondSVG({ name: 'sidereal', whole: true, asc: null, inner: [] }); }
-    finally { T.CUR.time = was; } // dies with this page; restored even if the draw above throws
+    finally { T.CUR.time = was; } // restored unconditionally even if the draw above throws
     return out;
   });
   const lines = svg => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]);
@@ -791,18 +791,18 @@ test('synastry, partnerless joint and timing layers align zodiac rings without a
       };
     };
     const withPartner = [false, true].map(synSid => check('synastry', synSid));
-    // timing layers decades after birth keep starsFrame aligned with tropical longitudes (no mix of natal L.ay and transit L.chart.ayanamsa)
+    // timing layers decades after birth keep sidereal rings at natal ayanamsa (matching ring cards) and starsFrame aligned with tropical longitudes
     T.S.date = new Date(Date.UTC(2025, 5, 15)); T.S.srYear = 2025;
     const timing = ['transits', 'progressed', 'solararc', 'return', 'lunar'].map(name => {
       T.S.layer = name; const L = T.layer();
       return {
         name, synSid: false,
-        nak0Off: Math.abs(((T.sidFrame(0, L) - L.ay + 540) % 360) - 180),
+        nak0Off: Math.abs(((T.sidFrame(0, L) - ay + 540) % 360) - 180),
         sunOff: Math.abs(((T.starsFrame(L)(100) - 100 + 540) % 360) - 180),
-        dec0Off: 0, wholeSid: true,
+        dec0Off: 0, wholeSid: Math.abs(L.ay - ay) < 1e-6,
       };
     });
-    // also verify partnerless Davison and Composite fallback with sidereal on
+    // must stay last: removes ZEB from CHARTS to verify partnerless Davison and Composite fallback with sidereal on
     T.CHARTS.splice(1); T.S.partnerId = '';
     const partnerless = ['davison', 'composite'].map(name => check(name, true));
     return withPartner.concat(timing, partnerless);

@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // a comment that names a licence or a source stays in the page
-const withoutComments = js => js.split('\n').filter(l => !/^\s*\/\//.test(l) || /licen[cs]e|copyright|\(c\)|©|CC BY|AGPL|\bMIT\b|\bISC\b|public domain/i.test(l)).join('\n');
+const KEEP_COMMENT = /(?:licen[cs]e|copyright|©|public domain)/i, KEEP_LICENCE_ID = /\b(?:CC BY|AGPL|MIT|ISC)\b/;
+const withoutComments = js => js.split('\n').filter(l => !/^\s*\/\//.test(l) || KEEP_COMMENT.test(l) || KEEP_LICENCE_ID.test(l)).join('\n');
 const root = dirname(fileURLToPath(import.meta.url)), src = join(root, 'src');
 const out = process.argv[2] || join(root, 'dist', 'Natal_Orrery.html');
 const html = readFileSync(join(src, 'index.html'), 'utf8')

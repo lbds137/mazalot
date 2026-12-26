@@ -156,6 +156,10 @@ if (own) {
   const whole = R.name.length === D.n && R.name.every((x, i) => x && R.zone[i] && R.cty[i] && Math.abs(R.lat[i]) <= 90 && Math.abs(R.lng[i]) <= 180);
   check('the packed town list unpacks to whole towns', cols.length === 8 && !off.length && whole && D.n > 20000 && at('London', 'Europe/London', 51.51, -0.13) && at('Shanghai', 'Asia/Shanghai', 31.22, 121.46) && at('Владимир', 'Europe/Moscow', 56.14, 40.4) && at('Quito', 'America/Guayaquil', -0.23, -78.52), `${D.n} towns` + (off.length ? ', differs from zlib: ' + off.join(', ') : ''));
 }
+check('the built page keeps the land-outline and reference attribution comments',
+  page.includes('Natural Earth 1:110m (public domain) via world-atlas 2.0.2 (ISC)') &&
+  page.includes('PyJHora 5 (AGPL-3.0)') &&
+  page.includes('Swiss Ephemeris derived (AGPL)'));
 if (own) { const mb = fs.statSync(file).size / 1e6; check('the page stays under 2 MB', mb < 2, mb.toFixed(2) + ' MB'); }
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
