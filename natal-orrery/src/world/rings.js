@@ -121,7 +121,7 @@ function cringGeom(L, STW) {
   return { r0, r1, H: r1 + 18 };
 }
 // the date the ring and its card are both drawn for: the birth's, or in a joint layer the Davison or midpoint date
-function cringDate(L) { return L && isComposite(L) ? (L.name === 'davison' ? davisonOf(L.partner).date : new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2)) : BIRTH.date; }
+function cringDate(L) { return L && isComposite(L) ? new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
   const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L)), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';
@@ -163,14 +163,16 @@ function cringCard(i, L) {
   if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the ${comp ? (L.name === 'davison' ? 'Davison' : 'midpoint') : 'birth'} date`]); }
   if (kind === 'mulapin') rows.push(['Path', `${seg.path} (${seg.path === 'Enlil' ? 'northern' : seg.path === 'Ea' ? 'southern' : 'middle'} band)`]);
   rows.push([comp ? `${jointCap(L)} points here` : 'Birth points here', held.join(', ') || 'none']);
-  return box(`<span class="g gold">◌</span> ${esc(seg.title)}`, kv(rows) + cringMethod(kind));
+  return box(`<span class="g gold">◌</span> ${esc(seg.title)}`, kv(rows) + cringMethod(kind, L));
 }
-function cringMethod(kind) {
+function cringMethod(kind, L) {
+  const comp = L && isComposite(L), when = comp ? (L.name === 'davison' ? 'Davison date' : 'midpoint date') : 'birth date';
+  const decl = !comp ? "a planet's path uses its own declination at birth" : L.name === 'davison' ? "a planet's path uses its own declination at the Davison date" : "a midpoint lies on the ecliptic, so its path comes from the ecliptic's declination at the midpoint date";
   const fr = V5.ringFrame === 'sid' ? 'counted from 0° of the Lahiri sidereal zodiac' : 'counted from 0° of the tropical zodiac';
   if (kind === 'manazil') return MANS_METHOD() + GUESS_S('manazil', `Twenty-eight equal stations of 12°51′26″, counted from 0° of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, as in the Arabic astrological manuals; the older Bedouin anwa' stations were marked by their stars and were not equal. Names and stars follow the standard list of al-Biruni.`);
   if (kind === 'decans') return GUESS_S('egdecans', `Thirty-six decans of 10° each, ${fr}, three to a sign, in the order of the Ptolemaic decan list carved around the Dendera round zodiac. Egyptian names in Budge's transliteration, with the Greco-Egyptian forms. The older star-clock decans were rising stars, not ecliptic sections; the 10° alignment is the Greco-Roman convention.`);
-  if (kind === 'xiu') return GUESS_S('xiu', 'Each lodge runs eastward in right ascension from its determinative star to the next one, so the widths are uneven. Star positions are Hipparcos J2000 values with proper motion, precessed to the birth date; a point belongs to the lodge that holds its right ascension of date, and the ring shows where those hour circles cross the ecliptic. In the present epoch δ Orionis (Shen) lies west of λ Orionis (Zi), so the two lodges appear in the order Shen, Zi.');
-  return GUESS_S('mulapin', `MUL.APIN divides the eastern horizon into three paths: Enlil to the north, Anu in the middle, Ea to the south. The band edges are taken at ±${MULAPIN_DEC}° declination, the usual modern approximation; a planet's path uses its own declination at birth, and the ring shows the ecliptic's share of each path.`);
+  if (kind === 'xiu') return GUESS_S('xiu', `Each lodge runs eastward in right ascension from its determinative star to the next one, so the widths are uneven. Star positions are Hipparcos J2000 values with proper motion, precessed to the ${when}; a point belongs to the lodge that holds its right ascension of date, and the ring shows where those hour circles cross the ecliptic. In the present epoch δ Orionis (Shen) lies west of λ Orionis (Zi), so the two lodges appear in the order Shen, Zi.`);
+  return GUESS_S('mulapin', `MUL.APIN divides the eastern horizon into three paths: Enlil to the north, Anu in the middle, Ea to the south. The band edges are taken at ±${MULAPIN_DEC}° declination, the usual modern approximation; ${decl}, and the ring shows the ecliptic's share of each path.`);
 }
 document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'cringsel') { S.cring = t.value; if (S.sel && S.sel.kind === 'cr') S.sel = null; store.set('cring', S_RAW.cring); REFOCUS = KEEP = '#cringsel'; render(); } });
 const cringCtl = () => `<label>Outer ring <select id="cringsel">${CRING_OPTS.map(([k, l]) => `<option value="${k}" ${(S.cring || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${S.cring === 'decans' ? v5Chips('ringFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], 'Ring frame') : ''}`;
