@@ -625,3 +625,63 @@ test('Kuta matching: every view opens with the note on whom it was not written f
     expect(got.moons.rows).toEqual(['Gana', 'Graha Maitri', 'Tara', 'Yoni']); expect(got.moons.text).not.toMatch(/of 36|In all|dosha/); expect(got.moons.text).toContain('Marriage rules, left out'); expect(got.eight.rows).toContain('Nadi');
   }
 });
+
+test('Composite and Davison ring cards read the joint layer, never the active chart', async ({ page }) => {
+  await openInside(page);
+  await load(page, [ANN, ZEB]);
+  const got = await page.evaluate(() => {
+    const parse = html => { const d = new DOMParser().parseFromString(html, 'text/html'); return { text: d.body.textContent, rows: Object.fromEntries([...d.querySelectorAll('tr')].map(tr => { const tds = [...tr.querySelectorAll('td')]; return tds.length === 2 ? [tds[0].textContent.trim(), tds[1].textContent.trim()] : null; }).filter(Boolean)) }; };
+    const out = {};
+    for (const name of ['composite', 'davison']) {
+      T.S.layer = name; const L = T.layer(), cap = name === 'davison' ? 'Davison' : 'Composite';
+      const sun = L.inner.find(p => p.id === 'sun'), natSun = T.NAT.sun;
+      const nakI = T.E.nak(sun.sid).i, natNakI = T.E.nak(natSun.sid).i;
+      const mansI = Math.floor(T.E.norm(sun.trop) * 28 / 360), natMansI = Math.floor(T.E.norm(natSun.trop) * 28 / 360);
+      const decI = Math.floor(T.E.norm(sun.trop) / 10), natDecI = Math.floor(T.E.norm(natSun.trop) / 10);
+      T.S.cring = 'decans'; const crCard = parse(T.inspectSel({ kind: 'cr', i: decI }, L));
+      T.S.cring = 'xiu'; const xiuCard = parse(T.inspectSel({ kind: 'cr', i: 0 }, L));
+      out[name] = {
+        diffNak: nakI !== natNakI, diffMans: mansI !== natMansI, diffDec: decI !== natDecI,
+        nakJoint: parse(T.inspectSel({ kind: 'nak', i: nakI }, L)).rows[`${cap} points here`],
+        nakNat: parse(T.inspectSel({ kind: 'nak', i: natNakI }, L)).rows[`${cap} points here`],
+        mansJoint: parse(T.inspectSel({ kind: 'mans', i: mansI }, L)).rows[`${cap} points here`],
+        decanJoint: parse(T.inspectSel({ kind: 'decan', i: decI }, L)).rows[`${cap} points here`],
+        decanNat: parse(T.inspectSel({ kind: 'decan', i: natDecI }, L)).rows[`${cap} points here`],
+        crJoint: crCard.rows[`${cap} points here`],
+        xiuWidth: xiuCard.rows.Width,
+        starRows: Object.keys(parse(T.inspectSel({ kind: 'star', i: 0 }, L)).rows),
+        alfRows: Object.keys(parse(T.inspectSel({ kind: 'alf', i: 0 }, L)).rows),
+        constRows: Object.keys(parse(T.inspectSel({ kind: 'const', i: 0 }, L)).rows),
+        knotRows: Object.keys(parse(T.inspectSel({ kind: 'knot', i: 0 }, L)).rows),
+        profText: parse(T.inspectSel({ kind: 'prof', i: 0 }, L)).text,
+      };
+    }
+    return out;
+  });
+  for (const name of ['composite', 'davison']) {
+    const g = got[name], cap = name === 'davison' ? 'Davison' : 'Composite';
+    expect([g.diffNak, g.diffMans, g.diffDec], name).toEqual([true, true, true]);
+    expect(g.nakJoint, name).toContain('Sun'); expect(g.nakNat, name).not.toContain('Sun');
+    expect(g.mansJoint, name).toContain('Sun');
+    expect(g.decanJoint, name).toContain('Sun'); expect(g.decanNat, name).not.toContain('Sun');
+    expect(g.crJoint, name).toContain('Sun');
+    expect(g.xiuWidth, name).not.toContain('birth date');
+    expect(g.starRows, name).toContain(`${cap} within 5°`); expect(g.starRows, name).not.toContain('Position at birth');
+    expect(g.alfRows, name).toContain(`${cap} within 5°`); expect(g.alfRows, name).not.toContain('Natal within 5°');
+    expect(g.constRows, name).toContain(`${cap} points in span`); expect(g.constRows, name).not.toContain('Natal points in span');
+    expect(g.knotRows, name).toContain(`${cap} points here`);
+    expect(g.profText, name).toContain('does not apply'); expect(g.profText, name).not.toContain('Time lord');
+  }
+  // Untimed partner: Ascendant and Midheaven stay absent from joint ring cards, and tropical keeps natal labels.
+  await load(page, [ANN, { ...ZEB, time: null }]);
+  const extra = await page.evaluate(() => {
+    const parse = html => new DOMParser().parseFromString(html, 'text/html').body.textContent;
+    T.S.layer = 'composite'; const C = T.layer();
+    const ascNak = T.E.nak(T.NAT.asc.sid).i, ascDec = Math.floor(T.E.norm(T.NAT.asc.trop) / 10);
+    const cNak = parse(T.inspectSel({ kind: 'nak', i: ascNak }, C)), cDec = parse(T.inspectSel({ kind: 'decan', i: ascDec }, C));
+    T.S.layer = 'tropical'; const N = T.layer();
+    return { cNak, cDec, nNak: parse(T.inspectSel({ kind: 'nak', i: ascNak }, N)), nDec: parse(T.inspectSel({ kind: 'decan', i: ascDec }, N)) };
+  });
+  expect(extra.cNak).not.toContain('Ascendant'); expect(extra.cDec).not.toContain('Ascendant');
+  expect(extra.nNak).toContain('Points here'); expect(extra.nDec).toContain('Birth points here');
+});

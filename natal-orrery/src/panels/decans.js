@@ -14,10 +14,13 @@ function decanRing(X, Y, r0, r1) {
   }
   return s + '</g>';
 }
-function decanCard(i) {
-  const d = decanOf(i), held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && decanIdx(NAT[id].trop) === i).map(id => `${esc(nm(id))} (${posShort(NAT[id].trop)})`);
+function decanCard(i, L) {
+  const comp = L && isComposite(L), d = decanOf(i);
+  const held = comp
+    ? L.inner.filter(p => STAR_IDS.includes(p.id) && decanIdx(p.trop) === i).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`)
+    : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && decanIdx(NAT[id].trop) === i).map(id => `${esc(nm(id))} (${posShort(NAT[id].trop)})`);
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
-  return box(`<span class="g gold">✦</span> ${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]}: ${d.card}`, kv([['Span (tropical)', `${d.k * 10}° to ${d.k * 10 + 10}° ${SIGNS[d.sign]}`], ['Card', `${d.card}, “${d.title}”`], ['Ruler', d.ruler], ['Upright', esc(d.up)], ['Birth points here', held.join(', ') || 'none']]) + DECAN_METHOD());
+  return box(`<span class="g gold">✦</span> ${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]}: ${d.card}`, kv([['Span (tropical)', `${d.k * 10}° to ${d.k * 10 + 10}° ${SIGNS[d.sign]}`], ['Card', `${d.card}, “${d.title}”`], ['Ruler', d.ruler], ['Upright', esc(d.up)], [comp ? `${jointCap(L)} points here` : 'Birth points here', held.join(', ') || 'none']]) + DECAN_METHOD());
 }
 const DECAN_METHOD = () => GUESS_S('decans', 'Golden Dawn attribution of the 36 decans to the minor cards two to ten, with the Chaldean planetary rulers starting from Mars at 0° Aries. Decans are counted in the tropical zodiac, as the Golden Dawn did, for birth points; on a sidereal layer the ring follows the signs drawn. Card meanings are the plain upright readings; reversals are not used.');
 function decanBox() {

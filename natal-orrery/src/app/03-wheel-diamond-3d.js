@@ -242,41 +242,43 @@ const MANS_READ = {};
 const STAR_INFO = { Algol: ['the head of Medusa, the demon star', 'Saturn and Jupiter', 'diamond', 'black hellebore'], Pleiades: ['the seven sisters (Alcyone)', 'the Moon and Mars', 'rock crystal', 'fennel'], Aldebaran: ['the eye of the Bull', 'Mars and Venus', 'ruby', 'milk thistle'], Capella: ['the She-Goat, who nursed Zeus', 'Jupiter and Saturn', 'sapphire', 'thyme'], Sirius: ['the Dog Star, the star of Isis', 'Venus', 'beryl', 'juniper'], Procyon: ['the Little Dog, rising before Sirius', 'Mercury and Mars', 'agate', 'water buttercup'], Regulus: ['the heart of the Lion, the royal star', 'Jupiter and Mars', 'garnet', 'mugwort'], Alkaid: ['the tail of the Great Bear', 'Venus and the Moon', 'lodestone', 'chicory'], Gienah: ['the wing of the Crow', 'Saturn and Mars', 'onyx', 'burdock'], Spica: ['the ear of wheat in the Virgin\'s hand', 'Venus and Mercury', 'emerald', 'sage'], Arcturus: ['the Bear-Guard', 'Mars and Jupiter', 'jasper', 'plantain'], Alphecca: ['the jewel of the Northern Crown', 'Venus and Mars', 'topaz', 'rosemary'], Antares: ['the heart of the Scorpion', 'Venus and Jupiter', 'sardonyx', 'birthwort'], Vega: ['the falling Vulture, the Lyre', 'Mercury and Venus', 'chrysolite', 'winter savory'], 'Deneb Algedi': ['the tail of the Goat', 'Saturn and Mercury', 'chalcedony', 'marjoram'] };
 const STAR_READ = {};
 const STAR_NOTE = { Gienah: 'Agrippa names this star the wing of the Crow; this page takes it as Gienah (γ Corvi). Some modern lists use Algorab (δ Corvi), 2°43′ further on.' };
-function ptsIn(test) { return STAR_IDS.filter(id => NAT[id] && test(NAT[id])).map(id => `${esc(nm(id))} (${posShort(NAT[id].trop)})`); }
 function ringCard(sel, L) {
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
-  const ay = E.norm(NAT.asc.trop - NAT.asc.sid);
-  if (sel.kind === 'decan') return decanCard(sel.i);
+  if (sel.kind === 'decan') return decanCard(sel.i, L);
   if (sel.kind === 'prof') return profCard(L);
   if (sel.kind === 'cr') return cringCard(sel.i, L);
+  const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? `${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}` : 'birth chart';
+  const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id]).map(id => Object.assign({ id }, NAT[id]));
+  const timedPts = comp ? pts : pts.filter(p => !(tu() && ['asc', 'mc'].includes(p.id)));
+  const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
+  const ptsLab = comp ? `${cap} points here` : 'Points here';
   if (sel.kind === 'nak') {
-    const i = sel.i, g = ganaOf(i), held = STAR_IDS.filter(id => NAT[id] && E.nak(NAT[id].sid).i === i).map(id => `${esc(nm(id))} (pada ${E.nak(NAT[id].sid).pada})`);
-    let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], ['Points here', held.join(', ') || 'none']]);
-    h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : 'No main point of the birth chart stands in this star.'))}</p>`;
+    const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (pada ${E.nak(p.sid).pada})`);
+    let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], [ptsLab, held.join(', ') || 'none']]);
+    h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : `No main point of the ${who} stands in this star.`))}</p>`;
     h += kv(nakMansRows(i)) + NAKMANS_METHOD();
     return box(`<span class="g blue">✶</span> ${esc(E.NAK[i])}`, h);
   }
   if (sel.kind === 'knot') {
-    const k = KNOT_INFO[sel.i], held = ptsIn(p => E.gandanta(p.sid) && Math.floor(E.norm(p.sid + 10 / 3) / 120) % 3 === sel.i);
-    return box(`<span class="g rose">∞</span> Karma knot: ${esc(k[0])}`, kv([['Where', `The last 3°20′ of the water sign and the first 3°20′ of the fire sign (sidereal), ${esc(k[1])}`], ['Points here', held.join(', ') || 'none']]) + `<p>A gandanta, a knot between water and fire, is a threshold where prior-life lineage and raw spiritual pressure cut directly into the chart.</p>`);
+    const k = KNOT_INFO[sel.i], held = inPts(p => E.gandanta(p.sid) && Math.floor(E.norm(p.sid + 10 / 3) / 120) % 3 === sel.i);
+    return box(`<span class="g rose">∞</span> Karma knot: ${esc(k[0])}`, kv([['Where', `The last 3°20′ of the water sign and the first 3°20′ of the fire sign (sidereal), ${esc(k[1])}`], [ptsLab, held.join(', ') || 'none']]) + `<p>A gandanta, a knot between water and fire, is a threshold where prior-life lineage and raw spiritual pressure cut directly into the chart.</p>`);
   }
   if (sel.kind === 'mans') {
-    const i = sel.i, held = ptsIn(p => mansionOf(p.trop) === i);
-    const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? 'Birth-chart points stand' : 'A birth-chart point stands'} in Mansion ${i + 1} (${MANSIONS[i]}).` : 'No main point of the birth chart stands in this mansion.');
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [['Points here', held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
+    const i = sel.i, held = inPts(p => mansionOf(p.trop) === i);
+    const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? (comp ? `${cap} points stand` : 'Birth-chart points stand') : (comp ? `A ${who} point stands` : 'A birth-chart point stands')} in Mansion ${i + 1} (${MANSIONS[i]}).` : `No main point of the ${who} stands in this mansion.`);
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [[ptsLab, held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
-    const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = STAR_IDS.filter(id => NAT[id] && E.sep(l, NAT[id].trop) <= 5).map(id => [id, E.sep(l, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
+    const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = pts.filter(p => E.sep(l, p.trop) <= 5).map(p => [p.id, E.sep(l, p.trop)]).sort((a, b) => a[1] - b[1]);
     const tight = near.filter(x => x[1] <= 1.5);
-    const msg = STAR_READ[n] || (tight.length ? `Conjunct within 1.5°: ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : 'No main point of the birth chart stands within 1.5° of this star.');
+    const msg = STAR_READ[n] || (tight.length ? `Conjunct within 1.5°: ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : `No main point of the ${who} stands within 1.5° of this star.`);
     const alfMatch = ALF_NOW.find(x => x.n === n);
-    return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">✶</span> ${esc(n)}`, kv([['Star', esc(inf[0] || '')], ['Position at birth', posShort(l)], ['Nature', esc(inf[1] || '')], ['Stone', esc(inf[2] || '')], ['Plant', esc(inf[3] || '')], alfMatch ? ['Constellation', `<a href="#" data-ring="const:${alfMatch.c}">${esc(ALF_CONST[alfMatch.c][0])}</a> (${esc(alfMatch.p)})`] : null, ['Within 5° of', near.map(x => `${esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point']].filter(Boolean)) + `<p>${esc(msg)}</p>${STAR_NOTE[n] ? `<p class="tiny">${esc(STAR_NOTE[n])}</p>` : ''}<p class="tiny">The fifteen Behenian stars, their stones and plants follow Agrippa, Three Books of Occult Philosophy, I.32.</p>`);
+    return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">✶</span> ${esc(n)}`, kv([['Star', esc(inf[0] || '')], [comp ? 'Star position' : 'Position at birth', posShort(l)], ['Nature', esc(inf[1] || '')], ['Stone', esc(inf[2] || '')], ['Plant', esc(inf[3] || '')], alfMatch ? ['Constellation', `<a href="#" data-ring="const:${alfMatch.c}">${esc(ALF_CONST[alfMatch.c][0])}</a> (${esc(alfMatch.p)})`] : null, [comp ? `${cap} within 5°` : 'Within 5° of', near.map(x => `${esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point']].filter(Boolean)) + `<p>${esc(msg)}</p>${STAR_NOTE[n] ? `<p class="tiny">${esc(STAR_NOTE[n])}</p>` : ''}<p class="tiny">The fifteen Behenian stars, their stones and plants follow Agrippa, Three Books of Occult Philosophy, I.32.</p>`);
   }
   if (sel.kind === 'alf') {
     const st = ALF_NOW[sel.i]; if (!st) return '';
     const con = ALF_CONST_NOW[st.c];
-    const ids = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
-    const near = ids.filter(id => E.sep(st.lon, NAT[id].trop) <= 5).map(id => [id, E.sep(st.lon, NAT[id].trop)]).sort((a, b) => a[1] - b[1]);
+    const near = timedPts.filter(p => E.sep(st.lon, p.trop) <= 5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1]);
     const tight = near.filter(x => x[1] <= 1.5);
     const active = alfLayerHits(L).find(h => h.st.idx === st.idx);
     const bInf = st.bh ? (STAR_INFO[st.n] || null) : null;
@@ -284,28 +286,29 @@ function ringCard(sel, L) {
       ['Alfonsine title', `${esc(st.a)} <span class="mono tiny muted">(${esc(st.by)})</span>`],
       ['Constellation', `<a href="#" data-ring="const:${con.idx}">${esc(con.n)}</a> <span class="tiny muted">· ${ALF_ZONE[con.z]} (${esc(con.a)})</span>`],
       ['Body part', esc(st.p)],
-      ['Position at birth', `${pos(st.lon)} <span class="tiny muted">(sidereal ${posShort(st.sid)})</span>`],
+      [comp ? 'Star position' : 'Position at birth', `${pos(st.lon)} <span class="tiny muted">(sidereal ${posShort(st.sid)})</span>`],
       ['Latitude & mag', `${st.b >= 0 ? '+' : ''}${st.b.toFixed(2)}° · mag ${st.m.toFixed(1)}`],
       ['Ptolemaic nature', esc(st.nt)],
       bInf ? ['Behenian stone & plant', `${esc(bInf[2])} · ${esc(bInf[3])} <span class="pill s">Behenian</span>`] : null,
-      ['Natal within 5°', near.map(x => `${x[1] <= 1.5 ? '<strong class="rose">' + esc(nm(x[0])) + '</strong>' : esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point'],
+      [comp ? `${cap} within 5°` : 'Natal within 5°', near.map(x => `${x[1] <= 1.5 ? '<strong class="rose">' + esc(nm(x[0])) + '</strong>' : esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point'],
       active ? ['Active layer (≤ 1°)', active.hits.map(x => `<strong class="gold">${esc(x[0].name || nm(x[0].id))}</strong> (${orbFmt(x[1])})`).join(', ')] : null
     ].filter(Boolean);
-    const msg = tight.length ? `Conjunct within 1.5° of natal ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : 'No main point of the birth chart stands within 1.5° of this star.';
+    const msg = tight.length ? `Conjunct within 1.5° of ${comp ? who : 'natal'} ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : `No main point of the ${who} stands within 1.5° of this star.`;
     return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> ${esc(st.n)}`, kv(rows) + `<p>${esc(msg)}</p>${STAR_NOTE[st.n] ? `<p class="tiny">${esc(STAR_NOTE[st.n])}</p>` : ''}<p class="tiny">Alfonsine / Ptolemaic star taxonomy and temperaments mapped to accurate J2000 coordinates precessed to the birth epoch (50.29″/yr).</p>`);
   }
   if (sel.kind === 'const') {
     const con = ALF_CONST_NOW[sel.i]; if (!con) return '';
     const stars = ALF_NOW.filter(st => st.c === con.idx).sort((a, b) => a.lon - b.lon);
-    const ids = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
-    const inLon = ids.filter(id => inSpan(NAT[id].trop, con.s0, con.s1)).map(id => `${esc(nm(id))} (${posShort(NAT[id].trop)})`);
-    const hitMap = new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
+    const inLon = timedPts.filter(p => inSpan(p.trop, con.s0, con.s1)).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
+    const hitMap = comp
+      ? new Map(stars.map(st => [st.idx, timedPts.filter(p => E.sep(st.lon, p.trop) <= 1.5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1])]).filter(([, h]) => h.length))
+      : new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
     const rows = [
       ['Alfonsine title', esc(con.a)],
       ['Celestial zone', `${ALF_ZONE[con.z]} (48 classical constellations)`],
-      ['Ecliptic span (birth)', `${posShort(con.s0)} to ${posShort(con.s1)}`],
+      [comp ? 'Ecliptic span' : 'Ecliptic span (birth)', `${posShort(con.s0)} to ${posShort(con.s1)}`],
       ['Ptolemaic nature', esc(con.nt)],
-      ['Natal points in span', inLon.join(', ') || 'none']
+      [comp ? `${cap} points in span` : 'Natal points in span', inLon.join(', ') || 'none']
     ];
     const sRows = stars.map((st, i) => {
       const nh = hitMap.get(st.idx);
