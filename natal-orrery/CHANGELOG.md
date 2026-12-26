@@ -15,6 +15,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 - Kuta matching opens with a note that it is not an appropriate tool for queer people or queer relationships, and why: the system pairs one man with one woman for marriage and children.
 - Kuta matching has a third view, Two Moons only. It shows Gana, Graha Maitri, Tara and Yoni without a total, and lists the marriage rules it leaves out.
+- Ring cards in the Composite and Davison layers (nakshatra, karma knot, lunar mansion, stars, constellations, decans, outer cultural rings, and profection) now read the joint chart's points instead of the active birth chart's.
 
 ## 1.15.0
 

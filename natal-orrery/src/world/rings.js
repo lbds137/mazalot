@@ -145,16 +145,20 @@ const CR_BODY = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', 
 // ecliptic latitude at birth (planets only; nodes, Lilith and angles lie on the ecliptic here)
 const crLat = id => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat', id, () => E.bodyEcl(CR_BODY[id], BIRTH.date).lat) : 0;
 function cringCard(i, L) {
-  const kind = S.cring, d = BIRTH.date, kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
+  const comp = L && isComposite(L), kind = S.cring;
+  const d = comp ? (L.name === 'davison' ? davisonOf(L.partner).date : new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2)) : BIRTH.date;
+  const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   const seg = cringSegs(kind, d).find(x => x.i === i); if (!seg) return '';
   const span = `${posShort(E.norm(seg.a0))} to ${posShort(E.norm(seg.a1))} (tropical)`;
   const key = kind === 'mulapin' ? seg.path : i;
-  const held = crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
+  const held = comp
+    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' && CR_BODY[p.id] && p.id !== 'sun' ? E.bodyEcl(CR_BODY[p.id], d).lat : 0) === key).map(p => esc(nm(p.id)))
+    : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
   const rows = [['Span', span]];
   if (kind === 'decans') rows.push(['Egyptian name', esc(EG_DECANS[i][0])], ['Greco-Egyptian name', esc(EG_DECANS[i][1])], ['Sign', `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`]);
-  if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the birth date`]); }
+  if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the ${comp ? (L.name === 'davison' ? 'Davison' : 'midpoint') : 'birth'} date`]); }
   if (kind === 'mulapin') rows.push(['Path', `${seg.path} (${seg.path === 'Enlil' ? 'northern' : seg.path === 'Ea' ? 'southern' : 'middle'} band)`]);
-  rows.push(['Birth points here', held.join(', ') || 'none']);
+  rows.push([comp ? `${jointCap(L)} points here` : 'Birth points here', held.join(', ') || 'none']);
   return box(`<span class="g gold">◌</span> ${esc(seg.title)}`, kv(rows) + cringMethod(kind));
 }
 function cringMethod(kind) {
