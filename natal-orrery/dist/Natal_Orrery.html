@@ -2499,7 +2499,7 @@ function ringCard(sel, L) {
     const tight = near.filter(x => x[1] <= 1.5);
     const msg = STAR_READ[n] || (tight.length ? `Conjunct within 1.5°: ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : `No main point of the ${who} stands within 1.5° of this star.`);
     const alfMatch = ALF_NOW.find(x => x.n === n);
-    return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">✶</span> ${esc(n)}`, kv([['Star', esc(inf[0] || '')], [comp ? 'Star position' : 'Position at birth', posShort(l)], ['Nature', esc(inf[1] || '')], ['Stone', esc(inf[2] || '')], ['Plant', esc(inf[3] || '')], alfMatch ? ['Constellation', `<a href="#" data-ring="const:${alfMatch.c}">${esc(ALF_CONST[alfMatch.c][0])}</a> (${esc(alfMatch.p)})`] : null, [comp ? `${cap} within 5°` : 'Within 5° of', near.map(x => `${esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point']].filter(Boolean)) + `<p>${esc(msg)}</p>${STAR_NOTE[n] ? `<p class="tiny">${esc(STAR_NOTE[n])}</p>` : ''}<p class="tiny">The fifteen Behenian stars, their stones and plants follow Agrippa, Three Books of Occult Philosophy, I.32.</p>`);
+    return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">✶</span> ${esc(n)}`, kv([['Star', esc(inf[0] || '')], [comp ? 'Star position (at the active chart\'s birth)' : 'Position at birth', posShort(l)], ['Nature', esc(inf[1] || '')], ['Stone', esc(inf[2] || '')], ['Plant', esc(inf[3] || '')], alfMatch ? ['Constellation', `<a href="#" data-ring="const:${alfMatch.c}">${esc(ALF_CONST[alfMatch.c][0])}</a> (${esc(alfMatch.p)})`] : null, [comp ? `${cap} within 5°` : 'Within 5° of', near.map(x => `${esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point']].filter(Boolean)) + `<p>${esc(msg)}</p>${STAR_NOTE[n] ? `<p class="tiny">${esc(STAR_NOTE[n])}</p>` : ''}<p class="tiny">The fifteen Behenian stars, their stones and plants follow Agrippa, Three Books of Occult Philosophy, I.32.</p>`);
   }
   if (sel.kind === 'alf') {
     const st = ALF_NOW[sel.i]; if (!st) return '';
@@ -2512,15 +2512,15 @@ function ringCard(sel, L) {
       ['Alfonsine title', `${esc(st.a)} <span class="mono tiny muted">(${esc(st.by)})</span>`],
       ['Constellation', `<a href="#" data-ring="const:${con.idx}">${esc(con.n)}</a> <span class="tiny muted">· ${ALF_ZONE[con.z]} (${esc(con.a)})</span>`],
       ['Body part', esc(st.p)],
-      [comp ? 'Star position' : 'Position at birth', `${pos(st.lon)} <span class="tiny muted">(sidereal ${posShort(st.sid)})</span>`],
+      [comp ? 'Star position (at the active chart\'s birth)' : 'Position at birth', `${pos(st.lon)} <span class="tiny muted">(sidereal ${posShort(st.sid)})</span>`],
       ['Latitude & mag', `${st.b >= 0 ? '+' : ''}${st.b.toFixed(2)}° · mag ${st.m.toFixed(1)}`],
       ['Ptolemaic nature', esc(st.nt)],
       bInf ? ['Behenian stone & plant', `${esc(bInf[2])} · ${esc(bInf[3])} <span class="pill s">Behenian</span>`] : null,
       [comp ? `${cap} within 5°` : 'Natal within 5°', near.map(x => `${x[1] <= 1.5 ? '<strong class="rose">' + esc(nm(x[0])) + '</strong>' : esc(nm(x[0]))} (${orbFmt(x[1])})`).join(', ') || 'no main point'],
       active ? ['Active layer (≤ 1°)', active.hits.map(x => `<strong class="gold">${esc(x[0].name || nm(x[0].id))}</strong> (${orbFmt(x[1])})`).join(', ')] : null
     ].filter(Boolean);
-    const msg = tight.length ? `Conjunct within 1.5° of ${comp ? who : 'natal'} ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : `No main point of the ${who} stands within 1.5° of this star.`;
-    return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> ${esc(st.n)}`, kv(rows) + `<p>${esc(msg)}</p>${STAR_NOTE[st.n] ? `<p class="tiny">${esc(STAR_NOTE[st.n])}</p>` : ''}<p class="tiny">Alfonsine / Ptolemaic star taxonomy and temperaments mapped to accurate J2000 coordinates precessed to the birth epoch (50.29″/yr).</p>`);
+    const msg = tight.length ? `Conjunct within 1.5° of ${comp ? jointWord(L) : 'natal'} ${tight.map(x => `${nm(x[0])} (${orbFmt(x[1])})`).join(', ')}.` : `No main point of the ${who} stands within 1.5° of this star.`;
+    return box(`<span class="g ${tight.length ? 'rose' : 'blue'}">${st.bh ? '✶' : '✦'}</span> ${esc(st.n)}`, kv(rows) + `<p>${esc(msg)}</p>${STAR_NOTE[st.n] ? `<p class="tiny">${esc(STAR_NOTE[st.n])}</p>` : ''}<p class="tiny">Alfonsine / Ptolemaic star taxonomy and temperaments mapped to accurate J2000 coordinates precessed to the ${comp ? 'active chart\'s ' : ''}birth epoch (50.29″/yr).</p>`);
   }
   if (sel.kind === 'const') {
     const con = ALF_CONST_NOW[sel.i]; if (!con) return '';
@@ -2532,7 +2532,7 @@ function ringCard(sel, L) {
     const rows = [
       ['Alfonsine title', esc(con.a)],
       ['Celestial zone', `${ALF_ZONE[con.z]} (48 classical constellations)`],
-      [comp ? 'Ecliptic span' : 'Ecliptic span (birth)', `${posShort(con.s0)} to ${posShort(con.s1)}`],
+      [comp ? 'Ecliptic span (at the active chart\'s birth)' : 'Ecliptic span (birth)', `${posShort(con.s0)} to ${posShort(con.s1)}`],
       ['Ptolemaic nature', esc(con.nt)],
       [comp ? `${cap} points in span` : 'Natal points in span', inLon.join(', ') || 'none']
     ];
@@ -8748,8 +8748,9 @@ function cringGeom(L, STW) {
   const r0 = STW ? starRadii(S.alfonsine).H + 7 : 360, r1 = r0 + 26;
   return { r0, r1, H: r1 + 18 };
 }
+function cringDate(L) { return L && isComposite(L) ? (L.name === 'davison' ? davisonOf(L.partner).date : new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2)) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
-  const fr = starsFrame(L), segs = cringSegs(S.cring, BIRTH.date), on = S.sel && S.sel.kind === 'cr';
+  const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L)), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';
   segs.forEach((sg, k) => {
     const w = sg.a1 - sg.a0, a0 = fr(sg.a0), a1 = a0 + w, mid = a0 + w / 2, sel = on && S.sel.i === sg.i;
@@ -8770,15 +8771,16 @@ const CR_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 
 const crIds = () => CR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
 const CR_BODY = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 const crLat = id => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat', id, () => E.bodyEcl(CR_BODY[id], BIRTH.date).lat) : 0;
+const dvLat = (id, d) => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat-dv', [id, +d].join('|'), () => E.bodyEcl(CR_BODY[id], d).lat) : 0;
 function cringCard(i, L) {
   const comp = L && isComposite(L), kind = S.cring;
-  const d = comp ? (L.name === 'davison' ? davisonOf(L.partner).date : new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2)) : BIRTH.date;
+  const d = cringDate(L);
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   const seg = cringSegs(kind, d).find(x => x.i === i); if (!seg) return '';
   const span = `${posShort(E.norm(seg.a0))} to ${posShort(E.norm(seg.a1))} (tropical)`;
   const key = kind === 'mulapin' ? seg.path : i;
   const held = comp
-    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' && CR_BODY[p.id] && p.id !== 'sun' ? E.bodyEcl(CR_BODY[p.id], d).lat : 0) === key).map(p => esc(nm(p.id)))
+    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' ? dvLat(p.id, d) : 0) === key).map(p => esc(nm(p.id)))
     : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
   const rows = [['Span', span]];
   if (kind === 'decans') rows.push(['Egyptian name', esc(EG_DECANS[i][0])], ['Greco-Egyptian name', esc(EG_DECANS[i][1])], ['Sign', `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`]);

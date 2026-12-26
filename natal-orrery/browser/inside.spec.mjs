@@ -685,3 +685,38 @@ test('Composite and Davison ring cards read the joint layer, never the active ch
   expect(extra.cNak).not.toContain('Ascendant'); expect(extra.cDec).not.toContain('Ascendant');
   expect(extra.nNak).toContain('Points here'); expect(extra.nDec).toContain('Birth points here');
 });
+
+test('joint layers: the outer ring is drawn for the date its card reads, so a point just inside a drawn segment is listed', async ({ page }) => {
+  await openInside(page);
+  await load(page, [ANN, { ...ZEB, date: '1905-03-03' }]); // far enough apart that the lodge edges of the two dates differ by about half a degree
+  const got = await page.evaluate(() => ['composite', 'davison'].map(name => {
+    T.S.layer = name; const L = T.layer(), sun = L.inner.find(p => p.id === 'sun'), cap = name === 'davison' ? 'Davison' : 'Composite', norm = x => ((x % 360) + 360) % 360;
+    // X hands the angle straight through, so each path starts with its segment's starting angle; the decans, which start at 0° Aries, give the frame's offset
+    const starts = kind => { T.S.cring = kind; const d = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${T.cringSVG(L, a => a, (a, r) => r, { r0: 1, r1: 2 })}</svg>`, 'image/svg+xml'); return [...d.querySelectorAll('[data-ring]')].map(p => [+p.getAttribute('data-ring').split(':')[1], parseFloat(p.getAttribute('d').slice(1))]); };
+    const offset = starts('decans')[0][1], xiu = starts('xiu');
+    const listed = i => [...new DOMParser().parseFromString(T.inspectSel({ kind: 'cr', i }, L), 'text/html').querySelectorAll('tr')].some(tr => tr.cells[0].textContent === `${cap} points here` && tr.cells[1].textContent.includes('Sun'));
+    return xiu.map(([i, a0]) => { sun.trop = norm(a0 - offset + 0.15); const inside = listed(i); sun.trop = norm(a0 - offset - 0.15); return [inside, listed(i)]; });
+  }));
+  for (const layer of got) { expect(layer).toHaveLength(28); expect(layer).toEqual(Array(28).fill([true, false])); }
+});
+
+test('joint layers: the star, constellation and MUL.APIN cards list the joint points', async ({ page }) => {
+  await openInside(page); await load(page, [ANN, ZEB]);
+  const got = await page.evaluate(() => ['composite', 'davison'].map(name => {
+    T.S.layer = name; const L = T.layer(), sun = L.inner.find(p => p.id === 'sun'), cap = name === 'davison' ? 'Davison' : 'Composite';
+    const doc = sel => new DOMParser().parseFromString(T.inspectSel(sel, L), 'text/html');
+    const row = (sel, label) => [...doc(sel).querySelectorAll('tr')].find(tr => tr.cells[0].textContent.startsWith(label))?.cells[1].textContent || '';
+    // put the joint Sun on a star's own longitude, as that star's card gives it: degrees, minutes, then the sign
+    const lonOf = text => { const m = /(\d+)°\s*(\d+)[^A-Za-z]*([A-Z][a-z]{2})/.exec(text); return ['Ari', 'Tau', 'Gem', 'Can', 'Leo', 'Vir', 'Lib', 'Sco', 'Sag', 'Cap', 'Aqu', 'Pis'].indexOf(m[3]) * 30 + +m[1] + +m[2] / 60; };
+    sun.trop = lonOf(row({ kind: 'star', i: 0 }, 'Star position'));
+    const near = row({ kind: 'star', i: 0 }, `${cap} within 5°`);
+    sun.trop = lonOf(row({ kind: 'alf', i: 0 }, 'Star position'));
+    const alf = doc({ kind: 'alf', i: 0 }), con = +alf.querySelector('[data-ring^="const:"]').getAttribute('data-ring').split(':')[1];
+    const starRow = doc({ kind: 'const', i: con }).querySelector('tr[data-ring="alf:0"]').textContent;
+    T.S.cring = 'mulapin';
+    return { near, alf: alf.body.textContent, starRow, paths: [0, 1, 2].filter(i => row({ kind: 'cr', i }, `${cap} points here`).includes('Sun')).length };
+  }));
+  for (const [k, g] of got.entries()) {
+    expect(g.near).toContain('Sun'); expect(g.alf).toContain(`Conjunct within 1.5° of ${k ? 'Davison' : 'composite'} Sun`); expect(g.starRow).toContain('Sun'); expect(g.paths).toBe(1);
+  }
+});

@@ -120,8 +120,10 @@ function cringGeom(L, STW) {
   const r0 = STW ? starRadii(S.alfonsine).H + 7 : 360, r1 = r0 + 26;
   return { r0, r1, H: r1 + 18 };
 }
+// the date the ring and its card are both drawn for: the birth's, or in a joint layer the Davison or midpoint date
+function cringDate(L) { return L && isComposite(L) ? (L.name === 'davison' ? davisonOf(L.partner).date : new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2)) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
-  const fr = starsFrame(L), segs = cringSegs(S.cring, BIRTH.date), on = S.sel && S.sel.kind === 'cr';
+  const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L)), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';
   segs.forEach((sg, k) => {
     const w = sg.a1 - sg.a0, a0 = fr(sg.a0), a1 = a0 + w, mid = a0 + w / 2, sel = on && S.sel.i === sg.i;
@@ -144,15 +146,17 @@ const crIds = () => CR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].inclu
 const CR_BODY = { sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 // ecliptic latitude at birth (planets only; nodes, Lilith and angles lie on the ecliptic here)
 const crLat = id => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat', id, () => E.bodyEcl(CR_BODY[id], BIRTH.date).lat) : 0;
+// the same at a Davison date (a composite's midpoints lie on the ecliptic)
+const dvLat = (id, d) => CR_BODY[id] && id !== 'sun' ? jyMemo('crlat-dv', [id, +d].join('|'), () => E.bodyEcl(CR_BODY[id], d).lat) : 0;
 function cringCard(i, L) {
   const comp = L && isComposite(L), kind = S.cring;
-  const d = comp ? (L.name === 'davison' ? davisonOf(L.partner).date : new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2)) : BIRTH.date;
+  const d = cringDate(L);
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   const seg = cringSegs(kind, d).find(x => x.i === i); if (!seg) return '';
   const span = `${posShort(E.norm(seg.a0))} to ${posShort(E.norm(seg.a1))} (tropical)`;
   const key = kind === 'mulapin' ? seg.path : i;
   const held = comp
-    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' && CR_BODY[p.id] && p.id !== 'sun' ? E.bodyEcl(CR_BODY[p.id], d).lat : 0) === key).map(p => esc(nm(p.id)))
+    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' ? dvLat(p.id, d) : 0) === key).map(p => esc(nm(p.id)))
     : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
   const rows = [['Span', span]];
   if (kind === 'decans') rows.push(['Egyptian name', esc(EG_DECANS[i][0])], ['Greco-Egyptian name', esc(EG_DECANS[i][1])], ['Sign', `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`]);
