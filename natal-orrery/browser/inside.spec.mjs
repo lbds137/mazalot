@@ -714,9 +714,11 @@ test('joint layers: the star, constellation and MUL.APIN cards list the joint po
     const alf = doc({ kind: 'alf', i: 0 }), con = +alf.querySelector('[data-ring^="const:"]').getAttribute('data-ring').split(':')[1];
     const starRow = doc({ kind: 'const', i: con }).querySelector('tr[data-ring="alf:0"]').textContent;
     T.S.cring = 'mulapin';
-    return { near, alf: alf.body.textContent, starRow, paths: [0, 1, 2].filter(i => row({ kind: 'cr', i }, `${cap} points here`).includes('Sun')).length };
+    // a Sun at 0° Cancer is in Enlil, at 0° Aries in Anu (drawn as two segments), at 0° Capricorn in Ea
+    const paths = [90, 0, 270].map(trop => { sun.trop = trop; return [0, 1, 2, 3].filter(i => row({ kind: 'cr', i }, `${cap} points here`).includes('Sun')); });
+    return { near, alf: alf.body.textContent, starRow, paths };
   }));
   for (const [k, g] of got.entries()) {
-    expect(g.near).toContain('Sun'); expect(g.alf).toContain(`Conjunct within 1.5° of ${k ? 'Davison' : 'composite'} Sun`); expect(g.starRow).toContain('Sun'); expect(g.paths).toBe(1);
+    expect(g.near).toContain('Sun'); expect(g.alf).toContain(`Conjunct within 1.5° of ${k ? 'Davison' : 'composite'} Sun`); expect(g.starRow).toContain('Sun'); expect(g.paths).toEqual([[1], [0, 2], [3]]);
   }
 });
