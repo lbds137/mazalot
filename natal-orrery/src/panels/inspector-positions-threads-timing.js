@@ -352,7 +352,7 @@ function timingPane(L) {
   if (on('wperiods')) h += hylegPane();
   // sky now
   if (on('now') || on('moon')) {
-  const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng), mn = tch.pts.Moon;
+  const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng, { fast: true }), mn = tch.pts.Moon;
   const ph24 = E.planetaryHours(now, p.lat, p.lng, tzOf()) || { hours: [], ruler: '—', sunrise: null, sunset: null, none: true }, cur = ph24.hours.find(x => now >= x.start && now < x.end);
   if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
   if (on('moon')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', 'From', 'To'], ph24.hours.map(x => tr([x.n, x.ruler, ftime(x.start), ftime(x.end)], x === cur ? 'class="cur"' : '')))}<p class="tiny">Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);

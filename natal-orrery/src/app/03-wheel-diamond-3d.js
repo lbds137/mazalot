@@ -817,6 +817,7 @@ function drawOrrery3D(ctx, W, H, L) {
   }
   const note = drawAst3D(ctx, cx, cy, R, dt, helio, inner);
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+  // splits overlong multi-word parts on spaces; a single unsplittable word wider than W - 24 still overflows
   const wrap = (parts, sep) => parts.reduce((rows, part) => {
     const wide = rows.length ? rows[rows.length - 1] + sep + part : part;
     if (rows.length && ctx.measureText(wide).width <= W - 24) rows[rows.length - 1] = wide;

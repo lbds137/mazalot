@@ -248,17 +248,20 @@ test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys 
 
 test('the 3D motion runs at the chosen speed, and the date under the chart follows it', async ({ page }) => {
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
-  const speed = page.locator('#speed3d'), play = page.locator('[data-act=play3d]'), cap = page.locator('#layercap'), at = async () => Date.parse(await page.locator('#dt').inputValue()) / 864e5;
-  // poll until simulated time advances enough to measure days per real second without relying on a fixed sleep
+  const speed = page.locator('#speed3d'), play = page.locator('[data-act=play3d]'), cap = page.locator('#layercap');
+  const sample = () => page.evaluate(() => [Date.parse(document.getElementById('dt').value) / 864e5, performance.now()]);
+  // sync on the first #dt update after starting motion, then measure days per real second before pausing
   const run = async (i, minDays) => {
-    await speed.selectOption(String(i)); const a = await at(), t0 = Date.now();
+    await speed.selectOption(String(i)); const [start] = await sample();
     await play.click();
-    await expect.poll(async () => await at() - a, { timeout: 10000 }).toBeGreaterThanOrEqual(minDays);
+    let a = start, t0 = 0, b = start, t1 = 0;
+    await expect.poll(async () => { [a, t0] = await sample(); return a - start; }, { timeout: 10000 }).toBeGreaterThan(0);
+    await expect.poll(async () => { [b, t1] = await sample(); return b - a; }, { timeout: 10000 }).toBeGreaterThanOrEqual(minDays);
     await play.click();
-    return (await at() - a) / ((Date.now() - t0) / 1000);
+    return (b - a) / ((t1 - t0) / 1000);
   };
   await expect(speed.locator('option:checked')).toHaveText('1 week/s');
-  const day = await run(0, 0.25), months = await run(3, 20); expect(day).toBeGreaterThan(0.05); expect(day).toBeLessThan(4); expect(months).toBeGreaterThan(day * 8);
+  const day = await run(0, 0.5), months = await run(3, 40); expect(day).toBeGreaterThan(0.3); expect(day).toBeLessThan(4); expect(months).toBeGreaterThan(day * 8);
   const was = await cap.textContent(); await play.click(); await expect.poll(() => cap.textContent(), 'while it still runs').not.toBe(was); await expect(play).toContainText('Pause'); await play.click();
   await page.reload(); await expect(page.locator('#speed3d option:checked'), 'the choice is kept').toHaveText('4 months/s');
 });
@@ -297,12 +300,15 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
     for (let i = 1; i < far.length; i++) expect(far[i], `${day}: planet ${i} is outside planet ${i - 1} (${far.map(Math.round)})`).toBeGreaterThan(far[i - 1]);
   }
   // every row of the caption (drawn 12 px in) fits the width of the picture, including on a narrow canvas where one part exceeds it
-  const fitCheck = () => page.evaluate(() => { const w = document.getElementById('sky3d').clientWidth, l = Object.entries(window.drawn).filter(([, [x]]) => x === 12); return { lines: l.length, over: l.filter(([, [x, , wide]]) => x + wide > w).map(([t]) => t) }; });
+  const fitCheck = () => page.evaluate(() => { const w = document.getElementById('sky3d').clientWidth, l = Object.entries(window.drawn).filter(([, [x]]) => x === 12); return { lines: l.length, texts: l.map(([t]) => t), over: l.filter(([, [x, , wide]]) => x + wide > w).map(([t]) => t) }; });
   const normal = await fitCheck(); expect(normal.lines).toBeGreaterThan(0); expect(normal.over).toEqual([]);
-  await page.addStyleTag({ content: '#sky3d{width:150px!important}' });
+  await page.addStyleTag({ content: '#sky3d{width:120px!important}' });
   await page.evaluate(() => { window.drawn = {}; });
   await page.locator('#dt').fill('2080-09-14T12:00'); await page.locator('#dt').dispatchEvent('change');
-  const narrow = await fitCheck(); expect(narrow.lines).toBeGreaterThan(3); expect(narrow.over).toEqual([]);
+  const narrow = await fitCheck();
+  expect(narrow.texts).not.toContain('2080-09-14 12:00:00 UT');
+  expect(narrow.texts.some(t => t.startsWith('2080-09-14') && t !== '2080-09-14 12:00:00 UT'), `split date fragment in ${JSON.stringify(narrow.texts)}`).toBe(true);
+  expect(narrow.over).toEqual([]);
 });
 
 test('the nakshatra sphere in Orrery 3D shows each gana by a letter, clear of planets, text and other letters', async ({ page }) => {

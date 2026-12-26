@@ -48,7 +48,11 @@ const dsOuterOk = id => PERI_IDS.includes(id) && S.perigee;
 let PRENATAL = null, GAL_PLANE = null;
 function deepSkyNatal(ch, put) {
   GAL_PLANE = ch.galPlane || null;
-  PRENATAL = { syz: E.prenatalSyzygy(ch.date), ecl: E.prenatalEclipses(ch.date) };
+  let ecl = null;
+  PRENATAL = {
+    syz: E.prenatalSyzygy(ch.date),
+    get ecl() { return ecl || (ecl = E.prenatalEclipses(ch.date)); }
+  };
   if (PRENATAL.syz) put('syzygy', PRENATAL.syz.lon, false);
 }
 // natal points within GAL_ORB of a galactic point (the galactic points themselves, apsides and nodes of planets left out)

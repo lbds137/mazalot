@@ -811,8 +811,44 @@ test('synastry, partnerless joint and timing layers align zodiac rings without a
     expect(g.nak0Off, `${g.name} synSid=${g.synSid} nak0`).toBeLessThan(1e-6);
     expect(g.sunOff, `${g.name} synSid=${g.synSid} sun`).toBeLessThan(1e-6);
     expect(g.dec0Off, `${g.name} synSid=${g.synSid} dec0`).toBeLessThan(0.1);
-    expect('wholeSid' in g !== 'natalAy' in g, `${g.name} synSid=${g.synSid} mode`).toBe(true);
+    expect(('wholeSid' in g) !== ('natalAy' in g), `${g.name} synSid=${g.synSid} mode`).toBe(true);
     if ('wholeSid' in g) expect(g.wholeSid, `${g.name} synSid=${g.synSid} cusps`).toBe(true);
     if ('natalAy' in g) expect(g.natalAy, `${g.name} natalAy`).toBe(true);
   }
+});
+
+test('prenatal eclipse walks stay lazy until Positions or Eclipses reads them, cache per chart date, and invalidate on rebuild', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const real = T.E.prenatalEclipses;
+    let calls = 0;
+    T.E.prenatalEclipses = d => { calls++; return real(d); };
+    try {
+      T.buildChartStateFromDate(T.CUR, T.BIRTH.date, false);
+      T.S.tab = 'summary'; T.render();
+      const afterLoad = calls;
+      T.S.tab = 'positions'; T.render();
+      const afterPos = calls, posText = document.querySelector('.pane').textContent;
+      T.render();
+      const afterPosAgain = calls;
+      T.buildChartStateFromDate(T.CUR, new Date(T.BIRTH.date.getTime() + 60000), false);
+      const afterRebuild = calls;
+      T.render();
+      const afterPosNewDate = calls;
+      T.buildChartStateFromDate(T.CUR, new Date(T.BIRTH.date.getTime() + 120000), false);
+      T.S.tab = 'summary'; T.render();
+      const beforeEcl = calls;
+      T.S.tab = 'yours'; T.S.ysub = 'eclipses'; T.render();
+      const afterEcl = calls;
+      return { afterLoad, afterPos, afterPosAgain, afterRebuild, afterPosNewDate, beforeEcl, afterEcl, hasSolar: posText.includes('Solar eclipse before birth'), hasLunar: posText.includes('Lunar eclipse before birth') };
+    } finally { T.E.prenatalEclipses = real; }
+  });
+  expect(got.afterLoad, 'not called while on Summary').toBe(0);
+  expect(got.afterPos, 'computed once when Positions opens').toBe(1);
+  expect(got.afterPosAgain, 'cached across re-renders').toBe(1);
+  expect(got.afterRebuild, 'stays lazy on chart rebuild').toBe(1);
+  expect(got.afterPosNewDate, 'recomputed after chart date changes').toBe(2);
+  expect(got.beforeEcl, 'stays lazy on second rebuild while on Summary').toBe(2);
+  expect(got.afterEcl, 'computed once when Eclipses opens').toBe(3);
+  expect(got.hasSolar && got.hasLunar, 'both prenatal eclipse rows render').toBe(true);
 });
