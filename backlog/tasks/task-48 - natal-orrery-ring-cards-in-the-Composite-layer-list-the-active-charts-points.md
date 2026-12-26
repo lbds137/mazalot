@@ -26,5 +26,5 @@ Found 2026-12-25 by the fresh-context review of PR #153 (nit, non-blocking, pre-
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Merged as ee229c7 (PR #163): ring cards in Composite and Davison layers read the joint chart; the outer ring is drawn for the joint date and the nakshatra, knot and mansion rings at the joint ayanamsa, in both zodiacs.
+Merged as ee229c7 (PR #163): ring cards in Composite and Davison layers read the joint chart; the outer ring is drawn for the joint date and the nakshatra and knot rings at the joint ayanamsa, in both zodiacs (sidereal-framed mansions still count from the birth ayanamsa, TASK-54).
 <!-- SECTION:FINAL_SUMMARY:END -->
