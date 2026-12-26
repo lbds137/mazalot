@@ -706,28 +706,37 @@ test('joint layers: the star, constellation and MUL.APIN cards list the joint po
     T.S.layer = name; const L = T.layer(), sun = L.inner.find(p => p.id === 'sun'), cap = name === 'davison' ? 'Davison' : 'Composite';
     const doc = sel => new DOMParser().parseFromString(T.inspectSel(sel, L), 'text/html');
     const row = (sel, label) => [...doc(sel).querySelectorAll('tr')].find(tr => tr.cells[0].textContent.startsWith(label))?.cells[1].textContent || '';
-    // put the joint Sun on a star's own longitude, as that star's card gives it: degrees, minutes, then the sign
-    const lonOf = text => { const m = /(\d+)°\s*(\d+)[^A-Za-z]*([A-Z][a-z]{2})/.exec(text); return ['Ari', 'Tau', 'Gem', 'Can', 'Leo', 'Vir', 'Lib', 'Sco', 'Sag', 'Cap', 'Aqu', 'Pis'].indexOf(m[3]) * 30 + +m[1] + +m[2] / 60; };
-    sun.trop = lonOf(row({ kind: 'star', i: 0 }, 'Star position'));
+    sun.trop = T.BEHEN_NOW[0][1];
     const near = row({ kind: 'star', i: 0 }, `${cap} within 5°`);
-    sun.trop = lonOf(row({ kind: 'alf', i: 0 }, 'Star position'));
+    sun.trop = T.ALF_NOW[0].lon;
     const alf = doc({ kind: 'alf', i: 0 }), con = +alf.querySelector('[data-ring^="const:"]').getAttribute('data-ring').split(':')[1];
     const starRow = doc({ kind: 'const', i: con }).querySelector('tr[data-ring="alf:0"]').textContent;
     T.S.cring = 'mulapin';
     // a Sun at 0° Cancer is in Enlil, at 0° Aries in Anu (drawn as two segments), at 0° Capricorn in Ea
     const paths = [90, 0, 270].map(trop => { sun.trop = trop; return [0, 1, 2, 3].filter(i => row({ kind: 'cr', i }, `${cap} points here`).includes('Sun')); });
-    return { near, alf: alf.body.textContent, starRow, paths };
+    // Davison uses the planet's own ecliptic latitude at the Davison date, while composite midpoints lie on the ecliptic (lat 0):
+    // place the Moon right at the +17° declination crossing where its nonzero Davison latitude flips the path relative to lat 0
+    const moon = L.inner.find(p => p.id === 'moon'), d = new Date((T.BIRTH.date.getTime() + L.partner.date.getTime()) / 2);
+    const moonLat = T.E.bodyEcl('Moon', d).lat, eps = (23.4392911 - 0.0130042 * ((d.getTime() / 864e5 + 2440587.5 - 2451545) / 36525)) * Math.PI / 180;
+    const l1 = Math.asin(Math.sin(17 * Math.PI / 180) / Math.sin(eps)) * 180 / Math.PI;
+    moon.trop = moonLat > 0 ? l1 - 0.5 : l1 + 0.5;
+    const moonPaths = [0, 1, 2, 3].filter(i => /(^|, )Moon(,|$)/.test(row({ kind: 'cr', i }, `${cap} points here`).trim()));
+    return { near, alf: alf.body.textContent, starRow, paths, moonLat, moonPaths };
   }));
   for (const [k, g] of got.entries()) {
     expect(g.near).toContain('Sun'); expect(g.alf).toContain(`Conjunct within 1.5° of ${k ? 'Davison' : 'composite'} Sun`); expect(g.starRow).toContain('Sun'); expect(g.paths).toEqual([[1], [0, 2], [3]]);
+    expect(Math.abs(g.moonLat)).toBeGreaterThan(0.5);
+    // composite (k=0) uses lat 0, Davison (k=1) uses moonLat, so the two sit on opposite sides of the +17° Anu/Enlil boundary
+    const wantComp = g.moonLat > 0 ? [0, 2] : [1], wantDav = g.moonLat > 0 ? [1] : [0, 2];
+    expect(g.moonPaths).toEqual(k ? wantDav : wantComp);
   }
 });
 
 test('joint layers: the star rings are drawn at the joint ayanamsa their cards read, in both zodiacs', async ({ page }) => {
   await openInside(page); await load(page, [ANN, { ...ZEB, date: '1905-03-03' }]);
   const got = await page.evaluate(() => ['composite', 'davison'].flatMap(name => [false, true].map(synSid => {
-    T.S.layer = name; T.S.synSid = synSid; const L = T.layer(), sun = L.inner.find(p => p.id === 'sun'), cap = name === 'davison' ? 'Davison' : 'Composite';
-    const norm = x => ((x % 360) + 360) % 360, ay = norm(sun.trop - sun.sid);
+    T.S.layer = name; T.S.synSid = synSid; T.V5.mansFrame = 'trop'; const L = T.layer(), sun = L.inner.find(p => p.id === 'sun'), cap = name === 'davison' ? 'Davison' : 'Composite';
+    const norm = x => ((x % 360) + 360) % 360, ay = L.ay;
     const ring = () => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${T.starsRing(L, a => a, (a, r) => r)}</svg>`, 'image/svg+xml');
     const segs = [...ring().querySelectorAll('[data-ring]')].filter(p => p.hasAttribute('d') && /^(nak|knot|mans):/.test(p.getAttribute('data-ring'))).map(p => [p.getAttribute('data-ring'), parseFloat(p.getAttribute('d').slice(1))]);
     // where the point is drawn: its longitude in the zodiac on show
@@ -736,7 +745,54 @@ test('joint layers: the star rings are drawn at the joint ayanamsa their cards r
     const wrong = segs.filter(([k, a0]) => { const [kind, i] = k.split(':'); put(a0 + 0.15); const inside = listed(kind, +i); put(a0 - 0.15); return !inside || listed(kind, +i); }).map(([k]) => k);
     const mans = segs.find(([k]) => k === 'mans:5'); put(mans[1] + 1);
     const label = ring().querySelector('[data-ring="mans:5"]').getAttribute('aria-label');
-    return { name, synSid, count: segs.length, wrong, frame: norm(T.starsFrame(L)(100) - (100 - (synSid ? ay : 0))), holds: /holds .*Sun/.test(label) };
+    // sidereal mansions and outer Egyptian decans also use the joint ayanamsa (so 0° sidereal starts at 0° when synSid is on)
+    T.V5.mansFrame = 'sid'; T.V5.ringFrame = 'sid'; T.S.cring = 'decans';
+    const sidMans0 = parseFloat(ring().querySelector('[data-ring="mans:0"]').getAttribute('d').slice(1));
+    const sidDec0 = parseFloat(new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${T.cringSVG(L, a => a, (a, r) => r, { r0: 1, r1: 2 })}</svg>`, 'image/svg+xml').querySelector('[data-ring="cr:0"]').getAttribute('d').slice(1));
+    put(sidMans0 + 0.15); const sidMansIn = listed('mans', 0); put(sidMans0 - 0.15); const sidMansOut = listed('mans', 0);
+    put(sidDec0 + 0.15); const sidDecIn = listed('cr', 0); put(sidDec0 - 0.15); const sidDecOut = listed('cr', 0);
+    // Golden Dawn decan card still lists joint points by tropical decan even when sidereal display is on, and says so
+    const decText = new DOMParser().parseFromString(T.inspectSel({ kind: 'decan', i: Math.floor(sun.trop / 10) }, L), 'text/html').body.textContent;
+    T.V5.mansFrame = 'trop'; T.V5.ringFrame = 'trop';
+    return {
+      name, synSid, count: segs.length, wrong,
+      frame: norm(T.starsFrame(L)(100) - (100 - (synSid ? ay : 0))),
+      holds: /holds .*Sun/.test(label),
+      sidStartOff: Math.max(Math.abs(((sidMans0 - (synSid ? 0 : ay) + 540) % 360) - 180), Math.abs(((sidDec0 - (synSid ? 0 : ay) + 540) % 360) - 180)),
+      sidMatch: sidMansIn && !sidMansOut && sidDecIn && !sidDecOut,
+      decTropNote: decText.includes('Sun') && decText.includes('lists points by their tropical decan'),
+    };
   })));
-  for (const g of got) expect({ ...g, frame: Math.abs(((g.frame + 180) % 360) - 180) < 1e-6 }).toEqual({ name: g.name, synSid: g.synSid, count: 27 + 3 + 28, wrong: [], frame: true, holds: true });
+  for (const g of got) expect({ ...g, frame: Math.abs(((g.frame + 180) % 360) - 180) < 1e-6, sidStartOff: g.sidStartOff < 0.1 }).toEqual({ name: g.name, synSid: g.synSid, count: 27 + 3 + 28, wrong: [], frame: true, holds: true, sidStartOff: true, sidMatch: true, decTropNote: true });
+});
+
+test('synastry and partnerless joint layers align zodiac rings with sidereal display', async ({ page }) => {
+  await openInside(page); await load(page, [ANN, ZEB]);
+  const got = await page.evaluate(() => {
+    const norm = x => ((x % 360) + 360) % 360, ay = T.E.norm(T.NAT.asc.trop - T.NAT.asc.sid);
+    const check = (name, synSid) => {
+      T.S.layer = name; T.S.synSid = synSid; T.S.galactic = true; T.S.cring = 'decans'; T.V5.ringFrame = 'sid';
+      const L = T.layer(), sun = L.inner.find(p => p.id === 'sun');
+      const nak0 = T.sidFrame(0, L), sunFr = T.starsFrame(L)(T.NAT.sun.trop);
+      const dec0 = parseFloat(new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${T.cringSVG(L, a => a, (a, r) => r, { r0: 1, r1: 2 })}</svg>`, 'image/svg+xml').querySelector('[data-ring="cr:0"]').getAttribute('d').slice(1));
+      return {
+        name, synSid,
+        nak0Off: Math.abs(((nak0 - (synSid ? 0 : ay) + 540) % 360) - 180),
+        sunOff: Math.abs(((sunFr - sun.lon + 540) % 360) - 180),
+        dec0Off: Math.abs(((dec0 - (synSid ? 0 : ay) + 540) % 360) - 180),
+        wholeSid: synSid ? L.whole && Math.abs(L.cusps[0] - Math.floor(L.asc / 30) * 30) < 1e-6 : true,
+      };
+    };
+    const withPartner = [false, true].map(synSid => check('synastry', synSid));
+    // also verify partnerless Davison and Composite fallback with sidereal on
+    T.CHARTS.splice(1); T.S.partnerId = '';
+    const partnerless = ['davison', 'composite'].map(name => check(name, true));
+    return withPartner.concat(partnerless);
+  });
+  for (const g of got) {
+    expect(g.nak0Off, `${g.name} synSid=${g.synSid} nak0`).toBeLessThan(1e-6);
+    expect(g.sunOff, `${g.name} synSid=${g.synSid} sun`).toBeLessThan(1e-6);
+    expect(g.dec0Off, `${g.name} synSid=${g.synSid} dec0`).toBeLessThan(0.1);
+    expect(g.wholeSid, `${g.name} synSid=${g.synSid} cusps`).toBe(true);
+  }
 });

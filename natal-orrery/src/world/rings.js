@@ -22,7 +22,7 @@ const nakOfMans = i => i < 21 ? i : i === 21 ? -1 : i - 1;
 const mansOfNak = n => n < 21 ? n : n + 1;
 const nakSpan = n => `${posShort(n * 40 / 3)} to ${posShort((n + 1) * 40 / 3)} (sidereal, equal 13°20′)`;
 const mansNakRows = i => { const n = nakOfMans(i); return [['Vedic star (nakshatra)', n < 0 ? 'Abhijit, the star that the list of 28 adds: the last quarter of Uttara Ashadha and the first fifteenth of Shravana (sidereal). It has no slice on the 27-star ring.' : `${esc(E.NAK[n])} (${n + 1} of 27; ${i + 1} of 28 with Abhijit) · ${nakSpan(n)} · <button type="button" class="linkbtn" data-naksel="${n}">Open on the nakshatra ring</button>`]]; };
-const nakMansRows = n => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${mansSpan(i)}`], ['Arabic', `${esc(MANAZIL[i][0])} <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
+const nakMansRows = (n, L) => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${mansSpan(i, L)}`], ['Arabic', `${esc(MANAZIL[i][0])} <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
 const NAKMANS_METHOD = () => GUESS_S('nakmans', 'The 27 nakshatras are paired with the 28 mansions by their place in the list: counted from Ashvini, the Vedic list of 28 stars puts Abhijit 22nd, between Uttara Ashadha and Shravana, so Ashvini to Uttara Ashadha share the index of the first 21 mansions and Shravana to Revati the index of the last six. The nakshatras are equal 13°20′ sections of the sidereal zodiac (Lahiri), the mansions equal 12°51′26″ sections of the tropical zodiac (or of the sidereal one, when that is chosen), so paired sections overlap but do not share boundaries. Pairings made by shared stars differ for some of the 28.');
 const MANS_METHOD = () => GUESS_S('mans', `The Arabic manazil and Agrippa's mansions are taken as one system of 28 equal mansions of 12°51′26″ (360/28°), counted from 0° Aries of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, with one shared index: Agrippa's list is the Latin form of the Arabic stations (Alnath = al-Sharatan, and so on).${mansSid() ? ' The books count from the head of Aries, often read as the tropical 0°, though Agrippa (II.33) says “of the eighth sphere”, that of the fixed stars; in the sidereal frame the sections move by the ayanamsa and the texts stay with their number.' : ''} The English words on the ring are short glosses of the names.`);
 // World → Manazil. The panel needs World at Advanced, so a link to it raises that system first, as Find does.
@@ -35,7 +35,7 @@ document.addEventListener('click', ev => {
   const n = +a.dataset.mansrow; openManazil();
   const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
 });
-const mansSpan = i => { const a = mansToTrop(i * 360 / 28), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (${ayWord()} sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
+const mansSpan = (i, L) => { const a = mansToTrop(i * 360 / 28, L), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (${ayWord()} sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
 const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button type="button" class="chip ${on ? 'on' : ''}" data-mansring aria-pressed="${on}">${on ? 'Shown on the wheel with the Stars thread (hide)' : 'Show on the wheel (turns on the Stars thread)'}</button></p>`; };
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
@@ -100,11 +100,11 @@ const mulPathOfDec = dec => dec > MULAPIN_DEC ? 'Enlil' : dec < -MULAPIN_DEC ? '
 const MUL_COL = { Enlil: 'var(--gold)', Anu: 'var(--blue)', Ea: 'var(--teal)' };
 function mulEdges(d) { const r = Math.PI / 180, l1 = Math.asin(Math.sin(MULAPIN_DEC * r) / Math.sin(wOblq(d) * r)) / r; return [['Anu', -l1, l1], ['Enlil', l1, 180 - l1], ['Anu', 180 - l1, 180 + l1], ['Ea', 180 + l1, 360 - l1]]; }
 // tropical longitude of a point on the chosen ring, and back (frameToTrop is in app/mansion-rings.js)
-const ringToTrop = l => frameToTrop(V5.ringFrame, l);
-const ringFromTrop = l => frameFromTrop(V5.ringFrame, l);
+const ringToTrop = (l, L) => frameToTrop(V5.ringFrame, l, L);
+const ringFromTrop = (l, L) => frameFromTrop(V5.ringFrame, l, L);
 // segments in tropical longitude: { i, a0, a1, short, title }
-function cringSegs(kind, d) {
-  if (kind === 'decans') return EG_DECANS.map((x, i) => ({ i, a0: ringToTrop(i * 10), a1: ringToTrop(i * 10) + 10, short: x[1].split(' ')[0], title: `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}: ${x[0]} (${x[1]})` }));
+function cringSegs(kind, d, L) {
+  if (kind === 'decans') return EG_DECANS.map((x, i) => ({ i, a0: ringToTrop(i * 10, L), a1: ringToTrop(i * 10, L) + 10, short: x[1].split(' ')[0], title: `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}: ${x[0]} (${x[1]})` }));
   if (kind === 'xiu') return xiuEdges(d).map(x => ({ i: x.i, a0: x.l0, a1: x.l0 + E.norm(x.l1 - x.l0), short: XIU[x.i][0], sub: XIU[x.i][1], title: `${x.i + 1}. ${XIU[x.i][0]} ${XIU[x.i][1]}, ${XIU[x.i][2]} · ${x.width.toFixed(1)}° of right ascension from ${XIU[x.i][3]}` }));
   if (kind === 'mulapin') return mulEdges(d).map((m, i) => ({ i, a0: E.norm(m[1]), a1: E.norm(m[1]) + (m[2] - m[1]), short: `Path of ${m[0]}`, path: m[0], title: `Path of ${m[0]}: ecliptic ${m[0] === 'Enlil' ? 'north of' : m[0] === 'Ea' ? 'south of' : 'within'} ${m[0] === 'Anu' ? '±' : m[0] === 'Ea' ? '-' : '+'}${MULAPIN_DEC}° declination` }));
   return [];
@@ -123,7 +123,7 @@ function cringGeom(L, STW) {
 // the date the ring and its card are both drawn for: the birth's, or in a joint layer the Davison or midpoint date
 function cringDate(L) { return L && isComposite(L) ? new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
-  const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L)), on = S.sel && S.sel.kind === 'cr';
+  const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L), L), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';
   segs.forEach((sg, k) => {
     const w = sg.a1 - sg.a0, a0 = fr(sg.a0), a1 = a0 + w, mid = a0 + w / 2, sel = on && S.sel.i === sg.i;
@@ -135,10 +135,10 @@ function cringSVG(L, X, Y, G) {
   return s + '</g>';
 }
 // which ring segment a tropical longitude (or a point) falls in
-function cringIndexOf(kind, trop, d, lat) {
+function cringIndexOf(kind, trop, d, lat, L) {
   if (kind === 'xiu') { const x = xiuOfRA(eclToRA(trop, lat, d), d); return x ? x.i : -1; }
   if (kind === 'mulapin') return mulPathOfDec(eclToDec(trop, lat, d));
-  if (kind === 'decans') return Math.floor(ringFromTrop(trop) / 10);
+  if (kind === 'decans') return Math.floor(ringFromTrop(trop, L) / 10);
   return -1;
 }
 const CR_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'lilith_mean', 'asc', 'mc'];
@@ -152,21 +152,21 @@ function cringCard(i, L) {
   const comp = L && isComposite(L), kind = S.cring;
   const d = cringDate(L);
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
-  const seg = cringSegs(kind, d).find(x => x.i === i); if (!seg) return '';
+  const seg = cringSegs(kind, d, L).find(x => x.i === i); if (!seg) return '';
   const span = `${posShort(E.norm(seg.a0))} to ${posShort(E.norm(seg.a1))} (tropical)`;
   const key = kind === 'mulapin' ? seg.path : i;
   const held = comp
-    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' ? dvLat(p.id, d) : 0) === key).map(p => esc(nm(p.id)))
-    : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
+    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' ? dvLat(p.id, d) : 0, L) === key).map(p => esc(nm(p.id)))
+    : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id), L) === key).map(id => esc(nm(id)));
   const rows = [['Span', span]];
   if (kind === 'decans') rows.push(['Egyptian name', esc(EG_DECANS[i][0])], ['Greco-Egyptian name', esc(EG_DECANS[i][1])], ['Sign', `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`]);
-  if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the ${comp ? (L.name === 'davison' ? 'Davison' : 'midpoint') : 'birth'} date`]); }
+  if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the ${comp ? jointDateWord(L) : 'birth'} date`]); }
   if (kind === 'mulapin') rows.push(['Path', `${seg.path} (${seg.path === 'Enlil' ? 'northern' : seg.path === 'Ea' ? 'southern' : 'middle'} band)`]);
   rows.push([comp ? `${jointCap(L)} points here` : 'Birth points here', held.join(', ') || 'none']);
   return box(`<span class="g gold">◌</span> ${esc(seg.title)}`, kv(rows) + cringMethod(kind, L));
 }
 function cringMethod(kind, L) {
-  const comp = L && isComposite(L), when = comp ? (L.name === 'davison' ? 'Davison date' : 'midpoint date') : 'birth date';
+  const comp = L && isComposite(L), when = comp ? `${jointDateWord(L)} date` : 'birth date';
   const decl = !comp ? "a planet's path uses its own declination at birth" : L.name === 'davison' ? "a planet's path uses its own declination at the Davison date" : "a midpoint lies on the ecliptic, so its path comes from the ecliptic's declination at the midpoint date";
   const fr = V5.ringFrame === 'sid' ? 'counted from 0° of the Lahiri sidereal zodiac' : 'counted from 0° of the tropical zodiac';
   if (kind === 'manazil') return MANS_METHOD() + GUESS_S('manazil', `Twenty-eight equal stations of 12°51′26″, counted from 0° of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, as in the Arabic astrological manuals; the older Bedouin anwa' stations were marked by their stars and were not equal. Names and stars follow the standard list of al-Biruni.`);

@@ -95,7 +95,7 @@ function inspectSel(sel, L) {
 }
 // A composite has points of its own and no birth moment, so its cards read the layer's midpoints (L.inner) and never the active chart's birth data.
 // The Davison layer is read the same way. It does have a moment and a place of its own, midway between the two births, and those are not the active chart's either.
-const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite';
+const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite', jointNoun = L => L.name === 'davison' ? 'Davison chart' : 'composite', jointDateWord = L => L.name === 'davison' ? 'Davison' : 'midpoint';
 const compositeNames = L => [CUR.name || 'Chart A', L.partner.rec.name || 'Chart B'];
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
@@ -114,7 +114,7 @@ function compositeCard(p, L) {
   const asp = (L.aspects || []).filter(x => x.a === id || x.b === id).sort((x, y) => x.orb - y.orb).map(x => tr([`${x.glyph} ${x.type}`, esc(nm(x.a === id ? x.b : x.a)), x.orbStr]));
   const wide = L.name === 'composite' && E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
   return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell(`${jointCap(L)} house`, p.house) : ''}${cell(`${esc(a)}, ${zod}`, pos(na[f]))}${cell(`${esc(b)}, ${zod}`, pos(nb[f]))}</div>${wide}`
-    + (asp.length ? `<h4>In the ${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : `<p class="muted small">No aspect within orb in the ${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}.</p>`));
+    + (asp.length ? `<h4>In the ${jointNoun(L)}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : `<p class="muted small">No aspect within orb in the ${jointNoun(L)}.</p>`));
 }
 function overview(L) {
   if (isComposite(L)) return compositeOverview(L);
@@ -197,7 +197,7 @@ function pointCard(sel, L) {
 const TRUE_LILITH_NOTE = 'True Lilith is osculating: typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model.';
 function houseCard(n, L) {
   if (tu()) return box('Houses', '<p class="note" role="note">Houses are not shown because the birth time is unknown.</p>');
-  if (isComposite(L) && !L.cusps) return box('Houses', '<p class="note" role="note">This ' + jointWord(L) + (L.name === 'davison' ? ' chart' : '') + ' has no houses, because one of the two charts has no birth time.</p>');
+  if (isComposite(L) && !L.cusps) return box('Houses', `<p class="note" role="note">This ${jointNoun(L)} has no houses, because one of the two charts has no birth time.</p>`);
   const hc = C.HOUSE_CUSPS[n - 1], note = isComposite(L) ? '' : noteHTML(noteOf("house" + n)) || NO_NOTES; // a house note belongs to the active chart
   const c = L.cusps ? L.cusps[n - 1] : NAT_CUSPS[n - 1], sgI = Math.floor(E.norm(c) / 30);
   const inH = (L.inner || []).filter(p => L.whole || !L.cusps ? Math.floor(E.norm(p.lon) / 30) === sgI : E.houseOf(p.lon, L.cusps) === n).map(p => nm(p.id));

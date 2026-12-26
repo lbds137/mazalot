@@ -78,12 +78,10 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   if (p.retro) s += `<text x="${f1(x + 8.5)}" y="${f1(y - 7)}" fill="var(--muted)" font-size="7" font-family="var(--mono)" pointer-events="none">R</text>`;
   return s + `</g>`;
 }
-// the ayanamsa this layer's points were made sidereal with: a joint layer's own, else the birth's
-const frameAy = L => isComposite(L) && L.inner.length ? E.norm(L.inner[0].trop - L.inner[0].sid) : E.norm(NAT.asc.trop - NAT.asc.sid);
 // sidereal longitude -> this layer's frame (null where the layer has no continuous zodiac)
 function sidFrame(sid, L) {
-  const ay = (L.chart && L.chart.ayanamsa) || frameAy(L);
-  if (L.name === 'sidereal' || (isComposite(L) && S.synSid)) return E.norm(sid);
+  const ay = (L.chart && L.chart.ayanamsa) || ringAy(L);
+  if (L.sid || L.name === 'sidereal') return E.norm(sid);
   if (L.name === 'draconic') return E.norm(sid + E.norm(NAT.asc.trop - NAT.asc.sid) - NAT.node_true.trop);
   if (LAYERS[L.name].n) return null;
   return E.norm(sid + ay);
@@ -132,7 +130,7 @@ function alfLayerHits(L) {
 function sector(X, Y, a0, a1, rIn, rOut) {
   return `M${f1(X(a0, rOut))} ${f1(Y(a0, rOut))} A${rOut} ${rOut} 0 0 0 ${f1(X(a1, rOut))} ${f1(Y(a1, rOut))} L${f1(X(a1, rIn))} ${f1(Y(a1, rIn))} A${rIn} ${rIn} 0 0 1 ${f1(X(a0, rIn))} ${f1(Y(a0, rIn))} Z`;
 }
-function starsFrame(L) { const ay = frameAy(L); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
+function starsFrame(L) { const ay = ringAy(L); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
 // Star names round the dots. Each name stands as near its own star as the names beside it allow, always in the order of the stars, so no two
 // names overlap and no two leaders cross. items: { a (longitude), t (text), fs (font size) }, sorted by a. Gives per item the middle of its
 // text (x, y) and its leader: straight out from the dot, past the other dots, then across to the name. The names stay outside the circle rLab and the leaders inside it.
@@ -171,11 +169,11 @@ function starsRing(L, X, Y) {
     s += nakLabel(X, Y, i, nmid, nk0, nk1, g === 'Rakshasa' ? 'var(--bg)' : 'var(--text)');
   }
   [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
-  const own = isComposite(L) ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, trop: NAT[id].trop }));
-  const moon = own.find(p => p.id === 'moon'), moonM = moon ? mansionOf(moon.trop) : -1;
+  const own = isComposite(L) ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, trop: NAT[id].trop, sid: NAT[id].sid }));
+  const moon = own.find(p => p.id === 'moon'), moonM = moon ? mansionOf(moon.trop, L) : -1;
   for (let i = 0; i < 28; i++) {
-    const a0 = fromTrop(mansToTrop(i * 360 / 28)), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
-    const held = own.filter(p => mansionOf(p.trop) === i).map(p => nm(p.id)), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
+    const a0 = fromTrop(mansToTrop(i * 360 / 28, L)), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
+    const held = own.filter(p => mansionOf(p.trop, L) === i).map(p => nm(p.id)), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
     const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Lunar mansion ${i + 1}, ${esc(MANSIONS[i])}, Arabic ${esc(MANAZIL[i][0])}, ${esc(MANS_GLOSS[i])}, Vedic star ${star}${held.length ? ', holds ' + esc(held.join(', ')) : ''}"`;
     s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]} · ${esc(MANAZIL[i][0])} · ${esc(MANS_GLOSS[i])} · Vedic star: ${star}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += mansLabel(X, Y, i, mid, m0, m1, on ? 'var(--bg)' : 'var(--text)');
@@ -192,8 +190,8 @@ function starsRing(L, X, Y) {
       s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
   }
-  // the birth points: short ticks just outside the edges of both rings, so that no line runs through a name
-  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 4, nk0], [nk1, m0], [m1, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
+  // the chart's points: short ticks just outside the edges of both rings, so that no line runs through a name
+  own.forEach(pt => { const a = fromTrop(pt.trop), rak = ganaOf(E.nak(pt.sid).i) === 'Rakshasa'; [[nk0 - 4, nk0], [nk1, m0], [m1, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
   s += `<circle cx="360" cy="360" r="${rDot}" fill="none" stroke="var(--line)" stroke-dasharray="2 4" pointer-events="none"/>`;
   if (!alfOn) {
     // Original 15 Behenian stars
@@ -250,7 +248,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'decan') return decanCard(sel.i, L);
   if (sel.kind === 'prof') return profCard(L);
   if (sel.kind === 'cr') return cringCard(sel.i, L);
-  const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? `${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}` : 'birth chart';
+  const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? jointNoun(L) : 'birth chart';
   const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id]).map(id => Object.assign({ id }, NAT[id]));
   const timedPts = comp ? pts : pts.filter(p => !(tu() && ['asc', 'mc'].includes(p.id)));
   const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
@@ -259,7 +257,7 @@ function ringCard(sel, L) {
     const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (pada ${E.nak(p.sid).pada})`);
     let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], [ptsLab, held.join(', ') || 'none']]);
     h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : `No main point of the ${who} stands in this star.`))}</p>`;
-    h += kv(nakMansRows(i)) + NAKMANS_METHOD();
+    h += kv(nakMansRows(i, L)) + NAKMANS_METHOD();
     return box(`<span class="g blue">✶</span> ${esc(E.NAK[i])}`, h);
   }
   if (sel.kind === 'knot') {
@@ -267,9 +265,9 @@ function ringCard(sel, L) {
     return box(`<span class="g rose">∞</span> Karma knot: ${esc(k[0])}`, kv([['Where', `The last 3°20′ of the water sign and the first 3°20′ of the fire sign (sidereal), ${esc(k[1])}`], [ptsLab, held.join(', ') || 'none']]) + `<p>A gandanta, a knot between water and fire, is a threshold where prior-life lineage and raw spiritual pressure cut directly into the chart.</p>`);
   }
   if (sel.kind === 'mans') {
-    const i = sel.i, held = inPts(p => mansionOf(p.trop) === i);
+    const i = sel.i, held = inPts(p => mansionOf(p.trop, L) === i);
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? (comp ? `${cap} points stand` : 'Birth-chart points stand') : (comp ? `A ${who} point stands` : 'A birth-chart point stands')} in Mansion ${i + 1} (${MANSIONS[i]}).` : `No main point of the ${who} stands in this mansion.`);
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [[ptsLab, held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i, L)]], mansNakRows(i), [[ptsLab, held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = pts.filter(p => E.sep(l, p.trop) <= 5).map(p => [p.id, E.sep(l, p.trop)]).sort((a, b) => a[1] - b[1]);

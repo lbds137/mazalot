@@ -1968,9 +1968,10 @@ function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'T
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
-  const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, aspects: [], caption: '' };
+  const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, sid: false, ay: natalChart.ayanamsa, aspects: [], caption: '' };
   if (L === 'tropical' || L === 'sidereal') {
     const f = L === 'tropical' ? 'trop' : 'sid';
+    out.sid = L === 'sidereal';
     out.inner = natalRing(f); out.asc = L === 'tropical' ? NAT.asc.trop : SID_ASC;
     out.cusps = L === 'tropical' ? NAT_CUSPS : [...Array(12)].map((_, i) => (Math.floor(SID_ASC / 30) + i) % 12 * 30); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
     out.aspects = NATAL_ASPECTS.map(a => ({ a: a.p1, b: a.p2, type: a.type, glyph: a.glyph, orb: a.orbVal, orbStr: a.orb, desc: a.desc, natal: a }));
@@ -2010,6 +2011,7 @@ function layer() {
     out.caption = `${moon ? 'Lunar return' : 'Solar return ' + S.srYear} · ${fdt(ch.date)} · ${p.name}`;
   } else if (L === 'synastry') {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
+    out.sid = !!S.synSid;
     out.inner = natalRing(f);
     out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
     out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
@@ -2025,8 +2027,10 @@ function layer() {
     }
   } else if (L === 'davison') {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
+    out.sid = !!S.synSid;
     if (PB) {
       const both = !tu() && !PB.tu, D = davisonOf(PB), ch = D.chart;
+      out.ay = ch.ayanamsa;
       out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
       if (both) {
         const lagS = Math.floor(ch.pts.Ascendant.sid / 30); out.asc = f === 'sid' ? ch.pts.Ascendant.sid : ch.pts.Ascendant.lon; out.cusps = f === 'sid' ? [...Array(12)].map((_, i) => ((lagS + i) % 12) * 30) : ch.cusps; out.whole = f === 'sid' || !!ch.wholeSign;
@@ -2036,15 +2040,19 @@ function layer() {
       out.partner = PB;
       out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
-      out.inner = natalRing(f); out.asc = NAT.asc[f]; out.cusps = NAT_CUSPS;
+      out.inner = natalRing(f); out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
+      out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
+      out.whole = S.synSid || !!natalChart.wholeSign;
       out.caption = 'Davison · add or import a second chart to build it';
     }
   } else if (L === 'composite') {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
+    out.sid = !!S.synSid;
     if (PB) {
       const bothTime = !tu() && !PB.tu;
       const ids = natalIds().filter(id => NAT[id] && PB.nat[id] && !(!bothTime && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
       const ayMid = (natalChart.ayanamsa + PB.chart.ayanamsa) / 2;
+      out.ay = ayMid;
       let compHouse = null;
       if (bothTime) {
         const mcM = E.midpoint(NAT.mc.trop, PB.nat.mc.trop), ascM = E.midpoint(NAT.asc.trop, PB.nat.asc.trop);
@@ -2072,7 +2080,9 @@ function layer() {
       out.partner = PB;
       out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
-      out.inner = natalRing(f); out.asc = NAT.asc[f]; out.cusps = NAT_CUSPS;
+      out.inner = natalRing(f); out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
+      out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
+      out.whole = S.synSid || !!natalChart.wholeSign;
       out.caption = 'Composite · add or import a second chart to build midpoints';
     }
   }
@@ -2162,7 +2172,7 @@ const galShown = () => GAL_IDS.concat(S.supergal ? [SGC_ID] : []).filter(id => N
 function galContactsAll() { const out = []; for (const g of galShown()) for (const [id, o] of galContacts(g)) out.push({ g, id, o }); return out.sort((a, b) => a.o - b.o); }
 function galPlaneTicks(L, X, Y, rA, rB) {
   if (!S.galactic || !GAL_PLANE || LAYERS[L.name].n) return '';
-  const ay = frameAy(L);
+  const ay = ringAy(L);
   let s = '<g class="galplane" pointer-events="none">';
   [[GAL_PLANE.gcSide, 'galactic plane, Galactic Center side'], [GAL_PLANE.acSide, 'galactic plane, anticenter side']].forEach(([lon, t]) => {
     const a = sidFrame(E.norm(lon - ay), L); if (a == null) return;
@@ -2316,10 +2326,9 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   if (p.retro) s += `<text x="${f1(x + 8.5)}" y="${f1(y - 7)}" fill="var(--muted)" font-size="7" font-family="var(--mono)" pointer-events="none">R</text>`;
   return s + `</g>`;
 }
-const frameAy = L => isComposite(L) && L.inner.length ? E.norm(L.inner[0].trop - L.inner[0].sid) : E.norm(NAT.asc.trop - NAT.asc.sid);
 function sidFrame(sid, L) {
-  const ay = (L.chart && L.chart.ayanamsa) || frameAy(L);
-  if (L.name === 'sidereal' || (isComposite(L) && S.synSid)) return E.norm(sid);
+  const ay = (L.chart && L.chart.ayanamsa) || ringAy(L);
+  if (L.sid || L.name === 'sidereal') return E.norm(sid);
   if (L.name === 'draconic') return E.norm(sid + E.norm(NAT.asc.trop - NAT.asc.sid) - NAT.node_true.trop);
   if (LAYERS[L.name].n) return null;
   return E.norm(sid + ay);
@@ -2367,7 +2376,7 @@ function alfLayerHits(L) {
 function sector(X, Y, a0, a1, rIn, rOut) {
   return `M${f1(X(a0, rOut))} ${f1(Y(a0, rOut))} A${rOut} ${rOut} 0 0 0 ${f1(X(a1, rOut))} ${f1(Y(a1, rOut))} L${f1(X(a1, rIn))} ${f1(Y(a1, rIn))} A${rIn} ${rIn} 0 0 1 ${f1(X(a0, rIn))} ${f1(Y(a0, rIn))} Z`;
 }
-function starsFrame(L) { const ay = frameAy(L); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
+function starsFrame(L) { const ay = ringAy(L); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
 function starLabels(items, X, Y, rDot, rLab) {
   const n = items.length, PADX = 5, PADY = 2, rOut = rDot + 7; if (!n) return [];
   const size = items.map(p => [labelEm(p.t, .5) * p.fs * 1.05 / 2, p.fs * .6]); // half width, half height
@@ -2402,11 +2411,11 @@ function starsRing(L, X, Y) {
     s += nakLabel(X, Y, i, nmid, nk0, nk1, g === 'Rakshasa' ? 'var(--bg)' : 'var(--text)');
   }
   [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
-  const own = isComposite(L) ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, trop: NAT[id].trop }));
-  const moon = own.find(p => p.id === 'moon'), moonM = moon ? mansionOf(moon.trop) : -1;
+  const own = isComposite(L) ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, trop: NAT[id].trop, sid: NAT[id].sid }));
+  const moon = own.find(p => p.id === 'moon'), moonM = moon ? mansionOf(moon.trop, L) : -1;
   for (let i = 0; i < 28; i++) {
-    const a0 = fromTrop(mansToTrop(i * 360 / 28)), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
-    const held = own.filter(p => mansionOf(p.trop) === i).map(p => nm(p.id)), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
+    const a0 = fromTrop(mansToTrop(i * 360 / 28, L)), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
+    const held = own.filter(p => mansionOf(p.trop, L) === i).map(p => nm(p.id)), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
     const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Lunar mansion ${i + 1}, ${esc(MANSIONS[i])}, Arabic ${esc(MANAZIL[i][0])}, ${esc(MANS_GLOSS[i])}, Vedic star ${star}${held.length ? ', holds ' + esc(held.join(', ')) : ''}"`;
     s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]} · ${esc(MANAZIL[i][0])} · ${esc(MANS_GLOSS[i])} · Vedic star: ${star}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += mansLabel(X, Y, i, mid, m0, m1, on ? 'var(--bg)' : 'var(--text)');
@@ -2423,7 +2432,7 @@ function starsRing(L, X, Y) {
       s += `<text font-size="7.6" font-family="var(--mono)" font-weight="600" fill="var(--gold)" pointer-events="none" dy="2.5"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${esc(c.n.toUpperCase())}</textPath></text>`;
     });
   }
-  STAR_IDS.forEach(id => { if (!NAT[id] || (tu() && ['asc', 'mc'].includes(id))) return; const a = fromTrop(NAT[id].trop), rak = ganaOf(E.nak(NAT[id].sid).i) === 'Rakshasa'; [[nk0 - 4, nk0], [nk1, m0], [m1, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
+  own.forEach(pt => { const a = fromTrop(pt.trop), rak = ganaOf(E.nak(pt.sid).i) === 'Rakshasa'; [[nk0 - 4, nk0], [nk1, m0], [m1, alfOn ? c0 : m1 + 4]].forEach(([p, q]) => { s += `<line x1="${f1(X(a, p))}" y1="${f1(Y(a, p))}" x2="${f1(X(a, q))}" y2="${f1(Y(a, q))}" stroke="${rak ? 'var(--gold)' : 'var(--text)'}" stroke-width="2" pointer-events="none"/>`; }); });
   s += `<circle cx="360" cy="360" r="${rDot}" fill="none" stroke="var(--line)" stroke-dasharray="2 4" pointer-events="none"/>`;
   if (!alfOn) {
     const items = BEHEN_NOW.map(([n, l], idx) => ({ n, l, idx, a: fromTrop(l), hit: STAR_HITS.find(h => h[0] === n) })).sort((p, q) => p.a - q.a);
@@ -2475,7 +2484,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'decan') return decanCard(sel.i, L);
   if (sel.kind === 'prof') return profCard(L);
   if (sel.kind === 'cr') return cringCard(sel.i, L);
-  const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? `${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}` : 'birth chart';
+  const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? jointNoun(L) : 'birth chart';
   const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id]).map(id => Object.assign({ id }, NAT[id]));
   const timedPts = comp ? pts : pts.filter(p => !(tu() && ['asc', 'mc'].includes(p.id)));
   const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
@@ -2484,7 +2493,7 @@ function ringCard(sel, L) {
     const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (pada ${E.nak(p.sid).pada})`);
     let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], [ptsLab, held.join(', ') || 'none']]);
     h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : `No main point of the ${who} stands in this star.`))}</p>`;
-    h += kv(nakMansRows(i)) + NAKMANS_METHOD();
+    h += kv(nakMansRows(i, L)) + NAKMANS_METHOD();
     return box(`<span class="g blue">✶</span> ${esc(E.NAK[i])}`, h);
   }
   if (sel.kind === 'knot') {
@@ -2492,9 +2501,9 @@ function ringCard(sel, L) {
     return box(`<span class="g rose">∞</span> Karma knot: ${esc(k[0])}`, kv([['Where', `The last 3°20′ of the water sign and the first 3°20′ of the fire sign (sidereal), ${esc(k[1])}`], [ptsLab, held.join(', ') || 'none']]) + `<p>A gandanta, a knot between water and fire, is a threshold where prior-life lineage and raw spiritual pressure cut directly into the chart.</p>`);
   }
   if (sel.kind === 'mans') {
-    const i = sel.i, held = inPts(p => mansionOf(p.trop) === i);
+    const i = sel.i, held = inPts(p => mansionOf(p.trop, L) === i);
     const msg = MANS_READ[i] || (held.length ? `${held.length > 1 ? (comp ? `${cap} points stand` : 'Birth-chart points stand') : (comp ? `A ${who} point stands` : 'A birth-chart point stands')} in Mansion ${i + 1} (${MANSIONS[i]}).` : `No main point of the ${who} stands in this mansion.`);
-    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i)]], mansNakRows(i), [[ptsLab, held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
+    return box(`<span class="g blue">☾</span> Mansion ${i + 1}: ${esc(MANSIONS[i])}`, kv(mansLinkRows(i).concat([['Span', mansSpan(i, L)]], mansNakRows(i), [[ptsLab, held.join(', ') || 'none'], ['Links', `<button type="button" class="linkbtn" data-mansrow="${i}">Row ${i + 1} in the mansions table${inAdvanced()}</button>`]])) + `<p>${esc(msg)}</p>` + MANS_METHOD() + NAKMANS_METHOD());
   }
   if (sel.kind === 'star') {
     const [n, l] = BEHEN_NOW[sel.i], inf = STAR_INFO[n] || [], near = pts.filter(p => E.sep(l, p.trop) <= 5).map(p => [p.id, E.sep(l, p.trop)]).sort((a, b) => a[1] - b[1]);
@@ -3111,11 +3120,11 @@ const NAK_GLOSS = ['The Horse Twins', 'The Bearer', 'The Cutters', 'The Red One'
 const MANS_GLOSS = ['The Two Signs', 'The Little Belly', 'The Many Ones', 'The Follower', 'The White Spot', 'The Brand', 'The Forearm', 'The Nose Tip', 'The Glance', 'The Forehead', 'The Mane', 'The Changer', 'The Howler', 'The Lofty One', 'The Covering', 'The Claws', 'The Crown', 'The Heart', 'The Raised Sting', 'The Ostriches', 'The Empty Place', 'Slayer\'s Luck', 'Swallower\'s Luck', 'Luck of Lucks', 'Luck of Tents', 'First Spout', 'Later Spout', 'Fish\'s Belly'];
 const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1: 471, c0: 474, c1: 490, rDot: alf ? 506 : 488, rLab: alf ? 534 : 512, H: alf ? 660 : 614 });
 const mansSid = () => V5.mansFrame === 'sid';
-const ringAy = () => E.norm(NAT.asc.trop - NAT.asc.sid);
-const frameToTrop = (frame, l) => E.norm(frame === 'sid' ? l + ringAy() : l), frameFromTrop = (frame, l) => E.norm(frame === 'sid' ? l - ringAy() : l);
-const mansToTrop = l => frameToTrop(V5.mansFrame, l);
-const mansFromTrop = l => frameFromTrop(V5.mansFrame, l);
-const mansionOf = trop => Math.floor(mansFromTrop(trop) / (360 / 28));
+const ringAy = L => L && L.ay != null ? L.ay : E.norm(NAT.asc.trop - NAT.asc.sid);
+const frameToTrop = (frame, l, L) => E.norm(frame === 'sid' ? l + ringAy(L) : l), frameFromTrop = (frame, l, L) => E.norm(frame === 'sid' ? l - ringAy(L) : l);
+const mansToTrop = (l, L) => frameToTrop(V5.mansFrame, l, L);
+const mansFromTrop = (l, L) => frameFromTrop(V5.mansFrame, l, L);
+const mansionOf = (trop, L) => Math.floor(mansFromTrop(trop, L) / (360 / 28));
 const LABEL_CV = document.createElement('canvas').getContext('2d');
 let LABEL_FONT = '';
 function labelEm(t, em) { if (!LABEL_FONT) LABEL_CV.font = LABEL_FONT = `600 14px ${getComputedStyle(document.documentElement).getPropertyValue('--sans') || 'sans-serif'}`; return Math.max(t.length * em, ...['auto', 'geometricPrecision'].map(way => { LABEL_CV.textRendering = way; return LABEL_CV.measureText(t).width / 14; })); }
@@ -3662,7 +3671,7 @@ function profRingSVG(X, Y, r0, r1, P) {
 function profLordHalo(q, X, Y, r) { return `<circle cx="${f1(X(q.a, r))}" cy="${f1(Y(q.a, r))}" r="18" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-dasharray="4 3" pointer-events="none"/>`; }
 const PROF_METHOD = () => GUESS_S('profring', 'Annual profection by whole sign: the Ascendant\'s sign is age 0, and each birthday moves one sign forward, so the 12 signs repeat every 12 years. The ruler of the profected sign (traditional rulers, Saturn for Aquarius, Mars for Scorpio, Jupiter for Pisces) is the time lord of the year. Years are counted from the birth moment in tropical years of 365.2422 days. Tropical layers profect from the tropical Ascendant; the sidereal layer profects from the sidereal rising sign, which can give a different sign and lord. The violet strip marks the monthly profection (one sign per twelfth of the year). The numbers in the ring are the ages that fall in each sign over the next twelve years.');
 function profCard(L) {
-  if (L && isComposite(L)) return box('<span class="g gold">◎</span> Annual profection', `<p class="note" role="note">Annual profection counts years from a birth moment, so it does not apply to a ${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}. Open either person’s own chart for their profected year.</p>`);
+  if (L && isComposite(L)) return box('<span class="g gold">◎</span> Annual profection', `<p class="note" role="note">Annual profection counts years from a birth moment, so it does not apply to a ${jointNoun(L)}. Open either person’s own chart for their profected year.</p>`);
   const P = profInfo(L) || (() => { const pf = E.profection(BIRTH.date, S.date || new Date(), NAT.asc.trop, SID_ASC); return { pf, sid: false, sign: pf.tropSign, lord: pf.lord, id: pf.lord.toLowerCase(), month: pf.monthSign, when: S.date || new Date() }; })();
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   const np = NAT[P.id], house = np && NAT_CUSPS.length ? E.houseOf(np.trop, NAT_CUSPS) : null;
@@ -3829,7 +3838,7 @@ function inspectSel(sel, L) {
   if (['nak', 'knot', 'mans', 'star', 'alf', 'const', 'decan', 'prof', 'cr'].includes(sel.kind)) return ringCard(sel, L);
   return (isComposite(L) ? '' : elementCard(sel, L)) + pointCard(sel, L); // the reading's element text takes its houses from the active chart
 }
-const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite';
+const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite', jointNoun = L => L.name === 'davison' ? 'Davison chart' : 'composite', jointDateWord = L => L.name === 'davison' ? 'Davison' : 'midpoint';
 const compositeNames = L => [CUR.name || 'Chart A', L.partner.rec.name || 'Chart B'];
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
@@ -3848,7 +3857,7 @@ function compositeCard(p, L) {
   const asp = (L.aspects || []).filter(x => x.a === id || x.b === id).sort((x, y) => x.orb - y.orb).map(x => tr([`${x.glyph} ${x.type}`, esc(nm(x.a === id ? x.b : x.a)), x.orbStr]));
   const wide = L.name === 'composite' && E.sep(na.trop, nb.trop) > 175 ? `<p class="small">The two places are nearly opposite, so the midpoint could as well stand on the other side of the wheel: a small change in either birth time can turn it over.</p>` : '';
   return box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(p.name)}`, `<div class="kv">${cell('Tropical', pos(p.trop))}${cell('Sidereal', sidLabel(p.sid))}${p.house ? cell(`${jointCap(L)} house`, p.house) : ''}${cell(`${esc(a)}, ${zod}`, pos(na[f]))}${cell(`${esc(b)}, ${zod}`, pos(nb[f]))}</div>${wide}`
-    + (asp.length ? `<h4>In the ${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : `<p class="muted small">No aspect within orb in the ${jointWord(L)}${L.name === 'davison' ? ' chart' : ''}.</p>`));
+    + (asp.length ? `<h4>In the ${jointNoun(L)}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : `<p class="muted small">No aspect within orb in the ${jointNoun(L)}.</p>`));
 }
 function overview(L) {
   if (isComposite(L)) return compositeOverview(L);
@@ -3931,7 +3940,7 @@ function pointCard(sel, L) {
 const TRUE_LILITH_NOTE = 'True Lilith is osculating: typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model.';
 function houseCard(n, L) {
   if (tu()) return box('Houses', '<p class="note" role="note">Houses are not shown because the birth time is unknown.</p>');
-  if (isComposite(L) && !L.cusps) return box('Houses', '<p class="note" role="note">This ' + jointWord(L) + (L.name === 'davison' ? ' chart' : '') + ' has no houses, because one of the two charts has no birth time.</p>');
+  if (isComposite(L) && !L.cusps) return box('Houses', `<p class="note" role="note">This ${jointNoun(L)} has no houses, because one of the two charts has no birth time.</p>`);
   const hc = C.HOUSE_CUSPS[n - 1], note = isComposite(L) ? '' : noteHTML(noteOf("house" + n)) || NO_NOTES; // a house note belongs to the active chart
   const c = L.cusps ? L.cusps[n - 1] : NAT_CUSPS[n - 1], sgI = Math.floor(E.norm(c) / 30);
   const inH = (L.inner || []).filter(p => L.whole || !L.cusps ? Math.floor(E.norm(p.lon) / 30) === sgI : E.houseOf(p.lon, L.cusps) === n).map(p => nm(p.id));
@@ -6439,7 +6448,7 @@ function decanCard(i, L) {
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   return box(`<span class="g gold">✦</span> ${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]}: ${d.card}`, kv([['Span (tropical)', `${d.k * 10}° to ${d.k * 10 + 10}° ${SIGNS[d.sign]}`], ['Card', `${d.card}, “${d.title}”`], ['Ruler', d.ruler], ['Upright', esc(d.up)], [comp ? `${jointCap(L)} points here` : 'Birth points here', held.join(', ') || 'none']]) + DECAN_METHOD());
 }
-const DECAN_METHOD = () => GUESS_S('decans', 'Golden Dawn attribution of the 36 decans to the minor cards two to ten, with the Chaldean planetary rulers starting from Mars at 0° Aries. Decans are counted in the tropical zodiac, as the Golden Dawn did, for birth points; on a sidereal layer the ring follows the signs drawn. Card meanings are the plain upright readings; reversals are not used.');
+const DECAN_METHOD = () => GUESS_S('decans', 'Golden Dawn attribution of the 36 decans to the minor cards two to ten, with the Chaldean planetary rulers starting from Mars at 0° Aries. Decans are counted in the tropical zodiac, as the Golden Dawn did, for the chart\'s points (including joint charts); on a sidereal layer the ring follows the signs drawn while this card still lists points by their tropical decan. Card meanings are the plain upright readings; reversals are not used.');
 function decanBox() {
   const rows = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => { const d = decanOf(decanIdx(NAT[id].trop)); return tr([glyphHTML(id) + ' ' + esc(nm(id)), `${SIGNS[d.sign]} ${['I', 'II', 'III'][d.k]}`, `<button type="button" class="linkbtn" data-ring="decan:${d.i}">${d.card}</button>`, d.ruler, esc(d.up)]); });
   return box('Decans and the minor cards', table(['Point', 'Decan', 'Card', 'Ruler', 'Upright'], rows) + DECAN_METHOD());
@@ -8663,7 +8672,7 @@ const nakOfMans = i => i < 21 ? i : i === 21 ? -1 : i - 1;
 const mansOfNak = n => n < 21 ? n : n + 1;
 const nakSpan = n => `${posShort(n * 40 / 3)} to ${posShort((n + 1) * 40 / 3)} (sidereal, equal 13°20′)`;
 const mansNakRows = i => { const n = nakOfMans(i); return [['Vedic star (nakshatra)', n < 0 ? 'Abhijit, the star that the list of 28 adds: the last quarter of Uttara Ashadha and the first fifteenth of Shravana (sidereal). It has no slice on the 27-star ring.' : `${esc(E.NAK[n])} (${n + 1} of 27; ${i + 1} of 28 with Abhijit) · ${nakSpan(n)} · <button type="button" class="linkbtn" data-naksel="${n}">Open on the nakshatra ring</button>`]]; };
-const nakMansRows = n => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${mansSpan(i)}`], ['Arabic', `${esc(MANAZIL[i][0])} <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
+const nakMansRows = (n, L) => { const i = mansOfNak(n); return [['Lunar mansion', `${i + 1} of 28 (the star list with Abhijit; this tool's pairing)`], ['Agrippa (Latin)', `<button type="button" class="linkbtn" data-mansag="${i}">${esc(MANSIONS[i])}</button> · ${mansSpan(i, L)}`], ['Arabic', `${esc(MANAZIL[i][0])} <span lang="ar" dir="rtl">${MANAZIL_AR[i]}</span> · ${esc(MANAZIL[i][1])}`]]; };
 const NAKMANS_METHOD = () => GUESS_S('nakmans', 'The 27 nakshatras are paired with the 28 mansions by their place in the list: counted from Ashvini, the Vedic list of 28 stars puts Abhijit 22nd, between Uttara Ashadha and Shravana, so Ashvini to Uttara Ashadha share the index of the first 21 mansions and Shravana to Revati the index of the last six. The nakshatras are equal 13°20′ sections of the sidereal zodiac (Lahiri), the mansions equal 12°51′26″ sections of the tropical zodiac (or of the sidereal one, when that is chosen), so paired sections overlap but do not share boundaries. Pairings made by shared stars differ for some of the 28.');
 const MANS_METHOD = () => GUESS_S('mans', `The Arabic manazil and Agrippa's mansions are taken as one system of 28 equal mansions of 12°51′26″ (360/28°), counted from 0° Aries of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, with one shared index: Agrippa's list is the Latin form of the Arabic stations (Alnath = al-Sharatan, and so on).${mansSid() ? ' The books count from the head of Aries, often read as the tropical 0°, though Agrippa (II.33) says “of the eighth sphere”, that of the fixed stars; in the sidereal frame the sections move by the ayanamsa and the texts stay with their number.' : ''} The English words on the ring are short glosses of the names.`);
 function openManazil() { sysNeed('world', 'adv'); S.tab = 'world'; WSUB = 'manazil'; store.set('wsub', WSUB); persist(); render(); }
@@ -8675,7 +8684,7 @@ document.addEventListener('click', ev => {
   const n = +a.dataset.mansrow; openManazil();
   const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
 });
-const mansSpan = i => { const a = mansToTrop(i * 360 / 28), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (${ayWord()} sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
+const mansSpan = (i, L) => { const a = mansToTrop(i * 360 / 28, L), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (${ayWord()} sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
 const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button type="button" class="chip ${on ? 'on' : ''}" data-mansring aria-pressed="${on}">${on ? 'Shown on the wheel with the Stars thread (hide)' : 'Show on the wheel (turns on the Stars thread)'}</button></p>`; };
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
@@ -8733,10 +8742,10 @@ const MULAPIN_DEC = 17;
 const mulPathOfDec = dec => dec > MULAPIN_DEC ? 'Enlil' : dec < -MULAPIN_DEC ? 'Ea' : 'Anu';
 const MUL_COL = { Enlil: 'var(--gold)', Anu: 'var(--blue)', Ea: 'var(--teal)' };
 function mulEdges(d) { const r = Math.PI / 180, l1 = Math.asin(Math.sin(MULAPIN_DEC * r) / Math.sin(wOblq(d) * r)) / r; return [['Anu', -l1, l1], ['Enlil', l1, 180 - l1], ['Anu', 180 - l1, 180 + l1], ['Ea', 180 + l1, 360 - l1]]; }
-const ringToTrop = l => frameToTrop(V5.ringFrame, l);
-const ringFromTrop = l => frameFromTrop(V5.ringFrame, l);
-function cringSegs(kind, d) {
-  if (kind === 'decans') return EG_DECANS.map((x, i) => ({ i, a0: ringToTrop(i * 10), a1: ringToTrop(i * 10) + 10, short: x[1].split(' ')[0], title: `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}: ${x[0]} (${x[1]})` }));
+const ringToTrop = (l, L) => frameToTrop(V5.ringFrame, l, L);
+const ringFromTrop = (l, L) => frameFromTrop(V5.ringFrame, l, L);
+function cringSegs(kind, d, L) {
+  if (kind === 'decans') return EG_DECANS.map((x, i) => ({ i, a0: ringToTrop(i * 10, L), a1: ringToTrop(i * 10, L) + 10, short: x[1].split(' ')[0], title: `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}: ${x[0]} (${x[1]})` }));
   if (kind === 'xiu') return xiuEdges(d).map(x => ({ i: x.i, a0: x.l0, a1: x.l0 + E.norm(x.l1 - x.l0), short: XIU[x.i][0], sub: XIU[x.i][1], title: `${x.i + 1}. ${XIU[x.i][0]} ${XIU[x.i][1]}, ${XIU[x.i][2]} · ${x.width.toFixed(1)}° of right ascension from ${XIU[x.i][3]}` }));
   if (kind === 'mulapin') return mulEdges(d).map((m, i) => ({ i, a0: E.norm(m[1]), a1: E.norm(m[1]) + (m[2] - m[1]), short: `Path of ${m[0]}`, path: m[0], title: `Path of ${m[0]}: ecliptic ${m[0] === 'Enlil' ? 'north of' : m[0] === 'Ea' ? 'south of' : 'within'} ${m[0] === 'Anu' ? '±' : m[0] === 'Ea' ? '-' : '+'}${MULAPIN_DEC}° declination` }));
   return [];
@@ -8753,7 +8762,7 @@ function cringGeom(L, STW) {
 }
 function cringDate(L) { return L && isComposite(L) ? new Date((BIRTH.date.getTime() + L.partner.date.getTime()) / 2) : BIRTH.date; }
 function cringSVG(L, X, Y, G) {
-  const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L)), on = S.sel && S.sel.kind === 'cr';
+  const fr = starsFrame(L), segs = cringSegs(S.cring, cringDate(L), L), on = S.sel && S.sel.kind === 'cr';
   let s = '<g>';
   segs.forEach((sg, k) => {
     const w = sg.a1 - sg.a0, a0 = fr(sg.a0), a1 = a0 + w, mid = a0 + w / 2, sel = on && S.sel.i === sg.i;
@@ -8764,10 +8773,10 @@ function cringSVG(L, X, Y, G) {
   });
   return s + '</g>';
 }
-function cringIndexOf(kind, trop, d, lat) {
+function cringIndexOf(kind, trop, d, lat, L) {
   if (kind === 'xiu') { const x = xiuOfRA(eclToRA(trop, lat, d), d); return x ? x.i : -1; }
   if (kind === 'mulapin') return mulPathOfDec(eclToDec(trop, lat, d));
-  if (kind === 'decans') return Math.floor(ringFromTrop(trop) / 10);
+  if (kind === 'decans') return Math.floor(ringFromTrop(trop, L) / 10);
   return -1;
 }
 const CR_IDS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'lilith_mean', 'asc', 'mc'];
@@ -8779,21 +8788,21 @@ function cringCard(i, L) {
   const comp = L && isComposite(L), kind = S.cring;
   const d = cringDate(L);
   const kv = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
-  const seg = cringSegs(kind, d).find(x => x.i === i); if (!seg) return '';
+  const seg = cringSegs(kind, d, L).find(x => x.i === i); if (!seg) return '';
   const span = `${posShort(E.norm(seg.a0))} to ${posShort(E.norm(seg.a1))} (tropical)`;
   const key = kind === 'mulapin' ? seg.path : i;
   const held = comp
-    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' ? dvLat(p.id, d) : 0) === key).map(p => esc(nm(p.id)))
-    : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id)) === key).map(id => esc(nm(id)));
+    ? L.inner.filter(p => CR_IDS.includes(p.id) && cringIndexOf(kind, p.trop, d, L.name === 'davison' ? dvLat(p.id, d) : 0, L) === key).map(p => esc(nm(p.id)))
+    : crIds().filter(id => cringIndexOf(kind, NAT[id].trop, d, crLat(id), L) === key).map(id => esc(nm(id)));
   const rows = [['Span', span]];
   if (kind === 'decans') rows.push(['Egyptian name', esc(EG_DECANS[i][0])], ['Greco-Egyptian name', esc(EG_DECANS[i][1])], ['Sign', `${SIGNS[Math.floor(i / 3)]} ${['I', 'II', 'III'][i % 3]}`]);
-  if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the ${comp ? (L.name === 'davison' ? 'Davison' : 'midpoint') : 'birth'} date`]); }
+  if (kind === 'xiu') { const x = xiuEdges(d).find(e => e.i === i); rows.push(['Lodge', `${XIU[i][0]} ${XIU[i][1]}, ${XIU[i][2]}`], ['Palace', XIU_PALACE(i)], ['Determinative star', `${XIU[i][3]} (HIP ${XIU[i][4]})`], ['Width', `${x.width.toFixed(2)}° of right ascension at the ${comp ? jointDateWord(L) : 'birth'} date`]); }
   if (kind === 'mulapin') rows.push(['Path', `${seg.path} (${seg.path === 'Enlil' ? 'northern' : seg.path === 'Ea' ? 'southern' : 'middle'} band)`]);
   rows.push([comp ? `${jointCap(L)} points here` : 'Birth points here', held.join(', ') || 'none']);
   return box(`<span class="g gold">◌</span> ${esc(seg.title)}`, kv(rows) + cringMethod(kind, L));
 }
 function cringMethod(kind, L) {
-  const comp = L && isComposite(L), when = comp ? (L.name === 'davison' ? 'Davison date' : 'midpoint date') : 'birth date';
+  const comp = L && isComposite(L), when = comp ? `${jointDateWord(L)} date` : 'birth date';
   const decl = !comp ? "a planet's path uses its own declination at birth" : L.name === 'davison' ? "a planet's path uses its own declination at the Davison date" : "a midpoint lies on the ecliptic, so its path comes from the ecliptic's declination at the midpoint date";
   const fr = V5.ringFrame === 'sid' ? 'counted from 0° of the Lahiri sidereal zodiac' : 'counted from 0° of the tropical zodiac';
   if (kind === 'manazil') return MANS_METHOD() + GUESS_S('manazil', `Twenty-eight equal stations of 12°51′26″, counted from 0° of the ${mansSid() ? 'Lahiri sidereal' : 'tropical'} zodiac, as in the Arabic astrological manuals; the older Bedouin anwa' stations were marked by their stars and were not equal. Names and stars follow the standard list of al-Biruni.`);
