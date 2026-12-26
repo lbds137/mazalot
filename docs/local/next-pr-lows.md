@@ -1,31 +1,17 @@
 # Carried lows
 
-Lows from PR review that didn't fit their PR land here as they arise. Fold each into the
-next same-area PR, noting what shipped inline under its line until the whole line is done,
+Lows from PR review that didn't fit their PR land here as they arise, or on the open
+review-lows card for their area (`TASK-55` for `natal-orrery`). Fold each into the next
+same-area PR, noting what shipped inline under its line until the whole line is done,
 then move the line down to the folded list citing that PR. (The older eras bundled their
-lines into backlog TASK-18 instead, now Done; PR #45's overflow lows ride TASK-19; this
-file's pre-TASK-18 history is in git.)
+lines into backlog TASK-18 instead, now Done; PR #45's overflow lows rode TASK-19, now
+Done with its remaining items moved to TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
-- PR #148 review round 1: the seat arithmetic (soul planet → karakamsha → the 12th from it) is copied in four places (your-layer.js ishtaPane, tally.js tallyTechniques, release-markers.js, whose-you-are.js); a small shared `ishtaSeat()` returning `{ ak, kk, seat, occ }` would remove the copies — a follow-up refactor, not this PR's files to restructure.
-- PR #75 round 1 (natal-orrery, review of Lammy's #70–#73), one low left ((e) and (f) shipped with 1.0.2 and 1.0.1):
-  (a) `chart()` always runs `galactic`, `planetNodes` and `interpPerigee`, and `deepSkyNatal` runs two eclipse walks per
-  `buildChartStateFromDate`, even with the switches off. Minor when measured: reopening a saved chart ran about 0.3 s of
-  script on the Deck, of which `chart()` 0.12 s and `deepSkyNatal` 0.08 s.
-- Eclipse hits (natal-orrery): finding the eclipses themselves (`ecList`) is now nearly all of the wait, about 1 s for 50
-  years on the Deck. A list kept per span, or filled in after the first paint, would hide it.
-- PR #115 review low 2 (natal-orrery): `headOf` in natal-orrery/src/app/04-tabs-render-events.js walks every heading for every
-  match, fine at today's pane sizes. Do one pass over the pane instead if a key press ever feels slow.
-- PR #117 review, one low left (the asteroid ring test shipped with 1.1.0): the 3D speed test waits a fixed 1.5 s, so a runner
-  under about 10 frames a second could fail it (bounds are loose; loosen or poll if it ever flakes).
-- PR #119 review, one low left: a single caption part wider than the 3D canvas would still run off the edge (none does at the
-  four tested sizes).
-- Cross-family review of 91283f5..8c9c79b (GLM 5.4, read-only): tree text sizes — `.jysvg text{font-size:11px}` (app.css:237)
-  beats the `font-size="13"`/`"9"` attributes at tree-of-life.js:66-67, and the halo there uses `--panel` where the box
-  behind it is `--panel2`; look at it rendered before changing. And star-name click targets get smaller where names stack
-  (03-wheel-diamond-3d.js, vertical padding 2) — an estimate, not measured; measure in the browser first, drop it if
-  they're big enough.
+All open `natal-orrery` review lows now live on backlog **TASK-55** (`natal-orrery: carried review lows`, label `review-lows`).
+
+Historical ruled-out / obsolete records kept here for reference:
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before
@@ -90,7 +76,8 @@ the ev.repeat guard with its sweep, the roving tabindex, the static check script
 — shipped in PR #45, whose round-2 review's four new lows (the SVG focus ring,
 the hint's missing Space, the kb-hint browse-mode reading, Home/End) plus its two
 re-raised round-1 items (runtime bridge test coverage, wheel tab-stop grouping)
-ride backlog TASK-19, deferred there with its promotion trigger. PR #49 round 1's two
+rode backlog TASK-19 (now Done: 4 shipped in natal-orrery, remaining open items moved
+to TASK-55). PR #49 round 1's two
 CI lows (the freshness jobs' `git status --porcelain` check, natal's static check) —
 shipped in the TASK-21 natal keyboard PR; PR #144 review round 1's two reuse lows
 (risingPoint hoisted out of houseCusps and exposed, the panel's hyAtOA scan now the
@@ -101,4 +88,10 @@ day/night pin, and a coverage test for the Dorothean lum2, Fortune and syzygy pa
 and Ptolemy's night Fortune fallback; the prenatal-syzygy empty result guarded at
 every use, with the TASK-43 persia guard (PR #151)) — shipped in PR #149; PR #146 round
 1's three markdown lows (the AC session-voice wording, the header's TASK-18
-sentence, the round-4 bullet's split) — fixed in PR #147.)
+sentence, the round-4 bullet's split) — fixed in PR #147; PR #168 round 2 (attribution
+comment pin, `KEEP_COMMENT`) and PR #169 round 2 (timing-layer natal `ay` comment/pin,
+`T.CHARTS.splice(1)` comment) — shipped in PR #171 (TASK-47); the seven remaining open
+natal-orrery lines (PR #148 `ishtaSeat`, PR #75(a) lazy `galactic`/`planetNodes`/
+`interpPerigee`/`deepSkyNatal`, eclipse `ecList`, PR #115 `headOf`, PR #117 3D speed wait,
+PR #119 3D caption width, cross-family review `91283f5..8c9c79b`) — moved to backlog
+TASK-55 so natal-orrery lows live in one place.)

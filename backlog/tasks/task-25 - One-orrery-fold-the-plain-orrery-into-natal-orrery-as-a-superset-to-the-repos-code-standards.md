@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-21T16:27:01Z'
-updated_date: '2026-12-26T21:04:23Z'
+updated_date: '2026-12-26T21:11:31Z'
 labels:
   - orrery
   - natal-orrery
@@ -56,4 +56,6 @@ Browser pass: DONE 12-21 on the built page served from localhost, example chart 
 Cutover: Lila said go 12-21 ("works for me", after the full cutover was named: Pages serves the natal page; orrery/ and the orrery-fresh job deleted, recoverable from git history). Done in PR #92 (merged 12-21, review PASS on round 2). `orrery-fresh` was not a required check (rulesets "Repo standard" require test 3.10/3.11 only). Deployed page confirmed 12-21: the live Pages index is byte-identical to natal-orrery/dist/Natal_Orrery.html on main (2143722 bytes, cmp clean). The merge itself did not trigger pages.yml (automerge pushes with GITHUB_TOKEN); the deploy was dispatched by hand, run 50903919040. Filed as TASK-28. Follow-ups filed separately: TASK-26 (interp Lilith), TASK-27 (user-facing docs port), TASK-22/23 (natal DOM-less checks, contrast).
 
 2026-12-26 EST: Verified and ticked all 6 ACs against git/code: #1 parity table closed (57196b0, da6a12c); #2 engine comparison & accuracy harness ported (234b573, c0c6fda); #3 single time-helper module & tz check (bb2eee9, da6a12c); #4 Pages cutover & orrery/ removed (857703d, 8facf57); #5 static/tz/rebuild checks green in CI; #6 single page built by natal-orrery/build.mjs.
+
+2026-12-26 EST (AC #5 detail): natal-orrery/check/tz.js:12-35 pins Berlin, Sydney, and New York DST fall-back/spring-forward/seconds (bb2eee9, da6a12c); source is split into focused modules under natal-orrery/src/ with plain orrery/ duplicate code removed (857703d); static, tz, and byte-identical build checks run green in CI natal-orrery-fresh (PRs #89/#92).
 <!-- SECTION:NOTES:END -->
