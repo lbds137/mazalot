@@ -1,6 +1,6 @@
 // ---------- Whose you are: six questions about the deity who claims a chart, asked in the Shakta way. This page's own test, not a classical one ----------
 // how often a yes comes up: 20,000 made-up births, 1950 to 2010, with the rules as below
-const HOLD_RATE = { touch: 40, road: 28, soul: 26, gives: 46, now: 20 }, HOLD_SOUL_ALONE = 12; // the last: question 4 with the Black Moon left out
+const HOLD_RATE = { touch: 38, road: 28, soul: 26, gives: 46, now: 20 }, HOLD_SOUL_ALONE = 12; // the last: question 4 with the Black Moon left out
 function holdPhala(g) { // ishta and kashta, as under Shadbala
   const { i, x } = phalaOf(shadbala().out, g);
   return [i, x];

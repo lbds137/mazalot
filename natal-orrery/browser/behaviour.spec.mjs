@@ -641,7 +641,7 @@ test('the Whose you are panel asks its six questions, shows the made-up-chart ra
   await expect(p, 'the honesty notice').toContainText('This test is new');
   await expect(p).toContainText('The answers are not added up');
   await expect(p).toContainText('Gives '); await expect(p).toContainText('withholds ');
-  for (const n of [40, 28, 26, 46, 20]) await expect(p).toContainText(`about ${n} in 100`);
+  for (const n of [38, 28, 26, 46, 20]) await expect(p).toContainText(`about ${n} in 100`);
   await expect(p, 'no date is computed').not.toContainText(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}/);
 });
 
