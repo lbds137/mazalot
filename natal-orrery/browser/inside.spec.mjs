@@ -722,3 +722,21 @@ test('joint layers: the star, constellation and MUL.APIN cards list the joint po
     expect(g.near).toContain('Sun'); expect(g.alf).toContain(`Conjunct within 1.5° of ${k ? 'Davison' : 'composite'} Sun`); expect(g.starRow).toContain('Sun'); expect(g.paths).toEqual([[1], [0, 2], [3]]);
   }
 });
+
+test('joint layers: the star rings are drawn at the joint ayanamsa their cards read, in both zodiacs', async ({ page }) => {
+  await openInside(page); await load(page, [ANN, { ...ZEB, date: '1905-03-03' }]);
+  const got = await page.evaluate(() => ['composite', 'davison'].flatMap(name => [false, true].map(synSid => {
+    T.S.layer = name; T.S.synSid = synSid; const L = T.layer(), sun = L.inner.find(p => p.id === 'sun'), cap = name === 'davison' ? 'Davison' : 'Composite';
+    const norm = x => ((x % 360) + 360) % 360, ay = norm(sun.trop - sun.sid);
+    const ring = () => new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${T.starsRing(L, a => a, (a, r) => r)}</svg>`, 'image/svg+xml');
+    const segs = [...ring().querySelectorAll('[data-ring]')].filter(p => p.hasAttribute('d') && /^(nak|knot|mans):/.test(p.getAttribute('data-ring'))).map(p => [p.getAttribute('data-ring'), parseFloat(p.getAttribute('d').slice(1))]);
+    // where the point is drawn: its longitude in the zodiac on show
+    const put = at => { sun.trop = norm(synSid ? at + ay : at); sun.sid = norm(synSid ? at : at - ay); };
+    const listed = (kind, i) => { const doc = new DOMParser().parseFromString(T.inspectSel({ kind, i }, L), 'text/html'); return [...doc.querySelectorAll('tr')].some(tr => tr.cells[0].textContent === `${cap} points here` && tr.cells[1].textContent.includes('Sun')); };
+    const wrong = segs.filter(([k, a0]) => { const [kind, i] = k.split(':'); put(a0 + 0.15); const inside = listed(kind, +i); put(a0 - 0.15); return !inside || listed(kind, +i); }).map(([k]) => k);
+    const mans = segs.find(([k]) => k === 'mans:5'); put(mans[1] + 1);
+    const label = ring().querySelector('[data-ring="mans:5"]').getAttribute('aria-label');
+    return { name, synSid, count: segs.length, wrong, frame: norm(T.starsFrame(L)(100) - (100 - (synSid ? ay : 0))), holds: /holds .*Sun/.test(label) };
+  })));
+  for (const g of got) expect({ ...g, frame: Math.abs(((g.frame + 180) % 360) - 180) < 1e-6 }).toEqual({ name: g.name, synSid: g.synSid, count: 27 + 3 + 28, wrong: [], frame: true, holds: true });
+});

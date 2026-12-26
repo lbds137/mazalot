@@ -62,7 +62,7 @@ function galContactsAll() { const out = []; for (const g of galShown()) for (con
 // ---------- wheel: galactic-plane rim ticks and the perigee convergence halo ----------
 function galPlaneTicks(L, X, Y, rA, rB) {
   if (!S.galactic || !GAL_PLANE || LAYERS[L.name].n) return '';
-  const ay = E.norm(NAT.asc.trop - NAT.asc.sid);
+  const ay = frameAy(L);
   let s = '<g class="galplane" pointer-events="none">';
   [[GAL_PLANE.gcSide, 'galactic plane, Galactic Center side'], [GAL_PLANE.acSide, 'galactic plane, anticenter side']].forEach(([lon, t]) => {
     const a = sidFrame(E.norm(lon - ay), L); if (a == null) return;
