@@ -1,15 +1,18 @@
 # Carried lows
 
-Lows from PR review that didn't fit their PR land here as they arise, or on the open
-review-lows card for their area (`TASK-55` for `natal-orrery`). Fold each into the next
-same-area PR, noting what shipped inline under its line until the whole line is done,
-then move the line down to the folded list citing that PR. (The older eras bundled their
-lines into backlog TASK-18 instead, now Done; PR #45's overflow lows rode TASK-19, now
-Done with its remaining items moved to TASK-55; this file's pre-TASK-18 history is in git.)
+Review lows for `natal-orrery` land on backlog **TASK-55** (`natal-orrery: carried
+review lows`, label `review-lows`). Review lows for other areas of this repo land under
+`## Open` below as they arise. Fold each into the next same-area PR, noting what shipped
+inline under its line until the whole line is done, then move the line down to the folded
+list citing that PR. (The older eras bundled their lines into backlog TASK-18 instead,
+now Done; PR #45's overflow lows rode TASK-19, now Done with its remaining items moved to
+TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
-All open `natal-orrery` review lows now live on backlog **TASK-55** (`natal-orrery: carried review lows`, label `review-lows`).
+(No open non-`natal-orrery` review lows. All open `natal-orrery` review lows live on backlog **TASK-55**.)
+
+## Ruled out / obsolete
 
 Historical ruled-out / obsolete records kept here for reference:
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so

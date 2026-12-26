@@ -5096,10 +5096,9 @@ function extendedReading(seat) {
 }
 const SEAT_EXTRA_NAME = { chiron: 'Chiron', ast_lilith: 'asteroid Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)', lilith_mean: 'mean Black Moon', lilith_interp: 'interpolated Black Moon', lilith_true: 'true Black Moon', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 function ishtaPane() {
-  const ak = atmaOf(), kk = E.varga(NAT[ak].sid, 9).sign, seat = (kk + 11) % 12;
-  const inD9 = (ids, sg) => ids.filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === sg);
-  const occ = inD9(JY_PL, seat), CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
-  const extras = inD9((S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []), seat);
+  const { ak, kk, seat, occ } = ishtaSeat();
+  const CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
+  const extras = (S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []).filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === seat);
   const vid = id => lensDeity('graha', id) || '—', ln = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : nm(id);
   let h = ylToggles() + `<div class="subnav" role="group" aria-label="Co-lords"><span class="tiny" style="align-self:center">Co-lords:</span>${[['jaimini', 'Jaimini (Rahu and Ketu share Aquarius and Scorpio)'], ['classical', 'Classical lords only (Saturn, Mars)']].map(([k, v]) => `<button type="button" class="chip ${(S.coLords || 'jaimini') === k ? 'on' : ''}" data-colords="${k}" aria-pressed="${(S.coLords || 'jaimini') === k}">${v}</button>`).join('')}</div>` + `<p class="lead">In Jaimini's method the soul planet (atmakaraka) chooses the deity of the heart. Its navamsha sign is the karakamsha, and the 12th sign from there, the house of release, is the seat of the ishta-devata. ${S.shakta ? 'Read Shakta-wise, the planet there names a Mahavidya.' : 'Under the classical lens, the planet there names its graha deity.'}</p>`;
   h += `<div class="kv"><div><b>Atmakaraka</b><span>${esc(nm(ak))}, ${Math.floor(NAT[ak].sid % 30)}°${String(Math.floor((NAT[ak].sid % 1) * 60)).padStart(2, '0')}′ into ${SIGNS[signOfSid(NAT[ak].sid)]}</span></div><div><b>Karakamsha</b><span>${SIGNS[kk]} (navamsha)</span></div><div><b>Ishta seat (12th from it)</b><span>${SIGNS[seat]}</span></div><div><b>In the seat</b><span>${occ.length ? occ.map(id => esc(ln(id))).join(', ') : 'empty: its lord ' + esc(ln(lord)) + ' speaks'}</span></div></div>`;
@@ -6816,7 +6815,7 @@ function argalaPane() {
 JY_SUBS.push(['argala', 'Argala']); JY_EXTRA.argala = argalaPane;
 function releaseTests(N) {
   const sg = id => signOfSid(N[id].sid), d9 = id => E.varga(N[id].sid, 9).sign, lag = signOfSid(N.asc.sid), el = natElong(), water = s => s % 4 === 3;
-  const ak = atmaOf(N), kk = d9(ak), seat = (kk + 11) % 12, ben = GRAHA.filter(g => jyIsBenefic(g, N, el) && d9(g) === seat);
+  const { ak, kk, seat, occ } = ishtaSeat(N), ben = occ.filter(g => GRAHA.includes(g) && jyIsBenefic(g, N, el));
   const hs = (id, ref) => (sg(id) - ref + 12) % 12 + 1, l12 = RULER[(lag + 11) % 12], al = arudha12(N), d60l = E.varga(N.asc.sid, 60).sign, k60 = (E.varga(N.snode_true.sid, 60).sign - d60l + 12) % 12 + 1, jh = hs('jupiter', lag), js = sg('jupiter');
   return [
     ['Ketu 12th from the karakamsha', 'Jaimini', kk !== undefined && d9('snode_true') === seat, `Karakamsha ${SIGNS[kk]} (${nm(ak)}); Ketu's navamsha is ${SIGNS[d9('snode_true')]}, the ${ord((d9('snode_true') - kk + 12) % 12 + 1)} from it.`],
@@ -6850,7 +6849,7 @@ function holdPhala(g) { // ishta and kashta, as under Shadbala
 }
 const holdNm = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : id === 'lilith_mean' ? 'the mean Black Moon' : nm(id);
 function holdRead() {
-  const d9 = id => E.varga(NAT[id].sid, 9).sign, ak = atmaOf(), kk = d9(ak), seat = (kk + 11) % 12, occ = JY_PL.filter(id => d9(id) === seat);
+  const d9 = id => E.varga(NAT[id].sid, 9).sign, { ak, kk, seat, occ } = ishtaSeat();
   const CL = coLordPick(seat), who = occ.length ? occ : [CL.lord], l5 = v5Lord(5), l9 = v5Lord(9), { md, ad } = currentDasha(S.date), mdL = md && lordId(md.lord), adL = ad && lordId(ad.lord), up = s => s[0].toUpperCase() + s.slice(1);
   const read = id => {
     const same = id === ak, how = same ? 'is the soul planet itself' : v5Sgn(id) === v5Sgn(ak) ? 'stands with it' : v5Asp(id, ak) ? 'aspects it' : v5Asp(ak, id) ? 'is aspected by it' : '';
@@ -8414,6 +8413,10 @@ const KARAKA8 = [['Atmakaraka', 'the soul'], ['Amatyakaraka', 'the counsellor, w
 const karakaDeg = (id, N = NAT) => id === 'node_true' ? 30 - N[id].sid % 30 : N[id].sid % 30;
 function karakaRank(n, N = NAT) { return GRAHA.concat(n === 8 ? ['node_true'] : []).sort((a, b) => karakaDeg(b, N) - karakaDeg(a, N)); }
 function atmaOf(N = NAT) { return karakaRank(+V5.karakas, N)[0]; } // the soul planet, for the whole page
+function ishtaSeat(N = NAT) {
+  const ak = atmaOf(N), kk = E.varga(N[ak].sid, 9).sign, seat = (kk + 11) % 12;
+  return { ak, kk, seat, occ: JY_PL.filter(id => N[id] && E.varga(N[id].sid, 9).sign === seat) };
+}
 function charaKarakas(n) {
   const deg = karakaDeg, ids = karakaRank(n);
   return KARAKA8.filter(k => n === 8 || k[0] !== 'Pitrukaraka').map((k, i) => ({ k, id: ids[i], deg: deg(ids[i]) }));
@@ -8608,9 +8611,8 @@ const TALLY_ANGLE_ORB = 5;
 function tallyTechniques() {
   const T = [], add = (key, label, ids, note) => T.push({ key, label, ids: [...new Set(ids.filter(id => id && NAT[id]))], note: note || '' });
   const timed = !tu();
-  const ak = atmaOf();
+  const { ak, seat, occ } = ishtaSeat();
   add('ak', 'Atmakaraka', [ak]);
-  const seat = (E.varga(NAT[ak].sid, 9).sign + 11) % 12, occ = JY_PL.filter(id => E.varga(NAT[id].sid, 9).sign === seat);
   add('ishta', 'Ishta seat (occupant, or its lord)', occ.length ? occ : [coLordPick(seat).lord]);
   add('ishtasp', 'Aspects the ishta seat (navamsha rasi drishti)', JY_PL.filter(id => rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)));
   if (timed) {

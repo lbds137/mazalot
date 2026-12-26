@@ -97,10 +97,9 @@ function extendedReading(seat) {
 }
 const SEAT_EXTRA_NAME = { chiron: 'Chiron', ast_lilith: 'asteroid Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)', lilith_mean: 'mean Black Moon', lilith_interp: 'interpolated Black Moon', lilith_true: 'true Black Moon', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 function ishtaPane() {
-  const ak = atmaOf(), kk = E.varga(NAT[ak].sid, 9).sign, seat = (kk + 11) % 12;
-  const inD9 = (ids, sg) => ids.filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === sg);
-  const occ = inD9(JY_PL, seat), CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
-  const extras = inD9((S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []), seat);
+  const { ak, kk, seat, occ } = ishtaSeat();
+  const CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
+  const extras = (S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []).filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === seat);
   const vid = id => lensDeity('graha', id) || '—', ln = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : nm(id);
   let h = ylToggles() + `<div class="subnav" role="group" aria-label="Co-lords"><span class="tiny" style="align-self:center">Co-lords:</span>${[['jaimini', 'Jaimini (Rahu and Ketu share Aquarius and Scorpio)'], ['classical', 'Classical lords only (Saturn, Mars)']].map(([k, v]) => `<button type="button" class="chip ${(S.coLords || 'jaimini') === k ? 'on' : ''}" data-colords="${k}" aria-pressed="${(S.coLords || 'jaimini') === k}">${v}</button>`).join('')}</div>` + `<p class="lead">In Jaimini's method the soul planet (atmakaraka) chooses the deity of the heart. Its navamsha sign is the karakamsha, and the 12th sign from there, the house of release, is the seat of the ishta-devata. ${S.shakta ? 'Read Shakta-wise, the planet there names a Mahavidya.' : 'Under the classical lens, the planet there names its graha deity.'}</p>`;
   h += `<div class="kv"><div><b>Atmakaraka</b><span>${esc(nm(ak))}, ${Math.floor(NAT[ak].sid % 30)}°${String(Math.floor((NAT[ak].sid % 1) * 60)).padStart(2, '0')}′ into ${SIGNS[signOfSid(NAT[ak].sid)]}</span></div><div><b>Karakamsha</b><span>${SIGNS[kk]} (navamsha)</span></div><div><b>Ishta seat (12th from it)</b><span>${SIGNS[seat]}</span></div><div><b>In the seat</b><span>${occ.length ? occ.map(id => esc(ln(id))).join(', ') : 'empty: its lord ' + esc(ln(lord)) + ' speaks'}</span></div></div>`;

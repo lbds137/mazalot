@@ -799,7 +799,7 @@ test('synastry, partnerless joint and timing layers align zodiac rings without a
         name, synSid: false,
         nak0Off: Math.abs(((T.sidFrame(0, L) - ay + 540) % 360) - 180),
         sunOff: Math.abs(((T.starsFrame(L)(100) - 100 + 540) % 360) - 180),
-        dec0Off: 0, wholeSid: Math.abs(L.ay - ay) < 1e-6,
+        dec0Off: 0, natalAy: Math.abs(L.ay - ay) < 1e-6,
       };
     });
     // must stay last: removes ZEB from CHARTS to verify partnerless Davison and Composite fallback with sidereal on
@@ -811,6 +811,7 @@ test('synastry, partnerless joint and timing layers align zodiac rings without a
     expect(g.nak0Off, `${g.name} synSid=${g.synSid} nak0`).toBeLessThan(1e-6);
     expect(g.sunOff, `${g.name} synSid=${g.synSid} sun`).toBeLessThan(1e-6);
     expect(g.dec0Off, `${g.name} synSid=${g.synSid} dec0`).toBeLessThan(0.1);
-    expect(g.wholeSid, `${g.name} synSid=${g.synSid} cusps`).toBe(true);
+    if ('wholeSid' in g) expect(g.wholeSid, `${g.name} synSid=${g.synSid} cusps`).toBe(true);
+    if ('natalAy' in g) expect(g.natalAy, `${g.name} natalAy`).toBe(true);
   }
 });

@@ -1,10 +1,12 @@
 // Reproduces the Whose-you-are rate counts (HOLD_RATE, HOLD_SOUL_ALONE in src/jyotish/whose-you-are.js) on 20,000
-// made-up births from 1950 to 2010 using the page's own holdRead() and its real Jyotish helpers. Plain node; exits nonzero on any failure.
+// made-up births from 1950 to 2010 using the page's own holdRead() and its real Jyotish helpers.
+// Plain node (~10-22 s); exits nonzero on any failure.
 // Usage: node natal-orrery/check/whose-you-are.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const E = require('./engine.js');
 const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
 
+// Minimal vm context stubs satisfying the ten page source files loaded below (no browser DOM).
 const ctx = {
   E, console, Math, Date, Array, Object, Set, String, Number, Boolean, RegExp, Error,
   document: { addEventListener() {} },
@@ -35,8 +37,8 @@ const { SB_G, SB_ML, SB_EXDEG, sbFold, HOLD_RATE, HOLD_SOUL_ALONE } = vm.runInCo
   '({ SB_G, SB_ML, SB_EXDEG, sbFold, HOLD_RATE, HOLD_SOUL_ALONE })', ctx
 );
 
-// phalaOf() reads only uchcha and (for Mars..Saturn) cheshta from shadbala().out;
-// compute just those two fields for the 20,000-birth sweep after checking bit-level parity below.
+// Mirrors the uchcha and cheshta formulas in src/jyotish/shadbala.js shadbala(): phalaOf() reads only those two
+// fields from shadbala().out, so we skip the other strength terms in the 20,000-birth sweep after checking bit-level parity below.
 function fastShadbala() {
   const days = E.time(ctx.BIRTH.date).ut, out = {};
   const ml = k => E.norm(SB_ML[k][0] + SB_ML[k][1] * days);
@@ -52,6 +54,7 @@ function fastShadbala() {
   return { out };
 }
 
+// Mirrors the natal sky fields built by v5Chart() / E.chart() for the bodies holdRead() reads, skipping houses and outer points.
 const BODIES = [['Sun', 'sun'], ['Moon', 'moon'], ['Mars', 'mars'], ['Mercury', 'mercury'], ['Jupiter', 'jupiter'], ['Venus', 'venus'], ['Saturn', 'saturn']];
 function buildFastSky(d, lat, lng) {
   const t = E.time(d), ay = E.lahiri(t), N = {};
@@ -125,8 +128,8 @@ for (let i = 0; i < N_TRIALS; i++) {
 const pct = v => 100 * v / N_TRIALS;
 const want = { ...HOLD_RATE, soulAlone: HOLD_SOUL_ALONE };
 for (const k of [...KEYS, 'soulAlone']) {
-  const got = pct(jai[k]), exp = want[k], diff = Math.abs(got - exp);
-  check(`Jaimini ${k}: ${got.toFixed(2)}% matches published ${exp}% (±1.0 pp)`, diff <= 1.0, `diff=${diff.toFixed(2)} pp`);
+  const got = pct(jai[k]), exp = want[k], rounded = Math.round(got);
+  check(`Jaimini ${k}: ${got.toFixed(2)}% rounds to published ${exp}%`, rounded === exp, `rounded=${rounded}%, diff=${(got - exp).toFixed(2)} pp`);
 }
 for (const k of [...KEYS, 'soulAlone']) {
   const j = pct(jai[k]), c = pct(cls[k]), rDiff = Math.abs(Math.round(c) - Math.round(j));

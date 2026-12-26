@@ -4,11 +4,9 @@ const TALLY_ANGLE_ORB = 5;
 function tallyTechniques() {
   const T = [], add = (key, label, ids, note) => T.push({ key, label, ids: [...new Set(ids.filter(id => id && NAT[id]))], note: note || '' });
   const timed = !tu();
-  // atmakaraka (highest degree in sign, by the page's choice of seven or eight)
-  const ak = atmaOf();
+  // atmakaraka and ishta seat: 12th from the karakamsha in the navamsha, its occupants or else its lord; grahas aspecting it
+  const { ak, seat, occ } = ishtaSeat();
   add('ak', 'Atmakaraka', [ak]);
-  // ishta seat: 12th from the karakamsha in the navamsha, its occupants or else its lord; grahas aspecting it
-  const seat = (E.varga(NAT[ak].sid, 9).sign + 11) % 12, occ = JY_PL.filter(id => E.varga(NAT[id].sid, 9).sign === seat);
   add('ishta', 'Ishta seat (occupant, or its lord)', occ.length ? occ : [coLordPick(seat).lord]);
   add('ishtasp', 'Aspects the ishta seat (navamsha rasi drishti)', JY_PL.filter(id => rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)));
   if (timed) {

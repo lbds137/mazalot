@@ -7,7 +7,7 @@ function holdPhala(g) { // ishta and kashta, as under Shadbala
 }
 const holdNm = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : id === 'lilith_mean' ? 'the mean Black Moon' : nm(id);
 function holdRead() {
-  const d9 = id => E.varga(NAT[id].sid, 9).sign, ak = atmaOf(), kk = d9(ak), seat = (kk + 11) % 12, occ = JY_PL.filter(id => d9(id) === seat);
+  const d9 = id => E.varga(NAT[id].sid, 9).sign, { ak, kk, seat, occ } = ishtaSeat();
   const CL = coLordPick(seat), who = occ.length ? occ : [CL.lord], l5 = v5Lord(5), l9 = v5Lord(9), { md, ad } = currentDasha(S.date), mdL = md && lordId(md.lord), adL = ad && lordId(ad.lord), up = s => s[0].toUpperCase() + s.slice(1);
   const read = id => {
     const same = id === ak, how = same ? 'is the soul planet itself' : v5Sgn(id) === v5Sgn(ak) ? 'stands with it' : v5Asp(id, ak) ? 'aspects it' : v5Asp(ak, id) ? 'is aspected by it' : '';

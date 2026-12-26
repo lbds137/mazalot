@@ -186,12 +186,32 @@ test('Space on a chart target acts when it is let go, and moving focus away firs
   await glyph.focus(); await page.keyboard.press(' '); await expect(card).toHaveCount(1); await expect(glyph).toBeFocused();
 });
 
+test('Enter on a chart target opens its card and keeps focus', async ({ page }) => {
+  await openChart(page); const card = page.locator('.pane [data-selclose]'), glyph = page.locator('.wheelwrap g.pt[tabindex="0"]').first();
+  await glyph.focus(); await page.keyboard.press('Enter'); await expect(card).toHaveCount(1); await expect(glyph).toBeFocused();
+});
+
 test('holding Space on a chart target does not scroll the page', async ({ page }) => {
   await openChart(page); const y = () => page.evaluate(() => scrollY);
   await page.locator('.wheelwrap g.pt[tabindex="0"]').first().focus(); const at = await y();
   // every keydown after the first is a repeat, as when the key is held
   for (let i = 0; i < 4; i++) await page.keyboard.down(' ');
   await page.waitForTimeout(400); expect(await y()).toBe(at); await page.keyboard.up(' ');
+});
+
+test('arrow keys on a single-row clickable table leave focus and tabindex on that row', async ({ page }) => {
+  await openChart(page);
+  await page.evaluate(() => {
+    const el = document.createElement('div');
+    el.id = 'one-row'; el.innerHTML = '<table><tbody><tr class="click" tabindex="0" data-key="made-up"><td>only row</td></tr></tbody></table>';
+    document.querySelector('.pane').append(el);
+  });
+  const row = page.locator('#one-row tr.click'); await row.focus();
+  for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
+    await page.keyboard.press(key);
+    await expect(row).toBeFocused();
+    await expect(row).toHaveAttribute('tabindex', '0');
+  }
 });
 
 test('focus stays in the same table when a render adds an earlier table with the same row', async ({ page }) => {

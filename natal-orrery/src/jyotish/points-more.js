@@ -28,6 +28,11 @@ const KARAKA8 = [['Atmakaraka', 'the soul'], ['Amatyakaraka', 'the counsellor, w
 const karakaDeg = (id, N = NAT) => id === 'node_true' ? 30 - N[id].sid % 30 : N[id].sid % 30;
 function karakaRank(n, N = NAT) { return GRAHA.concat(n === 8 ? ['node_true'] : []).sort((a, b) => karakaDeg(b, N) - karakaDeg(a, N)); }
 function atmaOf(N = NAT) { return karakaRank(+V5.karakas, N)[0]; } // the soul planet, for the whole page
+// soul planet, its navamsha sign (karakamsha), the 12th sign from it (ishta seat) and the grahas occupying that seat in D9
+function ishtaSeat(N = NAT) {
+  const ak = atmaOf(N), kk = E.varga(N[ak].sid, 9).sign, seat = (kk + 11) % 12;
+  return { ak, kk, seat, occ: JY_PL.filter(id => N[id] && E.varga(N[id].sid, 9).sign === seat) };
+}
 function charaKarakas(n) {
   const deg = karakaDeg, ids = karakaRank(n);
   return KARAKA8.filter(k => n === 8 || k[0] !== 'Pitrukaraka').map((k, i) => ({ k, id: ids[i], deg: deg(ids[i]) }));

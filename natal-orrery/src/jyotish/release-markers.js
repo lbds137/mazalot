@@ -1,7 +1,7 @@
 // ---------- Release markers: traditional moksha tests, one per row, for the true and the mean node ----------
 function releaseTests(N) {
   const sg = id => signOfSid(N[id].sid), d9 = id => E.varga(N[id].sid, 9).sign, lag = signOfSid(N.asc.sid), el = natElong(), water = s => s % 4 === 3;
-  const ak = atmaOf(N), kk = d9(ak), seat = (kk + 11) % 12, ben = GRAHA.filter(g => jyIsBenefic(g, N, el) && d9(g) === seat);
+  const { ak, kk, seat, occ } = ishtaSeat(N), ben = occ.filter(g => GRAHA.includes(g) && jyIsBenefic(g, N, el));
   const hs = (id, ref) => (sg(id) - ref + 12) % 12 + 1, l12 = RULER[(lag + 11) % 12], al = arudha12(N), d60l = E.varga(N.asc.sid, 60).sign, k60 = (E.varga(N.snode_true.sid, 60).sign - d60l + 12) % 12 + 1, jh = hs('jupiter', lag), js = sg('jupiter');
   return [
     ['Ketu 12th from the karakamsha', 'Jaimini', kk !== undefined && d9('snode_true') === seat, `Karakamsha ${SIGNS[kk]} (${nm(ak)}); Ketu's navamsha is ${SIGNS[d9('snode_true')]}, the ${ord((d9('snode_true') - kk + 12) % 12 + 1)} from it.`],
