@@ -8,7 +8,7 @@ const starRadii = alf => ({ nk0: 354, nk1: 406, kn0: 409, kn1: 415, m0: 419, m1:
 // The 28 ring counts its equal sections from 0° Aries of the tropical zodiac (the usual modern reading of Agrippa) or of the Lahiri sidereal one.
 const mansSid = () => V5.mansFrame === 'sid';
 // a place between the tropical zodiac and the one a ring is cut in ('sid' = Lahiri); uses a layer's own ayanamsa when given
-const ringAy = L => L && L.ay != null ? L.ay : E.norm(NAT.asc.trop - NAT.asc.sid);
+const ringAy = L => L && L.ay != null ? L.ay : natalChart.ayanamsa;
 const frameToTrop = (frame, l, L) => E.norm(frame === 'sid' ? l + ringAy(L) : l), frameFromTrop = (frame, l, L) => E.norm(frame === 'sid' ? l - ringAy(L) : l);
 const mansToTrop = (l, L) => frameToTrop(V5.mansFrame, l, L);
 const mansFromTrop = (l, L) => frameFromTrop(V5.mansFrame, l, L);

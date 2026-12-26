@@ -80,9 +80,9 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
 }
 // sidereal longitude -> this layer's frame (null where the layer has no continuous zodiac)
 function sidFrame(sid, L) {
-  const ay = (L.chart && L.chart.ayanamsa) || ringAy(L);
+  const ay = ringAy(L);
   if (L.sid || L.name === 'sidereal') return E.norm(sid);
-  if (L.name === 'draconic') return E.norm(sid + E.norm(NAT.asc.trop - NAT.asc.sid) - NAT.node_true.trop);
+  if (L.name === 'draconic') return E.norm(sid + ay - NAT.node_true.trop);
   if (LAYERS[L.name].n) return null;
   return E.norm(sid + ay);
 }

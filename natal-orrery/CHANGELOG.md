@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
-- Synastry (and partnerless Composite and Davison views) with sidereal display now draw the nakshatra, karma knot, lunar mansion, fixed-star, galactic-plane and cultural rings in the sidereal frame instead of offset by the ayanamsa; sidereal lunar mansions and outer Egyptian decans in Composite and Davison layers now use the joint ayanamsa too.
+- Synastry (and partnerless Composite and Davison views) with sidereal display now draw the nakshatra, karma knot, lunar mansion, fixed-star, galactic-plane and cultural rings in the sidereal frame instead of offset by the ayanamsa; sidereal lunar mansions and outer Egyptian decans in Composite and Davison layers now use the joint ayanamsa too, and timing layers (transits, progressions, solar arc, returns) no longer mix natal and transit ayanamsas in their outer rings.
 
 ## 1.17.0
 

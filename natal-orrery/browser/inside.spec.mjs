@@ -717,14 +717,14 @@ test('joint layers: the star, constellation and MUL.APIN cards list the joint po
     // Davison uses the planet's own ecliptic latitude at the Davison date, while composite midpoints lie on the ecliptic (lat 0):
     // place the Moon right at the +17° declination crossing where its nonzero Davison latitude flips the path relative to lat 0
     const moon = L.inner.find(p => p.id === 'moon'), d = new Date((T.BIRTH.date.getTime() + L.partner.date.getTime()) / 2);
-    const moonLat = T.E.bodyEcl('Moon', d).lat, eps = (23.4392911 - 0.0130042 * ((d.getTime() / 864e5 + 2440587.5 - 2451545) / 36525)) * Math.PI / 180;
-    const l1 = Math.asin(Math.sin(17 * Math.PI / 180) / Math.sin(eps)) * 180 / Math.PI;
+    const moonLat = T.E.bodyEcl('Moon', d).lat, l1 = T.mulEdges(d)[0][2];
     moon.trop = moonLat > 0 ? l1 - 0.5 : l1 + 0.5;
     const moonPaths = [0, 1, 2, 3].filter(i => /(^|, )Moon(,|$)/.test(row({ kind: 'cr', i }, `${cap} points here`).trim()));
     return { near, alf: alf.body.textContent, starRow, paths, moonLat, moonPaths };
   }));
   for (const [k, g] of got.entries()) {
     expect(g.near).toContain('Sun'); expect(g.alf).toContain(`Conjunct within 1.5° of ${k ? 'Davison' : 'composite'} Sun`); expect(g.starRow).toContain('Sun'); expect(g.paths).toEqual([[1], [0, 2], [3]]);
+    // near λ≈47°, a ±0.5° longitude nudge shifts declination by ~0.14°, while >0.5° of latitude shifts it by >0.45° and guarantees a path flip
     expect(Math.abs(g.moonLat)).toBeGreaterThan(0.5);
     // composite (k=0) uses lat 0, Davison (k=1) uses moonLat, so the two sit on opposite sides of the +17° Anu/Enlil boundary
     const wantComp = g.moonLat > 0 ? [0, 2] : [1], wantDav = g.moonLat > 0 ? [1] : [0, 2];
@@ -744,7 +744,13 @@ test('joint layers: the star rings are drawn at the joint ayanamsa their cards r
     const listed = (kind, i) => { const doc = new DOMParser().parseFromString(T.inspectSel({ kind, i }, L), 'text/html'); return [...doc.querySelectorAll('tr')].some(tr => tr.cells[0].textContent === `${cap} points here` && tr.cells[1].textContent.includes('Sun')); };
     const wrong = segs.filter(([k, a0]) => { const [kind, i] = k.split(':'); put(a0 + 0.15); const inside = listed(kind, +i); put(a0 - 0.15); return !inside || listed(kind, +i); }).map(([k]) => k);
     const mans = segs.find(([k]) => k === 'mans:5'); put(mans[1] + 1);
-    const label = ring().querySelector('[data-ring="mans:5"]').getAttribute('aria-label');
+    const ringAfter = ring();
+    const label = ringAfter.querySelector('[data-ring="mans:5"]').getAttribute('aria-label');
+    // star-ring ticks come from L.inner (the joint points), not NAT
+    const tickAngles = [...ringAfter.querySelectorAll('line[y1="350.0"]')].map(l => parseFloat(l.getAttribute('x1')));
+    const jointSunTick = T.starsFrame(L)(sun.trop), natSunTick = T.starsFrame(L)(T.NAT.sun.trop);
+    const hasTick = target => tickAngles.some(a => Math.abs(((a - target + 540) % 360) - 180) < 0.15);
+    const ticksOwn = hasTick(jointSunTick) && Math.abs(((jointSunTick - natSunTick + 540) % 360) - 180) > 1 && !hasTick(natSunTick);
     // sidereal mansions and outer Egyptian decans also use the joint ayanamsa (so 0° sidereal starts at 0° when synSid is on)
     T.V5.mansFrame = 'sid'; T.V5.ringFrame = 'sid'; T.S.cring = 'decans';
     const sidMans0 = parseFloat(ring().querySelector('[data-ring="mans:0"]').getAttribute('d').slice(1));
@@ -758,18 +764,19 @@ test('joint layers: the star rings are drawn at the joint ayanamsa their cards r
       name, synSid, count: segs.length, wrong,
       frame: norm(T.starsFrame(L)(100) - (100 - (synSid ? ay : 0))),
       holds: /holds .*Sun/.test(label),
+      ticksOwn,
       sidStartOff: Math.max(Math.abs(((sidMans0 - (synSid ? 0 : ay) + 540) % 360) - 180), Math.abs(((sidDec0 - (synSid ? 0 : ay) + 540) % 360) - 180)),
       sidMatch: sidMansIn && !sidMansOut && sidDecIn && !sidDecOut,
       decTropNote: decText.includes('Sun') && decText.includes('lists points by their tropical decan'),
     };
   })));
-  for (const g of got) expect({ ...g, frame: Math.abs(((g.frame + 180) % 360) - 180) < 1e-6, sidStartOff: g.sidStartOff < 0.1 }).toEqual({ name: g.name, synSid: g.synSid, count: 27 + 3 + 28, wrong: [], frame: true, holds: true, sidStartOff: true, sidMatch: true, decTropNote: true });
+  for (const g of got) expect({ ...g, frame: Math.abs(((g.frame + 180) % 360) - 180) < 1e-6, sidStartOff: g.sidStartOff < 0.1 }).toEqual({ name: g.name, synSid: g.synSid, count: 27 + 3 + 28, wrong: [], frame: true, holds: true, ticksOwn: true, sidStartOff: true, sidMatch: true, decTropNote: true });
 });
 
-test('synastry and partnerless joint layers align zodiac rings with sidereal display', async ({ page }) => {
+test('synastry, partnerless joint and timing layers align zodiac rings without ayanamsa drift', async ({ page }) => {
   await openInside(page); await load(page, [ANN, ZEB]);
   const got = await page.evaluate(() => {
-    const norm = x => ((x % 360) + 360) % 360, ay = T.E.norm(T.NAT.asc.trop - T.NAT.asc.sid);
+    const ay = T.E.norm(T.NAT.asc.trop - T.NAT.asc.sid);
     const check = (name, synSid) => {
       T.S.layer = name; T.S.synSid = synSid; T.S.galactic = true; T.S.cring = 'decans'; T.V5.ringFrame = 'sid';
       const L = T.layer(), sun = L.inner.find(p => p.id === 'sun');
@@ -784,10 +791,21 @@ test('synastry and partnerless joint layers align zodiac rings with sidereal dis
       };
     };
     const withPartner = [false, true].map(synSid => check('synastry', synSid));
+    // timing layers decades after birth keep starsFrame aligned with tropical longitudes (no mix of natal L.ay and transit L.chart.ayanamsa)
+    T.S.date = new Date(Date.UTC(2025, 5, 15)); T.S.srYear = 2025;
+    const timing = ['transits', 'progressed', 'solararc', 'return', 'lunar'].map(name => {
+      T.S.layer = name; const L = T.layer();
+      return {
+        name, synSid: false,
+        nak0Off: Math.abs(((T.sidFrame(0, L) - L.ay + 540) % 360) - 180),
+        sunOff: Math.abs(((T.starsFrame(L)(100) - 100 + 540) % 360) - 180),
+        dec0Off: 0, wholeSid: true,
+      };
+    });
     // also verify partnerless Davison and Composite fallback with sidereal on
     T.CHARTS.splice(1); T.S.partnerId = '';
     const partnerless = ['davison', 'composite'].map(name => check(name, true));
-    return withPartner.concat(partnerless);
+    return withPartner.concat(timing, partnerless);
   });
   for (const g of got) {
     expect(g.nak0Off, `${g.name} synSid=${g.synSid} nak0`).toBeLessThan(1e-6);

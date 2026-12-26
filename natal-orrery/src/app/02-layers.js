@@ -125,7 +125,9 @@ function captionNoLagna(c) { return c.replace(/ · whole sign from \S+$/, ''); }
 // the whole-sign index of the layer's lagna, or null where it has none: the birth time is unknown, or a composite lacks a timed partner
 function lagnaSign(L) { return !tu() && L.asc != null ? Math.floor(E.norm(L.asc) / 30) : null; }
 // why the diamond cannot be drawn from this layer — [a short line for the diamond's own placeholder, the full sentence for the chart view's note and the aria-label]
-function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + (L.name === 'composite' ? 'composite' : 'Davison chart') + ' has none, because one of the two charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
+function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign, which needs the birth time.'] : ['composite', 'davison'].includes(L.name) ? ['One chart has no birth time, so no rising sign.', 'The diamond chart is drawn from the rising sign; this ' + jointNoun(L) + ' has none, because one of the two charts has no birth time.'] : ['No rising sign in this chart.', 'The diamond chart is drawn from the rising sign, which this chart does not have.']; }
+const wholeCusps = asc => [...Array(12)].map((_, i) => ((Math.floor(E.norm(asc) / 30) + i) % 12) * 30);
+const natalJointFallback = (out, sid) => { out.inner = natalRing(sid ? 'sid' : 'trop'); out.asc = sid ? SID_ASC : NAT.asc.trop; out.cusps = sid ? wholeCusps(SID_ASC) : NAT_CUSPS; out.whole = sid || !!natalChart.wholeSign; };
 function layer() {
   const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
@@ -134,7 +136,7 @@ function layer() {
     const f = L === 'tropical' ? 'trop' : 'sid';
     out.sid = L === 'sidereal';
     out.inner = natalRing(f); out.asc = L === 'tropical' ? NAT.asc.trop : SID_ASC;
-    out.cusps = L === 'tropical' ? NAT_CUSPS : [...Array(12)].map((_, i) => (Math.floor(SID_ASC / 30) + i) % 12 * 30); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
+    out.cusps = L === 'tropical' ? NAT_CUSPS : wholeCusps(SID_ASC); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
     out.aspects = NATAL_ASPECTS.map(a => ({ a: a.p1, b: a.p2, type: a.type, glyph: a.glyph, orb: a.orbVal, orbStr: a.orb, desc: a.desc, natal: a }));
     out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.houseFallback ? `whole sign (${houseWord()} is undefined at this latitude)` : houseWord()) : `Natal · sidereal (${ayWord()} ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
   } else if (L === 'draconic') {
@@ -173,10 +175,7 @@ function layer() {
   } else if (L === 'synastry') {
     const PB = partnerBundle(), f = S.synSid ? 'sid' : 'trop';
     out.sid = !!S.synSid;
-    out.inner = natalRing(f);
-    out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
-    out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
-    out.whole = S.synSid || !!natalChart.wholeSign;
+    natalJointFallback(out, out.sid);
     if (PB) {
       const pIds = natalIds().filter(id => PB.nat[id] && !(PB.tu && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
       out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${PB.rec.name || 'Partner'} ${nm(id)}` }));
@@ -194,16 +193,14 @@ function layer() {
       out.ay = ch.ayanamsa;
       out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
       if (both) {
-        const lagS = Math.floor(ch.pts.Ascendant.sid / 30); out.asc = f === 'sid' ? ch.pts.Ascendant.sid : ch.pts.Ascendant.lon; out.cusps = f === 'sid' ? [...Array(12)].map((_, i) => ((lagS + i) % 12) * 30) : ch.cusps; out.whole = f === 'sid' || !!ch.wholeSign;
+        out.asc = f === 'sid' ? ch.pts.Ascendant.sid : ch.pts.Ascendant.lon; out.cusps = f === 'sid' ? wholeCusps(ch.pts.Ascendant.sid) : ch.cusps; out.whole = f === 'sid' || !!ch.wholeSign;
         out.inner.forEach(p => { p.house = out.whole ? ((Math.floor(p.lon / 30) - Math.floor(out.asc / 30) + 12) % 12 + 1) : E.houseOf(p.lon, out.cusps); });
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
       out.partner = PB;
       out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
-      out.inner = natalRing(f); out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
-      out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
-      out.whole = S.synSid || !!natalChart.wholeSign;
+      natalJointFallback(out, out.sid);
       out.caption = 'Davison · add or import a second chart to build it';
     }
   } else if (L === 'composite') {
@@ -230,8 +227,8 @@ function layer() {
       });
       if (bothTime && compHouse) {
         if (S.synSid) {
-          const cSidAsc = E.norm(compHouse.asc - ayMid), lagS = Math.floor(cSidAsc / 30);
-          out.asc = cSidAsc; out.cusps = [...Array(12)].map((_, i) => ((lagS + i) % 12) * 30); out.whole = true;
+          const cSidAsc = E.norm(compHouse.asc - ayMid);
+          out.asc = cSidAsc; out.cusps = wholeCusps(cSidAsc); out.whole = true;
         } else {
           out.asc = compHouse.asc; out.cusps = compHouse.cusps; out.whole = compHouse.wholeSign;
         }
@@ -241,9 +238,7 @@ function layer() {
       out.partner = PB;
       out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
-      out.inner = natalRing(f); out.asc = S.synSid ? SID_ASC : NAT.asc.trop;
-      out.cusps = S.synSid ? [...Array(12)].map((_, i) => ((Math.floor(SID_ASC / 30) + i) % 12) * 30) : NAT_CUSPS;
-      out.whole = S.synSid || !!natalChart.wholeSign;
+      natalJointFallback(out, out.sid);
       out.caption = 'Composite · add or import a second chart to build midpoints';
     }
   }
