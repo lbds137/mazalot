@@ -1,9 +1,10 @@
 ---
 id: TASK-48
 title: 'natal-orrery: ring cards in the Composite layer list the active chart''s points'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-25T06:42:06Z'
+updated_date: '2026-12-26T00:58:07Z'
 labels: []
 dependencies: []
 priority: low
@@ -15,3 +16,15 @@ ordinal: 48000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Found 2026-12-25 by the fresh-context review of PR #153 (nit, non-blocking, pre-existing): in the Composite layer, ring cards for nakshatra/mansion/star/constellation selections (ringCard, src/app/03-wheel-diamond-3d.js:246 area) still enumerate the ACTIVE chart's points, unlabelled, while the PR's composite cards now read only the layer's midpoints and its comment claims composite cards 'never read the active chart's birth data'. Ring cards were outside that PR's claims, so it was not widened. Fix: guard ringCard with isComposite(L) like inspectSel does for elementCard — either read the layer's own points or label the source chart. Check the same claim for the other ring-card kinds (decan, profection) while in there.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-25 EST: Guarded ringCard (nak, knot, mans, star, alf, const), decanCard, profCard, and cringCard with isComposite(L) so Composite and Davison ring cards read L.inner and label the joint chart instead of the active birth chart. Added red-before-fix browser test in inside.spec.mjs.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Fixed ring cards in Composite and Davison layers (TASK-48); pending PR merge.
+<!-- SECTION:FINAL_SUMMARY:END -->
