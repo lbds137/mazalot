@@ -143,7 +143,9 @@ check('the version is the same in the title and the header' + (own ? ', and in t
 if (own) {
   const tag = n => (new RegExp(`<meta (?:property|name)="${n}" content="([^"]+)">`).exec(page) || [])[1];
   const png = fs.readFileSync(path.join(__dirname, '..', 'social', 'card.png')), isPng = png.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', size = png.readUInt32BE(16) + 'x' + png.readUInt32BE(20);
-  check('the link preview has its text, and its picture is the size the tags say', !!tag('og:title') && !!tag('og:description') && tag('og:description') === tag('description') && tag('og:image') === tag('og:url') + 'card.png' && isPng && size === tag('og:image:width') + 'x' + tag('og:image:height'), `picture ${size}`);
+  check('the link preview has its text, and its picture is the size the tags say', !!tag('og:title') && !!tag('og:description') && tag('og:description') === tag('description') && isPng && size === tag('og:image:width') + 'x' + tag('og:image:height'), `picture ${size}`);
+  const v = require('crypto').createHash('sha256').update(png).digest('hex').slice(0, 8);
+  check('the link preview picture has a new address when the picture changes, so chat apps drop their saved copy', tag('og:image') === `${tag('og:url')}card.png?v=${v}`, `src/index.html should end og:image in card.png?v=${v}`);
   check('the header and the link preview use the name in the title', page.includes('<h1>Mazalot <span>Orrery</span>') && tag('og:title') === 'Mazalot Orrery' && !page.includes('Natal Orrery'));
 }
 

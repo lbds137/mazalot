@@ -6,6 +6,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 - Whose you are: question 2's made-up-chart rate updated from about 40 to about 38 in 100 to match Jaimini co-lords (pinned by a new 20,000-birth check script).
 - Synastry (and partnerless Composite and Davison views) with sidereal display now draw the nakshatra, karma knot, lunar mansion, fixed-star, galactic-plane and cultural rings in the sidereal frame instead of offset by the ayanamsa; sidereal lunar mansions and outer Egyptian decans in Composite and Davison layers now use the joint ayanamsa too, and timing layers (transits, progressions, solar arc, returns) no longer mix natal and transit ayanamsas in their outer rings.
+- Link preview: the picture's address now changes with the picture, so chat apps stop showing a saved copy with the page's old name.
 
 ## 1.17.0
 
