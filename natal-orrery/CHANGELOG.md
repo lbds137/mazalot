@@ -10,7 +10,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Find says which system it will turn on, and turns on that one alone. Before, it switched the whole page to Advanced.
 - The page is 1.95 MB, down from 2.76 MB, with every feature and all 25,566 towns: the town list is packed, the fonts carry only the letters in use, and the built page leaves out whole-line code comments.
 - On a phone the date, place, threads, overlays and legend above the wheel fold into one line that says what they are set to, and the time slider shows five steps with the other five behind More steps. A year or a partner that a layer needs is never folded, and Find opens the fold when it leads there. Wider screens are unchanged.
-
+- Ring cards in the Composite and Davison layers (nakshatra, karma knot, lunar mansion, stars, constellations, decans, outer cultural rings, and profection) now read the joint chart's points instead of the active birth chart's, and the outer ring in those layers is drawn for the joint date.
 
 ## 1.16.0
 
