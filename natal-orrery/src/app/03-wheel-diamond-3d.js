@@ -78,10 +78,12 @@ function pointDisc(q, L, outer, X, Y, r, T, tickR, tickDir) {
   if (p.retro) s += `<text x="${f1(x + 8.5)}" y="${f1(y - 7)}" fill="var(--muted)" font-size="7" font-family="var(--mono)" pointer-events="none">R</text>`;
   return s + `</g>`;
 }
+// the ayanamsa this layer's points were made sidereal with: a joint layer's own, else the birth's
+const frameAy = L => isComposite(L) && L.inner.length ? E.norm(L.inner[0].trop - L.inner[0].sid) : E.norm(NAT.asc.trop - NAT.asc.sid);
 // sidereal longitude -> this layer's frame (null where the layer has no continuous zodiac)
 function sidFrame(sid, L) {
-  const ay = (L.chart && L.chart.ayanamsa) || E.norm(NAT.asc.trop - NAT.asc.sid);
-  if (L.name === 'sidereal') return E.norm(sid);
+  const ay = (L.chart && L.chart.ayanamsa) || frameAy(L);
+  if (L.name === 'sidereal' || (isComposite(L) && S.synSid)) return E.norm(sid);
   if (L.name === 'draconic') return E.norm(sid + E.norm(NAT.asc.trop - NAT.asc.sid) - NAT.node_true.trop);
   if (LAYERS[L.name].n) return null;
   return E.norm(sid + ay);
@@ -130,7 +132,7 @@ function alfLayerHits(L) {
 function sector(X, Y, a0, a1, rIn, rOut) {
   return `M${f1(X(a0, rOut))} ${f1(Y(a0, rOut))} A${rOut} ${rOut} 0 0 0 ${f1(X(a1, rOut))} ${f1(Y(a1, rOut))} L${f1(X(a1, rIn))} ${f1(Y(a1, rIn))} A${rIn} ${rIn} 0 0 1 ${f1(X(a0, rIn))} ${f1(Y(a0, rIn))} Z`;
 }
-function starsFrame(L) { const ay = E.norm(NAT.asc.trop - NAT.asc.sid); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
+function starsFrame(L) { const ay = frameAy(L); return sidFrame(0, L) == null ? null : (trop => sidFrame(E.norm(trop - ay), L)); }
 // Star names round the dots. Each name stands as near its own star as the names beside it allow, always in the order of the stars, so no two
 // names overlap and no two leaders cross. items: { a (longitude), t (text), fs (font size) }, sorted by a. Gives per item the middle of its
 // text (x, y) and its leader: straight out from the dot, past the other dots, then across to the name. The names stay outside the circle rLab and the leaders inside it.
@@ -169,10 +171,11 @@ function starsRing(L, X, Y) {
     s += nakLabel(X, Y, i, nmid, nk0, nk1, g === 'Rakshasa' ? 'var(--bg)' : 'var(--text)');
   }
   [0, 120, 240].forEach((k, j) => { const a = sidFrame(k, L); s += `<path data-ring="knot:${j}" role="button" tabindex="0" style="cursor:pointer" d="${sector(X, Y, a - 10 / 3, a + 10 / 3, kn0 - 1, kn1 + 1)}" fill="var(--rose)" opacity=".9"${SL('knot', j)}><title>Karma knot (gandanta): where a water sign gives way to a fire sign</title></path>`; });
-  const moonM = mansionOf(NAT.moon.trop);
+  const own = isComposite(L) ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, trop: NAT[id].trop }));
+  const moon = own.find(p => p.id === 'moon'), moonM = moon ? mansionOf(moon.trop) : -1;
   for (let i = 0; i < 28; i++) {
     const a0 = fromTrop(mansToTrop(i * 360 / 28)), a1 = a0 + 360 / 28, mid = a0 + 180 / 28, on = i === moonM;
-    const held = STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && mansionOf(NAT[id].trop) === i).map(nm), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
+    const held = own.filter(p => mansionOf(p.trop) === i).map(p => nm(p.id)), star = nakOfMans(i) < 0 ? 'Abhijit' : esc(E.NAK[nakOfMans(i)]);
     const lk = ` data-mansidx="${i}" data-mx="${f1(X(mid, (m0 + m1) / 2))}" data-my="${f1(Y(mid, (m0 + m1) / 2))}" aria-label="Lunar mansion ${i + 1}, ${esc(MANSIONS[i])}, Arabic ${esc(MANAZIL[i][0])}, ${esc(MANS_GLOSS[i])}, Vedic star ${star}${held.length ? ', holds ' + esc(held.join(', ')) : ''}"`;
     s += `<path data-ring="mans:${i}" role="button" tabindex="0"${lk} style="cursor:pointer" d="${sector(X, Y, a0, a1, m0, m1)}" fill="${on ? 'var(--blue)' : i % 2 ? 'var(--line2)' : 'var(--panel2)'}" stroke="var(--line)" stroke-width=".6"${SL('mans', i)}><title>Mansion ${i + 1}, ${MANSIONS[i]} · ${esc(MANAZIL[i][0])} · ${esc(MANS_GLOSS[i])} · Vedic star: ${star}${held.length ? ' · ' + esc(held.join(', ')) : ''}</title></path>`;
     s += mansLabel(X, Y, i, mid, m0, m1, on ? 'var(--bg)' : 'var(--text)');
