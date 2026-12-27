@@ -31,9 +31,9 @@ const rowParts = r => { const [id, name] = r.split('='); return { id, base: id.s
 const quarterRows = q => PLACE_LISTS[q].flatMap(([, L]) => L.flatMap(([, rows]) => rows.map(rowParts)));
 let NAV = store.get('nav', 'places') === 'tabs' ? 'tabs' : 'places';
 const inPlaces = () => NAV === 'places';
-const known = (v, o, d) => Object.hasOwn(o, v) ? v : d;
+const keyOr = (v, o, d) => Object.hasOwn(o, v) ? v : d;
 const savedObject = k => { const v = store.get(k, {}); return v && typeof v === 'object' ? v : {}; };
-let QUARTER = known(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
+let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 // the pin id of what is open, with the panels that no list holds standing for the row that leads to them
 const listedAs = here => here && here.startsWith('dasha:') ? 'jyotish:dashas' : here || S.tab;
@@ -45,6 +45,12 @@ function placeSync() {
   if (QUARTER !== was) { LIST_OPEN = WHEEL_OPEN = false; store.set('quarter', QUARTER); }
   if (CUR && quarterHolds(QUARTER, here) && S.tab !== 'guide' && LAST[QUARTER] !== here) { LAST = { ...LAST, [QUARTER]: here }; store.set('quarterLast', LAST); }
   wheelForPlace(was, S.tab === 'inspect' && S.sel); // a point pressed on the two-person wheel keeps that wheel
+}
+// the old tabs have no place to leave, so a wheel that Together changed is handed back at the switch
+function wheelBack() {
+  if (!WHEEL_BEFORE) return;
+  if (S.layer === 'synastry') { S.layer = WHEEL_BEFORE; S.sel = null; }
+  WHEEL_BEFORE = null; store.set('wheelBefore', null); store.set('layer', S.layer);
 }
 // the wheel stays as it is from place to place, except that Together shows both people, and hands the wheel back on the way out
 function wheelForPlace(was, picked) {
@@ -98,7 +104,7 @@ function panelHead(index) {
   if (!e || !here) return '';
   const [head] = PLACE_LISTS[QUARTER].find(([, L]) => L.some(([, rows]) => rows.map(rowParts).some(r => r.id === row)));
   const path = [QUARTERS.find(x => x[0] === QUARTER)[1], head].filter(Boolean).join(', ');
-  const name = here.startsWith('dasha:') ? index.find(x => x.id === here).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
+  const name = here.startsWith('dasha:') ? (index.find(x => x.id === here) || e).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
   return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2>${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</div>`;
 }
 // on a phone, outside Chart, the wheel is one line until it is asked for
@@ -122,7 +128,8 @@ function openFromList(id) {
   S.msg = ''; pinOpen(id); persist(); REFOCUS = `[data-row="${CSS.escape(id)}"]`; render();
   const head = document.querySelector('.panelhead h2');
   if (head && !head.offsetParent) return;
-  if (head && getComputedStyle(document.querySelector('.listfold')).display !== 'none') { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
+  const fold = document.querySelector('.listfold');
+  if (head && fold && getComputedStyle(fold).display !== 'none') { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
@@ -134,7 +141,7 @@ document.addEventListener('click', ev => {
   else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
   else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
   else if ('about' in d) { const f = document.querySelector('footer'); f.tabIndex = -1; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }); }
-  else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); REFOCUS = '#menubtn'; render(); }
+  else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); if (NAV === 'tabs') wheelBack(); REFOCUS = '#menubtn'; render(); }
   // a fold opened or closed is remembered
   else { const g = t.parentElement; FOLDS = { ...FOLDS, [g.dataset.qgroup]: !g.open }; store.set('quarterFolds', FOLDS); }
 });

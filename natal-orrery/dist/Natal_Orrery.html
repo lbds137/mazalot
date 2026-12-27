@@ -453,7 +453,7 @@ header.top .findbar{margin:0; width:260px}
 .panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
 .panelhead h2{margin:0; font-family:var(--serif); font-size:21px; scroll-margin-top:8px}
 .panelhead .pinstar{margin-left:auto}
-.places .pane .picker, .places .pane .jygroups, .places .pane .jypanels{display:none}
+.places .pane .picker, .places .pane .jygroups, .places .pane .jypanels, .places .pane [data-alfsub]{display:none}
 .listfold, .wheelline{justify-self:start; min-height:44px}
 .wheelline{margin:8px}
 @media (min-width:1000px){
@@ -3837,7 +3837,7 @@ function legendHTML() {
     ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal, composite and Davison layers'],
     ['Chart style', 'Wheel, the North Indian Diamond, the South and East Indian charts, and the Zenith 3D and Orrery 3D views; SVG and PNG save the drawing.', 'the 3D views are Advanced'],
     ['Simple / Advanced', 'Simple keeps the core chart, the Start here guide and a few panels of each system; Advanced adds the overlays and the 3D views and sets every system to Advanced, except one you turned off.', ''],
-    ['Systems', `${inPlaces() ? 'Showing, at the top of each list.' : 'The line above the tabs that starts with Showing.'} Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s tabs and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.', '`],
+    ['Systems', `${inPlaces() ? 'Showing, at the top of each list.' : 'The line above the tabs that starts with Showing.'} Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s ${inPlaces() ? 'rows' : 'tabs'} and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.`, ''],
     ['Public mode', 'In the ⋯ menu at the top. Hides the birthplace, private notes and personal panels for sharing; exports made in it leave out the place and round the coordinates.', '']
   ].map(c => row(...c)).join('');
   return `<div id="legendpanel" class="card legend" role="region" aria-label="Legend"><h3>Legend</h3><h4>Threads</h4><div class="tw"><table><tbody>${thr}</tbody></table></div><h4>Wheel toggles</h4><div class="tw"><table><tbody>${chips}</tbody></table></div>${GUESS_S('lens', 'The Shakta lens maps each Vedic name to a Devi form through this page\'s Shakta tables. The Classical lens shows the names as the texts give them; the ishta tally counts whichever names the lens shows, by the same rules.')}</div>`;
@@ -4124,9 +4124,9 @@ const rowParts = r => { const [id, name] = r.split('='); return { id, base: id.s
 const quarterRows = q => PLACE_LISTS[q].flatMap(([, L]) => L.flatMap(([, rows]) => rows.map(rowParts)));
 let NAV = store.get('nav', 'places') === 'tabs' ? 'tabs' : 'places';
 const inPlaces = () => NAV === 'places';
-const known = (v, o, d) => Object.hasOwn(o, v) ? v : d;
+const keyOr = (v, o, d) => Object.hasOwn(o, v) ? v : d;
 const savedObject = k => { const v = store.get(k, {}); return v && typeof v === 'object' ? v : {}; };
-let QUARTER = known(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
+let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 const listedAs = here => here && here.startsWith('dasha:') ? 'jyotish:dashas' : here || S.tab;
 const quarterHolds = (q, here) => q === 'library' ? here === 'library' : quarterRows(q).some(r => r.base === here);
@@ -4136,6 +4136,11 @@ function placeSync() {
   if (QUARTER !== was) { LIST_OPEN = WHEEL_OPEN = false; store.set('quarter', QUARTER); }
   if (CUR && quarterHolds(QUARTER, here) && S.tab !== 'guide' && LAST[QUARTER] !== here) { LAST = { ...LAST, [QUARTER]: here }; store.set('quarterLast', LAST); }
   wheelForPlace(was, S.tab === 'inspect' && S.sel); // a point pressed on the two-person wheel keeps that wheel
+}
+function wheelBack() {
+  if (!WHEEL_BEFORE) return;
+  if (S.layer === 'synastry') { S.layer = WHEEL_BEFORE; S.sel = null; }
+  WHEEL_BEFORE = null; store.set('wheelBefore', null); store.set('layer', S.layer);
 }
 function wheelForPlace(was, picked) {
   if (QUARTER === was) return;
@@ -4185,7 +4190,7 @@ function panelHead(index) {
   if (!e || !here) return '';
   const [head] = PLACE_LISTS[QUARTER].find(([, L]) => L.some(([, rows]) => rows.map(rowParts).some(r => r.id === row)));
   const path = [QUARTERS.find(x => x[0] === QUARTER)[1], head].filter(Boolean).join(', ');
-  const name = here.startsWith('dasha:') ? index.find(x => x.id === here).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
+  const name = here.startsWith('dasha:') ? (index.find(x => x.id === here) || e).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
   return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2>${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</div>`;
 }
 const wheelLine = () => `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${WHEEL_OPEN}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${WHEEL_OPEN ? 'hide' : 'show'}</button>`;
@@ -4206,7 +4211,8 @@ function openFromList(id) {
   S.msg = ''; pinOpen(id); persist(); REFOCUS = `[data-row="${CSS.escape(id)}"]`; render();
   const head = document.querySelector('.panelhead h2');
   if (head && !head.offsetParent) return;
-  if (head && getComputedStyle(document.querySelector('.listfold')).display !== 'none') { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
+  const fold = document.querySelector('.listfold');
+  if (head && fold && getComputedStyle(fold).display !== 'none') { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
@@ -4218,7 +4224,7 @@ document.addEventListener('click', ev => {
   else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
   else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
   else if ('about' in d) { const f = document.querySelector('footer'); f.tabIndex = -1; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }); }
-  else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); REFOCUS = '#menubtn'; render(); }
+  else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); if (NAV === 'tabs') wheelBack(); REFOCUS = '#menubtn'; render(); }
   else { const g = t.parentElement; FOLDS = { ...FOLDS, [g.dataset.qgroup]: !g.open }; store.set('quarterFolds', FOLDS); }
 });
 const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -4964,7 +4970,7 @@ function alfConstRowsHTML(zone, q) {
 const alfSub = () => ['parans', 'stars', 'consts'].includes(S.alfSub) ? S.alfSub : 'hits';
 function alfonsinePane(L) {
   const sub = alfSub();
-  const nav = `<div class="subnav picker">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
+  const nav = `<div class="subnav">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
   if (sub === 'parans') {
     if (tu()) return nav + box('Birth-day fixed star parans', '<p class="note">Parans depend on the local horizon and meridian at the birth latitude, so they require a known birth time.</p>');
     const zenithNow = ALF_NOW.map(st => ({ st, h: E.eclToHor(st.lon, st.b, BIRTH.date, CUR.lat, CUR.lng) }));

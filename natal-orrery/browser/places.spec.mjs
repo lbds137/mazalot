@@ -1,5 +1,5 @@
 // The four places (TASK-68): everything the old row of tabs reaches is reached from a place, and the tabs can still be chosen.
-import { test, expect, openChart, openInside, faults, lowText, isPhone, PAGE, EXAMPLE } from './helpers.mjs';
+import { test, expect, openChart, openInside, openCtl, faults, lowText, isPhone, PAGE, EXAMPLE } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 test.use({ navMode: 'places' });
 const place = (page, q) => page.locator(`[data-quarter=${q}]`).first().click();
@@ -39,6 +39,9 @@ test('every row of every place opens its panel, named at its head, with no layou
       if (!name) bad.push(`${q} ${id}: no name at the head`);
       const tabWord = (await page.locator('.pane').innerText()).match(/.{0,30}(?<![.\w])tabs?\b.{0,30}/i);
       if (tabWord) bad.push(`${q} ${id}: speaks of a tab: ${tabWord[0]}`);
+      // a hidden picker may hold the choice of panel only: the list does that job, and nothing else
+      const lost = await page.locator('.pane :is(.picker, .jygroups, .jypanels) button:not([data-jsub], [data-jgroup], [data-ysub], [data-wsub], [data-tgroup], [data-pro^="sub:"], [data-rsub], [data-v5^="wxSub:"])').allTextContents();
+      if (lost.length) bad.push(`${q} ${id}: hidden with the picker: ${lost.join(', ')}`);
       await page.mouse.move(0, 0); // a pointer left over the wheel dims the other points on purpose
       bad.push(...(await faults(page)).map(f => `${q} ${id}: ${f}`), ...(await lowText(page)).low.map(f => `${q} ${id}: ${f}`));
     }
@@ -147,4 +150,27 @@ test('a visitor of the old page comes back to the same panel, in its place', asy
   await openList(page);
   await expect(page.locator('[data-row="jyotish:yogas"]')).toHaveAttribute('aria-current', /.+/);
   await expect(page.locator('.pane')).not.toContainText('Something went wrong');
+});
+
+test('a panel keeps its Show on wheel button, and the legend reads as the layout does', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE);
+  await place(page, 'chart'); await openList(page);
+  const row = page.locator('[data-row="alfonsine:hits"]');
+  if (!await row.isVisible()) await page.locator('details.qgroup', { has: row }).locator('summary').click();
+  await row.click();
+  await expect(page.locator('.pane [data-act=toggle-alf]').first()).toBeVisible();
+  await openCtl(page, 'display'); await page.locator('[data-legend]').click();
+  await expect(page.locator('body')).toContainText("Off takes away that system's rows");
+  await expect(page.locator('body')).not.toContainText("stay.', '");
+});
+
+test('choosing the old tabs from Together hands the wheel back', async ({ page }) => {
+  await openChart(page, { controls: false });
+  const second = JSON.parse(await readFile(EXAMPLE, 'utf8'));
+  Object.assign(second.chart ?? second, { id: 'made-up-second', name: 'Second made-up chart', date: '1999-03-02' });
+  await page.locator('#impfile').setInputFiles({ name: 'second.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(second)) });
+  const kept = k => page.evaluate(k => JSON.parse(localStorage.getItem('natal-orrery.' + k)), k);
+  await place(page, 'together'); expect(await kept('layer')).toBe('synastry');
+  await page.locator('#menubtn').click(); await page.locator('[data-nav=tabs]').click();
+  expect(await kept('layer')).not.toBe('synastry'); expect(await kept('wheelBefore')).toBe(null);
 });
