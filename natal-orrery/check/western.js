@@ -18,9 +18,14 @@ const ms = jd => (jd - 2440587.5) * 864e5, DAY = 864e5, near = (a, b, e = 1e-6) 
 
 // ----- Vertex, East Point, star phases -----
 { let v = 0, e = 0; for (const r of R.pt) { const p = E.vertexEast(new Date(ms(r.jd)), r.lat, r.lng); v = Math.max(v, E.sep(p.vertex, r.vx)); e = Math.max(e, E.sep(p.east, r.ep)); } check('the Vertex agrees with Swiss Ephemeris, tropics included', v < 0.01, v.toFixed(5)); check('the East Point agrees', e < 0.01, e.toFixed(5)); }
-{ const off = []; let missing = 0;
+{ const off = [], lean = { rise: [], set: [] }, SID = 0.99726957 * DAY, d2r = Math.PI / 180; let missing = 0;
   for (const r of R.star) for (const k of ['rise', 'set']) { const t0 = ms(r[k]), lst = E.norm(E.A.SiderealTime(E.time(new Date(t0))) * 15 + r.lng), sun = t => { const d = new Date(t); return E.eclToHor(E.bodyEcl('Sun', d).lon, 0, d, r.lat, r.lng).alt; }, L = WC.starPhases(sun, lst, t0, r.ra, r.dec, r.lat, r.mag, 60);
-    const x = (L.list || []).filter(q => q.k === (k === 'rise' ? 'heliacal rising' : 'heliacal setting')).map(q => Math.abs(q.t - t0) / DAY).sort((a, b) => a - b)[0]; if (x == null) missing++; else off.push(x); }
+    const x = (L.list || []).filter(q => q.k === (k === 'rise' ? 'heliacal rising' : 'heliacal setting')).map(q => Math.abs(q.t - t0) / DAY).sort((a, b) => a - b)[0]; if (x == null) missing++; else off.push(x);
+    // the days between the depth the page asks for and the Sun's depth on the reference date, as the star stands on the horizon.
+    // The page's own dates go by whole days, too coarse to show a lean.
+    const H = Math.acos(-Math.tan(r.lat * d2r) * Math.tan(r.dec * d2r)) / d2r, t = t0 + (E.norm(r.ra + (k === 'rise' ? -H : H) - lst + 180) - 180) / 360 * SID; lean[k].push((L.av + sun(t)) / Math.abs(sun(t + SID) - sun(t))); }
+  const mid = a => { a.sort((x, y) => x - y); const h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; }, by = [mid(lean.rise), mid(lean.set)];
+  check('the depth of the Sun leans neither way: the middle case is within 0.4 days for risings and for settings', by.every(x => Math.abs(x) < 0.4), by.map(x => x.toFixed(2)).join(' and ') + ' days');
   off.sort((a, b) => a - b); check('heliacal risings and settings at 30°, 40° and −34°: all found, half within two days, all within ten', missing === 0 && off[off.length >> 1] <= 2 && off[off.length - 1] <= 10, `median ${off[off.length >> 1].toFixed(1)}, worst ${off[off.length - 1].toFixed(1)} days`);
   check('a star that never rises is said so', /never rises/.test(WC.starPhases(() => 0, 0, 0, 0, -80, 50, 1).never)); }
 

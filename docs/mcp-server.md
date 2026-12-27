@@ -38,7 +38,8 @@ server describes the other options to the client itself.
 
 Every answer ends with `settings`: the birth moment in UTC as the server read it, the house system
 (`null` for eclipses, which use none), the ayanamsa, the node, the time zone and the ephemeris version.
-The ayanamsa is the true Lahiri value, with nutation, as in the command-line tools and the web page.
+The ayanamsa is the true Lahiri value, with nutation, as in the command-line tools and the web page. The
+`node` setting (`"mean"`) is the one used wherever a result gives only one node.
 
 ## Differences from the web page
 

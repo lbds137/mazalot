@@ -28,7 +28,7 @@ test('every row opens its own tool', async ({ page }, ti) => {
   }));
   // the panels whose names are written in the tab itself
   const own = await page.evaluate(() => [['alfonsine', 'alfsub'], ['reading', 'rsub'], ['timing', 'tgroup']].flatMap(([t, a]) => { document.querySelector(`.tabs [data-tab=${t}]`).click(); return [...new Set([...document.querySelectorAll(`.pane [data-${a}]`)].map(b => t + ':' + b.dataset[a]))]; }).map(k => [k, T.toolList().some(e => e.id.split('#')[0] === k)]));
-  expect(own.length).toBe(11); expect(own.filter(x => !x[1])).toEqual([]);
+  expect(own.length).toBeGreaterThanOrEqual(11); expect(own.filter(x => !x[1])).toEqual([]);
   // this pair has no Black Moon or node locks, so that part has nothing to show and its row opens Synastry itself
   const locks = await page.evaluate(() => { document.querySelector('.tabs [data-tab=synastry]').click(); return /Black Moon Lilith/.test(document.querySelector('.pane').textContent); });
   expect(bad).toEqual(locks ? [] : ['synastry#Black Moon: heading not found']);

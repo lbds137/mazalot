@@ -409,7 +409,8 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .lensname{color:var(--violet)}
 .pinrow{display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; margin-bottom:8px; border-bottom:1px solid var(--line); scrollbar-width:thin}
 .pinrow .chip{flex:none; white-space:nowrap}
-.pinstar{border-style:dashed}
+.pinrow .lab{flex:none; align-self:center; margin-left:4px; font-family:var(--mono); font-size:12px; color:var(--muted)}
+.pinstar{border-style:dashed} .pinlayer{margin:8px 0}
 
 /* the level of each system: in the line above the tabs and in Start here */
 .sysbar{padding:8px 6px 4px} .syspanel{display:grid; gap:8px; margin:8px 0; max-width:520px} .sysrow{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,240px); gap:10px; align-items:center} .syslab{font-size:13px} .syslab b,.syslab .tiny{display:block} .sysrow .themeseg{display:flex} .sysrow .seg button{flex:1; padding:6px 4px}
@@ -3878,10 +3879,10 @@ const FIND_TOGGLES = [['#shaktabtn', 'Shakta', 'lens deity names classical vedic
 const findWords = e => [e.label, e.where, e.kw, e.sys ? SYSTEMS[e.sys[0]].label : ''].join(' ').toLowerCase();
 const findTurnsOn = e => e.sys && !sysOn(...e.sys) ? ` · turns on ${SYSTEMS[e.sys[0]].label}${e.sys[1] === 'adv' ? ' (Advanced)' : ''}` : e.adv && !S.advanced ? ' · switches to Advanced' : '';
 function findIndex() {
-  const out = toolList().concat(dashaList()), add = (label, where, kw, go, adv, sys) => out.push({ label, where, kw, go, adv, sys });
+  const out = toolList().concat(dashaList()), add = (label, where, kw, go, adv, sys, id) => out.push({ id, label, where, kw, go, adv, sys });
   TABS.filter(t => !out.some(e => e.id === t[0])).forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], false, sysOfTab(k)));
-  TIMING_GROUPS.forEach(([k, v]) => { const n = TIMING_NEED[k]; add(v, 'Timing', '', [['data-tab', 'timing'], ['data-tgroup', k]], n === 'adv', n === 'adv' ? null : n); });
-  Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null); });
+  TIMING_GROUPS.forEach(([k, v]) => { const n = TIMING_NEED[k]; add(v, 'Timing', '', [['data-tab', 'timing'], ['data-tgroup', k]], n === 'adv', n === 'adv' ? null : n, 'timing:' + k); });
+  Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null, 'layer:' + k); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;
 }
@@ -4015,7 +4016,7 @@ const dashaList = () => dxGroups().flatMap(([g, O]) => Object.keys(O).map(k => (
 
 let LIB = Object.assign({ by: 'tradition', open: ['Shared', 'Chart: Basics'] }, store.get('library', null)), LIB_Q = '';
 if (!['tradition', 'purpose'].includes(LIB.by)) LIB.by = 'tradition'; if (!Array.isArray(LIB.open)) LIB.open = [];
-const libRow = e => `<li class="librow"><button type="button" class="linkbtn" data-lib="${esc(e.id)}">${esc(e.label)}</button> <span class="libtag">${LIB.by === 'purpose' ? e.sys ? SYSTEMS[e.sys[0]].label : 'Shared' : e.place}${e.adv || (e.sys && e.sys[1] === 'adv') ? ' · Advanced' : ''}</span><br><span class="small muted">${esc(e.line)}${findTurnsOn(e) ? ` <i>${findTurnsOn(e).replace(/^ · (.)/, (m, c) => c.toUpperCase())}.</i>` : ''}</span></li>`;
+const libRow = e => { const on = findTurnsOn(e); return `<li class="librow"><button type="button" class="linkbtn" data-lib="${esc(e.id)}">${esc(e.label)}</button> <span class="libtag">${LIB.by === 'purpose' ? e.sys ? SYSTEMS[e.sys[0]].label : 'Shared' : e.place}${e.adv || (e.sys && e.sys[1] === 'adv') ? ' · Advanced' : ''}</span><br><span class="small muted">${esc(e.line)}${on ? ` <i>${on.replace(/^ · (.)/, (m, c) => c.toUpperCase())}.</i>` : ''}</span></li>`; };
 function libLists() {
   const all = toolList(), D = dashaList(), toks = LIB_Q.toLowerCase().split(/\s+/).filter(Boolean), hit = e => toks.every(t => (findWords(e) + ' ' + e.line.toLowerCase()).includes(t));
   const groups = LIB.by === 'purpose' ? TOOL_ROWS.map(([p, h]) => [p + ': ' + h, all.filter(e => e.place === p && e.head === h)]) : [['Shared', all.filter(e => !e.sys)]].concat(Object.keys(SYSTEMS).map(k => [SYSTEMS[k].label, all.filter(e => e.sys && e.sys[0] === k), k]));
@@ -4779,8 +4780,9 @@ function alfConstRowsHTML(zone, q) {
     ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="const:${c.idx}"`);
   }).join('');
 }
+const alfSub = () => ['parans', 'stars', 'consts'].includes(S.alfSub) ? S.alfSub : 'hits';
 function alfonsinePane(L) {
-  const sub = ['parans', 'stars', 'consts'].includes(S.alfSub) ? S.alfSub : 'hits';
+  const sub = alfSub();
   const nav = `<div class="subnav">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
   if (sub === 'parans') {
     if (tu()) return nav + box('Birth-day fixed star parans', '<p class="note">Parans depend on the local horizon and meridian at the birth latitude, so they require a known birth time.</p>');
@@ -8367,20 +8369,45 @@ const PLAIN_TAB = {
 };
 const PLAIN_TIMING = { now: () => sysOn('vedic', 'adv') || sysOn('west', 'adv') ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => sysOn('vedic', 'adv') ? 'Lists the chapters of life by three Vedic ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', wperiods: 'Lists the chapters of life by the Western and Persian time lords, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
 const withPlainTab = (html, k) => { const p = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k], t = typeof p === 'function' ? p() : p; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
-const PIN_TABS = { jyotish: [() => subsShown('jyotish', JY_SUBS), 'jsub'], yours: [() => subsShown('yours', YL_SUBS), 'ysub'], pro: [() => PRO_SUBS, null], world: [() => subsShown('world', WS_SUBS), null], western: [() => wxSubs(), null], timing: [() => timingGroups(), null] };
-let PINS = store.get('pins', []); if (!Array.isArray(PINS)) PINS = [];
-const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : tab === 'yours' ? subPick('yours', YL_SUBS, S.ysub) : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? subPick('world', WS_SUBS, WSUB) : tab === 'western' ? wxSub() : tab === 'timing' ? timingGroup() : null;
-const pinName = p => { const [t, k] = p.split(':'), T = PIN_TABS[t], x = T && T[0]().find(q => q[0] === k); return x ? (t === 'timing' ? 'Timing: ' + x[1] : x[1]) : null; };
-function pinRow() { // the starred panels this mode can open, then a star for the panel on show
-  const here = PIN_TABS[S.tab] ? `${S.tab}:${pinSub(S.tab)}` : null, vis = visibleTabs().map(t => t[0]), L = PINS.filter(p => pinName(p) && vis.includes(p.split(':')[0]));
-  if (!here && !L.length) return '';
-  const on = here && PINS.includes(here);
-  return `<div class="pinrow" role="group" aria-label="Pinned panels">${here ? `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${here}" aria-pressed="${!!on}" title="${on ? 'Take this panel off the row' : 'Keep this panel in the row here'}">${on ? '★ Pinned' : '☆ Pin this panel'}</button>` : ''}${L.map(p => `<button type="button" class="chip ${p === here ? 'on' : ''}" data-pin="${p}" ${p === here ? 'aria-current="true"' : ''}>${esc(pinName(p))}</button>`).join('')}</div>`;
+const pinIds = k => { const L = store.get(k, []); return Array.isArray(L) ? L.filter(x => typeof x === 'string') : []; };
+let PINS = pinIds('pins'), RECENT = pinIds('recent');
+const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : tab === 'yours' ? subPick('yours', YL_SUBS, S.ysub) : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? subPick('world', WS_SUBS, WSUB) : tab === 'western' ? wxSub() : tab === 'timing' ? timingGroup() : tab === 'alfonsine' ? alfSub() : tab === 'reading' ? (S.advanced && S.rsub === 'all' ? 'all' : 'chart') : null;
+function pinHere() {
+  if (['guide', 'library'].includes(S.tab)) return null;
+  const k = pinSub(S.tab); return k === 'dashas' && dxInfo(V5.dxSel) ? 'dasha:' + V5.dxSel : k ? `${S.tab}:${k}` : S.tab;
+}
+const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
+const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins, on every tab`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
+function pinRow() {
+  const here = pinHere(), all = findIndex(), R = recentWith(here);
+  const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
+  const chip = (e, star) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? 'off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${star}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
+  const P = known(PINS), L = known(R.filter(x => !PINS.includes(x))).slice(0, 4);
+  queueMicrotask(() => { const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
+  const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
+  return here || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
+}
+function pinOpen(id) {
+  const [t, k] = id.split(':'); S.msg = '';
+  if (t === 'layer') { if (TU_OFF(k)) S.msg = 'That chart needs the birth time. Press Edit to add it.'; else { S.layer = k; S.sel = null; } return; }
+  S.back = null; S.tab = t === 'dasha' ? 'jyotish' : t;
+  if (t === 'dasha') { S.jsub = 'dashas'; V5.dxSel = k; v5Save(); }
+  else if (t === 'jyotish') { S.jsub = k; if (k === 'dashas') { V5.dxSel = 'now'; v5Save(); } }
+  else if (t === 'yours') S.ysub = k;
+  else if (t === 'pro') { PRO.sub = k; proSave(); }
+  else if (t === 'world') { WSUB = k; store.set('wsub', k); }
+  else if (t === 'western') { V5.wxSub = k; v5Save(); }
+  else if (t === 'timing') { V5.tgroup = k; v5Save(); }
+  else if (t === 'alfonsine') { S.alfSub = k; S.alfZone = 'all'; S.alfQ = ''; }
+  else if (t === 'reading') S.rsub = k;
 }
 document.addEventListener('click', ev => {
-  const a = ev.target.closest && ev.target.closest('[data-pinset]'), b = ev.target.closest && ev.target.closest('[data-pin]');
-  if (a) { const p = a.dataset.pinset; PINS = PINS.includes(p) ? PINS.filter(x => x !== p) : PINS.concat(p); store.set('pins', PINS); REFOCUS = KEEP = '[data-pinset]'; render(); }
-  else if (b) { const [t, k] = b.dataset.pin.split(':'); S.tab = t; S.back = null; if (t === 'jyotish') S.jsub = k; else if (t === 'yours') S.ysub = k; else if (t === 'pro') { PRO.sub = k; proSave(); } else if (t === 'world') WSUB = k; else if (t === 'western') { V5.wxSub = k; v5Save(); } else { V5.tgroup = k; v5Save(); } REFOCUS = KEEP = `[data-pin="${b.dataset.pin}"]`; render(); }
+  const t = ev.target.closest && ev.target.closest('[data-pinset],[data-pin]'); if (!t) return;
+  const set = t.dataset.pinset, id = set || t.dataset.pin;
+  if (set) { PINS = PINS.includes(id) ? PINS.filter(x => x !== id) : PINS.concat(id); store.set('pins', PINS); } else { pinOpen(id); persist(); }
+  REFOCUS = KEEP = `[data-${set ? 'pinset' : 'pin'}="${CSS.escape(id)}"]`; render();
+  const a = document.activeElement; if (a && a.closest('.pinrow')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // the row scrolls sideways, and a render starts it at its left end
+  if (!set && id.startsWith('layer:') && MOB()) document.querySelector('.wheelwrap').scrollIntoView({ block: 'start' }); // on a phone the wheel is above the row
 });
 const TL_SYS = [['vim', 'Vimshottari'], ['vimad', 'its sub-periods'], ['yog', 'Yogini'], ['chara', 'Chara dasha'], ['fir', 'Firdaria'], ['firs', 'its sub-periods'], ['prof', 'Profections'], ['zr', 'Zodiacal Releasing'], ['zr2', 'its sub-periods']];
 const TL_COL = { vim: 'var(--gold)', vimad: 'var(--gold)', yog: 'var(--violet)', chara: 'var(--teal)', fir: 'var(--rose)', firs: 'var(--rose)', prof: 'var(--blue)', zr: 'var(--teal)', zr2: 'var(--teal)' };
@@ -9688,7 +9715,7 @@ function kutaBox(A, B, PB) {
   if (unsure) h += `<p class="note" role="note">${[tu() && A, PB.tu && B].filter(Boolean).join(' and ')} ${tu() && PB.tu ? 'have' : 'has'} no birth time, and the Moon can change star within a day. The rows above use 12:00.</p>`;
   const KU = [1, 2, 4, 7, 8, 12], mars = (nat, un) => (un ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).map(r => [r, (signOfSid(nat.mars.sid) - signOfSid(nat[r].sid) + 12) % 12 + 1]).filter(x => KU.includes(x[1])), ma = mars(NAT, tu()), mb = mars(PB.nat, PB.tu), say = (N, L) => `<li><strong>${N}</strong>: ${L.length ? `${esc(nm('mars'))} is ${L.map(([r, x]) => `${ord(x)} from ${r === 'asc' ? 'the lagna' : esc(nm(r))}`).join(', ')}.` : 'not from any of the places counted.'}</li>`;
   if (sys !== 'moons') h += `<h4>Kuja (Manglik)</h4><ul>${say(A, ma)}${say(B, mb)}</ul><p class="small">${ma.length && mb.length ? 'Both charts have it, and tradition holds that the two then balance.' : ma.length || mb.length ? 'One chart has it and the other does not, which is the case the tradition warns about.' : 'Neither chart has it.'} What lifts it in one chart is under Jyotish, Doshas.</p>`;
-  h += GUESS_S('kuta', 'Everything but Kuja is read from the two sidereal Moons. Varna gives its point when the first seat\'s sign ranks as high as the second\'s. Tara counts stars both ways with both ends included, and 3, 5 and 7 after casting out nines are bad. Graha Maitri uses the lasting friendships of the sign lords. Vashya follows Muhurta Chintamani 6.23, where every sign but Leo is under the human signs and every sign but Scorpio under Leo; its commentary gives the points alike to both seats. The verse has no table of five groups, so the one here is the common modern one. Published tables differ in a few cells of Vashya, Yoni and Gana, by up to a point or two, so another program can give another total. Sagittarius and Capricorn change their Vashya group at 15°. Stri Dirgha asks for more than 13 stars; some ask for more than 7 or 9. Exceptions are named and never added to the points. Two Moons only is this tool\'s own cut: it keeps Gana, Graha Maitri, Tara and Yoni, and Yoni is kept for its animals, though the texts also read it for the marriage bed. Kuja counts the 1st, 2nd, 4th, 7th, 8th and 12th; some leave out the 2nd.');
+  h += GUESS_S('kuta', 'Everything but Kuja is read from the two sidereal Moons. Varna gives its point when the first seat\'s sign ranks as high as the second\'s. Tara counts stars both ways with both ends included, and 3, 5 and 7 after casting out nines are bad. Graha Maitri uses the lasting friendships of the sign lords. Vashya follows Muhurta Chintamani 6.23, where every sign but Leo is under the human signs and every sign but Scorpio under Leo; its commentary gives the points alike to both seats. The verse has no table of five groups, so the one here is the common modern one, and its 0 for Leo with a human, four-footed or insect sign does not follow from the verse. Published tables differ in a few cells of Vashya, Yoni and Gana, by up to a point or two, so another program can give another total. Sagittarius and Capricorn change their Vashya group at 15°. Stri Dirgha asks for more than 13 stars; some ask for more than 7 or 9. Exceptions are named and never added to the points. Two Moons only is this tool\'s own cut: it keeps Gana, Graha Maitri, Tara and Yoni, and Yoni is kept for its animals, though the texts also read it for the marriage bed. Kuja counts the 1st, 2nd, 4th, 7th, 8th and 12th; some leave out the 2nd.');
   return box('Kuta matching', h);
 }
 const OVERLAYS = [
@@ -9747,7 +9774,7 @@ function chartRender(app) {
   const relCtl = relLayer ? (others.length ? `<label>Partner <select id="partselTop">${others.map(c => `<option value="${esc(c.id)}" ${c.id === S.partnerId ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
   const layerCtl = `${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}`;
   const controls = ctlBar(layerCtl) + ctlPanel({
-    layer: () => (MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`) + rectBarHTML(L),
+    layer: () => (MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`) + `<div class="pinlayer">${pinStar('layer:' + S.layer, 'layer')}</div>` + rectBarHTML(L),
     date: () => `<div class="controls"><label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button><label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label></div>${sliderInDate() ? temporalScrubberHTML() : ''}`,
     display: () => `<div class="controls"><span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>${S.advanced ? overlaysBtn() : allChip()}<button type="button" class="chip fold" data-legend aria-expanded="${!!S.legendOpen}" aria-controls="legendpanel" title="What each toggle does">Legend ${S.legendOpen ? '\u25B4' : '\u25BE'}</button></div>${S.advanced && S.ovOpen ? overlaysPanel() : ''}${S.legendOpen ? legendHTML() : ''}`
   });

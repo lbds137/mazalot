@@ -136,7 +136,7 @@ const WC = (() => {
   const KP = (() => { const out = []; for (let n = 0; n < 27; n++) { let l = n * 40 / 3; for (let k = 0; k < 9; k++) { const [g, y] = VIM[(n + k) % 9], end = l + 40 / 3 * y / 120, cut = 30 * Math.ceil((l + 1e-7) / 30); if (cut < end - 1e-7) { out.push({ from: l, to: cut, star: VIM[n % 9][0], sub: g }, { from: cut, to: end, star: VIM[n % 9][0], sub: g }); } else out.push({ from: l, to: end, star: VIM[n % 9][0], sub: g }); l = end; } } return out; })();
   const kpAt = l => KP.find(x => norm(l) >= x.from - 1e-9 && norm(l) < x.to - 1e-9) || KP[248];
   // ----- star phases: how low the Sun must be when a star of this brightness stands on the horizon -----
-  // a straight line through 368 dates of Swiss Ephemeris (22 stars, 50° N to 40° S), so that risings and settings lean neither early nor late
+  // a straight line through 368 dates of Swiss Ephemeris (21 stars, 50° N to 40° S; check/star-depth.js), so that risings and settings lean neither early nor late
   const arcus = m => 14 + 2.8 * m;
   // sunAlt(ms) altitude of the Sun; lst0 sidereal time at t0 in degrees; ra, dec of the star. Dates within `days` either side
   function starPhases(sunAlt, lst0, t0, raS, decS, lat, mag, days = 200) {

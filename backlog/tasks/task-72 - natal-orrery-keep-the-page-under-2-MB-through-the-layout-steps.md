@@ -4,7 +4,7 @@ title: 'natal-orrery: keep the page under 2 MB through the layout steps'
 status: In Progress
 assignee: []
 created_date: '2026-12-27T15:07:32Z'
-updated_date: '2026-12-27T16:37:17Z'
+updated_date: '2026-12-27T21:33:48Z'
 labels: []
 dependencies: []
 priority: medium
@@ -45,4 +45,6 @@ Built 2026-12-27. The tables of `src/data/` other than the town list go into the
 Code sizes are without whole-line comments, as in the page. TASK-66 took 13 KB; five more steps of that size would take 65 KB, so they should fit. That is an estimate, and criterion 2 stays open until TASK-71 lands.
 
 If more room is needed (approximate, not built): indentation 22 KB, trailing `//` comments 11 KB, CSS comments 3 KB. Packing the engine would save about 54 KB, but the page would have to run code from a string.
+
+2026-12-27 EST: with TASK-67 the page has 1937037 bytes, against 1,934,920 before it.
 <!-- SECTION:NOTES:END -->

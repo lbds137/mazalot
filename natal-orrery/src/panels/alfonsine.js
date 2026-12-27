@@ -43,8 +43,9 @@ function alfConstRowsHTML(zone, q) {
     ], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="const:${c.idx}"`);
   }).join('');
 }
+const alfSub = () => ['parans', 'stars', 'consts'].includes(S.alfSub) ? S.alfSub : 'hits';
 function alfonsinePane(L) {
-  const sub = ['parans', 'stars', 'consts'].includes(S.alfSub) ? S.alfSub : 'hits';
+  const sub = alfSub();
   const nav = `<div class="subnav">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
   if (sub === 'parans') {
     if (tu()) return nav + box('Birth-day fixed star parans', '<p class="note">Parans depend on the local horizon and meridian at the birth latitude, so they require a known birth time.</p>');

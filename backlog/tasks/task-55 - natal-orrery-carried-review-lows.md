@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T19:41:30Z'
+updated_date: '2026-12-27T21:33:47Z'
 labels:
   - review-lows
   - natal-orrery
@@ -56,4 +56,6 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 2026-12-27 EST, low notes from the review of PR #194, all open: (1) clockNoteHTML works out the shift on every render for a saved chart that never moved: keep the result per chart; (2) planetaryHours in src/chart/chart.js makes a new Intl.DateTimeFormat per call, a cache per zone as in time.js would do; (3) comments that point meanOffset, the fallback in planetaryHours and wsLMT at each other; (4) README: old link names such as CET and EST also get the mean time of the birthplace before their end date; (5) Overview: show the zone name beside 'mean time of the birthplace'; (6) tests for the clock note on a chart of 1943 in Europe/Stockholm, for its threshold of one second, and for tzOf() at 'My location'; (7) the paran test names the same cells twice in its selector; (8) _weekday_at in engine.py: fold 'ahead' into 'gap'.
 
 2026-12-27 EST: note (8) of PR #194 (_weekday_at in engine.py) shipped with TASK-77.
+
+2026-12-27 EST: with TASK-67. From PR #186: (1) and (2) shipped; (3), a fold name in the saved Library folds that no longer exists, is ruled out: it does nothing, and the code to drop it would do more than the name does. From PR #205, all four shipped: settings.node of the MCP server is "mean" again, with its meaning in docs/mcp-server.md; the Vashya note says that Leo's 0 does not follow from the verse; check/western.js holds the depth of the Sun to a middle lean under 0.4 days (the old curve gave 0.8, and dates alone are too coarse to show it); the fit is in check/ (swe_star_depth.py, star-depth.js). The fit had 21 stars, not 22: one name was not found and had been passed over.
 <!-- SECTION:NOTES:END -->

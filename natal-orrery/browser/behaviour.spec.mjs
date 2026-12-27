@@ -710,7 +710,7 @@ test('the button under the wheel opens the section on the station stars, from th
 test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the classical one', async ({ page }) => {
   await openChart(page); const b = page.locator('#shaktabtn'), ov = page.locator('[data-ovtoggle]'), name = [];
   for (let i = 0; i < 2; i++) {
-    await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'trident'); const chip = page.getByRole('button', { name: /'s trident$/ }); await chip.click(); name.push((await chip.innerText()).trim());
+    await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'trident'); const chip = page.locator('.pane [data-jsub=trident]'); await chip.click(); name.push((await chip.innerText()).trim());
     await expect(page.locator('.pane h3').filter({ hasText: 'Shoola and Kalanala' })).toHaveText(`Shoola and Kalanala: ${name[i]}`);
     if (!i) { if (!await b.count()) await ov.click(); await b.click(); }
   }

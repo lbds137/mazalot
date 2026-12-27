@@ -68,19 +68,50 @@ const PLAIN_TAB = {
 };
 const PLAIN_TIMING = { now: () => sysOn('vedic', 'adv') || sysOn('west', 'adv') ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => sysOn('vedic', 'adv') ? 'Lists the chapters of life by three Vedic ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', wperiods: 'Lists the chapters of life by the Western and Persian time lords, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
 const withPlainTab = (html, k) => { const p = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k], t = typeof p === 'function' ? p() : p; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
-// ---------- pins: a star on each panel, and a row of the starred ones above the tabs that have panels ----------
-const PIN_TABS = { jyotish: [() => subsShown('jyotish', JY_SUBS), 'jsub'], yours: [() => subsShown('yours', YL_SUBS), 'ysub'], pro: [() => PRO_SUBS, null], world: [() => subsShown('world', WS_SUBS), null], western: [() => wxSubs(), null], timing: [() => timingGroups(), null] };
-let PINS = store.get('pins', []); if (!Array.isArray(PINS)) PINS = [];
-const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : tab === 'yours' ? subPick('yours', YL_SUBS, S.ysub) : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? subPick('world', WS_SUBS, WSUB) : tab === 'western' ? wxSub() : tab === 'timing' ? timingGroup() : null;
-const pinName = p => { const [t, k] = p.split(':'), T = PIN_TABS[t], x = T && T[0]().find(q => q[0] === k); return x ? (t === 'timing' ? 'Timing: ' + x[1] : x[1]) : null; };
-function pinRow() { // the starred panels this mode can open, then a star for the panel on show
-  const here = PIN_TABS[S.tab] ? `${S.tab}:${pinSub(S.tab)}` : null, vis = visibleTabs().map(t => t[0]), L = PINS.filter(p => pinName(p) && vis.includes(p.split(':')[0]));
-  if (!here && !L.length) return '';
-  const on = here && PINS.includes(here);
-  return `<div class="pinrow" role="group" aria-label="Pinned panels">${here ? `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${here}" aria-pressed="${!!on}" title="${on ? 'Take this panel off the row' : 'Keep this panel in the row here'}">${on ? '★ Pinned' : '☆ Pin this panel'}</button>` : ''}${L.map(p => `<button type="button" class="chip ${p === here ? 'on' : ''}" data-pin="${p}" ${p === here ? 'aria-current="true"' : ''}>${esc(pinName(p))}</button>`).join('')}</div>`;
+// ---------- pins: a star on each panel, and one row on every tab with the starred ones and the last few opened ----------
+// A pin is the id of an entry of findIndex(): 'tab', 'tab:panel', 'dasha:key' or 'layer:key'.
+const pinIds = k => { const L = store.get(k, []); return Array.isArray(L) ? L.filter(x => typeof x === 'string') : []; };
+let PINS = pinIds('pins'), RECENT = pinIds('recent');
+// the panel open inside a tab, null for a tab that has none
+const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : tab === 'yours' ? subPick('yours', YL_SUBS, S.ysub) : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? subPick('world', WS_SUBS, WSUB) : tab === 'western' ? wxSub() : tab === 'timing' ? timingGroup() : tab === 'alfonsine' ? alfSub() : tab === 'reading' ? (S.advanced && S.rsub === 'all' ? 'all' : 'chart') : null;
+// what is open now; Start here and the Library lead to the tools and are none themselves
+function pinHere() {
+  if (['guide', 'library'].includes(S.tab)) return null;
+  const k = pinSub(S.tab); return k === 'dashas' && dxInfo(V5.dxSel) ? 'dasha:' + V5.dxSel : k ? `${S.tab}:${k}` : S.tab;
+}
+// the Inspector opens at every press on the wheel, so it would always be among the last ones
+const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
+const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins, on every tab`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
+function pinRow() {
+  const here = pinHere(), all = findIndex(), R = recentWith(here);
+  // left out: what this chart or version does not have, and what would have to turn a system on first
+  const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
+  const chip = (e, star) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? 'off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${star}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
+  const P = known(PINS), L = known(R.filter(x => !PINS.includes(x))).slice(0, 4);
+  // noted once the press is over, so the panels that Find passes on its way are not counted
+  queueMicrotask(() => { const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
+  const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
+  return here || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
+}
+function pinOpen(id) {
+  const [t, k] = id.split(':'); S.msg = '';
+  if (t === 'layer') { if (TU_OFF(k)) S.msg = 'That chart needs the birth time. Press Edit to add it.'; else { S.layer = k; S.sel = null; } return; }
+  S.back = null; S.tab = t === 'dasha' ? 'jyotish' : t;
+  if (t === 'dasha') { S.jsub = 'dashas'; V5.dxSel = k; v5Save(); }
+  else if (t === 'jyotish') { S.jsub = k; if (k === 'dashas') { V5.dxSel = 'now'; v5Save(); } }
+  else if (t === 'yours') S.ysub = k;
+  else if (t === 'pro') { PRO.sub = k; proSave(); }
+  else if (t === 'world') { WSUB = k; store.set('wsub', k); }
+  else if (t === 'western') { V5.wxSub = k; v5Save(); }
+  else if (t === 'timing') { V5.tgroup = k; v5Save(); }
+  else if (t === 'alfonsine') { S.alfSub = k; S.alfZone = 'all'; S.alfQ = ''; }
+  else if (t === 'reading') S.rsub = k;
 }
 document.addEventListener('click', ev => {
-  const a = ev.target.closest && ev.target.closest('[data-pinset]'), b = ev.target.closest && ev.target.closest('[data-pin]');
-  if (a) { const p = a.dataset.pinset; PINS = PINS.includes(p) ? PINS.filter(x => x !== p) : PINS.concat(p); store.set('pins', PINS); REFOCUS = KEEP = '[data-pinset]'; render(); }
-  else if (b) { const [t, k] = b.dataset.pin.split(':'); S.tab = t; S.back = null; if (t === 'jyotish') S.jsub = k; else if (t === 'yours') S.ysub = k; else if (t === 'pro') { PRO.sub = k; proSave(); } else if (t === 'world') WSUB = k; else if (t === 'western') { V5.wxSub = k; v5Save(); } else { V5.tgroup = k; v5Save(); } REFOCUS = KEEP = `[data-pin="${b.dataset.pin}"]`; render(); }
+  const t = ev.target.closest && ev.target.closest('[data-pinset],[data-pin]'); if (!t) return;
+  const set = t.dataset.pinset, id = set || t.dataset.pin;
+  if (set) { PINS = PINS.includes(id) ? PINS.filter(x => x !== id) : PINS.concat(id); store.set('pins', PINS); } else { pinOpen(id); persist(); }
+  REFOCUS = KEEP = `[data-${set ? 'pinset' : 'pin'}="${CSS.escape(id)}"]`; render();
+  const a = document.activeElement; if (a && a.closest('.pinrow')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // the row scrolls sideways, and a render starts it at its left end
+  if (!set && id.startsWith('layer:') && MOB()) document.querySelector('.wheelwrap').scrollIntoView({ block: 'start' }); // on a phone the wheel is above the row
 });

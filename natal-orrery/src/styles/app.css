@@ -380,7 +380,8 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .lensname{color:var(--violet)}
 .pinrow{display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; margin-bottom:8px; border-bottom:1px solid var(--line); scrollbar-width:thin}
 .pinrow .chip{flex:none; white-space:nowrap}
-.pinstar{border-style:dashed}
+.pinrow .lab{flex:none; align-self:center; margin-left:4px; font-family:var(--mono); font-size:12px; color:var(--muted)}
+.pinstar{border-style:dashed} .pinlayer{margin:8px 0}
 
 /* the level of each system: in the line above the tabs and in Start here */
 .sysbar{padding:8px 6px 4px} .syspanel{display:grid; gap:8px; margin:8px 0; max-width:520px} .sysrow{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,240px); gap:10px; align-items:center} .syslab{font-size:13px} .syslab b,.syslab .tiny{display:block} .sysrow .themeseg{display:flex} .sysrow .seg button{flex:1; padding:6px 4px}

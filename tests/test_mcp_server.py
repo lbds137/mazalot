@@ -555,7 +555,7 @@ def test_every_result_names_its_settings():
     # a birth moment with an offset and a house system by name: the settings give what was read
     args = {"datetime_utc": "2000-01-01T17:30+05:30", "lat": 51.4779, "lon": 0.0, "tz": "Asia/Kolkata"}
     want = {"birth_utc": "2000-01-01T12:00:00+00:00", "house_system": "whole sign",
-            "ayanamsa": "Lahiri, true value (nutation included)", "node": "mean, where only one node is used", "tz": "Asia/Kolkata",
+            "ayanamsa": "Lahiri, true value (nutation included)", "node": "mean", "tz": "Asia/Kolkata",
             "ephemeris": f"Swiss Ephemeris {swe.version}, DE441"}   # the DE number of the pinned files
     for tool, extra in (("mazalot_natal", {}), ("mazalot_transits", {"start": "2027-01-01", "days": 3}),
                         ("mazalot_year", {"year": 2027})):
