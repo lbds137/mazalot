@@ -1,9 +1,10 @@
 ---
 id: TASK-58
 title: 'natal-orrery: Shashtihayani dasha, count the stars already passed at birth'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T07:39:31Z'
+updated_date: '2026-12-27T13:48:10Z'
 labels:
   - natal-orrery
   - accuracy
@@ -20,5 +21,11 @@ The balance at birth leaves out the stars of the group already passed, which the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The balance counts the stars passed, with a hand-worked case in the tests
+- [x] #1 The balance counts the stars passed, with a hand-worked case in the tests
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+starStart (src/jyotish/dasha-core.js) counts the stars passed over the stars in the group. Venus has three stars on the page, so three is his divisor (it was four). check/dashas.js holds the lord to PyJHora and the balance to three cases worked by hand.
+<!-- SECTION:NOTES:END -->

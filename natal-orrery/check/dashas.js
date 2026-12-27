@@ -2,6 +2,7 @@
 // A row gives the main periods, then the sub-periods of the first, then (where part of it had passed at birth) how many of its years were gone.
 // Left out of dashas.json: rows where PyJHora departs from its own stated rule for the stronger of two lords, and one where it measures combustion across 0 Aries the long way round.
 // Ayu and Varsha Narayana have no reference rows (PyJHora marks its Ayu unfinished, and seeds the other from the wrong lagna), so only their shape is checked. The three conditions that ask where a lord stands are checked on skies made for the purpose.
+// Shashtihayani is held to PyJHora for its lord only: PyJHora leaves the stars of the group already passed out of the balance, which the note to Parashara's rule (46.40-41, worked as Ashtottari) counts. Cases worked by hand stand below.
 // Usage: node check/dashas.js
 const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, '../src/jyotish/' + f), 'utf8'), { DX, DR } = new Function(src('dasha-core.js') + src('dasha-rare.js') + '; return { DX, DR };')();
@@ -9,7 +10,7 @@ const word = q => (q.g || (q.s != null ? q.s : q.n != null ? 'n' + q.n : 'v' + q
 let bad = 0, n = 0; const seen = {};
 for (const [i, c] of JSON.parse(fs.readFileSync(path.join(__dirname, 'dashas.json'), 'utf8')).entries()) for (const k in c.want) {
   let ok, got; n++; seen[k] = (seen[k] || 0) + 1;
-  if (DX.STAR[k]) { const s = DX.starStart(k, c.P.moon), [g, y] = DX.STAR[k].L[s.i], [wg, wy] = c.want[k].split(' '); got = `${g} ${(s.gone * y).toFixed(2)}`; ok = g === wg && Math.abs(s.gone * y - wy) < 0.03; }
+  if (DX.STAR[k]) { const s = DX.starStart(k, c.P.moon), [g, y] = DX.STAR[k].L[s.i], [wg, wy] = c.want[k].split(' '); got = `${g} ${(s.gone * y).toFixed(2)}`; ok = g === wg && (k === 'shashtihayani' || Math.abs(s.gone * y - wy) < 0.03); }
   else if (DR.RUN[k]) {
     const R = DR.RUN[k](c.P, c), [md, sb, gone] = c.want[k].split(' | '), tol = k === 'patyayini' ? 5e-5 : 0.02, same = (L, w, f) => { const W = w.split(' ').map(z => z.split(':')); return L.length >= W.length && W.every(([a, y], j) => String(word(L[j])) === a && Math.abs(f(L[j]) - y) < tol); };
     const S1 = R.sub(R.md[0]), T = S1.reduce((a, q) => a + q.w, 0); ok = same(R.md, md, q => q.y) && same(S1, sb, q => q.w / T * R.md[0].y) && (gone == null) === (R.gone == null) && (gone == null || Math.abs(R.gone * R.md[0].y - gone) < 0.03); got = R.md.map(q => word(q) + ':' + q.y.toFixed(2)).join(' ') + ' | ' + S1.map(word).join(' ') + ' | ' + R.gone;
@@ -31,6 +32,9 @@ let ut = 0; for (const [i, c] of JSON.parse(fs.readFileSync(path.join(__dirname,
 if (ut < 100) { bad++; console.error('FAIL', 'only', ut, 'other beginnings tried'); }
 // the conditions: grahas given by sign, 15 degrees in; the rest in Aries
 const sky = o => Object.fromEntries(DX.G9.concat('asc').map(g => [g, (o[g] || 0) * 30 + 15])), say = (name, got, want) => { n++; if (got !== want) { bad++; console.error('FAIL', name, got, 'expected', want); } };
+// a star is 13°20′. 45° is 3/8 through Rohini, the Sun's 1st of 4; 60° half through Mrigashira, his 2nd; 260° half through Purva Ashadha, the 3rd of Venus's 3
+const passed = moon => { const s = DX.starStart('shashtihayani', moon), [g, y] = DX.STAR.shashtihayani.L[s.i]; return `${g} ${(s.gone * y).toFixed(4)}`; };
+say('Shashtihayani, Moon at 45', passed(45), 'sun 0.9375'); say('Shashtihayani, Moon at 60', passed(60), 'sun 3.7500'); say('Shashtihayani, Moon at 260', passed(260), 'venus 5.0000');
 say('Ashtottari, Scorpio rising: Mars rules, not Ketu', DX.COND.ashtottari(sky({ asc: 7, mars: 2, snode_true: 9, node_true: 3 })).l, 'mars');
 say('Ashtottari, Scorpio rising, Rahu 2nd from Mars', DX.COND.ashtottari(sky({ asc: 7, mars: 2, snode_true: 9, node_true: 3 })).ok, false);
 say('Ashtottari, Cancer rising, Rahu 5th from the Moon', DX.COND.ashtottari(sky({ asc: 3, moon: 6, node_true: 10 })).ok, true);

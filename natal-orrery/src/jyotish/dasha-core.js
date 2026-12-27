@@ -92,7 +92,7 @@ const DX = (() => {
     shatabdika: { n: 100, L: [['sun', 5], ['moon', 5], ['venus', 10], ['mercury', 10], ['jupiter', 20], ['mars', 20], ['saturn', 30]], from: 26 },
     chaturashiti: { n: 84, L: ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'].map(g => [g, 12]), from: 14 },
     dwisaptati: { n: 72, L: ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true'].map(g => [g, 9]), from: 18 },
-    shashtihayani: { n: 60, L: [['jupiter', 10], ['sun', 10], ['mars', 10], ['moon', 6], ['mercury', 6], ['venus', 6], ['saturn', 6], ['node_true', 6]], blocks: [[0, 3], [3, 4], [7, 3], [10, 4], [14, 3], [17, 3], [20, 3], [23, 4]], share: [3, 4, 3, 4, 3, 4, 3, 4] },
+    shashtihayani: { n: 60, L: [['jupiter', 10], ['sun', 10], ['mars', 10], ['moon', 6], ['mercury', 6], ['venus', 6], ['saturn', 6], ['node_true', 6]], blocks: [[0, 3], [3, 4], [7, 3], [10, 4], [14, 3], [17, 3], [20, 3], [23, 4]] },
     shattrimsha: { n: 36, L: [['moon', 1], ['sun', 2], ['jupiter', 3], ['mars', 4], ['mercury', 5], ['saturn', 6], ['venus', 7], ['node_true', 8]], from: 21 }
   };
   // the three conditions that ask where a lord stands. They mean the seven grahas: a node is never taken for the lord of Scorpio or Aquarius here
@@ -105,7 +105,7 @@ const DX = (() => {
   function starStart(k, moon) {
     const T = STAR[k], x = (((moon % 360) + 360) % 360) / (40 / 3), n = Math.floor(x), f = x - n, m27 = v => ((v % 27) + 27) % 27;
     if (T.groups) { const i = T.groups.findIndex(([a, c]) => m27(n - a) < c); return { i, gone: (m27(n - T.groups[i][0]) + f) / T.groups[i][1] }; }
-    if (T.blocks) { const i = T.blocks.findIndex(([a, c]) => n >= a && n < a + c); return { i, gone: f / T.share[i] }; }
+    if (T.blocks) { const i = T.blocks.findIndex(([a, c]) => n >= a && n < a + c), [a, c] = T.blocks[i]; return { i, gone: (n - a + f) / c }; }
     return { i: (T.back ? m27(T.from - n) : m27(n - T.from)) % T.L.length, gone: f };
   }
   return { G9, LORDS, DIG, N12, m12, sg, odd, mode, sees, at, adv, years, lordOf, strongerPlanet, strongerSign, orSeventh, narayanaOrder, narayanaSubs, brahma, SIGN, STAR, COND, starStart };
