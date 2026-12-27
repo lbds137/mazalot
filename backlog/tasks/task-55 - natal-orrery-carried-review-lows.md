@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T16:13:07Z'
+updated_date: '2026-12-27T16:46:12Z'
 labels:
   - review-lows
   - natal-orrery
@@ -46,4 +46,6 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 2026-12-27 EST, low notes from the second review of PR #185. Still open: an optional `syncDateUi()` helper for the tick of the 3D view. Decided by the owner on 2026-12-27: the Date button stays visible on every layer and tab, and says "time slider" while the slider is inside (shipped); "Display: 0 on" became "Display: no extras" and "3 extras on" (shipped); the wheel of a chart without a birth time keeps its size, so the mansion rings keep their names and its last 34 px stay below the first screen at 1440x900 (ruled out). The notes on the contrast of the Date panel and on the wheel staying in view shipped as tests with TASK-66.
 
 2026-12-27 EST, low notes from the second review of PR #186, still open, for TASK-67 (same files): (1) `libRow` in src/app/tools.js works out `findTurnsOn(e)` twice; (2) browser/library.spec.mjs pins the count of Alfonsine, Reading and Timing parts at 11, at least 11 would do; (3) a group name in the saved Library folds that no longer exists is never dropped (harmless).
+
+2026-12-27 EST, low notes from the review of PR #190, still open: (1) check/static.js unpacks the tables at its top with no `try`, so a damaged packed text gives a stack trace and not a FAIL line; (2) no automated test for `packedTables()` in build.mjs: a file with the same text in other bytes is kept, a damaged one is packed again, a value JSON cannot carry stops the build (all three were checked by hand); (3) check/static.js pins 7 tables: name it in the "To add a table" line of the README, or read the count from src/index.html; (4) build.mjs could put the tables in before the includes, so that no included file can hold the marker. Ruled out: the time to unpack on opening (11 to 27 ms), which the review calls no regression.
 <!-- SECTION:NOTES:END -->
