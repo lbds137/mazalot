@@ -834,13 +834,17 @@ INGRESS_WALK_STEP = 1.0
 
 class EclipseLocal(NamedTuple):
     """One eclipse's view from one place. Solar contacts and lunar phase times follow
-    the search functions' layouts (see eclipses()); a contact the place cannot see
-    comes back 0.0 (Swiss Ephemeris skips it), so pair a zero begin/end with rise/set.
+    the search functions' layouts (see eclipses()); a contact below this place's
+    horizon is 0.0, so pair a zero begin/end with rise/set. Swiss Ephemeris zeroes
+    those itself for the Moon but not for the Sun, where _solar_local does it.
+    When the maximum is below the horizon, Swiss Ephemeris reports the moment of rise
+    or set nearest to it instead: max_at then says which, and max, magnitude,
+    obscuration and alt_max belong to that moment, not to the maximum.
     ltype names the eclipse type at this place, decoded from the local search's flag:
     a central eclipse can be globally annular-total while totality holds at this spot,
     so it need not match Eclipse.type."""
     begin: float        # solar: first contact; lunar: partial phase begins (UT); 0.0 if not visible
-    max: float          # local time of maximum (UT); leads or trails Eclipse.jd by up to ~1 h
+    max: float          # local maximum (UT), up to ~1 h from Eclipse.jd; or rise/set, see max_at
     end: float          # solar: fourth contact; lunar: partial phase ends; 0.0 if not visible
     tot_begin: float    # solar: second contact; lunar: totality begins; 0.0 when no central phase here
     tot_end: float      # solar: third contact; lunar: totality ends; 0.0 likewise
@@ -850,6 +854,7 @@ class EclipseLocal(NamedTuple):
     rise: float         # sunrise (solar) or moonrise (lunar) during the eclipse; 0.0 when none
     set: float          # sunset (solar) or moonset (lunar) during the eclipse; 0.0 when none
     ltype: str = ""     # the eclipse type here, from the local search's flag; "" only in hand-built rows
+    max_at: str = ""    # "rise" or "set" when the maximum is below the horizon and max is that moment
 
 
 class Eclipse(NamedTuple):
@@ -906,8 +911,9 @@ def _matched_local(jd_max, geo, loc_fn, what) -> Optional[tuple]:
     (later) eclipse when this one is not observable from geo, and the observable
     criterion is the search's own, not recomputed here. The return flag comes back
     whole for the caller to decode: its type bits name the eclipse type here
-    (_eclipse_type), while its visibility bits stay ignored — the time match, not
-    they, decides visibility. The forward search can outrun the ephemeris files'
+    (_eclipse_type), and _solar_local reads which contacts are visible from it; the
+    time match, not the flag, decides whether the eclipse is visible at all. The
+    forward search can outrun the ephemeris files'
     covered range when an eclipse is
     not observable nearby, raising ChartError there — kept loud on purpose, so a real
     failure never reads as "not observable" — and each unobservable event costs one
@@ -918,20 +924,33 @@ def _matched_local(jd_max, geo, loc_fn, what) -> Optional[tuple]:
     return ret, tret, attr
 
 
+def _max_at(jd_max, rise, set_) -> str:
+    """Whether a local search's maximum is really the moment of rise or set: when the
+    maximum is below the horizon, the search copies that time into it exactly. The
+    flag's ECL_MAX_VISIBLE is not used, since the lunar search can set it while it
+    still returns rise or set (10 of 1708 cases at 28 made-up places, 2000-2040)."""
+    return "rise" if rise and jd_max == rise else "set" if set_ and jd_max == set_ else ""
+
+
 def _solar_local(jd_max, geo) -> Optional[EclipseLocal]:
     """EclipseLocal of a solar eclipse from `geo` (see _matched_local). tret: [1]
     first contact, [0] local max, [4] fourth contact, [2]/[3] second/third (0.0 for a
     partial), [5]/[6] sunrise/sunset during; attr: [0] magnitude (diameter fraction),
     [2] obscuration (area fraction), [6] apparent solar altitude — layout pinned on
     pyswisseph 2.10.03. The flag's type bits become ltype, which can differ from the
-    global type (a hybrid is total here while annular-total elsewhere)."""
+    global type (a hybrid is total here while annular-total elsewhere). The search
+    gives the time of a contact even when the Sun is below the horizon then, and only
+    the flag's visibility bits tell; such a contact is made 0.0 here."""
     got = _matched_local(jd_max, geo, swe.sol_eclipse_when_loc, "Searching for a visible solar eclipse")
     if got is None:
         return None
     ret, tret, attr = got
-    return EclipseLocal(tret[1], tret[0], tret[4], tret[2], tret[3],
+    first, second, third, fourth = (
+        t if ret & bit else 0.0 for t, bit in zip(tret[1:5], (
+            swe.ECL_1ST_VISIBLE, swe.ECL_2ND_VISIBLE, swe.ECL_3RD_VISIBLE, swe.ECL_4TH_VISIBLE)))
+    return EclipseLocal(first, tret[0], fourth, second, third,
                         attr[0], attr[2], attr[6], tret[5], tret[6],
-                        _eclipse_type(ret, _SOLAR_TYPES))
+                        _eclipse_type(ret, _SOLAR_TYPES), _max_at(tret[0], tret[5], tret[6]))
 
 
 def _lunar_local(jd_max, geo) -> Optional[EclipseLocal]:
@@ -949,7 +968,14 @@ def _lunar_local(jd_max, geo) -> Optional[EclipseLocal]:
     ret, tret, attr = got
     return EclipseLocal(tret[2], tret[0], tret[3], tret[4], tret[5],
                         attr[0], attr[1], attr[6], tret[8], tret[9],
-                        _eclipse_type(ret, _LUNAR_TYPES))
+                        _eclipse_type(ret, _LUNAR_TYPES), _max_at(tret[0], tret[8], tret[9]))
+
+
+def eclipse_edge(ev) -> str:
+    """What this place sees best of the eclipse `ev` when its maximum is below the horizon: "sunrise",
+    "sunset", "moonrise" or "moonset" (EclipseLocal.max_at). Empty when the maximum can be seen."""
+    at = ev.local.max_at if ev.local else ""
+    return at and ("sun" if ev.kind == "solar" else "moon") + at
 
 
 def eclipse_local(ev, geo) -> Optional[EclipseLocal]:

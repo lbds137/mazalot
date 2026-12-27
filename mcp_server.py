@@ -116,7 +116,9 @@ TOOLS = [
          "the type, the luminaries' tropical longitudes, the eclipsed body's sidereal Lahiri sign and "
          "nakshatra, the lunar phases' global times (solar rows carry nulls there), and the view from "
          "the birth place (local maximum, contacts, magnitudes and the "
-         "body's altitude) — or null there when nothing of the eclipse is observable from that place."),
+         "body's altitude; a contact below the horizon there is null; when the maximum itself is below the "
+         "horizon, max_at is 'rise' or 'set', and max, the magnitudes and the altitude are those of that "
+         "moment, else max_at is '') — or null there when nothing of the eclipse is observable from that place."),
      "inputSchema": {"$schema": _SCHEMA, "type": "object", "additionalProperties": False,
                      "required": ["datetime_utc", "lat", "lon"],
                      "properties": {"datetime_utc": _DT, "lat": _LAT, "lon": _LON, "tz": _TZ,

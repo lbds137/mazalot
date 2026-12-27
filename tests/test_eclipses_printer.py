@@ -206,3 +206,33 @@ def test_lunar_rise_and_set_mid_eclipse():
     out = eclipses.visibility(lunar_total(local=loc), UTC)
     assert "moonrise 07:15 mid-eclipse" in out
     assert "moonset 13:15 mid-eclipse" in out
+
+
+H = 1 / 24
+
+
+@pytest.mark.parametrize("rise,set_,partial,total", [
+    (0.0, 0.0, "partial 08:15–12:15", "total 09:15–11:15"),
+    (0.0, 1.5, "partial from 08:15", "total 09:15–11:15"),
+    (0.0, 0.5, "partial from 08:15", "total from 09:15"),
+    (0.0, -1.5, "partial from 08:15", "total phase below the horizon"),
+    (-0.5, 0.0, "partial until 12:15", "total until 11:15"),
+    (1.5, 0.0, "partial until 12:15", "total phase below the horizon"),
+    (-0.5, 0.5, "partial all the while", "total all the while"),
+    (1.5, -1.5, "partial 08:15–12:15", "total phase below the horizon"),   # sets, then rises again
+])
+def test_lunar_phases_are_cut_at_moonrise_and_moonset(rise, set_, partial, total):
+    loc = lunar_total().local._replace(rise=rise and JD_MAX + rise * H, set=set_ and JD_MAX + set_ * H)
+    parts = eclipses.visibility(lunar_total(local=loc), UTC).split(", ")
+    assert partial in parts and total in parts
+
+
+@pytest.mark.parametrize("kind,at,name", [("solar", "rise", "sunrise"), ("solar", "set", "sunset"),
+                                          ("lunar", "rise", "moonrise"), ("lunar", "set", "moonset")])
+def test_best_at_rise_or_set(kind, at, name):
+    row, loc = (solar_total, solar_local()) if kind == "solar" else (lunar_total, lunar_total().local)
+    ev = row(local=loc._replace(max_at=at, **{at: JD_MAX}))
+    out = eclipses.visibility(ev, UTC)
+    assert out.startswith(f"visible here: best at {name} 10:15 (the maximum is below the horizon), ")
+    assert f"at {name}" in out.split("), ", 1)[1]          # the magnitude is of that moment
+    assert "mid-eclipse" not in out and "at max" not in out

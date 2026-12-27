@@ -57,7 +57,8 @@ def eclipse_line(ev, tz):
     if ev.local is None:
         note = "not observable from the chart's place"
     else:
-        note = f"visible from the chart's place, local max {E.dt_of(ev.local.max, tz):%H:%M}"
+        best = f"best at {E.eclipse_edge(ev)}" if ev.local.max_at else "local max"
+        note = f"visible from the chart's place, {best} {E.dt_of(ev.local.max, tz):%H:%M}"
     return (f"  {E.dt_of(ev.jd, tz):%a %Y-%m-%d %H:%M}  {ev.type} {ev.kind} eclipse{pen}"
             f" — {body} in {E.SIGNS[int(sid // 30)]}; {note}")
 

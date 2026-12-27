@@ -134,3 +134,10 @@ def test_transit_lines_sort_by_time():
     assert len(lines) == 2
     assert "Saturn stations retrograde" in lines[0]   # earlier event first
     assert "Mars conj natal Sun" in lines[1]
+
+
+def test_eclipse_line_best_at_moonset(monkeypatch):
+    monkeypatch.setattr(E, "ayanamsa", lambda jd: AYAN)
+    line = year.eclipse_line(eclipse_row(local=local_view(max_at="set")), UTC)
+    assert "visible from the chart's place, best at moonset 12:00" in line
+    assert "local max" not in line
