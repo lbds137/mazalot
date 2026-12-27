@@ -418,7 +418,7 @@ def _position_full(jd, body):
         raise ChartError(
             f"{what}: the positions come from Swiss Ephemeris's built-in Moshier "
             f"ephemeris — the data files in {EPHE_PATH} are missing or incomplete. "
-            f"Run the wrapper (./transits) to fetch them, or point MAZALOT_EPHE_PATH "
+            f"./transits downloads them (transits.py alone does not); or point MAZALOT_EPHE_PATH "
             f"at a complete set."
         )
     return res

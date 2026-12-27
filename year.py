@@ -2,7 +2,7 @@
 """
 Year events report for a natal chart (Swiss Ephemeris).
 
-Run it through the wrapper beside this file:
+Start it with the script beside this file, which sets everything up on its first run:
   ./year --chart PATH [--year YYYY] [--fast] [--tz ZONE]
 The chart file is a small JSON (see examples/chart.example.json); instead of --chart you can set
 the environment variable MAZALOT_CHART to its path.
@@ -105,7 +105,7 @@ def main():
     except ValueError as e:
         sys.exit(f"--year: {e}")
     if not E.ephe_ready():
-        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./year), it fetches them.")
+        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}. Start this tool as ./year (not year.py): it downloads them. If MAZALOT_EPHE_PATH is set, the files have to be there.")
 
     moving = E.movers(args.fast)
     # The Moon only reaches `moving` under --fast, and a sidereal sign change every

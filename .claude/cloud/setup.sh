@@ -4,7 +4,7 @@
 # and fetches the Swiss Ephemeris data files into ~/.local/share/swisseph
 # (the same files, from the same place, as the ./transits and ./natal wrappers).
 # The venv uses python 3.11 on purpose: pyswisseph publishes prebuilt wheels only
-# for CPython <= 3.11, so 3.11 installs without a compiler (see requirements-dev.txt).
+# for CPython <= 3.11, so 3.11 installs without a compiler (see requirements.txt).
 # Exit 0 = venv + ephemeris ready; 1 = venv/install/ephe/import failed;
 # 2 = refused (the dev machine's hostname, or a path under the owner's home there).
 set -u
@@ -26,7 +26,7 @@ echo "curl: $(command -v curl || echo MISSING)"
 
 echo "== venv"
 # The venv uses python 3.11 on purpose: pyswisseph publishes prebuilt wheels only
-# for CPython <= 3.11, so 3.11 installs without a compiler (see requirements-dev.txt).
+# for CPython <= 3.11, so 3.11 installs without a compiler (see requirements.txt).
 # Reuse accepts 3.10-3.11 (the CI matrix legs build 3.10 venvs first; pytest 9.2
 # needs >= 3.10); anything newer, older or unprobeable is rebuilt through the same
 # create chain below (--clear wipes the stale venv without a bare rm of repo paths).

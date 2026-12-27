@@ -2,8 +2,8 @@
 """
 A natal chart in every system side by side (Swiss Ephemeris), as Markdown.
 
-Run it through the wrapper beside this file:
-  ./natal --chart PATH [--shift-minutes N] > natal-table.md
+Start it with the script beside this file, which sets everything up on its first run:
+  ./natal --chart PATH [--shift-minutes N] [--tz ZONE] > natal-table.md
 The chart file is a small JSON (see examples/chart.example.json); MAZALOT_CHART works instead of --chart.
 
 Tropical (Placidus and whole-sign houses), sidereal (Lahiri) with nakshatra, pada, lord and deity,
@@ -53,7 +53,7 @@ def main():
         except ValueError as e:
             sys.exit(f"--tz: {e}")
     if not E.ephe_ready():
-        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}: run the wrapper (./natal), it fetches them.")
+        sys.exit(f"Ephemeris files missing in {E.EPHE_PATH}. Start this tool as ./natal (not natal.py): it downloads them. If MAZALOT_EPHE_PATH is set, the files have to be there.")
 
     try:
         nc = E.natal_chart(chart)

@@ -1,7 +1,3 @@
-# Dev/test dependencies, installed into the repo venv (see .claude/cloud/setup.sh and the README).
-# pyswisseph publishes prebuilt wheels only for CPython <= 3.11; on 3.12+ it builds from source
-# and needs a C compiler, so a local 3.12+ venv needs one available (a container works).
-# The hosted test venv therefore uses python 3.11.
-pyswisseph>=2.10.3.2
+# For running the tests; installed into .venv (see CONTRIBUTING.md and .claude/cloud/setup.sh).
+-r requirements.txt
 pytest>=9.2.0
-tzdata  # zoneinfo fallback: minimal VM images can lack /usr/share/zoneinfo

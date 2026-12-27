@@ -1,0 +1,5 @@
+# What the command-line tools and the MCP server need; the start scripts install it by themselves.
+# pyswisseph has ready-made builds for Python 3.10 and 3.11, and none for 3.12 or newer: there it
+# is compiled, which needs a C compiler and the Python headers.
+pyswisseph>=2.10.3.2
+tzdata  # time zones, for systems without /usr/share/zoneinfo

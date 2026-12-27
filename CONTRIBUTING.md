@@ -1,9 +1,8 @@
-
 # Contributing to Mazalot
 
-Thanks for wanting to help. Mazalot is Vedic astrology tooling over Swiss
-Ephemeris: a natal table, a transit scanner, an eclipses report and a year
-events report, plus a browser-based orrery UI.
+Thanks for wanting to help. Mazalot is an astrology chart page that runs in the browser
+(`natal-orrery/`), and a set of command-line tools with an MCP server built on Swiss
+Ephemeris (the Python files in the root).
 
 ## The one hard rule
 
@@ -49,22 +48,42 @@ project uses it under its AGPL option. Its terms are in
 4. Keep pull requests focused: one change per pull request, with tests for new
    behavior.
 
-## Development setup
+## The command-line tools and the MCP server
 
-Requires Python 3.10 or 3.11 (3.12+ needs a C compiler to build pyswisseph
-from source).
+All calculations live in `engine.py`: every function takes a chart and returns data, prints
+nothing and keeps no state between charts. `natal.py`, `transits.py`, `eclipses.py` and `year.py`
+print from it, and `mcp_server.py` serves it. The start scripts (`transits`, which the other three
+names link to, and `mcp-server`) share their setup in `wrapper-common.sh`.
+
+To run the tests on Linux you need Python 3.10 or 3.11 (3.12 and later need a C compiler to build
+pyswisseph):
 
 ```
-python -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+./natal --chart examples/chart.example.json
 .venv/bin/python -m pytest tests/ -q
 ```
 
-The smoke-test tier needs Swiss Ephemeris data files. `bash
-.claude/cloud/setup.sh` fetches them into `~/.local/share/swisseph`. (The
-`./transits`-style wrappers assume a `tools` distrobox — see README if your
-setup differs.) Setting `MAZALOT_EPHE_REQUIRED=1` makes a missing-ephemeris
-skip fail instead of pass — this is how CI runs the suite.
+The third line downloads the ephemeris files. Without them, the tests that calculate real positions
+are skipped; with `MAZALOT_EPHE_REQUIRED=1` set, as CI does, they fail instead.
+
+The files in `docs/` describe every option and every MCP tool. `tests/test_docs.py` fails when one
+is missing there.
+
+## The chart page
+
+The page is plain JavaScript in `natal-orrery/src/`, joined into one file. After a change, rebuild
+it and commit the result; this needs Node, and no packages:
+
+```
+node natal-orrery/build.mjs
+node natal-orrery/check/cmp.js
+```
+
+The second line compares the page's positions with Swiss Ephemeris. The layout, the other checks and
+the browser tests are described in [the page's README](natal-orrery/README.md), and
+[WHERE-THINGS-GO.md](natal-orrery/WHERE-THINGS-GO.md) says where a new tool belongs.
 
 ## Reporting bugs
 

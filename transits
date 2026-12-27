@@ -1,20 +1,11 @@
 #!/usr/bin/env bash
-# Transit check / natal table / eclipses report / year events. Usage: ./transits --chart PATH [--date YYYY-MM-DD] [--days N] [--fast]   (./natal --chart PATH for the natal table, ./eclipses --chart PATH for eclipses, ./year --chart PATH [--year YYYY] for the year events report)
+# Start script for the command-line tools: ./transits, ./natal, ./eclipses and ./year (the last three
+# are symlinks to this file). Usage: ./natal --chart PATH, or any of them with --help.
 #
-# Swiss Ephemeris (pyswisseph) has no ready-made build for this machine and SteamOS has no compiler,
-# so it is compiled and run inside the `tools` distrobox. This script sets everything up the first
-# time and repairs it if a piece goes missing: the Python environment (.venv at the repo root,
-# not committed) and the ephemeris data files (~/.local/share/swisseph).
+# The first run sets everything up: see wrapper-common.sh.
 set -euo pipefail
 
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-repo="$here"
-venv="$repo/.venv"
-ephe="$HOME/.local/share/swisseph"
-uv="$HOME/.local/share/mise/shims/uv"
-box() { distrobox enter tools -- "$@"; }
-
-# The setup itself (the ephemeris files, the Python environment) is shared with ./mcp-server.
 source "$here/wrapper-common.sh"
 
-box "$venv/bin/python" "$here/$(basename "$0").py" "$@"
+exec "$venv/bin/python" "$here/$(basename "$0").py" "$@"

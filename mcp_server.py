@@ -471,8 +471,8 @@ def _call(rid, params) -> dict:
     if not E.ephe_ready():
         # no path here: the protocol channel is the client's, and the start log on stderr
         # has already told the operator where the files belong
-        return _result(rid, _text("Ephemeris files missing: run the wrapper (./mcp-server), "
-                                  "it fetches them.", True))
+        return _result(rid, _text("Ephemeris files missing: start the server as ./mcp-server, "
+                                  "which downloads them.", True))
     try:
         data = json.dumps(_TOOLS[name](arguments))
     except E.ChartError as e:
@@ -549,8 +549,8 @@ def main():
                         format="%(asctime)s %(levelname)s %(message)s")
     ready = E.ephe_ready()
     logging.info("%s %s starting: MCP %s; ephemeris %s", SERVER_NAME, VERSION, PROTOCOL_VERSION,
-                 "ready" if ready else f"MISSING in {E.EPHE_PATH}: run the wrapper (./mcp-server), "
-                                       f"it fetches them.")
+                 "ready" if ready else f"MISSING in {E.EPHE_PATH}: start the server as ./mcp-server, "
+                                       f"which downloads them.")
     try:
         for line in sys.stdin:
             if not line.strip():
