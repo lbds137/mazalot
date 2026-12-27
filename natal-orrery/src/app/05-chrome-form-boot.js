@@ -210,9 +210,11 @@ let SR = [], SA = -1;
 const $ = id => document.getElementById(id);
 // Where civil records kept the Old Style (Julian) calendar into the 19th and 20th centuries: the first day of the new one, and the time zones
 // there (dates from Wikipedia's list of adoption dates of the Gregorian calendar; Soviet Russia's for the rest of the empire).
+// Left out on purpose: Warsaw, where the Old Style came only beside the New one, if at all (not checked in a source), and the Ottoman lands outside Turkey,
+// whose calendar also numbered its years in its own way. A Julian 29 February of 1800 or 1900 cannot be typed at all, so no note helps there.
 const OLD_STYLE = [
   ['1912-11-28', 'Europe/Tirane'], ['1915-05-25', 'Europe/Vilnius'], ['1915-09-05', 'Europe/Riga'], ['1916-04-14', 'Europe/Sofia'], ['1917-03-01', 'Europe/Istanbul Asia/Istanbul Turkey'],
-  ['1918-02-14', 'Europe/Moscow Europe/Simferopol Europe/Volgograd Europe/Kirov Europe/Astrakhan Europe/Saratov Europe/Ulyanovsk Europe/Samara Europe/Minsk Europe/Chisinau Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Barnaul Asia/Tomsk Asia/Novokuznetsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Chita Asia/Yakutsk Asia/Khandyga Asia/Vladivostok Asia/Ust-Nera Asia/Magadan Asia/Sakhalin Asia/Srednekolymsk Asia/Kamchatka Asia/Anadyr Asia/Almaty Asia/Qyzylorda Asia/Qostanay Asia/Kostanay Asia/Aqtobe Asia/Aqtau Asia/Atyrau Asia/Oral Asia/Tashkent Asia/Samarkand Asia/Bishkek Asia/Dushanbe Asia/Ashgabat'],
+  ['1918-02-14', 'Europe/Moscow Europe/Simferopol Europe/Volgograd Europe/Kirov Europe/Astrakhan Europe/Saratov Europe/Ulyanovsk Europe/Samara Europe/Minsk Europe/Chisinau Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Barnaul Asia/Tomsk Asia/Novokuznetsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Chita Asia/Yakutsk Asia/Khandyga Asia/Vladivostok Asia/Ust-Nera Asia/Magadan Asia/Sakhalin Asia/Srednekolymsk Asia/Kamchatka Asia/Anadyr Asia/Almaty Asia/Qyzylorda Asia/Qostanay Asia/Aqtobe Asia/Aqtau Asia/Atyrau Asia/Oral Asia/Tashkent Asia/Samarkand Asia/Bishkek Asia/Dushanbe Asia/Ashgabat'],
   ['1918-03-01', 'Europe/Tallinn Europe/Kyiv Europe/Kiev Europe/Zaporozhye'], ['1918-05-01', 'Asia/Tbilisi Asia/Yerevan Asia/Baku'], ['1919-01-28', 'Europe/Belgrade Europe/Skopje Europe/Podgorica'], ['1919-04-14', 'Europe/Bucharest'], ['1923-03-01', 'Europe/Athens']
 ];
 // the note under the birth date, or nothing: a date copied from an Old Style record is 11 to 13 days early
