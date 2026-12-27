@@ -3,12 +3,18 @@
 // Left out of dashas.json: rows where PyJHora departs from its own stated rule for the stronger of two lords, and one where it measures combustion across 0 Aries the long way round.
 // Ayu and Varsha Narayana have no reference rows (PyJHora marks its Ayu unfinished, and seeds the other from the wrong lagna), so only their shape is checked. The three conditions that ask where a lord stands are checked on skies made for the purpose.
 // Shashtihayani is held to PyJHora for its lord only: PyJHora leaves the stars of the group already passed out of the balance, which the note to Parashara's rule (46.40-41, worked as Ashtottari) counts. Cases worked by hand stand below.
+// Karaka: PyJHora drops a karaka that stands in the lagna, and the example under Parashara 46.178 gives it twelve years. In those skies the others' years are held to PyJHora, and the sub-periods are not.
 // Usage: node check/dashas.js
 const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, '../src/jyotish/' + f), 'utf8'), { DX, DR } = new Function(src('dasha-core.js') + src('dasha-rare.js') + '; return { DX, DR };')();
 const word = q => (q.g || (q.s != null ? q.s : q.n != null ? 'n' + q.n : 'v' + q.v));
-let bad = 0, n = 0; const seen = {};
+let bad = 0, n = 0, skipped = 0; const seen = {};
 for (const [i, c] of JSON.parse(fs.readFileSync(path.join(__dirname, 'dashas.json'), 'utf8')).entries()) for (const k in c.want) {
+  if (k === 'karaka' && c.kar.some(g => DX.at(c.P, g) === DX.at(c.P, 'asc'))) { // the years alone, without those in the lagna
+    const L = DX.at(c.P, 'asc'), mine = DR.RUN.karaka(c.P, c).md, rest = mine.filter(q => DX.at(c.P, q.g) !== L).map(q => q.g + ':' + q.y.toFixed(2)).join(' '), ref = c.want[k].split(' | ')[0].split(' ').map(z => z.split(':')).map(([g, y]) => g + ':' + (+y).toFixed(2)).join(' '); n++; skipped++;
+    if (rest !== ref || mine.some(q => DX.at(c.P, q.g) === L && q.y !== 12)) { bad++; console.error('FAIL', i, k, rest, 'expected', ref); }
+    continue;
+  }
   let ok, got; n++; seen[k] = (seen[k] || 0) + 1;
   if (DX.STAR[k]) { const s = DX.starStart(k, c.P.moon), [g, y] = DX.STAR[k].L[s.i], [wg, wy] = c.want[k].split(' '); got = `${g} ${(s.gone * y).toFixed(2)}`; ok = g === wg && (k === 'shashtihayani' || Math.abs(s.gone * y - wy) < 0.03); }
   else if (DR.RUN[k]) {
@@ -43,9 +49,15 @@ say('Chaturashiti, Taurus rising, Saturn in the 10th, Rahu elsewhere', DX.COND.c
 say('Chaturashiti, Taurus rising, Rahu in the 10th, Saturn elsewhere', DX.COND.chaturashiti(sky({ asc: 1, saturn: 9, node_true: 10 })).ok, false);
 say('Dwisaptati, Leo rising, Saturn in the lagna', DX.COND.dwisaptati(sky({ asc: 4, sun: 0, saturn: 4, node_true: 1 })).ok, true);
 say('Dwisaptati, Leo rising, Rahu in the lagna', DX.COND.dwisaptati(sky({ asc: 4, sun: 0, saturn: 1, node_true: 4 })).ok, false);
-// Karaka: a soul planet in the lagna is passed over, and all of them there leave nothing to run
+// Karaka: one in the lagna has twelve years, as the others have the signs counted to them
 const kar = ['saturn', 'mars', 'venus', 'jupiter', 'mercury', 'sun', 'moon'];
-say('Karaka begins from the first with years', DR.RUN.karaka(sky({ asc: 5, saturn: 5, mars: 7 }), { kar }).by, 'mars');
-say('Karaka with every karaka in the lagna', typeof DR.RUN.karaka(sky({}), { kar }).why, 'string');
+const ky = o => DR.RUN.karaka(sky(o), { kar }).md.map(q => q.g + ':' + q.y).join(' ');
+say('Karaka, the soul planet in the lagna', ky({ asc: 5, saturn: 5, mars: 7 }), 'saturn:12 mars:2 venus:7 jupiter:7 mercury:7 sun:7 moon:7');
+say('Karaka, every one in the lagna', ky({}), kar.map(g => g + ':12').join(' '));
+say('Karaka rows tried', seen.karaka + skipped, 40);
+// Kalachakra (Parashara 46.56-65): the star groups repeat every six stars, so Revati, the 27th, goes with Ashwini
+const kc = src('kalachakra.js'), at = kc.indexOf('const kcNext'); if (at < 0) throw new Error('kalachakra.js: no "const kcNext" to cut the source at');
+const kcGroup = new Function(kc.slice(0, at) + '; return kcGroup;')();
+say('Kalachakra star groups', [...Array(27).keys()].map(kcGroup).join(''), '010233'.repeat(4) + '010');
 if (Object.keys(seen).length !== 47) { bad++; console.error('FAIL', 'only', Object.keys(seen).length, 'systems tried'); }
 console.log(bad ? bad + ' failed' : `dashas: ${n} sequences in 49 systems agree`); process.exit(bad ? 1 : 0);

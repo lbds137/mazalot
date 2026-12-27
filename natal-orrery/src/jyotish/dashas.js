@@ -37,7 +37,7 @@ const DX_PLANET = {
   moola: ['Moola', 'the root: what was carried into this birth', 'It begins from the strongest graha in a kendra from the lagna, the Moon or the Sun, then runs through the kendras, the houses after them, and the last four. Years come from the Vimshottari years, less the count to each graha\'s moolatrikona; a second round gives the rest.'],
   tara: ['Tara', 'the Vimshottari years, begun from a kendra', 'It begins from the strongest graha in the kendras of the lagna, and runs in the order Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, Ketu.'],
   naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows. Only the sub-periods differ from chart to chart.'],
-  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it. One in the lagna itself gets none and is passed over.'],
+  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it. One in the lagna itself has twelve.'],
   atmakendradi: ['Atmakaraka Kendradi', 'the soul planet\'s course, told by grahas', 'It begins from the stronger of the soul planet\'s sign and the 7th from it: the grahas in its kendras, then those in the houses after them, then the last four. Ketu takes no part.'],
   kaala: ['Kaala', 'Kala, time itself: how far the Sun stood from the lagna', 'The part of the day at birth splits 120 years into two rounds. In each, the nine grahas take shares of one to nine, the Sun least and Ketu most.'],
   buddhigati: ['Buddhi Gati', 'the course of the understanding', 'It begins from the 4th house and takes the grahas as they stand from there, the most advanced in each sign first. A second round gives each what is left of twelve.'],
@@ -63,6 +63,25 @@ const DX_RARE = {
 const DX_YEAR = {
   patyayini: ['Patyayini', 'the Tajika periods of the year', 'The seven grahas and the lagna of the year\'s chart, by degree in sign; each takes the gap between itself and the one before.'],
   varshanarayana: ['Varsha Narayana', 'the Narayana dasha of one year', 'It begins from the stronger of the Muntha\'s sign and the 7th from it, in the chart of the year. Three days stand for each year of the count.']
+};
+// where a dasha departs from the text it is named after, or rests on no text that was found; shown under its own heading
+const DX_NODES = 'Rahu counts as exalted in both Taurus and Gemini, and the two nodes are left out as lords when the sight and parity of two signs are weighed. Rao\'s book does otherwise.', DX_PORT = 'Rule known only from the program it was ported from, PyJHora. No text that gives it was found, which does not prove there is none.';
+const DX_NOTE = {
+  narayana: DX_NODES, lagnakendradi: DX_NODES, yogardha: DX_NODES, padanadhamsa: DX_NODES,
+  sudasa: 'Each group of four starts from its strongest sign, as in PyJHora. Rao\'s book starts from the sign of the Shri lagna itself, so its dates differ.',
+  shoola: 'This is the nine-year form, as in Rao\'s book. The Shula dasha of Parashara, with 7, 8 and 9 years, is called Niryana Shoola here.',
+  niryana: 'The second round, after the first 96 years, is the program\'s addition. Neither Parashara nor Rao gives it.',
+  sthira: 'The signs always run forward here. Parashara runs them backward from an even sign.',
+  navamsha: 'It rests on one school\'s rule, and only summaries of the texts were seen.',
+  karakakendradi: 'The order of the signs is PyJHora\'s. The translation of Parashara that was compared gives another.',
+  mandooka: 'The years here are counted to the lord of the sign. Parashara gives 7, 8 and 9 years.',
+  varnada: 'All years are counted from one Varnada lagna, so the sign it stands in gets no period.',
+  karaka: 'A karaka in the lagna has twelve years, as in the worked example of the translation. PyJHora leaves it out.',
+  atmakendradi: 'Ketu is left out, as in PyJHora. The example in the translation of Parashara counts both nodes.',
+  lagnamsaka: 'Where it begins and how long the signs last are PyJHora\'s choices. Sanjay Rath begins from the navamsha lagna itself.',
+  panchasvara: 'Parashara takes the first vowel from the first letter of the person\'s name, not from the Moon\'s star.',
+  ashtakavarga: 'Parashara uses this name for dashas that measure the length of life. ' + DX_PORT,
+  ...Object.fromEntries(['brahma', 'paryaya', 'buddhigati', 'tithiyogini', 'yogavimshottari', 'karanachaturashiti', 'rashiyanka', 'chaturvidha', 'rashmi', 'saptarishi'].map(k => [k, DX_PORT]))
 };
 const DX_UTTARA = [['lagna', 'Lagna'], ['kendra', 'Strongest kendra'], ['trikona', 'Strongest trine'], ['dasha', 'Strongest sign']], DX_SVARA = [['A', 'Akasha, space'], ['I', 'Agni, fire'], ['U', 'Prithvi, earth'], ['E', 'Vayu, air'], ['O', 'Jala, water']];
 const dxInfo = k => DX_STAR[k] || DX_SIGN[k] || DX_PLANET[k] || DX_RARE[k] || DX_YEAR[k];
@@ -150,6 +169,7 @@ function dashasPane() {
     h += `<h4>${esc(dxInfo(sel)[0])}</h4>`;
     if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
     else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${esc(dxInfo(sel)[2])}</p>`;
+    if (DX_NOTE[sel]) h += `<p class="small"><b>About the source.</b> ${esc(DX_NOTE[sel])}</p>`;
     if (sel === 'chaturvidha') h += v5Chips('dxUttara', DX_UTTARA, 'Begin from');
     if (sel === 'rashiyanka') { const l = RULER[v5Lag()], ok = DX.DIG[l][v5Sgn(l)] >= 3; h += `<p>${esc(nm(l))}, lord of the lagna, is in ${SIGNS[v5Sgn(l)]}: ${ok ? tag('strong', 'm') + ' the condition is met.' : tag('not strong', '') + ' the condition is not met, so read it for study only.'}</p>`; }
     if (sel === 'ayu') h += `<p class="note" role="note"><b>A traditional calculation, not a prediction.</b> The years are Ayurdaya\'s arithmetic. They say nothing about any real lifespan, so the last period is left open.</p>`;

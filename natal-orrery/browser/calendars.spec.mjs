@@ -89,7 +89,7 @@ test('zodiacal releasing: with both lots in one sign, Spirit starts one sign on,
     T.TM.zrLot = lot; T.TM.zrYear = 360; const b = +T.BIRTH.date, day = 864e5; T.S.date = new Date(b + 10 * day);
     const d = document.createElement('div'); d.innerHTML = T.zrPane(); const row = [...d.querySelector('table').rows].find(r => r.cells[0].tagName === 'TD'), first = T.timeLordRows(new Date(b), new Date(b + day)).zr[0];
     return { lead: d.querySelector('.lead').textContent.split(' Now:')[0], panel: row.cells[0].textContent, peak: row.cells[3].textContent, line: first.t, linePeak: first.peak, days: (first.end - first.start) / day }; }, lot); };
-  // 13:15 UT: Fortune 303.6° and Spirit 309.9°, both in Aquarius; Pisces rules 12 years of 360 days, Aquarius 30
+  // 13:15 UT, a day chart (the Sun rose at about 13:07): Fortune 303.6° and Spirit 309.9°, both in Aquarius; Pisces rules 12 years of 360 days, Aquarius 30
   expect(await at('13:15', 'spirit')).toEqual({ lead: 'From the Lot of Spirit in Aquarius. The Lot of Fortune is in Aquarius too, so the periods start from the next sign, Pisces.', panel: 'Pisces (Jupiter)', peak: '', line: 'Pisces', linePeak: false, days: 4320 });
   expect(await at('13:15', 'fortune')).toEqual({ lead: 'From the Lot of Fortune in Aquarius.', panel: 'Aquarius (Saturn)', peak: 'peak (Fortune\'s sign)', line: 'Aquarius', linePeak: true, days: 10800 });
   // an hour later Spirit has moved into Pisces by itself, and nothing is added

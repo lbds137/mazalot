@@ -1,9 +1,10 @@
 ---
 id: TASK-61
 title: 'natal-orrery: say where a dasha or table differs from the text it names'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T07:39:33Z'
+updated_date: '2026-12-27T13:52:44Z'
 labels:
   - natal-orrery
   - accuracy
@@ -40,8 +41,14 @@ Put each line at the dasha it belongs to, not in the shared paragraph.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Kalachakra is fixed or labelled
-- [ ] #2 Sudasa is fixed or labelled
-- [ ] #3 Karaka is fixed or labelled
-- [ ] #4 Each of the other items has its line on the panel it belongs to
+- [x] #1 Kalachakra is fixed or labelled
+- [x] #2 Sudasa is fixed or labelled
+- [x] #3 Karaka is fixed or labelled
+- [x] #4 Each of the other items has its line on the panel it belongs to
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Fixed: Kalachakra (Revati with Ashwini's group, as in both copies of Parashara) and Karaka (twelve years in the lagna, as in the translation's example). Labelled: Sudasa, because only a summary of the book's rule was at hand. The other dashas have their line in DX_NOTE (src/jyotish/dashas.js), shown on their own entry; Shadbala, Ashtakavarga, Varshaphal and the lots have it in their method text. The Brennan line for profections is dropped, since nobody here opened the book.
+<!-- SECTION:NOTES:END -->

@@ -1,9 +1,10 @@
 ---
 id: TASK-60
 title: 'natal-orrery: Chara dasha, settle the added year and the two lords'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T07:39:32Z'
+updated_date: '2026-12-27T13:52:44Z'
 labels:
   - natal-orrery
   - accuracy
@@ -20,6 +21,12 @@ Two separate points. (1) The page adds a year for an exalted lord and takes one 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Point 1 is decided from the book, or the credit is reworded
-- [ ] #2 Point 2 is aligned, or the panel says how it differs from More dashas
+- [x] #1 Point 1 is decided from the book, or the credit is reworded
+- [x] #2 Point 2 is aligned, or the panel says how it differs from More dashas
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Point 1: credit reworded. In a February 2005 post (jyotish-blog.blogspot.com/2005/02/chara-dasa-lords-of-aq-and-sc-re.html) the author of Jagannatha Hora writes that Sri KN Rao ignores the year for exaltation, and calls the form with it Parashara's. The book by K. N. Rao was not opened, so it is no longer listed as a source. Point 2: the panel now says that in More dashas a lord standing in the sign gives way to the other one, and that a sign can have another length there. The rule itself is unchanged: coLordPick also feeds Your layer.
+<!-- SECTION:NOTES:END -->

@@ -865,3 +865,17 @@ test('the synastry table shows every aspect, the first 45 at once, and the natal
     return { all: b.querySelectorAll('tbody tr').length, folded: b.querySelectorAll('details tbody tr').length, says: b.querySelector('summary').textContent, want: L.aspects.length, natal: (() => { T.S.layer = 'tropical'; return box(T.aspectsPane(T.layer()), /Natal aspects/).textContent; })() }; });
   expect(got.want, 'the invented pair passes the old limit').toBeGreaterThan(45); expect(got.all).toBe(got.want); expect(got.folded).toBe(got.want - 45); expect(got.says).toBe(`${got.want - 45} more, with wider orbs`); expect(got.natal).toContain('Left out: the South Node');
 });
+
+test('a dasha that departs from its text says so on its own entry, and Revati opens the Kalachakra with Ashwini\'s stars', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const got = await page.evaluate(() => {
+    const d = document.createElement('div'), show = h => { d.innerHTML = h; return d.textContent; }, note = k => { T.V5.dxSel = k; const t = show(T.JY_EXTRA.dashas()); return (t.match(/About the source\. (.*?)(?=Here it begins|Begin from|By the arc|Now:|The chosen date|For the year|$)/s) || [])[1] || ''; };
+    const out = { sudasa: note('sudasa'), karaka: note('karaka'), saptarishi: note('saptarishi'), drig: note('drig') };
+    out.ported = ['paryaya', 'brahma', 'ashtakavarga', 'buddhigati', 'tithiyogini', 'yogavimshottari', 'karanachaturashiti', 'rashiyanka', 'chaturvidha', 'rashmi', 'saptarishi'].filter(k => !note(k).includes('Rule known only from the program it was ported from'));
+    out.differs = ['narayana', 'lagnakendradi', 'yogardha', 'padanadhamsa', 'shoola', 'niryana', 'sthira', 'navamsha', 'karakakendradi', 'mandooka', 'varnada', 'atmakendradi', 'lagnamsaka', 'panchasvara'].filter(k => note(k).length < 40);
+    out.kala = show(T.JY_EXTRA.kalachakra()); T.V5.tgroup = 'periods'; out.chara = show(T.timingPane(T.layer())); return out;
+  });
+  expect(got.sudasa).toContain('Rao\'s book starts from the sign of the Shri lagna itself'); expect(got.karaka).toContain('twelve years'); expect(got.drig).toBe('');
+  expect(got.ported).toEqual([]); expect(got.differs).toEqual([]);
+  expect(got.kala).toContain('Purva Bhadrapada, Revati)'); expect(got.chara).toContain('K. N. Rao\'s form leaves that year out'); expect(got.chara).toContain('a lord standing in the sign itself gives way');
+});
