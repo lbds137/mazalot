@@ -18,7 +18,12 @@ ordinal: 55000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Open review-lows card for natal-orrery. New review lows for this area land here and fold into the next PR touching their files.
 
-Both items left depend on how the wheel is laid out, so they wait for the layout decision (design review, 2026-12-27):
+From PR #178, for the next PR that touches these files:
+- `.claude/cloud/setup.sh:94`: a comment that `--retry-all-errors` needs curl 7.71 or newer; an older curl fails with an unknown option, which the script reports as a failed download.
+- `spreadLine` in `natal-orrery/src/jyotish/your-layer.js`: say in its comment that it assumes the names fit between `lo` and `hi` (true up to 22 names; the Gandanta lines have about 15 points at most).
+- `spreadLine`: a direct test of its edge cases (held at `lo` and at `hi`, a chain that merges more than once, equal positions).
+
+Two items depend on how the wheel is laid out, so they wait for the layout decision (design review, 2026-12-27):
 - Wheel tab stops: each glyph on the SVG wheel is its own Tab stop (merged clusters count as one, pinned by "each glyph on the wheel is one Tab stop" in `natal-orrery/browser/behaviour.spec.mjs`). Consider one Tab stop for the wheel, with the arrow keys moving inside it.
 - Star-name click targets (`starLabels` and `starsRing` in `03-wheel-diamond-3d.js`): measured with the example chart, most round targets are 16 px wide at 1440 px and 8 px at 390 px, and the nearest two names (Spica, Arcturus) are 12 and 6 px apart. 24 px targets do not fit without moving the names, so more padding alone does not solve it.
 <!-- SECTION:DESCRIPTION:END -->
