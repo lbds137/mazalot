@@ -1,5 +1,6 @@
 """Clock history before 1970 that the tz database leaves out by default (engine.OLD_ZONES). The expected values are what
-zdump prints for each zone compiled from the file backzone of tz 2026f, not what old-zones.json holds. Made-up dates."""
+zdump prints for each zone compiled from the file backzone of tz 2026f, not what old-zones.json holds. A second
+name, such as Iceland, goes by the zone in backzone's own Link line. Made-up dates."""
 
 from datetime import datetime, timedelta, timezone
 

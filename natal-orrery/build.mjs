@@ -38,8 +38,8 @@ function packedTables() {
 }
 
 const html = readFileSync(join(src, 'index.html'), 'utf8')
-  .replace(/\{\{include:([^}]+)\}\}/g, (_, p) => { const text = readFileSync(join(src, p), 'utf8'); return p.endsWith('.js') && !p.startsWith('engine/') ? withoutComments(text) : text; })
-  .replace('{{tables}}', packedTables);
+  .replace('{{tables}}', packedTables) // before the includes, so that the marker is the one in index.html
+  .replace(/\{\{include:([^}]+)\}\}/g, (_, p) => { const text = readFileSync(join(src, p), 'utf8'); return p.endsWith('.js') && !p.startsWith('engine/') ? withoutComments(text) : text; });
 if (html.includes('{{include:') || html.includes('{{tables}}')) throw new Error('An include was not resolved.');
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);

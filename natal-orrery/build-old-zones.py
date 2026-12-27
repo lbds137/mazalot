@@ -30,8 +30,10 @@ START = -10**12  # stands for "always": zic opens some files with a transition f
 
 
 def with_backzone(main, backzone, listed):
-    """The tz source with the zones of backzone that zone.tab lists, one or more a country, and their second names, as
-    PACKRATLIST=zone.tab does in the tz Makefile. backzone holds others too, such as America/Rainy_River and Asia/Harbin,
+    """The tz source with the zones of backzone that zone.tab lists, one or more a country, and their second names. The
+    tz Makefile makes the same choice of zones with PACKRATLIST=zone.tab, but in 2026f it leaves the second names with the
+    merged zone: Iceland stays with Africa/Abidjan, although backzone has "Link Atlantic/Reykjavik Iceland". Here such a
+    line is followed. backzone holds other zones too, such as America/Rainy_River and Asia/Harbin,
     which the maintainers dropped because they doubt the data; those stay merged."""
     kept, own, inside = [], set(), True
     for line in re.sub(r'^#PACKRATLIST\s+zone\.tab\s+', '', backzone, flags=re.MULTILINE).split('\n'):

@@ -5,10 +5,12 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const file = process.argv[2] || path.join(__dirname, '..', 'dist', 'Natal_Orrery.html');
 const built = fs.readFileSync(file, 'utf8');
 // The tables of src/data/ are packed in the page (build.mjs). Their text is read after the page's, so a check that something is absent covers them too.
-const packed = (/JSON\.parse\(unpackText\(`([^`]*)`\)\)/.exec(built) || [])[1] || '', tablesText = packed && require('zlib').inflateRawSync(Buffer.from(packed, 'base64')).toString('utf8');
+const packed = (/JSON\.parse\(unpackText\(`([^`]*)`\)\)/.exec(built) || [])[1] || '';
+let tablesText = '', damage = ''; try { tablesText = require('zlib').inflateRawSync(Buffer.from(packed, 'base64')).toString('utf8'); } catch (e) { damage = e.message; }
 const page = built + tablesText;
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
+check('the packed tables can be unpacked', !!tablesText, damage);
 
 // Window from a match to the end of its tag or attribute string (the same rule the plain orrery's check used): the scan
 // skips ${...} interpolations by brace depth and stops at the first '>' or backtick outside one.
@@ -162,7 +164,8 @@ if (own) {
   check('the packed town list unpacks to whole towns', cols.length === 8 && !off.length && whole && D.n > 20000 && at('London', 'Europe/London', 51.51, -0.13) && at('Shanghai', 'Asia/Shanghai', 31.22, 121.46) && at('Владимир', 'Europe/Moscow', 56.14, 40.4) && at('Quito', 'America/Guayaquil', -0.23, -78.52), `${D.n} towns` + (off.length ? ', differs from zlib: ' + off.join(', ') : ''));
   // the same reader unpacks the tables of src/data/ when the page opens; build.mjs holds the packed file to its sources
   let names = []; try { names = Object.keys(JSON.parse(tablesText)); } catch (e) { /* the check below fails */ }
-  check('the packed tables unpack to the text that zlib gives', names.length === 8 && box.window.text(packed) === tablesText, names.join(', '));
+  const taken = ((/const \{([^}]*)\} = JSON\.parse\(unpackText\(/.exec(built) || [])[1] || '').split(',').map(n => n.split(':')[0].trim()); // the names the page takes out of the packed text
+  check('the packed tables unpack to the text that zlib gives, and the page takes out each of them', names.length > 0 && names.join() === taken.join() && box.window.text(packed) === tablesText, names.join(', '));
 }
 // A time shown in a zone goes through inZone (app/time.js), which knows the history that browsers leave out. validZone only asks whether a name exists.
 { const direct = [...page.matchAll(/timeZone: (?!'UTC')[^,}]+/g)].map(m => m[0]); check('no code hands a zone to Intl past inZone', direct.length === 1 && page.includes('function validZone(tz) { try { new Intl.DateTimeFormat(\'en-US\', { timeZone: tz })'), direct.join(' | ')); }

@@ -23,7 +23,7 @@ for (const [label, y, mo, d, h, mi, tz, want] of cases) {
   check(label, got === want, got === want ? '' : 'got ' + got + ', want ' + want);
 }
 // Births before 1970 in zones that the tz database merged with another country's. The expected values are the UTC moments that zdump
-// gives for the zone compiled from the file backzone of tz 2026f, not from old-zones.json; the comment gives backzone's offset.
+// gives for the zone compiled from the file backzone of tz 2026f, not from old-zones.json. A second name, such as Iceland, goes by the zone in backzone's own Link line.
 const lost = [
   ['Stockholm, July 1943', 1943, 7, 1, 12, 0, 'Europe/Stockholm', '1943-07-01T11:00:00.000Z', 'UTC+1'], // no summer time; Berlin had it
   ['Oslo, July 1962', 1962, 7, 1, 12, 0, 'Europe/Oslo', '1962-07-01T10:00:00.000Z', 'UTC+2'], // summer time; Berlin had none
