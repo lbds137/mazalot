@@ -1,5 +1,5 @@
 // The text of every tab, section, chart style and layer against what it is drawn on, from the colours the browser computes (WCAG AA).
-import { test, expect, openChart, lowText } from './helpers.mjs';
+import { test, expect, openChart, openCtl, lowText } from './helpers.mjs';
 test.beforeEach(({}, ti) => test.skip(ti.project.name !== 'desktop', 'the colours are the same at every size'));
 for (const theme of ['dark', 'light']) test(`all text meets AA contrast in the ${theme} theme, in every section`, async ({ page }) => {
   test.setTimeout(180000);
@@ -23,6 +23,7 @@ for (const theme of ['dark', 'light']) test(`all text meets AA contrast in the $
   const views = await all('[data-view]', 'data-view'); expect(views.length).toBeGreaterThan(2);
   for (const v of views) { await press(`[data-view="${v}"]`); await look(`view ${v}`); }
   await press('[data-view="wheel"]');
+  await openCtl(page, 'layer');
   const layers = await all('[data-layer]', 'data-layer'); expect(layers.length).toBeGreaterThan(7);
   for (const l of layers) { await press(`[data-layer="${l}"]`); await look(`layer ${l}`); }
   await press('[data-layer="tropical"]'); // the cards of a planet, a house, a nakshatra and a mansion

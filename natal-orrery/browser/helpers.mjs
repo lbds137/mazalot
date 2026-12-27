@@ -13,14 +13,17 @@ export { expect };
 export const test = base.extend({ page: async ({ page }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route(/^https?:/, r => r.abort()); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
 // a browser that has used the page before (any saved natal-orrery.* key) starts in Advanced
 export const knownVisitor = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.theme') === null) localStorage.setItem('natal-orrery.theme', '"dark"'); });
-// controls: the fold above the wheel on a phone. The tests open it first, so they reach its switches; a new visitor finds it closed.
-export const controlsOpen = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.controls') === null) localStorage.setItem('natal-orrery.controls', 'true'); });
+// controls: one of the three buttons over the wheel has its panel open. The tests start with Display open; a new visitor finds all three closed.
+export const controlsOpen = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.controls') === null) localStorage.setItem('natal-orrery.controls', '"display"'); });
 export async function openChart(page, { advanced = true, controls = true } = {}) {
   if (advanced) await knownVisitor(page); if (controls && advanced) await controlsOpen(page);
   await page.goto(PAGE); await page.locator('#impfile').setInputFiles(EXAMPLE);
   await expect(page.locator('.msgbar')).toContainText('Imported');
 }
 export const isPhone = page => page.viewportSize().width <= 640;
+// opens the panel of one of the buttons over the wheel: layer, date or display
+export const openCtl = async (page, name) => { const b = page.locator(`[data-ctltoggle=${name}]`); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); await expect(b).toHaveAttribute('aria-expanded', 'true'); };
+export const setDate = async (page, day) => { await openCtl(page, 'date'); await page.locator('#dt').fill(day); await page.locator('#dt').dispatchEvent('change'); };
 
 // Layout faults on the page as it stands. Runs inside the browser.
 export const faults = page => page.evaluate(phone => {

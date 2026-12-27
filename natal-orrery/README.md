@@ -13,9 +13,19 @@ Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
 - **Solar return.** The year box runs from the birth year to the birth year plus 100.
 - **Colour theme.** Dark, Light or System, kept in the browser; the default is Dark.
 
+### The three buttons over the wheel
+
+Layer, Date and Display sit at the top of the wheel's frame at every screen size. Each says what it is set to and opens its panel, one at a time (`src/app/wheel-buttons.js`; the open one is saved as `natal-orrery.controls`).
+
+- **Layer:** the chart that is drawn, and the trial birth time. While a trial time is set, the button says so.
+- **Date:** the date, the place and, on a timing layer, the time slider.
+- **Display:** the threads, "Overlays: N on" (All points in Simple) and the Legend.
+
+A year or a partner that a layer needs stays beside the buttons. On a screen wider than a phone, the wheel is sized so that all of it is on the first screen. Where a new tool belongs is in [WHERE-THINGS-GO.md](WHERE-THINGS-GO.md).
+
 ### On a phone (640 px wide or narrower)
 
-The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export Full, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". The date, the place, the thread toggles ("Threads: N on"), "Overlays: N on" (Advanced) and the Legend fold into one line above the wheel that says what they are set to (`src/app/phone-fold.js`; open or closed is saved as `natal-orrery.controls`). A year or a partner that a layer needs stays outside the fold. Wide diagrams scroll sideways inside their own box; the page itself never does.
+The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export Full, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". Wide diagrams scroll sideways inside their own box; the page itself never does.
 
 ### Simple and Advanced
 

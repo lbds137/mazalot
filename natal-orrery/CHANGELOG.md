@@ -2,6 +2,13 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Three buttons over the wheel, Layer, Date and Display, take the place of the rows of controls above it. Each says what it is set to and opens its panel, one at a time, on every screen size. Nothing was removed.
+- The wheel starts higher and, on a computer or a tablet, all of it is on the first screen.
+- A trial birth time shows on the Layer button, so it cannot be forgotten behind a closed panel.
+- New page for contributors: where a new tool goes (`WHERE-THINGS-GO.md`).
+
 ## 1.18.0
 
 - Sidereal places are free of nutation, the small nodding of the Earth's axis. They were up to 33″ off, so the Vedic year chart started 5 minutes off in the middle case and up to 14, and about one year chart in twenty had the wrong rising sign; the example chart's 2026 year now has Aries rising, not Pisces. Vimshottari dates can move by up to a few days. The mean node, mean Lilith and the fixed stars now include nutation in the tropical zodiac, as the planets already did.

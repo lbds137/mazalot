@@ -1,4 +1,4 @@
-import { test, expect, openChart, openInside, knownVisitor, isPhone, PAGE, FILE, EXAMPLE, faults } from './helpers.mjs';
+import { test, expect, openChart, openInside, knownVisitor, isPhone, openCtl, setDate, PAGE, FILE, EXAMPLE, faults } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
@@ -10,11 +10,11 @@ const importChart = async (page, chart) => {
 };
 
 // phones pick the layer from a list, wider screens with buttons
-const toTransits = page => isPhone(page) ? page.locator('#layersel').selectOption('transits') : page.locator('[data-layer=transits]').first().click();
+const toTransits = async page => { await openCtl(page, 'layer'); await (isPhone(page) ? page.locator('#layersel').selectOption('transits') : page.locator('[data-layer=transits]').first().click()); };
 
 test('a new visitor starts in Simple and stays there', async ({ page }) => {
   await page.goto(PAGE); expect(await advancedOn(page)).toBe(false); await page.reload(); expect(await advancedOn(page)).toBe(false);
-  await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.tabs [data-tab=guide]')).toBeVisible(); if (isPhone(page)) await page.locator('[data-ctltoggle]').click(); await expect(page.locator('[data-ovtoggle]')).toHaveCount(0); await expect(page.locator('#allbtn')).toBeVisible();
+  await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.tabs [data-tab=guide]')).toBeVisible(); await openCtl(page, 'display'); await expect(page.locator('[data-ovtoggle]')).toHaveCount(0); await expect(page.locator('#allbtn')).toBeVisible();
 });
 
 test('a browser that has used the page before stays in Advanced', async ({ page }) => {
@@ -57,7 +57,7 @@ test('overlays switch on and off, count, and keep the panel open', async ({ page
 });
 
 test('a divisional chart is picked from a list', async ({ page }) => {
-  await openChart(page); const s = page.locator(isPhone(page) ? '#layersel' : '#varsel');
+  await openChart(page); await openCtl(page, 'layer'); const s = page.locator(isPhone(page) ? '#layersel' : '#varsel');
   await s.selectOption('D9'); await expect(s).toHaveValue('D9'); await expect(s).toBeFocused();
 });
 
@@ -187,7 +187,7 @@ test('the keyboard hint describes the table rows and stays out of the reading or
 
 test('names of planets that stand together at a gandanta knot do not lie on each other', async ({ page }) => {
   await openChart(page); await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=knots]').click();
-  await page.locator('#dt').fill('2026-12-27T02:00'); await page.locator('#dt').dispatchEvent('change'); // the Moon passes Ketu
+  await setDate(page, '2026-12-27T02:00'); // the Moon passes Ketu
   const names = page.locator('.pane svg[aria-label="The three gandanta knots"] .trc'); await expect(names.filter({ hasText: 'Mo' })).toHaveCount(1); await expect(names.filter({ hasText: 'Ke' })).toHaveCount(1);
   expect(await faults(page)).toEqual([]);
 });
@@ -244,7 +244,7 @@ test('focus stays in the same table when a render adds an earlier table with the
 });
 
 test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys move between them', async ({ page }) => {
-  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=slow]').click(); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=slow]').click(); await openCtl(page, 'date'); const marks = page.locator('.ephmark'), stop = page.locator('.ephmark[tabindex="0"]');
   await expect(stop).toHaveCount(1); const n = await marks.count(); expect(n).toBeGreaterThan(10);
   // Tab lands on the mark nearest the date in the controls, here a day in the middle of the span
   const days = await marks.evaluateAll(l => l.map(m => +m.dataset.ephdate)), mid = days[Math.floor(n / 2)]; await marks.nth(Math.floor(n / 2)).click(); if (isPhone(page)) await page.locator('[data-stepsmore]').click(); await page.locator('[data-tstep="1"]').first().click();
@@ -259,7 +259,7 @@ test('the marks on the graphical ephemeris are one Tab stop, and the arrow keys 
 });
 
 test('the 3D motion runs at the chosen speed, and the date under the chart follows it', async ({ page }) => {
-  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await openCtl(page, 'date'); await page.locator('[data-view=orrery3d]').click();
   const speed = page.locator('#speed3d'), play = page.locator('[data-act=play3d]'), cap = page.locator('#layercap');
   const sample = () => page.evaluate(() => [Date.parse(document.getElementById('dt').value) / 864e5, performance.now()]);
   // sync on the first #dt update after starting motion, then measure days per real second before pausing
@@ -290,7 +290,7 @@ test('in the geocentric 3D view the asteroids sit between Mars and Jupiter, and 
   await watchCanvas(page); await topDown3d(page);
   // Chiron, 1181 Lilith and 100 Hekate at their farthest from the plane (7.6 degrees south, 9.7 and 9.6 north)
   for (const day of ['1992-01-15T12:00', '2047-09-23T12:00', '1976-05-08T12:00']) {
-    await page.locator('#dt').fill(day); await page.locator('#dt').dispatchEvent('change');
+    await setDate(page, day);
     const [mars, jupiter, saturn, uranus, chiron, ...belt] = await fromEarth(page, ['♂', '♃', '♄', '♅', '⚷', 'Li', 'Ka', 'He']);
     for (const d of belt) { expect(d, `${day}: outside Mars`).toBeGreaterThan(mars); expect(d, `${day}: inside Jupiter`).toBeLessThan(jupiter); }
     expect(chiron, `${day}: outside Saturn`).toBeGreaterThan(saturn); expect(chiron, `${day}: inside Uranus`).toBeLessThan(uranus);
@@ -299,7 +299,8 @@ test('in the geocentric 3D view the asteroids sit between Mars and Jupiter, and 
 const topDown3d = async page => {
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await toTransits(page); await page.locator('[data-view=orrery3d]').click();
   const helio = page.locator('[data-act=helio3d]'); if (await helio.textContent() === 'Heliocentric') await helio.click();
-  const box = await page.locator('#sky3d').boundingBox(), x = box.x + box.width / 2, y = box.y + 20; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + box.height - 40, { steps: 6 }); await page.mouse.up();
+  const sky = page.locator('#sky3d'); await sky.evaluate(e => e.scrollIntoView({ block: 'center' })); // the mouse only reaches what is on the screen
+  const box = await sky.boundingBox(), x = box.x + box.width / 2, y = box.y + 20; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + box.height - 40, { steps: 6 }); await page.mouse.up();
 };
 const fromEarth = (page, glyphs) => page.evaluate(glyphs => { const c = document.getElementById('sky3d'), cx = c.clientWidth / 2, cy = c.clientHeight * 0.51; return glyphs.map(g => Math.hypot(window.drawn[g][0] - cx, window.drawn[g][1] - cy)); }, glyphs);
 
@@ -307,7 +308,7 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
   await watchCanvas(page); await topDown3d(page);
   // Pluto far north, on the plane, and far south of it
   for (const day of ['1987-01-01T12:00', '2018-10-01T12:00', '2080-09-13T12:00']) {
-    await page.locator('#dt').fill(day); await page.locator('#dt').dispatchEvent('change');
+    await setDate(page, day);
     const far = await fromEarth(page, [...'☽☿♀☉♂♃♄♅♆♇']);
     for (let i = 1; i < far.length; i++) expect(far[i], `${day}: planet ${i} is outside planet ${i - 1} (${far.map(Math.round)})`).toBeGreaterThan(far[i - 1]);
   }
@@ -316,7 +317,7 @@ test('in the geocentric 3D view every planet sits on its own ring, in order from
   const normal = await fitCheck(); expect(normal.lines).toBeGreaterThan(0); expect(normal.over).toEqual([]);
   await page.addStyleTag({ content: '#sky3d{width:120px!important}' });
   await page.evaluate(() => { window.drawn = {}; });
-  await page.locator('#dt').fill('2080-09-14T12:00'); await page.locator('#dt').dispatchEvent('change');
+  await setDate(page, '2080-09-14T12:00');
   const narrow = await fitCheck();
   expect(narrow.texts).not.toContain('2080-09-14 12:00:00 UT');
   expect(narrow.texts.some(t => t.startsWith('2080-09-14') && t !== '2080-09-14 12:00:00 UT'), `split date fragment in ${JSON.stringify(narrow.texts)}`).toBe(true);
@@ -850,7 +851,7 @@ const tabsOn = page => page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e
 test('Systems: a system that is off takes its tabs, periods and matching with it, and the shared tabs stay', async ({ page }) => {
   await openChart(page); const all = await tabsOn(page), gone = { west: ['western', 'pro', 'alfonsine'], vedic: ['jyotish'], world: ['world'], yours: ['yours'] };
   for (const k in gone) { await setSystem(page, k, 'off'); expect((await tabsOn(page)).sort(), k).toEqual(all.filter(t => !gone[k].includes(t)).sort()); await setSystem(page, k, 'adv'); expect(await tabsOn(page)).toEqual(all); }
-  await setSystem(page, 'vedic', 'off'); await expect(page.locator('#varsel')).toHaveCount(0); await expect(page.locator('#layersel option[value=D9]')).toHaveCount(0);
+  await openCtl(page, 'layer'); await expect(page.locator(isPhone(page) ? '#layersel option[value=D9]' : '#varsel')).toHaveCount(1); await setSystem(page, 'vedic', 'off'); await expect(page.locator('#varsel')).toHaveCount(0); await expect(page.locator('#layersel option[value=D9]')).toHaveCount(0);
   await page.locator('.tabs [data-tab=timing]').click(); await expect(page.locator('[data-tgroup=periods]')).toHaveCount(0); await page.locator('[data-tgroup=wperiods]').click(); await expect(page.locator('.pane h3').filter({ hasText: /^1 · Zodiacal Releasing/ })).toBeVisible();
   await expect(page.locator('.pane')).not.toContainText(/Vimshottari|Yogini|Chara dasha|Muhurta/);
   await page.locator('[data-tgroup=now]').click(); await expect(page.locator('.pane')).toContainText('Firdaria'); await expect(page.locator('.pane')).not.toContainText(/Vimshottari|Yogini|Chara dasha/);
@@ -901,14 +902,3 @@ test('the birthplace search finds towns in the packed list, by plain and by acce
   await expect(page.locator('[name=lat]')).toHaveValue('51.51'); await expect(page.locator('[name=lng]')).toHaveValue('-0.13');
 });
 
-test('on a phone the controls above the wheel are one line that says what they are set to; Find opens it, and a reload keeps it', async ({ page }) => {
-  await openChart(page, { controls: false }); const fold = page.locator('[data-ctltoggle]'), date = page.locator('#dt'), legend = page.locator('[data-legend]'); await page.locator('.tabs [data-tab=timing]').click();
-  if (!isPhone(page)) { await expect(fold).toHaveCount(0); await expect(date).toBeVisible(); await expect(legend).toBeVisible(); await expect(page.locator('[data-stepsmore]')).toHaveCount(0); await expect(page.locator('[data-tstep]')).toHaveCount(10); return; }
-  await expect(fold).toHaveText(/Date & display: now · birthplace/); await expect(date).toHaveCount(0); await expect(legend).toHaveCount(0); expect(await faults(page)).toEqual([]);
-  await expect(page.locator('[data-tstep]')).toHaveCount(5); await page.locator('[data-tstep="365.24"]').click(); await expect(fold).not.toContainText('now'); const said = (await fold.textContent()).match(/\d{4}/)[0]; expect(+said).toBe(new Date(Date.now() + 365.24 * 864e5).getFullYear());
-  await page.locator('[data-stepsmore]').click(); await expect(page.locator('[data-stepsmore]')).toBeFocused(); await expect(page.locator('[data-tstep]')).toHaveCount(10); await page.locator('[data-tstep="now"]').click();
-  await fold.click(); await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'true'); await expect(date).toBeVisible(); await expect(legend).toBeVisible(); await fold.click(); await expect(date).toHaveCount(0);
-  await page.locator('#layersel').selectOption('return'); await expect(page.locator('#sry')).toBeVisible();
-  await page.locator('#findq').fill('all points'); await page.locator('.findopt').first().click(); await expect(page.locator('#allbtn')).toBeVisible();
-  await page.reload(); await expect(legend).toBeVisible();
-});
