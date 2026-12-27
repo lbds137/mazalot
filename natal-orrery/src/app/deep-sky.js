@@ -51,6 +51,7 @@ function deepSkyNatal(ch, put) {
   let ecl = null;
   PRENATAL = {
     syz: E.prenatalSyzygy(ch.date),
+    // reading this runs the eclipse walk, which may throw
     get ecl() { return ecl || (ecl = E.prenatalEclipses(ch.date)); }
   };
   if (PRENATAL.syz) put('syzygy', PRENATAL.syz.lon, false);
