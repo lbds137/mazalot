@@ -32,6 +32,28 @@ Many clients want that under a name, inside `mcpServers`:
 The answers are JSON facts, with no interpretation. Sidereal longitudes are Lahiri and the others
 tropical; times are ISO strings in the chart's time zone.
 
+Every answer ends with `settings`: the birth moment in UTC as the server read it, the house system
+(`null` for eclipses, which use none), the ayanamsa, the node, the time zone and the ephemeris version.
+The ayanamsa is the true Lahiri value, with nutation, as in the command-line tools and the web page.
+
+## Differences from the web page
+
+The server and the command-line tools use Swiss Ephemeris. The [Natal Orrery page](../natal-orrery/README.md)
+calculates in the browser with shorter models of the planets and the Moon, so its places differ a little.
+The largest differences in 1,905 moments from 1900 to 2026:
+
+| Point | Largest difference |
+| --- | --- |
+| Sun, Moon | 2.2″, 4.6″ |
+| Mercury, Venus | 10.5″, 20.4″ |
+| Uranus, Neptune | 12.1″, 18.5″ |
+| true node | 21″ |
+| true Lilith | 10.5′ (3.4′ on average): it follows the Moon's orbit at one instant, so a small error in the Moon grows |
+
+After 2026 the two also expect the Earth's rotation to slow down at different rates. By 2099 their clocks are 108
+seconds apart, which moves the Moon by up to about 67″. The page uses the true node unless you choose the mean
+one; the tools use the mean node wherever only one is given.
+
 Every tool takes `datetime_utc`, `lat`, `lon` and an optional `tz`, which mean the same as in the
 [chart file](command-line.md#the-chart-file). All but `mazalot_eclipses` also take `house_system`. The
 server describes the other options to the client itself.

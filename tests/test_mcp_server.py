@@ -520,7 +520,7 @@ def test_natal_round_trip(caplog):
     caplog.set_level(logging.INFO)
     data = result_of(call("mazalot_natal", dict(EXAMPLE, house_system="P")))
     assert set(data) == {"ayanamsa", "points_sidereal", "points_tropical", "cusps_tropical",
-                         "chara_karakas", "karakamsa"}
+                         "chara_karakas", "karakamsa", "settings"}
     assert 0 <= data["ayanamsa"] < 360
     assert 0 <= data["points_sidereal"]["Sun"] < 360 and 0 <= data["points_sidereal"]["Moon"] < 360
     assert len(data["cusps_tropical"]) == 12
@@ -551,9 +551,24 @@ def test_natal_round_trip(caplog):
 
 
 @needs_ephe
+def test_every_result_names_its_settings():
+    # a birth moment with an offset and a house system by name: the settings give what was read
+    args = {"datetime_utc": "2000-01-01T17:30+05:30", "lat": 51.4779, "lon": 0.0, "tz": "Asia/Kolkata"}
+    want = {"birth_utc": "2000-01-01T12:00:00+00:00", "house_system": "whole sign",
+            "ayanamsa": "Lahiri, true value (nutation included)", "node": "mean", "tz": "Asia/Kolkata",
+            "ephemeris": f"Swiss Ephemeris {swe.version}, DE441"}   # the DE number of the pinned files
+    for tool, extra in (("mazalot_natal", {}), ("mazalot_transits", {"start": "2027-01-01", "days": 3}),
+                        ("mazalot_year", {"year": 2027})):
+        assert result_of(call(tool, dict(args, house_system="W", **extra)))["settings"] == want, tool
+    assert result_of(call("mazalot_natal", args))["settings"]["house_system"] == "Placidus"   # the default
+    eclipses = result_of(call("mazalot_eclipses", dict(args, start="2027-01-01", days=60)))
+    assert eclipses["settings"] == dict(want, house_system=None)   # no houses are used there
+
+
+@needs_ephe
 def test_transits_round_trip():
     data = result_of(call("mazalot_transits", dict(EXAMPLE, start="2027-01-01", days=60, orb=1.5, fast=False)))
-    assert set(data) == {"as_of", "positions", "in_orb", "events"}
+    assert set(data) == {"as_of", "positions", "in_orb", "events", "settings"}
     assert data["as_of"] == "2027-01-01T12:00:00+00:00"  # a start date reads NOON on the chart's clock
     assert list(data["positions"]) == [name for name, _ in E.BODIES]
     chart = example_chart()
@@ -578,7 +593,7 @@ def test_transits_round_trip():
 @needs_ephe
 def test_eclipses_round_trip():
     data = result_of(call("mazalot_eclipses", dict(EXAMPLE, start="2027-01-01", days=365)))
-    assert set(data) == {"as_of", "days", "eclipses"}
+    assert set(data) == {"as_of", "days", "eclipses", "settings"}
     assert data["as_of"] == "2027-01-01T00:00:00+00:00" and data["days"] == 365   # start reads LOCAL MIDNIGHT
     evs = data["eclipses"]
     assert [(E.date_of(e["jd"]), e["kind"], e["type"]) for e in evs] == [   # tests/test_eclipses.py's pins
@@ -634,7 +649,7 @@ def test_eclipses_round_trip():
 @needs_ephe
 def test_year_round_trip():
     data = result_of(call("mazalot_year", dict(EXAMPLE, year=2027, fast=False)))
-    assert set(data) == {"year", "transits", "ingresses", "eclipses"} and data["year"] == 2027
+    assert set(data) == {"year", "transits", "ingresses", "eclipses", "settings"} and data["year"] == 2027
     for section in ("transits", "ingresses", "eclipses"):
         assert isinstance(data[section], list) and data[section], section
     chart = example_chart()

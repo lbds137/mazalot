@@ -741,7 +741,8 @@ def ingresses(jd0, moving, days) -> list:
     supplied step could skip or double-cross a boundary silently. The frame is the
     engine-wide sidereal one, position() minus ayanamsa() (Lahiri), as in the
     printers, so every surface reports the same signs; Swiss Ephemeris's own
-    FLG_SIDEREAL gives the same places (tests/test_sidereal.py). A backward crossing is a real retrograde re-entry, and it lands in
+    FLG_SIDEREAL gives the same places (tests/test_sidereal.py). A backward
+    crossing is a real retrograde re-entry, and it lands in
     `retro`: the flag is derived from the walked direction, not from the speed —
     the speed sampled at the bisected moment is float noise beside a station, and
     a backward crossing sampled with speed +1e-9 would misprint "enters".
@@ -827,8 +828,7 @@ ECLIPSE_WALK_STEP = 1.0
 # deg/day on average, -0.5e-5 to 10.4e-5 with nutation) turns the sidereal longitude
 # around at a slightly different time: up to about four hours away for Pluto, but there
 # the longitude is so flat that the touch missed is under 0.03 arcsecond deep for every
-# body (measured, 2024-2033). The
-# loud ChartError covers only multi-sign jumps.
+# body (measured, 2024-2033). The loud ChartError covers only multi-sign jumps.
 INGRESS_WALK_STEP = 1.0
 
 

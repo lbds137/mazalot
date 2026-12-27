@@ -82,8 +82,8 @@ TOOLS = [
      "description": (
          "The natal chart for one birth moment and place, as facts: the Lahiri ayanamsa, every listed "
          "point's sidereal and tropical longitude, the twelve tropical house cusps, the chara karakas "
-         "ranked, and the karakamsa with its co-tenants. Sidereal longitudes are Lahiri (tropical minus "
-         "the ayanamsa). Longitudes are degrees in [0, 360). No interpretation."),
+         "ranked, the karakamsa with its co-tenants, and the settings used. Sidereal longitudes are Lahiri "
+         "(tropical minus the ayanamsa). Longitudes are degrees in [0, 360). No interpretation."),
      "inputSchema": {"$schema": _SCHEMA, "type": "object", "additionalProperties": False,
                      "required": ["datetime_utc", "lat", "lon"],
                      "properties": {"datetime_utc": _DT, "lat": _LAT, "lon": _LON,
@@ -338,6 +338,18 @@ def _chart(args):
                              tz=args.get("tz") if args.get("tz") is not None else "UTC")
 
 
+def _settings(chart, houses=True) -> dict:
+    """What a result was calculated with. Call it after the calculation: Swiss Ephemeris
+    names its planet file (DE number) once it has read one. `houses` is False for a tool
+    that uses no house system."""
+    return {"birth_utc": _iso(chart.jd, timezone.utc),
+            "house_system": E.HOUSE_NAMES[chart.house_system] if houses else None,
+            "ayanamsa": "Lahiri, true value (nutation included)",
+            "node": "mean",
+            "tz": chart.tz,
+            "ephemeris": f"Swiss Ephemeris {swe.version}, DE{swe.get_current_file_data(0)[3]}"}
+
+
 def _when(args, chart, hour) -> datetime:
     """The window start: `start` at `hour` on the chart's clock, else now on it."""
     if args.get("start") is None:
@@ -383,7 +395,8 @@ def _tool_natal(args):
             "points_tropical": {name: lon for name, lon in nc.points},
             "cusps_tropical": list(nc.cusps),
             "chara_karakas": karakas,
-            "karakamsa": {"atmakaraka": ak, "cotenants": E.karakamsa_cotenants(nc.sid, ak)}}
+            "karakamsa": {"atmakaraka": ak, "cotenants": E.karakamsa_cotenants(nc.sid, ak)},
+            "settings": _settings(chart)}
 
 
 def _tool_transits(args):
@@ -400,7 +413,8 @@ def _tool_transits(args):
     return {"as_of": when.isoformat(),
             "positions": positions,
             "in_orb": sorted(hits, key=lambda hit: hit["orb"]),
-            "events": _event_rows(E.scan_events(jd0, moving, natal, args.get("days") or 60), chart.tzinfo)}
+            "events": _event_rows(E.scan_events(jd0, moving, natal, args.get("days") or 60), chart.tzinfo),
+            "settings": _settings(chart)}
 
 
 def _tool_eclipses(args):
@@ -408,7 +422,8 @@ def _tool_eclipses(args):
     when = _when(args, chart, _START_HOUR["mazalot_eclipses"])
     days = args.get("days") or 365
     evs = E.eclipses(E.jd_of(when), days, geo=None)   # global facts only; local_view decides each local search
-    return {"as_of": when.isoformat(), "days": days, "eclipses": [_eclipse_row(ev, chart) for ev in evs]}
+    return {"as_of": when.isoformat(), "days": days, "eclipses": [_eclipse_row(ev, chart) for ev in evs],
+            "settings": _settings(chart, houses=False)}
 
 
 def _tool_year(args):
@@ -423,7 +438,8 @@ def _tool_year(args):
             # unlike year.py's --fast, the Moon stays in ingresses under fast: deliberate —
             # the tool's description scopes fast's exclusion to the transits
             "ingresses": _event_rows(E.ingresses(jd0, moving, days), tz),
-            "eclipses": [_eclipse_row(ev, chart) for ev in E.eclipses(jd0, days, geo=None)]}
+            "eclipses": [_eclipse_row(ev, chart) for ev in E.eclipses(jd0, days, geo=None)],
+            "settings": _settings(chart)}
 
 
 _TOOLS = {"mazalot_natal": _tool_natal, "mazalot_transits": _tool_transits,

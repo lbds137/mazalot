@@ -46,7 +46,7 @@ Every tool takes `--chart FILE`, or reads the path from the environment variable
 
 ## natal
 
-The birth chart in several systems side by side, as Markdown: tropical, sidereal (Lahiri) with
+The birth chart in several systems side by side, as Markdown: tropical, sidereal (true Lahiri ayanamsa, nutation included) with
 nakshatras, D9, draconic, Jaimini karakas, the Vimshottari dasha, D20, D60 and more.
 
 ```

@@ -49,6 +49,14 @@ jobs:
     - name: Build venv on the matrix interpreter
       run: python -m venv .venv
 
+    # A copy of the ephemeris files from an earlier run, so that an outage at the download
+    # host does not fail the job. setup.sh checks each file against its pinned sha256, cached or not.
+    - name: Cache ephemeris files
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.local/share/swisseph
+        key: ${{ runner.os }}-ephe-v1-${{ github.job }}-${{ hashFiles('.claude/cloud/setup.sh', 'natal-orrery/fetch-asteroid-files.sh') }}
+
     # Shared with the cloud VM setup: ephemeris files fetched
     # (ast1/se01181s.se1 from this repo's ephe-ast1 branch via the checkout's
     # persisted credentials). The host guard inside only blocks running it on
@@ -152,6 +160,14 @@ jobs:
 
     - name: Build venv
       run: python -m venv .venv
+
+    # A copy of the ephemeris files from an earlier run, so that an outage at the download
+    # host does not fail the job. setup.sh checks each file against its pinned sha256, cached or not.
+    - name: Cache ephemeris files
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.local/share/swisseph
+        key: ${{ runner.os }}-ephe-v1-${{ github.job }}-${{ hashFiles('.claude/cloud/setup.sh', 'natal-orrery/fetch-asteroid-files.sh') }}
 
     - name: Set up ephemeris files
       run: |
