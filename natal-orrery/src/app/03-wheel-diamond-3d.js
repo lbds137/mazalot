@@ -652,9 +652,9 @@ function drawZenith3D(ctx, W, H) {
     ctx.restore();
     HIT3D.push({ sx: p.sx, sy: p.sy, r: 12, sel: { kind: 'point', key: 'n:' + id, id }, tip: `${nm(id)} · alt ${h.alt >= 0 ? '+' : ''}${h.alt.toFixed(1)}° · az ${h.az.toFixed(1)}°` });
   });
-  // HUD stamp
+  // HUD stamp; not in public mode, where the sidereal time, or UT beside the local time, would tell the longitude
   ctx.fillStyle = 'rgba(230,228,239,0.78)'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
-  ctx.fillText(`LST ${(E.eclToHor(0, 0, dt, lat, lng).lst / 15).toFixed(2)}h · ${dt.toISOString().slice(0, 19).replace('T', ' ')} UT`, 12, H - 12);
+  if (!S.redact) ctx.fillText(`LST ${(E.eclToHor(0, 0, dt, lat, lng).lst / 15).toFixed(2)}h · ${dt.toISOString().slice(0, 19).replace('T', ' ')} UT`, 12, H - 12);
   paranOverlay(ctx, sph, dt);
 }
 function scaleAU(r, innerOnly) {
@@ -825,7 +825,7 @@ function drawOrrery3D(ctx, W, H, L) {
     else rows.push(part);
     return rows;
   }, []);
-  const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? layerLabel(L).toLowerCase() : useTiming ? layerLabel(L).toLowerCase() + ', selected date' : 'birth moment', dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'], ' · ');
+  const capt = wrap([helio ? 'Heliocentric ecliptic 3D' : 'Geocentric ecliptic 3D', L.name === 'return' ? layerLabel(L).toLowerCase() : useTiming ? layerLabel(L).toLowerCase() + ', selected date' : 'birth moment', ...(S.redact ? [] : [dt.toISOString().slice(0, 19).replace('T', ' ') + ' UT'])], ' · ');
   const top = (marks.length ? wrap(['Gana: D Deva,', 'M Manushya,', 'R Rakshasa'], ' ') : []).concat(note ? wrap(note.split(' '), ' ') : []);
   const lines = capt.map((t, i) => ({ t, y: H - 12 - 15 * (capt.length - 1 - i) })).concat(top.map((t, i) => ({ t, y: 14 + 15 * i })));
   ctx.textBaseline = 'middle'; ctx.strokeStyle = '#0d0e18'; ctx.lineWidth = 5; ctx.lineJoin = 'round';

@@ -1,5 +1,6 @@
 // ---------- chart chrome: header, birth-data form, saved charts, import and export ----------
 const ZONES = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Honolulu', 'America/Toronto', 'America/Vancouver', 'America/Mexico_City', 'America/Bogota', 'America/Lima', 'America/Santiago', 'America/Argentina/Buenos_Aires', 'America/Sao_Paulo', 'America/Caracas', 'America/Halifax', 'America/St_Johns', 'Atlantic/Reykjavik', 'Atlantic/Azores', 'Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Paris', 'Europe/Brussels', 'Europe/Amsterdam', 'Europe/Berlin', 'Europe/Rome', 'Europe/Zurich', 'Europe/Vienna', 'Europe/Prague', 'Europe/Warsaw', 'Europe/Stockholm', 'Europe/Oslo', 'Europe/Copenhagen', 'Europe/Helsinki', 'Europe/Athens', 'Europe/Bucharest', 'Europe/Budapest', 'Europe/Sofia', 'Europe/Kyiv', 'Europe/Istanbul', 'Europe/Moscow', 'Africa/Casablanca', 'Africa/Lagos', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Nairobi', 'Asia/Jerusalem', 'Asia/Tehran', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Kathmandu', 'Asia/Dhaka', 'Asia/Bangkok', 'Asia/Jakarta', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Manila', 'Asia/Seoul', 'Asia/Tokyo', 'Australia/Perth', 'Australia/Adelaide', 'Australia/Sydney', 'Pacific/Auckland', 'Pacific/Fiji'];
+const OWN_TIME = 'the mean time of the birthplace itself, because there was no standard time yet';
 const MSGS = { clock: 'This local time does not exist in that time zone (the clocks skipped it). Pick a time just before or after.' };
 // ---------- theme: Dark (default), Light or System, kept in this browser ----------
 const THEMES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
@@ -37,7 +38,18 @@ function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
 }
 function delAskHTML() {
-  return `<div class="note delask" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
+  return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
+}
+// A chart saved before the page knew the old clocks (src/data/old-zones.json) opens at another moment than it used to. This says so, once.
+// A shift smaller than the birth time's own precision, a minute or a second, is left out.
+function clockNoteHTML() {
+  if (!CUR || CUR.clockOk || S.redact || S.form) return '';
+  const now = utcOf(CUR), shift = Math.round((now - utcOf(CUR, intlParts)) / 1000), a = Math.abs(shift);
+  if (a < (CUR.time && CUR.time.length > 5 ? 1 : 60)) return '';
+  const some = (n, unit) => (n ? [`${n} ${unit}${n === 1 ? '' : 's'}`] : []);
+  const long = a < 60 ? some(a, 'second') : [...some(Math.floor(Math.round(a / 60) / 60), 'hour'), ...some(Math.round(a / 60) % 60, 'minute')];
+  const clock = meanOffset(now, zoneOf(CUR)) == null ? 'on the clock its own country kept then' : 'in ' + OWN_TIME;
+  return `<div class="note asknote"><span role="status"><b>This chart has been corrected.</b> ${tu() ? 'It is still drawn for noon' : 'The birth time is still the one you typed'}, but the page now reads it ${clock}. That is ${long.join(' ')} ${shift > 0 ? 'later' : 'earlier'} than before, so ${tu() ? 'the Moon has moved a little' : 'the Ascendant and the houses have moved'}.</span><div class="row"><button type="button" class="chip" data-act="clock-ok">Got it</button></div></div>`;
 }
 function menuOpen() { const m = document.getElementById('menu'); return !!m && !m.hidden; }
 function setMenu(open, focusBtn) {
@@ -65,7 +77,7 @@ function headerHTML() {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -173,19 +185,19 @@ function readForm(form) {
   if (!rec.tz) return { error: 'The time zone is not set yet. Choose a birthplace, or press "change" under Time zone and type it.' };
   if (!validZone(rec.tz)) return { error: 'That time zone name is not recognised. Use a name like Europe/Paris, or choose the birthplace again.' };
   const u = utcOf(rec), t = tu ? '12:00' : rec.time, hasSec = !tu && t.length > 5;
-  if (!isFinite(u.getTime()) || localInput(u, rec.tz, hasSec) !== rec.date + 'T' + t) return { error: MSGS.clock };
+  if (!isFinite(u.getTime()) || localInput(u, zoneOf(rec), hasSec) !== rec.date + 'T' + t) return { error: MSGS.clock };
   return { rec, utc: u };
 }
 function utcPreview(form) {
   const r = readForm(form); if (r.error) return r.error;
-  const u = r.utc, t = r.rec.time == null ? '12:00' : r.rec.time, hasSec = r.rec.time != null && t.length > 5, want = r.rec.date + 'T' + t, amb = [-3600e3, 3600e3].some(d => localInput(new Date(u.getTime() + d), r.rec.tz, hasSec) === want);
-  return `${r.rec.time == null ? 'Time unknown, 12:00 local used. ' : ''}= ${u.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ')} universal time (${offsetText(u, r.rec.tz)})${amb ? '; this clock time happens twice that day, the first is used' : ''}`;
+  const u = r.utc, zone = zoneOf(r.rec), t = r.rec.time == null ? '12:00' : r.rec.time, hasSec = r.rec.time != null && t.length > 5, want = r.rec.date + 'T' + t, amb = [-3600e3, 3600e3].some(d => localInput(new Date(u.getTime() + d), zone, hasSec) === want);
+  return `${r.rec.time == null ? 'Time unknown, 12:00 local used. ' : ''}= ${u.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ')} universal time (${offsetText(u, zone)}${meanOffset(u, zone) == null ? '' : ', ' + OWN_TIME})${amb ? '; this clock time happens twice that day, the first is used' : ''}`;
 }
 function submitForm(form) {
   const r = readForm(form);
   if (r.error) { S.form = Object.assign(S.form || {}, formValues(form), { err: r.error }); return false; }
   const rec = r.rec, id = S.form && S.form.id;
-  if (id) { const old = CHARTS.find(c => c.id === id); rec.id = id; if (old && old.notes) rec.notes = old.notes; CHARTS[CHARTS.indexOf(old)] = rec; } else addChart(rec);
+  if (id) { const old = CHARTS.find(c => c.id === id); rec.id = id; if (old && old.notes) rec.notes = old.notes; rec.clockOk = true; CHARTS[CHARTS.indexOf(old)] = rec; } else addChart(rec);
   S.form = null; S.msg = ''; loadChart(rec); saveCharts(); return true;
 }
 function formValues(form) {
@@ -197,9 +209,9 @@ let SR = [], SA = -1;
 const $ = id => document.getElementById(id);
 function refreshForm() {
   const f = $('chartform'); if (!f) return;
-  const tz = f.elements.tz.value.trim(), d = f.elements.date.value, show = $('tzshow');
+  const tz = f.elements.tz.value.trim(), lng = parseFloat(f.elements.lng.value.replace(',', '.')), zone = isFinite(lng) ? placeZone(tz, lng) : tz, d = f.elements.date.value, show = $('tzshow');
   let t = tz || 'not set yet';
-  if (tz && validZone(tz) && d && validDate(d)) { try { const off = offsetText(zonedToUtc(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8, 10), 12, 0, tz), tz); if (off) t += ' (' + off + ' on that date)'; } catch (e) { } }
+  if (tz && validZone(tz) && d && validDate(d)) { try { const off = offsetText(zonedToUtc(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8, 10), 12, 0, zone), zone); if (off) t += ' (' + off + ' on that date)'; } catch (e) { } }
   show.textContent = t;
   const ready = d && (f.elements.tu.checked || f.elements.time.value) && tz && f.elements.lat.value !== '' && f.elements.lng.value !== '';
   $('utcprev').textContent = ready ? utcPreview(f) : '';
@@ -360,6 +372,7 @@ function actOn(act) {
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
+  else if (act === 'clock-ok' && CUR) { CUR.clockOk = true; saveCharts(); REFOCUS = '#menubtn'; }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';

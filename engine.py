@@ -126,6 +126,8 @@ def _old_zone(key) -> OldZone:
 
 
 _OLD_NAMES = {name.lower(): name for name in OLD_ZONES["zones"]}
+# When the towns of each zone gave up the mean time of their own longitude, in Unix seconds.
+_MEAN_END = {name.lower(): end for end, *names in OLD_ZONES["mean"] for name in names}
 
 
 def zone_of(key) -> tzinfo:
@@ -1211,12 +1213,20 @@ def _weekday_at(chart, t) -> int:
     chart.tz is the zone of the reports: UTC when none was given, or another city's. So its
     clock counts only when it is within 4 hours of the Sun's time at the chart's longitude
     (western China, on Beijing time, is about 3 off). Otherwise local mean time gives the day.
-    The difference is taken round the clock, because Kiritimati keeps UTC+14 at 157° west."""
+    The difference is taken round the clock, because Kiritimati keeps UTC+14 at 157° west.
+    Before standard time the zone has only the mean time of the city it is named after, so
+    there the longitude gives the day too, on the zone's side of the date line.
+    For the planetary day `t` is a sunrise. A zone of another place, up to 4 hours off, still
+    gives its day, because sunrise is far from midnight (close to the polar circles it need
+    not be). The calendar day of a birth near midnight needs the place's own zone."""
     here = t.astimezone(chart.tzinfo)
     mean = timedelta(hours=chart.lon / 15)
-    gap = (here.utcoffset() - mean).total_seconds() / 3600
+    ahead = here.utcoffset() - mean
+    gap = ahead.total_seconds() / 3600
     if abs((gap + 12) % 24 - 12) > 4:
         here = t.astimezone(timezone(mean))
+    elif t.timestamp() < _MEAN_END.get(chart.tz.lower(), -math.inf):
+        here = t.astimezone(timezone(mean + timedelta(days=round(gap / 24))))
     return here.weekday()
 
 

@@ -61,11 +61,11 @@ function aiScrub(txt) {
     // the birth moment as the birthplace's clock has it, and as the page's chosen place would show it
     if (date) for (const z of [tz, tzOf()]) { try { kill.push(fdate(date, z)); kill.push(fdt(date, z)); } catch (e) { } }
   };
-  if (CUR) recKill(CUR, BIRTH && BIRTH.date, CUR.tz);
+  if (CUR) recKill(CUR, BIRTH && BIRTH.date, zoneOf(CUR));
   // The partner partnerRec() shows, read through partnerPick() (no S.partnerId write) and
   // without partnerBundle()'s chart: a scrub only reads.
   const prec = partnerPick();
-  if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, prec.tz); }
+  if (prec) { let pd = null; try { pd = utcOf(prec); } catch (e) { } recKill(prec, pd, zoneOf(prec)); }
   // A name that is only the start or middle of a longer word stays ("Ann" in "Annual"); a capital right after it, as in "AnnMoon", still counts as its end.
   // The two ends differ on purpose: a capitalised name is withheld even glued to what comes before it ("JoAnn"), since hiding too much is the safe side.
   const whole = k => new RegExp((/^\p{Ll}/u.test(k) ? '(?<![\\p{L}\\p{M}])' : /^\d/.test(k) ? '(?<!\\d)' : '') + k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + (/[\p{L}\p{M}]$/u.test(k) ? '(?![\\p{Ll}\\p{M}])' : /\d$/.test(k) ? '(?!\\d)' : ''), 'gu');

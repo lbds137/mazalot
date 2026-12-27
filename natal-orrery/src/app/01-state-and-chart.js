@@ -108,7 +108,10 @@ const NO_NOTES = { toString: () => (S.redact ? '' : NO_NOTES_TXT) };
 const orbSec = o => { const t = Math.round(o * 3600), p = n => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}°${p(Math.floor(t % 3600 / 60))}′${p(t % 60)}″`; };
 const tu = () => !!(CUR && CUR.time == null); // birth time unknown: 12:00 local is used and time-sensitive parts are hidden
 const TU_OFF = k => tu() && (k === 'return' || k === 'lunar' || (LAYERS[k] && LAYERS[k].n >= 10)); // layers that need an exact birth time
-function utcOf(rec) { const [y, mo, d] = rec.date.split('-').map(Number), [h, mi, sc = 0] = (rec.time || '12:00').split(':').map(Number); return zonedToUtc(y, mo, d, h, mi, rec.tz, sc); }
+// The zone of a chart's birthplace, with its longitude: before standard time the clock went by that (time.js).
+const zoneOf = rec => placeZone(rec.tz, rec.lng);
+// `read` is parts, or intlParts for the moment that the zone data of the browser alone would give
+function utcOf(rec, read = parts) { const [y, mo, d] = rec.date.split('-').map(Number), [h, mi, sc = 0] = (rec.time || '12:00').split(':').map(Number); return zonedToUtc(y, mo, d, h, mi, read === intlParts ? rec.tz : zoneOf(rec), sc, read); }
 function buildAspects() {
   const ids = BASE.concat(EXTRA).filter(id => NAT[id] && !['snode_true', 'snode_mean'].includes(id) && !(tu() && ['asc', 'mc'].includes(id))), out = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
@@ -145,7 +148,7 @@ function computeStars() {
 }
 function buildChartStateFromDate(rec, effDate, fullReload) {
   BIRTH = { date: effDate, lat: rec.lat, lng: rec.lng, place: 'Birthplace' };
-  PLACES = { birth: { name: 'Birthplace', lat: rec.lat, lng: rec.lng, tz: rec.tz } };
+  PLACES = { birth: { name: 'Birthplace', lat: rec.lat, lng: rec.lng, tz: zoneOf(rec) } };
   if (S.place !== 'here') S.place = 'birth';
   natalChart = E.chart(effDate, rec.lat, rec.lng);
   const ch = natalChart, ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon, ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
@@ -193,7 +196,7 @@ function recomputeRectified() {
 function commitRectSec() {
   if (!CUR || tu() || !S.rectSec) return;
   const eff = new Date(RAW_BIRTH_UTC.getTime() + S.rectSec * 1000);
-  const p = parts(eff, CUR.tz);
+  const p = parts(eff, zoneOf(CUR));
   CUR.date = `${p.year}-${p.month}-${p.day}`;
   CUR.time = `${p.hour}:${p.minute}:${p.second}`;
   S.rectSec = 0;
@@ -219,7 +222,7 @@ function loadChart(rec) {
 const effTimeText = () => {
   if (!CUR || CUR.time == null) return 'time unknown';
   if (!S.rectSec || !BIRTH) return CUR.time;
-  const p = parts(BIRTH.date, CUR.tz);
+  const p = parts(BIRTH.date, zoneOf(CUR));
   return `${p.hour}:${p.minute}:${p.second} (Δt ${S.rectSec > 0 ? '+' : ''}${S.rectSec}s)`;
 };
 const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
@@ -291,9 +294,11 @@ function chartToFile(rec, forcePublic) {
   // Public: a known birth moment is written in UTC. With no birth time the chart is drawn for 12:00 local,
   // so the file keeps the zone; the rounded coordinates already give the area.
   if (pub && rec.time != null) {
-    const u = utcOf(rec), hasSec = rec.time.length > 5 || u.getUTCSeconds() > 0; // offsets before standard time can include seconds
+    // Offsets before standard time can include seconds. Those of a birthplace's own mean time would tell its longitude to about 300 m,
+    // so that moment is rounded to the minute, which moves the chart less than the rounded coordinates do.
+    const t = utcOf(rec), own = meanOffset(t, zoneOf(rec)) != null, u = own ? new Date(Math.round(t / 6e4) * 6e4) : t;
     dateOut = u.toISOString().slice(0, 10);
-    timeOut = u.toISOString().slice(11, hasSec ? 19 : 16);
+    timeOut = u.toISOString().slice(11, !own && (rec.time.length > 5 || u.getUTCSeconds() > 0) ? 19 : 16);
     tzOut = 'UTC';
   }
   const birth = {
@@ -313,7 +318,9 @@ function chartToFile(rec, forcePublic) {
   if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id] || {}, known = CHAKRA_PTS.filter(k => cm[k] !== undefined); if (known.length) o.chakramap = Object.fromEntries(known.map(k => [k, cm[k]])); }
   return JSON.stringify(o, null, 2) + '\n';
 }
+// clockOk: the reader has seen which moment the page takes for this birth (clockNoteHTML)
 function addChart(rec) {
+  rec.clockOk = true;
   const same = rec.name ? CHARTS.find(c => c.name === rec.name) : null;
   if (same) { rec.id = same.id; CHARTS[CHARTS.indexOf(same)] = rec; } else { rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); CHARTS.push(rec); }
   return !!same;
@@ -344,7 +351,7 @@ function exportCurrent(forcePublic) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 // ---------- time helpers ----------
-function tzOf() { return S.place === 'here' ? Intl.DateTimeFormat().resolvedOptions().timeZone : PLACES[S.place].tz; }
+function tzOf() { if (S.place !== 'here') return PLACES[S.place].tz; const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; return S.here ? placeZone(tz, S.here.lng) : tz; }
 function place() { if (S.place === 'here' && S.here) return S.here; return PLACES[S.place === 'here' || !PLACES[S.place] ? (PLACES.home ? 'home' : 'birth') : S.place]; }
 // inZone, parts, offsetText, zonedToUtc and localInput live in time.js; the chart engine reads the clock the same way
 E.inZone = inZone;

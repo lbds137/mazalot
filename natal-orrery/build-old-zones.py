@@ -8,9 +8,14 @@ in Stockholm in July 1943 gets Berlin's summer time. The lost history is in the 
 script compiles the release with and without `backzone` and keeps, for each name whose clock differs, the offsets up to the
 moment from which the two agree again.
 
-The file holds {"tz": release, "zones": {name: index into "old"}, "old": [[end, first offset, time, offset, time, offset, ...]]}.
-Times are Unix seconds, offsets are seconds east of Greenwich, and each offset holds from its time on. From `end` on the
-zone data of the browser or of Python is right. The page (src/app/time.js) and engine.py both read this file."""
+Before standard time each town kept the mean time of its own longitude, but the tz database gives the whole zone the mean
+time of one city. So this script also writes down when the towns of each zone gave up their own time.
+
+The file holds {"tz": release, "zones": {name: index into "old"}, "old": [[end, first offset, time, offset, time, offset, ...]],
+"mean": [[end, name, name, ...], ...]}. Times are Unix seconds, offsets are seconds east of Greenwich, and each offset holds
+from its time on. From `end` on in "old", the zone data of the browser or of Python is right. Before `end` in "mean", the
+clocks went by the longitude of each place, and "old" and the zone data hold only the city's. The page (src/app/time.js) and
+engine.py both read this file."""
 import hashlib
 import io
 import json
@@ -61,8 +66,8 @@ def with_backzone(main, backzone, listed):
     return '\n'.join([line for line in main.split('\n') if not merged(line)] + kept) + '\n'
 
 
-def offsets(path):
-    """[(time, offset), ...] of a compiled zone file (RFC 9636), the changes of name or of the summer-time flag alone left out."""
+def clocks(path):
+    """[(time, offset, name), ...] of a compiled zone file (RFC 9636), the changes of the summer-time flag alone left out."""
     with open(path, 'rb') as f:
         data = f.read()
 
@@ -70,19 +75,37 @@ def offsets(path):
         return struct.unpack('>6l', data[at + 20:at + 44])  # isut, isstd, leap, time, type, char
     isut, isstd, leap, times, types, chars = counts(0)
     at = 44 + times * 5 + types * 6 + chars + leap * 8 + isstd + isut  # the second block has 64-bit times
-    _, _, _, times, types, _ = counts(at)
+    _, _, _, times, types, chars = counts(at)
     at += 44
     when = struct.unpack(f'>{times}q', data[at:at + 8 * times])
     which = data[at + 8 * times:at + 9 * times]
     at += 9 * times
-    offs = [struct.unpack('>l', data[at + 6 * i:at + 6 * i + 4])[0] for i in range(types)]
-    out = [(START, offs[0])]
+    names = data[at + 6 * types:at + 6 * types + chars]
+    kinds = [struct.unpack('>lbB', data[at + 6 * i:at + 6 * i + 6]) for i in range(types)]
+    kinds = [(off, names[start:names.index(b'\0', start)].decode('ascii')) for off, _, start in kinds]
+    out = [(START, *kinds[0])]
     for t, i in zip(when, which):
         if t <= START / 100:
-            out = [(START, offs[i])]
-        elif offs[i] != out[-1][1]:
-            out.append((t, offs[i]))
+            out = [(START, *kinds[i])]
+        elif kinds[i] != out[-1][1:]:
+            out.append((t, *kinds[i]))
     return out
+
+
+def offsets(rows):
+    """[(time, offset), ...] of the rows of clocks(), the changes of name alone left out."""
+    return [(t, off) for i, (t, off, _) in enumerate(rows) if not i or off != rows[i - 1][1]]
+
+
+def mean_end(rows):
+    """When the towns of a zone gave up the mean time of their own longitude, or None for a zone that never had it. The tz
+    database calls that time LMT, but it also uses the name for the mean time of a capital that became the legal time of a
+    whole country: Lagos from 1908, Lima from 1890, Lisbon in Sao Tome from 1884. So only the first LMT counts. A jump of
+    exactly a day is a move of the date line (Alaska 1867, Manila 1844) and leaves the time of day alone."""
+    _, first, name = rows[0]
+    if name != 'LMT':
+        return None
+    return next((t for t, off, name in rows[1:] if name != 'LMT' or (off - first) % 86400), None)
 
 
 def offset_at(changes, t):
@@ -90,13 +113,18 @@ def offset_at(changes, t):
 
 
 def compile_zones(text, folder):
-    """{name: offsets} for tz source text."""
+    """{name: rows of clocks()} for tz source text."""
     source = folder + '.zi'
     with open(source, 'w', encoding='utf-8') as f:
         f.write(text)
     subprocess.run(['zic', '-b', 'fat', '-d', folder, source], check=True)
-    return {os.path.relpath(os.path.join(base, name), folder): offsets(os.path.join(base, name))
+    return {os.path.relpath(os.path.join(base, name), folder): clocks(os.path.join(base, name))
             for base, _, names in os.walk(folder) for name in names}
+
+
+# The legal time of Portugal from 1884 was the mean time of Lisbon. The tz source has that as a second line of its own, but with
+# the name and the offset of the line before, so the compiled zone does not show the change. Another name brings it out.
+LISBON = re.compile(r'(\nZone\s+Europe/Lisbon\s+-0:36:45\s+-\s+LMT\s+1884\n\s+-0:36:45\s+-\s+)LMT(?=\s+1912 )')
 
 
 def build():
@@ -107,15 +135,20 @@ def build():
         raise SystemExit(f'{URL} has the SHA-256 {found}, not the one in this script. For a new release, check its signature (.asc) and set SHA256.')
     with tarfile.open(fileobj=io.BytesIO(packed)) as tar:
         text = {name: tar.extractfile(name).read().decode('utf-8') for name in (*FILES, 'backzone', 'zone.tab')}
-    main = '\n'.join(text[name] for name in FILES)
+    main, lines = LISBON.subn(r'\1LisMT', '\n'.join(text[name] for name in FILES))
+    if lines != 1:
+        raise SystemExit('The lines of Europe/Lisbon in the tz source have changed. Look at them, then at LISBON in this script.')
     listed = {line.split('\t')[2] for line in text['zone.tab'].split('\n') if line and line[0] != '#'}
     with tempfile.TemporaryDirectory() as tmp:
         now = compile_zones(main, os.path.join(tmp, 'main'))
         full = compile_zones(with_backzone(main, text['backzone'], listed), os.path.join(tmp, 'full'))
-    zones, old = {}, []
+    zones, old, mean = {}, [], {}
     for name in sorted(full):
-        ours, theirs = full[name], now.get(name)
-        if theirs is None or ours == theirs:
+        end = mean_end(full[name])
+        if end is not None:
+            mean.setdefault(end, []).append(name)
+        ours, theirs = offsets(full[name]), offsets(now.get(name, []))
+        if not theirs or ours == theirs:
             continue
         times = sorted({t for t, _ in ours + theirs})
         last = max(t for t in times if offset_at(ours, t) != offset_at(theirs, t))
@@ -127,7 +160,10 @@ def build():
             old.append(row)
         zones[name] = old.index(row)
     head = json.dumps({'tz': RELEASE, 'zones': zones}, separators=(',', ':'))[:-1]
-    return head + ',"old":[\n' + ',\n'.join(json.dumps(row, separators=(',', ':')) for row in old) + '\n]}\n'
+
+    def lines_of(rows):
+        return '[\n' + ',\n'.join(json.dumps(row, separators=(',', ':')) for row in rows) + '\n]'
+    return head + ',"old":' + lines_of(old) + ',"mean":' + lines_of([end, *names] for end, names in sorted(mean.items())) + '}\n'
 
 
 if __name__ == '__main__':
@@ -141,4 +177,4 @@ if __name__ == '__main__':
         with open(OUT, 'w', encoding='utf-8') as f:
             f.write(fresh)
         data = json.loads(fresh)
-        print(f"Wrote {OUT}: {len(data['zones'])} names, {len(data['old'])} histories, {len(fresh)} bytes.")
+        print(f"Wrote {OUT}: {len(data['zones'])} names, {len(data['old'])} histories, {sum(len(row) - 1 for row in data['mean'])} names with mean time, {len(fresh)} bytes.")

@@ -9,19 +9,41 @@ function oldOffset(ms, tz) {
   let off = row[1]; for (let i = 2; i < row.length && row[i] <= t; i += 2) off = row[i + 1];
   return off;
 }
+// Before standard time each town kept the mean time of its own longitude, but the zone data has only that of the city the zone is named after.
+// So the zone of a place is written with its longitude, "America/Chicago@-95.94", and every function here that takes a zone takes that too.
+function placeZone(tz, lng) { return `${tz}@${lng}`; }
+let MEAN_END = null; // zone name in lower case -> when its towns gave up their own time, in Unix seconds
+// Seconds east of Greenwich by the longitude, or null once the zone has a common time, and for a zone written without a longitude.
+function meanOffset(date, tz) {
+  MEAN_END = MEAN_END || new Map(OLD_ZONES.mean.flatMap(([end, ...names]) => names.map(n => [n.toLowerCase(), end])));
+  const [name, lng] = String(tz).split('@');
+  if (lng == null || !(+date / 1000 < MEAN_END.get(name.toLowerCase()))) return null;
+  const mean = Math.round(lng * 240), day = 86400; // 4 minutes a degree
+  return mean + Math.round((offsetAt(date, name) - mean) / day) * day; // the city's own offset tells the side of the date line: Alaska kept Asia's date until 1867
+}
 // The moment and zone to hand to Intl so that it shows the right local clock. Everything that shows a time in a zone goes through this.
-function inZone(date, tz) { const off = oldOffset(+date, tz); return off == null ? [date, tz] : [new Date(+date + off * 1000), 'UTC']; }
-function parts(date, tz) { const [d, timeZone] = inZone(date, tz), f = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); const o = {}; for (const p of f.formatToParts(d)) o[p.type] = p.value; return o; }
+function inZone(date, tz) {
+  const name = String(tz).split('@')[0], off = meanOffset(date, tz) ?? oldOffset(+date, name);
+  return off == null ? [date, name] : [new Date(+date + off * 1000), 'UTC'];
+}
+const CLOCKS = new Map(); // zone -> its formatter, kept because making one is slow
+// what Intl alone shows, without the corrections above
+function intlParts(date, timeZone) {
+  if (!CLOCKS.has(timeZone)) CLOCKS.set(timeZone, new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }));
+  const o = {}; for (const p of CLOCKS.get(timeZone).formatToParts(date)) o[p.type] = p.value; return o;
+}
+function parts(date, tz) { return intlParts(...inZone(date, tz)); }
 // seconds east of Greenwich
-function offsetAt(date, tz) { const t = Math.floor(+date / 1000) * 1000, p = parts(new Date(t), tz); return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t) / 1000; }
+function offsetAt(date, tz, read = parts) { const t = Math.floor(+date / 1000) * 1000, p = read(new Date(t), tz); return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t) / 1000; }
 // "UTC", "UTC+2", "UTC-3:30", "UTC+1:19:32"
 function offsetText(date, tz) {
   const off = offsetAt(date, tz), a = Math.abs(off), two = n => String(n).padStart(2, '0'), m = Math.floor(a % 3600 / 60), s = a % 60;
   return 'UTC' + (off ? (off < 0 ? '-' : '+') + Math.floor(a / 3600) + (m || s ? ':' + two(m) : '') + (s ? ':' + two(s) : '') : '');
 }
 // A repeated clock time (fall-back) resolves to its FIRST occurrence: every UTC offset in force within a day either side is tried, and the earliest instant whose wall clock reads the asked time wins. A skipped time (spring-forward) has no such instant and keeps the old iteration's answer.
-function zonedToUtc(y, mo, d, h, mi, tz, sec = 0) {
-  const w = Date.UTC(y, mo - 1, d, h, mi, sec), off = t => offsetAt(t, tz) * 1000;
+// `read` is parts, or intlParts to learn what the zone data of the browser alone would give.
+function zonedToUtc(y, mo, d, h, mi, tz, sec = 0, read = parts) {
+  const w = Date.UTC(y, mo - 1, d, h, mi, sec), off = t => offsetAt(t, tz, read) * 1000;
   const hit = [off(w - 864e5), off(w), off(w + 864e5)].map(o => w - o).filter(t => off(t) === w - t).sort((a, b) => a - b);
   if (hit.length) return new Date(hit[0]);
   let g = w; for (let i = 0; i < 3; i++) g += w - (g + off(g)); return new Date(g);

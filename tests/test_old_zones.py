@@ -90,3 +90,28 @@ def test_a_chart_uses_it():
     chart = E.Chart("Made up", (1943, 7, 1, 11.0), 59.3, 18.1, "P", "Europe/Stockholm")
     assert E.dt_of(chart.jd, chart.tzinfo).replace(microsecond=0, tzinfo=None) in (datetime(1943, 7, 1, 12), datetime(1943, 7, 1, 11, 59, 59))
     assert E.with_tz(chart, "Europe/Oslo").tzinfo is E.zone_of("Europe/Oslo")
+
+
+@pytest.mark.parametrize("zone, lon, moment, weekday", [
+    # 95.94 W is 6:23:46 behind Greenwich, so this is 23:36 on Wednesday 1 June 1870; in Chicago it was 00:09 on Thursday
+    ("America/Chicago", -95.94, datetime(1870, 6, 2, 6), 2),
+    # Thursday 2 June 1892, 00:30 by the standard time that both had by then
+    ("America/Chicago", -95.94, datetime(1892, 6, 2, 6, 30), 3),
+    # western France in 1900 had the legal time of Paris, 00:05 on Friday 1 June, though the Sun's time was 23:38
+    ("Europe/Paris", -4.49, datetime(1900, 5, 31, 23, 56), 4),
+    # Sitka kept the date of Asia before 1867: 135.33 W is 9:01:19, so this is noon on Friday 1 June 1860 there
+    ("America/Sitka", -135.33, datetime(1860, 5, 31, 21, 1, 19), 4),
+])
+def test_the_weekday_before_standard_time_goes_by_the_longitude(zone, lon, moment, weekday):
+    chart = E.Chart("Made up", (2000, 1, 1, 12.0), 45.0, lon, "P", zone)
+    assert E._weekday_at(chart, moment.replace(tzinfo=timezone.utc)) == weekday
+
+
+def test_when_the_towns_of_a_zone_gave_up_their_own_time():
+    """The dates are those of the tz source. A later mean time of a capital, legal in the whole country, does not count
+    (Lima, Lagos, Lisbon in Sao Tome), and a move of the date line does not end it (Alaska 1867, Manila 1844)."""
+    ends = {"America/Chicago": 1883, "Europe/Paris": 1891, "America/Lima": 1890, "Africa/Lagos": 1905, "Europe/Lisbon": 1884,
+            "Africa/Sao_Tome": 1883, "America/Sitka": 1900, "Asia/Manila": 1899, "Asia/Riyadh": 1947}   # in UT
+    for zone, year in ends.items():
+        assert (datetime(1970, 1, 1) + timedelta(seconds=E._MEAN_END[zone.lower()])).year == year, zone
+    assert "utc" not in E._MEAN_END

@@ -36,7 +36,7 @@ files are safe there.
 | `datetime_utc` | the birth moment in universal time, **not** local time. A local time works if you add its offset: `2000-01-01T17:30+05:30` |
 | `lat`, `lon` | the birthplace in decimal degrees; north and east are positive |
 | `house_system` | a Swiss Ephemeris name or letter, such as `Placidus` or `P`, `whole sign` or `W` |
-| `tz` | the time zone the reports use, such as `Europe/London` (default `UTC`); before 1970 it follows the clock history of its own country, also where the tz database merges it with another (the tools read that from `natal-orrery/src/data/old-zones.json`, so keep the folder when you copy them). The weekday in `natal` is that of the birthplace, whatever zone is set |
+| `tz` | the time zone the reports use, such as `Europe/London` (default `UTC`); before 1970 it follows the clock history of its own country, also where the tz database merges it with another (the tools read that from `natal-orrery/src/data/old-zones.json`, so keep the folder when you copy them). The planetary day in `natal` is that of the birthplace, whatever zone is set; the calendar day of a birth near midnight is right only with the zone of the birthplace. Before standard time, that weekday goes by the longitude of the birthplace, while the times in the reports keep the mean time of the city the zone is named after |
 
 Placidus and Koch houses do not exist near the poles (beyond about 66.5°), and the tools say so.
 Choose another house system there.

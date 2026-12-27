@@ -5,6 +5,7 @@ the engine calls). The reason belongs in the day/hour line only — a raw messag
 with a '|' or a newline would break the table's Markdown, and it repeats in every
 shifted row. Chart data is conftest's made_up_chart and the failure text is
 synthetic; all data made up (the repo's hard rule)."""
+import json
 import sys
 
 import pytest
@@ -76,9 +77,10 @@ def test_blank_note_still_reads_as_a_failure(tmp_path, monkeypatch, capsys, note
 def test_the_calendar_day_is_named_only_when_it_differs(tmp_path, monkeypatch, capsys, birth, said):
     path = made_up_chart(tmp_path)
     with open(path) as f:
-        text = f.read()
+        chart = json.load(f)
+    chart["datetime_utc"] = birth
     with open(path, "w") as f:
-        f.write(text.replace("2000-01-01T12:00", birth))
+        json.dump(chart, f)
     monkeypatch.setattr(sys, "argv", ["natal", "--chart", path])
     natal.main()
     assert said in capsys.readouterr().out

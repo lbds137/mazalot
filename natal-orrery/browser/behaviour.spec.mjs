@@ -130,11 +130,35 @@ for (const [tz, lat, lng] of [['Pacific/Auckland', -36.9, 174.8], ['America/Los_
   await importChart(page, file); await expect(page.locator('#chartsel option')).toHaveCount(2); expect(await page.evaluate(() => localStorage.getItem('natal-orrery.redact'))).toBe('true'); expect(await table()).toBe(before);
 });
 
-test('a public export with a birth time is written in UTC, to the second where the old offset needs it', async ({ page }) => {
+test('a public export with a birth time is written in UTC, to the second where a legal time needs it, to the minute where the seconds would tell the longitude', async ({ page }) => {
   await knownVisitor(page); await page.goto(PAGE);
-  for (const [birth, want] of [[{ date: '2001-07-15', time: '20:30', tz: 'America/Chicago' }, ['2001-07-16', '01:30']], [{ date: '1850-06-01', time: '12:00', tz: 'Europe/Paris' }, ['1850-06-01', '11:50:39']]]) {
-    await importChart(page, madeUp(`Made-up ${birth.tz}`, { ...birth, lat: 45, lng: 0 })); const b = (await publicFile(page)).birth; expect([b.date, b.time, b.tz]).toEqual([...want, 'UTC']);
+  for (const [birth, want] of [
+    [{ date: '2001-07-15', time: '20:30', tz: 'America/Chicago' }, ['2001-07-16', '01:30']],
+    [{ date: '1900-06-01', time: '12:00', tz: 'Europe/Paris' }, ['1900-06-01', '11:50:39']], // the legal time of France, 0:09:21
+    [{ date: '1850-06-01', time: '12:00:10', tz: 'Europe/Paris' }, ['1850-06-01', '12:18']] // 4.49 W is 0:17:57.6, so 12:18:08
+  ]) {
+    await importChart(page, madeUp(`Made-up ${birth.tz} ${birth.date}`, { ...birth, lat: 45, lng: -4.49 })); const b = (await publicFile(page)).birth; expect([b.date, b.time, b.tz]).toEqual([...want, 'UTC']);
   }
+});
+
+test('a birth before standard time says that it is read in the mean time of the birthplace', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE); await importChart(page, madeUp('Made-up 1870', { date: '1870-06-01', time: '12:00', tz: 'America/Chicago', lat: 41.26, lng: -95.94 }));
+  await expect(page.locator('body')).toContainText('mean time of the birthplace'); await expect(page.locator('body')).toContainText('18:23'); // 6:23:46 behind Greenwich
+  await expect(page.locator('[data-act=clock-ok]')).toHaveCount(0); // a new chart has not changed
+});
+
+// charts as an older version of the page saved them, with no clockOk
+const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
+const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });
+test('a saved chart that the old clocks have moved says so once', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE); const ok = page.locator('[data-act=clock-ok]'), note = page.locator('.asknote');
+  await savedBefore(page, [old('mean', '1870-06-01', '12:00', 'America/Chicago', -95.94), old('later', '1990-06-01', '12:00', 'America/Chicago', -95.94), old('untimed', '1870-06-01', null, 'America/Chicago', -95.94)]);
+  await page.reload(); await expect(note).toContainText('33 minutes later'); await expect(note).toContainText('mean time of the birthplace'); expect(await faults(page)).toEqual([]); // 6:23:46 less Chicago's 5:50:36
+  await page.evaluate(() => { localStorage.setItem('natal-orrery.redact', 'true'); }); await page.reload(); await expect(page.locator('#chartsel')).toBeVisible(); await expect(ok).toHaveCount(0); // public mode
+  await page.evaluate(() => { localStorage.setItem('natal-orrery.redact', 'false'); }); await page.reload();
+  await ok.click(); await expect(ok).toHaveCount(0); await expect(page.locator('#menubtn')).toBeFocused(); await page.reload(); await expect(page.locator('#chartsel')).toBeVisible(); await expect(ok).toHaveCount(0);
+  await page.locator('#chartsel').selectOption('later'); await expect(page.locator('#chartsel')).toHaveValue('later'); await expect(ok).toHaveCount(0);
+  await page.locator('#chartsel').selectOption('untimed'); await expect(note).toContainText('It is still drawn for noon');
 });
 
 test('an untimed public file in UTC says it may need exporting again', async ({ page }) => {

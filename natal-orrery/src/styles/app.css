@@ -164,8 +164,8 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .menulab{font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); padding:10px 14px 4px; border-top:1px solid var(--line); margin-top:4px}
 .menu .themeseg{display:flex; margin:4px 8px 8px}
 .menu .themeseg button{flex:1}
-.delask{margin:10px 0; flex-basis:100%}
-.delask .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+.asknote{margin:10px 0; flex-basis:100%}
+.asknote .row{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
 @media (max-width:640px){
   .chartbar{flex-wrap:nowrap}
   .chartbar select{flex:1 1 0; min-width:0; max-width:none}
