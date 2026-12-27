@@ -56,6 +56,7 @@ jobs:
       with:
         path: ~/.local/share/swisseph
         key: ${{ runner.os }}-ephe-v1-${{ github.job }}-${{ hashFiles('.claude/cloud/setup.sh', 'natal-orrery/fetch-asteroid-files.sh') }}
+        restore-keys: ${{ runner.os }}-ephe-v1-${{ github.job }}-
 
     # Shared with the cloud VM setup: ephemeris files fetched
     # (ast1/se01181s.se1 from this repo's ephe-ast1 branch via the checkout's
@@ -168,6 +169,7 @@ jobs:
       with:
         path: ~/.local/share/swisseph
         key: ${{ runner.os }}-ephe-v1-${{ github.job }}-${{ hashFiles('.claude/cloud/setup.sh', 'natal-orrery/fetch-asteroid-files.sh') }}
+        restore-keys: ${{ runner.os }}-ephe-v1-${{ github.job }}-
 
     - name: Set up ephemeris files
       run: |

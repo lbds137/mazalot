@@ -344,8 +344,9 @@ def _settings(chart, houses=True) -> dict:
     that uses no house system."""
     return {"birth_utc": _iso(chart.jd, timezone.utc),
             "house_system": E.HOUSE_NAMES[chart.house_system] if houses else None,
+            # the words for engine.py's set_sid_mode and for the node its points use: change them together
             "ayanamsa": "Lahiri, true value (nutation included)",
-            "node": "mean",
+            "node": "mean, where only one node is used",
             "tz": chart.tz,
             "ephemeris": f"Swiss Ephemeris {swe.version}, DE{swe.get_current_file_data(0)[3]}"}
 
