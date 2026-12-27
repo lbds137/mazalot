@@ -1,9 +1,10 @@
 ---
 id: TASK-63
 title: 'natal-orrery: small gaps found in the accuracy review'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T07:39:34Z'
+updated_date: '2026-12-27T13:48:10Z'
 labels:
   - natal-orrery
   - accuracy
@@ -25,5 +26,11 @@ ordinal: 63000
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each line is fixed, or the page says what it leaves out
+- [x] #1 Each line is fixed, or the page says what it leaves out
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Synastry shows every aspect (45, then a fold). The natal aspect table says that it leaves out the South Node and the Ascendant-Midheaven angle. Kalachakra names the translation it was compared with (Kapoor). Decennials cite Mathesis II for the rule. The two date items had one cause: iso() prints the UTC day and fdate() the place's own day, so the headings, tooltips and the period tree now use fdate(). The Hamburg points and three other review findings of #181 are fixed in the same change.
+<!-- SECTION:NOTES:END -->

@@ -10,7 +10,7 @@ const TNP = {
   cupido: ['Cupido', 'Cup', [163.7409, 40.99837, 0.00460, 171.4333, 129.8325, 1.0833]],
   hades: ['Hades', 'Had', [27.6496, 50.66744, 0.00245, 148.1796, 161.3339, 1.0500]],
   zeus: ['Zeus', 'Zeu', [165.1232, 59.21436, 0.00120, 299.0440, 0, 0]],
-  kronos: ['Kronos', 'Kro', [169.0193, 64.81690, 0.00305, 208.8801, 0, 0]],
+  kronos: ['Kronos', 'Kro', [169.0193, 64.81960, 0.00305, 208.8801, 0, 0]],
   apollon: ['Apollon', 'Apo', [138.0533, 70.29949, 0, 0, 0, 0]],
   admetos: ['Admetos', 'Adm', [351.3350, 73.62765, 0, 0, 0, 0]],
   vulkanus: ['Vulkanus', 'Vul', [55.8983, 77.25568, 0, 0, 0, 0]],
@@ -18,16 +18,17 @@ const TNP = {
 };
 function tnpLon(key, date) {
   const [M0, a, e, w, Om, inc] = TNP[key][2], t = E.time(date), d2r = Math.PI / 180;
-  const days = t.tt + 2451545.0 - 2415020.0, n = 0.9856076686 / Math.pow(a, 1.5);
+  const lag = a * 0.0057755; // days light needs from there: taking the point and the Earth both that far back gives the apparent place, as the planets have
+  const days = t.tt - lag + 2451545.0 - 2415020.0, n = 0.9856076686 / Math.pow(a, 1.5);
   const M = E.norm(M0 + n * days) * d2r;
   let Ea = M; for (let i = 0; i < 20; i++) Ea = Ea - (Ea - e * Math.sin(Ea) - M) / (1 - e * Math.cos(Ea));
   const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(Ea / 2), Math.sqrt(1 - e) * Math.cos(Ea / 2)), r = a * (1 - e * Math.cos(Ea));
   const u = w * d2r + nu, O = Om * d2r, I = inc * d2r;
-  const T = t.tt / 36525, prec = (1.39666 + (5029.0966 * T + 1.11113 * T * T) / 3600) * d2r; // J1900 equinox to the mean equinox of date
+  const T = t.tt / 36525, prec = (1.39666 + (5029.0966 * T + 1.11113 * T * T) / 3600 + E.nutLon(t)) * d2r; // J1900 equinox to the true equinox of date, where the Earth below is
   const lh = Math.atan2(Math.sin(O) * Math.cos(u) + Math.cos(O) * Math.sin(u) * Math.cos(I), Math.cos(O) * Math.cos(u) - Math.sin(O) * Math.sin(u) * Math.cos(I)) + prec;
   const bh = Math.asin(Math.sin(u) * Math.sin(I));
   const hx = r * Math.cos(bh) * Math.cos(lh), hy = r * Math.cos(bh) * Math.sin(lh);
-  const A = E.A, ev = A.RotateVector(A.Rotation_EQJ_ECT(t), A.HelioVector(A.Body.Earth, t));
+  const A = E.A, ev = A.RotateVector(A.Rotation_EQJ_ECT(t), A.HelioVector(A.Body.Earth, t.AddDays(-lag)));
   return E.norm(Math.atan2(hy - ev.y, hx - ev.x) * 180 / Math.PI);
 }
 const PRO_BASE = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'asc', 'mc'];

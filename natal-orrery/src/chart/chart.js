@@ -82,7 +82,7 @@
     }
     // Meeus's additive terms (Venus, the Earth's flattening, Jupiter), then nutation, for the equinox of date.
     const extra = 3958 * Math.sin((119.75 + 131.849 * T) * d2r) + 1962 * Math.sin((L - F) * d2r) + 318 * Math.sin((53.09 + 479264.29 * T) * d2r);
-    return norm(L + x + (series(4, Math.sin, x, 0) + extra) / 1e6 + A.e_tilt(t).dpsi / 3600);
+    return norm(L + x + (series(4, Math.sin, x, 0) + extra) / 1e6 + nutLon(t));
   }
   // Mean lunar perigee (Priapus), projected onto the ecliptic as the mean Black Moon is: exactly opposite it.
   function meanPerigee(t) { return norm(meanLilith(t) + 180); }

@@ -852,3 +852,16 @@ test('prenatal eclipse walks stay lazy until Positions or Eclipses reads them, c
   expect(got.afterEcl, 'computed once when Eclipses opens').toBe(3);
   expect(got.hasSolar && got.hasLunar, 'both prenatal eclipse rows render').toBe(true);
 });
+
+test('every period date is given in the chart\'s own day, in the lead, the bar, the tree and the tables alike', async ({ page }) => {
+  await openInside(page); await load(page, [{ ...ANN, date: '2001-07-15', time: '20:30', tz: 'America/Chicago', lat: 41.88, lng: -87.63 }]); // 20:30 in Chicago is already the next day in UTC
+  const got = await page.evaluate(() => { const out = {}; T.S.advanced = true; T.S.date = new Date('2026-03-01T12:00:00Z'); T.S.place = 'birth'; for (const g of ['now', 'periods', 'wperiods']) { T.V5.tgroup = g; const h = T.timingPane(T.layer()); out[g] = [h.length > 2000, (h.match(/\d{4}-\d\d-\d\d(\.\.| to )/g) || []).length]; if (g === 'wperiods') { const d = new DOMParser().parseFromString(h, 'text/html'), b = [...d.querySelectorAll('section.box')].find(x => /Firdaria/.test(x.querySelector('h3')?.textContent)); out.lead = b.querySelector('.lead').textContent.match(/: (.*?) to /)[1]; out.first = b.querySelector('tbody td:nth-child(2)').textContent; } } return out; });
+  expect(got.now).toEqual([true, 0]); expect(got.periods).toEqual([true, 0]); expect(got.wperiods).toEqual([true, 0]); expect(got.lead).toBe(got.first); expect(got.lead).toMatch(/Jul 15, \d{4}/);
+});
+
+test('the synastry table shows every aspect, the first 45 at once, and the natal table says what it leaves out', async ({ page }) => {
+  await openInside(page); await load(page, [ANN, ZEB]);
+  const got = await page.evaluate(() => { T.S.partnerId = 'b'; T.S.layer = 'synastry'; const L = T.layer(), box = (h, re) => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('section.box')].find(x => re.test(x.querySelector('h3')?.textContent)), b = box(T.synastryPane(L), /Exact Cross-Aspects/);
+    return { all: b.querySelectorAll('tbody tr').length, folded: b.querySelectorAll('details tbody tr').length, says: b.querySelector('summary').textContent, want: L.aspects.length, natal: (() => { T.S.layer = 'tropical'; return box(T.aspectsPane(T.layer()), /Natal aspects/).textContent; })() }; });
+  expect(got.want, 'the invented pair passes the old limit').toBeGreaterThan(45); expect(got.all).toBe(got.want); expect(got.folded).toBe(got.want - 45); expect(got.says).toBe(`${got.want - 45} more, with wider orbs`); expect(got.natal).toContain('Left out: the South Node');
+});
