@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T18:15:14Z'
+updated_date: '2026-12-27T18:29:31Z'
 labels:
   - review-lows
   - natal-orrery
@@ -52,4 +52,6 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 2026-12-27 EST, low notes from the review of PR #192. Shipped with TASK-75: zone names in any case, copying and summer time of OldZone, the checksum of the tz download, the wider zone check and its README wording, the note on old-zones.json in docs/command-line.md. Still open: (1) a cache of Intl.DateTimeFormat per zone in `parts()` of src/app/time.js, for the next PR there (TASK-76); (2) a one-time note in the page when a saved chart reads differently because of the old zone history: a product decision, waiting for the owner.
 
 2026-12-27 EST: both open notes from PR #192 shipped with TASK-76: the formatter cache in time.js, and the one-time note for a saved chart that the old clocks moved (the owner said yes on 2026-12-27; it also covers births before standard time). The four low notes from the review of PR #193 shipped there too.
+
+2026-12-27 EST, low notes from the review of PR #194, all open: (1) clockNoteHTML works out the shift on every render for a saved chart that never moved: keep the result per chart; (2) planetaryHours in src/chart/chart.js makes a new Intl.DateTimeFormat per call, a cache per zone as in time.js would do; (3) comments that point meanOffset, the fallback in planetaryHours and wsLMT at each other; (4) README: old link names such as CET and EST also get the mean time of the birthplace before their end date; (5) Overview: show the zone name beside 'mean time of the birthplace'; (6) tests for the clock note on a chart of 1943 in Europe/Stockholm, for its threshold of one second, and for tzOf() at 'My location'; (7) the paran test names the same cells twice in its selector; (8) _weekday_at in engine.py: fold 'ahead' into 'gap'.
 <!-- SECTION:NOTES:END -->
