@@ -916,6 +916,7 @@ function syncAnim3D() {
         told = now; const cap = document.getElementById('layercap'), dtEl = document.getElementById('dt');
         if (cap) cap.textContent = layer().caption;
         if (dtEl && dtEl !== document.activeElement) dtEl.value = localInput(S.date, tzOf());
+        const says = document.querySelector('[data-ctltoggle=date] b'); if (says) says.textContent = ctlSays('date');
       }
     } else S.camAz = (S.camAz + step) % 360;
     draw3DCanvas();

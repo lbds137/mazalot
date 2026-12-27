@@ -208,19 +208,17 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
   .layerrow .chip{min-width:48px; min-height:44px; font-size:22px; line-height:1; padding:0 8px; display:grid; place-content:center}
   .layerrow .chip:disabled{opacity:.45; cursor:default; border-style:dashed}
   .controls{margin:0 0 8px; min-height:0}
-  .thrpanel{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}
 .thrinfo{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:0 0 10px; background:color-mix(in srgb, var(--panel) 85%, transparent); font-size:13px; line-height:1.45}
 .thrinfo p{margin:4px 0}
-  .thrpanel .chip{white-space:normal}
 }
 /* three kinds of button, told apart by shape as well as colour: pick one (round, the picked one filled), on/off (square, with a
    check box), and actions or folds (8px corners, full-strength text) */
 .layers .chip.on,#varsel.on{background:var(--gold); border-color:var(--gold); color:var(--ongold); font-weight:600; box-shadow:none}
 #varsel{font-size:12px; padding:4px 8px; border-radius:999px} #varsel option{background:var(--panel2); color:var(--text); font-weight:400}
 .chip.on{font-weight:600; box-shadow:inset 0 0 0 1px currentColor}
-.controls .chip[aria-pressed]:not(.subnav *),.thrpanel .chip[aria-pressed]{border-radius:6px}
-.controls .chip[aria-pressed]:not(.subnav *)::before,.thrpanel .chip[aria-pressed]::before{content:''; display:inline-block; width:12px; height:12px; margin-right:6px; border:1.5px solid currentColor; border-radius:3px; vertical-align:-2px; font:700 10px/10px var(--sans); text-align:center; overflow:hidden} /* overflow keeps the ticked and the empty box on one line */
-.controls .chip[aria-pressed="true"]:not(.subnav *)::before,.thrpanel .chip[aria-pressed="true"]::before{content:'\2713'; content:'\2713' / ''}
+.controls .chip[aria-pressed]:not(.subnav *){border-radius:6px}
+.controls .chip[aria-pressed]:not(.subnav *)::before{content:''; display:inline-block; width:12px; height:12px; margin-right:6px; border:1.5px solid currentColor; border-radius:3px; vertical-align:-2px; font:700 10px/10px var(--sans); text-align:center; overflow:hidden} /* overflow keeps the ticked and the empty box on one line */
+.controls .chip[aria-pressed="true"]:not(.subnav *)::before{content:'\2713'; content:'\2713' / ''}
 .chartbar .chip,.chip.fold{border-radius:8px; color:var(--text)} .chartbar .chip.on{color:var(--gold)}
 .ovpanel{flex-direction:column; align-items:stretch; gap:8px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; background:var(--panel)}
 .ovrow{display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center} .ovrow > .lab{flex:0 0 52px; font-family:var(--mono); font-size:12px; color:var(--muted)}
@@ -417,8 +415,12 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .sysbar{padding:8px 6px 4px} .syspanel{display:grid; gap:8px; margin:8px 0; max-width:520px} .sysrow{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,240px); gap:10px; align-items:center} .syslab{font-size:13px} .syslab b,.syslab .tiny{display:block} .sysrow .themeseg{display:flex} .sysrow .seg button{flex:1; padding:6px 4px}
 @media (max-width:640px){.sysbar .chip[data-sysopen]{width:100%; justify-content:center} .sysrow{grid-template-columns:1fr; gap:4px} .sysrow .seg button{font-size:14px}}
 .pane .linkbtn{min-height:24px}
-/* phones: the folded controls above the wheel */
-.ctlfold{flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left}
+/* the three buttons over the wheel. An open panel can make the column taller than the screen, so then it scrolls with the page */
+.ctlbar .chip{text-align:left} .ctlbar b{font-weight:600; color:var(--gold)} .wheelwrap.ctlon{position:static}
+@media (min-width:981px){ .brand{flex:1 1 0; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row */
+/* wider than a phone, the whole drawing fits under the header on the first screen; below 420px it would be too small to read */
+@media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 290px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
+@media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
 </style>
 </head>
 <body>
@@ -1808,18 +1810,20 @@ document.addEventListener('click', ev => {
   if ('sysopen' in t.dataset) { SYS_OPEN = !SYS_OPEN; REFOCUS = KEEP = '[data-sysopen]'; render(); return; }
   const [k, v] = t.dataset.sys.split(':'); sysSet(k, v); REFOCUS = KEEP = `${t.closest('.sysbar') ? '.sysbar' : '.pane'} [data-sys="${k}:${v}"]`; render();
 });
-let CTL_OPEN = store.get('controls', false) === true, STEPS_OPEN = false;
-function ctlFold(dated) {
-  const near = Math.abs(S.date - new Date()) < 36e5, thr = Object.keys(THREADS).filter(threadOn).length, set = [];
-  if (dated) set.push(near ? 'now' : fdate(S.date), S.place === 'here' ? 'my location' : 'birthplace');
-  if (thr) set.push(`${thr} thread${thr === 1 ? '' : 's'}`); if (S.all) set.push('all points');
-  return `<button type="button" class="chip fold ctlfold" data-ctltoggle aria-expanded="${CTL_OPEN}" aria-controls="ctlpanel"><span>${dated ? 'Date &amp; display' : 'Display'}${set.length ? `<span class="muted">: ${esc(set.join(' · '))}</span>` : ''}</span> <span aria-hidden="true">${CTL_OPEN ? '▴' : '▾'}</span></button>`;
+const CTLS = { layer: 'Layer', date: 'Date', display: 'Display' };
+let CTL_OPEN = (v => v === true ? 'display' : Object.hasOwn(CTLS, v) ? v : '')(store.get('controls', '')), STEPS_OPEN = false;
+function ctlSays(k) {
+  if (k === 'layer') return `${LAYERS[S.layer].group} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
+  if (k === 'date') return `${Math.abs(S.date - new Date()) < 36e5 ? 'now' : fdate(S.date)} · ${S.place === 'here' ? 'my location' : 'birthplace'}`;
+  return `${Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length} on`;
 }
-const ctlShown = () => !MOB() || CTL_OPEN;
-function ctlOpen() { if (!ctlShown()) { CTL_OPEN = true; store.set('controls', true); render(); } } // Find opens the fold to reach a switch inside it
+const ctlBar = needs => `<div class="controls ctlbar">${Object.keys(CTLS).map(k => `<button type="button" class="chip fold" data-ctltoggle="${k}" aria-expanded="${CTL_OPEN === k}"${CTL_OPEN === k ? ' aria-controls="ctlpanel"' : ''}>${CTLS[k]}: <b>${esc(ctlSays(k))}</b> <span aria-hidden="true">${CTL_OPEN === k ? '▴' : '▾'}</span></button>`).join('')}${needs}</div>`;
+const ctlPanel = html => CTL_OPEN ? `<div id="ctlpanel" role="region" aria-label="${CTLS[CTL_OPEN]}">${html[CTL_OPEN]()}</div>` : '';
+function ctlOpen(k) { if (CTL_OPEN !== k) { CTL_OPEN = k; store.set('controls', k); render(); } } // Find opens the panel that holds what it was asked for
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-ctltoggle],[data-stepsmore]'); if (!t) return;
-  if ('ctltoggle' in t.dataset) { CTL_OPEN = !CTL_OPEN; store.set('controls', CTL_OPEN); REFOCUS = KEEP = '[data-ctltoggle]'; } else { STEPS_OPEN = !STEPS_OPEN; REFOCUS = KEEP = '[data-stepsmore]'; }
+  const k = t.dataset.ctltoggle;
+  if (k) { CTL_OPEN = CTL_OPEN === k ? '' : k; store.set('controls', CTL_OPEN); REFOCUS = KEEP = `[data-ctltoggle=${k}]`; } else { STEPS_OPEN = !STEPS_OPEN; REFOCUS = KEEP = '[data-stepsmore]'; }
   render();
 });
 const ASP_MAJOR = ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'];
@@ -3115,6 +3119,7 @@ function syncAnim3D() {
         told = now; const cap = document.getElementById('layercap'), dtEl = document.getElementById('dt');
         if (cap) cap.textContent = layer().caption;
         if (dtEl && dtEl !== document.activeElement) dtEl.value = localInput(S.date, tzOf());
+        const says = document.querySelector('[data-ctltoggle=date] b'); if (says) says.textContent = ctlSays('date');
       }
     } else S.camAz = (S.camAz + step) % 360;
     draw3DCanvas();
@@ -3574,8 +3579,8 @@ function findGo(e) {
   const steps = e.go.slice();
   const run = () => {
     for (const [a, v] of steps) {
-      if (a === 'layer') { const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.querySelector('#layersel,#varsel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
-      if (a === 'sel') { ctlOpen(); let el = document.querySelector(v); if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(v); } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
+      if (a === 'layer') { ctlOpen('layer'); const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.querySelector('#layersel,#varsel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
+      if (a === 'sel') { if (!document.querySelector(v)) ctlOpen('display'); let el = document.querySelector(v); if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(v); } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
       if (a === 'data-jsub' && S.jsub !== v) { S.jsub = v; render(); continue; } // its button may be in a group that is not open
       const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
     }
@@ -6594,8 +6599,8 @@ function guidePane(L) {
   h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. The line above the tabs changes it later.</p>${sysPanel('guide')}`);
   h += step(2, 'Enter a birth', `<p>Press <b>New</b> at the top and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
   h += step(3, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);
-  h += step(4, 'Change the layer', `<p>The layer buttons above the chart (Natal, Timing, Relationship; a <b>Layer</b> menu on phones) switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
-  h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on with the Threads buttons above the wheel (on phones, under <b>Display</b> or <b>Date &amp; display</b>); the ${go('threads', 'Threads')} tab gives the full account.</p>`);
+  h += step(4, 'Change the layer', `<p>Press <b>Layer</b> above the wheel and pick one. The layers switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
+  h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on under <b>Display</b>, above the wheel; the ${go('threads', 'Threads')} tab gives the full account.</p>`);
   h += step(6, 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences.</p>`);
   h += step(7, 'Keep and share', `<p><b>Export Full</b> saves the whole chart as a file, name, birthplace and notes included; <b>Export Public</b>, in the <b>⋯</b> menu, saves a copy without them, for sharing. <b>Import</b> opens either. <b>Public mode</b>, in the same menu, hides the birthplace, private notes and personal panels on screen, for screenshots.</p>`);
   h += step(8, 'More tools', `<p><b>Advanced</b> (top right; in the <b>⋯</b> menu on phones) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
@@ -9286,19 +9291,12 @@ function layerBar() {
   return `<div class="layerbar"><label for="layersel">Layer</label><div class="layerrow"><button type="button" class="chip" data-layerstep="-1" aria-label="Previous layer" ${i <= 0 ? 'disabled' : ''}>\u2039</button><select id="layersel">${LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').map(g => `<optgroup label="${g}">${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => layerOpt(k)).join('')}</optgroup>`).join('')}</select><button type="button" class="chip" data-layerstep="1" aria-label="Next layer" ${i < 0 || i >= en.length - 1 ? 'disabled' : ''}>\u203A</button></div></div>`;
 }
 const threadOn = t => !!S.threads[t];
-function threadsBtn() {
-  const n = Object.keys(THREADS).filter(threadOn).length;
-  return `<button type="button" class="chip fold" data-thrtoggle aria-expanded="${!!S.thrOpen}" aria-controls="thrpanel">Threads: ${n} on ${S.thrOpen ? '\u25B4' : '\u25BE'}</button>`;
-}
 const THREAD_INFO = {
   lilith: 'The Black Moon, the Moon\'s far point from the Earth, in its three calculations (mean, interpolated, true), with the Sun\'s far point and the lunar nodes. It marks where the chart meets the untamed, refused and unassimilated: what will not be domesticated.',
   serpent: 'The lunar nodes, Rahu and Ketu, the points where eclipses happen, with every point caught in a gandanta knot (where a water sign tips into a fire sign) and every planet within 10° of a node. It marks the chart\'s fate line: its hungers, its karmic debts and the knots it was born tied in.',
   mother: 'The Moon (mind, body, mother) and Saturn (time, karma, limits), with the Black Moon, the Ascendant, and this chart\'s own atmakaraka (soul planet) and chart lord. Saturn passing over the Moon is sade sati in Jyotish; this thread follows the mind under the weight of time.',
   stars: 'The fixed-star layer: points within 1.5° of the fifteen Behenian stars and the tightest birth-day parans, with the nakshatras by gana (a letter on each: D Deva, M Manushya, R Rakshasa), the gandanta knots and the twenty-eight lunar mansions drawn around the wheel, both with their names. Each nakshatra is linked to the mansion on the same list index (Abhijit counted 22nd): hover one to see its counterparts. A control above the wheel counts the mansions in the tropical or the sidereal zodiac. Click a star or mansion for its card.'
 };
-function threadsPanel() {
-  return `<div id="thrpanel" class="thrpanel" role="group" aria-label="Threads shown on the wheel">${Object.keys(THREADS).map(t => `<button type="button" class="chip thread ${t} ${threadOn(t) ? 'on' : ''}" data-thread="${t}" aria-pressed="${threadOn(t)}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}: <b>${threadOn(t) ? 'on' : 'off'}</b></button>`).join('')}</div>`;
-}
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
@@ -9313,22 +9311,26 @@ function chartRender(app) {
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `<label>Partner <select id="partselTop">${others.map(c => `<option value="${esc(c.id)}" ${c.id === S.partnerId ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
-  const mob = MOB(), dated = timing || S.tab === 'timing' || S.tab === 'western' || S.tab === 'jyotish' || S.tab === 'yours' || S.tab === 'pro', layerCtl = `${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}`;
-  const controls = !ctlShown() ? `<div class="controls">${layerCtl}${ctlFold(dated)}</div>` : `${mob ? `<div class="controls">${layerCtl}${ctlFold(dated)}</div>` : ''}<div class="controls"${mob ? ' id="ctlpanel"' : ''}>${dated ? `<label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button>` : ''}${dated ? `<label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label>` : ''}${mob ? '' : layerCtl}${MOB() ? threadsBtn() : `<span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>`}${S.advanced ? overlaysBtn() : allChip()}<button type="button" class="chip fold" data-legend aria-expanded="${!!S.legendOpen}" aria-controls="legendpanel" title="What each toggle does">Legend ${S.legendOpen ? '\u25B4' : '\u25BE'}</button></div>${S.advanced && S.ovOpen ? overlaysPanel() : ''}${S.legendOpen ? legendHTML() : ''}`;
+  const layerCtl = `${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}`;
+  const controls = ctlBar(layerCtl) + ctlPanel({
+    layer: () => (MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`) + rectBarHTML(L),
+    date: () => `<div class="controls"><label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button><label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label></div>${timing && S.tab !== 'timing' ? temporalScrubberHTML() : ''}`,
+    display: () => `<div class="controls"><span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>${S.advanced ? overlaysBtn() : allChip()}<button type="button" class="chip fold" data-legend aria-expanded="${!!S.legendOpen}" aria-controls="legendpanel" title="What each toggle does">Legend ${S.legendOpen ? '\u25B4' : '\u25BE'}</button></div>${S.advanced && S.ovOpen ? overlaysPanel() : ''}${S.legendOpen ? legendHTML() : ''}`
+  });
   let pane = '';
   try {
     pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : readingPane(L);
     pane = pinRow() + withPlainTab(pane, S.tab);
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
   app.innerHTML = `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
-  ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() ? findBar() : ''}${MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`}${controls}${flagBanner()}${MOB() && CTL_OPEN && S.thrOpen ? threadsPanel() : ''}${rectBarHTML(L)}${timing && S.tab !== 'timing' ? temporalScrubberHTML() : ''}
-  <div class="grid"><div class="card wheelwrap">${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div></div>
+  ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() ? findBar() : ''}${flagBanner()}
+  <div class="grid"><div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${controls}${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div></div>
   <div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>
   ${chartFooter()}`;
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-thrtoggle],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
+  const t = ev.target.closest('[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
   if (!t) return;
   if (t.tagName === 'A') ev.preventDefault();
   if (t.dataset.act === 'import') {
@@ -9357,7 +9359,6 @@ document.addEventListener('click', ev => {
   else if (t.dataset.layer) { if (TU_OFF(t.dataset.layer)) { S.msg = 'That chart needs the birth time. Press Edit to add it.'; } else { S.layer = t.dataset.layer; S.sel = null; } }
   else if (t.dataset.tab) { S.tab = t.dataset.tab; if (S.tab !== tab0) S.back = null; REFOCUS = '[data-tab="' + t.dataset.tab + '"]'; const q = sysOfTab(S.tab); if (q && !sysOn(...q)) { sysNeed(...q); S.msg = `${SYSTEMS[q[0]].label} is turned on, to open this.`; } }
   else if (t.dataset.thread) { S.threads[t.dataset.thread] = !S.threads[t.dataset.thread]; REFOCUS = '[data-thread="' + t.dataset.thread + '"]'; }
-  else if ('thrtoggle' in t.dataset) { S.thrOpen = !S.thrOpen; REFOCUS = '[data-thrtoggle]'; }
   else if ('ovtoggle' in t.dataset) { S.ovOpen = !S.ovOpen; REFOCUS = '[data-ovtoggle]'; }
   else if (t.dataset.layerstep) { stepLayer(+t.dataset.layerstep); REFOCUS = '[data-layerstep="' + t.dataset.layerstep + '"]'; }
   else if (t.dataset.act) { if (t.classList.contains('menuitem')) REFOCUS = '#menubtn'; actOn(t.dataset.act); }

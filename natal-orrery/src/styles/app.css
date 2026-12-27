@@ -179,19 +179,17 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
   .layerrow .chip{min-width:48px; min-height:44px; font-size:22px; line-height:1; padding:0 8px; display:grid; place-content:center}
   .layerrow .chip:disabled{opacity:.45; cursor:default; border-style:dashed}
   .controls{margin:0 0 8px; min-height:0}
-  .thrpanel{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}
 .thrinfo{border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:0 0 10px; background:color-mix(in srgb, var(--panel) 85%, transparent); font-size:13px; line-height:1.45}
 .thrinfo p{margin:4px 0}
-  .thrpanel .chip{white-space:normal}
 }
 /* three kinds of button, told apart by shape as well as colour: pick one (round, the picked one filled), on/off (square, with a
    check box), and actions or folds (8px corners, full-strength text) */
 .layers .chip.on,#varsel.on{background:var(--gold); border-color:var(--gold); color:var(--ongold); font-weight:600; box-shadow:none}
 #varsel{font-size:12px; padding:4px 8px; border-radius:999px} #varsel option{background:var(--panel2); color:var(--text); font-weight:400}
 .chip.on{font-weight:600; box-shadow:inset 0 0 0 1px currentColor}
-.controls .chip[aria-pressed]:not(.subnav *),.thrpanel .chip[aria-pressed]{border-radius:6px}
-.controls .chip[aria-pressed]:not(.subnav *)::before,.thrpanel .chip[aria-pressed]::before{content:''; display:inline-block; width:12px; height:12px; margin-right:6px; border:1.5px solid currentColor; border-radius:3px; vertical-align:-2px; font:700 10px/10px var(--sans); text-align:center; overflow:hidden} /* overflow keeps the ticked and the empty box on one line */
-.controls .chip[aria-pressed="true"]:not(.subnav *)::before,.thrpanel .chip[aria-pressed="true"]::before{content:'\2713'; content:'\2713' / ''}
+.controls .chip[aria-pressed]:not(.subnav *){border-radius:6px}
+.controls .chip[aria-pressed]:not(.subnav *)::before{content:''; display:inline-block; width:12px; height:12px; margin-right:6px; border:1.5px solid currentColor; border-radius:3px; vertical-align:-2px; font:700 10px/10px var(--sans); text-align:center; overflow:hidden} /* overflow keeps the ticked and the empty box on one line */
+.controls .chip[aria-pressed="true"]:not(.subnav *)::before{content:'\2713'; content:'\2713' / ''}
 .chartbar .chip,.chip.fold{border-radius:8px; color:var(--text)} .chartbar .chip.on{color:var(--gold)}
 .ovpanel{flex-direction:column; align-items:stretch; gap:8px; padding:10px 12px; border:1px solid var(--line2); border-radius:12px; background:var(--panel)}
 .ovrow{display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center} .ovrow > .lab{flex:0 0 52px; font-family:var(--mono); font-size:12px; color:var(--muted)}
@@ -388,5 +386,9 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .sysbar{padding:8px 6px 4px} .syspanel{display:grid; gap:8px; margin:8px 0; max-width:520px} .sysrow{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,240px); gap:10px; align-items:center} .syslab{font-size:13px} .syslab b,.syslab .tiny{display:block} .sysrow .themeseg{display:flex} .sysrow .seg button{flex:1; padding:6px 4px}
 @media (max-width:640px){.sysbar .chip[data-sysopen]{width:100%; justify-content:center} .sysrow{grid-template-columns:1fr; gap:4px} .sysrow .seg button{font-size:14px}}
 .pane .linkbtn{min-height:24px}
-/* phones: the folded controls above the wheel */
-.ctlfold{flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left}
+/* the three buttons over the wheel. An open panel can make the column taller than the screen, so then it scrolls with the page */
+.ctlbar .chip{text-align:left} .ctlbar b{font-weight:600; color:var(--gold)} .wheelwrap.ctlon{position:static}
+@media (min-width:981px){ .brand{flex:1 1 0; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row */
+/* wider than a phone, the whole drawing fits under the header on the first screen; below 420px it would be too small to read */
+@media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 290px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
+@media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
