@@ -1,9 +1,10 @@
 ---
 id: TASK-85
 title: 'eclipses: the local maximum misleads when it is below the horizon'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T18:31:28Z'
+updated_date: '2026-12-27T20:05:50Z'
 labels:
   - engine
   - accuracy
@@ -22,7 +23,13 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 When rise or set is the best moment, the line says so and does not call it the maximum
-- [ ] #2 Phases outside rise and set are cut or marked, in the command line and in the MCP result
-- [ ] #3 The docstrings match what Swiss Ephemeris returns
+- [x] #1 When rise or set is the best moment, the line says so and does not call it the maximum
+- [x] #2 Phases outside rise and set are cut or marked, in the command line and in the MCP result
+- [x] #3 The docstrings match what Swiss Ephemeris returns
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 EST: both cases repeated and confirmed at the card's made-up place. When the maximum is below the horizon, Swiss Ephemeris copies the time of rise or set into it; the new field max_at says which, and the command line prints 'best at moonset ...'. The solar search gives contacts below the horizon and marks them only in its flag, so the engine now makes them 0.0 (null in the MCP result). Lunar phases are cut at moonrise and moonset in the command line; the MCP result's phases stay global, and its local contacts are null below the horizon. ./year says 'best at moonset' too. Checked at 28 made-up places over 2000 to 2040: the solar flags agree with the Sun's altitude in every case.
+<!-- SECTION:NOTES:END -->

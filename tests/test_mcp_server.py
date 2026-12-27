@@ -81,8 +81,8 @@ LOCAL_TIMES = ("begin", "max", "end", "tot_begin", "tot_end", "rise", "set")
 def serialized(local, tz):
     """The tool's serialization rule for an EclipseLocal, written out independently:
     the seven LOCAL_TIMES entries as ISO strings in the chart's zone or null when 0.0,
-    ltype as the string eclipse type at this place, the rest as floats."""
-    out = {f: getattr(local, f) for f in ("magnitude", "obscuration", "alt_max", "ltype")}
+    ltype and max_at as strings, the rest as floats."""
+    out = {f: getattr(local, f) for f in ("magnitude", "obscuration", "alt_max", "ltype", "max_at")}
     for f in LOCAL_TIMES:
         out[f] = None if getattr(local, f) == 0.0 else E.dt_of(getattr(local, f), tz).isoformat()
     return out

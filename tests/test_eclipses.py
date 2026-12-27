@@ -133,3 +133,66 @@ def test_window_caps_apply():
         E.eclipses(E.julday((2027, 1, 1, 0)), 0)
     with pytest.raises(E.ChartError):
         E.eclipses(E.julday((2027, 1, 1, 0)), E.MAX_SCAN_DAYS + 1)
+
+
+INLAND = (16.4, 48.2, 0.0)   # bare coordinates, no chart data
+
+
+def one_eclipse(day, kind, geo):
+    (e,) = [x for x in E.eclipses(E.julday((*day, 0)), 3, geo=geo) if x.kind == kind]
+    return e
+
+
+def test_moonset_before_the_maximum_is_not_called_the_maximum():
+    # 2025-03-14: a total eclipse of umbral magnitude 1.18, greatest at 06:59 UT (NASA); the Moon
+    # sets here two minutes after the partial phase begins at 05:09
+    e = one_eclipse((2025, 3, 13), "lunar", INLAND)
+    assert e.type == "total" and abs(e.jd - E.julday((2025, 3, 14, 6 + 59 / 60))) < 2 / 1440
+    assert e.local.max_at == "set" and e.local.max == e.local.set < e.partial[0] + 5 / 1440
+    assert e.local.magnitude < 0.1 and e.local.end == e.local.tot_begin == e.local.tot_end == 0.0
+    line = eclipses.visibility(e, timezone.utc)
+    assert line.startswith("visible here: best at moonset 05:11 (the maximum is below the horizon), partial from 05:09, ")
+    assert "total phase below the horizon" in line and "umbral magnitude 0.03 at moonset" in line
+    assert "max 05" not in line and "08:4" not in line and "up at max" not in line
+
+
+def test_sunset_before_the_maximum_cuts_the_last_contact():
+    # 2026-08-12: the Sun sets here during the partial phase; the search still gives a last contact
+    # at 19:03 UT, when the Sun is 8 degrees down
+    e = one_eclipse((2026, 8, 11), "solar", INLAND)
+    assert e.local.max_at == "set" and e.local.max == e.local.set
+    assert e.local.begin > 0 and e.local.end == 0.0
+    line = eclipses.visibility(e, timezone.utc)
+    assert line.startswith("visible here: best at sunset 18:10 (the maximum is below the horizon), partial from 17:22, ")
+    assert "19:0" not in line and "of the Sun's diameter covered at sunset" in line
+
+
+def test_a_visible_maximum_is_still_the_maximum():
+    e = one_eclipse((2025, 9, 6), "lunar", INLAND)   # the Moon rises before the maximum
+    assert e.local.max_at == "" and abs(e.local.max - e.jd) < 1 / 1440
+    line = eclipses.visibility(e, timezone.utc)
+    assert "max 18:11" in line and "partial until 19:56" in line and "total 17:30–18:52" in line
+    assert "moonrise 17:23 mid-eclipse" in line
+
+
+@pytest.mark.parametrize("lat", [-35, 0, 48, 66])
+def test_no_contact_is_given_while_the_body_is_down(lat):
+    # the altitude is the judge, not the search's own flags; a degree of slack for refraction
+    # and for the edge of the disc
+    seen = cut = 0
+    for lon in (-120, 0, 120):
+        geo = (float(lon), float(lat), 0.0)
+        for e in E.eclipses(E.julday((2024, 1, 1, 0)), 365 * 4, geo=geo):
+            if e.local is None:
+                continue
+            body = E.swe.SUN if e.kind == "solar" else E.swe.MOON
+            for t in (e.local.begin, e.local.tot_begin, e.local.max, e.local.tot_end, e.local.end):
+                if t:
+                    seen += 1
+                    assert E.altitude(t, body, geo) > -1.0, (E.date_of(e.jd), e.kind, geo)
+            if e.local.max_at:
+                cut += 1
+                assert e.local.max == getattr(e.local, e.local.max_at)
+            elif e.kind == "lunar":   # the maximum of a lunar eclipse is the same moment everywhere
+                assert abs(e.local.max - e.jd) < 1 / 1440
+    assert seen > 20 and cut

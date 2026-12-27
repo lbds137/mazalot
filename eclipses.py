@@ -9,8 +9,9 @@ the environment variable MAZALOT_CHART to its path.
 
 Prints every solar and lunar eclipse in the next N days (default 365): the global date and time
 of maximum, the type, the eclipsed body's sidereal sign and nakshatra, and — from the chart's
-place — the local maximum, magnitude and altitude when Swiss Ephemeris finds an observable
-phase of it there.
+place — the local maximum, or the rise or set nearest to it when the maximum is below the horizon,
+with the magnitude and the phases that can be seen, when Swiss Ephemeris finds an observable
+part of it there.
 """
 import argparse
 import sys
@@ -32,15 +33,42 @@ def hm(jd, tz, day):
     return f"{t:%H:%M}{mark}"
 
 
+def moon_up(jd, loc):
+    """Whether the Moon is above the horizon at `jd`, a moment of the eclipse, from the
+    moonrise and moonset of its local view. With both, the Moon is up between them, or
+    outside them when it sets first and rises again."""
+    if loc.rise and loc.set:
+        return loc.rise <= jd <= loc.set if loc.rise < loc.set else jd <= loc.set or jd >= loc.rise
+    return jd >= loc.rise if loc.rise else not loc.set or jd <= loc.set
+
+
+def lunar_span(label, begin, end, loc, tz, day):
+    """One phase of a lunar eclipse as this place sees it: its global times (they are
+    the same everywhere), without an end that is below the horizon here."""
+    b, e = moon_up(begin, loc), moon_up(end, loc)
+    if b and e:
+        return f"{label} {hm(begin, tz, day)}–{hm(end, tz, day)}"
+    if b:
+        return f"{label} from {hm(begin, tz, day)}"
+    if e:
+        return f"{label} until {hm(end, tz, day)}"
+    if loc.rise and loc.set and begin < loc.rise < loc.set < end:
+        return f"{label} all the while"
+    return f"{label} phase below the horizon"
+
+
 def visibility(ev, tz):
-    """The view from the chart's place: local maximum, the phase spans (solar: the
-    local contacts; lunar: the global spans everyone sees), magnitudes and what cuts
-    the show short here. Swiss Ephemeris zeroes contacts it cannot see, and its
-    observable criterion is its own, so a missing phase is never invented."""
+    """The view from the chart's place: local maximum (or the rise or set nearest to
+    it, when the maximum is below the horizon), the phase spans that can be seen here,
+    magnitudes and what cuts the show short. The engine zeroes solar contacts below the
+    horizon, and its observable criterion is Swiss Ephemeris's own, so a missing phase
+    is never invented."""
     loc = ev.local
     if loc is None:
         return "not observable from the chart's place"
     day = E.dt_of(loc.max, tz).date()
+    edge = E.eclipse_edge(ev)
+    then = f" at {edge}" if edge else ""      # the magnitudes are of that moment, not of the maximum
     spans = []
     if ev.kind == "solar":
         if loc.tot_begin and loc.tot_end:
@@ -55,38 +83,30 @@ def visibility(ev, tz):
             spans.append(f"partial from {hm(loc.begin, tz, day)}")
         elif loc.end:
             spans.append(f"partial until {hm(loc.end, tz, day)}")
-        if loc.rise:
-            spans.append(f"sunrise {hm(loc.rise, tz, day)} mid-eclipse")
-        if loc.set:
-            spans.append(f"sunset {hm(loc.set, tz, day)} mid-eclipse")
-        if loc.tot_begin or loc.tot_end:
-            spans.append(f"magnitude {loc.magnitude:.2f}")
-        else:
-            spans.append(f"{loc.magnitude:.0%} of the Sun's diameter covered")
-            if loc.obscuration:
-                spans.append(f"{loc.obscuration:.0%} of the disc")
-        alt = round(loc.alt_max)
-        spans.append(f"max below the horizon ({alt}°)" if alt < 0 else f"Sun {alt}° up at max")
+    elif ev.type == "penumbral":
+        spans.append(lunar_span("penumbral", *ev.penumbral, loc, tz, day))
     else:
-        if ev.type == "penumbral":
-            b, e = ev.penumbral
-            if b and e:
-                spans.append(f"penumbral {hm(b, tz, day)}–{hm(e, tz, day)}")
-            spans.append(f"penumbral magnitude {loc.obscuration:.2f}")
-        else:
-            b, e = ev.partial
-            if b and e:
-                spans.append(f"partial {hm(b, tz, day)}–{hm(e, tz, day)}")
-            b, e = ev.totality
-            if b and e:
-                spans.append(f"total {hm(b, tz, day)}–{hm(e, tz, day)}")
-            spans.append(f"umbral magnitude {loc.magnitude:.2f}")
-        if loc.rise:
-            spans.append(f"moonrise {hm(loc.rise, tz, day)} mid-eclipse")
-        if loc.set:
-            spans.append(f"moonset {hm(loc.set, tz, day)} mid-eclipse")
-        alt = round(loc.alt_max)
-        spans.append(f"max below the horizon ({alt}°)" if alt < 0 else f"Moon {alt}° up at max")
+        spans.append(lunar_span("partial", *ev.partial, loc, tz, day))
+        if ev.type == "total":
+            spans.append(lunar_span("total", *ev.totality, loc, tz, day))
+    body = "Sun" if ev.kind == "solar" else "Moon"
+    for name, jd in (("rise", loc.rise), ("set", loc.set)):
+        if jd and name != loc.max_at:
+            spans.append(f"{body.lower()}{name} {hm(jd, tz, day)} mid-eclipse")
+    if ev.kind == "lunar":
+        spans.append(f"penumbral magnitude {loc.obscuration:.2f}{then}" if ev.type == "penumbral"
+                     else f"umbral magnitude {loc.magnitude:.2f}{then}")
+    elif loc.tot_begin or loc.tot_end:
+        spans.append(f"magnitude {loc.magnitude:.2f}{then}")
+    else:
+        spans.append(f"{loc.magnitude:.0%} of the Sun's diameter covered{then}")
+        if loc.obscuration:
+            spans.append(f"{loc.obscuration:.0%} of the disc")
+    if edge:
+        return (f"visible here: best at {edge} {hm(loc.max, tz, day)} (the maximum is below the horizon), "
+                + ", ".join(spans))
+    alt = round(loc.alt_max)
+    spans.append(f"max below the horizon ({alt}°)" if alt < 0 else f"{body} {alt}° up at max")
     return f"visible here: max {hm(loc.max, tz, day)}, " + ", ".join(spans)
 
 
