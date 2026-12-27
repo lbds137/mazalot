@@ -159,6 +159,15 @@ test('the 3D views leave the universal and sidereal time of the birth out in pub
   }
 });
 
+test('the paran latitudes do not tell the birth latitude in public mode', async ({ page }) => {
+  await openChart(page); const box = page.locator('.pane'), open = async () => { await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:parans"]').click(); await expect(page.locator('#proparstar')).toBeVisible(); };
+  await open(); await expect(box).toContainText('Nearest to the birth latitude first'); await expect(box.locator('th', { hasText: 'From the birth latitude' })).toHaveCount(1);
+  await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload(); await open();
+  await expect(box.locator('th', { hasText: 'From the birth latitude' })).toHaveCount(0); await expect(box.locator('tr.cur')).toHaveCount(0);
+  const lats = await box.locator('table').last().locator('tbody tr td:nth-child(3), tr td:nth-child(3)').allInnerTexts(), deg = lats.map(t => { const [, d, m, h] = /(\d+)°(\d+)′ ([NS])/.exec(t); return (+d + m / 60) * (h === 'N' ? 1 : -1); });
+  expect(deg.length).toBeGreaterThan(3); expect(deg).toEqual([...deg].sort((a, b) => b - a));
+});
+
 // charts as an older version of the page saved them, with no clockOk
 const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
 const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });

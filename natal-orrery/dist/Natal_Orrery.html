@@ -5862,10 +5862,11 @@ function paransPane() {
   const stars = (ALF_NOW || []).slice().sort((a, b) => (a.m || 9) - (b.m || 9));
   const st = stars.find(x => x.n === PRO.parStar) || stars.find(x => PARANS[0] && x.n === PARANS[0].star.n) || stars.find(x => x.n === 'Regulus') || stars[0];
   if (st) {
-    const rows = jyMemo('plat', st.n, () => E.PLANETS.flatMap(p => paranLatitudes(st, p).map(x => Object.assign({ p }, x)))).slice().sort((a, b) => Math.abs(a.lat - CUR.lat) - Math.abs(b.lat - CUR.lat));
+    const near = x => Math.abs(x.lat - CUR.lat), pub = S.redact;
+    const rows = jyMemo('plat', st.n, () => E.PLANETS.flatMap(p => paranLatitudes(st, p).map(x => Object.assign({ p }, x)))).slice().sort((a, b) => (pub ? b.lat - a.lat : near(a) - near(b)));
     h += `<h4>Paran latitudes for <label><select id="proparstar">${stars.map(x => `<option value="${esc(x.n)}" ${x === st ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label></h4>`;
-    h += `<p class="tiny muted">Nearest to the birth latitude first. Rows within 1° of it are highlighted. Star culminating with planet culminating (and the anti-culminations) holds at every latitude or none, so those pairs are left out.</p>`;
-    h += rows.length ? table(['Star', 'Planet', 'Latitude', 'From the birth latitude'], rows.map(x => tr([`${esc(st.n)} ${x.se.toLowerCase()}`, `${esc(x.p)} ${x.pe.toLowerCase()}`, latTxt(x.lat), `${dm(x.lat - CUR.lat)} ${x.lat >= CUR.lat ? 'north' : 'south'}`], Math.abs(x.lat - CUR.lat) <= 1 ? 'class="cur"' : ''))) : '<p class="muted small">This star makes no latitude-dependent paran between 66° S and 66° N.</p>';
+    h += `<p class="tiny muted">${pub ? 'From north to south; the distance from the birth latitude is hidden in public mode.' : 'Nearest to the birth latitude first. Rows within 1° of it are highlighted.'} Star culminating with planet culminating (and the anti-culminations) holds at every latitude or none, so those pairs are left out.</p>`;
+    h += rows.length ? table(['Star', 'Planet', 'Latitude'].concat(pub ? [] : 'From the birth latitude'), rows.map(x => tr([`${esc(st.n)} ${x.se.toLowerCase()}`, `${esc(x.p)} ${x.pe.toLowerCase()}`, latTxt(x.lat)].concat(pub ? [] : `${dm(x.lat - CUR.lat)} ${x.lat >= CUR.lat ? 'north' : 'south'}`), !pub && near(x) <= 1 ? 'class="cur"' : ''))) : '<p class="muted small">This star makes no latitude-dependent paran between 66° S and 66° N.</p>';
   }
   h += GUESS_S('parans', 'Planet–planet parans: rising, setting, upper and lower culmination times on the birth day (birth ± 12 hours), each refined for the planet\'s motion; refraction and the Sun\'s and Moon\'s disc are ignored. Paran latitudes hold both positions fixed at the birth moment, so a Moon paran latitude can be off by a degree or two (Brady\'s method uses the whole day). Latitudes are searched from 66° S to 66° N.');
   return box('Parans', h);
