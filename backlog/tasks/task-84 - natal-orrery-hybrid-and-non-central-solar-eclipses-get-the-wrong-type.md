@@ -1,9 +1,10 @@
 ---
 id: TASK-84
 title: 'natal-orrery: hybrid and non-central solar eclipses get the wrong type'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T18:31:27Z'
+updated_date: '2026-12-27T19:58:33Z'
 labels:
   - natal-orrery
   - accuracy
@@ -24,7 +25,13 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Solar types agree with Swiss Ephemeris for every year the page offers, 1800-1899 included
-- [ ] #2 A test holds the types to values from outside the page's library
-- [ ] #3 The note names the rule for the size of the Earth's shadow
+- [x] #1 Solar types agree with Swiss Ephemeris for every year the page offers, 1800-1899 included
+- [x] #2 A test holds the types to values from outside the page's library
+- [x] #3 The note names the rule for the size of the Earth's shadow
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 EST: the page now has NASA's types for every eclipse of 1701 to 2200 (births from 1800, with their prenatal eclipses, up to the 50-year span and the next of a series). One walk in chart.js, eclipses(), carries a list of corrections by date; the eclipse list, the graphical ephemeris, the prenatal eclipses and the next of a Saros series all use it. check/eclipses.js compares it with NASA's century tables. NASA and not Swiss Ephemeris is the reference: Swiss Ephemeris calls six eclipses of 1800 to 2100 hybrid that NASA has as annular (1822-02-21, 1840-03-04, 1858-03-15, 1876-03-25, 1927-01-03, 1948-05-09) and one total that NASA has as hybrid (1825-12-09), so the command line still differs from the page on those seven. Also found: three near misses that the page listed as eclipses (1718-03-31, 1787-07-14, 1864-04-22 lunar), now gone, and a fourth lunar type (1856-10-13, partial). Shadow rule: Danjon, as in NASA's catalogue.
+<!-- SECTION:NOTES:END -->

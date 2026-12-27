@@ -135,12 +135,35 @@
     const tt = best.time, sun = lon('Sun', tt), moon = lon('Moon', tt), qd = q => ({ date: q.time.date, sun: lon('Sun', q.time), moon: lon('Moon', q.time), lon: lon('Moon', q.time) });
     return { date: tt.date, full: best.quarter === 2, sun, moon, lon: moon, lastNew: lastNew && qd(lastNew), lastFull: lastFull && qd(lastFull) };
   }
-  // The last solar and the last lunar eclipse before the moment, from Astronomy Engine's eclipse searches.
+  // Astronomy Engine has no hybrid eclipses, calls a total or annular one partial when the axis of the shadow misses the Earth, and makes
+  // the Earth's shadow a little larger than NASA does. These are the eclipses of 1701 to 2200 whose type differs in NASA's catalogues
+  // (Espenak and Meeus), by the UT day of the greatest eclipse; none = not an eclipse there. check/eclipses.js holds the result to them.
+  const ECLIPSE_FIX = {
+    sol: {
+      hybrid: [17020724, 17030117, 17050522, 17131217, 17170411, 17171004, 17311229, 17350423, 17351016, 17500108, 17530503, 17531026, 17680119, 17680714, 17710514, 17711106, 17860130, 17890524, 17891117, 18040211, 18070606, 18071129, 18250616, 18251209, 18271020, 18280414, 18430627, 18451030, 18460425, 18541120, 18640506, 18721130, 18901212, 18940406, 19081223, 19090617, 19120417, 19300428, 19861003, 19870329, 20050408, 20131103, 20230420, 20311114, 20491125, 20500520, 20671206, 21640322, 21721017, 21820403, 21901028],
+      total: [19280519, 19571023, 19671102, 20430409],
+      annular: [19500318, 19570430, 20140429, 20431003, 21041217, 21221228, 21260422, 21410108],
+      none: [17180331, 17870714]
+    },
+    lun: { partial: [18561013], penumbral: [19000613, 19880303, 20420929], none: [18640422] }
+  };
+  function eclipseKind(sol, e) {
+    const day = +e.peak.date.toISOString().slice(0, 10).replace(/-/g, ''), fix = ECLIPSE_FIX[sol ? 'sol' : 'lun'];
+    return Object.keys(fix).find(k => fix[k].includes(day)) || e.kind;
+  }
+  // The solar (sol true) or lunar eclipses between two moments, oldest first: { sol, kind, date, lon }, lon being that of the eclipsed body
+  function eclipses(sol, from, to) {
+    const out = [], next = sol ? A.NextGlobalSolarEclipse : A.NextLunarEclipse;
+    for (let e = (sol ? A.SearchGlobalSolarEclipse : A.SearchLunarEclipse)(A.MakeTime(from)); e && e.peak.date < to; e = next(e.peak)) {
+      const kind = eclipseKind(sol, e);
+      if (kind !== 'none') out.push({ sol, kind, date: e.peak.date, lon: lon(sol ? 'Sun' : 'Moon', e.peak) });
+    }
+    return out;
+  }
+  // The last solar and the last lunar eclipse before the moment.
   function prenatalEclipses(date) {
-    const t0 = A.MakeTime(new Date(date.getTime() - 400 * 864e5)); let sol = null, lun = null;
-    for (let e = A.SearchGlobalSolarEclipse(t0); e && e.peak.date < date; e = A.NextGlobalSolarEclipse(e.peak)) sol = { kind: e.kind, date: e.peak.date, lon: lon('Sun', e.peak) };
-    for (let e = A.SearchLunarEclipse(t0); e && e.peak.date < date; e = A.NextLunarEclipse(e.peak)) lun = { kind: e.kind, date: e.peak.date, lon: lon('Moon', e.peak) };
-    return { solar: sol, lunar: lun };
+    const last = sol => eclipses(sol, new Date(date.getTime() - 400 * 864e5), date).pop() || null;
+    return { solar: last(true), lunar: last(false) };
   }
   // Mean planetary mandoccas (Simon et al. 1994 / Swiss Ephemeris J2000 mean elements projected onto the ecliptic).
   const MANDOCCA_ELEMS = {
@@ -600,6 +623,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
