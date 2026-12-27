@@ -147,6 +147,18 @@ test('a birth before standard time says that it is read in the mean time of the 
   await expect(page.locator('[data-act=clock-ok]')).toHaveCount(0); // a new chart has not changed
 });
 
+test('the 3D views leave the universal and sidereal time of the birth out in public mode', async ({ page }) => {
+  await page.addInitScript(() => { window.drawn = []; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.drawn.push(String(t)); return f.call(this, t, ...a); }; });
+  await openChart(page); const times = () => page.evaluate(() => window.drawn.filter(t => /\bLST\b|\bUT\b/.test(t)).length), any = () => page.evaluate(() => window.drawn.length);
+  for (const redact of [false, true]) {
+    await page.evaluate(r => localStorage.setItem('natal-orrery.redact', JSON.stringify(r)), redact); await page.reload();
+    for (const v of ['orrery3d', 'zenith3d']) {
+      await page.locator(`[data-view=${v}]`).click(); await page.evaluate(() => { window.drawn = []; }); await page.locator(`[data-view=${v}]`).click();
+      await expect.poll(any, v).toBeGreaterThan(0); if (redact) expect(await times(), v).toBe(0); else await expect.poll(times, v).toBeGreaterThan(0);
+    }
+  }
+});
+
 // charts as an older version of the page saved them, with no clockOk
 const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
 const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });
