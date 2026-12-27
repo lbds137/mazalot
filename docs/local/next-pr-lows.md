@@ -10,7 +10,13 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
-(No open non-`natal-orrery` review lows. All open `natal-orrery` review lows live on backlog **TASK-55**.)
+From the last review of PR #187 (start scripts and docs):
+- `wrapper-common.sh`: `ephe_spare` stays set after the asteroid call; make it an optional fourth argument of `ephe_get`.
+- `tests/test_ephe_fetch.py`: test the second address (first one missing or with bad bytes) and the message when curl is absent.
+- `tests/test_docs.py`: the option pattern would miss an option declared with a short alias first.
+- `CLAUDE.md` lines 8 and 21 still name the `tools` distrobox and only the uv install; the owner decides, asked 2026-12-27.
+
+Open `natal-orrery` review lows live on backlog **TASK-55**.
 
 ## Ruled out / obsolete
 
