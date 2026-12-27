@@ -1843,6 +1843,9 @@ const NOTE_ALIAS = { lilith_mean: 'lilith', lilith_interp: 'interp_lilith', asc:
 const noteOf = key => { const n = CUR && CUR.notes; const v = n && Object.prototype.hasOwnProperty.call(n, key) ? n[key] : ''; return typeof v === 'string' ? v : ''; };
 const pointNote = id => noteOf(id) || (NOTE_ALIAS[id] ? noteOf(NOTE_ALIAS[id]) : '');
 const noteHTML = t => t && !S.redact ? `<p class="note" style="white-space:pre-line">${esc(t)}</p>` : '';
+const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
+const riseLabel = sid => S.redact ? SIGNS[signOfSid(sid)] : sidLabel(sid);
+const riseNote = () => S.redact ? '<p class="tiny">A point counted from sunrise shows only its sign in public mode.</p>' : '';
 function sealedHTML(key) {
   if (S.redact) return '';
   const txt = noteOf('sealed_' + key) || (NOTE_ALIAS[key] ? noteOf('sealed_' + NOTE_ALIAS[key]) : '') || (key === 'overview' ? noteOf('sealed') : '');
@@ -5240,9 +5243,9 @@ function specialLagnas() {
   const rise = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng);
   if (rise) {
     const m = (BIRTH.date - rise) / 60000, sun0 = E.norm(E.bodyEcl('Sun', rise).lon - jyAy(rise));
-    out.push({ n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
-    out.push({ n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
-    out.push({ n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
+    out.push({ rise: true, n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
+    out.push({ rise: true, n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
+    out.push({ rise: true, n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
   } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });
   return out.map(x => Object.assign(x, { sign: x.lon != null ? signOfSid(x.lon) : x.sign }));
 }
@@ -5268,7 +5271,7 @@ function arudhaPane() {
   h += table(['Pada', 'Of house', 'Lord', 'Falls in', 'House', 'Planets there', 'Reads as'], AR.map(x => tr([`<strong>${ARUDHA_NAME[x.h - 1]}</strong>`, `${x.h} (${SIGNS[x.hs]})`, `${esc(nm(x.lord))} in ${SIGNS[x.ls]}`, `${SIGNS[x.a]}${x.ex ? ' <span class="tiny">(moved to the 10th: it fell on the house or its 7th)</span>' : ''}`, x.house, occ(x.a) || '—', ARUDHA_SENSE[x.h - 1]])));
   h += arudha12Html();
   const SL = specialLagnas();
-  h += `<h4>Special lagnas</h4>` + table(['Lagna', 'Position', 'House', 'Reads as', 'How'], SL.map(x => tr([`<strong>${x.n}</strong>`, x.lon != null ? sidLabel(x.lon) : x.sign != null ? SIGNS[x.sign] : '—', x.sign != null ? (x.sign - lag + 12) % 12 + 1 : '—', x.sense, `<span class="tiny">${esc(x.why)}</span>`])));
+  h += `<h4>Special lagnas</h4>` + table(['Lagna', 'Position', 'House', 'Reads as', 'How'], SL.map(x => tr([`<strong>${x.n}</strong>`, x.lon != null ? (x.rise ? riseLabel : sidLabel)(x.lon) : x.sign != null ? SIGNS[x.sign] : '—', x.sign != null ? (x.sign - lag + 12) % 12 + 1 : '—', x.sense, `<span class="tiny">${esc(x.why)}</span>`]))) + riseNote();
   h += GUESS_S('arudha', 'Scorpio and Aquarius take the stronger of their two lords (Mars or Ketu, Saturn or Rahu) by the simplest test: the lord not sitting in the sign, then the one with more company. Sunrise is the Sun\'s upper limb at the birthplace with refraction. Varnada and pranapada lagna are not added yet.');
   return box('Arudhas and special lagnas', h);
 }
@@ -7052,7 +7055,6 @@ const v5Dig = (id, s) => v5Ex(id, s) ? 'exalted' : v5Deb(id, s) ? 'debilitated' 
 const V5_STATUS = { formed: ['formed', 'm'], partial: ['partial', 's'], cancelled: ['cancelled', 'vs'], absent: ['not formed', ''] };
 const v5Status = st => tag(V5_STATUS[st][0], V5_STATUS[st][1]);
 const v5Need = what => `<p class="note" role="note">${what}</p>`;
-const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
 function v5Sunrises(date, lat, lng) {
   const A = E.A, obs = new A.Observer(lat, lng, 0);
   const prev = lastSunrise(date, lat, lng);
@@ -8888,14 +8890,16 @@ function charaKarakas(n) {
 }
 const nearPts = sid => JY_PL.concat(['asc', 'lilith_mean', 'lilith_true']).filter(id => NAT[id] && !(tu() && id === 'asc') && E.sep(NAT[id].sid, sid) <= 1).map(id => `${nm(id)} ${orbSec(E.sep(NAT[id].sid, sid)).replace(/\d+″/, '')}`);
 const nearCell = sid => { const l = nearPts(sid); return l.length ? tag(esc(l.join(', ')), 's') : ''; };
+const riseNear = sid => S.redact ? '<span class="tiny muted">hidden</span>' : nearCell(sid); // for a point counted from sunrise
+const UPA_DAY = ['kala', 'mrityu', 'ardhaprahara', 'yamaghantaka', 'gulika', 'mandi']; // those taken from the eighths of the day or the night
 function pointsPane() {
   const U = upagrahas(), H = sid => tu() ? '—' : (signOfSid(sid) - v5Sgn('asc') + 12) % 12 + 1;
   let h = `<p class="lead">Sensitive points the grahas do not mark: the shadow points of the Sun and of the day, and the ranking of the grahas by degree.</p><h4>Upagrahas</h4>`;
-  h += table(['Point', 'Position', 'House', 'Found by', 'Within 1°'], Object.keys(UPA_NAME).filter(k => k in U.o).map(k => tr([`<strong>${UPA_NAME[k]}</strong><br><span class="tiny">of ${esc(nm(UPA_OF[k]).replace(/ \(.*/, ''))}</span>${lensTag(UPA_OF[k])}`, sidLabel(U.o[k]), H(U.o[k]), `<span class="tiny">${U.why[k]}</span>`, nearCell(U.o[k])])));
+  h += table(['Point', 'Position', 'House', 'Found by', 'Within 1°'], Object.keys(UPA_NAME).filter(k => k in U.o).map(k => tr([`<strong>${UPA_NAME[k]}</strong><br><span class="tiny">of ${esc(nm(UPA_OF[k]).replace(/ \(.*/, ''))}</span>${lensTag(UPA_OF[k])}`, (UPA_DAY.includes(k) ? riseLabel : sidLabel)(U.o[k]), H(U.o[k]), `<span class="tiny">${U.why[k]}</span>`, (UPA_DAY.includes(k) ? riseNear : nearCell)(U.o[k])]))) + riseNote();
   if (tu()) h += v5Need('Gulika, Mandi and the others that divide the day need the birth time.');
   else {
     const v = varnadaSign(), p = pranapada();
-    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day at this latitude.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', sidLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
+    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day at this latitude.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', riseLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
   }
   const k7 = charaKarakas(7), k8 = charaKarakas(8);
   h += `<h4>Chara karakas, seven and eight</h4>${v5Chips('karakas', [['7', 'Seven'], ['8', 'Eight, with Rahu']], 'The whole page uses')}<p class="small">The grahas ranked by how far each has gone through its sign. The eight-karaka list adds Rahu, counted from the end of the sign because he moves backwards, and gives the father a karaka of his own.</p>` + table(['Karaka', 'Carries', 'With seven', 'With eight'], k8.map(x => { const y = k7.find(q => q.k[0] === x.k[0]); return tr([`<strong>${x.k[0]}</strong>`, `<span class="tiny">${x.k[1]}</span>`, y ? `${esc(nm(y.id))}${lensTag(y.id)} <span class="tiny mono">${y.deg.toFixed(1)}°</span>` : '<span class="muted">with the mother</span>', `${esc(nm(x.id))}${lensTag(x.id)} <span class="tiny mono">${x.deg.toFixed(1)}°</span>`], y && y.id !== x.id ? 'class="cur"' : ''); })) + '<p class="tiny">Highlighted: the two lists give a different graha. The choice above sets the soul planet, and with it the karakamsha, the ishta seat, the release markers and the synastry locks.</p>';
@@ -8910,7 +8914,7 @@ function natalSahams() {
 }
 function sphutaRows() {
   const p = id => NAT[id].sid, g = upagrahas().o.gulika, n = E.norm, yo = n(p('sun') + p('moon') + 280 / 3), av = n(yo + 560 / 3), tri = g == null ? null : n(p('asc') + p('moon') + g);
-  return { yo, av, rows: [['Yogi point', yo, 'Sun + Moon + 93°20′'], ['Avayogi point', av, 'Yogi point + 186°40′'], ['Tithi sphuta', n(p('moon') - p('sun')), 'Moon − Sun'], ['Rahu tithi sphuta', n(p('node_true') - p('sun')), 'Rahu − Sun'], ['Beeja sphuta', n(p('sun') + p('jupiter') + p('venus')), 'Sun + Jupiter + Venus'], ['Kshetra sphuta', n(p('moon') + p('jupiter') + p('mars')), 'Moon + Jupiter + Mars']].concat(g == null ? [] : [['Trisphuta', tri, 'lagna + Moon + Gulika'], ['Chatusphuta', n(tri + p('sun')), 'Trisphuta + Sun'], ['Panchasphuta', n(tri + p('sun') + p('node_true')), 'Chatusphuta + Rahu'], ['Prana sphuta', n(5 * p('asc') + g), 'lagna × 5 + Gulika'], ['Deha sphuta', n(8 * p('moon') + g), 'Moon × 8 + Gulika'], ['Mrityu sphuta', n(7 * g + p('sun')), 'Gulika × 7 + Sun']]) };
+  return { yo, av, rows: [['Yogi point', yo, 'Sun + Moon + 93°20′'], ['Avayogi point', av, 'Yogi point + 186°40′'], ['Tithi sphuta', n(p('moon') - p('sun')), 'Moon − Sun'], ['Rahu tithi sphuta', n(p('node_true') - p('sun')), 'Rahu − Sun'], ['Beeja sphuta', n(p('sun') + p('jupiter') + p('venus')), 'Sun + Jupiter + Venus'], ['Kshetra sphuta', n(p('moon') + p('jupiter') + p('mars')), 'Moon + Jupiter + Mars']].concat(g == null ? [] : [['Trisphuta', tri, 'lagna + Moon + Gulika', 1], ['Chatusphuta', n(tri + p('sun')), 'Trisphuta + Sun', 1], ['Panchasphuta', n(tri + p('sun') + p('node_true')), 'Chatusphuta + Rahu', 1], ['Prana sphuta', n(5 * p('asc') + g), 'lagna × 5 + Gulika', 1], ['Deha sphuta', n(8 * p('moon') + g), 'Moon × 8 + Gulika', 1], ['Mrityu sphuta', n(7 * g + p('sun')), 'Gulika × 7 + Sun', 1]]) };
 }
 function sahamPane() {
   if (tu()) return jyNeedTime('Sahams and sphutas');
@@ -8918,7 +8922,7 @@ function sahamPane() {
   let h = `<p class="lead">A Saham is a point worked out from three places in the chart, each for one matter of life. The sphutas are sums of places. A point matters most where something in the chart stands on it, so contacts within one degree are marked.</p>`;
   h += `<div class="kv"><div><b>Yogi</b><span>${esc(yn.lord)}${lensTag(lordId(yn.lord))}, lord of ${esc(yn.name)}${nakTag(yn.name)}: helps</span></div><div><b>Duplicate Yogi</b><span>${esc(nm(dup))}${lensTag(dup)}, lord of ${SIGNS[signOfSid(Q.yo)]}: helps</span></div><div><b>Avayogi</b><span>${esc(an.lord)}${lensTag(lordId(an.lord))}, lord of ${esc(an.name)}${nakTag(an.name)}: hinders</span></div></div>`;
   h += `<h4>Sahams</h4>` + table(['Saham', 'Position', 'House', 'Formula', 'Within 1°'], A.rows.map(([n, m, l, f]) => tr([`<strong>${n}</strong> <span class="tiny">${m}</span>`, sidLabel(l), H(l), `<span class="tiny">${f}${A.day || /day and night/.test(f) ? '' : ' (first two swapped by night)'}</span>`, nearCell(l)])));
-  h += `<h4>Sphutas</h4>` + table(['Point', 'Position', 'House', 'Formula', 'Within 1°'], Q.rows.map(([n, l, f]) => tr([`<strong>${n}</strong>`, sidLabel(l), H(l), `<span class="tiny">${f}</span>`, nearCell(l)])));
+  h += `<h4>Sphutas</h4>` + table(['Point', 'Position', 'House', 'Formula', 'Within 1°'], Q.rows.map(([n, l, f, rise]) => tr([`<strong>${n}</strong>`, (rise ? riseLabel : sidLabel)(l), H(l), `<span class="tiny">${f}</span>`, (rise ? riseNear : nearCell)(l)]))) + riseNote();
   h += v5Need('Prana, Deha and Mrityu sphuta belong to the old longevity methods. They are places in the zodiac and nothing more here: this page draws no span of life from them.');
   h += GUESS_S('sahams', `Born by ${A.day ? 'day' : 'night'}. A Saham is A − B + C, with 30° added when C does not lie between B and A; most swap A and B by night. Beeja is read for a man's fertility and Kshetra for a woman's in the texts. The sums that multiply the lagna, the Moon or Gulika move several degrees for each minute of birth time.`);
   return box('Sahams and sphutas', h);

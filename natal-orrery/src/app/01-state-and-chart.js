@@ -98,6 +98,11 @@ const NOTE_ALIAS = { lilith_mean: 'lilith', lilith_interp: 'interp_lilith', asc:
 const noteOf = key => { const n = CUR && CUR.notes; const v = n && Object.prototype.hasOwnProperty.call(n, key) ? n[key] : ''; return typeof v === 'string' ? v : ''; };
 const pointNote = id => noteOf(id) || (NOTE_ALIAS[id] ? noteOf(NOTE_ALIAS[id]) : '');
 const noteHTML = t => t && !S.redact ? `<p class="note" style="white-space:pre-line">${esc(t)}</p>` : '';
+// Public mode shows no sunrise, sunset or planetary-hour times: two of them give the latitude of a place, and with the time zone its
+// longitude. A point counted from sunrise gives the same time back, so riseLabel names only its sign.
+const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
+const riseLabel = sid => S.redact ? SIGNS[signOfSid(sid)] : sidLabel(sid);
+const riseNote = () => S.redact ? '<p class="tiny">A point counted from sunrise shows only its sign in public mode.</p>' : '';
 function sealedHTML(key) {
   if (S.redact) return '';
   const txt = noteOf('sealed_' + key) || (NOTE_ALIAS[key] ? noteOf('sealed_' + NOTE_ALIAS[key]) : '') || (key === 'overview' ? noteOf('sealed') : '');
