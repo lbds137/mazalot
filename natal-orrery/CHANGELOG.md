@@ -5,7 +5,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 ## Unreleased
 
 - Three buttons over the wheel, Layer, Date and Display, take the place of the rows of controls above it. Each says what it is set to and opens its panel, one at a time, on every screen size. Nothing was removed.
-- The wheel starts higher and, on a computer or a tablet, all of it is on the first screen.
+- The wheel starts higher and, on a computer or a tablet, all of it is on the first screen. While a panel is open, the wheel scrolls with the page instead of staying in view. On a low screen the wheel is smaller than before, so the mansion rings can show numbers until you zoom in.
 - A trial birth time shows on the Layer button, so it cannot be forgotten behind a closed panel.
 - New page for contributors: where a new tool goes (`WHERE-THINGS-GO.md`).
 

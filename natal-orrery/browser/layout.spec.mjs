@@ -37,8 +37,6 @@ test('every tab can be seen without scrolling sideways', async ({ page }) => {
   for (const r of await page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e => { const r = e.getBoundingClientRect(), s = e.parentElement.getBoundingClientRect(); return [e.dataset.tab, r.left >= s.left - 1 && r.right <= s.right + 1, r.right]; }))) { expect(r[1], `${r[0]} inside the strip`).toBe(true); expect(r[2]).toBeLessThanOrEqual(vw); }
 });
 
-
-
 test('Sudarsana: planets in one sign stay apart in every house', async ({ page }) => {
   // made-up births on 4 May 2000, when seven planets stood within two signs; the twelve hours bring each sign to the Ascendant in turn
   test.setTimeout(90000); await knownVisitor(page); await page.goto(PAGE);

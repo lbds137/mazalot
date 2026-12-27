@@ -418,8 +418,8 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 /* the three buttons over the wheel. An open panel can make the column taller than the screen, so then it scrolls with the page */
 .ctlbar .chip{text-align:left} .ctlbar b{font-weight:600; color:var(--gold)} .wheelwrap.ctlon{position:static}
 @media (min-width:981px){ .brand{flex:1 1 0; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row */
-/* wider than a phone, the whole drawing fits under the header on the first screen; below 420px it would be too small to read */
-@media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 290px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
+/* wider than a phone, the whole drawing fits on the first screen; below 420px it would be too small to read. 280px is what stands above it with a flag line and closed panels (278 at 1440 wide). At 1440x900 this leaves 620px, the least at which the mansion rings show names (@container above) */
+@media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 280px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
 @media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
 </style>
 </head>

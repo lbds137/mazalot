@@ -63,3 +63,9 @@ test('the wheel starts high, and wider than a phone all of it is on the first sc
     expect(bottom, v).toBeGreaterThan(300); expect(bottom, v).toBeLessThanOrEqual(768);
   }
 });
+
+for (const [saved, open] of [['true', 'display'], ['false', ''], ['"foo"', ''], ['"date"', 'date']]) test(`a saved ${saved} for the panels opens ${open || 'none'}`, async ({ page }) => {
+  // before there were three buttons, true meant that the phone's one fold was open
+  await page.addInitScript(v => localStorage.setItem('natal-orrery.controls', v), saved); await openChart(page, { controls: false });
+  await expect(page.locator('[data-ctltoggle]')).toHaveCount(3); const on = page.locator('[data-ctltoggle][aria-expanded=true]'); await expect(on).toHaveCount(open ? 1 : 0); if (open) await expect(on).toHaveAttribute('data-ctltoggle', open);
+});
