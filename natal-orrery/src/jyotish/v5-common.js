@@ -30,8 +30,6 @@ const v5Dig = (id, s) => v5Ex(id, s) ? 'exalted' : v5Deb(id, s) ? 'debilitated' 
 const V5_STATUS = { formed: ['formed', 'm'], partial: ['partial', 's'], cancelled: ['cancelled', 'vs'], absent: ['not formed', ''] };
 const v5Status = st => tag(V5_STATUS[st][0], V5_STATUS[st][1]);
 const v5Need = what => `<p class="note" role="note">${what}</p>`;
-// Public mode shows no sunrise, sunset or planetary-hour times: two of them give the latitude of a place, and with the time zone its longitude.
-const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
 // Sunrise on or before a moment at a place (upper limb, refraction), and the next one
 function v5Sunrises(date, lat, lng) {
   const A = E.A, obs = new A.Observer(lat, lng, 0);

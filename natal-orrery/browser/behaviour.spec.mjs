@@ -186,6 +186,17 @@ test('sunrise, sunset and the times that follow from them are left out in public
   await dome(); await expect(page.locator('.c3dwrap')).toContainText('hidden in public mode'); await expect(page.locator('#palog')).toHaveCount(0);
 });
 
+test('a point counted from sunrise shows only its sign in public mode, because its degree gives the time of sunrise back', async ({ page }) => {
+  await openChart(page); const DEG = /\d+°/, FROM_RISE = { arudha: ['Bhava lagna', 'Hora lagna', 'Ghatika lagna'], points: ['Kala', 'Mrityu', 'Ardhaprahara', 'Yamaghantaka', 'Gulika', 'Mandi', 'Pranapada lagna'], sahams: ['Trisphuta', 'Chatusphuta', 'Panchasphuta', 'Prana sphuta', 'Deha sphuta', 'Mrityu sphuta'] }, OTHER = { arudha: 'Shri lagna', points: 'Dhuma', sahams: 'Yogi point' };
+  const open = async sub => { await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, sub); }, row = name => page.locator('.pane tr', { has: page.locator('td:first-child strong').getByText(name, { exact: true }) }), place = name => row(name).locator('td').nth(1), signs = {};
+  for (const sub in FROM_RISE) { await open(sub); for (const n of FROM_RISE[sub]) { await expect(place(n)).toContainText(DEG); signs[n] = await row(n).locator('td').nth(2).innerText(); } }
+  await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload();
+  for (const sub in FROM_RISE) {
+    await open(sub); await expect(page.locator('.pane')).toContainText('shows only its sign in public mode'); await expect(place(OTHER[sub])).toContainText(DEG);
+    for (const n of FROM_RISE[sub]) { await expect(place(n)).toHaveText(/^[A-Z][a-z]+$/); await expect(row(n).locator('td').nth(2)).toHaveText(signs[n]); await expect(row(n).locator('td').last()).not.toContainText(DEG); }
+  }
+});
+
 // charts as an older version of the page saved them, with no clockOk
 const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
 const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });
