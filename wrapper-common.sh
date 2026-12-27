@@ -26,7 +26,7 @@ ephe_get() {
   command -v curl >/dev/null || { echo "ephe: FAILED $1 (curl is needed to download it; please install curl)" >&2; exit 1; }
   local tmp="$ephe/$1.tmp.$$" url
   for url in "$3" ${ephe_spare:+"$ephe_spare"}; do
-    if curl -fsSL -o "$tmp" "$url" && echo "$2  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ephe/$1"; then
+    if curl -fsSL -o "$tmp" "$url" --retry 3 && echo "$2  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ephe/$1"; then
       return 0
     fi
     rm -f "$tmp"
@@ -42,6 +42,8 @@ ephe_get sefstars.txt a9e3fbc1ac121f36458e2829848b41913d5d13b90c2b8c905bfb3811ce
 # Asteroid 1181 (Lilith) — natal needs it (engine.POINTS); aloistr's GitHub does not
 # carry the ast1 tree, ephe.scryr.io does. That site refuses hosted machines (403), so the
 # spare address is this repo's own copy, on its ephe-ast1 branch.
+# .claude/cloud/setup.sh fetches the same files with the same hashes: change both together
+# (tests/test_ephe_fetch.py compares them).
 mkdir -p "$ephe/ast1"
 ephe_spare="https://raw.githubusercontent.com/lbds137/mazalot/ephe-ast1/se01181s.se1"
 ephe_get ast1/se01181s.se1 cbc77938627e92358320f4fb3cd260f9d08585e41a559ce490a6f9d10f034dd6 "https://ephe.scryr.io/ephe/ast1/se01181s.se1"
@@ -65,7 +67,11 @@ build_venv() {
 if ! "$venv/bin/python" -c 'import swisseph' >/dev/null 2>&1 </dev/null; then
   echo "Setting up Python and Swiss Ephemeris (first run only)..." >&2
   if ! build_venv </dev/null >&2; then
-    echo "Setup failed. The easiest fix: install uv (https://docs.astral.sh/uv/) and run this again; it downloads a Python that works. Without uv you need Python 3.11 or 3.10 with its venv module, or a newer Python and a C compiler." >&2
+    if command -v uv >/dev/null; then
+      echo "Setup failed, although uv is installed: its error is above. An old uv may need an update (uv self update)." >&2
+    else
+      echo "Setup failed. The easiest fix: install uv (https://docs.astral.sh/uv/) and run this again; it downloads a Python that works. Without uv you need Python 3.11 or 3.10 with its venv module, or a newer Python and a C compiler." >&2
+    fi
     exit 1
   fi
 fi

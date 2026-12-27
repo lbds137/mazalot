@@ -8,6 +8,8 @@ install, no account.
 
 ![A birth chart wheel from the page: the twelve signs around the edge, the planets and houses of a made-up chart inside, and coloured lines for the aspects between them](docs/images/chart-page.png)
 
+<sub>The wheel for a [made-up chart](natal-orrery/example-chart.json).</sub>
+
 ## The chart page
 
 Enter a birth date, time and place, and the page draws the chart.
