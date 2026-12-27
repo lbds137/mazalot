@@ -902,3 +902,12 @@ test('the birthplace search finds towns in the packed list, by plain and by acce
   await expect(page.locator('[name=lat]')).toHaveValue('51.51'); await expect(page.locator('[name=lng]')).toHaveValue('-0.13');
 });
 
+
+test('a birth before 1970 gets the clock of its own country', async ({ page }) => {
+  await openChart(page); await importChart(page, { format: 'orrery-chart', version: 1, name: 'Made-up Stockholm', birth: { date: '1943-07-01', time: '12:00', tz: 'Europe/Stockholm', lat: 59.33, lng: 18.07 } });
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  await page.locator('[data-act=edit]:visible').click();
+  // Sweden had no summer time in 1943; the zone data in browsers has Germany's, UTC+2 (check/tz.js has more places)
+  await expect(page.locator('#utcprev')).toHaveText('= 1943-07-01 11:00 universal time (UTC+1)'); await expect(page.locator('#tzshow')).toHaveText('Europe/Stockholm (UTC+1 on that date)');
+  await page.locator('#chartform [type=submit]').click(); await expect(page.locator('#chartform')).toHaveCount(0);
+});

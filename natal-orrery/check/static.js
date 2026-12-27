@@ -162,8 +162,10 @@ if (own) {
   check('the packed town list unpacks to whole towns', cols.length === 8 && !off.length && whole && D.n > 20000 && at('London', 'Europe/London', 51.51, -0.13) && at('Shanghai', 'Asia/Shanghai', 31.22, 121.46) && at('Владимир', 'Europe/Moscow', 56.14, 40.4) && at('Quito', 'America/Guayaquil', -0.23, -78.52), `${D.n} towns` + (off.length ? ', differs from zlib: ' + off.join(', ') : ''));
   // the same reader unpacks the tables of src/data/ when the page opens; build.mjs holds the packed file to its sources
   let names = []; try { names = Object.keys(JSON.parse(tablesText)); } catch (e) { /* the check below fails */ }
-  check('the packed tables unpack to the text that zlib gives', names.length === 7 && box.window.text(packed) === tablesText, names.join(', '));
+  check('the packed tables unpack to the text that zlib gives', names.length === 8 && box.window.text(packed) === tablesText, names.join(', '));
 }
+// A time shown in a zone goes through inZone (app/time.js), which knows the history that browsers leave out. validZone only asks whether a name exists.
+{ const direct = [...page.matchAll(/timeZone: (?!'UTC')[^,}]+/g)].map(m => m[0]); check('no code hands a zone to Intl past inZone', direct.length === 1 && page.includes('function validZone(tz) { try { new Intl.DateTimeFormat(\'en-US\', { timeZone: tz })'), direct.join(' | ')); }
 check('the built page keeps the land-outline and reference attribution comments',
   page.includes('Natural Earth 1:110m (public domain) via world-atlas 2.0.2 (ISC)') &&
   page.includes('PyJHora 5 (AGPL-3.0)') &&

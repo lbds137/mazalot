@@ -11,9 +11,8 @@ function worldPane(L) {
 }
 // local wall-clock parts of a moment in a time zone
 function wsLocal(d, tz) {
-  const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
-  const p = {}; f.formatToParts(d).forEach(x => { p[x.type] = +x.value; });
-  return { y: p.year, m: p.month, d: p.day, h: p.hour + p.minute / 60 + p.second / 3600 };
+  const p = parts(d, tz);
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour + p.minute / 60 + p.second / 3600 };
 }
 // local mean solar time from longitude
 function wsLMT(d, lng) { const t = new Date(d.getTime() + lng / 15 * 36e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 }; }

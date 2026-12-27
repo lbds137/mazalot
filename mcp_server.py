@@ -295,7 +295,7 @@ def _need_ut_day(naive, tz, message, hour=0):
     """A calendar day at hour `hour` (0 by default) in zone `tz` (None meaning UTC) must
     convert to UT. The zone was validated already; its construction is guarded anyway."""
     try:
-        zone = ZoneInfo(tz or "UTC")
+        zone = E.zone_of(tz or "UTC")
     except _ZONE_FAILURES:
         raise _Invalid(_MSG_TZ) from None
     try:

@@ -9,8 +9,10 @@ import json
 import math
 import os
 import time
+from bisect import bisect_right
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
+from functools import lru_cache
 from typing import NamedTuple, Optional
 from zoneinfo import ZoneInfo
 
@@ -50,6 +52,77 @@ def _swe(what, fn, *args):
         return fn(*args)
     except swe.Error as e:
         raise ChartError(f"{what} failed: {e}") from e
+
+
+# The clock changes before 1970 that the tz database leaves out by default, so that ZoneInfo gives Stockholm the
+# history of Berlin. The orrery page reads the same file; natal-orrery/build-old-zones.py writes it and explains it.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "natal-orrery", "src", "data",
+                       "old-zones.json"), encoding="utf-8") as _f:
+    OLD_ZONES = json.load(_f)
+_UNIX = datetime(1970, 1, 1)
+
+
+class OldZone(tzinfo):
+    """A zone with its own offsets up to `end`, and those of its ZoneInfo from then on. A clock
+    time that happens twice, or not at all, follows `fold` as ZoneInfo does (PEP 495)."""
+
+    def __init__(self, zone, row):
+        self.key = zone.key
+        self._zone = zone
+        end, first, *changes = row
+        after = _UNIX.replace(tzinfo=timezone.utc) + timedelta(seconds=end)
+        last = round(after.astimezone(zone).utcoffset().total_seconds())
+        # The table stays in charge for a day past `end`: the ZoneInfo can have a change of its own at that very
+        # moment, from an offset this zone never had, and would read the clock times around it by that.
+        self._times = [*changes[::2], end, end + 86400]
+        self._offsets = [first, *changes[1::2], last, last]
+        # Each change as a clock reading: by the larger of its two offsets for fold=0, so that a
+        # repeated time is still the first one, and by the smaller for fold=1.
+        steps = list(zip(self._times, self._offsets, self._offsets[1:]))
+        self._walls = ([t + max(a, b) for t, a, b in steps], [t + min(a, b) for t, a, b in steps])
+
+    def _step(self, dt):
+        """How many changes lie before the clock time `dt`."""
+        return bisect_right(self._walls[dt.fold], (dt.replace(tzinfo=None) - _UNIX).total_seconds())
+
+    def utcoffset(self, dt):
+        if dt is None:
+            return None
+        i = self._step(dt)
+        if i == len(self._times):
+            return self._zone.utcoffset(dt.replace(tzinfo=self._zone))
+        return timedelta(seconds=self._offsets[i])
+
+    def dst(self, dt):
+        return None
+
+    def tzname(self, dt):
+        """The abbreviation from `end` on; the offset, such as +01:00, before it (the file has no names)."""
+        if dt is None:
+            return None
+        if self._step(dt) == len(self._times):
+            return self._zone.tzname(dt.replace(tzinfo=self._zone))
+        return str(timezone(self.utcoffset(dt)))[3:] or "+00:00"
+
+    def fromutc(self, dt):
+        t = (dt.replace(tzinfo=None) - _UNIX).total_seconds()
+        i = bisect_right(self._times, t)
+        if i == len(self._times):
+            return self._zone.fromutc(dt.replace(tzinfo=self._zone)).replace(tzinfo=self)
+        # the second pass of a repeated clock time
+        again = i > 0 and t - self._times[i - 1] < self._offsets[i - 1] - self._offsets[i]
+        return (dt + timedelta(seconds=self._offsets[i])).replace(fold=int(again))
+
+
+@lru_cache(maxsize=None)
+def _old_zone(key) -> OldZone:
+    return OldZone(ZoneInfo(key), OLD_ZONES["old"][OLD_ZONES["zones"][key]])
+
+
+def zone_of(key) -> tzinfo:
+    """The time zone named `key`, with its history before 1970. Raises what ZoneInfo raises."""
+    zone = ZoneInfo(key)
+    return _old_zone(key) if key in OLD_ZONES["zones"] else zone
 
 
 def _true_obliquity(jd) -> float:
@@ -192,8 +265,8 @@ class Chart:
     tz: str = "UTC"
 
     @property
-    def tzinfo(self) -> ZoneInfo:
-        return ZoneInfo(self.tz)
+    def tzinfo(self) -> tzinfo:
+        return zone_of(self.tz)
 
     @property
     def jd(self) -> float:
@@ -263,7 +336,7 @@ def _checked_polar_system(house_system, lat, jd) -> str:
 def _checked_zone(tz) -> str:
     """The tz string back, after a ZoneInfo sanity check. ChartError when unusable."""
     try:
-        ZoneInfo(tz)
+        zone_of(tz)
     except (KeyError, ValueError, TypeError, OSError) as e:
         # OSError: some older CPython builds raise it here, not ZoneInfoNotFoundError
         raise ChartError(f"Unknown time zone {tz!r}; pass an IANA zone name like Asia/Kolkata.") from e

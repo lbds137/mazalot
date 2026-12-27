@@ -176,7 +176,6 @@ function readForm(form) {
   if (!isFinite(u.getTime()) || localInput(u, rec.tz, hasSec) !== rec.date + 'T' + t) return { error: MSGS.clock };
   return { rec, utc: u };
 }
-function offsetText(u, tz) { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(u).find(x => x.type === 'timeZoneName'); return p ? p.value.replace('GMT', 'UTC') : ''; } catch (e) { return ''; } }
 function utcPreview(form) {
   const r = readForm(form); if (r.error) return r.error;
   const u = r.utc, t = r.rec.time == null ? '12:00' : r.rec.time, hasSec = r.rec.time != null && t.length > 5, want = r.rec.date + 'T' + t, amb = [-3600e3, 3600e3].some(d => localInput(new Date(u.getTime() + d), r.rec.tz, hasSec) === want);

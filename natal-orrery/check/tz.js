@@ -4,7 +4,9 @@
 // Usage: node natal-orrery/check/tz.js   (from the repo root)
 const fs = require('fs'), path = require('path');
 const text = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'time.js'), 'utf8');
-const { zonedToUtc, localInput } = new Function(text + '\nreturn { zonedToUtc, localInput };')();
+// the table the page ships, as build.mjs packs it
+const OLD_ZONES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'old-zones.json'), 'utf8'));
+const { zonedToUtc, localInput, offsetText, inZone } = new Function('OLD_ZONES', text + '\nreturn { zonedToUtc, localInput, offsetText, inZone };')(OLD_ZONES);
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
 // [label, y, mo, d, h, mi, tz, expected UTC ISO] — the expected value is the FIRST occurrence
@@ -19,6 +21,32 @@ const cases = [
 for (const [label, y, mo, d, h, mi, tz, want] of cases) {
   const got = zonedToUtc(y, mo, d, h, mi, tz).toISOString();
   check(label, got === want, got === want ? '' : 'got ' + got + ', want ' + want);
+}
+// Births before 1970 in zones that the tz database merged with another country's. The expected values are the UTC moments that zdump
+// gives for the zone compiled from the file backzone of tz 2026f, not from old-zones.json; the comment gives backzone's offset.
+const lost = [
+  ['Stockholm, July 1943', 1943, 7, 1, 12, 0, 'Europe/Stockholm', '1943-07-01T11:00:00.000Z', 'UTC+1'], // no summer time; Berlin had it
+  ['Oslo, July 1962', 1962, 7, 1, 12, 0, 'Europe/Oslo', '1962-07-01T10:00:00.000Z', 'UTC+2'], // summer time; Berlin had none
+  ['Reykjavik, January 1950', 1950, 1, 15, 12, 0, 'Atlantic/Reykjavik', '1950-01-15T13:00:00.000Z', 'UTC-1'],
+  ['Amsterdam, June 1930', 1930, 6, 1, 12, 0, 'Europe/Amsterdam', '1930-06-01T10:40:28.000Z', 'UTC+1:19:32'], // Amsterdam time, 0:19:32, and an hour of summer time
+  ['Longyearbyen follows Oslo', 1962, 7, 1, 12, 0, 'Arctic/Longyearbyen', '1962-07-01T10:00:00.000Z', 'UTC+2'],
+  ['Iceland follows Reykjavik', 1950, 1, 15, 12, 0, 'Iceland', '1950-01-15T13:00:00.000Z', 'UTC-1'],
+  ['a zone name in lower case', 1943, 7, 1, 12, 0, 'europe/stockholm', '1943-07-01T11:00:00.000Z', 'UTC+1'],
+  ['Oslo, a repeated clock time, 16 September 1962', 1962, 9, 16, 2, 30, 'Europe/Oslo', '1962-09-16T00:30:00.000Z', 'UTC+2'],
+  ['Stockholm in summer now', 2024, 7, 1, 12, 0, 'Europe/Stockholm', '2024-07-01T10:00:00.000Z', 'UTC+2'],
+  ['Berlin keeps its summer of 1943', 1943, 7, 1, 12, 0, 'Europe/Berlin', '1943-07-01T10:00:00.000Z', 'UTC+2'],
+];
+for (const [label, y, mo, d, h, mi, tz, want, offset] of lost) {
+  const u = zonedToUtc(y, mo, d, h, mi, tz), got = u.toISOString(), two = n => String(n).padStart(2, '0'), clock = localInput(u, tz), asked = `${y}-${two(mo)}-${two(d)}T${two(h)}:${two(mi)}`;
+  check(label, got === want && offsetText(u, tz) === offset && clock === asked, `${got}, ${offsetText(u, tz)}, reads back ${clock}`);
+}
+check('an offset with half an hour, and none', offsetText(new Date('2024-01-01T00:00:00Z'), 'America/St_Johns') === 'UTC-3:30' && offsetText(new Date('2024-01-01T00:00:00Z'), 'UTC') === 'UTC');
+// the chart engine reads its clock through the page's inZone, for the day and hour rulers of an old birth
+{
+  const E = require('./engine.js'), zones = [];
+  E.inZone = (d, z) => { zones.push(z); return inZone(d, z); };
+  const h = E.planetaryHours(zonedToUtc(1943, 7, 1, 12, 0, 'Europe/Stockholm'), 59.3, 18.1, 'Europe/Stockholm'); // a Thursday
+  check('the planetary hours ask inZone for the clock', zones.length > 0 && zones.every(z => z === 'Europe/Stockholm') && h.ruler === 'Jupiter', h.ruler);
 }
 // spring-forward: the wall time 02:30 does not exist in New York that night; the answer must land within an hour of the gap
 const gap = zonedToUtc(2024, 3, 10, 2, 30, 'America/New_York').getTime();

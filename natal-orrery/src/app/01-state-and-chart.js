@@ -346,9 +346,10 @@ function exportCurrent(forcePublic) {
 // ---------- time helpers ----------
 function tzOf() { return S.place === 'here' ? Intl.DateTimeFormat().resolvedOptions().timeZone : PLACES[S.place].tz; }
 function place() { if (S.place === 'here' && S.here) return S.here; return PLACES[S.place === 'here' || !PLACES[S.place] ? (PLACES.home ? 'home' : 'birth') : S.place]; }
-// parts, zonedToUtc and localInput live in time.js
-const fdate = (d, tz) => d.toLocaleDateString('en-US', { timeZone: tz || tzOf(), year: 'numeric', month: 'short', day: 'numeric' });
-const ftime = (d, tz) => d.toLocaleTimeString('en-US', { timeZone: tz || tzOf(), hour: 'numeric', minute: '2-digit' });
+// inZone, parts, offsetText, zonedToUtc and localInput live in time.js; the chart engine reads the clock the same way
+E.inZone = inZone;
+const fdate = (d, tz) => { const [t, timeZone] = inZone(d, tz || tzOf()); return t.toLocaleDateString('en-US', { timeZone, year: 'numeric', month: 'short', day: 'numeric' }); };
+const ftime = (d, tz) => { const [t, timeZone] = inZone(d, tz || tzOf()); return t.toLocaleTimeString('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }); };
 const fdt = (d, tz) => fdate(d, tz) + ', ' + ftime(d, tz);
 const iso = d => d.toISOString().slice(0, 10);
 // ---------- formatting ----------

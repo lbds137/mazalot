@@ -3,9 +3,10 @@ id: TASK-74
 title: >-
   Birth times before 1970 are an hour or more off where the time zone was merged
   with another country
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T16:45:26Z'
+updated_date: '2026-12-27T17:15:06Z'
 labels:
   - natal-orrery
   - engine
@@ -23,7 +24,13 @@ The tz database merged many zones that agree since 1970, and the default build d
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The true offsets are confirmed in backzone, with the tz release named
-- [ ] #2 Made-up births in Stockholm 1943, Oslo 1962, Reykjavik 1950 and Amsterdam 1930 get the backzone offset in the page and in engine.py, or the reader is warned and can set the offset
-- [ ] #3 The expected values in the tests come from backzone, not from the code under test
+- [x] #1 The true offsets are confirmed in backzone, with the tz release named
+- [x] #2 Made-up births in Stockholm 1943, Oslo 1962, Reykjavik 1950 and Amsterdam 1930 get the backzone offset in the page and in engine.py, or the reader is warned and can set the offset
+- [x] #3 The expected values in the tests come from backzone, not from the code under test
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Confirmed in backzone of tz 2026f (zic-compiled, read with zdump): Stockholm July 1943 +1, Oslo July 1962 +2, Reykjavik January 1950 -1, Amsterdam June 1930 +1:19:32 (noon is 10:40:28Z). 95 histories, 110 names with aliases, in natal-orrery/src/data/old-zones.json, read by the page and engine.py; written by build-old-zones.py. Follows the tz project's PACKRATLIST=zone.tab choice, so names it dropped as doubtful (Rainy River, Harbin and others) stay merged. In engine.py a chart file's moment is UT, so the zone changes only the local times, weekday and dates given on the command line.
+<!-- SECTION:NOTES:END -->
