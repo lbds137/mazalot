@@ -38,6 +38,10 @@ jobs:
       - name: Rebuild and check the committed page is fresh
         run: |
           node natal-orrery/build.mjs
+          if [ -n "$(git status --porcelain -- natal-orrery/src)" ]; then
+            echo "::error::natal-orrery/src/data/tables.b64 is stale: it does not unpack to the tables in natal-orrery/src/data. Run 'node natal-orrery/build.mjs' and commit it with the page."
+            exit 1
+          fi
           if ! git diff --exit-code -- natal-orrery/dist/Natal_Orrery.html; then
             echo "::error::natal-orrery/dist/Natal_Orrery.html is stale: a rebuild differs from the committed page. Run 'node natal-orrery/build.mjs' locally and commit the result."
             exit 1

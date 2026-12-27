@@ -1,19 +1,46 @@
 // Builds the single-file Mazalot Orrery page from src/.
 // No dependencies. Usage: node build.mjs [output path]   (default: dist/Natal_Orrery.html)
 // src/index.html is the page skeleton; each {{include:path}} is replaced by that file from src/. Whole-line // comments of the
-// page's own scripts stay in src/ and are left out of the built page; everything else goes in byte for byte.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// page's own scripts stay in src/ and are left out of the built page; everything else in an included file goes in byte for byte.
+// {{tables}} is replaced by the tables of src/data/ listed in TABLE_FILES, packed (src/data/tables.b64).
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
 // a comment that names a licence or a source stays in the page
 const KEEP_COMMENT = /(?:licen[cs]e|copyright|©|\(c\)\s*\d{4}|public domain)/i, KEEP_LICENCE_ID = /\b(?:CC BY|AGPL|MIT|ISC)\b/;
 const withoutComments = js => js.split('\n').filter(l => !/^\s*\/\//.test(l) || KEEP_COMMENT.test(l) || KEEP_LICENCE_ID.test(l)).join('\n');
 const root = dirname(fileURLToPath(import.meta.url)), src = join(root, 'src');
 const out = process.argv[2] || join(root, 'dist', 'Natal_Orrery.html');
+
+// The files whose tables go in packed, joined in this order, and the tables they define.
+// No comment in these files reaches the page, so a credit the page must show belongs in another file.
+const TABLE_FILES = ['content', 'alfonsine-constellations', 'alfonsine-stars', 'lunar-mansions', 'picatrix-mansions', 'method-sources', 'method-sources-v5', 'method-sources-v6', 'acg-land'];
+const TABLES = '{ CONTENT: window.CONTENT, ALF_CONST, ALF_STARS, MANS_INFO, PICATRIX_MANS, METHOD_SRC, ACG_LAND }';
+function packedTables() {
+  const js = TABLE_FILES.map(f => readFileSync(join(src, 'data', f + '.js'), 'utf8')).join('\n;');
+  const tables = new Function('window', `${js}\n;return ${TABLES};`)({}), json = JSON.stringify(tables);
+  if (!isDeepStrictEqual(JSON.parse(json), tables)) throw new Error('A table in src/data/ holds something JSON cannot carry, such as a function or undefined. Keep the tables to text, numbers, true, false, null, lists and objects.');
+  // Another version of Node may pack the same text into other bytes, and CI compares the page byte for byte. So the packed
+  // file is committed, and stays as it is for as long as it unpacks to the text of the tables.
+  const file = join(src, 'data', 'tables.b64');
+  if (existsSync(file)) {
+    const old = readFileSync(file, 'utf8');
+    try { if (inflateRawSync(Buffer.from(old, 'base64')).toString('utf8') === json) return old; } catch { /* a damaged file (a bad merge, say) is packed again below */ }
+  }
+  // in short lines, because the review job cannot read a diff with a very long one
+  const packed = deflateRawSync(json, { level: 9 }).toString('base64').replace(/.{1,160}/g, '$&\n');
+  writeFileSync(file, packed);
+  console.log(`Packed the tables again into ${file}: commit it with the page.`);
+  return packed;
+}
+
 const html = readFileSync(join(src, 'index.html'), 'utf8')
-  .replace(/\{\{include:([^}]+)\}\}/g, (_, p) => { const text = readFileSync(join(src, p), 'utf8'); return p.endsWith('.js') && !p.startsWith('engine/') ? withoutComments(text) : text; });
-if (html.includes('{{include:')) throw new Error('An include was not resolved.');
+  .replace(/\{\{include:([^}]+)\}\}/g, (_, p) => { const text = readFileSync(join(src, p), 'utf8'); return p.endsWith('.js') && !p.startsWith('engine/') ? withoutComments(text) : text; })
+  .replace('{{tables}}', packedTables);
+if (html.includes('{{include:') || html.includes('{{tables}}')) throw new Error('An include was not resolved.');
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
 console.log(`Wrote ${out} (${(Buffer.byteLength(html) / 1e6).toFixed(2)} MB).`);

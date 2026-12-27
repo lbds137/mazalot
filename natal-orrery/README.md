@@ -83,7 +83,7 @@ The two exports write, and Import, Paste JSON and drag-and-drop read, one JSON f
 
 ## Place list
 
-The offline place search uses the GeoNames `cities15000` data set, licensed CC BY 4.0 (<https://www.geonames.org/>); the page credits it in its footer. The list is fetched at build time only and embedded in the page, which never fetches it. It holds 25,566 places with a population of at least 22,000, each as name, region, country, time zone, and latitude and longitude rounded to 0.01 degree (about 1 km), packed to about 0.34 MB in `src/data/cities.js` and unpacked by `src/app/cities-unpack.js` when the search is first used. Names are GeoNames' main names, so a place is found under that name ("Munich", not "München"). Towns below the cutoff are not in the list: use "Can't find your town?". To rebuild or change the cutoff, see `build-cities.py` under Layout.
+The offline place search uses the GeoNames `cities15000` data set, licensed CC BY 4.0 (<https://www.geonames.org/>); the page credits it in its footer. The list is fetched at build time only and embedded in the page, which never fetches it. It holds 25,566 places with a population of at least 22,000, each as name, region, country, time zone, and latitude and longitude rounded to 0.01 degree (about 1 km), packed to about 0.34 MB in `src/data/cities.js` and unpacked by `src/app/unpack.js` when the search is first used. Names are GeoNames' main names, so a place is found under that name ("Munich", not "München"). Towns below the cutoff are not in the list: use "Can't find your town?". To rebuild or change the cutoff, see `build-cities.py` under Layout.
 
 ## Building from source
 
@@ -96,17 +96,19 @@ node build.mjs path/to/out.html
 
 No frameworks and no dependencies: Node 18 or later is enough. The output is byte-for-byte the file in `dist/`.
 
-The page stays under 2 MB, and `check/static.js` fails if it grows past that. To keep it there the build leaves out whole-line `//` comments, the town list is packed, and the second (accented) file of each font holds only Latin Extended-A, combining marks and the letters the page and its town names use; another letter falls back to a system font.
+The page stays under 2 MB, and `check/static.js` fails if it grows past that. To keep it there the build leaves out whole-line `//` comments, the town list and the other tables of `src/data/` are packed, and the second (accented) file of each font holds only Latin Extended-A, combining marks and the letters the page and its town names use; another letter falls back to a system font.
+
+Edit the tables in their own `.js` files. When one has changed, the build packs them all again into `src/data/tables.b64`; commit that file with the page. After a merge conflict in it, take either side and build. To add a table, name its file and the table in `build.mjs`, and the table in `src/index.html`. Comments in these files do not reach the page, so a credit the page must show goes elsewhere.
 
 ## Layout
 
 | Folder | What is in it |
 |---|---|
-| `src/index.html` | The page skeleton. Each `{{include:path}}` is replaced by that file. |
+| `src/index.html` | The page skeleton. Each `{{include:path}}` is replaced by that file, and `{{tables}}` by the packed tables. |
 | `src/styles/` | `fonts.css` (Inter, Cormorant Garamond, JetBrains Mono, SIL Open Font License, embedded as woff2) and `app.css`. |
 | `src/engine/` | Astronomy Engine by Don Cross (MIT), unchanged. |
 | `src/chart/` | Chart math (`window.Chart`): houses, ayanamsa, nakshatras, vargas, dashas, lots, Lilith, parans. |
-| `src/data/` | `content.js` (signs, planet names, reading texts) and `cities.js` (GeoNames towns, CC BY 4.0), each in its own script tag. Inside the main script, right after `app/00-start.js`: `alfonsine-constellations.js` (ALF_CONST), `alfonsine-stars.js` (ALF_STARS), `lunar-mansions.js` (MANS_INFO), `method-sources.js` (METHOD_SRC) and `acg-land.js` (ACG_LAND, Natural Earth 110m land, public domain). |
+| `src/data/` | `cities.js` (GeoNames towns, CC BY 4.0), in its own script tag. Packed into `tables.b64`, which the main script unpacks right after `app/00-start.js`: `content.js` (signs, planet names, reading texts; `C` in the page), `alfonsine-constellations.js` (ALF_CONST), `alfonsine-stars.js` (ALF_STARS), `lunar-mansions.js` (MANS_INFO), `picatrix-mansions.js` (PICATRIX_MANS), `method-sources.js`, `-v5` and `-v6` (METHOD_SRC) and `acg-land.js` (ACG_LAND, Natural Earth 110m land, public domain). |
 | `src/app/` | State, chart loading, layers, the wheel, diamond and 3D views, tabs, render, events, the birth form and boot, `time.js` (the pure zone helpers `zonedToUtc`, `parts`, `localInput`, loaded on its own by `check/tz.js`), the aspect figures, convergence halo, angle locks, hover highlighting and antiscia (`figures.js`, `convergence.js`, `angle-locks.js`, `hover-illuminate.js`, `antiscia.js`), South and East Indian charts (`chart-styles.js`), the legend, the named rings of nakshatras and lunar mansions (`mansion-rings.js`), the Shakta lens highlight, the profection ring and the paran log, and the deep-sky and orbital points (`deep-sky.js`: galactic points, planetary nodes, lunar perigee, prenatal syzygy and eclipses). |
 | `src/panels/` | One file per panel: inspector and threads, reading, Alfonsine, Pro math, asteroids, AI reading, astrocartography, Zodiacal Releasing and Chara dasha, eclipses and Saros series, graphical ephemeris, yoni koota, decans, image export, Tree of Life. |
 | `build-cities.py` | Rebuilds `src/data/cities.js` from GeoNames `cities15000` (`python3 build-cities.py --dry` to preview; needs the network, build time only). Run `node build.mjs` after. |

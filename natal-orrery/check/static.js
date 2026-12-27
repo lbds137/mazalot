@@ -3,7 +3,10 @@
 // Usage: node check/static.js [path]   (default: dist/Natal_Orrery.html beside this checkout's natal-orrery/)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const file = process.argv[2] || path.join(__dirname, '..', 'dist', 'Natal_Orrery.html');
-const page = fs.readFileSync(file, 'utf8');
+const built = fs.readFileSync(file, 'utf8');
+// The tables of src/data/ are packed in the page (build.mjs). Their text is read after the page's, so a check that something is absent covers them too.
+const packed = (/JSON\.parse\(unpackText\(`([^`]*)`\)\)/.exec(built) || [])[1] || '', tablesText = packed && require('zlib').inflateRawSync(Buffer.from(packed, 'base64')).toString('utf8');
+const page = built + tablesText;
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail ? ' — ' + detail : '')); if (!ok) failed++; };
 
@@ -152,11 +155,14 @@ if (own) {
 // The town list is packed (build-cities.py); the page's own reader must agree with zlib on every column, and give whole towns back.
 {
   const box = { window: {}, atob, TextDecoder }, src = p => fs.readFileSync(path.join(__dirname, '..', 'src', p), 'utf8'), list = (/\/\*CITIES-BEGIN\*\/[\s\S]*?\/\*CITIES-END\*\//.exec(page) || [''])[0];
-  vm.runInNewContext(list + src('app/cities-unpack.js') + ';window.unpack = unpackCities; window.inflate = inflateRaw', box);
+  vm.runInNewContext(list + src('app/unpack.js') + ';window.unpack = unpackCities; window.inflate = inflateRaw; window.text = unpackText', box);
   const D = box.window.CITIES || {}, cols = Object.keys(D).filter(k => k !== 'n'), off = cols.filter(k => { const b = Buffer.from(D[k], 'base64'); return !Buffer.from(box.window.inflate(new Uint8Array(b))).equals(require('zlib').inflateRawSync(b)); });
   const R = box.window.unpack(D), at = (name, zone, lat, lng) => R.name.some((x, i) => x === name && R.zone[i] === zone && Math.abs(R.lat[i] - lat) < 0.02 && Math.abs(R.lng[i] - lng) < 0.02);
   const whole = R.name.length === D.n && R.name.every((x, i) => x && R.zone[i] && R.cty[i] && Math.abs(R.lat[i]) <= 90 && Math.abs(R.lng[i]) <= 180);
   check('the packed town list unpacks to whole towns', cols.length === 8 && !off.length && whole && D.n > 20000 && at('London', 'Europe/London', 51.51, -0.13) && at('Shanghai', 'Asia/Shanghai', 31.22, 121.46) && at('Владимир', 'Europe/Moscow', 56.14, 40.4) && at('Quito', 'America/Guayaquil', -0.23, -78.52), `${D.n} towns` + (off.length ? ', differs from zlib: ' + off.join(', ') : ''));
+  // the same reader unpacks the tables of src/data/ when the page opens; build.mjs holds the packed file to its sources
+  let names = []; try { names = Object.keys(JSON.parse(tablesText)); } catch (e) { /* the check below fails */ }
+  check('the packed tables unpack to the text that zlib gives', names.length === 7 && box.window.text(packed) === tablesText, names.join(', '));
 }
 check('the built page keeps the land-outline and reference attribution comments',
   page.includes('Natural Earth 1:110m (public domain) via world-atlas 2.0.2 (ISC)') &&

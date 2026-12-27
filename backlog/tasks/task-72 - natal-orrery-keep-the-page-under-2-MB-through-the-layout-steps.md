@@ -1,9 +1,10 @@
 ---
 id: TASK-72
 title: 'natal-orrery: keep the page under 2 MB through the layout steps'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-27T15:07:32Z'
+updated_date: '2026-12-27T16:37:17Z'
 labels: []
 dependencies: []
 priority: medium
@@ -18,6 +19,30 @@ ordinal: 72000
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The size of each large part of the page is listed
+- [x] #1 The size of each large part of the page is listed
 - [ ] #2 TASK-67 to TASK-71 fit under the limit, or the owner has decided on another one
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Built 2026-12-27. The tables of `src/data/` other than the town list go into the page as one packed text, `src/data/tables.b64`, read by the reader the town list already had. The page went from 1,974,727 bytes to 1,909,959: 64,768 saved, 90,041 left under the limit.
+
+| Part of the page, before | Bytes |
+|---|---|
+| Town list (already packed) | 339,282 |
+| `jyotish/` | 333,828 |
+| `app/` | 322,175 |
+| `panels/` | 280,376 |
+| Fonts | 235,038 |
+| Astronomy Engine | 116,485 |
+| Tables now packed (nine files) | 110,683 → 45,708 packed |
+| `world/` | 79,758 |
+| `western/` | 65,153 |
+| `chart/` | 44,921 |
+| `app.css` | 43,724 |
+
+Code sizes are without whole-line comments, as in the page. TASK-66 took 13 KB; five more steps of that size would take 65 KB, so they should fit. That is an estimate, and criterion 2 stays open until TASK-71 lands.
+
+If more room is needed (approximate, not built): indentation 22 KB, trailing `//` comments 11 KB, CSS comments 3 KB. Packing the engine would save about 54 KB, but the page would have to run code from a string.
+<!-- SECTION:NOTES:END -->

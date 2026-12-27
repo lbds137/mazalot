@@ -146,6 +146,8 @@ def test_bad_bytes_at_both_addresses_fail(tmp_path):
 
 
 def test_missing_curl_is_named(tmp_path):
+    # With no programs at all, sha256sum is missing too. The empty cache is what keeps ephe_get from
+    # calling it: the check of a cached file stops at "no such file", before the hash.
     no_programs = tmp_path / "bin"
     no_programs.mkdir()
     result = _run_ephe_get(tmp_path / "ephe", "sepl_18.se1", GOOD_SHA, NO_SUCH_URL, path=no_programs)

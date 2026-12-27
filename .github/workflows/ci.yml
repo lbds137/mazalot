@@ -67,11 +67,16 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    # build.mjs replaces each {{include:path}} in src/index.html with that file,
-    # byte for byte, so dist/ must equal a fresh build of src/.
+    # build.mjs joins src/ into one page and gives the same bytes every time, so dist/ must
+    # equal a fresh build of src/. It writes src/data/tables.b64 again only when that file no
+    # longer unpacks to the tables beside it, so a change there means it was not committed.
     - name: Check the committed natal orrery page rebuilds byte-identical
       run: |
         node natal-orrery/build.mjs
+        test -z "$(git status --porcelain -- natal-orrery/src)" || {
+          echo "::error::natal-orrery/src/data/tables.b64 is stale: it does not unpack to the tables in natal-orrery/src/data. Run 'node natal-orrery/build.mjs' and commit it with the page."
+          exit 1
+        }
         git diff --exit-code -- natal-orrery/dist/Natal_Orrery.html || {
           echo "::error::natal-orrery/dist/Natal_Orrery.html is stale: a rebuild differs from the committed page. Run 'node natal-orrery/build.mjs' and commit the result."
           exit 1

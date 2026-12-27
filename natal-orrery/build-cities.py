@@ -12,7 +12,7 @@ compact list and, unless --dry, replaces the block between the markers
 renamed, so the target is never half-written). --dry still checks that the target
 exists and holds both markers.
 
-Data layout (one JS object; src/app/cities-unpack.js reads it back when the birthplace search is first used):
+Data layout (one JS object; src/app/unpack.js reads it back when the birthplace search is first used):
   n: how many towns. Every other field is a column, raw deflate in base64.
   tables: JSON [IANA zones, regions, countries]; names: UTF-8, one a line
   country, region, lat, lng: the step from the town before (country one byte, the others two); lat and lng in hundredths of a degree
