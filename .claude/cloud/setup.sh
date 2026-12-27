@@ -116,7 +116,7 @@ ast1_fetch() {
     ast1_src="from origin branch ephe-ast1"; return 0
   fi
   rm -f "$tmp"
-  if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$tmp" "https://ephe.scryr.io/ephe/ast1/se01181s.se1" --retry 5 --retry-all-errors --retry-delay 5 && echo "$ast1_sha  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ast1"; then
+  if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$tmp" "https://ephe.scryr.io/ephe/ast1/se01181s.se1" --retry 5 --retry-delay 5 && echo "$ast1_sha  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ast1"; then
     ast1_src="from ephe.scryr.io"; return 0
   fi
   rm -f "$tmp"

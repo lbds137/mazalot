@@ -8,6 +8,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Synastry (and partnerless Composite and Davison views) with sidereal display now draw the nakshatra, karma knot, lunar mansion, fixed-star, galactic-plane and cultural rings in the sidereal frame instead of offset by the ayanamsa; sidereal lunar mansions and outer Egyptian decans in Composite and Davison layers now use the joint ayanamsa too, and timing layers (transits, progressions, solar arc, returns) no longer mix natal and transit ayanamsas in their outer rings.
 - Link preview: the picture's address now changes with the picture, so chat apps stop showing a saved copy with the page's old name.
 - Tree of Life: the Hebrew names are larger, and the edge that keeps a name readable over a line no longer shows as a darker patch.
+- Gandanta knots: the names of points that stand close together are set side by side instead of on top of each other.
 - Screen readers no longer come across the keyboard hint for tables as a stray line at the end of the page; the table rows still have it as their description.
 
 ## 1.17.0

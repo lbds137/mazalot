@@ -29,7 +29,7 @@ export const faults = page => page.evaluate(phone => {
   const scrolls = e => { for (let p = e.parentElement; p; p = p.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) return true; return false; };
   if (document.documentElement.scrollWidth > vw + 1) out.add(`the page scrolls sideways: ${document.documentElement.scrollWidth} > ${vw}`);
   for (const e of document.querySelectorAll('body *')) {
-    const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('.sr,.imp-offscreen,#kb-hint')) continue;
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('.sr,.imp-offscreen')) continue;
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
     const own = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('');
     if (/[\u2648-\u2653](?!\uFE0E)/.test(own)) out.add(`zodiac sign without U+FE0E (drawn as an emoji): ${name(e)}`);
@@ -92,7 +92,7 @@ export const lowText = page => page.evaluate(() => {
   const shapes = new Map(), low = new Set(); let n = 0;
   for (const e of document.querySelectorAll('body *')) {
     const own = [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join('').trim(), r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-    if (!own || !r.width || !r.height || cs.visibility === 'hidden' || e.closest('script,style,title,defs,option,.sr,.imp-offscreen,#kb-hint,:disabled,.acgmap,.pt[opacity="0.3"]')) continue;
+    if (!own || !r.width || !r.height || cs.visibility === 'hidden' || e.closest('script,style,title,defs,option,.sr,.imp-offscreen,:disabled,.acgmap,.pt[opacity="0.3"]')) continue;
     const svg = e.closest('svg'); let bg = ground(svg || e), fg = rgba(svg ? cs.fill : cs.color), size = parseFloat(cs.fontSize);
     if (svg) {
       if (cs.fill === 'none' || !fg[3]) continue; fg = faded(fg, +cs.fillOpacity);

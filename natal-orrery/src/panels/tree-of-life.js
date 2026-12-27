@@ -62,9 +62,9 @@ function qliphPane() {
   QLIPH.forEach((q, i) => {
     const id = on[i], [x, y] = [q[4], q[5]], daath = i === 3;
     svg += `<g><title>${esc(`${!qm ? `${lab(q, i)}, ${SEPH_MEAN[i]}` : heb ? (daath ? lab(q, i) : `${lab(q, i)}, the averse of ${treeName(i, false)}`) : `${q[1]}, the averse of ${q[0]}`}${id ? `: ${nm(id)} in ${SIGNS[Math.floor(NAT[id].trop / 30)]}` : ''}`)}</title><circle cx="${x}" cy="${y}" r="18" fill="var(--panel2)" stroke="${id ? 'var(--violet)' : 'var(--line2)'}" stroke-width="${id ? 1.8 : 1}" ${daath ? 'stroke-dasharray="3 3"' : ''}/>`;
-    svg += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:19px" fill="${id ? 'var(--text)' : 'var(--faint)'}">${id ? (id === 'asc' ? '⊕' : GLYPH[id]) : '·'}</text>`;
-    if (heb) svg += `<text x="${x}" y="${y + 31}" text-anchor="middle" style="font-size:13px" lang="he" class="heb" fill="var(--text)" ${halo(8)}>${esc((qm ? QLIPH_HEB : SEPH_HEB)[i][0])}</text>`;
-    svg += `<text x="${x}" y="${y + (heb ? 43 : 29)}" text-anchor="middle" class="treename" font-family="var(--mono)" fill="var(--muted)" ${halo(5)}>${esc(lab(q, i))}</text></g>`;
+    svg += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:19px">${id ? (id === 'asc' ? '⊕' : GLYPH[id]) : '·'}</text>`;
+    if (heb) svg += `<text x="${x}" y="${y + 31}" text-anchor="middle" style="font-size:13px" lang="he" class="heb" ${halo(8)}>${esc((qm ? QLIPH_HEB : SEPH_HEB)[i][0])}</text>`;
+    svg += `<text x="${x}" y="${y + (heb ? 43 : 29)}" text-anchor="middle" class="treename" font-family="var(--mono)" ${halo(5)}>${esc(lab(q, i))}</text></g>`;
   });
   // the Black Moon: an extension, drawn beside its sphere; it never changes the planets in the spheres or the path colours
   const bmOn = S.yLilith && NAT.lilith_mean, bmI = TM.bmSphere === 'malkuth' ? 10 : 9;

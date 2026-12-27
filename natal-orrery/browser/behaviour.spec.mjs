@@ -185,6 +185,13 @@ test('the keyboard hint describes the table rows and stays out of the reading or
   await expect(page.locator('.pane tr[aria-describedby="kb-hint"]').first()).toHaveAccessibleDescription(/^Press Enter or Space to select/); await expect(page.locator('#kb-hint')).toBeHidden();
 });
 
+test('names of planets that stand together at a gandanta knot do not lie on each other', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=knots]').click();
+  await page.locator('#dt').fill('2026-12-27T02:00'); await page.locator('#dt').dispatchEvent('change'); // the Moon passes Ketu
+  const names = page.locator('.pane svg[aria-label="The three gandanta knots"] .trc'); await expect(names.filter({ hasText: 'Mo' })).toHaveCount(1); await expect(names.filter({ hasText: 'Ke' })).toHaveCount(1);
+  expect(await faults(page)).toEqual([]);
+});
+
 test('Space on a chart target acts when it is let go, and moving focus away first cancels it', async ({ page }) => {
   await openChart(page); const card = page.locator('.pane [data-selclose]'), glyph = page.locator('.wheelwrap g.pt[tabindex="0"]').first();
   await glyph.focus(); await page.keyboard.down(' '); await expect(card).toHaveCount(0); await page.keyboard.press('Tab'); await page.keyboard.up(' '); await expect(card).toHaveCount(0);

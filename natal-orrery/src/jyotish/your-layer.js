@@ -20,6 +20,13 @@ function ganaPane() {
 const KNOTS = [0, 120, 240];
 const knotOff = sid => { let best = null; KNOTS.forEach((j, i) => { const off = ((E.norm(sid) - j + 540) % 360) - 180; if (Math.abs(off) <= 10 / 3 && (!best || Math.abs(off) < Math.abs(best.off))) best = { i, off }; }); return best; };
 const knotDepth = off => Math.abs(off) <= 0.8 ? 'core of the knot' : Math.abs(off) <= 5 / 3 ? 'deep in the knot' : 'at the knot\'s edge';
+// Where the names of dots at xs go on a line from lo to hi: at least gap apart, in the order of the dots, each crowd centred on its own dots.
+function spreadLine(xs, gap, lo, hi) {
+  const order = xs.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), runs = [], out = [];
+  order.forEach(([x], k) => { runs.push({ at: x - k * gap, n: 1 }); while (runs.length > 1 && runs.at(-2).at > runs.at(-1).at) { const b = runs.pop(), a = runs.at(-1); a.at = (a.at * a.n + b.at * b.n) / (a.n + b.n); a.n += b.n; } });
+  let k = 0; runs.forEach(r => { for (let q = 0; q < r.n; q++, k++) out[order[k][1]] = Math.max(lo, Math.min(hi - (xs.length - 1) * gap, r.at)) + k * gap; });
+  return out;
+}
 function knotsPane() {
   const T = jyTransit(), natal = YL_PTS().map(id => ({ id, k: knotOff(NAT[id].sid) })).filter(x => x.k), now = JY_PL.map(id => ({ id, k: knotOff(T[id].sid) })).filter(x => x.k);
   const W = 600, rowH = 74, x0 = 60, x1 = W - 60, X = off => x0 + (off + 10 / 3) / (20 / 3) * (x1 - x0);
@@ -29,8 +36,9 @@ function knotsPane() {
     s += `<text x="${x0}" y="${y - 10}" class="jysmall" text-anchor="start">${esc(KNOT_INFO[i][0])} · ${esc(KNOT_INFO[i][1])}</text>`;
     s += `<line x1="${x0}" y1="${y + 12}" x2="${X(0)}" y2="${y + 12}" class="kwater"/><line x1="${X(0)}" y1="${y + 12}" x2="${x1}" y2="${y + 12}" class="kfire"/><line x1="${X(0)}" y1="${y}" x2="${X(0)}" y2="${y + 24}" class="kjunc"/>`;
     s += `<rect x="${X(-0.8)}" y="${y + 6}" width="${X(0.8) - X(-0.8)}" height="12" class="kcore"/>`;
-    natal.filter(x => x.k.i === i).forEach((x, q) => { s += `<text x="${X(x.k.off)}" y="${y + 3 - (q % 2) * 0}" class="jytiny natc">${JY_SHORT[x.id] || x.id}</text><circle cx="${X(x.k.off)}" cy="${y + 12}" r="3.5" class="natdot"/>`; });
-    now.filter(x => x.k.i === i).forEach(x => { s += `<circle cx="${X(x.k.off)}" cy="${y + 12}" r="3" class="trdot"/><text x="${X(x.k.off)}" y="${y + 34}" class="jytiny trc">${JY_SHORT[x.id]}</text>`; });
+    const born = natal.filter(x => x.k.i === i), tied = now.filter(x => x.k.i === i), nameX = l => spreadLine(l.map(x => X(x.k.off)), 22, x0, x1), bornX = nameX(born), tiedX = nameX(tied);
+    born.forEach((x, q) => { s += `<text x="${bornX[q]}" y="${y + 3}" class="jytiny natc">${JY_SHORT[x.id] || x.id}</text><circle cx="${X(x.k.off)}" cy="${y + 12}" r="3.5" class="natdot"/>`; });
+    tied.forEach((x, q) => { s += `<circle cx="${X(x.k.off)}" cy="${y + 12}" r="3" class="trdot"/><text x="${tiedX[q]}" y="${y + 34}" class="jytiny trc">${JY_SHORT[x.id]}</text>`; });
     s += `<text x="${x0 - 6}" y="${y + 15}" class="jytiny" text-anchor="end">water</text><text x="${x1 + 6}" y="${y + 15}" class="jytiny" text-anchor="start">fire</text>`;
   });
   s += '</svg>';
