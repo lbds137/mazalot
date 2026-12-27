@@ -15,9 +15,7 @@ const SAROS_START = {
 let SAROS_NEXT = {};
 // the eclipse of the given kind (solar or lunar) whose peak is within 3 days of t, or null
 function sarosNear(sol, t) {
-  const A = E.A, from = A.MakeTime(new Date(t - 20 * 864e5));
-  const e = sol ? A.SearchGlobalSolarEclipse(from) : A.SearchLunarEclipse(from);
-  return e && Math.abs(e.peak.date.getTime() - t) < 3 * 864e5 ? { kind: e.kind, date: e.peak.date } : null;
+  return E.eclipses(sol, new Date(t - 20 * 864e5), new Date(t + 3 * 864e5)).find(e => Math.abs(e.date.getTime() - t) < 3 * 864e5) || null;
 }
 // The series an eclipse belongs to: { kind, dn, series }, dn being the lunations since the reference eclipse
 function sarosSeries(x) {
@@ -25,8 +23,8 @@ function sarosSeries(x) {
   let a = (((dn % 223) * SAROS_INV) % 223 + 223) % 223; if (a > 111) a -= 223;
   return { kind, dn, series: ref.n + a };
 }
-// series number and member number. The member is undefined for a series outside the table (none with an eclipse from the year 1 to
-// 3000), and below 1 for an eclipse that the page's library reports before the first one NASA lists.
+// series number and member number. The member is undefined for a series outside the table; none of those has an eclipse from the year 1
+// to 3000.
 function sarosOf(x) {
   const { kind, dn, series } = sarosSeries(x), start = SAROS_START[kind].q[series - SAROS_START[kind].from];
   return { series, member: start === undefined ? undefined : Math.floor(dn / 223) - start };
@@ -48,6 +46,6 @@ function prenatalSeries() {
 }
 function sarosCell(x, tz, self, list) {
   const s = sarosOf(x), next = sarosNext(x, list), ps = prenatalSeries(), ret = !self && ps[x.sol ? 'sol' : 'lun'] === s.series;
-  return `Saros ${s.series}${s.member === undefined ? '' : s.member < 1 ? ', too faint for NASA\'s list, which starts one eclipse later' : `, member ${s.member}`}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${next ? fdate(next.date, tz) + ' (' + (EC_KIND[next.kind] || next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
+  return `Saros ${s.series}${s.member === undefined ? '' : `, member ${s.member}`}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${next ? fdate(next.date, tz) + ' (' + (EC_KIND[next.kind] || next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
 }
 function sarosReturns(x) { const ps = prenatalSeries(); return ps[x.sol ? 'sol' : 'lun'] === sarosSeries(x).series; }

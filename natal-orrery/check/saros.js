@@ -51,10 +51,10 @@ for (const sol of [true, false]) {
   check(`${kind}: a series that has ended has no next eclipse`, ended.length > 0 && !alive.length, `${ended.length} ended`);
 }
 
-// the page's library has a solar eclipse on 1787-07-14, one saros before the first that NASA lists in series 152 (1805 Jul 26)
-const early = A.SearchGlobalSolarEclipse(A.MakeTime(new Date('1787-07-01T00:00Z'))), text = sarosCell({ sol: true, kind: early.kind, date: early.peak.date });
-check('an eclipse before the first in NASA\'s list gets no member number', text.startsWith('Saros 152, too faint') && !/member/.test(text), text.replace(/<[^>]*>/g, ' '));
-check('the one after it is member 1', sarosCell({ sol: true, kind: 'partial', date: nasaDate('1805 Jul 26') }).startsWith('Saros 152, member 1<'));
+// Saros 100 ended on 1846-04-11, although the page's library finds one more eclipse a saros later
+check('a near miss does not carry a series on', sarosNext({ sol: false, date: nasaDate('1846 Apr 11') }) === null);
+check('the cell names the series and the member', sarosCell({ sol: true, kind: 'annular', date: new Date('2024-10-02T18:45Z') }).startsWith('Saros 144, member 17<'));
+
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all Saros checks passed');

@@ -98,6 +98,9 @@ jobs:
     - name: Engine accuracy against the Swiss Ephemeris reference set
       run: node natal-orrery/check/cmp.js
 
+    - name: Eclipses and their types (against NASA's catalogues)
+      run: node natal-orrery/check/eclipses.js
+
     - name: Saros numbers (against the first and last eclipse of each series in NASA's catalogues)
       run: node natal-orrery/check/saros.js
 

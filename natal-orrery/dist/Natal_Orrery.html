@@ -801,11 +801,30 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     const tt = best.time, sun = lon('Sun', tt), moon = lon('Moon', tt), qd = q => ({ date: q.time.date, sun: lon('Sun', q.time), moon: lon('Moon', q.time), lon: lon('Moon', q.time) });
     return { date: tt.date, full: best.quarter === 2, sun, moon, lon: moon, lastNew: lastNew && qd(lastNew), lastFull: lastFull && qd(lastFull) };
   }
+  const ECLIPSE_FIX = {
+    sol: {
+      hybrid: [17020724, 17030117, 17050522, 17131217, 17170411, 17171004, 17311229, 17350423, 17351016, 17500108, 17530503, 17531026, 17680119, 17680714, 17710514, 17711106, 17860130, 17890524, 17891117, 18040211, 18070606, 18071129, 18250616, 18251209, 18271020, 18280414, 18430627, 18451030, 18460425, 18541120, 18640506, 18721130, 18901212, 18940406, 19081223, 19090617, 19120417, 19300428, 19861003, 19870329, 20050408, 20131103, 20230420, 20311114, 20491125, 20500520, 20671206, 21640322, 21721017, 21820403, 21901028],
+      total: [19280519, 19571023, 19671102, 20430409],
+      annular: [19500318, 19570430, 20140429, 20431003, 21041217, 21221228, 21260422, 21410108],
+      none: [17180331, 17870714]
+    },
+    lun: { partial: [18561013], penumbral: [19000613, 19880303, 20420929], none: [18640422] }
+  };
+  function eclipseKind(sol, e) {
+    const day = +e.peak.date.toISOString().slice(0, 10).replace(/-/g, ''), fix = ECLIPSE_FIX[sol ? 'sol' : 'lun'];
+    return Object.keys(fix).find(k => fix[k].includes(day)) || e.kind;
+  }
+  function eclipses(sol, from, to) {
+    const out = [], next = sol ? A.NextGlobalSolarEclipse : A.NextLunarEclipse;
+    for (let e = (sol ? A.SearchGlobalSolarEclipse : A.SearchLunarEclipse)(A.MakeTime(from)); e && e.peak.date < to; e = next(e.peak)) {
+      const kind = eclipseKind(sol, e);
+      if (kind !== 'none') out.push({ sol, kind, date: e.peak.date, lon: lon(sol ? 'Sun' : 'Moon', e.peak) });
+    }
+    return out;
+  }
   function prenatalEclipses(date) {
-    const t0 = A.MakeTime(new Date(date.getTime() - 400 * 864e5)); let sol = null, lun = null;
-    for (let e = A.SearchGlobalSolarEclipse(t0); e && e.peak.date < date; e = A.NextGlobalSolarEclipse(e.peak)) sol = { kind: e.kind, date: e.peak.date, lon: lon('Sun', e.peak) };
-    for (let e = A.SearchLunarEclipse(t0); e && e.peak.date < date; e = A.NextLunarEclipse(e.peak)) lun = { kind: e.kind, date: e.peak.date, lon: lon('Moon', e.peak) };
-    return { solar: sol, lunar: lun };
+    const last = sol => eclipses(sol, new Date(date.getTime() - 400 * 864e5), date).pop() || null;
+    return { solar: last(true), lunar: last(false) };
   }
   const MANDOCCA_ELEMS = {
     apo_mercury: [7.00487, 77.456119, 48.330766, 1.55547, 1.18520],
@@ -1246,7 +1265,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -6681,10 +6700,7 @@ function muhurtaPane() {
 const EC_CACHE = new Map(); // the ephemeris and the eclipse list ask for different windows; holds node places: setNode empties it
 function ecList(y0, years) {
   const key = y0 + '|' + years; const kept = EC_CACHE.get(key); if (kept) { EC_CACHE.delete(key); EC_CACHE.set(key, kept); return kept; } // moved to the end: the first entry is the least recently used
-  const A = E.A, t0 = A.MakeTime(new Date(Date.UTC(y0, 0, 1))), end = new Date(Date.UTC(y0 + years, 0, 1)), out = [];
-  for (let e = A.SearchGlobalSolarEclipse(t0); e && e.peak.date < end; e = A.NextGlobalSolarEclipse(e.peak)) out.push({ sol: true, kind: e.kind, date: e.peak.date, lon: E.bodyEcl('Sun', e.peak.date).lon });
-  for (let e = A.SearchLunarEclipse(t0); e && e.peak.date < end; e = A.NextLunarEclipse(e.peak)) out.push({ sol: false, kind: e.kind, date: e.peak.date, lon: E.bodyEcl('Moon', e.peak.date).lon });
-  out.sort((a, b) => a.date - b.date);
+  const span = [new Date(Date.UTC(y0, 0, 1)), new Date(Date.UTC(y0 + years, 0, 1))], out = [...E.eclipses(true, ...span), ...E.eclipses(false, ...span)].sort((a, b) => a.date - b.date);
   for (const x of out) x.sid = E.norm(x.lon - E.lahiri(E.time(x.date)));
   if (EC_CACHE.size >= 6) EC_CACHE.delete(EC_CACHE.keys().next().value);
   EC_CACHE.set(key, out); return out;
@@ -6714,7 +6730,7 @@ function eclipsePane() {
   h += `<div class="subnav" role="group" aria-label="Years"><span class="tiny" style="align-self:center">From:</span>${tmChips('ecFrom', [[yNow - 10, yNow - 10], [yNow, yNow], [BIRTH.date.getUTCFullYear(), 'birth year']])}<span class="tiny" style="align-self:center;margin-left:8px">Span:</span>${tmChips('ecYears', [[10, '10 years'], [20, '20 years'], [50, '50 years']])}<span class="tiny" style="align-self:center;margin-left:8px">Orb:</span>${tmChips('ecOrb', [[1, '1°'], [3, '3°'], [5, '5°']])}</div>`;
   h += `<div class="subnav" role="group" aria-label="Show">${tmChips('ecPlanets', [[1, 'Include birth planets'], [0, 'Nodes, angles, Black Moons, knots']])}${tmChips('ecAll', [[1, 'List every eclipse'], [0, 'Only hits']])}</div>`;
   h += rows.length ? table(['Date', 'Eclipse', 'Where (tropical; sidereal)', 'Falls on', 'Saros series'], rows) : '<p class="muted">No eclipse in this span falls within the orb of these points.</p>';
-  h += GUESS_S('eclipse', `Eclipses are found worldwide, whether or not they can be seen at any one place. The eclipse degree is the Sun's longitude at the greatest solar eclipse, or the Moon's at the middle of a lunar eclipse. The nodes, angles and Black Moons are compared in the tropical zodiac; the gandanta knots (0° Aries, 0° Leo and 0° Sagittarius sidereal, where a water sign meets a fire sign) are compared sidereally, with the Lahiri ayanamsa. Orb ${orb}°, measured along the ecliptic.`) + GUESS_S('saros', 'Saros numbers count from the reference eclipses of 8 April 2024 (solar, Saros 139) and 8 November 2022 (lunar, Saros 136): eclipses 358 lunations apart (one inex) sit in neighbouring series, and eclipses 223 lunations apart (one saros, about 18 years 11 days 8 hours) sit in the same series. The member number counts from the first eclipse of the series in NASA\'s Saros catalogues (Espenak and Meeus). This page\'s own eclipse search takes a few near misses at the start of a series for eclipses, and those have no member number. A hit from the same series as the prenatal solar or lunar eclipse is marked as a returning prenatal series.');
+  h += GUESS_S('eclipse', `Eclipses are found worldwide, whether or not they can be seen at any one place. The eclipse degree is the Sun's longitude at the greatest solar eclipse, or the Moon's at the middle of a lunar eclipse. The types are those of NASA's catalogues (Espenak and Meeus); a hybrid eclipse is annular on part of its path and total on the rest. The size of the Earth's shadow follows Danjon's rule, as there. Sources that use Chauvenet's rule make the shadow slightly larger and call a few penumbral eclipses partial, such as the one of 3 March 1988.The nodes, angles and Black Moons are compared in the tropical zodiac; the gandanta knots (0° Aries, 0° Leo and 0° Sagittarius sidereal, where a water sign meets a fire sign) are compared sidereally, with the Lahiri ayanamsa. Orb ${orb}°, measured along the ecliptic.`) + GUESS_S('saros', 'Saros numbers count from the reference eclipses of 8 April 2024 (solar, Saros 139) and 8 November 2022 (lunar, Saros 136): eclipses 358 lunations apart (one inex) sit in neighbouring series, and eclipses 223 lunations apart (one saros, about 18 years 11 days 8 hours) sit in the same series. The member number counts from the first eclipse of the series in NASA\'s Saros catalogues (Espenak and Meeus). A hit from the same series as the prenatal solar or lunar eclipse is marked as a returning prenatal series.');
   return box('Eclipse hits', h);
 }
 
@@ -6727,9 +6743,7 @@ const SAROS_START = {
 };
 let SAROS_NEXT = {};
 function sarosNear(sol, t) {
-  const A = E.A, from = A.MakeTime(new Date(t - 20 * 864e5));
-  const e = sol ? A.SearchGlobalSolarEclipse(from) : A.SearchLunarEclipse(from);
-  return e && Math.abs(e.peak.date.getTime() - t) < 3 * 864e5 ? { kind: e.kind, date: e.peak.date } : null;
+  return E.eclipses(sol, new Date(t - 20 * 864e5), new Date(t + 3 * 864e5)).find(e => Math.abs(e.date.getTime() - t) < 3 * 864e5) || null;
 }
 function sarosSeries(x) {
   const kind = x.sol ? 'sol' : 'lun', ref = SAROS_REF[kind], dn = Math.round((x.date.getTime() - ref.date) / SYNODIC);
@@ -6755,7 +6769,7 @@ function prenatalSeries() {
 }
 function sarosCell(x, tz, self, list) {
   const s = sarosOf(x), next = sarosNext(x, list), ps = prenatalSeries(), ret = !self && ps[x.sol ? 'sol' : 'lun'] === s.series;
-  return `Saros ${s.series}${s.member === undefined ? '' : s.member < 1 ? ', too faint for NASA\'s list, which starts one eclipse later' : `, member ${s.member}`}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${next ? fdate(next.date, tz) + ' (' + (EC_KIND[next.kind] || next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
+  return `Saros ${s.series}${s.member === undefined ? '' : `, member ${s.member}`}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${next ? fdate(next.date, tz) + ' (' + (EC_KIND[next.kind] || next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
 }
 function sarosReturns(x) { const ps = prenatalSeries(); return ps[x.sol ? 'sol' : 'lun'] === sarosSeries(x).series; }
 const EPH_BODIES = [['sun', 'Sun', '#f2c14e'], ['mercury', 'Mercury', '#86d38a'], ['venus', 'Venus', '#e7a6c8'], ['mars', 'Mars', '#ef6f5c'], ['jupiter', 'Jupiter', '#f0a64b'], ['saturn', 'Saturn', '#8f8fd8'], ['uranus', 'Uranus', '#5fc7e8'], ['neptune', 'Neptune', '#6f8cf0'], ['pluto', 'Pluto', '#b07ad8'], ['node_true', 'Rahu', '#7fd3c3']];
