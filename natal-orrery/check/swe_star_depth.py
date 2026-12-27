@@ -35,4 +35,4 @@ if __name__ == "__main__":
         rows = [row for part in pool.map(dates, product(STARS, LATITUDES)) for row in part]
     with open(sys.argv[2], "w") as f:
         json.dump(rows, f)
-    print(len(rows), "dates")
+    print(len(rows), "dates,", 2 * len(STARS) * len(LATITUDES) - len(rows), "cases skipped")

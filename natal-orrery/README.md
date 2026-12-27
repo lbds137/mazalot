@@ -18,7 +18,7 @@ Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
 Layer, Date and Display sit at the top of the wheel's frame at every screen size. Each says what it is set to and opens its panel, one at a time (`src/app/wheel-buttons.js`; the open one is saved as `natal-orrery.controls`).
 
 - **Layer:** the chart that is drawn, and the trial birth time. While a trial time is set, the button says so.
-- **Date:** the date, the place and, on a timing layer, the time slider; the button then says "time slider". While the Timing tab is open the slider is there instead.
+- **Date:** the date, the place and, on a timing layer, the time slider; the button then says "time slider". While a Timing panel is open the slider is there instead.
 - **Display:** the threads, "Overlays: N on" (All points in Simple) and the Legend. The button says how many threads and overlays are on, as "3 extras on" or "no extras".
 
 A year or a partner that a layer needs stays beside the buttons. On a screen wider than a phone, the wheel is sized so that all of it is on the first screen. Where a new tool belongs is in [WHERE-THINGS-GO.md](WHERE-THINGS-GO.md).
@@ -33,10 +33,10 @@ A first visit starts in Simple: the core chart, the Start here guide, and a few 
 
 ### Systems
 
-Western, Vedic, World and Your layer each have their own level in the "Showing …" line above the tabs, which opens in place, and in the first step of Start here: Off, Simple or Advanced (`src/app/systems.js`, saved as `natal-orrery.systems`).
+Western, Vedic, World and Your layer each have their own level under the "Showing …" button at the head of each list (the line above the tabs in the old layout), and in the first step of Start here: Off, Simple or Advanced (`src/app/systems.js`, saved as `natal-orrery.systems`).
 
 - A system nobody has set follows the Simple or Advanced switch. In Simple that means Western and Vedic at Simple, World and Your layer off.
-- Off hides the system's tabs, its lines in Summary and its boxes under Timing. Vedic also holds the divisional charts and kuta matching; Western also holds Pro math, Alfonsine and the Western periods.
+- Off hides the system's rows in the four places (each list counts them, with "Show them"), its tabs in the old layout, its lines in Summary and its boxes under Timing. Vedic also holds the divisional charts and kuta matching; Western also holds Pro math, Alfonsine and the Western periods.
 - Pressing Simple or Advanced moves every system along, except one that was turned off by hand.
 - The wheel, Positions, Aspects, the Inspector, Find and the Library are shared. The Inspector leaves out its Vedic lines (karaka, dasha, birth star) when Vedic is off. Find lists panels of a system that is off and turns it on when one is opened.
 

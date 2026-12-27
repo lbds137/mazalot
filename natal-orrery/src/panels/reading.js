@@ -180,7 +180,7 @@ function synthesisReading() {
 function readingPane(L) {
   if (tu()) return box('Reading', '<p class="note" role="note">The written readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
   const sub = S.rsub || 'chart';
-  const nav = `<div class="subnav">${[['chart', 'This chart: ' + layerLabel(L)], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
+  const nav = `<div class="subnav picker">${[['chart', 'This chart: ' + layerLabel(L)], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
   return (S.advanced ? nav : '') + (sub === 'all' && S.advanced ? synthesisReading() : chartReading(L) + (S.advanced ? aiBox(L) : ''));
 }
 function elementCard(sel, L) {

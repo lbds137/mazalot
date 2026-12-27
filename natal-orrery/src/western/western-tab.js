@@ -5,7 +5,7 @@ const wxSub = () => wxSubs().some(x => x[0] === V5.wxSub) ? V5.wxSub : 'wxdates'
 const wxAdd = (k, label, fn) => { WX_SUBS.push([k, label]); WX_PANE[k] = fn; };
 function westernPane(L) {
   if (!BIRTH) return '';
-  const sub = wxSub(), nav = `<div class="subnav" role="group" aria-label="Western">${wxSubs().map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-v5="wxSub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const sub = wxSub(), nav = `<div class="subnav picker" role="group" aria-label="Western">${wxSubs().map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-v5="wxSub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body; try { body = WX_PANE[sub](L); } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + withPlain(body, sub);
 }

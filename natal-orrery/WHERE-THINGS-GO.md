@@ -1,6 +1,6 @@
 # Where does a new thing go?
 
-*The page is moving, one step at a time, to four places: Chart, Timing, Together and Library. The Layer, Date and Display buttons over the wheel are in, and so is the Library: a tab that lists every tool. One row of pins and recent tools is on every tab, and it takes its names from the same rows. Until the places themselves arrive, a new tool goes in the tab that fits it now, and its Library row says where it will live.*
+*The page has four places: Chart, Timing, Together and Library, each with its list of tools. A new tool gets its Library row in `src/app/tools.js` and its place in the list of one place in `src/app/places.js`; `browser/places.spec.mjs` fails if a panel has none. The old row of tabs can still be chosen in the ⋯ menu for one release, so for now a new tool also needs a tab that fits it.*
 
 The app now holds about a hundred tools, and it works because each has one plain line and one home. These notes are a shared way to keep that true as it grows. Most of this is already how the app is built: the plain lines, the method notes, the labels and Find all exist.
 

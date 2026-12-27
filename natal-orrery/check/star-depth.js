@@ -14,7 +14,8 @@ for (const r of rows) {
 const mean = f => D.reduce((s, d) => s + f(d), 0) / D.length, m = mean(d => d.mag), y = mean(d => d.depth), b = mean(d => (d.mag - m) * (d.depth - y)) / mean(d => (d.mag - m) ** 2);
 console.log(`${D.length} dates. Least squares: ${(y - b * m).toFixed(2)} + ${b.toFixed(2)} x magnitude`);
 const depth = mag => WC.starPhases(() => 0, 0, 0, 0, 0, 0, mag, 0).av;
+const mid = a => { const h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; }; // of a sorted list
 for (const k of ['rise', 'set']) {
   const off = D.filter(d => d.k === k).map(d => (depth(d.mag) - d.depth) / d.perDay).sort((p, q) => p - q), size = off.map(Math.abs).sort((p, q) => p - q);
-  console.log(`${k}: the page's line is ${off[off.length >> 1].toFixed(2)} days too deep in the middle case; half within ${size[size.length >> 1].toFixed(1)} days, the worst ${size[size.length - 1].toFixed(1)}`);
+  console.log(`${k}: the page's line is ${mid(off).toFixed(2)} days too deep in the middle case; half within ${mid(size).toFixed(1)} days, the worst ${size[size.length - 1].toFixed(1)}`);
 }

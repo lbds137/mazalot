@@ -385,7 +385,7 @@ function primaryPane() {
 
 function proPane() {
   const sub = PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid';
-  const nav = `<div class="subnav" role="group" aria-label="Pro math">${PRO_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-pro="sub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav picker" role="group" aria-label="Pro math">${PRO_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-pro="sub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body;
   try { body = sub === 'mid' ? midPane() : sub === 'dial' ? dialPane() : sub === 'harm' ? harmPane() : sub === 'lots' ? lotsPane() : sub === 'parans' ? paransPane() : sub === 'returns' ? returnsPane() : sub === 'ast' ? astPane() : sub === 'acg' ? acgPane() : primaryPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }

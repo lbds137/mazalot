@@ -4,6 +4,10 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Four places, Chart, Timing, Together and Library, take the place of the row of tabs. Each has a list of its tools beside the panel (on a narrow screen it folds into a button), with the choice of systems and your pins at its head. On a phone the places are a bar at the foot, and outside Chart the wheel folds to one line. The old tabs can still be chosen under Layout in the ⋯ menu, for one release. New, Edit, Import and Export are in that menu too.
+- Going to Together shows both charts on the wheel, and leaving it puts your layer back.
+- The Library has two new buttons, Start here and About and credits.
+
 - Three buttons over the wheel, Layer, Date and Display, take the place of the rows of controls above it. Each says what it is set to and opens its panel, one at a time, on every screen size. Nothing was removed.
 - The wheel starts higher and, on a computer or a tablet, all of it is on the first screen (with no birth time, the note above it can push the last few lines off). While a panel is open, the wheel scrolls with the page instead of staying in view. On a low screen the wheel is smaller than before, so the mansion rings can show numbers until you zoom in.
 - A trial birth time shows on the Layer button, so it cannot be forgotten behind a closed panel. The Date button says "time slider" while the slider is inside it.

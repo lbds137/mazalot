@@ -54,3 +54,21 @@ test('without a birth time a pinned layer that needs one says so and leaves the 
   await expect(pin(page, 'layer:D10')).toContainText('(needs time)'); const was = await page.evaluate(() => T.S.layer); await pin(page, 'layer:D10').click({ force: true }); await expect(page.locator('.msgbar')).toContainText('needs the birth time'); expect(await page.evaluate(() => T.S.layer)).toBe(was);
   await pin(page, 'layer:sidereal').click(); expect(await page.evaluate(() => T.S.layer)).toBe('sidereal'); await expect(page.locator('.msgbar')).toHaveCount(0);
 });
+
+test('unpinning takes a pin away, and four of the twelve recent tools kept are shown', async ({ page }, ti) => {
+  once(ti); await openChart(page); await tab(page, 'aspects');
+  await row(page).locator('[data-pinset]').click(); expect(await kept(page, 'pins')).toEqual(['aspects']);
+  await row(page).locator('[data-pinset]').click(); expect(await kept(page, 'pins')).toEqual([]); await expect(row(page).locator('[data-pinset]')).toHaveAttribute('aria-pressed', 'false');
+  const many = ['positions', 'threads', 'synastry', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:lots', 'pro:acg', 'pro:parans', 'world:hebrew', 'world:bazi', 'world:maya', 'world:tibet'];
+  await keep(page, 'recent', many); await page.reload(); await tab(page, 'aspects');
+  await expect.poll(async () => (await kept(page, 'recent')).length).toBe(12);
+  expect(await ids(page)).toEqual(['aspects', 'positions', 'threads', 'synastry']);
+});
+
+test('on a phone a layer pin brings the wheel into view from far down the page', async ({ page }) => {
+  test.skip(!isPhone(page), 'the phone layout');
+  await openChart(page, { controls: false }); await keep(page, 'pins', ['layer:sidereal']); await page.reload(); await tab(page, 'positions');
+  await pin(page, 'layer:sidereal').evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.wheelwrap')).not.toBeInViewport();
+  await pin(page, 'layer:sidereal').click(); await expect(page.locator('.wheelwrap')).toBeInViewport();
+});

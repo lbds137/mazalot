@@ -4,7 +4,7 @@ title: 'natal-orrery layout step 4: the four places'
 status: To Do
 assignee: []
 created_date: '2026-12-27T14:13:17Z'
-updated_date: '2026-12-27T21:39:19Z'
+updated_date: '2026-12-27T23:07:13Z'
 labels: []
 dependencies: []
 priority: high
@@ -21,6 +21,7 @@ A step of the approved four-place layout (Chart, Timing, Together, Library). Not
 <!-- AC:BEGIN -->
 - [ ] #1 Every tool of the old tabs is reached from a place, checked by a test
 - [ ] #2 The old tabs can still be chosen for one release
+- [ ] #3 Under about 1000 px wide the list folds into a button above the panel
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -54,5 +55,5 @@ Reach: any tool in three presses at most (place, heading if folded, row). Find i
 
 Files: src/app/04-tabs-render-events.js (the tab list), src/app/systems.js (tradition per row, Showing), src/jyotish/jyotish-tab.js (its groups become the labels), src/app/tools.js and src/app/find.js (the rows), src/panels/plain-words.js (pins).
 
-With this step the opening lines of WHERE-THINGS-GO.md ("The page is moving") change too, and the page for contributors gets a public read before it ships. Size: see TASK-72, about 63 KB is left for TASK-68 to TASK-71.
+With this step the opening lines of WHERE-THINGS-GO.md ("The page is moving") change too, and the page for contributors gets a public read before it ships. Size: see TASK-72, about 63 KB was left for TASK-68 to TASK-71 (2,000,000 bytes minus 1,937,037, measured at PR #206).
 <!-- SECTION:NOTES:END -->

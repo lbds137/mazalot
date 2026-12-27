@@ -368,7 +368,7 @@ function timingPane(L) {
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
   h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
   }
-  return `<div class="subnav" role="group" aria-label="Parts of Timing">${timingGroups().map(([k, n]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-tgroup="${k}" aria-pressed="${g === k}">${n}</button>`).join('')}</div>` + timingJump(timingNumbers(h, g));
+  return `<div class="subnav picker" role="group" aria-label="Parts of Timing">${timingGroups().map(([k, n]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-tgroup="${k}" aria-pressed="${g === k}">${n}</button>`).join('')}</div>` + timingJump(timingNumbers(h, g));
 }
 // a row of links to the boxes of this tab, which stays in sight while they scroll
 function timingJump(h) {

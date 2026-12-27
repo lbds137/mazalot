@@ -397,3 +397,47 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .libgroup{border-top:1px solid var(--line2)} .libgroup summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer} .libgroup summary::before{content:'▸'; color:var(--gold)} .libgroup[open]>summary::before{content:'▾'} .libgroup .libgroup{margin-left:12px}
 .liblist{list-style:none; margin:0 0 10px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:4px 18px} .librow{padding:4px 0} .librow .linkbtn{padding:0; min-width:24px; text-align:left; font-weight:600}
 .libtag{font-size:12px; color:var(--muted); border:1px solid var(--line2); border-radius:6px; padding:0 5px; white-space:nowrap} #libq{flex:1 1 200px}
+
+/* the four places: a list beside the panel, and on a phone a bar of places at the foot */
+.quarters{display:flex; gap:4px}
+.quarters button{min-height:44px; min-width:44px; padding:6px 14px; border:0; border-bottom:3px solid transparent; background:transparent; color:var(--muted); font-size:14px}
+.quarters button.on{border-bottom-color:var(--gold); color:var(--gold); font-weight:700}
+header.top .findbar{margin:0; width:260px}
+.qmain{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0}
+.places .grid > *{min-width:0}
+.qlist{padding:8px 10px}
+.qlist .sysbar{padding:0 0 6px}
+.qlist .pinrow{flex-wrap:wrap; overflow:visible}
+.qlist .pinrow .chip{white-space:normal; text-align:left}
+.qlist ul{list-style:none; margin:0; padding:0}
+.qlist h4{margin:10px 0 2px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint)}
+.qgroup > summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer}
+.qgroup > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
+.qgroup[open] > summary::before{content:'▾'; content:'▾' / ''}
+.qrow{display:block; width:100%; min-height:32px; padding:5px 8px 5px 18px; position:relative; text-align:left; border:0; border-left:3px solid transparent; background:transparent; color:var(--text); font-size:13.5px}
+.qrow:hover{background:var(--panel2)}
+.qrow[aria-current]{border-left-color:var(--gold); background:var(--panel2); font-weight:700; color:var(--gold)}
+.qrow[aria-current]::before{content:'▸'; content:'▸' / ''; position:absolute; left:5px}
+.qrow .libtag{margin-left:6px}
+.panel{min-width:0}
+.panelhead{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:12px 14px 0}
+.panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
+.panelhead h2{margin:0; font-family:var(--serif); font-size:21px; scroll-margin-top:8px}
+.panelhead .pinstar{margin-left:auto}
+.places .pane .picker, .places .pane .jygroups, .places .pane .jypanels{display:none}
+.listfold, .wheelline{justify-self:start; min-height:44px}
+.wheelline{margin:8px}
+@media (min-width:1000px){
+  .listfold{display:none}
+  .qmain{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
+  .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
+  .places .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+@media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
+@media (max-width:700px){ .qrow{min-height:44px} }
+@media (max-width:640px){
+  .app.places{padding-bottom:86px}
+  .places > .quarters{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--line2); padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .places > .quarters button{flex:1; min-height:52px; border-bottom:0; border-top:3px solid transparent}
+  .places > .quarters button.on{border-top-color:var(--gold)}
+}

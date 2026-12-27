@@ -28,7 +28,7 @@ const sysPanel = at => `<div class="syspanel">${Object.keys(SYSTEMS).map(k => sy
 let SYS_OPEN = false;
 function sysBar() {
   const on = Object.keys(SYSTEMS).filter(k => sysOn(k)).map(k => SYSTEMS[k].label);
-  return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'} <span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${sysPanel('bar')}</div>` : ''}</div>`;
+  return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${inPlaces() ? (S.advanced ? 'Advanced · ' : 'Simple · ') : ''}${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'} <span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${inPlaces() ? advSwitch() : ''}${sysPanel('bar')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-sys],[data-sysopen]'); if (!t) return;

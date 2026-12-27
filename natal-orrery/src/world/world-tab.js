@@ -5,7 +5,7 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
 function worldPane(L) {
   if (!BIRTH) return '';
   const sub = subPick('world', WS_SUBS, WSUB);
-  const nav = `<div class="subnav" role="group" aria-label="World">${subsShown('world', WS_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav picker" role="group" aria-label="World">${subsShown('world', WS_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body; try { body = WS_PANE[sub](L); } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + withPlain(body, sub);
 }

@@ -186,7 +186,7 @@ function flagsPane() {
 }
 function yoursPane(L) {
   const sub = subPick('yours', YL_SUBS, S.ysub);
-  const nav = `<div class="subnav" role="group" aria-label="Your layer">${subsShown('yours', YL_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav picker" role="group" aria-label="Your layer">${subsShown('yours', YL_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body;
   try { body = sub === 'gates' ? gatesPane() : sub === 'chakras' ? bodyChakraPane() : sub === 'gana' ? ganaPane() : sub === 'knots' ? knotsPane() : sub === 'ishta' ? ishtaPane() : sub === 'eclipses' ? eclipsePane() : sub === 'qliph' ? qliphPane() : flagsPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }

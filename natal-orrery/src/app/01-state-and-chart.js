@@ -4,7 +4,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.'
 // before; the answer is stored on the first visit, so it only changes when the reader presses the switch.
 const ADV_START = (() => {
   const kept = store.get('advanced', null); if (typeof kept === 'boolean') return kept;
-  let known = false; try { known = Object.keys(localStorage).some(k => k.startsWith('natal-orrery.')); } catch (e) { }
+  let known = false; try { known = Object.keys(localStorage).some(k => k.startsWith('natal-orrery.') && k !== 'natal-orrery.nav'); } catch (e) { }
   store.set('advanced', known); return known;
 })();
 // ---------- state ----------

@@ -426,6 +426,50 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 .libgroup{border-top:1px solid var(--line2)} .libgroup summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer} .libgroup summary::before{content:'▸'; color:var(--gold)} .libgroup[open]>summary::before{content:'▾'} .libgroup .libgroup{margin-left:12px}
 .liblist{list-style:none; margin:0 0 10px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:4px 18px} .librow{padding:4px 0} .librow .linkbtn{padding:0; min-width:24px; text-align:left; font-weight:600}
 .libtag{font-size:12px; color:var(--muted); border:1px solid var(--line2); border-radius:6px; padding:0 5px; white-space:nowrap} #libq{flex:1 1 200px}
+
+/* the four places: a list beside the panel, and on a phone a bar of places at the foot */
+.quarters{display:flex; gap:4px}
+.quarters button{min-height:44px; min-width:44px; padding:6px 14px; border:0; border-bottom:3px solid transparent; background:transparent; color:var(--muted); font-size:14px}
+.quarters button.on{border-bottom-color:var(--gold); color:var(--gold); font-weight:700}
+header.top .findbar{margin:0; width:260px}
+.qmain{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-content:start; min-width:0}
+.places .grid > *{min-width:0}
+.qlist{padding:8px 10px}
+.qlist .sysbar{padding:0 0 6px}
+.qlist .pinrow{flex-wrap:wrap; overflow:visible}
+.qlist .pinrow .chip{white-space:normal; text-align:left}
+.qlist ul{list-style:none; margin:0; padding:0}
+.qlist h4{margin:10px 0 2px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint)}
+.qgroup > summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer}
+.qgroup > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
+.qgroup[open] > summary::before{content:'▾'; content:'▾' / ''}
+.qrow{display:block; width:100%; min-height:32px; padding:5px 8px 5px 18px; position:relative; text-align:left; border:0; border-left:3px solid transparent; background:transparent; color:var(--text); font-size:13.5px}
+.qrow:hover{background:var(--panel2)}
+.qrow[aria-current]{border-left-color:var(--gold); background:var(--panel2); font-weight:700; color:var(--gold)}
+.qrow[aria-current]::before{content:'▸'; content:'▸' / ''; position:absolute; left:5px}
+.qrow .libtag{margin-left:6px}
+.panel{min-width:0}
+.panelhead{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:12px 14px 0}
+.panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
+.panelhead h2{margin:0; font-family:var(--serif); font-size:21px; scroll-margin-top:8px}
+.panelhead .pinstar{margin-left:auto}
+.places .pane .picker, .places .pane .jygroups, .places .pane .jypanels{display:none}
+.listfold, .wheelline{justify-self:start; min-height:44px}
+.wheelline{margin:8px}
+@media (min-width:1000px){
+  .listfold{display:none}
+  .qmain{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
+  .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
+  .places .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+@media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
+@media (max-width:700px){ .qrow{min-height:44px} }
+@media (max-width:640px){
+  .app.places{padding-bottom:86px}
+  .places > .quarters{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--line2); padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .places > .quarters button{flex:1; min-height:52px; border-bottom:0; border-top:3px solid transparent}
+  .places > .quarters button.on{border-top-color:var(--gold)}
+}
 </style>
 </head>
 <body>
@@ -1768,7 +1812,7 @@ function unpackCities(D) {
 const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
 const ADV_START = (() => {
   const kept = store.get('advanced', null); if (typeof kept === 'boolean') return kept;
-  let known = false; try { known = Object.keys(localStorage).some(k => k.startsWith('natal-orrery.')); } catch (e) { }
+  let known = false; try { known = Object.keys(localStorage).some(k => k.startsWith('natal-orrery.') && k !== 'natal-orrery.nav'); } catch (e) { }
   store.set('advanced', known); return known;
 })();
 const VIEWS = [{ id: 'wheel', label: 'Wheel' }, { id: 'diamond', label: 'Diamond' }, { id: 'south', label: 'South', title: 'South Indian chart' }, { id: 'east', label: 'East', title: 'East Indian chart' }, { id: 'zenith3d', label: 'Zenith 3D', adv: true }, { id: 'orrery3d', label: 'Orrery 3D', adv: true }];
@@ -2127,7 +2171,7 @@ const sysPanel = at => `<div class="syspanel">${Object.keys(SYSTEMS).map(k => sy
 let SYS_OPEN = false;
 function sysBar() {
   const on = Object.keys(SYSTEMS).filter(k => sysOn(k)).map(k => SYSTEMS[k].label);
-  return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'} <span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${sysPanel('bar')}</div>` : ''}</div>`;
+  return `<div class="sysbar"><button type="button" class="chip" data-sysopen aria-expanded="${SYS_OPEN}" aria-controls="syspanel"><span class="muted">Showing</span> ${inPlaces() ? (S.advanced ? 'Advanced · ' : 'Simple · ') : ''}${on.length === Object.keys(SYSTEMS).length ? 'all systems' : on.join(', ') || 'the shared tabs only'} <span aria-hidden="true">${SYS_OPEN ? '▴' : '▾'}</span></button>${SYS_OPEN ? `<div id="syspanel">${inPlaces() ? advSwitch() : ''}${sysPanel('bar')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-sys],[data-sysopen]'); if (!t) return;
@@ -3792,7 +3836,7 @@ function legendHTML() {
     ['Figure pills', 'Above the wheel, one pill per aspect figure (grand trine, kite, T-square, grand cross, yod, mystic rectangle, stellium). A pill spotlights its figure; a second press clears it.', 'tropical, sidereal, composite and Davison layers'],
     ['Chart style', 'Wheel, the North Indian Diamond, the South and East Indian charts, and the Zenith 3D and Orrery 3D views; SVG and PNG save the drawing.', 'the 3D views are Advanced'],
     ['Simple / Advanced', 'Simple keeps the core chart, the Start here guide and a few panels of each system; Advanced adds the overlays and the 3D views and sets every system to Advanced, except one you turned off.', ''],
-    ['Systems', 'The line above the tabs that starts with Showing. Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s tabs and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.', ''],
+    ['Systems', `${inPlaces() ? 'Showing, at the top of each list.' : 'The line above the tabs that starts with Showing.'} Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s tabs and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.', '`],
     ['Public mode', 'In the ⋯ menu at the top. Hides the birthplace, private notes and personal panels for sharing; exports made in it leave out the place and round the coordinates.', '']
   ].map(c => row(...c)).join('');
   return `<div id="legendpanel" class="card legend" role="region" aria-label="Legend"><h3>Legend</h3><h4>Threads</h4><div class="tw"><table><tbody>${thr}</tbody></table></div><h4>Wheel toggles</h4><div class="tw"><table><tbody>${chips}</tbody></table></div>${GUESS_S('lens', 'The Shakta lens maps each Vedic name to a Devi form through this page\'s Shakta tables. The Classical lens shows the names as the texts give them; the ishta tally counts whichever names the lens shows, by the same rules.')}</div>`;
@@ -3880,7 +3924,7 @@ const findWords = e => [e.label, e.where, e.kw, e.sys ? SYSTEMS[e.sys[0]].label 
 const findTurnsOn = e => e.sys && !sysOn(...e.sys) ? ` · turns on ${SYSTEMS[e.sys[0]].label}${e.sys[1] === 'adv' ? ' (Advanced)' : ''}` : e.adv && !S.advanced ? ' · switches to Advanced' : '';
 function findIndex() {
   const out = toolList().concat(dashaList()), add = (label, where, kw, go, adv, sys, id) => out.push({ id, label, where, kw, go, adv, sys });
-  TABS.filter(t => !out.some(e => e.id === t[0])).forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], false, sysOfTab(k)));
+  TABS.filter(t => !out.some(e => e.id === t[0])).forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], false, sysOfTab(k), pinSub(k) ? undefined : k)); // a tab of several panels is pinned panel by panel
   TIMING_GROUPS.forEach(([k, v]) => { const n = TIMING_NEED[k]; add(v, 'Timing', '', [['data-tab', 'timing'], ['data-tgroup', k]], n === 'adv', n === 'adv' ? null : n, 'timing:' + k); });
   Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null, 'layer:' + k); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
@@ -3918,11 +3962,12 @@ function findGo(e) {
     pinOpen(goPin(steps)); persist();
     KEEP = '.tabs'; REFOCUS = `[data-tab="${firstValue}"]`; render();
   } else if (first === 'layer') {
+    WHEEL_OPEN = true;
     render(); ctlOpen('layer');
     const b = document.querySelector(`[data-layer="${firstValue}"]`), s = document.querySelector('#layersel,#varsel');
     if (b) b.click(); else if (s) { s.value = firstValue; s.dispatchEvent(new Event('change', { bubbles: true })); }
   } else {
-    render(); if (!document.querySelector(firstValue)) ctlOpen('display');
+    WHEEL_OPEN = true; render(); if (!document.querySelector(firstValue)) ctlOpen('display');
     let el = document.querySelector(firstValue);
     if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(firstValue); }
     if (el) findMark(el, 'center').focus({ preventScroll: true });
@@ -4048,6 +4093,134 @@ document.addEventListener('click', ev => {
   else if (t.dataset.libsys) { const k = t.dataset.libsys; sysSet(k, 'simple'); REFOCUS = KEEP = `[data-libgroup="${SYSTEMS[k].label}"] > summary`; render(); }
   else findGo(toolList().concat(dashaList()).find(e => e.id === t.dataset.lib));
 });
+const QUARTERS = [['chart', 'Chart'], ['timing', 'Timing'], ['together', 'Together'], ['library', 'Library']];
+const PLACE_LISTS = {
+  chart: [
+    ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
+    ['Western', [['Strength and condition', ['western:wxdign', 'western:wxcond']], ['Points and patterns', ['western:wxpoint', 'pro:lots', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:ast', 'positions#Before birth']],
+      ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg']]]],
+    ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha']],
+      ['Points', ['jyotish:points', 'jyotish:sahams', 'jyotish:release', 'jyotish:hold']], ['Wheels and grids', ['jyotish:sbc', 'jyotish:kota', 'jyotish:trident', 'jyotish:directions', 'jyotish:chakra']], ['Vargas and systems', ['jyotish:vpair', 'jyotish:cooc', 'jyotish:ayanamsa', 'jyotish:tally']]]],
+    ['World', [['Birth in other calendars', ['world:hebrew', 'world:bazi', 'world:tibet', 'world:maya', 'world:persia', 'world:babylon']], ['Stars and Moon stations', ['world:manazil', 'world:xiu', 'world:egdecans', 'world:mulapin']]]],
+    ['Your layer', [['', ['yours:gana', 'yours:knots', 'yours:ishta', 'yours:qliph', 'yours:chakras', 'yours:gates']]]]],
+  timing: [
+    ['', [['', ['timing:now=Now']]]],
+    ['Western periods', [['', ['timing:wperiods#Annual', 'timing:wperiods#Zodiacal Releasing', 'timing:wperiods#Persian Firdaria', 'western:wxdec', 'western:wxbound', 'timing:wperiods#Hyleg']]]],
+    ['Vedic periods', [['', ['timing:periods#Vimshottari', 'timing:periods#Yogini', 'timing:periods#Jaimini Chara', 'jyotish:kalachakra', 'jyotish:ayurdaya', 'jyotish:dashas=All dashas']]]],
+    ['Transits and progressions', [['', ['western:wxdates', 'western:wxmoon', 'western:wxprog', 'pro:primary', 'timing:slow#Graphical ephemeris', 'jyotish:saturn', 'yours:flags', 'yours:eclipses']]]],
+    ['Years and returns', [['', ['pro:returns', 'jyotish:varsha', 'jyotish:tithipravesha', 'jyotish:tripataki']]]],
+    ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon']]]],
+    ['Choose or ask', [['', ['timing:moon#Muhurta', 'western:wxelect', 'western:wxhor', 'jyotish:prashna']]]],
+    ['Read today\'s planets', [['', ['jyotish:sbc', 'jyotish:kota']]]]],
+  together: [
+    ['The pair', [['', ['synastry', 'synastry#Black Moon']]]],
+    ['Vedic matching', [['', ['synastry#Kuta matching', 'synastry#Kuja', 'synastry#Yoni koota']]]],
+    ['Across all charts', [['', ['reading:all']]]]],
+  library: []
+};
+const QUARTER_START = { chart: 'summary', timing: 'timing:now', together: 'synastry', library: 'library' };
+const rowParts = r => { const [id, name] = r.split('='); return { id, base: id.split('#')[0], name }; };
+const quarterRows = q => PLACE_LISTS[q].flatMap(([, L]) => L.flatMap(([, rows]) => rows.map(rowParts)));
+let NAV = store.get('nav', 'places') === 'tabs' ? 'tabs' : 'places';
+const inPlaces = () => NAV === 'places';
+const known = (v, o, d) => Object.hasOwn(o, v) ? v : d;
+const savedObject = k => { const v = store.get(k, {}); return v && typeof v === 'object' ? v : {}; };
+let QUARTER = known(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
+let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
+const listedAs = here => here && here.startsWith('dasha:') ? 'jyotish:dashas' : here || S.tab;
+const quarterHolds = (q, here) => q === 'library' ? here === 'library' : quarterRows(q).some(r => r.base === here);
+function placeSync() {
+  const here = listedAs(pinHere()), was = QUARTER;
+  if (!quarterHolds(QUARTER, here)) QUARTER = QUARTERS.map(x => x[0]).find(q => quarterHolds(q, here)) || QUARTER;
+  if (QUARTER !== was) { LIST_OPEN = WHEEL_OPEN = false; store.set('quarter', QUARTER); }
+  if (CUR && quarterHolds(QUARTER, here) && S.tab !== 'guide' && LAST[QUARTER] !== here) { LAST = { ...LAST, [QUARTER]: here }; store.set('quarterLast', LAST); }
+  wheelForPlace(was, S.tab === 'inspect' && S.sel); // a point pressed on the two-person wheel keeps that wheel
+}
+function wheelForPlace(was, picked) {
+  if (QUARTER === was) return;
+  if (QUARTER === 'together' && S.layer !== 'synastry' && CHARTS.some(c => CUR && c.id !== CUR.id)) { WHEEL_BEFORE = S.layer; S.layer = 'synastry'; S.sel = null; }
+  else if (was === 'together' && WHEEL_BEFORE) { if (S.layer === 'synastry' && !picked) { S.layer = WHEEL_BEFORE; S.sel = null; } WHEEL_BEFORE = null; }
+  else return;
+  store.set('wheelBefore', WHEEL_BEFORE); store.set('layer', S.layer);
+}
+function goQuarter(q) {
+  const was = QUARTER; QUARTER = q; LIST_OPEN = WHEEL_OPEN = false; SHOW_HIDDEN = false; ROW = '';
+  const last = typeof LAST[q] === 'string' && quarterHolds(q, LAST[q]) ? LAST[q] : QUARTER_START[q];
+  S.msg = ''; pinOpen(last); store.set('quarter', q); wheelForPlace(was); persist();
+}
+const quarterNav = () => `<nav class="quarters" aria-label="Places">${QUARTERS.map(([k, v]) => `<button type="button" data-quarter="${k}"${QUARTER === k ? ' aria-current="page" class="on"' : ''}>${v}</button>`).join('')}</nav>`;
+const openRow = here => { const rows = quarterRows(QUARTER).filter(r => r.base === here); return (rows.find(r => r.id === ROW) || rows[0] || {}).id; };
+const rowName = (r, e) => r.id === 'jyotish:dashas' ? `${r.name} (${dashaList().length})` : r.name || e.label;
+function quarterList(index) {
+  const open = openRow(listedAs(pinHere())), byId = new Map(index.map(e => [e.id, e])); let hidden = 0;
+  const heads = PLACE_LISTS[QUARTER].map(([head, labels]) => {
+    let n = 0, holds = false;
+    const body = labels.map(([label, rows]) => {
+      const li = rows.map(rowParts).map(r => {
+        const e = byId.get(r.id); if (!e) return '';
+        const off = findTurnsOn(e); if (off && !SHOW_HIDDEN) { hidden++; return ''; }
+        const on = r.id === open, sys = e.sys && SYSTEMS[e.sys[0]].label; n++; holds = holds || on;
+        return `<li><button type="button" class="qrow" data-row="${esc(r.id)}"${on ? ' aria-current="page"' : ''}>${esc(rowName(r, e))}${sys && QUARTER !== 'chart' && !head.startsWith(sys) ? ` <span class="libtag">${sys}</span>` : ''}${off ? `<span class="libtag">${off}</span>` : ''}</button></li>`;
+      }).join('');
+      return li ? (label ? `<h4>${label}</h4>` : '') + `<ul>${li}</ul>` : '';
+    }).join('');
+    if (!n) return '';
+    const key = QUARTER + ':' + head, shown = holds || (typeof FOLDS[key] === 'boolean' ? FOLDS[key] : n <= 6);
+    return head ? `<details class="qgroup" data-qgroup="${esc(key)}"${shown ? ' open' : ''}><summary><b>${head}</b> <span class="muted">· ${n}</span></summary>${body}</details>` : body;
+  }).join('');
+  const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
+  const more = hidden ? `<p class="small muted">${hidden} not shown. <button type="button" class="chip" data-showhidden aria-pressed="false">Show them</button></p>` : SHOW_HIDDEN ? '<p class="small muted"><button type="button" class="chip" data-showhidden aria-pressed="true">Hide the ones that are off</button></p>' : '';
+  return heads + lib + more;
+}
+function listColumn(index) {
+  let body;
+  try { body = sysBar() + pinRow(index, false) + quarterList(index); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
+  const name = QUARTERS.find(x => x[0] === QUARTER)[1];
+  if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
+  return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
+}
+function panelHead(index) {
+  const here = pinHere(), row = openRow(listedAs(here)), e = row && index.find(x => x.id === row);
+  if (!e || !here) return '';
+  const [head] = PLACE_LISTS[QUARTER].find(([, L]) => L.some(([, rows]) => rows.map(rowParts).some(r => r.id === row)));
+  const path = [QUARTERS.find(x => x[0] === QUARTER)[1], head].filter(Boolean).join(', ');
+  const name = here.startsWith('dasha:') ? index.find(x => x.id === here).label : rowName(quarterRows(QUARTER).find(r => r.id === row), e);
+  return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2>${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</div>`;
+}
+const wheelLine = () => `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${WHEEL_OPEN}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${WHEEL_OPEN ? 'hide' : 'show'}</button>`;
+const wheelFolded = () => inPlaces() && MOB() && QUARTER !== 'chart' && !WHEEL_OPEN;
+function overviewTop() {
+  const now = [];
+  if (sysOn('vedic')) { const { md, ad } = currentDasha(S.date); if (md) now.push(`${md.lord} mahadasha${ad ? `, ${ad.lord} antardasha until ${fdate(ad.end)}` : ''}`); }
+  if (sysOn('west') && !tu()) { const p = E.profection(BIRTH.date, S.date, NAT.asc.trop, SID_ASC); now.push(`${ORD(p.house)} house profection, ${p.lord} as time lord`); }
+  return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, at the top of the list, changes it later.</p>${sysPanel('overview')}`) +
+    (now.length ? box('Running now', `<p>${now.join('. ')}.</p><p><button type="button" class="chip" data-quarter="timing">Open Timing</button></p>`) : '');
+}
+function openFromList(id) {
+  const e = findIndex().find(x => x.id === id); if (!e) return;
+  ROW = id; LIST_OPEN = false;
+  if (id.includes('#')) { findGo(e); return; }
+  if (e.adv && !S.advanced) setAdvanced(true);
+  if (e.sys && !sysOn(...e.sys)) sysNeed(...e.sys);
+  S.msg = ''; pinOpen(id); persist(); REFOCUS = `[data-row="${CSS.escape(id)}"]`; render();
+  const head = document.querySelector('.panelhead h2');
+  if (head && !head.offsetParent) return;
+  if (head && getComputedStyle(document.querySelector('.listfold')).display !== 'none') { head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' }); }
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
+  const d = t.dataset;
+  if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
+  else if (d.row) openFromList(d.row);
+  else if ('listfold' in d) { LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
+  else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
+  else if ('findfold' in d) { FIND_OPEN = !FIND_OPEN; REFOCUS = FIND_OPEN ? '#findq' : '[data-findfold]'; render(); }
+  else if ('showhidden' in d) { SHOW_HIDDEN = !SHOW_HIDDEN; REFOCUS = KEEP = '[data-showhidden]'; render(); }
+  else if ('about' in d) { const f = document.querySelector('footer'); f.tabIndex = -1; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }); }
+  else if (d.nav) { NAV = d.nav === 'tabs' ? 'tabs' : 'places'; store.set('nav', NAV); REFOCUS = '#menubtn'; render(); }
+  else { const g = t.parentElement; FOLDS = { ...FOLDS, [g.dataset.qgroup]: !g.open }; store.set('quarterFolds', FOLDS); }
+});
+const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const sumTxt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
 const sumKV = (r, lab) => { for (const d of r.querySelectorAll('.kv > div')) { const b = sumTxt(d.querySelector('b')); if (lab instanceof RegExp ? lab.test(b) : b === lab) return [b, sumTxt(d.querySelector('span'))]; } return null; };
 const sumRow = (r, lab) => { for (const tr of r.querySelectorAll('tr')) { const c = tr.querySelectorAll('td'); if (c.length > 1 && sumTxt(c[0]) === lab) return [lab, sumTxt(c[1])]; } return null; };
@@ -4098,7 +4271,7 @@ function summaryRows(L) {
 function summaryPane(L) {
   const rows = summaryRows(L);
   const li = rows.map(r => `<li class="sumline${r.priv ? ' priv' : ''}"><span class="sumpanel">${esc(r.panel)}</span><q>${r.lab ? esc(r.lab) + ': ' : ''}${esc(r.txt)}</q>${r.interp ? ' <span class="interptag">this tool\'s interpretation</span>' : ''} <button type="button" class="linkbtn" data-sumgo="${r.i}" aria-label="Open ${esc(r.panel)}">Open</button></li>`).join('');
-  return box('Summary', `<p class="lead">One line from each of a few panels, quoted as that panel states it. Each line links to its panel. <span class="interptag">this tool's selection</span></p><p class="tiny muted">Which panels appear here is this tool's selection. The lines are not counted, weighed or ranked against each other; read each one in its own panel and method.${S.redact ? ' Public mode is on, so notes, sealed commentary and the Extended reading are left out.' : ''}</p><ul class="sumlist">${li || '<li class="empty">No panel headline is available for this chart.</li>'}</ul>${Object.keys(SYSTEMS).every(k => sysOn(k, 'adv')) ? '' : '<p class="tiny muted">Your layer, Vedic and World add their lines when they are turned on in the line above the tabs.</p>'}`);
+  return box('Summary', `<p class="lead">One line from each of a few panels, quoted as that panel states it. Each line links to its panel. <span class="interptag">this tool's selection</span></p><p class="tiny muted">Which panels appear here is this tool's selection. The lines are not counted, weighed or ranked against each other; read each one in its own panel and method.${S.redact ? ' Public mode is on, so notes, sealed commentary and the Extended reading are left out.' : ''}</p><ul class="sumlist">${li || '<li class="empty">No panel headline is available for this chart.</li>'}</ul>${Object.keys(SYSTEMS).every(k => sysOn(k, 'adv')) ? '' : '<p class="tiny muted">Your layer, Vedic and World add their lines when they are turned on under Showing.</p>'}`);
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-sumgo]'); if (!b) return;
@@ -4556,7 +4729,7 @@ function timingPane(L) {
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
   h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${phaseMeaning[phaseName]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
   }
-  return `<div class="subnav" role="group" aria-label="Parts of Timing">${timingGroups().map(([k, n]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-tgroup="${k}" aria-pressed="${g === k}">${n}</button>`).join('')}</div>` + timingJump(timingNumbers(h, g));
+  return `<div class="subnav picker" role="group" aria-label="Parts of Timing">${timingGroups().map(([k, n]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-tgroup="${k}" aria-pressed="${g === k}">${n}</button>`).join('')}</div>` + timingJump(timingNumbers(h, g));
 }
 function timingJump(h) {
   const L = []; const out = h.replace(/<section class="box ([^"]*)"><h3>([\s\S]*?)<\/h3>/g, (m, c, t) => { const n = L.length, name = t.replace(/<[^>]*>/g, '').replace(/^\d+ · /, '').split(/ · | \(|: /)[0]; L.push(name); return `<section class="box ${c}" id="tj${n}" tabindex="-1"><h3>${t}</h3>`; });
@@ -4736,7 +4909,7 @@ function synthesisReading() {
 function readingPane(L) {
   if (tu()) return box('Reading', '<p class="note" role="note">The written readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
   const sub = S.rsub || 'chart';
-  const nav = `<div class="subnav">${[['chart', 'This chart: ' + layerLabel(L)], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
+  const nav = `<div class="subnav picker">${[['chart', 'This chart: ' + layerLabel(L)], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
   return (S.advanced ? nav : '') + (sub === 'all' && S.advanced ? synthesisReading() : chartReading(L) + (S.advanced ? aiBox(L) : ''));
 }
 function elementCard(sel, L) {
@@ -4790,7 +4963,7 @@ function alfConstRowsHTML(zone, q) {
 const alfSub = () => ['parans', 'stars', 'consts'].includes(S.alfSub) ? S.alfSub : 'hits';
 function alfonsinePane(L) {
   const sub = alfSub();
-  const nav = `<div class="subnav">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
+  const nav = `<div class="subnav picker">${[['hits', `Chart hits (${ALF_HITS.length})`], ['parans', `Parans (${PARANS.length})`], ['stars', `Stars (${ALF_NOW.length})`], ['consts', '48 Constellations']].map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-alfsub="${k}">${esc(v)}</button>`).join('')}<span style="flex:1"></span><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'On wheel' : 'Show on wheel'}</button></div>`;
   if (sub === 'parans') {
     if (tu()) return nav + box('Birth-day fixed star parans', '<p class="note">Parans depend on the local horizon and meridian at the birth latitude, so they require a known birth time.</p>');
     const zenithNow = ALF_NOW.map(st => ({ st, h: E.eclToHor(st.lon, st.b, BIRTH.date, CUR.lat, CUR.lng) }));
@@ -5649,7 +5822,7 @@ function flagsPane() {
 }
 function yoursPane(L) {
   const sub = subPick('yours', YL_SUBS, S.ysub);
-  const nav = `<div class="subnav" role="group" aria-label="Your layer">${subsShown('yours', YL_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav picker" role="group" aria-label="Your layer">${subsShown('yours', YL_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-ysub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body;
   try { body = sub === 'gates' ? gatesPane() : sub === 'chakras' ? bodyChakraPane() : sub === 'gana' ? ganaPane() : sub === 'knots' ? knotsPane() : sub === 'ishta' ? ishtaPane() : sub === 'eclipses' ? eclipsePane() : sub === 'qliph' ? qliphPane() : flagsPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
@@ -6027,7 +6200,7 @@ function primaryPane() {
 
 function proPane() {
   const sub = PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid';
-  const nav = `<div class="subnav" role="group" aria-label="Pro math">${PRO_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-pro="sub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav picker" role="group" aria-label="Pro math">${PRO_SUBS.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-pro="sub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body;
   try { body = sub === 'mid' ? midPane() : sub === 'dial' ? dialPane() : sub === 'harm' ? harmPane() : sub === 'lots' ? lotsPane() : sub === 'parans' ? paransPane() : sub === 'returns' ? returnsPane() : sub === 'ast' ? astPane() : sub === 'acg' ? acgPane() : primaryPane(); }
   catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
@@ -7029,7 +7202,7 @@ function qliphPane() {
   return box(qm ? (heb ? 'Tree of the Qelipot' : 'Qliphothic Tree') : 'Tree of Life', h);
 }
 
-if (!S.advanced && !store.get('guideSeen', false)) S.tab = 'guide';
+if (!S.advanced && !store.get('guideSeen', false)) { if (store.get('nav', 'places') === 'tabs') S.tab = 'guide'; else { S.tab = 'summary'; store.set('guideSeen', true); } }
 function guidePane(L) {
   store.set('guideSeen', true);
   const step = (n, title, body) => `<div class="gstep"><div class="gnum">${n}</div><div><h4>${title}</h4>${body}</div></div>`;
@@ -7038,14 +7211,14 @@ function guidePane(L) {
   const legend = glyphs.map(id => `<span class="gleg"><span class="g">${GLYPH[id] || ''}&#xFE0E;</span> ${esc(nm(id))}</span>`).join('');
   const asp = Object.entries(ASP_COLOR).filter(([k]) => ASP_MAJOR.includes(k) || orbOf(k).on).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
   let h = `<p class="lead">A birth chart drawn from the sky at the moment and place of birth. Everything is computed inside this page; charts are kept in this browser only.</p>`;
-  h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. The line above the tabs changes it later.</p>${sysPanel('guide')}`);
-  h += step(2, 'Enter a birth', `<p>Press <b>New</b> at the top and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
+  h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. ${inPlaces() ? 'Showing, at the top of each list,' : 'The line above the tabs'} changes it later.</p>${sysPanel('guide')}`);
+  h += step(2, 'Enter a birth', `<p>Press <b>New</b> ${inPlaces() ? 'in the <b>⋯</b> menu' : 'at the top'} and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
   h += step(3, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);
   h += step(4, 'Change the layer', `<p>Press <b>Layer</b> above the wheel and pick one. The layers switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
-  h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on under <b>Display</b>, above the wheel; the ${go('threads', 'Threads')} tab gives the full account.</p>`);
-  h += step(6, 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences. ${go('library', 'Library')} lists every tool, with a line on what it does.</p>`);
+  h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on under <b>Display</b>, above the wheel; the ${go('threads', 'Threads')} ${inPlaces() ? 'panel' : 'tab'} gives the full account.</p>`);
+  h += step(6, inPlaces() ? 'Look through the four places' : 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences. ${go('library', 'Library')} lists every tool, with a line on what it does.${inPlaces() ? ' Chart, Timing, Together and Library each have their own list; the star pins a tool to the top of it.' : ''}</p>`);
   h += step(7, 'Keep and share', `<p><b>Export Full</b> saves the whole chart as a file, name, birthplace and notes included; <b>Export Public</b>, in the <b>⋯</b> menu, saves a copy without them, for sharing. <b>Import</b> opens either. <b>Public mode</b>, in the same menu, hides the birthplace, private notes and personal panels on screen, for screenshots.</p>`);
-  h += step(8, 'More tools', `<p><b>Advanced</b> (top right; in the <b>⋯</b> menu on phones) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
+  h += step(8, 'More tools', `<p><b>Advanced</b> (${inPlaces() ? 'under Showing' : 'top right; in the <b>⋯</b> menu on phones'}) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
   return box('Start here', h);
 }
 const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, tgroup: 'now', argRef: 'h1', karakas: '7', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, coA: 'sun', coB: 'moon', dxSel: 'now', dxUttara: 'lagna', hylegVar: 'ptolemy', wxSub: 'wxdates', wxSid: false, wxSpan: '12', wxWho: 'slow', wxAsp: 'major', wxHow: 'all', wxSky: true, wxBounds: 'egyptian', wxTri: 'dorothean', wxProg: 'tertiary', wxSig: 'asc', wxKey: 'naibod', wxWin: 'near', wxDecFrom: 'sect', wxDecCal: '360', wxQ: 7, wxHorSys: 'regiomontanus', prMode: 'time', prNo: 1, kuSys: 'eight' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
@@ -8384,15 +8557,15 @@ function pinHere() {
   const k = pinSub(S.tab); return k === 'dashas' && dxInfo(V5.dxSel) ? 'dasha:' + V5.dxSel : k ? `${S.tab}:${k}` : S.tab;
 }
 const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
-const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins, on every tab`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
-function pinRow() {
-  const here = pinHere(), all = findIndex(), R = recentWith(here);
+const pinStar = (id, what) => { const on = PINS.includes(id); return `<button type="button" class="chip pinstar ${on ? 'on' : ''}" data-pinset="${esc(id)}" aria-pressed="${on}" title="${on ? `Take this ${what} off the row of pins` : `Keep this ${what} in the row of pins`}">${on ? '★ Pinned' : `☆ Pin this ${what}`}</button>`; };
+function pinRow(index = findIndex(), star = true) {
+  const here = pinHere(), all = index, R = recentWith(here);
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
-  const chip = (e, star) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? 'off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${star}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
+  const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
   const P = known(PINS), L = known(R.filter(x => !PINS.includes(x))).slice(0, 4);
   queueMicrotask(() => { const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
   const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
-  return here || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
+  return (star && here) || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
 }
 function pinOpen(id) {
   const [t, k] = id.split(':'); S.msg = '';
@@ -8643,7 +8816,7 @@ const wxSub = () => wxSubs().some(x => x[0] === V5.wxSub) ? V5.wxSub : 'wxdates'
 const wxAdd = (k, label, fn) => { WX_SUBS.push([k, label]); WX_PANE[k] = fn; };
 function westernPane(L) {
   if (!BIRTH) return '';
-  const sub = wxSub(), nav = `<div class="subnav" role="group" aria-label="Western">${wxSubs().map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-v5="wxSub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const sub = wxSub(), nav = `<div class="subnav picker" role="group" aria-label="Western">${wxSubs().map(([k, v]) => `<button type="button" class="chip ${sub === k ? 'on' : ''}" data-v5="wxSub:${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body; try { body = WX_PANE[sub](L); } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + withPlain(body, sub);
 }
@@ -9331,7 +9504,7 @@ document.addEventListener('click', ev => { const t = ev.target.closest && ev.tar
 function worldPane(L) {
   if (!BIRTH) return '';
   const sub = subPick('world', WS_SUBS, WSUB);
-  const nav = `<div class="subnav" role="group" aria-label="World">${subsShown('world', WS_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav picker" role="group" aria-label="World">${subsShown('world', WS_SUBS).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-wsub="${k}" aria-pressed="${sub === k}">${esc(v)}</button>`).join('')}</div>`;
   let body; try { body = WS_PANE[sub](L); } catch (e) { console.error(e); body = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); }
   return nav + withPlain(body, sub);
 }
@@ -9770,9 +9943,10 @@ function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
   if (!S.advanced) { if (['zenith3d', 'orrery3d'].includes(S.view)) S.view = 'wheel'; }
-  const L = layer();
   const tabs = visibleTabs();
-  if (!tabs.find(t => t[0] === S.tab)) S.tab = 'inspect';
+  if (!tabs.find(t => t[0] === S.tab) && !(inPlaces() && S.tab === 'guide')) S.tab = 'inspect';
+  if (inPlaces()) placeSync();
+  const L = layer(), places = inPlaces(), index = findIndex();
   const group = g => `<div class="lg"><span class="lab">${g}</span>${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k, v]) => TU_OFF(k) ? `<button class="chip off" data-layer="${k}" aria-disabled="true" title="Needs the birth time">${v.label} (needs time)</button>` : `<button class="chip ${S.layer === k ? 'on' : ''}" data-layer="${k}" aria-pressed="${S.layer === k}">${v.label}</button>`).join('')}</div>`;
   const varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
@@ -9789,13 +9963,16 @@ function chartRender(app) {
   let pane = '';
   try {
     pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
-    pane = pinRow() + withPlainTab(pane, S.tab);
+    pane = withPlainTab(pane, S.tab);
+    if (places && S.tab === 'summary') pane = overviewTop() + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
-  app.innerHTML = `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
-  ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() ? findBar() : ''}${flagBanner()}
-  <div class="grid"><div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${controls}${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div></div>
-  <div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>
-  ${chartFooter()}`;
+  if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
+  app.classList.toggle('places', places);
+  app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
+  ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${flagBanner()}
+  <div class="grid"><div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>
+  ${places ? `<div class="qmain">${listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
+  ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
 function persist() { store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
 document.addEventListener('click', ev => {
@@ -9961,9 +10138,9 @@ let BACKY = null; // page scroll to restore after "Back to <tab>"
 let REFOCUS = null; // selector to focus after the next render (a render rebuilds the page, which drops focus)
 if (MQ.addEventListener) MQ.addEventListener('change', () => { const a = document.getElementById('app'); if (a && a.firstChild) { S.delAsk = false; render(); } });
 const EXPORT_HOLDS = { full: 'The file holds everything saved with the chart, including any name, birthplace and notes, so keep it private.', pub: 'The file has no name, place or notes, and rounded coordinates. It still holds the birth date, and the time if there is one.' };
-function menuHTML() {
-  const mob = MOB(), mi = (act, label, title) => `<button type="button" class="menuitem" data-act="${act}"${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
-  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${mob ? mi('new', 'New') : ''}${mob && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${mob && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (mob || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${mob ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
+function menuHTML(places) {
+  const mob = MOB(), full = mob || places, mi = (act, label, title) => `<button type="button" class="menuitem" data-act="${act}"${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
+  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
 }
 function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
@@ -10000,12 +10177,12 @@ document.addEventListener('focusout', ev => { // tabbing out of the open menu cl
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
   if (to && w && !w.contains(to)) setMenu(false, false);
 });
-function headerHTML() {
+function headerHTML(places) {
   const mob = MOB(), room = mob ? 18 : 32; // a long name is shortened here so the date after it always shows; the line under the title has it whole
   const names = chartLabels(CHARTS, room);
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
-  const bar = mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
+  const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
   return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -10360,7 +10537,7 @@ function render() {
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
   if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }
   else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); }
-  if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (e) e.focus({ preventScroll: true }); }
+  if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top
   if (k0) keepPlace(ks, y0, x0);
   if (BACKY != null) { window.scrollTo(0, BACKY); BACKY = null; }
