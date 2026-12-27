@@ -865,3 +865,17 @@ test('the synastry table shows every aspect, the first 45 at once, and the natal
     return { all: b.querySelectorAll('tbody tr').length, folded: b.querySelectorAll('details tbody tr').length, says: b.querySelector('summary').textContent, want: L.aspects.length, natal: (() => { T.S.layer = 'tropical'; return box(T.aspectsPane(T.layer()), /Natal aspects/).textContent; })() }; });
   expect(got.want, 'the invented pair passes the old limit').toBeGreaterThan(45); expect(got.all).toBe(got.want); expect(got.folded).toBe(got.want - 45); expect(got.says).toBe(`${got.want - 45} more, with wider orbs`); expect(got.natal).toContain('Left out: the South Node');
 });
+
+test('the note on what the aspect table leaves out stands only where the table really leaves it out', async ({ page }) => {
+  await openInside(page); // an invented pair whose composite and Davison tables both list the South Node
+  await load(page, [{ ...ANN, date: '1975-06-11', tz: 'UTC', lat: 10, lng: 0 }, { ...ZEB, date: '1985-04-23', tz: 'UTC', lat: 10, lng: 0 }]);
+  const got = await page.evaluate(() => { T.S.partnerId = 'b'; T.S.advanced = true; const out = { noted: [], wrong: [], south: [] };
+    for (const name of Object.keys(T.LAYERS)) { T.S.layer = name; const L = T.layer(), note = /Left out: the South Node/.test(T.aspectsPane(L)), south = L.aspects.some(a => /snode/.test(`${a.a} ${a.b}`)); if (note) out.noted.push(name); if (south) out.south.push(name); if (note && south) out.wrong.push(name); }
+    return out; });
+  expect(got.south, 'both of these tables do list the South Node').toEqual(expect.arrayContaining(['composite', 'davison'])); expect(got.noted).toEqual(['tropical', 'sidereal']); expect(got.wrong).toEqual([]);
+});
+
+test('the Saturn timeline gives its dates in the same style as the tables', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  const h = await page.evaluate(() => T.saturnPane()); expect(h).toMatch(/title="[^"]*: \w{3} \d{1,2}, \d{4} to \w{3} \d{1,2}, \d{4}"/); expect(h).not.toMatch(/\d{4}-\d\d-\d\d/);
+});

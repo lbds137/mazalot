@@ -13,7 +13,7 @@ MODES = (("lahiri", swe.SIDM_LAHIRI), ("raman", swe.SIDM_RAMAN), ("kp", swe.SIDM
 
 def lon(jd, body, flags):
     xx, got = swe.calc_ut(jd, body, flags)
-    if body < 40 and not got & swe.FLG_SWIEPH:  # 40 and up are the Hamburg points, worked from orbital elements
+    if body < swe.FICT_OFFSET and not got & swe.FLG_SWIEPH:  # from there up are the Hamburg points, worked from orbital elements
         sys.exit("jd %s body %s: Swiss files missing, Swiss fell back to Moshier (flag %d). Nothing written." % (jd, body, got))
     return round(xx[0], 6)
 
@@ -31,7 +31,7 @@ for k in range(560):
     swe.set_sid_mode(swe.SIDM_LAHIRI)
     row["moon"], row["node"], row["lilith"] = (lon(jd, b, S) for b in (swe.MOON, swe.MEAN_NODE, swe.MEAN_APOG))
     row["nodeTrop"], row["lilithTrop"] = (lon(jd, b, F) for b in (swe.MEAN_NODE, swe.MEAN_APOG))
-    row["tnp"] = {name: lon(jd, body, F) for body, name in enumerate(TNP, 40)}
+    row["tnp"] = {name: lon(jd, body, F) for body, name in enumerate(TNP, swe.FICT_OFFSET)}
     row["asc"] = round(swe.houses_ex(jd, LAT, LNG, b"W", swe.FLG_SIDEREAL)[1][0], 6)
     rows.append(row)
 with open(sys.argv[1], "w") as f:
