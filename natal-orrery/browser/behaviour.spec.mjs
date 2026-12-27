@@ -168,6 +168,24 @@ test('the paran latitudes do not tell the birth latitude in public mode', async 
   expect(deg.length).toBeGreaterThan(3); expect(deg).toEqual([...deg].sort((a, b) => b - a));
 });
 
+test('sunrise, sunset and the times that follow from them are left out in public mode', async ({ page }) => {
+  await openChart(page); const pane = page.locator('.pane'), box = t => page.locator('section.box', { has: page.locator('h3', { hasText: t }) }), CLOCK = /\d:\d\d/;
+  const jy = async sub => { await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, sub); }, timing = async g => { await page.locator('.tabs [data-tab=timing]').click(); await page.locator(`[data-tgroup=${g}]`).click(); };
+  const dome = () => page.locator('[data-view=zenith3d]').click(), sky = box('The sky').locator('.kv > div', { hasText: 'Sunrise' });
+  // each one is on the page in the ordinary mode, so that its absence below means something
+  await jy('panchanga'); const line = await pane.getByText(/^Sunrise .*, sunset .*, next sunrise /).innerText(), suns = line.match(/\d\d?:\d\d(?: [AP]M)?/g); expect(suns).toHaveLength(3); await expect(pane.locator('tr', { hasText: 'Vara' })).toContainText(suns[0]);
+  await jy('arudha'); await expect(pane).toContainText(/\d+ minutes after sunrise/);
+  await timing('now'); await expect(sky).toContainText(CLOCK);
+  await timing('moon'); for (const t of ['Planetary hours', 'Muhurta']) { await expect(box(t).locator('th', { hasText: /^From$/ })).toHaveCount(1); await expect(box(t).locator('table').last()).toContainText(CLOCK); }
+  await dome(); await expect(page.locator('#palog tr', { hasText: 'Sun' }).first()).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload();
+  await jy('panchanga'); await expect(pane).toContainText('are hidden in public mode'); await expect(pane.locator('tr', { hasText: 'Vara' })).not.toContainText(CLOCK); const text = await pane.innerText(); for (const s of suns) expect(text).not.toContain(s);
+  await jy('arudha'); await expect(pane).toContainText('from the Sun at sunrise'); await expect(pane).not.toContainText('minutes after sunrise');
+  await timing('now'); await expect(sky).toContainText('hidden in public mode'); await expect(sky).not.toContainText(CLOCK);
+  await timing('moon'); for (const t of ['Planetary hours', 'Muhurta']) { await expect(box(t)).toContainText('are hidden in public mode'); await expect(box(t)).toContainText('Mars'); await expect(box(t)).not.toContainText(CLOCK); }
+  await dome(); await expect(page.locator('.c3dwrap')).toContainText('hidden in public mode'); await expect(page.locator('#palog')).toHaveCount(0);
+});
+
 // charts as an older version of the page saved them, with no clockOk
 const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
 const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });

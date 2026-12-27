@@ -317,7 +317,7 @@ function specialLagnas() {
   const rise = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng);
   if (rise) {
     const m = (BIRTH.date - rise) / 60000, sun0 = E.norm(E.bodyEcl('Sun', rise).lon - jyAy(rise));
-    out.push({ n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${Math.round(m)} minutes after sunrise, one sign every 2 hours from the Sun`, sense: 'the body and the self in time' });
+    out.push({ n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
     out.push({ n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
     out.push({ n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
   } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });

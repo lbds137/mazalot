@@ -4134,12 +4134,13 @@ let PA_TOP = null; // the log's scroll position to keep over the render a jump c
 let PA_ROWS = { log: null, rows: [] }; // the log's rows and their minutes, read once per render instead of on every frame
 function paranLogHTML() {
   if (!CUR || tu()) return '';
+  if (S.redact) return '<p class="tiny muted">The crossings on the birth day are hidden in public mode, because their times tell the birthplace.</p>';
   const ev = paranEvents().filter(e => !e.b.star || S.paStars);
   const next = ev.findIndex(e => e.m >= (S.paranMin || 0) - 6), at = next < 0 ? ev.length - 1 : next; // the row Tab lands on: the crossing at, or next after, the time shown, or else the last one
   return `<div class="c3dlog"><div class="subnav" role="group" aria-label="Paran animator"><span class="mono tiny gold">CROSSINGS ON THE BIRTH DAY</span><button type="button" class="chip ${S.paStars ? 'on' : ''}" data-act="pa-stars" aria-pressed="${!!S.paStars}">Stars too</button><span class="tiny muted">Play with "Rotate sky", or pick a row (click, or Enter) to jump to it.</span></div><div class="tw palog" id="palog" style="max-height:220px;overflow:auto"><table><tbody>${ev.map((e, i) => `<tr class="click" tabindex="${i === at ? 0 : -1}" aria-describedby="kb-hint" data-pam="${e.m.toFixed(2)}" data-paranjump="${e.m.toFixed(2)}"><td class="mono tiny">${paFmt(e.m)}</td><td>${e.b.star ? '✶ ' : ''}${esc(e.b.name)}</td><td>${PA_KIND[e.kind]}</td><td class="tiny">${e.parans && e.parans.length ? 'paran: ' + esc(e.parans.join(', ')) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function paranOverlay(ctx, sph, dt) { // called at the end of each Zenith draw
-  if (!CUR || tu()) return;
+  if (!CUR || tu() || S.redact) return;
   const now = S.paranMin || 0, ev = paranEvents(), live = ev.filter(e => Math.abs(e.m - now) <= 6 && (!e.b.star || S.paStars || (e.parans && e.parans.length)));
   live.forEach(e => {
     const [lo, la] = e.b.pos(dt), h = E.eclToHor(lo, la, dt, CUR.lat, CUR.lng), p = sph(h.alt, h.az), k = 1 - Math.abs(e.m - now) / 6;
@@ -4505,8 +4506,8 @@ function timingPane(L) {
   if (on('now') || on('moon')) {
   const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng, { fast: true }), mn = tch.pts.Moon;
   const ph24 = E.planetaryHours(now, p.lat, p.lng, tzOf()) || { hours: [], ruler: '—', sunrise: null, sunset: null, none: true }, cur = ph24.hours.find(x => now >= x.start && now < x.end);
-  if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
-  if (on('moon')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', 'From', 'To'], ph24.hours.map(x => tr([x.n, x.ruler, ftime(x.start), ftime(x.end)], x === cur ? 'class="cur"' : '')))}<p class="tiny">Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
+  if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${S.redact ? 'hidden in public mode' : ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
+  if (on('moon')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', ...(S.redact ? [] : ['From', 'To'])], ph24.hours.map(x => tr([x.n, x.ruler, ...(S.redact ? [] : [ftime(x.start), ftime(x.end)])], x === cur ? 'class="cur"' : '')))}<p class="tiny">${S.redact ? SUN_HIDDEN + ' ' : ''}Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
   }
   if (on('moon')) h += moonCalendarBox() + (sysOn('vedic') ? muhurtaPane() : '');
   if (S.advanced && on('slow')) {
@@ -5220,7 +5221,7 @@ function specialLagnas() {
   const rise = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng);
   if (rise) {
     const m = (BIRTH.date - rise) / 60000, sun0 = E.norm(E.bodyEcl('Sun', rise).lon - jyAy(rise));
-    out.push({ n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${Math.round(m)} minutes after sunrise, one sign every 2 hours from the Sun`, sense: 'the body and the self in time' });
+    out.push({ n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
     out.push({ n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
     out.push({ n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
   } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });
@@ -6670,8 +6671,8 @@ function muhurtaPane() {
   });
   h += table(['Night of', 'Weekday', 'Moon\'s star (sunset → sunrise)', 'Tara bala (midnight)', 'Chandrabala (midnight)', 'Tithi (midnight)', ''], rows);
   if (sel) {
-    h += `<h4>Hours of the night of ${fdate(sel.sunset, tz)} (sunset ${ftime(sel.sunset, tz)}, sunrise ${ftime(sel.nextSunrise, tz)})</h4>`;
-    h += table(['Hour', 'Ruler', 'From', 'To', 'Moon\'s star at the start', 'Tara bala', 'Chandrabala'], sel.hours.slice(12).map(x => { const a = muAt(x.start); return tr([x.n, x.ruler, ftime(x.start, tz), ftime(x.end, tz), `${a.m.nak.name} ${a.m.nak.pada}`, `${a.tara[0]} ${muTag(a.tara[2])}`, `${ORD(a.ch)} ${muTag(a.chQ)}`]); }));
+    h += `<h4>Hours of the night of ${fdate(sel.sunset, tz)}${S.redact ? '' : ` (sunset ${ftime(sel.sunset, tz)}, sunrise ${ftime(sel.nextSunrise, tz)})`}</h4>${S.redact ? `<p class="tiny">${SUN_HIDDEN}</p>` : ''}`;
+    h += table(['Hour', 'Ruler', ...(S.redact ? [] : ['From', 'To']), 'Moon\'s star at the start', 'Tara bala', 'Chandrabala'], sel.hours.slice(12).map(x => { const a = muAt(x.start); return tr([x.n, x.ruler, ...(S.redact ? [] : [ftime(x.start, tz), ftime(x.end, tz)]), `${a.m.nak.name} ${a.m.nak.pada}`, `${a.tara[0]} ${muTag(a.tara[2])}`, `${ORD(a.ch)} ${muTag(a.chQ)}`]); }));
   }
   h += GUESS_S('muhurta', `Tara bala: the count from the birth star to the Moon's star, in cycles of nine: Janma (1st, mixed), Sampat, Kshema, Sadhana, Mitra and Parama Mitra (2nd, 4th, 6th, 8th, 9th, good), Vipat, Pratyak and Naidhana (3rd, 5th, 7th, avoided). Chandrabala: the Moon in the 1st, 3rd, 6th, 7th, 10th or 11th sign from the birth Moon is good; the 2nd, 5th and 9th count as good in the bright half only. The table judges each night at its midpoint; the hour table judges each hour at its start, since the Moon can change star during the night. Night hours are twelfths of sunset to sunrise in Chaldean order, continuing from the day's hours; the night belongs to the weekday of the sunrise before it. Lahiri ayanamsa.`);
   return box('7 · Muhurta: choosing a night', h);
@@ -7045,6 +7046,7 @@ const v5Dig = (id, s) => v5Ex(id, s) ? 'exalted' : v5Deb(id, s) ? 'debilitated' 
 const V5_STATUS = { formed: ['formed', 'm'], partial: ['partial', 's'], cancelled: ['cancelled', 'vs'], absent: ['not formed', ''] };
 const v5Status = st => tag(V5_STATUS[st][0], V5_STATUS[st][1]);
 const v5Need = what => `<p class="note" role="note">${what}</p>`;
+const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
 function v5Sunrises(date, lat, lng) {
   const A = E.A, obs = new A.Observer(lat, lng, 0);
   const prev = lastSunrise(date, lat, lng);
@@ -7375,12 +7377,13 @@ function panchangaPane() {
   h += `<p class="tiny muted">${birth ? `Birth moment, ${when(d)}, at the birthplace.` : `${when(d)} at ${p.name === 'Birthplace' || !p.name ? 'the birthplace' : esc(p.name)}.`}${tu() && birth ? ' The birth time is unknown, so the limbs that change within the day (tithi, nakshatra, yoga, karana) may differ.' : ''}</p>`;
   h += `<div class="tw"><table><thead><tr><th>Limb</th><th>Value</th><th>Runs</th><th>How</th></tr></thead><tbody>`;
   h += tr(['<strong>Tithi</strong>', `${paksha} ${P.t <= 15 ? P.t : P.t - 15}: <strong>${tn}</strong> (tithi ${P.t} of 30)${S.shakta ? `<br><span class="tiny">Nitya: <strong>${esc(nity)}</strong>, with Lalita as the sixteenth</span>` : ''}`, rng(P.tithi), `<span class="tiny">Moon ${P.el.toFixed(2)}° ahead of the Sun; one tithi per 12°</span>`]);
-  h += tr(['<strong>Vara</strong>', `<strong>${vn}</strong>, the day of ${['sun', 'moon'].includes(vl) ? 'the ' : ''}${esc(nm(vl))}`, `<span class="tiny muted">from sunrise ${when(P.sr.rise)}</span>`, '<span class="tiny">the weekday runs from sunrise to sunrise</span>']);
+  h += tr(['<strong>Vara</strong>', `<strong>${vn}</strong>, the day of ${['sun', 'moon'].includes(vl) ? 'the ' : ''}${esc(nm(vl))}`, `<span class="tiny muted">from sunrise${S.redact ? '' : ' ' + when(P.sr.rise)}</span>`, '<span class="tiny">the weekday runs from sunrise to sunrise</span>']);
   h += tr(['<strong>Nakshatra</strong>', `<strong>${esc(nak)}</strong> pada ${P.pada} <span class="tiny">(${esc(lensDeity('nak', nak))})</span>`, rng(P.nak), `<span class="tiny">sidereal Moon ${P.ms.toFixed(2)}°; 13°20′ each</span>`]);
   h += tr(['<strong>Yoga</strong>', `<strong>${yg}</strong> (${P.y + 1} of 27)${NITYA_YOGA_HARD.includes(P.y) ? ' ' + tag('marked hard', 'vs') : ''}`, rng(P.yoga), '<span class="tiny">sidereal Sun + Moon, in 13°20′ steps</span>']);
   h += tr(['<strong>Karana</strong>', `<strong>${kn}</strong> (${P.k + 1} of 60)${kn === 'Vishti' ? ' ' + tag('Vishti (Bhadra)', 'vs') : ''}`, rng(P.karana), '<span class="tiny">half a tithi, 6°; seven movable karanas cycle, four fixed ones close the month</span>']);
   h += `</tbody></table></div>`;
-  if (P.sr.rise) h += `<p class="tiny">Sunrise ${when(P.sr.rise)}${P.sr.set ? ', sunset ' + when(P.sr.set) : ''}${P.sr.next ? ', next sunrise ' + when(P.sr.next) : ''}.</p>`;
+  if (S.redact) h += `<p class="tiny">${SUN_HIDDEN}</p>`;
+  else if (P.sr.rise) h += `<p class="tiny">Sunrise ${when(P.sr.rise)}${P.sr.set ? ', sunset ' + when(P.sr.set) : ''}${P.sr.next ? ', next sunrise ' + when(P.sr.next) : ''}.</p>`;
   h += GUESS_S('panchanga', 'True (drik) positions from the Astronomy Engine, sidereal by Lahiri. Tithi and karana from the Moon\'s elongation from the Sun; nakshatra from the sidereal Moon; yoga from the sum of the sidereal Sun and Moon. The weekday changes at local sunrise (upper limb, with refraction), not at midnight. Start and end times are found by search, to the minute. The Nitya follows the tithi as elsewhere in this page: Kameshvari to Chitra through the bright half, back from Chitra to Kameshvari through the dark half, with Lalita as the sixteenth.');
   return box('Panchanga', h);
 }

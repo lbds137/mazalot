@@ -42,12 +42,13 @@ function panchangaPane() {
   h += `<p class="tiny muted">${birth ? `Birth moment, ${when(d)}, at the birthplace.` : `${when(d)} at ${p.name === 'Birthplace' || !p.name ? 'the birthplace' : esc(p.name)}.`}${tu() && birth ? ' The birth time is unknown, so the limbs that change within the day (tithi, nakshatra, yoga, karana) may differ.' : ''}</p>`;
   h += `<div class="tw"><table><thead><tr><th>Limb</th><th>Value</th><th>Runs</th><th>How</th></tr></thead><tbody>`;
   h += tr(['<strong>Tithi</strong>', `${paksha} ${P.t <= 15 ? P.t : P.t - 15}: <strong>${tn}</strong> (tithi ${P.t} of 30)${S.shakta ? `<br><span class="tiny">Nitya: <strong>${esc(nity)}</strong>, with Lalita as the sixteenth</span>` : ''}`, rng(P.tithi), `<span class="tiny">Moon ${P.el.toFixed(2)}° ahead of the Sun; one tithi per 12°</span>`]);
-  h += tr(['<strong>Vara</strong>', `<strong>${vn}</strong>, the day of ${['sun', 'moon'].includes(vl) ? 'the ' : ''}${esc(nm(vl))}`, `<span class="tiny muted">from sunrise ${when(P.sr.rise)}</span>`, '<span class="tiny">the weekday runs from sunrise to sunrise</span>']);
+  h += tr(['<strong>Vara</strong>', `<strong>${vn}</strong>, the day of ${['sun', 'moon'].includes(vl) ? 'the ' : ''}${esc(nm(vl))}`, `<span class="tiny muted">from sunrise${S.redact ? '' : ' ' + when(P.sr.rise)}</span>`, '<span class="tiny">the weekday runs from sunrise to sunrise</span>']);
   h += tr(['<strong>Nakshatra</strong>', `<strong>${esc(nak)}</strong> pada ${P.pada} <span class="tiny">(${esc(lensDeity('nak', nak))})</span>`, rng(P.nak), `<span class="tiny">sidereal Moon ${P.ms.toFixed(2)}°; 13°20′ each</span>`]);
   h += tr(['<strong>Yoga</strong>', `<strong>${yg}</strong> (${P.y + 1} of 27)${NITYA_YOGA_HARD.includes(P.y) ? ' ' + tag('marked hard', 'vs') : ''}`, rng(P.yoga), '<span class="tiny">sidereal Sun + Moon, in 13°20′ steps</span>']);
   h += tr(['<strong>Karana</strong>', `<strong>${kn}</strong> (${P.k + 1} of 60)${kn === 'Vishti' ? ' ' + tag('Vishti (Bhadra)', 'vs') : ''}`, rng(P.karana), '<span class="tiny">half a tithi, 6°; seven movable karanas cycle, four fixed ones close the month</span>']);
   h += `</tbody></table></div>`;
-  if (P.sr.rise) h += `<p class="tiny">Sunrise ${when(P.sr.rise)}${P.sr.set ? ', sunset ' + when(P.sr.set) : ''}${P.sr.next ? ', next sunrise ' + when(P.sr.next) : ''}.</p>`;
+  if (S.redact) h += `<p class="tiny">${SUN_HIDDEN}</p>`;
+  else if (P.sr.rise) h += `<p class="tiny">Sunrise ${when(P.sr.rise)}${P.sr.set ? ', sunset ' + when(P.sr.set) : ''}${P.sr.next ? ', next sunrise ' + when(P.sr.next) : ''}.</p>`;
   h += GUESS_S('panchanga', 'True (drik) positions from the Astronomy Engine, sidereal by Lahiri. Tithi and karana from the Moon\'s elongation from the Sun; nakshatra from the sidereal Moon; yoga from the sum of the sidereal Sun and Moon. The weekday changes at local sunrise (upper limb, with refraction), not at midnight. Start and end times are found by search, to the minute. The Nitya follows the tithi as elsewhere in this page: Kameshvari to Chitra through the bright half, back from Chitra to Kameshvari through the dark half, with Lalita as the sixteenth.');
   return box('Panchanga', h);
 }

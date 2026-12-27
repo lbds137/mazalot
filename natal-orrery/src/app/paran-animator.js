@@ -32,12 +32,13 @@ let PA_TOP = null; // the log's scroll position to keep over the render a jump c
 let PA_ROWS = { log: null, rows: [] }; // the log's rows and their minutes, read once per render instead of on every frame
 function paranLogHTML() {
   if (!CUR || tu()) return '';
+  if (S.redact) return '<p class="tiny muted">The crossings on the birth day are hidden in public mode, because their times tell the birthplace.</p>';
   const ev = paranEvents().filter(e => !e.b.star || S.paStars);
   const next = ev.findIndex(e => e.m >= (S.paranMin || 0) - 6), at = next < 0 ? ev.length - 1 : next; // the row Tab lands on: the crossing at, or next after, the time shown, or else the last one
   return `<div class="c3dlog"><div class="subnav" role="group" aria-label="Paran animator"><span class="mono tiny gold">CROSSINGS ON THE BIRTH DAY</span><button type="button" class="chip ${S.paStars ? 'on' : ''}" data-act="pa-stars" aria-pressed="${!!S.paStars}">Stars too</button><span class="tiny muted">Play with "Rotate sky", or pick a row (click, or Enter) to jump to it.</span></div><div class="tw palog" id="palog" style="max-height:220px;overflow:auto"><table><tbody>${ev.map((e, i) => `<tr class="click" tabindex="${i === at ? 0 : -1}" aria-describedby="kb-hint" data-pam="${e.m.toFixed(2)}" data-paranjump="${e.m.toFixed(2)}"><td class="mono tiny">${paFmt(e.m)}</td><td>${e.b.star ? '✶ ' : ''}${esc(e.b.name)}</td><td>${PA_KIND[e.kind]}</td><td class="tiny">${e.parans && e.parans.length ? 'paran: ' + esc(e.parans.join(', ')) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function paranOverlay(ctx, sph, dt) { // called at the end of each Zenith draw
-  if (!CUR || tu()) return;
+  if (!CUR || tu() || S.redact) return;
   const now = S.paranMin || 0, ev = paranEvents(), live = ev.filter(e => Math.abs(e.m - now) <= 6 && (!e.b.star || S.paStars || (e.parans && e.parans.length)));
   live.forEach(e => {
     const [lo, la] = e.b.pos(dt), h = E.eclToHor(lo, la, dt, CUR.lat, CUR.lng), p = sph(h.alt, h.az), k = 1 - Math.abs(e.m - now) / 6;
