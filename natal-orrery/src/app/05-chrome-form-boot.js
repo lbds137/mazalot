@@ -145,7 +145,8 @@ function formHTML() {
   ${f.id || CHARTS.length ? '' : `<p class="lead">This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first.</p><p><button type="button" class="linkbtn" data-act="load-example">See an example chart</button></p>`}
   <form id="chartform" autocomplete="off" novalidate>
     <div class="ffield"><label for="f-name">Name (optional)</label><input id="f-name" name="name" maxlength="120" autocomplete="off" value="${v('name')}"></div>
-    <div class="ffield"><label for="f-date">Birth date</label><input id="f-date" name="date" type="date" min="1800-01-01" max="2100-12-31" required value="${v('date')}"></div>
+    <div class="ffield"><label for="f-date">Birth date</label><input id="f-date" name="date" type="date" min="1800-01-01" max="2100-12-31" required value="${v('date')}">
+      <p id="oldstyle" class="small" aria-live="polite"></p></div>
     <div class="ffield"><label for="f-time">Birth time (local clock, 24-hour; optional seconds)</label><input id="f-time" name="time" type="time" step="1" ${tuOn ? 'disabled' : ''} value="${tuOn ? '' : v('time')}">
       <label class="chk" for="f-tu"><input id="f-tu" name="tu" type="checkbox" ${tuOn ? 'checked' : ''}> <span>I don't know the birth time</span></label>
       <p id="tunote" class="small muted" ${tuOn ? '' : 'hidden'}>The chart will use 12:00 noon and be marked as time-unknown. The rising sign, houses, Midheaven, the Moon's exact degree and nakshatra pada, and the fast divisional charts are unreliable without a birth time, so they are hidden or marked.</p></div>
@@ -207,12 +208,26 @@ function formValues(form) {
 // ---------- form behaviour (all in the page, no re-render while typing) ----------
 let SR = [], SA = -1;
 const $ = id => document.getElementById(id);
+// Where civil records kept the Old Style (Julian) calendar into the 19th and 20th centuries: the first day of the new one, and the time zones
+// there (dates from Wikipedia's list of adoption dates of the Gregorian calendar; Soviet Russia's for the rest of the empire).
+const OLD_STYLE = [
+  ['1912-11-28', 'Europe/Tirane'], ['1915-05-25', 'Europe/Vilnius'], ['1915-09-05', 'Europe/Riga'], ['1916-04-14', 'Europe/Sofia'], ['1917-03-01', 'Europe/Istanbul Asia/Istanbul Turkey'],
+  ['1918-02-14', 'Europe/Moscow Europe/Simferopol Europe/Volgograd Europe/Kirov Europe/Astrakhan Europe/Saratov Europe/Ulyanovsk Europe/Samara Europe/Minsk Europe/Chisinau Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Barnaul Asia/Tomsk Asia/Novokuznetsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Chita Asia/Yakutsk Asia/Khandyga Asia/Vladivostok Asia/Ust-Nera Asia/Magadan Asia/Sakhalin Asia/Srednekolymsk Asia/Kamchatka Asia/Anadyr Asia/Almaty Asia/Qyzylorda Asia/Qostanay Asia/Kostanay Asia/Aqtobe Asia/Aqtau Asia/Atyrau Asia/Oral Asia/Tashkent Asia/Samarkand Asia/Bishkek Asia/Dushanbe Asia/Ashgabat'],
+  ['1918-03-01', 'Europe/Tallinn Europe/Kyiv Europe/Kiev Europe/Zaporozhye'], ['1918-05-01', 'Asia/Tbilisi Asia/Yerevan Asia/Baku'], ['1919-01-28', 'Europe/Belgrade Europe/Skopje Europe/Podgorica'], ['1919-04-14', 'Europe/Bucharest'], ['1923-03-01', 'Europe/Athens']
+];
+// the note under the birth date, or nothing: a date copied from an Old Style record is 11 to 13 days early
+function oldStyleNote(date, tz) {
+  const row = OLD_STYLE.find(r => r[1].split(' ').includes(tz)); if (!row || !validDate(date) || date >= row[0]) return '';
+  const [y, m, d] = date.split('-').map(Number), c = m < 3 ? y - 1 : y, days = Math.floor(c / 100) - Math.floor(c / 400) - 2, day = t => fdate(new Date(t), 'UTC');
+  return `Records there could use the Old Style (Julian) calendar until ${row[0].slice(0, 4)}. If this date comes from such a record, enter ${day(Date.UTC(y, m - 1, d + days))} instead: ${days} days later.`;
+}
 function refreshForm() {
   const f = $('chartform'); if (!f) return;
   const tz = f.elements.tz.value.trim(), lng = parseFloat(f.elements.lng.value.replace(',', '.')), zone = isFinite(lng) ? placeZone(tz, lng) : tz, d = f.elements.date.value, show = $('tzshow');
   let t = tz || 'not set yet';
   if (tz && validZone(tz) && d && validDate(d)) { try { const off = offsetText(zonedToUtc(+d.slice(0, 4), +d.slice(5, 7), +d.slice(8, 10), 12, 0, zone), zone); if (off) t += ' (' + off + ' on that date)'; } catch (e) { } }
   show.textContent = t;
+  $('oldstyle').textContent = oldStyleNote(d, tz);
   const ready = d && (f.elements.tu.checked || f.elements.time.value) && tz && f.elements.lat.value !== '' && f.elements.lng.value !== '';
   $('utcprev').textContent = ready ? utcPreview(f) : '';
 }

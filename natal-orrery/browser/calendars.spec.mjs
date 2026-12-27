@@ -63,6 +63,17 @@ test('the Varshaphal year follows the date, back and forth in one visit', async 
   }
 });
 
+for (const date of ['1990-01-01', '1989-12-31']) test(`for a birth on ${date} the year charts keep the year of the birthday, also when the return falls in another calendar year`, async ({ page }) => {
+  await born(page, { date, time: date === '1990-01-01' ? '00:30' : '23:30', tz: 'UTC', lat: 10, lng: 20 }); const late = date.endsWith('12-31');
+  const sun = await page.evaluate(late => Array.from({ length: 40 }, (_, i) => { const y = 1991 + i; T.S.layer = 'return'; T.S.srYear = y; const d = T.layer().chart.date; return [y, (d - Date.UTC(late ? y + 1 : y, 0, 1)) / 864e5]; }), late);
+  for (const [y, off] of sun) expect(Math.abs(off), `solar return ${y}`).toBeLessThan(2);
+  expect(sun.some(x => late ? x[1] >= 0 : x[1] < 0), 'some of these returns fall in another calendar year').toBe(true);
+  // the Vedic year: a day after each return, that year is the one running, and a day before it the one before
+  const veda = await page.evaluate(() => { const out = []; for (let y = 1991; y < 2011; y++) { T.S.date = new Date(Date.UTC(y, 5, 1)); const V = T.varshaData(), t = +V.rd, at = d => { T.S.date = new Date(t + d * 864e5); return T.varshaData().Y; }; out.push([y, V.Y, at(1), at(-1), new Date(t).getUTCMonth()]); } return out; });
+  for (const [y, mid, after, before] of veda) { const run = late ? y - 1 : y; expect([mid, after, before], String(y)).toEqual([run, run, run - 1]); }
+  expect(veda.some(x => x[4] === (late ? 0 : 11)), 'some of these years begin in another calendar year').toBe(true);
+});
+
 test('ordinals', async ({ page }) => {
   expect(await page.evaluate(() => [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111, 112].map(T.ord))).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th', '112th']);
 });

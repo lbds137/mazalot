@@ -54,13 +54,20 @@ const CHARA_EVEN_FOOTED = [3, 4, 5, 9, 10, 11]; // Cancer, Leo, Virgo, Capricorn
 const CHARA_AD_FWD = [0, 4, 5, 6, 10, 11];
 // 4 = exalted, 0 = debilitated (Rahu exalted in Taurus and Gemini, Ketu in Scorpio and Sagittarius)
 const CHARA_DIG = { sun: [4, 1, 2, 2, 5, 2, 0, 3, 3, 1, 1, 3], moon: [2, 4, 3, 5, 3, 3, 2, 0, 2, 2, 2, 2], mars: [5, 2, 1, 0, 3, 1, 2, 5, 3, 4, 2, 3], mercury: [2, 3, 5, 1, 3, 5, 3, 2, 2, 2, 2, 0], jupiter: [3, 1, 1, 4, 3, 1, 1, 3, 5, 0, 2, 5], venus: [2, 5, 3, 1, 1, 0, 5, 2, 3, 3, 3, 4], saturn: [0, 3, 3, 1, 1, 3, 4, 1, 2, 5, 5, 2], node_true: [1, 4, 4, 1, 1, 3, 3, 0, 0, 3, 1, 3], snode_true: [1, 0, 0, 1, 1, 3, 3, 4, 4, 3, 1, 3] };
+// Scorpio and Aquarius, as Parashara counts them (ch. 46, 158-166 in Santhanam's numbering): with both lords in the sign it has 12 years, and with
+// one there the years are counted to the other. Only with both elsewhere does the stronger one decide. Your layer keeps the plain coLordPick.
+function charaLord(s) {
+  const p = coLordPick(s); if (!p.other) return p;
+  const here = id => signOfSid(NAT[id].sid) === s, a = here(p.lord), b = here(p.other);
+  return a && b ? { ...p, both: true } : a ? { lord: p.other, other: p.lord, gave: true } : { ...p, gave: b };
+}
 function charaYears(s) {
-  const pick = coLordPick(s), lord = pick.lord, ls = signOfSid(NAT[lord].sid), back = CHARA_EVEN_FOOTED.includes(s);
+  const pick = charaLord(s), lord = pick.lord, ls = signOfSid(NAT[lord].sid), back = CHARA_EVEN_FOOTED.includes(s);
   const n = back ? (s - ls + 12) % 12 : (ls - s + 12) % 12;
   let y = n === 0 ? 12 : n, adj = '';
   const dg = (CHARA_DIG[lord] || [])[ls];
-  if (dg === 4) { y += 1; adj = 'lord exalted, +1'; } else if (dg === 0) { y -= 1; adj = 'lord debilitated, −1'; }
-  return { y, lord, ls, adj, other: pick.other, back };
+  if (pick.both) adj = 'both lords here'; else if (dg === 4) { y += 1; adj = 'lord exalted, +1'; } else if (dg === 0) { y -= 1; adj = 'lord debilitated, −1'; }
+  return { y, lord, ls, adj, other: pick.both ? null : pick.other, gave: pick.gave, back };
 }
 function charaDasha() {
   const lag = signOfSid(NAT.asc.sid), fwd = !CHARA_EVEN_FOOTED.includes((lag + 8) % 12), Y = 365.256364 * 864e5, out = [];
@@ -79,9 +86,9 @@ function charaPane() {
   if (tu()) return box('4 · Jaimini Chara dasha', '<p class="muted">Chara dasha starts from the rising sign, which needs the birth time.</p>');
   const { lag, fwd, mds } = charaDasha(), now = S.date, md = mds.find(m => now >= m.start && now < m.end), ad = md && md.antar.find(a => now >= a.start && now < a.end);
   let h = `<p class="lead">Rising sign ${SIGNS[lag]} (sidereal), and the 9th from it is ${SIGNS[(lag + 8) % 12]}, so the dashas run ${fwd ? 'forward through the zodiac' : 'backward through the zodiac'}. ${md ? `Now: <strong>${SIGNS[md.sign]}</strong> dasha (${md.years} years, until ${fdate(md.end)})${ad ? `, <strong>${SIGNS[ad.sign]}</strong> sub-period until ${fdate(ad.end)}` : ''}.` : 'The selected date is outside the two cycles.'}</p>`;
-  h += table(['Dasha', 'Years', 'How counted', 'From', 'To'], mds.map(m => tr([SIGNS[m.sign] + (m.cyc ? ' <span class="tiny muted">2nd cycle</span>' : ''), m.years, m.cyc ? `12 − ${m.info.y}` : `lord ${esc(nm(m.info.lord))} in ${SIGNS[m.info.ls]}, counted ${m.info.back ? 'backward' : 'forward'}${m.info.adj ? '; ' + m.info.adj : ''}${m.info.other ? `; co-lord ${esc(nm(m.info.lord))} chosen over ${esc(nm(m.info.other))}` : ''}`, fdate(m.start), fdate(m.end)], m === md ? 'class="cur"' : '')));
+  h += table(['Dasha', 'Years', 'How counted', 'From', 'To'], mds.map(m => tr([SIGNS[m.sign] + (m.cyc ? ' <span class="tiny muted">2nd cycle</span>' : ''), m.years, m.cyc ? `12 − ${m.info.y}` : `lord ${esc(nm(m.info.lord))} in ${SIGNS[m.info.ls]}, counted ${m.info.back ? 'backward' : 'forward'}${m.info.adj ? '; ' + m.info.adj : ''}${m.info.other ? (m.info.gave ? `; the other lord, ${esc(nm(m.info.other))}, is in ${SIGNS[m.sign]} itself` : `; co-lord ${esc(nm(m.info.lord))} chosen over ${esc(nm(m.info.other))}`) : ''}`, fdate(m.start), fdate(m.end)], m === md ? 'class="cur"' : '')));
   if (md) h += `<h4>Sub-periods of ${SIGNS[md.sign]}</h4>` + table(['Sub-period', 'From', 'To'], md.antar.map(a => tr([SIGNS[a.sign], fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')));
-  h += GUESS_S('chara', `Chara dasha as Jagannatha Hora computes it. Its author calls the form with the added and removed year Parashara's; K. N. Rao's form leaves that year out. The sequence starts at the sidereal rising sign and runs forward unless the 9th sign from it is even-footed (Cancer, Leo, Virgo, Capricorn, Aquarius, Pisces), then backward. A sign's years are the count from the sign to its lord, less one: counted backward for those six signs, forward for the rest. A lord in its own sign gives 12; an exalted lord adds a year and a debilitated lord takes one away. Scorpio and Aquarius take the stronger of their two lords by the co-lord setting in Your layer (now ${S.coLords === 'classical' ? 'classical lords only' : 'Jaimini, Ketu and Rahu included'}), judged by company and then by degree. More dashas weighs them by more steps, and there a lord standing in the sign itself gives way to the other one, so the same sign can have another length there. The second cycle gives each sign 12 less its first-cycle years. Sub-periods are twelve equal parts that end with the dasha sign: forward from the next sign for Aries, Leo, Virgo, Libra, Aquarius and Pisces, backward otherwise. Years are sidereal years (365.2564 days).`);
+  h += GUESS_S('chara', `Chara dasha as Jagannatha Hora computes it. Its author calls the form with the added and removed year Parashara's; K. N. Rao's form leaves that year out. The sequence starts at the sidereal rising sign and runs forward unless the 9th sign from it is even-footed (Cancer, Leo, Virgo, Capricorn, Aquarius, Pisces), then backward. A sign's years are the count from the sign to its lord, less one: counted backward for those six signs, forward for the rest. A lord in its own sign gives 12 (for the two signs with two lords, see below); an exalted lord adds a year and a debilitated lord takes one away. Scorpio and Aquarius follow the co-lord setting in Your layer (now ${S.coLords === 'classical' ? 'classical lords only' : 'Jaimini, Ketu and Rahu included'}). With two lords, both in the sign give 12 years, and a lord standing in the sign itself gives way to the other one, as in Brihat Parashara Hora Shastra (chapter 46). With both elsewhere the stronger one counts, judged by company and then by degree; Parashara goes on by the kind of sign instead, and More dashas weighs them by more steps, so the same sign can have another length there. The second cycle gives each sign 12 less its first-cycle years. Sub-periods are twelve equal parts that end with the dasha sign: forward from the next sign for Aries, Leo, Virgo, Libra, Aquarius and Pisces, backward otherwise. Years are sidereal years (365.2564 days).`);
   return box('4 · Jaimini Chara dasha', h);
 }
 

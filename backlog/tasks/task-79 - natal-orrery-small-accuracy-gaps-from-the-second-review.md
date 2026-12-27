@@ -1,9 +1,10 @@
 ---
 id: TASK-79
 title: 'natal-orrery: small accuracy gaps from the second review'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T16:45:30Z'
+updated_date: '2026-12-27T20:23:21Z'
 labels:
   - natal-orrery
   - accuracy
@@ -20,5 +21,11 @@ ordinal: 79000
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of the five is fixed or ruled out with a reason
+- [x] #1 Each of the five is fixed or ruled out with a reason
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+1 fixed: E.fmt cuts to the minute and second, and posShort is built from it. 2 fixed: a note in the birth form, with the first New Style day of each country. 3 fixed: the return is searched near the birthday; the Vedic year charts share runningYear. 4 ruled out: the traditional rule counts Rahu and Ketu as always retrograde, no retrograde mark is shown for them, and the Kota method note says they walk the other way; a code comment says so. 5 fixed: natal-orrery/README.md gives both differences. Also the review lows of PR #200 in eclipses.py and engine.py; the sweep test stays as it is, at under a second a case.
+<!-- SECTION:NOTES:END -->

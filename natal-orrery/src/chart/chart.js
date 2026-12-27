@@ -562,9 +562,9 @@
     }
     return { date: onDate, t: natal.t, lat, lng, cusps: natal.cusps.map(c => norm(c + arc)), wholeSign: natal.wholeSign, ayanamsa: ay, pts, age, arc };
   }
-  function solarReturn(natalSunLon, year, lat, lng) {
-    const est = norm(natalSunLon - 280.46) / 0.98565;
-    const t = A.SearchSunLongitude(natalSunLon, A.MakeTime(new Date(Date.UTC(year, 0, 1) + (est - 6) * 864e5)), 14);
+  // The return nearest a birthday; the birthday, not the calendar year, names it, so a birth around 1 January keeps its year.
+  function solarReturn(natalSunLon, birthday, lat, lng) {
+    const t = A.SearchSunLongitude(natalSunLon, A.MakeTime(new Date(birthday.getTime() - 5 * 864e5)), 10);
     return chart(t.date, lat, lng);
   }
   function moonPhase(date) { const el = A.MoonPhase(time(date)); return { elong: el, tithi: Math.floor(el / 12) + 1, waxing: el < 180, phase: ['New','Crescent','First quarter','Gibbous','Full','Disseminating','Last quarter','Balsamic'][Math.floor(el / 45)] }; }
@@ -604,12 +604,13 @@
     }
     return out.sort((a, b) => a.date - b.date);
   }
+  // Degrees are cut, not rounded, as in engine.py: 29°59.7′ of a sign is still in that sign.
   const fmt = (l, sec) => {
     if (sec) {
-      const tot = Math.round(norm(l) * 3600) % 1296000, s = Math.floor(tot / 108000), rem = tot % 108000;
+      const tot = Math.floor(norm(l) * 3600), s = Math.floor(tot / 108000), rem = tot % 108000;
       return String(Math.floor(rem / 3600)).padStart(2, '0') + '°' + String(Math.floor((rem % 3600) / 60)).padStart(2, '0') + '′' + String(rem % 60).padStart(2, '0') + '″ ' + SIGNS[s];
     }
-    const tot = Math.round(norm(l) * 60) % 21600, s = Math.floor(tot / 1800);
+    const tot = Math.floor(norm(l) * 60), s = Math.floor(tot / 1800);
     return String(Math.floor((tot % 1800) / 60)).padStart(2, '0') + '°' + String(tot % 60).padStart(2, '0') + '′ ' + SIGNS[s];
   };
   // The Trutine of Hermes in Sepharial and Bailey's form. A waxing birth Moon puts the conception Moon on the birth Ascendant and the

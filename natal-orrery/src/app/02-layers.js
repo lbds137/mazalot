@@ -167,7 +167,7 @@ function layer() {
     out.caption = `Solar arc to ${fdate(S.date)} · age ${ch.age.toFixed(2)} · arc ${ch.arc.toFixed(2)}°`;
   } else if (L === 'return' || L === 'lunar') {
     // out.ay stays on natalChart.ayanamsa so sidereal rings match the ring cards, while out.inner carries the return chart's own points
-    const p = place(), moon = L === 'lunar', ch = moon ? E.chart(lunarReturnDate(S.date), p.lat, p.lng) : E.solarReturn(NAT.sun.trop, S.srYear, p.lat, p.lng);
+    const p = place(), moon = L === 'lunar', ch = moon ? E.chart(lunarReturnDate(S.date), p.lat, p.lng) : E.solarReturn(NAT.sun.trop, birthdayIn(S.srYear), p.lat, p.lng);
     out.name = 'return'; out.lunar = moon;
     out.chart = ch; out.inner = engineRing(ch, 'r:'); out.outer = natalRing('trop').map(x => Object.assign(x, { key: 'o:' + x.id }));
     out.asc = ch.pts.Ascendant.lon; out.cusps = ch.cusps;

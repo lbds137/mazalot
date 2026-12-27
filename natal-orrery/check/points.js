@@ -41,6 +41,16 @@ same('a trine 7° wide counts, across 0° Aries too', figs({ sun: 358, moon: 118
 same('a trine 8° wide does not', figs({ sun: 0, moon: 128, mars: 240 }), []);
 same('no figures on a layer that has none', figs({ sun: 5, moon: 125, mars: 245 }, 'draconic'), []);
 
+// Positions are cut to the minute or second, so the sign shown is the sign the point is in
+same('29°59.7′ of Taurus is still Taurus', [E.fmt(59.995)], ['29°59′ Taurus']); same('and to the second', [E.fmt(59.99999, 1)], ['29°59′59″ Taurus']);
+same('the last minute of Pisces does not become Aries', [E.fmt(359.999)], ['29°59′ Pisces']); same('a border itself opens the next sign', [E.fmt(60)], ['00°00′ Gemini']);
+// A solar return belongs to its birthday: within two days of it, also for births around 1 January
+for (const born of ['1990-01-01T03:00Z', '1987-12-31T20:00Z', '1984-02-29T12:00Z', '1960-07-04T09:00Z']) {
+  const d = new Date(born), sun = E.bodyEcl('Sun', d).lon, off = [];
+  for (let y = d.getUTCFullYear(); y <= 2060; y++) { const day = new Date(Date.UTC(y, d.getUTCMonth(), d.getUTCDate(), 12)), r = E.solarReturn(sun, day, 50, 10); if (Math.abs(r.date - day) > 2 * 864e5 || E.sep(r.pts.Sun.lon, sun) > 0.001) off.push(y + ' ' + r.date.toISOString()); }
+  check(`solar returns of ${born.slice(0, 10)} stay with their birthdays`, !off.length, off.join('; '));
+}
+
 // Yoni koota: the page's own tables, checked for what the method requires of them
 const yoniSrc = read('app', '03-wheel-diamond-3d.js').match(/^const YONI = \[.*?\];/m);
 check('the YONI list is where this check looks for it', !!yoniSrc);

@@ -899,3 +899,15 @@ test('a dasha that departs from its text says so on its own entry, and Revati op
   expect(got.ported).toEqual([]); expect(got.differs).toEqual([]);
   expect(got.kala).toContain('Purva Bhadrapada, Revati)'); expect(got.chara).toContain('K. N. Rao\'s form leaves that year out'); expect(got.chara).toContain('a lord standing in the sign itself gives way');
 });
+
+test('Chara dasha: of the two lords of Scorpio and Aquarius, one standing in the sign gives way to the other', async ({ page }) => {
+  await openInside(page); await load(page, [ANN]);
+  // the years written out by hand from Brihat Parashara Hora Shastra 46.158-166: Scorpio counts forward, Aquarius backward
+  const got = await page.evaluate(() => {
+    const rest = { sun: 5, moon: 35, mercury: 125, jupiter: 155, venus: 185 }, years = (sign, at) => { for (const [id, sid] of Object.entries({ ...rest, ...at })) T.NAT[id].sid = sid; const c = T.charaYears(sign); return [c.y, c.lord]; };
+    const out = { marsHome: years(7, { mars: 225, snode_true: 260 }), ketuHome: years(7, { mars: 75, snode_true: 225 }), both: years(7, { mars: 225, snode_true: 220 }), away: years(7, { mars: 80, snode_true: 260 }),
+      saturnHome: years(10, { saturn: 310, node_true: 100 }), rahuHome: years(10, { saturn: 65, node_true: 310 }), bothAq: years(10, { saturn: 310, node_true: 320 })[0] };
+    T.S.coLords = 'classical'; out.classical = years(7, { mars: 225, snode_true: 260 }); return out;
+  });
+  expect(got).toEqual({ marsHome: [2, 'snode_true'], ketuHome: [7, 'mars'], both: [12, expect.any(String)], away: [7, 'mars'], saturnHome: [7, 'node_true'], rahuHome: [8, 'saturn'], bothAq: 12, classical: [12, 'mars'] });
+});

@@ -46,6 +46,8 @@ def lunar_span(label, begin, end, loc, tz, day):
     """One phase of a lunar eclipse as this place sees it: its global times (they are
     the same everywhere), without an end that is below the horizon here."""
     b, e = moon_up(begin, loc), moon_up(end, loc)
+    if loc.rise and loc.set and begin < loc.set < loc.rise < end:   # sets during the phase and rises again
+        return f"{label} {hm(begin, tz, day)}–{hm(loc.set, tz, day)} and {hm(loc.rise, tz, day)}–{hm(end, tz, day)}"
     if b and e:
         return f"{label} {hm(begin, tz, day)}–{hm(end, tz, day)}"
     if b:
@@ -53,7 +55,7 @@ def lunar_span(label, begin, end, loc, tz, day):
     if e:
         return f"{label} until {hm(end, tz, day)}"
     if loc.rise and loc.set and begin < loc.rise < loc.set < end:
-        return f"{label} all the while"
+        return f"{label} from moonrise to moonset"
     return f"{label} phase below the horizon"
 
 
@@ -101,7 +103,7 @@ def visibility(ev, tz):
     else:
         spans.append(f"{loc.magnitude:.0%} of the Sun's diameter covered{then}")
         if loc.obscuration:
-            spans.append(f"{loc.obscuration:.0%} of the disc")
+            spans.append(f"{loc.obscuration:.0%} of the disc{then}")
     if edge:
         return (f"visible here: best at {edge} {hm(loc.max, tz, day)} (the maximum is below the horizon), "
                 + ", ".join(spans))

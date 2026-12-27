@@ -102,6 +102,7 @@ const noteHTML = t => t && !S.redact ? `<p class="note" style="white-space:pre-l
 // longitude. A point counted from sunrise gives the same time back, so riseLabel names only its sign.
 const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
 const riseLabel = sid => S.redact ? SIGNS[signOfSid(sid)] : sidLabel(sid);
+const birthdayIn = y => new Date(Date.UTC(y, +CUR.date.slice(5, 7) - 1, +CUR.date.slice(8, 10), 12)); // noon of the birthday, as typed
 const dayBirth = () => E.risen(NAT.sun.trop, NAT.asc.trop, natalChart.mcBelow); // born with the Sun above the horizon
 const riseNote = any => S.redact && any ? '<p class="tiny">A point counted from sunrise shows only its sign in public mode.</p>' : '';
 function sealedHTML(key) {
@@ -221,7 +222,7 @@ function loadChart(rec) {
     S.partnerId = other ? other.id : '';
   }
   const by = +rec.date.slice(0, 4), now = new Date(); let y = now.getUTCFullYear();
-  try { const ret = E.solarReturn(NAT.sun.trop, y, rec.lat, rec.lng).date; if (now.getTime() > ret.getTime() + 864e5) y++; } catch (e) { }
+  try { const ret = E.solarReturn(NAT.sun.trop, birthdayIn(y), rec.lat, rec.lng).date; if (now.getTime() > ret.getTime() + 864e5) y++; } catch (e) { }
   S.srYear = Math.max(by, Math.min(by + 100, y));
   if (TU_OFF(S.layer)) S.layer = 'tropical';
 }
@@ -367,7 +368,7 @@ const fdt = (d, tz) => fdate(d, tz) + ', ' + ftime(d, tz);
 const iso = d => d.toISOString().slice(0, 10);
 // ---------- formatting ----------
 const pos = (l, sec) => E.fmt(l, sec);
-const posShort = l => { const t = Math.round(E.norm(l) * 60) % 21600, s = Math.floor(t / 1800), D = Math.floor((t % 1800) / 60), M = t % 60; return `${String(D).padStart(2, '0')}°${String(M).padStart(2, '0')}′ ${SIGNS[s].slice(0, 3)}`; };
+const posShort = l => { const [deg, name] = E.fmt(l).split(' '); return `${deg} ${name.slice(0, 3)}`; };
 const orbFmt = o => { const d = Math.floor(o), m = Math.round((o - d) * 60); return m === 60 ? `${d + 1}°00′` : `${d}°${String(m).padStart(2, '0')}′`; };
 const glyphHTML = id => `<span class="g">${GLYPH[id] || '•'}</span>${SUB[id] ? `<sub>${SUB[id]}</sub>` : ''}`;
 const nm = id => (NAT[id] && NAT[id].name) || ID_NAME[id] || id;

@@ -39,6 +39,7 @@ check('the faces run in the order of the spheres from Mars in Aries', eq([5, 15,
 { const P = { sun: 100, moon: 280, mercury: 100.2, venus: 107, mars: 40, jupiter: 200, saturn: 310 }, V = { sun: 1, moon: 13, mercury: 1.5, venus: 1.2, mars: 0.5, jupiter: 0.001, saturn: -0.05 }, C = WC.condition(P, V, 20); // the Ascendant behind the Sun: night
   check('cazimi, combust, and free', eq([C.mercury.sun, C.venus.sun, C.mars.sun], ['cazimi', 'combust', 'free'])); check('pace: stationary, retrograde, swift', eq([C.jupiter.motion, C.saturn.motion, C.venus.motion], ['stationary', 'retrograde', 'swift']));
   check('at night Mars is at home and Jupiter is not', C.mars.inSect === true && C.jupiter.inSect === false); check('with no birth time nothing is said of sect', WC.condition(P, V, null).mars.inSect === undefined); }
+{ const P = { sun: 100, moon: 280, mercury: 100.2, venus: 107, mars: 40, jupiter: 200, saturn: 310 }, C = WC.condition(P, Object.fromEntries(WC.G7.map(g => [g, 1])), 20, true); check('with the Midheaven below the horizon the same sky is a day chart', C.mars.inSect === false && C.jupiter.inSect === true); }
 { const P = { sun: 10, moon: 100, mercury: 200, venus: 250, mars: 97, jupiter: 330, saturn: 103 }, V = { sun: 1, moon: 13, mercury: 1, venus: 1, mars: 0.5, jupiter: 0.1, saturn: 0.05 }; check('the Moon between the bodies of Mars and Saturn is besieged', WC.condition(P, V, 0).moon.between === 'malefics'); }
 
 // ----- bounds and decennials -----

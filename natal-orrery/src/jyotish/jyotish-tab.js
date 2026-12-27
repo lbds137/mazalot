@@ -478,12 +478,13 @@ function siderealReturn(year, lat, lng) {
 }
 // when the sidereal year that begins in calendar year y starts, for Tripataki and Varshaphal alike
 const yearStart = (y, p) => jyMemo('sret', y + '|' + p.lat + '|' + p.lng, () => siderealReturn(y, p.lat, p.lng).getTime());
+// the calendar year that names the running sidereal year; for a birth around 1 January a year can begin a few days before or after its own calendar year
+const runningYear = p => { let y = S.date.getUTCFullYear() + 1; while (yearStart(y, p) > +S.date) y--; return y; };
 function tripatakiPane() {
   if (tu()) return jyNeedTime('Tripataki year');
   const p = place(), by = BIRTH.date.getUTCFullYear();
-  let Y = S.date.getUTCFullYear();
-  const retOf = y => yearStart(y, p); if (retOf(Y) > +S.date) Y--;
-  const rd = new Date(retOf(Y));
+  const Y = runningYear(p);
+  const rd = new Date(yearStart(Y, p));
   const vch = jyMemo('vch', +rd + '|' + p.lat + '|' + p.lng, () => { const c = E.chart(rd, p.lat, p.lng, { fast: true }); return { asc: c.pts.Ascendant.sid }; });
   const vl = signOfSid(vch.asc), completed = Y - by, run = completed + 1;
   if (completed < 0) return box('Tripataki year', '<p class="muted">Choose a date after birth.</p>');

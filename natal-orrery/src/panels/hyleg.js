@@ -12,8 +12,8 @@ const hyRA = l => { const t = hyD(E.norm(l)); return hyR(Math.atan2(Math.sin(t) 
 const hyDec = l => hyR(Math.asin(Math.sin(hyD(E.norm(l))) * Math.sin(hyD(hyOblq()))));
 // oblique ascension of an ecliptic degree at the birth latitude; degrees that never rise there are clamped
 const hyOA = l => E.norm(hyRA(l) - hyR(Math.asin(Math.max(-1, Math.min(1, Math.tan(hyD(BIRTH.lat)) * Math.tan(hyD(hyDec(l))))))));
-// the ecliptic degree rising at a given oblique ascension: the closed form, inverse of hyOA — except above the polar circle, where a degree can sit that never rises: hyOA clamps that asin argument, the closed form has no inverse there, so the two disagree
-const hyAtOA = target => E.risingPoint(target, BIRTH.lat, hyOblq());
+// the ecliptic degree that rises while a given degree is on the mid-heaven; beyond the polar circles some degrees never rise, and there hyOA is only a limit
+const hyRiseAt = mc => E.ascendant(hyRA(mc), BIRTH.lat, mc, hyD(hyOblq()));
 const hySign = l => Math.floor(E.norm(l) / 30), hyDeg = l => E.norm(l) % 30;
 // the term and triplicity tables cover every sign today; the guards are for a future partial table, and a null keeps the walk's candidate list intact instead of throwing
 const hyTerm = l => { const t = EGYPT_TERMS[hySign(l)]; return t ? t.find(x => hyDeg(l) < x[1])[0] : null; };
@@ -120,7 +120,7 @@ function hylegCalc() {
       angs.forEach((a, i) => { const d = ((hrLon - a) % 360 + 360) % 360, dd = d > 180 ? 360 - d : d; if (dd < dist) { dist = dd; ai = i; } });
       const hours = dist / 15, ded = HY_MAX[hr] / 12 * hours, hrSpan = hySpan(HY_MAX[hr], dist), span = noHr ? null : hrFavorable ? HY_MAX[hr] : hrSpan; // well placed in the ascendent or mid-heaven, the full span whatever the aspect; otherwise the deduction by distance from the angle
       // the vital sector: the apheta treated as mid-heaven; the sector runs in the zodiac to the degree that is then ascendent, and its years are the rising times of that arc, sign by sign
-      const secEnd = hyAtOA(E.norm(hyRA(aphLon) + 90));
+      const secEnd = hyRiseAt(aphLon);
       const lines = []; let left = ((secEnd - aphLon) % 360 + 360) % 360, cur = aphLon;
       for (let i = 0; i < 14 && left > 0.05; i++) {
         const s = hySign(cur), piece = Math.min(left, ((s + 1) * 30 - E.norm(cur)) % 360 || 30);

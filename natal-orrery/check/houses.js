@@ -37,7 +37,8 @@ E.setHouses('placidus');
   // The Sun is up in some of the charts whose Midheaven is down, and down in others, so a test by the Ascendant alone fails here
   const down = charts.filter(c => c.mcBelow), up = down.filter(c => E.risen(c.pts.Sun.lon, c.pts.Ascendant.lon, true)).length;
   check('beyond the polar circle: the rows reach both sides of the rule', down.length > 4 && down.length < rows.length - 4 && up > 0 && up < down.length, `${down.length} of ${rows.length} with the Midheaven below the horizon, the Sun up in ${up}`);
-  say('day and night follow the Sun\'s altitude', wrong((r, c) => E.risen(c.pts.Sun.lon, c.pts.Ascendant.lon, c.mcBelow) === r.sun > 0));
+  check('beyond the polar circle: a composite chart has whole signs from its own rising degree', charts.every((c, i) => { const p = c.pts, k = E.compositePlacidus(p.Midheaven.lon, p.Ascendant.lon, rows[i].lat, rows[i].d); return k.wholeSign && k.cusps[0] === Math.floor(p.Ascendant.lon / 30) * 30; }));
+  say('day and night follow the Sun\'s altitude', wrong((r, c) => E.risen(c.pts.Sun.lon, c.pts.Ascendant.lon, c.mcBelow) === r.sun > 0 || Math.abs(r.sun) < 0.1)); // a Sun on the horizon itself is left out
   say('the Lot of Fortune follows day and night', wrong((r, c) => { const p = c.pts, d = p.Moon.lon - p.Sun.lon; return near(p['Lot of Fortune'].lon, p.Ascendant.lon + (r.sun > 0 ? d : -d)); }));
   say('the firdaria open with the Sun by day, the Moon by night', wrong((r, c) => E.firdaria(r.d, c.pts.Ascendant.lon, c.pts.Sun.lon, c.mcBelow)[0].lord === (r.sun > 0 ? 'Sun' : 'Moon')));
   say('a chart progressed to its own birth is the birth chart', wrong((r, c) => { const p = E.progressed(r.d, r.lat, r.lng, r.d, c).pts; return near(p.Ascendant.lon, r.asc) && near(p['Lot of Fortune'].lon, c.pts['Lot of Fortune'].lon); }));
