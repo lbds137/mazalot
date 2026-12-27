@@ -1,0 +1,52 @@
+........................................................................ [ 23%]
+.....................................................................F.. [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+________________ test_parity_setup_sh_pins_match_wrapper_common ________________
+
+    def test_parity_setup_sh_pins_match_wrapper_common():
+        wtext = WRAPPER.read_text()
+        stext = SETUP.read_text()
+        wurl = re.search(r'^ephe_url="([^"]+)"$', wtext, re.MULTILINE)
+        surl = re.search(r'^ephe_url="([^"]+)"$', stext, re.MULTILINE)
+        assert wurl and surl, "an ephe_url line is missing from one of the two files"
+        assert wurl.group(1) == surl.group(1), "ephe_url differs between the two files"
+        wpins = dict(re.findall(r"^ephe_get\s+(\S+)\s+([0-9a-f]{64})\b", wtext, re.MULTILINE))
+        spins = dict(re.findall(r"^\s*(\S+)\)\s+sha=([0-9a-f]{64})\b", stext, re.MULTILINE))
+        ast1 = re.search(r"^ast1_sha=([0-9a-f]{64})$", stext, re.MULTILINE)
+        assert ast1, "ast1_sha line not found in setup.sh"
+        spins[AST1_NAME] = ast1.group(1)
+        assert len(wpins) == 5, f"wrapper-common.sh should yield 5 pins, found {len(wpins)}"
+        assert len(spins) == 5, f"setup.sh should yield 5 pins, found {len(spins)}"
+        assert wpins == spins, f"pinned hashes differ between the two files: {wpins} vs {spins}"
+        # The scryr ast1 URL is hard-coded on both sides (the wrapper's ephe_get line and
+        # setup.sh's ast1 curl); parity must cover it too.
+        wurls = re.findall(r'^ephe_get\s+(\S+)\s+[0-9a-f]{64}\s+"([^"]+)"$', wtext, re.MULTILINE)
+        ast1_w = [u for name, u in wurls if name.startswith("ast1/")]
+        assert len(ast1_w) == 1, (
+            f"wrapper-common.sh should carry exactly one ast1 ephe_get line, found {len(ast1_w)}"
+        )
+        surls = re.findall(r'curl\s+-fsSL\s+-o\s+"\$tmp"\s+"([^"]+)"', stext)
+        ast1_s = [u for u in surls if "ast1" in u]
+>       assert len(ast1_s) == 1, (
+            f"setup.sh should carry exactly one ast1 curl line, found {len(ast1_s)}"
+        )
+E       AssertionError: setup.sh should carry exactly one ast1 curl line, found 0
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_ephe_fetch.py:147: AssertionError
+============================= slowest 10 durations =============================
+2.27s call     tests/test_mcp_server.py::test_year_round_trip
+2.19s call     tests/test_transits_cli.py::test_year_main_smoke
+0.36s call     tests/test_mcp_server.py::test_transits_round_trip
+0.21s call     tests/test_ingresses.py::test_retro_matches_crossing_direction
+0.21s call     tests/test_ingresses.py::test_every_crossing_adjacent_signs
+0.10s call     tests/test_ingresses.py::test_saturn_2027_forward_and_retro_pair
+0.10s call     tests/test_mcp_server.py::test_house_and_tz_validation_matches_engine
+0.10s call     tests/test_ingresses.py::test_default_movers_exclude_moon
+0.10s call     tests/test_ingresses.py::test_jupiter_retrograde_back_into_cancer
+0.09s call     tests/test_ephe_path.py::test_ephe_ready_follows_override
+1 failed, 311 passed in 8.16s
