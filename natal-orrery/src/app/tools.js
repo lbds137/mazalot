@@ -70,7 +70,6 @@ const TOOL_ROWS = [
 ];
 // the button that opens a panel inside a tab
 const SUB_ATTR = { jyotish: ['data-jsub', '', () => JY_SUBS], yours: ['data-ysub', '', () => YL_SUBS], world: ['data-wsub', '', () => WS_SUBS], western: ['data-v5', 'wxSub:', () => WX_SUBS], pro: ['data-pro', 'sub:', () => PRO_SUBS], alfonsine: ['data-alfsub', ''], reading: ['data-rsub', ''], timing: ['data-tgroup', ''] };
-const TIMING_NEED = { periods: ['vedic', 'simple'], wperiods: W_ADV, slow: 'adv' };
 function toolEntry([where, name, line, words, need], place, head) {
   const [at, part] = where.split('#'), [tab, sub] = at.split(':'), A = SUB_ATTR[tab], q = !sub ? null : A[2] && A[2]().find(x => x[0] === sub);
   const n = need || (tab === 'timing' ? TIMING_NEED[sub] : sub ? subNeed(tab, sub) : sysOfTab(tab)), tabName = TABS.find(t => t[0] === tab)[1], p = line || PLAIN[sub] || PLAIN_TAB[tab];
@@ -83,7 +82,7 @@ const dashaList = () => dxGroups().flatMap(([g, O]) => Object.keys(O).map(k => (
 // ---------- the Library: the same list, with its plain lines ----------
 let LIB = Object.assign({ by: 'tradition', open: ['Shared', 'Chart: Basics'] }, store.get('library', null)), LIB_Q = '';
 if (!['tradition', 'purpose'].includes(LIB.by)) LIB.by = 'tradition'; if (!Array.isArray(LIB.open)) LIB.open = [];
-const libRow = e => `<li class="librow"><button type="button" class="linkbtn" data-lib="${e.id}">${esc(e.label)}</button> <span class="libtag">${LIB.by === 'purpose' ? e.sys ? SYSTEMS[e.sys[0]].label : 'Shared' : e.place}${e.adv || (e.sys && e.sys[1] === 'adv') ? ' · Advanced' : ''}</span><br><span class="small muted">${esc(e.line)}${findTurnsOn(e) ? ` <i>${findTurnsOn(e).replace(/^ · (.)/, (m, c) => c.toUpperCase())}.</i>` : ''}</span></li>`;
+const libRow = e => `<li class="librow"><button type="button" class="linkbtn" data-lib="${esc(e.id)}">${esc(e.label)}</button> <span class="libtag">${LIB.by === 'purpose' ? e.sys ? SYSTEMS[e.sys[0]].label : 'Shared' : e.place}${e.adv || (e.sys && e.sys[1] === 'adv') ? ' · Advanced' : ''}</span><br><span class="small muted">${esc(e.line)}${findTurnsOn(e) ? ` <i>${findTurnsOn(e).replace(/^ · (.)/, (m, c) => c.toUpperCase())}.</i>` : ''}</span></li>`;
 function libLists() {
   const all = toolList(), D = dashaList(), toks = LIB_Q.toLowerCase().split(/\s+/).filter(Boolean), hit = e => toks.every(t => (findWords(e) + ' ' + e.line.toLowerCase()).includes(t));
   const groups = LIB.by === 'purpose' ? TOOL_ROWS.map(([p, h]) => [p + ': ' + h, all.filter(e => e.place === p && e.head === h)]) : [['Shared', all.filter(e => !e.sys)]].concat(Object.keys(SYSTEMS).map(k => [SYSTEMS[k].label, all.filter(e => e.sys && e.sys[0] === k), k]));
@@ -101,8 +100,8 @@ function libraryPane() {
   return box('Library', `<div class="controls"><label class="sr" for="libq">Show only the tools that match</label><input type="search" id="libq" value="${esc(LIB_Q)}" placeholder="Type a name or a topic" autocomplete="off"><span class="lg" role="group" aria-label="Sort the list">${by('tradition', 'By tradition')}${by('purpose', 'By purpose')}</span></div><div id="liblists">${libLists()}</div><p class="tiny muted">The drawings and marks of the wheel are under its own three buttons, Layer, Date and Display. Find lists them too.</p>`);
 }
 document.addEventListener('input', ev => { if (ev.target.id === 'libq') { LIB_Q = ev.target.value; document.getElementById('liblists').innerHTML = libLists(); } });
-// a fold that the reader opens or closes is remembered; one that a search has opened is not
-document.addEventListener('toggle', ev => { const n = ev.target.dataset && ev.target.dataset.libgroup; if (!n || LIB_Q.trim() || !ev.target.isConnected) return; LIB.open = LIB.open.filter(x => x !== n).concat(ev.target.open ? n : []); store.set('library', LIB); }, true);
+// a fold that the reader opens or closes is remembered, at the press itself (its toggle event comes later, and is lost if the page has moved on); one opened by a search is not
+document.addEventListener('click', ev => { const d = ev.target.closest && ev.target.closest('.libgroup > summary')?.parentElement; if (!d || LIB_Q.trim()) return; const n = d.dataset.libgroup; LIB.open = LIB.open.filter(x => x !== n).concat(d.open ? [] : n); store.set('library', LIB); });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-lib],[data-libby],[data-libsys]'); if (!t) return;
   if (t.dataset.libby) { LIB.by = t.dataset.libby; store.set('library', LIB); REFOCUS = KEEP = `[data-libby="${LIB.by}"]`; render(); }

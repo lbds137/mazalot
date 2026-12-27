@@ -35,7 +35,7 @@ const FIND_TOPICS = {
 };
 // [selector, label, topic words, shown only in Advanced, test for whether this chart has the control at all]
 const FIND_TOGGLES = [['#shaktabtn', 'Shakta', 'lens deity names classical vedic mahavidya', true], ['#allbtn', 'All points', 'interpolated true lilith mean nodes'], ['#lotsbtn', 'Lots', 'fortune spirit', true, () => !tu()], ['#astbtn', 'Asteroids', 'chiron kaali hekate', true, () => !!AST_DATA], ['#decbtn', 'Decans', 'tarot minor arcana 36', true], ['#profbtn', 'Profection', 'profected year time lord', true, () => !tu()], ['#antbtn', 'Antiscia', 'mirror declination contra', true], ['#cringsel', 'Outer ring', 'xiu decans mul.apin cultural ring', true], ['#apobtn', 'Apsides', 'aphelion apogee mandocca', true], ['#alfbtn', 'Alfonsine', 'stars constellations wheel', true],['[data-legend]', 'Legend', 'what each toggle does help explain'], ['[data-view="diamond"]', 'Diamond chart', 'north indian chart style'], ['[data-view="south"]', 'South Indian chart', 'chart style'], ['[data-view="east"]', 'East Indian chart', 'chart style']];
-const findWords = e => e.words || (e.words = [e.label, e.where, e.kw, e.sys ? SYSTEMS[e.sys[0]].label : ''].join(' ').toLowerCase());
+const findWords = e => [e.label, e.where, e.kw, e.sys ? SYSTEMS[e.sys[0]].label : ''].join(' ').toLowerCase();
 // the note on an entry that has to switch something on before it can open
 const findTurnsOn = e => e.sys && !sysOn(...e.sys) ? ` · turns on ${SYSTEMS[e.sys[0]].label}${e.sys[1] === 'adv' ? ' (Advanced)' : ''}` : e.adv && !S.advanced ? ' · switches to Advanced' : '';
 function findIndex() {

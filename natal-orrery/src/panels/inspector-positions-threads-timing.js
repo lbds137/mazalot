@@ -323,7 +323,9 @@ function yoginiBox(yg) {
 const LORD_COLOR = { Ketu: '#9aa0b5', Venus: '#e7a6c8', Sun: '#f2c14e', Moon: '#d9dde8', Mars: '#ef6f5c', Rahu: '#7fd3c3', Jupiter: '#f0a64b', Saturn: '#8f8fd8', Mercury: '#86d38a' };
 // the parts of this tab, so that only the open one is drawn
 const TIMING_GROUPS = [['now', 'Now'], ['periods', 'Vedic periods'], ['wperiods', 'Western periods'], ['moon', 'Moon & hours'], ['slow', 'Slow sky']];
-const timingGroups = () => TIMING_GROUPS.filter(x => x[0] === 'periods' ? sysOn('vedic') : x[0] === 'wperiods' ? sysOn('west', 'adv') : x[0] !== 'slow' || S.advanced);
+// what each part needs: 'adv' is the switch at the top, [system, level] is that system; Find and the Library read it too
+const TIMING_NEED = { periods: ['vedic', 'simple'], wperiods: ['west', 'adv'], slow: 'adv' };
+const timingGroups = () => TIMING_GROUPS.filter(([k]) => { const n = TIMING_NEED[k]; return !n || (n === 'adv' ? S.advanced : sysOn(...n)); });
 // the scrubber's items and the boxes of a period list are numbered as they stand on the page
 const timingNumbers = (h, g) => { let n = 0, c = 0; return h.replace(/<b><span>\d+ · /g, () => `<b><span>${++c} · `).replace(/<h3>\d+ · /g, () => ['periods', 'wperiods'].includes(g) ? `<h3>${++n} · ` : '<h3>'); };
 const timingGroup = () => timingGroups().some(x => x[0] === V5.tgroup) ? V5.tgroup : 'now';

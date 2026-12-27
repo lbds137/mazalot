@@ -26,6 +26,9 @@ test('every row opens its own tool', async ({ page }, ti) => {
     if (/Something went wrong/.test(pane.textContent)) no.push('error');
     return no.length ? [e.id + ': ' + no.join(', ')] : [];
   }));
+  // the panels whose names are written in the tab itself
+  const own = await page.evaluate(() => [['alfonsine', 'alfsub'], ['reading', 'rsub'], ['timing', 'tgroup']].flatMap(([t, a]) => { document.querySelector(`.tabs [data-tab=${t}]`).click(); return [...new Set([...document.querySelectorAll(`.pane [data-${a}]`)].map(b => t + ':' + b.dataset[a]))]; }).map(k => [k, T.toolList().some(e => e.id.split('#')[0] === k)]));
+  expect(own.length).toBe(11); expect(own.filter(x => !x[1])).toEqual([]);
   // this pair has no Black Moon or node locks, so that part has nothing to show and its row opens Synastry itself
   const locks = await page.evaluate(() => { document.querySelector('.tabs [data-tab=synastry]').click(); return /Black Moon Lilith/.test(document.querySelector('.pane').textContent); });
   expect(bad).toEqual(locks ? [] : ['synastry#Black Moon: heading not found']);
@@ -34,7 +37,7 @@ test('every row opens its own tool', async ({ page }, ti) => {
 test('a tool inside a long panel comes into view, clear of what stays at the top', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await openInside(page); await pair(page); await allOn(page);
   for (const id of ['timing:moon#Muhurta', 'timing:periods#Jaimini Chara', 'dasha:shoola', 'synastry#Exact Cross-Aspects', 'synastry#Kuja', 'positions#Before birth']) {
-    await page.evaluate(id => T.findGo(T.toolList().concat(T.dashaList()).find(e => e.id === id)), id); await page.waitForTimeout(700);
+    await page.evaluate(id => T.findGo(T.toolList().concat(T.dashaList()).find(e => e.id === id)), id); await expect.poll(async () => { const y = () => page.evaluate(() => scrollY), a = await y(); await page.waitForTimeout(100); return await y() - a; }).toBe(0);
     const seen = await page.evaluate(id => { const h = id.startsWith('dasha:') ? document.querySelector('#dxsel') : document.activeElement, r = h.getBoundingClientRect(), hit = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2); return { id, inside: r.top >= 0 && r.bottom <= innerHeight, clear: !!hit && (hit === h || h.contains(hit)) }; }, id);
     expect.soft(seen).toEqual({ id, inside: true, clear: true });
   }
@@ -82,4 +85,9 @@ test('a system that is off can be turned on from its group in the Library', asyn
   await openChart(page, { advanced: false }); await page.locator('.tabs [data-tab=library]').click(); const g = page.locator('[data-libgroup="World"]');
   await expect(g.locator('summary')).toContainText('off'); await g.locator('summary').click(); await g.getByRole('button', { name: 'Turn on World' }).click(); await expect(g.locator('summary')).toBeFocused();
   await expect(page.locator('.tabs [data-tab=world]')).toHaveCount(1); await expect(g.locator('summary')).not.toContainText('off'); await expect(g).toHaveJSProperty('open', true);
+});
+
+test('a group opened just before leaving the Library is still open on the way back', async ({ page }, ti) => {
+  once(ti); await openChart(page); await page.locator('.tabs [data-tab=library]').click();
+  expect(await page.evaluate(() => { const g = () => document.querySelector('[data-libgroup="World"]'), tab = t => document.querySelector(`.tabs [data-tab=${t}]`).click(), out = []; for (let i = 0; i < 2; i++) { g().querySelector('summary').click(); tab('aspects'); tab('library'); out.push(g().open); } return out; })).toEqual([true, false]);
 });
