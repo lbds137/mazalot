@@ -1,9 +1,10 @@
 ---
 id: TASK-83
 title: 'natal-orrery: Saros member numbers are one off in 16 series'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T18:31:27Z'
+updated_date: '2026-12-27T19:49:47Z'
 labels:
   - natal-orrery
   - accuracy
@@ -26,6 +27,12 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The 16 series give NASA's member numbers
-- [ ] #2 check/saros.js takes its expected values from NASA's first-eclipse dates, not from the page's library
+- [x] #1 The 16 series give NASA's member numbers
+- [x] #2 check/saros.js takes its expected values from NASA's first-eclipse dates, not from the page's library
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 EST: all 16 values confirmed against the first-eclipse dates in NASA's two summary tables, and no others in the page's range. The table now holds every series from solar 28 and lunar 25 to 180, worked out from those dates, and the search for a series outside it is gone: it used the same eclipse search and was off in older series too. check/saros.js compares the first and last eclipse of all 309 series with check/saros-nasa.json. Between 1600 and 2399 the page's library reports three eclipses one saros before NASA's first (solar 1718-03-31 and 1787-07-14, lunar 1640-11-28), which get a note in place of a member number, and one after NASA's last (lunar 1864-04-22, series 100), which still shows as member 80 of 79.
+<!-- SECTION:NOTES:END -->

@@ -15,6 +15,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - When a saved chart has moved because of these old clocks, the page says so once and gives the size of the change. Your birth time stays as you typed it.
 - A public export of a birth before standard time gives the moment to the minute, because the seconds would tell the longitude of the birthplace. In public mode the 3D views no longer show the universal or sidereal time of the birth, and the table of paran latitudes no longer shows how far each one is from the birth latitude.
 - Public mode also hides sunrise and sunset, and the times that follow from them, because they tell where a place is: in Panchanga, in Timing (The sky, Planetary hours and the night hours of Muhurta), in the note on the Bhava lagna, and in the list of crossings under the Zenith dome. The rulers of the hours stay.
+- Fixed: the member number of an eclipse in its Saros series was one off in 16 of the 139 series with an eclipse between 1600 and 2400. The solar eclipse of 2 October 2024 is member 17 of Saros 144, not 18. The numbers now come from the first eclipse of each series in NASA's catalogues.
 - Fixed: planetary hours could name the ruler of the wrong day when the time zone was not that of the birthplace, as in a public file.
 - New page for contributors: where a new tool goes (`WHERE-THINGS-GO.md`).
 

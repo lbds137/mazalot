@@ -98,7 +98,7 @@ jobs:
     - name: Engine accuracy against the Swiss Ephemeris reference set
       run: node natal-orrery/check/cmp.js
 
-    - name: Saros numbers (published eclipses, and the table against a search)
+    - name: Saros numbers (against the first and last eclipse of each series in NASA's catalogues)
       run: node natal-orrery/check/saros.js
 
     - name: Galactic points, planet nodes, aspect figures and yoni koota

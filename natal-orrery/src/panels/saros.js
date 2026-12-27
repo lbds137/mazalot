@@ -5,14 +5,13 @@
 const SAROS_REF = { sol: { date: Date.UTC(2024, 3, 8, 18, 17), n: 139 }, lun: { date: Date.UTC(2022, 10, 8, 10, 59), n: 136 } };
 const SYNODIC = 29.530588853 * 864e5, SAROS_MS = 223 * SYNODIC;
 const SAROS_INV = (() => { for (let k = 1; k < 223; k++) if ((358 * k) % 223 === 1) return k; return 0; })();
-// Where each series starts, so that a member number needs no eclipse search: with dn lunations since the reference eclipse,
-// member = floor(dn / 223) - start. One number per series, from series `from` on. It holds every series with an eclipse in
-// 1600 to 2399, found by searching back through the series; check/saros.js repeats that search in CI, but only for 1800 to 2100.
+// Where each series starts: with dn lunations since the reference eclipse, member = floor(dn / 223) - start. One number per
+// series, from series `from` on, worked out from the first-eclipse dates in NASA's Saros catalogues (check/saros-nasa.json), not
+// from an eclipse search: the page's library takes some near misses at the ends of a series for eclipses, and misses a real one.
 const SAROS_START = {
-  sol: { from: 102, q: [-93, -92, -88, -86, -88, -84, -83, -91, -89, -83, -84, -81, -78, -76, -73, -70, -69, -67, -62, -61, -59, -54, -56, -55, -48, -59, -59, -53, -53, -51, -47, -46, -45, -40, -38, -37, -32, -30, -30, -24, -24, -25, -18, -23, -28, -24, -22, -21, -18, -15, -15, -10, -7, -7, -2, 0, 1, 5, 7, 7, 11, 13, 3, 5, 10, 8, 11, 16, 16, 19] },
-  lun: { from: 95, q: [-95, -90, -90, -89, -83, -90, -94, -88, -87, -88, -82, -81, -80, -75, -73, -72, -68, -66, -64, -60, -58, -59, -53, -52, -62, -59, -56, -57, -53, -50, -49, -46, -43, -41, -39, -35, -35, -31, -27, -28, -24, -20, -27, -30, -23, -26, -24, -19, -18, -17, -12, -11, -9, -4, -4, -2, 3, 3, 5, 10, 9, 1, 14, 6, 5, 11, 12, 13, 18] }
+  sol: { from: 28, q: [-220, -218, -227, -214, -222, -224, -220, -217, -217, -213, -210, -209, -205, -202, -201, -198, -194, -193, -190, -186, -188, -183, -180, -192, -190, -185, -185, -183, -179, -178, -176, -171, -170, -168, -163, -163, -160, -155, -156, -153, -148, -154, -159, -152, -154, -152, -148, -147, -146, -140, -139, -138, -132, -132, -130, -125, -124, -123, -118, -118, -127, -113, -121, -123, -118, -115, -115, -111, -109, -107, -103, -101, -99, -96, -93, -92, -88, -86, -88, -83, -83, -91, -88, -84, -84, -81, -78, -77, -73, -70, -69, -67, -62, -61, -59, -54, -56, -55, -48, -59, -59, -53, -53, -51, -47, -46, -45, -40, -38, -37, -32, -30, -30, -24, -24, -24, -17, -23, -28, -24, -22, -21, -18, -15, -14, -10, -7, -7, -2, 0, 1, 5, 7, 7, 11, 13, 3, 5, 10, 8, 11, 16, 16, 19, 23, 24, 27, 30, 31, 34, 38, 38, 39] },
+  lun: { from: 25, q: [-227, -220, -220, -219, -214, -214, -212, -206, -206, -203, -199, -198, -196, -191, -190, -190, -184, -184, -195, -180, -189, -189, -184, -182, -181, -177, -175, -173, -169, -166, -166, -161, -159, -159, -153, -153, -157, -148, -154, -157, -154, -151, -150, -147, -143, -142, -140, -135, -135, -132, -128, -128, -124, -121, -121, -119, -115, -125, -125, -119, -119, -118, -112, -112, -110, -105, -104, -102, -98, -96, -94, -90, -89, -90, -83, -89, -94, -88, -87, -87, -82, -81, -80, -75, -73, -72, -68, -66, -64, -60, -58, -59, -53, -52, -62, -58, -56, -57, -53, -50, -49, -46, -43, -41, -39, -35, -35, -31, -27, -28, -24, -20, -27, -29, -22, -25, -24, -19, -18, -17, -12, -11, -9, -4, -4, -2, 3, 3, 5, 10, 9, 1, 14, 6, 5, 11, 12, 13, 18, 19, 20, 25, 27, 28, 32, 34, 35, 39, 41, 33, 41, 39, 36, 40, 43, 43] }
 };
-const SAROS_FOUND = {};
 let SAROS_NEXT = {};
 // the eclipse of the given kind (solar or lunar) whose peak is within 3 days of t, or null
 function sarosNear(sol, t) {
@@ -20,25 +19,17 @@ function sarosNear(sol, t) {
   const e = sol ? A.SearchGlobalSolarEclipse(from) : A.SearchLunarEclipse(from);
   return e && Math.abs(e.peak.date.getTime() - t) < 3 * 864e5 ? { kind: e.kind, date: e.peak.date } : null;
 }
-// The member number by search, for a series outside the table: 1 + the number of earlier eclipses of the series. A series is
-// unbroken, so "an eclipse k saros back" holds for k = 0..n and fails beyond, and bisection finds n in about 7 searches.
-function sarosMemberBySearch(sol, t) {
-  let lo = 0, hi = 90;
-  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (sarosNear(sol, t - mid * SAROS_MS)) lo = mid; else hi = mid - 1; }
-  return 1 + lo;
-}
 // The series an eclipse belongs to: { kind, dn, series }, dn being the lunations since the reference eclipse
 function sarosSeries(x) {
   const kind = x.sol ? 'sol' : 'lun', ref = SAROS_REF[kind], dn = Math.round((x.date.getTime() - ref.date) / SYNODIC);
   let a = (((dn % 223) * SAROS_INV) % 223 + 223) % 223; if (a > 111) a -= 223;
   return { kind, dn, series: ref.n + a };
 }
-// series number and member number; a series outside the table is searched for once, then its start is kept in SAROS_FOUND
+// series number and member number. The member is undefined for a series outside the table (none with an eclipse from the year 1 to
+// 3000), and below 1 for an eclipse that the page's library reports before the first one NASA lists.
 function sarosOf(x) {
-  const { kind, dn, series } = sarosSeries(x), turn = Math.floor(dn / 223), k = kind + series;
-  let start = SAROS_START[kind].q[series - SAROS_START[kind].from];
-  if (start === undefined) start = k in SAROS_FOUND ? SAROS_FOUND[k] : (SAROS_FOUND[k] = turn - sarosMemberBySearch(x.sol, x.date.getTime()));
-  return { series, member: turn - start };
+  const { kind, dn, series } = sarosSeries(x), start = SAROS_START[kind].q[series - SAROS_START[kind].from];
+  return { series, member: start === undefined ? undefined : Math.floor(dn / 223) - start };
 }
 // the next eclipse of the series, or null: taken from `list` (eclipses already found) when it is there, else searched for
 function sarosNext(x, list) {
@@ -57,6 +48,6 @@ function prenatalSeries() {
 }
 function sarosCell(x, tz, self, list) {
   const s = sarosOf(x), next = sarosNext(x, list), ps = prenatalSeries(), ret = !self && ps[x.sol ? 'sol' : 'lun'] === s.series;
-  return `Saros ${s.series}, member ${s.member}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${next ? fdate(next.date, tz) + ' (' + (EC_KIND[next.kind] || next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
+  return `Saros ${s.series}${s.member === undefined ? '' : s.member < 1 ? ', too faint for NASA\'s list, which starts one eclipse later' : `, member ${s.member}`}${ret ? ` <span class="pill s">prenatal series</span>` : ''}<br><span class="tiny muted">next: ${next ? fdate(next.date, tz) + ' (' + (EC_KIND[next.kind] || next.kind).toLowerCase() + ')' : 'series has ended'}</span>`;
 }
 function sarosReturns(x) { const ps = prenatalSeries(); return ps[x.sol ? 'sol' : 'lun'] === sarosSeries(x).series; }
