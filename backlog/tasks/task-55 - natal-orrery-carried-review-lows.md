@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-26T22:40:53Z'
+updated_date: '2026-12-27T14:20:01Z'
 labels:
   - review-lows
   - natal-orrery
@@ -40,4 +40,6 @@ Two items depend on how the wheel is laid out, so they wait for the layout decis
 2026-12-26 EST (PR #175): shipped the third code-only review-lows batch and closed PR #75 round 1(a) — PR #174 round-1 lows (3D speed test synced on `#dt` update edges before pausing with lower bound tightened to `> 0.3`, narrow-canvas `120px` caption test asserting a split-only date fragment and absence of the unsplit date in `browser/behaviour.spec.mjs`; single-word overflow comment on `wrap()` in `src/app/03-wheel-diamond-3d.js`; parenthesised `('wholeSid' in g) !== ('natalAy' in g)` in `browser/inside.spec.mjs`); PR #75 round 1(a) lazy cached `PRENATAL.ecl` getter in `deepSkyNatal()` (`src/app/deep-sky.js`) with Playwright coverage in `browser/inside.spec.mjs` plus `{ fast: true }` on the Timing "The sky" `E.chart()` call (`src/panels/inspector-positions-threads-timing.js`). Measured the other three `E.chart()` items on the Deck (`galactic` 0.009 ms warm / 1.4 ms cold and also used by `tally.js` with `S.galactic` off; `planetNodes` 0.013 ms warm / 0.5 ms cold; `interpPerigee` 0.174 ms warm / 2.5 ms cold, already skipped in `opts.fast` — vs `prenatalEclipses` 17.7 ms warm / 66.8 ms cold) and kept them eager.
 
 2026-12-27 EST: measured the three design items in the browser and shipped what did not depend on the layout: `tree-of-life.js` halo now uses the box colour (`--panel2`), Hebrew names are 13px (the old `font-size` attributes were overridden by `.jysvg text`), `kb-hint` is `hidden` (Chromium still gives the rows its text as their description; Firefox and Safari not run), PR #175 round-1 lows (poll intervals, getter comment), and PR #177 lows (`make-card.mjs` prints the new address ending, README wording).
+
+Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Karaka sub-period sequence by hand for a karaka in the lagna, e.g. { asc: 5, saturn: 5, mars: 7 }. (2) Same file: say where the 40 in 'Karaka rows tried' comes from. (3) browser/inside.spec.mjs, the dasha label test: read the 'About the source' paragraph from the page instead of by a list of words. (4) Optional: a Kalachakra check for a Moon in Revati at the level of the first period.
 <!-- SECTION:NOTES:END -->
