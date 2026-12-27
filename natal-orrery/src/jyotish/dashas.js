@@ -68,6 +68,7 @@ const DX_YEAR = {
 const DX_NODES = 'Rahu counts as exalted in both Taurus and Gemini, and the two nodes are left out as lords when the sight and parity of two signs are weighed. Rao\'s book does otherwise.', DX_PORT = 'Rule known only from the program it was ported from, PyJHora. No text that gives it was found, which does not prove there is none.';
 const DX_NOTE = {
   narayana: DX_NODES, lagnakendradi: DX_NODES, yogardha: DX_NODES, padanadhamsa: DX_NODES,
+  shashtihayani: 'Parashara counts 28 stars here, with Abhijit under Saturn, so Uttara Ashadha belongs to Venus. The page counts 27, as PyJHora does, and gives Uttara Ashadha to Saturn.',
   sudasa: 'Each group of four starts from its strongest sign, as in PyJHora. Rao\'s book starts from the sign of the Shri lagna itself, so its dates differ.',
   shoola: 'This is the nine-year form, as in Rao\'s book. The Shula dasha of Parashara, with 7, 8 and 9 years, is called Niryana Shoola here.',
   niryana: 'The second round, after the first 96 years, is the program\'s addition. Neither Parashara nor Rao gives it.',

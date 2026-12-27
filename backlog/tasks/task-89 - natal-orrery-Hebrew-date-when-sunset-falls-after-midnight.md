@@ -1,9 +1,10 @@
 ---
 id: TASK-89
 title: 'natal-orrery: Hebrew date when sunset falls after midnight'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T18:31:30Z'
+updated_date: '2026-12-27T20:31:41Z'
 labels:
   - natal-orrery
   - accuracy
@@ -22,5 +23,11 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A made-up birth between midnight and a later sunset keeps the Hebrew day that began at the sunset before
+- [x] #1 A made-up birth between midnight and a later sunset keeps the Hebrew day that began at the sunset before
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Fairbanks, 21 June 2001 at 00:20 keeps 29 Sivan; 01:30 gives 30 Sivan.
+<!-- SECTION:NOTES:END -->

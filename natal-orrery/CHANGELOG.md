@@ -25,6 +25,9 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - The birth form has a note for places that kept the Old Style (Julian) calendar into the 19th and 20th centuries, such as Russia until 1918 and Greece until 1923. It gives the date to enter if yours comes from such a record.
 - Fixed: for a birth around 1 January, the solar return and the Vedic year chart could be those of the year next to the one named. Each now belongs to its birthday.
 - Chara dasha: of the two lords of Scorpio and of Aquarius, one that stands in the sign itself now gives way to the other, as Parashara has it. One of these two signs can have another length than before, and the periods after it then move, by several years in some charts.
+- Fixed: Shadbala counted the lords of the year and of the month from the start of the Kali age, not from the creation as the Surya Siddhanta has it. The 15 and 30 virupas now go to other planets, so every Shadbala total can change a little.
+- Shadbala says why the Moon's paksha strength jumps at the full Moon, and that ayana strength leaves out a planet's latitude. Shashtihayani says that Parashara counts 28 stars where the page counts 27.
+- Fixed: in a northern summer, a birth past midnight but before a late sunset was given the next Hebrew day.
 - New page for contributors: where a new tool goes (`WHERE-THINGS-GO.md`).
 
 ## 1.18.0
