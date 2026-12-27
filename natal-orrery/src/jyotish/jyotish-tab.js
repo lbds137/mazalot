@@ -155,7 +155,7 @@ function ashtakaPane() {
   h += `<h4>Each planet's points (bhinnashtakavarga)</h4>` + table(['Planet', ...SIGNS.map(s => s.slice(0, 3)), 'Total', 'Where it sits', 'Transit now'], rows);
   h += `<p class="tiny">Underlined: the sign the planet sits in at birth. "Transit now" is the planet's own points in the sign it is passing through on ${fdate(S.date)}: 4 or more makes the transit easier, 3 or fewer harder.</p>`;
   if (tu()) h += '<p class="note">Birth time unknown: the rising sign\'s points are left out, so the totals are lower than the usual 337.</p>';
-  h += GUESS_S('ashtaka', 'Parashara\'s tables (Brihat Parashara Hora Shastra), with no reductions (no trikona or ekadhipatya shodhana). Signs are sidereal (Lahiri).');
+  h += GUESS_S('ashtaka', 'Parashara\'s tables (Brihat Parashara Hora Shastra), with no reductions (no trikona or ekadhipatya shodhana). They are the tables commonly taught; the text itself differs in a few cells. Signs are sidereal (Lahiri).');
   return box('Ashtakavarga', h);
 }
 

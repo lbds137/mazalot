@@ -52,7 +52,7 @@ const DR = (() => {
       const L = [['moon', 1], ['mars', 2], ['mercury', 9], ['venus', 20], ['jupiter', 18], ['sun', 20], ['saturn', 50], ['asc', 12]], W = [1 / 2, 1, 1, 1 / 4, 1 / 3, 1, 1 / 7, 1 / 4, 1 / 3, 1, 1, 1], R = L.map(z => z[0]);
       return { md: L.map(([g, y]) => ({ g, y })), sub: q => [9, 6, 3, 0, 10, 7, 4, 1, 8, 11, 5, 2].flatMap(o => R.slice(0, 7).reverse().filter(g => g !== q.g && m12(at(P, g) - at(P, q.g)) === o).map(g => ({ g, w: W[o] }))) };
     },
-    karaka: (P, x) => { const L = at(P, 'asc'), md = x.kar.map(g => ({ g, y: m12(at(P, g) - L) })); const run = md.filter(q => q.y); if (!run.length) return { why: 'Every karaka stands in the lagna itself, so none of them is given any years.' }; return { by: run[0].g, md: run, sub: q => turn(md, (x.kar.indexOf(q.g) + 1) % x.kar.length).filter(z => z.y).map(z => ({ g: z.g, w: z.y })) }; },
+    karaka: (P, x) => { const L = at(P, 'asc'), md = x.kar.map(g => ({ g, y: m12(at(P, g) - L) || 12 })); return { by: md[0].g, md, sub: q => turn(md, (x.kar.indexOf(q.g) + 1) % x.kar.length).map(z => ({ g: z.g, w: z.y })) }; },
     atmakendradi: (P, x) => {
       const a = at(P, x.ak), seed = signTier(P, a, m12(a + 6)), rank = N12.slice().sort((p, q) => signTier(P, p, q) === p ? -1 : 1);
       const L = KEN.flatMap(k => rank.filter(s => k.includes(m12(s - seed))).flatMap(s => byStrength(P, G9.filter(g => at(P, g) === s)))).filter(g => g !== 'snode_true');
