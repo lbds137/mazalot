@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.18.0
 
 - Sidereal places are free of nutation, the small nodding of the Earth's axis. They were up to 33″ off, so the Vedic year chart started 5 minutes off in the middle case and up to 14, and about one year chart in twenty had the wrong rising sign; the example chart's 2026 year now has Aries rising, not Pisces. Vimshottari dates can move by up to a few days. The mean node, mean Lilith and the fixed stars now include nutation in the tropical zodiac, as the planets already did.
 - Varshaphal: a planet in a neutral's place no longer scores below one in an enemy's. Friend, neutral and enemy now count three quarters, half and a quarter of the full part throughout, after M. S. Mehta, so the lord of the year can change.
