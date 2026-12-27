@@ -246,27 +246,25 @@ def patch_rise_set(monkeypatch, rises, sets):
         return (0, [nxt])
 
     monkeypatch.setattr(E.swe, "rise_trans", fake_rise_trans)
-    monkeypatch.setattr(E.swe, "day_of_week", lambda jd: 0)  # Monday -> Moon
     monkeypatch.setattr(E, "position", lambda jd, body: (0.0, 0.0))
 
 
-RISES = [99.25, 100.25, 101.25]
-SETS = [99.58, 100.58]
+MONDAY = E.julday((2000, 1, 3, 0.0))
+RISES = [MONDAY - 0.75, MONDAY + 0.25, MONDAY + 1.25]
+SETS = [MONDAY - 0.42, MONDAY + 0.58]
 
 
 def test_hora_daytime(monkeypatch):
     patch_rise_set(monkeypatch, RISES, SETS)
-    monkeypatch.setattr(E.swe, "julday", lambda *ut: 100.3)
-    # 100.3 is 0.05 days past a 0.33-day daylight: the 1st planetary hour.
+    # 07:12 is 0.05 days into a 0.33-day daylight: the 2nd planetary hour.
     # Monday (Moon) + 1 hour down the Chaldean row = Saturn.
-    assert E.hora(CHART, (2000, 1, 1, 12.0)) == ("Moon", "Saturn")
+    assert E.hora(CHART, (2000, 1, 3, 7.2)) == ("Moon", "Saturn")
 
 
 def test_hora_nighttime(monkeypatch):
     patch_rise_set(monkeypatch, RISES, SETS)
-    monkeypatch.setattr(E.swe, "julday", lambda *ut: 101.0)
-    # 101.0 is 0.42 days past sunset, in a 0.667-day night: hour 12+7=19, Monday+19 -> Venus.
-    assert E.hora(CHART, (2000, 1, 1, 12.0)) == ("Moon", "Venus")
+    # Midnight is 0.42 days past sunset, in a 0.67-day night: hour 12+7=19, Monday+19 -> Venus.
+    assert E.hora(CHART, (2000, 1, 4, 0.0)) == ("Moon", "Venus")
 
 
 def test_ingresses_wraps_exact_360_sid(monkeypatch):

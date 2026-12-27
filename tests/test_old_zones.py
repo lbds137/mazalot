@@ -2,6 +2,8 @@
 zdump prints for each zone compiled from the file backzone of tz 2026f, not what old-zones.json holds. A second
 name, such as Iceland, goes by the zone in backzone's own Link line. Made-up dates."""
 
+import copy
+import pickle
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -54,6 +56,24 @@ def test_the_name_of_the_clock():
     assert datetime(2024, 7, 1, tzinfo=stockholm).tzname() == "CEST"
     assert datetime(1950, 7, 1, tzinfo=E.zone_of("Atlantic/Reykjavik")).tzname() == "+00:00"
     assert datetime(1930, 6, 1, tzinfo=E.zone_of("Europe/Amsterdam")).tzname() == "+01:19:32"
+
+
+def test_summer_time_is_known_only_after_the_table():
+    stockholm = E.zone_of("Europe/Stockholm")
+    assert datetime(1943, 7, 1, tzinfo=stockholm).dst() is None
+    assert datetime(2024, 7, 1, tzinfo=stockholm).dst() == timedelta(hours=1)
+
+
+def test_a_zone_can_be_copied():
+    t = datetime(1943, 7, 1, 12, tzinfo=E.zone_of("Europe/Stockholm"))
+    for again in (pickle.loads(pickle.dumps(t)), copy.deepcopy(t)):
+        assert again == t and again.tzinfo is t.tzinfo
+
+
+def test_the_case_of_a_name_does_not_matter_where_zoneinfo_takes_it(monkeypatch):
+    exact = E.ZoneInfo
+    monkeypatch.setattr(E, "ZoneInfo", lambda key: exact("Europe/Stockholm" if key == "europe/stockholm" else key))
+    assert E.zone_of("europe/stockholm") is E.zone_of("Europe/Stockholm")
 
 
 def test_every_history_joins_the_zone_data_of_python():

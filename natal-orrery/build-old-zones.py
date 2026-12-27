@@ -11,6 +11,7 @@ moment from which the two agree again.
 The file holds {"tz": release, "zones": {name: index into "old"}, "old": [[end, first offset, time, offset, time, offset, ...]]}.
 Times are Unix seconds, offsets are seconds east of Greenwich, and each offset holds from its time on. From `end` on the
 zone data of the browser or of Python is right. The page (src/app/time.js) and engine.py both read this file."""
+import hashlib
 import io
 import json
 import os
@@ -24,6 +25,7 @@ import urllib.request
 
 RELEASE = '2026f'
 URL = f'https://data.iana.org/time-zones/releases/tzdata{RELEASE}.tar.gz'
+SHA256 = '01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d'  # of that file; change it with RELEASE
 FILES = ('africa', 'antarctica', 'asia', 'australasia', 'europe', 'northamerica', 'southamerica', 'etcetera', 'factory', 'backward')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', 'data', 'old-zones.json')
 START = -10**12  # stands for "always": zic opens some files with a transition far before any clock
@@ -98,7 +100,12 @@ def compile_zones(text, folder):
 
 
 def build():
-    with urllib.request.urlopen(URL) as answer, tarfile.open(fileobj=io.BytesIO(answer.read())) as tar:
+    with urllib.request.urlopen(URL) as answer:
+        packed = answer.read()
+    found = hashlib.sha256(packed).hexdigest()
+    if found != SHA256:
+        raise SystemExit(f'{URL} has the SHA-256 {found}, not the one in this script. For a new release, check its signature (.asc) and set SHA256.')
+    with tarfile.open(fileobj=io.BytesIO(packed)) as tar:
         text = {name: tar.extractfile(name).read().decode('utf-8') for name in (*FILES, 'backzone', 'zone.tab')}
     main = '\n'.join(text[name] for name in FILES)
     listed = {line.split('\t')[2] for line in text['zone.tab'].split('\n') if line and line[0] != '#'}

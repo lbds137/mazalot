@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T16:46:12Z'
+updated_date: '2026-12-27T17:36:56Z'
 labels:
   - review-lows
   - natal-orrery
@@ -48,4 +48,6 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 2026-12-27 EST, low notes from the second review of PR #186, still open, for TASK-67 (same files): (1) `libRow` in src/app/tools.js works out `findTurnsOn(e)` twice; (2) browser/library.spec.mjs pins the count of Alfonsine, Reading and Timing parts at 11, at least 11 would do; (3) a group name in the saved Library folds that no longer exists is never dropped (harmless).
 
 2026-12-27 EST: the four low notes from the review of PR #190 shipped with TASK-74: a FAIL line for damaged tables and the table names read from the page in `check/static.js`, tests of the packing in `check/build.js`, and the tables put in before the includes in `build.mjs`.
+
+2026-12-27 EST, low notes from the review of PR #192. Shipped with TASK-75: zone names in any case, copying and summer time of OldZone, the checksum of the tz download, the wider zone check and its README wording, the note on old-zones.json in docs/command-line.md. Still open: (1) a cache of Intl.DateTimeFormat per zone in `parts()` of src/app/time.js, for the next PR there (TASK-76); (2) a one-time note in the page when a saved chart reads differently because of the old zone history: a product decision, waiting for the owner.
 <!-- SECTION:NOTES:END -->

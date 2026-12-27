@@ -182,6 +182,28 @@ def test_hora_works_in_the_southern_winter_band():
     assert E.hora(c, (2026, 6, 21, 12.0)) == ("Sun", "Jupiter")
 
 
+@pytest.mark.parametrize("place, when, lat, lon, tz, rulers, weekday", [
+    # Wednesday noon in Tokyo: the Sun rose at 21h UT on Tuesday
+    ("Tokyo", "2021-03-10T03:00", 35.7, 139.7, "Asia/Tokyo", ("Mercury", "Venus"), 2),
+    # the same without a zone, or with the reports in another: the longitude gives the day
+    ("Tokyo, no zone", "2021-03-10T03:00", 35.7, 139.7, "UTC", ("Mercury", "Venus"), 2),
+    ("Tokyo, New York reports", "2021-03-10T03:00", 35.7, 139.7, "America/New_York", ("Mercury", "Venus"), 2),
+    # Wednesday 20:00 in Los Angeles, already Thursday in UT, and Thursday 03:00, before sunrise
+    ("Los Angeles", "2021-03-11T04:00", 34.0, -118.2, "America/Los_Angeles", ("Mercury", "Mercury"), 2),
+    ("Los Angeles, no zone", "2021-03-11T04:00", 34.0, -118.2, "UTC", ("Mercury", "Mercury"), 2),
+    ("Los Angeles, before sunrise", "2021-03-11T11:00", 34.0, -118.2, "America/Los_Angeles", ("Mercury", "Venus"), 3),
+    # midnight itself belongs to the new calendar day
+    ("Los Angeles, midnight", "2021-03-11T08:00", 34.0, -118.2, "America/Los_Angeles", ("Mercury", "Jupiter"), 3),
+    # Wednesday noon on Kiritimati, whose longitude is on the American side of the date line
+    ("Kiritimati", "2021-03-09T22:00", 1.9, -157.4, "Pacific/Kiritimati", ("Mercury", "Sun"), 2),
+])
+def test_the_planetary_day_is_the_weekday_of_the_place(place, when, lat, lon, tz, rulers, weekday):
+    """The expected rulers are those of the orrery page (planetaryHours in natal-orrery/src/chart/chart.js)."""
+    c = E.chart_from_args(place, when, lat, lon, "W", tz)
+    assert E.hora(c, c.birth_ut) == rulers
+    assert E.sky_data(c).civil_weekday == weekday
+
+
 def test_hora_rejects_southern_polar_night():
     """The pre-check formula is symmetric: -70 in June is deep southern winter and
     must reject the same way the northern December case does."""

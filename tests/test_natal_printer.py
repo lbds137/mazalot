@@ -67,3 +67,18 @@ def test_blank_note_still_reads_as_a_failure(tmp_path, monkeypatch, capsys, note
     assert "no answer here: the calculation failed without giving a reason. The calendar says" in out
     assert out.count("| no hour (see note) |") == 2
     assert "circumpolar" not in out
+
+
+@pytest.mark.parametrize("birth, said", [
+    ("2000-01-01T12:00", "(Saturday), in the planetary hour"),
+    ("2000-01-02T03:00", "(Saturday, though the calendar says Sunday), in the planetary hour"),   # before sunrise
+])
+def test_the_calendar_day_is_named_only_when_it_differs(tmp_path, monkeypatch, capsys, birth, said):
+    path = made_up_chart(tmp_path)
+    with open(path) as f:
+        text = f.read()
+    with open(path, "w") as f:
+        f.write(text.replace("2000-01-01T12:00", birth))
+    monkeypatch.setattr(sys, "argv", ["natal", "--chart", path])
+    natal.main()
+    assert said in capsys.readouterr().out

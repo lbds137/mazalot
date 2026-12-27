@@ -168,7 +168,7 @@ if (own) {
   check('the packed tables unpack to the text that zlib gives, and the page takes out each of them', names.length > 0 && names.join() === taken.join() && box.window.text(packed) === tablesText, names.join(', '));
 }
 // A time shown in a zone goes through inZone (app/time.js), which knows the history that browsers leave out. validZone only asks whether a name exists.
-{ const direct = [...page.matchAll(/timeZone: (?!'UTC')[^,}]+/g)].map(m => m[0]); check('no code hands a zone to Intl past inZone', direct.length === 1 && page.includes('function validZone(tz) { try { new Intl.DateTimeFormat(\'en-US\', { timeZone: tz })'), direct.join(' | ')); }
+{ const direct = [...page.matchAll(/timeZone:(?!\s*'UTC')[^,}]+/g)].map(m => m[0]); check('no code hands a zone to Intl past inZone', direct.length === 1 && page.includes('function validZone(tz) { try { new Intl.DateTimeFormat(\'en-US\', { timeZone: tz })'), direct.join(' | ')); }
 check('the built page keeps the land-outline and reference attribution comments',
   page.includes('Natural Earth 1:110m (public domain) via world-atlas 2.0.2 (ISC)') &&
   page.includes('PyJHora 5 (AGPL-3.0)') &&

@@ -94,7 +94,13 @@ class OldZone(tzinfo):
         return timedelta(seconds=self._offsets[i])
 
     def dst(self, dt):
-        return None
+        """What the ZoneInfo says from `end` on; None, for not known, before it."""
+        if dt is None or self._step(dt) < len(self._times):
+            return None
+        return self._zone.dst(dt.replace(tzinfo=self._zone))
+
+    def __reduce__(self):
+        return _old_zone, (self.key,)
 
     def tzname(self, dt):
         """The abbreviation from `end` on; the offset, such as +01:00, before it (the file has no names)."""
@@ -119,10 +125,15 @@ def _old_zone(key) -> OldZone:
     return OldZone(ZoneInfo(key), OLD_ZONES["old"][OLD_ZONES["zones"][key]])
 
 
+_OLD_NAMES = {name.lower(): name for name in OLD_ZONES["zones"]}
+
+
 def zone_of(key) -> tzinfo:
-    """The time zone named `key`, with its history before 1970. Raises what ZoneInfo raises."""
+    """The time zone named `key`, with its history before 1970. Raises what ZoneInfo raises.
+    Where the file system ignores case, ZoneInfo takes europe/stockholm too, so the table does as well."""
     zone = ZoneInfo(key)
-    return _old_zone(key) if key in OLD_ZONES["zones"] else zone
+    old = _OLD_NAMES.get(key.lower())
+    return _old_zone(old) if old else zone
 
 
 def _true_obliquity(jd) -> float:
@@ -233,7 +244,7 @@ SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Ma
 # observed minima stay within -0.24/+0.15 d of it over 236 years). The eclipse lasts about 10 hours.
 ALGOL_EPOCH, ALGOL_PERIOD = 2445641.5135, 2.86730431
 CHALDEAN = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"]
-DAY_RULERS = ["Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun"]  # swe.day_of_week: 0 = Monday
+DAY_RULERS = ["Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Sun"]  # by weekday(): 0 = Monday
 KARAKAS = ["Atmakaraka (soul)", "Amatyakaraka (career)", "Bhratrikaraka (allies, teachers)",
            "Matrikaraka (mother)", "Putrakaraka (children, students)", "Gnatikaraka (rivals)",
            "Darakaraka (partner)"]
@@ -1186,12 +1197,27 @@ def hora(chart, ut) -> tuple:
         raise ChartError(f"Swiss Ephemeris returned an implausible sunrise or sunset at "
                          f"latitude {chart.lat} on this date; the planetary hour has no "
                          f"answer here.")
-    day = DAY_RULERS[swe.day_of_week(rise)]
+    day = DAY_RULERS[_weekday_at(chart, dt_of(rise, timezone.utc))]
     if jd < sset:
         n = int((jd - rise) / ((sset - rise) / 12))
     else:
         n = 12 + int((jd - sset) / ((nxt - sset) / 12))
     return day, CHALDEAN[(CHALDEAN.index(day) + n) % 7]
+
+
+def _weekday_at(chart, t) -> int:
+    """The weekday (0 = Monday) of the aware datetime `t` at the chart's place.
+
+    chart.tz is the zone of the reports: UTC when none was given, or another city's. So its
+    clock counts only when it is within 4 hours of the Sun's time at the chart's longitude
+    (western China, on Beijing time, is about 3 off). Otherwise local mean time gives the day.
+    The difference is taken round the clock, because Kiritimati keeps UTC+14 at 157° west."""
+    here = t.astimezone(chart.tzinfo)
+    mean = timedelta(hours=chart.lon / 15)
+    gap = (here.utcoffset() - mean).total_seconds() / 3600
+    if abs((gap + 12) % 24 - 12) > 4:
+        here = t.astimezone(timezone(mean))
+    return here.weekday()
 
 
 def _rise_event(chart, start, kind) -> float:
@@ -1297,7 +1323,7 @@ class SkyData(NamedTuple):
     algol_bright: bool
     day_ruler: str | None        # None when the birth is circumpolar on its date
     hour_ruler: str | None
-    civil_weekday: int           # Python weekday() of the chart's local calendar date
+    civil_weekday: int           # 0 = Monday; the calendar day at the place, which starts at midnight
     venus_elong: float           # signed; + = east of the Sun
     venus_superior: bool
     venus_conj_jd: float
@@ -1322,7 +1348,7 @@ def sky_data(chart) -> SkyData:
                     key=lambda t: t[1])
     day, hour, note = _rulers(chart, chart.birth_ut)   # note set only when hora failed non-circumpolarly
     utc = datetime(*chart.birth_ut[:3], tzinfo=timezone.utc) + timedelta(hours=chart.birth_ut[3])
-    civil = utc.astimezone(chart.tzinfo).weekday()  # the date on the chart's local clock
+    civil = _weekday_at(chart, utc)   # from birth_ut, because a Julian day can round midnight into the day before
     sun, venus = trop["Sun"], trop["Venus"]
     elong = (venus[0] - sun[0] + 180) % 360 - 180
 

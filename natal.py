@@ -211,9 +211,11 @@ def main():
               f"(circumpolar), so the planetary day and hour have no answer; the calendar "
               f"says {weekdays[sd.civil_weekday]}.")
     else:
+        planetary = E.DAY_RULERS.index(sd.day_ruler)
+        calendar = "" if planetary == sd.civil_weekday else f", though the calendar says {weekdays[sd.civil_weekday]}"
         print(f"- **Day and hour:** the planetary day runs from sunrise, so the birth falls on the day of the "
-              f"**{sd.day_ruler}** ({weekdays[E.DAY_RULERS.index(sd.day_ruler)]}, though the calendar says "
-              f"{weekdays[sd.civil_weekday]}), in the planetary hour of **{sd.hour_ruler}**.")
+              f"**{sd.day_ruler}** ({weekdays[planetary]}{calendar}), in the planetary hour of "
+              f"**{sd.hour_ruler}**.")
     print(f"- **Venus** {abs(sd.venus_elong):.1f}° {'east' if sd.venus_elong > 0 else 'west'} of the Sun, an "
           f"{'evening' if sd.venus_elong > 0 else 'morning'} star, {sd.venus_days_since_conj:.0f} days after her "
           f"{'superior (behind the Sun)' if sd.venus_superior else 'inferior (between Earth and Sun)'} conjunction "

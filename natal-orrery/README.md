@@ -121,7 +121,7 @@ Edit the tables in their own `.js` files. When one has changed, the build packs 
 | `src/western/` | The Western tab: `west-core.js` holds the rules with no page state (dignities, condition, date search, bounds, decennials, perfection, star phases, the 249 sub-lords), and one file per group of panels. |
 | `src/world/` | The World tab and the outer-ring switcher: BaZi and Nayin, Tibetan elements, Maya Tzolk'in, the manazil table, Dendera decans, MUL.APIN paths, the 28 Xiu, the seven gates. |
 
-The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file. `app/time.js` must stay free of page globals (`S`, `PLACES` and the like): `check/tz.js` loads it on its own, with the OLD_ZONES table. Show a time in a zone through its `inZone` or `parts`, never with a zone name given straight to `Intl`: `check/static.js` fails otherwise.
+The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build joins them, in the order listed in `src/index.html`, into one function scope, so they share names. Keep that order when adding a file. `app/time.js` must stay free of page globals (`S`, `PLACES` and the like): `check/tz.js` loads it on its own, with the OLD_ZONES table. Show a time in a zone through its `inZone` or `parts`, never with a zone name given straight to `Intl`: `check/static.js` fails on a new `timeZone: name`, but does not see the short form `{ timeZone }`.
 
 `check/static.js` checks the built page (keyboard access and other rules); `check/lens.mjs src` checks that the Shakta tables are read only through `lensDeity()`.
 
