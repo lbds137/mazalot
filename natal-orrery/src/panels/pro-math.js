@@ -174,7 +174,7 @@ const LOT_DEF = [
   ['Friends', 'moon', 'mercury', false, 'al-Biruni'], ['Exaltation', 'sun', '@19', 'moon@33', 'Dorotheus'], ['Death', 'moon', 'C8', false, 'al-Biruni (cast from Saturn)']
 ];
 function lotsCompute() {
-  const asc = NAT.asc.trop, day = E.norm(asc - NAT.sun.trop) < 180, v = {}, cusps = natalChart.cusps;
+  const asc = NAT.asc.trop, day = dayBirth(), v = {}, cusps = natalChart.cusps;
   const val = k => k === 'Fortune' || k === 'Spirit' ? v[k] : k === 'C8' ? cusps[7] : k.startsWith('@') ? +k.slice(1) : NAT[k].trop;
   const out = [];
   for (const [name, A, B, rev, src] of LOT_DEF) {

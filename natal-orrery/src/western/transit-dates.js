@@ -4,7 +4,7 @@ const WXT_KIND = { transit: 'transit', prog: 'progressed', arc: 'solar arc', sky
 const wxProgDate = t => new Date(BIRTH.date.getTime() + (t - BIRTH.date.getTime()) / E.YEAR); // a day for a year
 function wxProgLon(id, t, sid) {
   if (!['asc', 'mc'].includes(id)) return lonAt(ID_NAME[id], wxProgDate(t), sid);
-  const mc = E.norm(NAT.mc.trop + lonAt('Sun', wxProgDate(t)) - NAT.sun.trop), l = id === 'mc' ? mc : E.risingPoint(WC.ra(mc, wxEps()) + 90, BIRTH.lat, wxEps());
+  const mc = E.norm(NAT.mc.trop + lonAt('Sun', wxProgDate(t)) - NAT.sun.trop), l = id === 'mc' ? mc : E.ascendant(WC.ra(mc, wxEps()), BIRTH.lat, mc, wxEps() * Math.PI / 180);
   return sid ? E.norm(l - E.lahiri(E.time(wxProgDate(t)))) : l;
 }
 function wxDates() {

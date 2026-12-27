@@ -14,7 +14,7 @@ wxAdd('wxdign', 'Dignities', () => {
   return box('Dignities', h);
 });
 wxAdd('wxcond', 'Condition', () => {
-  const V = jyMemo('wxspeed', '', () => Object.fromEntries(WC.G7.map(g => [g, natalChart.pts[ID_NAME[g]].speed]))), P = wxP(), C = WC.condition(P, V, tu() ? null : NAT.asc.trop), day = tu() ? null : wxDay();
+  const V = jyMemo('wxspeed', '', () => Object.fromEntries(WC.G7.map(g => [g, natalChart.pts[ID_NAME[g]].speed]))), P = wxP(), C = WC.condition(P, V, tu() ? null : NAT.asc.trop, natalChart.mcBelow), day = tu() ? null : wxDay();
   let h = `<p class="lead">Beside its sign, a planet is helped or held back by the time of day, by the Sun\'s light, by its own pace, and by the company it keeps.</p>`; if (!tu()) h += `<p>This is a <strong>${day ? 'day' : 'night'}</strong> chart. ${day ? 'The Sun, Jupiter and Saturn are at home; Jupiter helps most and Mars is the harder of the two malefics.' : 'The Moon, Venus and Mars are at home; Venus helps most and Saturn is the harder of the two malefics.'}</p>`;
   const li = L => L.map(x => `${wxName(x.g)}, ${x.n} <span class="tiny">${x.orb != null ? dm(x.orb) + ' off' : esc(x.how)}</span>`).join('<br>');
   h += table(MOB() ? ['Planet', 'State and company'] : ['Planet', 'Its state', 'Company'], WC.G7.map(g => {

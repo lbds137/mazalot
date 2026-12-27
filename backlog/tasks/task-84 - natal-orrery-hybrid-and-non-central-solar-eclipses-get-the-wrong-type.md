@@ -25,7 +25,7 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 Solar types agree with Swiss Ephemeris for every year the page offers, 1800-1899 included
+- [x] #1 Solar and lunar types agree with NASA's catalogues for every year the page offers, 1800-1899 included
 - [x] #2 A test holds the types to values from outside the page's library
 - [x] #3 The note names the rule for the size of the Earth's shadow
 <!-- AC:END -->

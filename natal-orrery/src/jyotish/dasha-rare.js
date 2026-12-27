@@ -59,8 +59,8 @@ const DR = (() => {
       const y = g => { const s = at(P, g); return Math.max(...OWN[g].map(o => { if (o === s) return 12; const c = (evenFooted(s) ? m12(s - o) : m12(o - s)) + (DIG[g][s] === 4 ? 1 : DIG[g][s] === 0 ? -1 : 0); return c > 0 ? c : 12; })); };
       const md = L.map(g => ({ g, y: y(g) })); return { seed, by: x.ak, md, sub: () => md.map(z => ({ g: z.g, w: z.y })) };
     },
-    kaala: P => {
-      const d = n360(P.asc - P.sun), [kind, f] = d >= 330 || d < 30 ? ['dawn', n360(d + 30) / 60] : d < 150 ? ['day', (d - 30) / 120] : d < 210 ? ['dusk', (d - 150) / 60] : ['night', (d - 210) / 120];
+    kaala: (P, x) => {
+      const d = n360(x && x.mcBelow ? P.sun - P.asc : P.asc - P.sun), [kind, f] = d >= 330 || d < 30 ? ['dawn', n360(d + 30) / 60] : d < 150 ? ['day', (d - 30) / 120] : d < 210 ? ['dusk', (d - 150) / 60] : ['night', (d - 210) / 120];
       const two = u => [f, 1 - f].flatMap((p, c) => G9.map((g, i) => ({ g, y: u * p * (i + 1) / 45, cyc: c }))); return { kind, md: two(120), sub: () => two(1).map(z => ({ g: z.g, w: z.y })) };
     },
     buddhigati: P => {

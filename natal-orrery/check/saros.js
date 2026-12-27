@@ -1,7 +1,7 @@
 // Saros numbers of src/panels/saros.js against NASA's Saros catalogues (saros-nasa.json: the number of eclipses and the first and
 // last eclipse of each series), three published eclipses, and the next eclipse of a series. Plain node; exits nonzero on any failure.
 const fs = require('fs'), path = require('path');
-const E = require('./engine.js'), A = E.A, NASA = require('./saros-nasa.json');
+const E = require('./engine.js'), NASA = require('./saros-nasa.json');
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'panels', 'saros.js'), 'utf8');
 // The panel's file, loaded on its own. Of the page globals it reads, E (the chart engine), PRENATAL (the chart's prenatal eclipses,
 // null here), fdate and EC_KIND are passed in.
@@ -34,9 +34,7 @@ for (const sol of [true, false]) {
   }
   check(`${kind}: the first and last eclipse of every series have NASA's numbers`, rows.length === q.length && +rows[0][0] === from && !wrong.length, `${rows.length} series${wrong.length ? '; ' + wrong.join('; ') : ''}`);
 
-  const list = [], end = Date.UTC(2101, 0, 1);
-  let e = (sol ? A.SearchGlobalSolarEclipse : A.SearchLunarEclipse)(A.MakeTime(new Date(Date.UTC(1800, 0, 1))));
-  for (; e.peak.date.getTime() < end; e = (sol ? A.NextGlobalSolarEclipse : A.NextLunarEclipse)(e.peak)) list.push({ sol, kind: e.kind, date: e.peak.date });
+  const end = Date.UTC(2101, 0, 1), list = E.eclipses(sol, new Date(Date.UTC(1800, 0, 1)), new Date(end));
   const outside = list.filter(x => sarosOf(x).member === undefined);
   check(`${kind}: every eclipse of 1800 to 2100 has a member number`, list.length > 600 && !outside.length, `${list.length} eclipses`);
   // the next eclipse of a series is one member on, whether it comes from a list or from a search
@@ -54,7 +52,6 @@ for (const sol of [true, false]) {
 // Saros 100 ended on 1846-04-11, although the page's library finds one more eclipse a saros later
 check('a near miss does not carry a series on', sarosNext({ sol: false, date: nasaDate('1846 Apr 11') }) === null);
 check('the cell names the series and the member', sarosCell({ sol: true, kind: 'annular', date: new Date('2024-10-02T18:45Z') }).startsWith('Saros 144, member 17<'));
-
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all Saros checks passed');

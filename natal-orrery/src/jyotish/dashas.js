@@ -1,6 +1,6 @@
 // ---------- the other dasha systems, part 2: the panel. Every system running at the chosen date, and any one of them in full ----------
 const DX_YS = E.YEAR * 864e5, DX_YR = 365.256364 * 864e5; // star dashas use the page's Vimshottari year, sign dashas the sidereal year, as Chara dasha does
-const dxHora = () => E.varga(NAT.asc.sid, 2).sign === 4 ? 'the Sun\'s' : 'the Moon\'s', dxDay = () => E.norm(NAT.asc.trop - NAT.sun.trop) < 180, dxWax = () => E.norm(NAT.moon.trop - NAT.sun.trop) < 180;
+const dxHora = () => E.varga(NAT.asc.sid, 2).sign === 4 ? 'the Sun\'s' : 'the Moon\'s', dxDay = () => dayBirth(), dxWax = () => E.norm(NAT.moon.trop - NAT.sun.trop) < 180;
 const dxIn = (g, s) => `${nm(g)} is in ${SIGNS[s]}`, dxP = () => jyMemo('dxP', '', () => Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(NAT[g].sid)])));
 // the nine conditional star dashas: name, the rule, and how this chart meets it
 const DX_STAR = {
@@ -94,7 +94,7 @@ function dxPart() {
   return t < (r + s) / 2 ? (t < r + tw ? 'dawn' : 'day') : t < s - tw ? 'day' : t < s + tw ? 'dusk' : t > n - tw ? 'dawn' : 'night';
 }
 function dxRareX() {
-  const x = { ak: atmaOf(), kar: karakaRank(+V5.karakas), d9: Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.varga(NAT[g].sid, 9).sign * 30])), sav: ashtakavarga().sav, retro: SB_G.filter(g => NAT[g].retro), part: dxPart(), uttara: V5.dxUttara };
+  const x = { ak: atmaOf(), kar: karakaRank(+V5.karakas), d9: Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.varga(NAT[g].sid, 9).sign * 30])), sav: ashtakavarga().sav, retro: SB_G.filter(g => NAT[g].retro), part: dxPart(), uttara: V5.dxUttara, mcBelow: natalChart.mcBelow };
   // padanadhamsa compares degrees inside the navamsha
   DX.G9.concat('asc').forEach(g => { x.d9[g] += (E.norm(NAT[g].sid) * 9) % 30; });
   return x;

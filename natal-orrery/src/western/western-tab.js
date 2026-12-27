@@ -10,7 +10,7 @@ function westernPane(L) {
   return nav + withPlain(body, sub);
 }
 const wxZod = () => v5Chips('wxSid', [[false, 'Tropical'], [true, frameText('Sidereal (Lahiri)')]], 'Zodiac'), wxF = () => (V5.wxSid ? 'sid' : 'trop');
-const wxEps = () => hyOblq(), wxDay = () => E.norm(NAT.asc.trop - NAT.sun.trop) < 180, wxOpt = () => ({ tri: V5.wxTri, bounds: V5.wxBounds }), wxP = f => Object.fromEntries(WC.G7.map(g => [g, NAT[g][f || 'trop']]));
+const wxEps = () => hyOblq(), wxDay = () => dayBirth(), wxOpt = () => ({ tri: V5.wxTri, bounds: V5.wxBounds }), wxP = f => Object.fromEntries(WC.G7.map(g => [g, NAT[g][f || 'trop']]));
 const wxName = id => esc(proName(id)), wxAge = y => `${Math.floor(y)}`;
 const wxDignChips = () => v5Chips('wxBounds', [['egyptian', 'Egyptian'], ['ptolemaic', 'Ptolemaic (Lilly)']], 'Bounds') + v5Chips('wxTri', [['dorothean', 'Dorothean'], ['lilly', 'Lilly']], 'Triplicity lords');
 const WX_TOPIC = ['', 'Myself, my health or my ship', 'Money, or something lost', 'A brother, sister, letter or short trip', 'Home, land or a father', 'Children, pregnancy or pleasure', 'Illness, daily work or a small animal', 'A partner, a rival or the other person', 'Someone else\'s money, an inheritance or a fear', 'Study, faith, dreams or a long journey', 'Career, a position or a mother', 'Friends and hopes', 'Secrets, seclusion or a hidden enemy'];

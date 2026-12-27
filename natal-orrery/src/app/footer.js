@@ -3,7 +3,7 @@ const FOOT_METHOD = [
   ['Positions', 'Astronomy Engine (Don Cross), computed live in this page from the birth data you entered.'],
   ['Lilith', 'Mean Lilith is the mean lunar apogee projected onto the ecliptic. True Lilith is osculating (typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model).'],
   ['Nodes and zodiac', () => `True or mean nodes, chosen under Positions. ${ayWord()} ayanamsa.`],
-  ['Houses', () => ['whole', 'equal'].includes(S.houses) ? `${houseWord()}, chosen under Positions.` : `${houseWord()}, or whole sign near the polar circles, where ${houseWord()} is undefined.`],
+  ['Houses', () => ['whole', 'equal', 'porphyry', 'alcabitius', 'morinus'].includes(S.houses) ? `${houseWord()}, chosen under Positions.` : `${houseWord()}, or whole sign beyond the polar circles, where ${houseWord()} can be undefined.`],
   ['Varga deities', 'D12 and D20 deities from Brihat Parashara Hora Shastra.'],
   ['Alfonsine stars', 'Fixed-star names, anatomical placements, temperaments and the 48 classical constellations follow the Ptolemaic / Tabulae Alfonsinae canon, mapped to accurate J2000 coordinates precessed to the birth epoch.']
 ];
