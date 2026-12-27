@@ -27,7 +27,9 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Chara dasha: of the two lords of Scorpio and of Aquarius, one that stands in the sign itself now gives way to the other, as Parashara has it. One of these two signs can have another length than before, and the periods after it then move, by several years in some charts.
 - Fixed: Shadbala counted the lords of the year and of the month from the start of the Kali age, not from the creation as the Surya Siddhanta has it. The 15 and 30 virupas now go to other planets, so every Shadbala total can change a little.
 - Shadbala says why the Moon's paksha strength jumps at the full Moon, and that ayana strength leaves out a planet's latitude. Shashtihayani says that Parashara counts 28 stars where the page counts 27.
-- Fixed: in a northern summer, a birth past midnight but before a late sunset was given the next Hebrew day.
+- Fixed: near the poles in summer, a birth past midnight but before a late sunset was given the next Hebrew day.
+- Kuta matching: Vashya gives the same points from either seat, as the commentary on Muhurta Chintamani says. A human sign in the first seat with Scorpio in the second now has 1 point, not 0; Leo in the first seat with a four-footed sign in the second has 0, not half a point.
+- Star risings: the dates no longer lean to one side. First sights were about half a day late and last sights about as much early, against Swiss Ephemeris.
 - New page for contributors: where a new tool goes (`WHERE-THINGS-GO.md`).
 
 ## 1.18.0
