@@ -69,3 +69,9 @@ for (const [saved, open] of [['true', 'display'], ['false', ''], ['"foo"', ''], 
   await page.addInitScript(v => localStorage.setItem('natal-orrery.controls', v), saved); await openChart(page, { controls: false });
   await expect(page.locator('[data-ctltoggle]')).toHaveCount(3); const on = page.locator('[data-ctltoggle][aria-expanded=true]'); await expect(on).toHaveCount(open ? 1 : 0); if (open) await expect(on).toHaveAttribute('data-ctltoggle', open);
 });
+
+test('on a computer the wheel stays in view while you read, and scrolls away while a panel is open', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'one column on the smaller screens'); await openChart(page, { controls: false }); await page.locator('.tabs [data-tab=positions]').click();
+  const top = () => page.locator('.wheelwrap').evaluate(e => e.getBoundingClientRect().top); await page.evaluate(() => scrollTo(0, 1200)); expect(await top()).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() => scrollTo(0, 0)); await openCtl(page, 'display'); await page.evaluate(() => scrollTo(0, 1200)); expect(await top()).toBeLessThan(0);
+});

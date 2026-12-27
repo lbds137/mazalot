@@ -13,7 +13,7 @@ ordinal: 68000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-A step of the approved four-place layout (Chart, Timing, Together, Library). Nothing is removed. Where a thing belongs: natal-orrery/WHERE-THINGS-GO.md. Turn the tab list into places with lists, tradition as a heading (Your layer has its own beside Western, Vedic and World), one Showing button for the systems, and a bottom bar on phones. Ships beside the old tabs for one release. The wheel stays as it is on a change of place, except in Together, where it shows both people. After step 2.
+A step of the approved four-place layout (Chart, Timing, Together, Library). Nothing is removed. Where a thing belongs: natal-orrery/WHERE-THINGS-GO.md. Turn the tab list into places with lists, tradition as a heading (Your layer has its own beside Western, Vedic and World), one Showing button for the systems, and a bottom bar on phones. Ships beside the old tabs for one release. The wheel stays as it is on a change of place, except in Together, where it shows both people. After step 2. The Library then gets the two buttons of the mockup that TASK-66 left out: Start here, and About and credits.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -27,7 +27,7 @@ function varshaData() {
   const p = place(), by = BIRTH.date.getUTCFullYear();
   let Y = S.date.getUTCFullYear();
   // Only the return moment is memoised (it depends on the year and place); which year is running depends on S.date, so it is decided outside the memo.
-  const retOf = yr => jyMemo('sret', yr + '|' + p.lat + '|' + p.lng, () => siderealReturn(yr, p.lat, p.lng).getTime());
+  const retOf = yr => yearStart(yr, p);
   const base = { y: Y, d: retOf(Y) };
   if (base.d > S.date.getTime()) { base.y = Y - 1; base.d = retOf(Y - 1); }
   Y = base.y + V5.vyOff;

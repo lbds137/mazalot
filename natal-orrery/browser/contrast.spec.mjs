@@ -23,6 +23,7 @@ for (const theme of ['dark', 'light']) test(`all text meets AA contrast in the $
   const views = await all('[data-view]', 'data-view'); expect(views.length).toBeGreaterThan(2);
   for (const v of views) { await press(`[data-view="${v}"]`); await look(`view ${v}`); }
   await press('[data-view="wheel"]');
+  await openCtl(page, 'date'); await look('the Date panel');
   await openCtl(page, 'layer');
   const layers = await all('[data-layer]', 'data-layer'); expect(layers.length).toBeGreaterThan(7);
   for (const l of layers) { await press(`[data-layer="${l}"]`); await look(`layer ${l}`); }

@@ -475,13 +475,15 @@ function siderealReturn(year, lat, lng) {
   for (let i = 0; i < 3; i++) { const target = E.norm(NAT.sun.sid + jyAy(d)); const t = A.SearchSunLongitude(target, A.MakeTime(new Date(d.getTime() - 4 * 864e5)), 10); if (!t) break; d = t.date; }
   return d;
 }
+// when the sidereal year that begins in calendar year y starts, for Tripataki and Varshaphal alike
+const yearStart = (y, p) => jyMemo('sret', y + '|' + p.lat + '|' + p.lng, () => siderealReturn(y, p.lat, p.lng).getTime());
 function tripatakiPane() {
   if (tu()) return jyNeedTime('Tripataki year');
   const p = place(), by = BIRTH.date.getUTCFullYear();
   let Y = S.date.getUTCFullYear();
-  const ret = jyMemo('sret', Y + '|' + p.lat + '|' + p.lng, () => { let y = Y, d = siderealReturn(y, p.lat, p.lng); if (d > S.date) { y--; d = siderealReturn(y, p.lat, p.lng); } return { y, d: d.getTime() }; });
-  Y = ret.y; const rd = new Date(ret.d);
-  const vch = jyMemo('vch', ret.d + '|' + p.lat + '|' + p.lng, () => { const c = E.chart(rd, p.lat, p.lng, { fast: true }); return { asc: c.pts.Ascendant.sid }; });
+  const retOf = y => yearStart(y, p); if (retOf(Y) > +S.date) Y--;
+  const rd = new Date(retOf(Y));
+  const vch = jyMemo('vch', +rd + '|' + p.lat + '|' + p.lng, () => { const c = E.chart(rd, p.lat, p.lng, { fast: true }); return { asc: c.pts.Ascendant.sid }; });
   const vl = signOfSid(vch.asc), completed = Y - by, run = completed + 1;
   if (completed < 0) return box('Tripataki year', '<p class="muted">Choose a date after birth.</p>');
   const prog = {}; JY_PL.forEach(id => { const [dv, dir] = TRIPAT_DIV[id], rem = run % dv || dv, ns = signOfSid(NAT[id].sid); prog[id] = { sign: ((ns + dir * (rem - 1)) % 12 + 12) % 12, rem, ns }; });
