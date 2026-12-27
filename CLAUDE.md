@@ -5,8 +5,9 @@ eclipses report and a year events report. All calculations live in `engine.py`
 behind a frozen `Chart` dataclass; `transits.py`/`natal.py`/`eclipses.py`/`year.py`
 (the `natal`, `eclipses` and `year` names are symlinks to the `transits` wrapper)
 are printers.
-`transits.py` drives pyswisseph, compiled inside the `tools` distrobox; ephemeris
-data files live in `~/.local/share/swisseph` and are fetched on first run.
+The start scripts share `wrapper-common.sh`: the first run builds `.venv` from
+`requirements.txt` (pyswisseph; with uv, or Python 3.10 or 3.11) and fetches the
+ephemeris files into `~/.local/share/swisseph`.
 
 ## Hard rule
 
@@ -18,7 +19,7 @@ file is fine; committing one is not.
 ## Tests
 
 ```
-uv pip install --python .venv/bin/python -r requirements-dev.txt   # or pip install -r requirements-dev.txt
+uv pip install --python .venv/bin/python -r requirements-dev.txt   # no uv: see CONTRIBUTING.md
 .venv/bin/python -m pytest tests/ -q
 ```
 

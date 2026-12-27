@@ -7,14 +7,21 @@ const pickLayer = async (page, name) => { await openCtl(page, 'layer'); await (i
 test('Layer, Date and Display say what they are set to and open one at a time', async ({ page }) => {
   await openChart(page, { controls: false }); const panel = page.locator('#ctlpanel');
   await expect(page.locator('[data-ctltoggle]')).toHaveCount(3); await expect(panel).toHaveCount(0);
-  await expect(but(page, 'layer')).toContainText('Layer: Natal · Tropical'); await expect(but(page, 'date')).toContainText('Date: now · birthplace'); await expect(but(page, 'display')).toContainText('Display: 0 on');
+  await expect(but(page, 'layer')).toContainText('Layer: Natal · Tropical'); await expect(but(page, 'date')).toContainText('Date: now · birthplace'); await expect(but(page, 'display')).toContainText('Display: no extras');
   expect(await faults(page)).toEqual([]);
   for (const [k, inside] of [['layer', isPhone(page) ? '#layersel' : '.layers [data-layer=tropical]'], ['date', '#dt'], ['display', '[data-legend]']]) {
     const b = but(page, k); await b.click(); await expect(b).toBeFocused(); await expect(page.locator(inside)).toBeVisible(); await expect(panel).toHaveCount(1);
     await expect(page.locator('[data-ctltoggle][aria-expanded=true]')).toHaveCount(1); await expect(b).toHaveAttribute('aria-expanded', 'true'); await expect(b).toHaveAttribute('aria-controls', 'ctlpanel');
   }
-  const serpent = page.locator('#ctlpanel [data-thread=serpent]'); await serpent.click(); await expect(but(page, 'display')).toContainText('1 on'); await serpent.click(); await expect(but(page, 'display')).toContainText('0 on');
+  const serpent = page.locator('#ctlpanel [data-thread=serpent]'); await serpent.click(); await expect(but(page, 'display')).toContainText('Display: 1 extra on'); await serpent.click(); await expect(but(page, 'display')).toContainText('Display: no extras');
   await but(page, 'display').click(); await expect(panel).toHaveCount(0); await expect(but(page, 'display')).toBeFocused();
+});
+
+test('the Date button names the time slider exactly while its panel holds it', async ({ page }) => {
+  await openChart(page, { controls: false }); const b = but(page, 'date'), slider = page.locator('#ctlpanel #tscrub'), hint = 'birthplace · time slider';
+  await b.click(); await expect(slider).toHaveCount(0); await expect(b).not.toContainText('slider');
+  for (const layer of ['transits', 'progressed', 'solararc', 'return', 'lunar']) { await pickLayer(page, layer); await expect(b, layer).toContainText(hint); await openCtl(page, 'date'); await expect(slider, layer).toBeVisible(); expect(await faults(page), layer).toEqual([]); }
+  await page.locator('.tabs [data-tab=timing]').click(); await expect(slider).toHaveCount(0); await expect(b).toBeVisible(); await expect(b).not.toContainText('slider');
 });
 
 test('the Date button follows the steps under Timing', async ({ page }) => {

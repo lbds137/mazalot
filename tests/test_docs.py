@@ -22,7 +22,7 @@ def section(tool: str) -> str:
 
 @pytest.mark.parametrize("tool", TOOLS)
 def test_every_option_is_in_its_tools_section(tool):
-    options = re.findall(r'add_argument\("(--[a-z-]+)"', (ROOT / f"{tool}.py").read_text())
+    options = re.findall(r'add_argument\((?:"-\w", *)?"(--[a-z-]+)"', (ROOT / f"{tool}.py").read_text())
     assert "--chart" in options, f"no options found in {tool}.py: this test no longer reads its parser"
     text = section(tool)
     missing = [o for o in options if not re.search(rf"{o}(?![a-z-])", text)]

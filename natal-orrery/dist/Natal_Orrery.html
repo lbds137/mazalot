@@ -421,6 +421,7 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 /* wider than a phone, the whole drawing fits on the first screen; below 420px it would be too small to read. 280px is what stands above it with a flag line and closed panels (278 at 1440 wide). At 1440x900 this leaves 620px, the least at which the mansion rings show names (@container above) */
 @media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 280px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
 @media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
+@media (max-width:380px){ .ctlbar .chip{font-size:13px; padding-inline:7px} } /* a 360px phone keeps the Date and Display buttons on one row */
 .libgroup{border-top:1px solid var(--line2)} .libgroup summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer} .libgroup summary::before{content:'▸'; color:var(--gold)} .libgroup[open]>summary::before{content:'▾'} .libgroup .libgroup{margin-left:12px}
 .liblist{list-style:none; margin:0 0 10px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:4px 18px} .librow{padding:4px 0} .librow .linkbtn{padding:0; min-width:24px; text-align:left; font-weight:600}
 .libtag{font-size:12px; color:var(--muted); border:1px solid var(--line2); border-radius:6px; padding:0 5px; white-space:nowrap} #libq{flex:1 1 200px}
@@ -1818,9 +1819,11 @@ let CTL_OPEN = (v => v === true ? 'display' : Object.hasOwn(CTLS, v) ? v : '')(s
 function ctlSays(k) {
   if (k === 'layer') return `${LAYERS[S.layer].group} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
   if (k === 'date') return `${Math.abs(S.date - new Date()) < 36e5 ? 'now' : fdate(S.date)} · ${S.place === 'here' ? 'my location' : 'birthplace'}`;
-  return `${Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length} on`;
+  const n = Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length;
+  return n ? `${n} extra${n === 1 ? '' : 's'} on` : 'no extras';
 }
-const ctlBar = needs => `<div class="controls ctlbar">${Object.keys(CTLS).map(k => `<button type="button" class="chip fold" data-ctltoggle="${k}" aria-expanded="${CTL_OPEN === k}"${CTL_OPEN === k ? ' aria-controls="ctlpanel"' : ''}>${CTLS[k]}: <b>${esc(ctlSays(k))}</b> <span aria-hidden="true">${CTL_OPEN === k ? '▴' : '▾'}</span></button>`).join('')}${needs}</div>`;
+const sliderInDate = () => ['transits', 'progressed', 'solararc', 'return', 'lunar'].includes(S.layer) && S.tab !== 'timing';
+const ctlBar = needs => `<div class="controls ctlbar">${Object.keys(CTLS).map(k => `<button type="button" class="chip fold" data-ctltoggle="${k}" aria-expanded="${CTL_OPEN === k}"${CTL_OPEN === k ? ' aria-controls="ctlpanel"' : ''}>${CTLS[k]}: <b>${esc(ctlSays(k))}</b>${k === 'date' && sliderInDate() ? ' · time slider' : ''} <span aria-hidden="true">${CTL_OPEN === k ? '▴' : '▾'}</span></button>`).join('')}${needs}</div>`;
 const ctlPanel = html => CTL_OPEN ? `<div id="ctlpanel" role="region" aria-label="${CTLS[CTL_OPEN]}">${html[CTL_OPEN]()}</div>` : '';
 function ctlOpen(k) { if (CTL_OPEN !== k) { CTL_OPEN = k; store.set('controls', k); render(); } } // Find opens the panel that holds what it was asked for
 document.addEventListener('click', ev => {
@@ -9422,7 +9425,7 @@ function chartRender(app) {
   const tabs = visibleTabs();
   if (!tabs.find(t => t[0] === S.tab)) S.tab = 'inspect';
   const group = g => `<div class="lg"><span class="lab">${g}</span>${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k, v]) => TU_OFF(k) ? `<button class="chip off" data-layer="${k}" aria-disabled="true" title="Needs the birth time">${v.label} (needs time)</button>` : `<button class="chip ${S.layer === k ? 'on' : ''}" data-layer="${k}" aria-pressed="${S.layer === k}">${v.label}</button>`).join('')}</div>`;
-  const timing = ['transits', 'progressed', 'solararc', 'return', 'lunar'].includes(S.layer), varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
+  const varga =LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
   const relLayer = ['synastry', 'composite', 'davison'].includes(S.layer);
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
@@ -9431,7 +9434,7 @@ function chartRender(app) {
   const layerCtl = `${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}`;
   const controls = ctlBar(layerCtl) + ctlPanel({
     layer: () => (MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`) + rectBarHTML(L),
-    date: () => `<div class="controls"><label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button><label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label></div>${timing && S.tab !== 'timing' ? temporalScrubberHTML() : ''}`,
+    date: () => `<div class="controls"><label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button><label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label></div>${sliderInDate() ? temporalScrubberHTML() : ''}`,
     display: () => `<div class="controls"><span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>${S.advanced ? overlaysBtn() : allChip()}<button type="button" class="chip fold" data-legend aria-expanded="${!!S.legendOpen}" aria-controls="legendpanel" title="What each toggle does">Legend ${S.legendOpen ? '\u25B4' : '\u25BE'}</button></div>${S.advanced && S.ovOpen ? overlaysPanel() : ''}${S.legendOpen ? legendHTML() : ''}`
   });
   let pane = '';

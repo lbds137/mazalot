@@ -5,9 +5,12 @@ let CTL_OPEN = (v => v === true ? 'display' : Object.hasOwn(CTLS, v) ? v : '')(s
 function ctlSays(k) {
   if (k === 'layer') return `${LAYERS[S.layer].group} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
   if (k === 'date') return `${Math.abs(S.date - new Date()) < 36e5 ? 'now' : fdate(S.date)} · ${S.place === 'here' ? 'my location' : 'birthplace'}`;
-  return `${Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length} on`;
+  const n = Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length;
+  return n ? `${n} extra${n === 1 ? '' : 's'} on` : 'no extras';
 }
-const ctlBar = needs => `<div class="controls ctlbar">${Object.keys(CTLS).map(k => `<button type="button" class="chip fold" data-ctltoggle="${k}" aria-expanded="${CTL_OPEN === k}"${CTL_OPEN === k ? ' aria-controls="ctlpanel"' : ''}>${CTLS[k]}: <b>${esc(ctlSays(k))}</b> <span aria-hidden="true">${CTL_OPEN === k ? '▴' : '▾'}</span></button>`).join('')}${needs}</div>`;
+// the Date panel holds the time slider on a layer that moves with time; the Timing tab has its own, so not while that is open
+const sliderInDate = () => ['transits', 'progressed', 'solararc', 'return', 'lunar'].includes(S.layer) && S.tab !== 'timing';
+const ctlBar = needs => `<div class="controls ctlbar">${Object.keys(CTLS).map(k => `<button type="button" class="chip fold" data-ctltoggle="${k}" aria-expanded="${CTL_OPEN === k}"${CTL_OPEN === k ? ' aria-controls="ctlpanel"' : ''}>${CTLS[k]}: <b>${esc(ctlSays(k))}</b>${k === 'date' && sliderInDate() ? ' · time slider' : ''} <span aria-hidden="true">${CTL_OPEN === k ? '▴' : '▾'}</span></button>`).join('')}${needs}</div>`;
 const ctlPanel = html => CTL_OPEN ? `<div id="ctlpanel" role="region" aria-label="${CTLS[CTL_OPEN]}">${html[CTL_OPEN]()}</div>` : '';
 function ctlOpen(k) { if (CTL_OPEN !== k) { CTL_OPEN = k; store.set('controls', k); render(); } } // Find opens the panel that holds what it was asked for
 document.addEventListener('click', ev => {

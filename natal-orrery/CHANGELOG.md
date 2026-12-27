@@ -6,7 +6,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 - Three buttons over the wheel, Layer, Date and Display, take the place of the rows of controls above it. Each says what it is set to and opens its panel, one at a time, on every screen size. Nothing was removed.
 - The wheel starts higher and, on a computer or a tablet, all of it is on the first screen (with no birth time, the note above it can push the last few lines off). While a panel is open, the wheel scrolls with the page instead of staying in view. On a low screen the wheel is smaller than before, so the mansion rings can show numbers until you zoom in.
-- A trial birth time shows on the Layer button, so it cannot be forgotten behind a closed panel.
+- A trial birth time shows on the Layer button, so it cannot be forgotten behind a closed panel. The Date button says "time slider" while the slider is inside it.
 - New tab, Library: every tool in one list, each with a line on what it does, sorted by tradition or by purpose. Type to narrow it, and press a name to open the tool.
 - Find knows each of the 49 dashas under More dashas by name, and each tool inside a longer panel, such as Muhurta or Kuta matching. Opening one takes you to that part of the panel.
 - Fixed: opening Tripataki after Varshaphal, or Varshaphal after Tripataki, could fail with "Something went wrong". Tripataki also kept the old year when the date moved past the birthday within one calendar year.

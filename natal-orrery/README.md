@@ -18,8 +18,8 @@ Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
 Layer, Date and Display sit at the top of the wheel's frame at every screen size. Each says what it is set to and opens its panel, one at a time (`src/app/wheel-buttons.js`; the open one is saved as `natal-orrery.controls`).
 
 - **Layer:** the chart that is drawn, and the trial birth time. While a trial time is set, the button says so.
-- **Date:** the date, the place and, on a timing layer, the time slider.
-- **Display:** the threads, "Overlays: N on" (All points in Simple) and the Legend.
+- **Date:** the date, the place and, on a timing layer, the time slider; the button then says "time slider". While the Timing tab is open the slider is there instead.
+- **Display:** the threads, "Overlays: N on" (All points in Simple) and the Legend. The button says how many threads and overlays are on, as "3 extras on" or "no extras".
 
 A year or a partner that a layer needs stays beside the buttons. On a screen wider than a phone, the wheel is sized so that all of it is on the first screen. Where a new tool belongs is in [WHERE-THINGS-GO.md](WHERE-THINGS-GO.md).
 
@@ -146,8 +146,21 @@ One batch of work gets one new number, set in the pull request that completes it
 
 The `og:` tags in `src/index.html` give chat apps the title, text and picture they show under a link to the page. The picture is `social/card.png`, which the Pages workflow puts beside the page. `node natal-orrery/social/make-card.mjs` redraws it from the built page and the made-up example chart; run it by hand when the wheel's look changes. Discord keeps its copy of a picture by address, so the address ends in the first eight characters of the picture's SHA-256 (`card.png?v=…`). After a redraw, put the new eight characters in `og:image`; `make-card.mjs` prints the whole ending, and `check/static.js` fails until it matches. Discord also keeps the preview of a link for a while, so a change can still take time to show.
 
-## Not built in
+## Licences and credits
 
-The page falls under the repository's licence, AGPL-3.0-only (`LICENSE` in its root).
+The page falls under the repository's licence, AGPL-3.0-only (`LICENSE` in its root). These parts keep their own:
+
+- **Astronomy Engine** by Don Cross: MIT, embedded unchanged with its credit.
+- **Inter, Cormorant Garamond and JetBrains Mono:** SIL Open Font License 1.1, embedded as woff2.
+- **Town list:** GeoNames, CC BY 4.0, credited in the page's footer.
+- **World land outline:** Natural Earth 1:110m, public domain, taken from world-atlas (ISC).
+
+Sources that parts of the page are built on:
+
+- **Uranian (Hamburg) points:** the orbital elements published in Swiss Ephemeris `seorbel.txt`.
+- **Kota chakra:** the table of guards (28 stars by 4 padas) matches the one in PyJHora (AGPL-3.0). It is a short factual table from the Jagannatha Hora convention.
+- **Tripataki:** the step sizes follow VedAstro's reconstruction of Jagannatha Hora.
+
+## Not built in
 
 `Natal_Orrery-asteroids.js` (Chiron, three asteroids and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Put it next to the built page to use it.

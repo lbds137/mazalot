@@ -25,6 +25,8 @@ import shlex
 import subprocess
 from pathlib import Path
 
+import pytest
+
 WRAPPER = Path(__file__).resolve().parent.parent / "wrapper-common.sh"
 SETUP = Path(__file__).resolve().parent.parent / ".claude" / "cloud" / "setup.sh"
 
@@ -54,13 +56,17 @@ def _extract_ephe_get() -> str:
     return src
 
 
-def _run_ephe_get(tmp_path: Path, target: str, sha: str, url: str) -> subprocess.CompletedProcess:
+def _run_ephe_get(
+    tmp_path: Path, target: str, sha: str, *urls: str, path: Path | None = None,
+) -> subprocess.CompletedProcess:
+    """urls: the address and, when wanted, the spare one. path replaces PATH for the call."""
     script = (
         "set -euo pipefail\n"
         f'ephe={json.dumps(str(tmp_path))}\n'
         'mkdir -p "$ephe"\n'
         + _extract_ephe_get()
-        + f'ephe_get {json.dumps(target)} {json.dumps(sha)} {json.dumps(url)}\n'
+        + (f'PATH={shlex.quote(str(path))}\n' if path else '')
+        + f'ephe_get {json.dumps(target)} {json.dumps(sha)} {" ".join(json.dumps(u) for u in urls)}\n'
         + 'echo RC_OK\n'
     )
     return subprocess.run(["bash", "-c", script], capture_output=True, text=True)
@@ -117,6 +123,36 @@ def test_failed_refetch_leaves_cache_untouched(tmp_path):
     assert list(tmp_path.glob("*.tmp.*")) == []
 
 
+@pytest.mark.parametrize("first", ["missing", "bad bytes"])
+def test_spare_address_is_used_when_the_first_fails(tmp_path, first):
+    good, bad, ephe = tmp_path / "good-src", tmp_path / "bad-src", tmp_path / "ephe"
+    good.write_bytes(GOOD)
+    bad.write_bytes(BAD)
+    url = NO_SUCH_URL if first == "missing" else bad.as_uri()
+    result = _run_ephe_get(ephe, "sepl_18.se1", GOOD_SHA, url, good.as_uri())
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "RC_OK\n"
+    assert (ephe / "sepl_18.se1").read_bytes() == GOOD
+    assert list(ephe.glob("*.tmp.*")) == []
+
+
+def test_bad_bytes_at_both_addresses_fail(tmp_path):
+    bad, ephe = tmp_path / "bad-src", tmp_path / "ephe"
+    bad.write_bytes(BAD)
+    result = _run_ephe_get(ephe, "sepl_18.se1", GOOD_SHA, bad.as_uri(), bad.as_uri())
+    assert result.returncode == 1
+    assert "ephe: FAILED" in result.stderr
+    assert list(ephe.iterdir()) == []
+
+
+def test_missing_curl_is_named(tmp_path):
+    no_programs = tmp_path / "bin"
+    no_programs.mkdir()
+    result = _run_ephe_get(tmp_path / "ephe", "sepl_18.se1", GOOD_SHA, NO_SUCH_URL, path=no_programs)
+    assert result.returncode == 1
+    assert "please install curl" in result.stderr
+
+
 # --- F1: pin parity between wrapper-common.sh and .claude/cloud/setup.sh ----
 
 
@@ -137,7 +173,7 @@ def test_parity_setup_sh_pins_match_wrapper_common():
     assert wpins == spins, f"pinned hashes differ between the two files: {wpins} vs {spins}"
     # The scryr ast1 URL is hard-coded on both sides (the wrapper's ephe_get line and
     # setup.sh's ast1 curl); parity must cover it too.
-    wurls = re.findall(r'^ephe_get\s+(\S+)\s+[0-9a-f]{64}\s+"([^"]+)"$', wtext, re.MULTILINE)
+    wurls = re.findall(r'^ephe_get\s+(\S+)\s+[0-9a-f]{64}\s+"([^"]+)"(?: \\)?$', wtext, re.MULTILINE)
     ast1_w = [u for name, u in wurls if name.startswith("ast1/")]
     assert len(ast1_w) == 1, (
         f"wrapper-common.sh should carry exactly one ast1 ephe_get line, found {len(ast1_w)}"

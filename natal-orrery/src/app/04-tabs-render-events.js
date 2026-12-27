@@ -25,7 +25,7 @@ function chartRender(app) {
   const tabs = visibleTabs();
   if (!tabs.find(t => t[0] === S.tab)) S.tab = 'inspect';
   const group = g => `<div class="lg"><span class="lab">${g}</span>${Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k, v]) => TU_OFF(k) ? `<button class="chip off" data-layer="${k}" aria-disabled="true" title="Needs the birth time">${v.label} (needs time)</button>` : `<button class="chip ${S.layer === k ? 'on' : ''}" data-layer="${k}" aria-pressed="${S.layer === k}">${v.label}</button>`).join('')}</div>`;
-  const timing = ['transits', 'progressed', 'solararc', 'return', 'lunar'].includes(S.layer), varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
+  const varga =LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   // the 23 divisional charts are one list, so they don't fill the page above the wheel
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
   const relLayer = ['synastry', 'composite', 'davison'].includes(S.layer);
@@ -36,7 +36,7 @@ function chartRender(app) {
   const layerCtl = `${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}`;
   const controls = ctlBar(layerCtl) + ctlPanel({
     layer: () => (MOB() ? layerBar() : `<nav class="layers" aria-label="Chart layer">${group('Natal')}${vargaSel}${group('Timing')}${group('Relationship')}</nav>`) + rectBarHTML(L),
-    date: () => `<div class="controls"><label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button><label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label></div>${timing && S.tab !== 'timing' ? temporalScrubberHTML() : ''}`,
+    date: () => `<div class="controls"><label>Date <input type="datetime-local" id="dt" value="${localInput(S.date, tz)}"></label><button class="chip" id="nowbtn">Now</button><label>Place <select id="place"><option value="birth" ${S.place === 'birth' ? 'selected' : ''}>Birthplace</option><option value="here" ${S.place === 'here' ? 'selected' : ''}>My location</option></select></label></div>${sliderInDate() ? temporalScrubberHTML() : ''}`,
     display: () => `<div class="controls"><span class="lg"><span class="lab">Threads</span>${Object.keys(THREADS).map(t => `<button class="chip thread ${t} ${S.threads[t] ? 'on' : ''}" data-thread="${t}" aria-pressed="${!!S.threads[t]}"><span class="g">${THREADS[t].glyph}</span> ${esc(R(THREADS[t].label))}</button>`).join('')}</span>${S.advanced ? overlaysBtn() : allChip()}<button type="button" class="chip fold" data-legend aria-expanded="${!!S.legendOpen}" aria-controls="legendpanel" title="What each toggle does">Legend ${S.legendOpen ? '\u25B4' : '\u25BE'}</button></div>${S.advanced && S.ovOpen ? overlaysPanel() : ''}${S.legendOpen ? legendHTML() : ''}`
   });
   let pane = '';

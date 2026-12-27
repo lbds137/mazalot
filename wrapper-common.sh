@@ -17,15 +17,15 @@
 venv="$here/.venv"
 ephe="$HOME/.local/share/swisseph"
 ephe_url="https://raw.githubusercontent.com/aloistr/swisseph/06678c788c5e944fae05c808113d55b88ece3733/ephe"
-# ephe_get <name> <sha> <url>: verify-or-refetch once; silent on success. When ephe_spare
-# is set, it is a second address for the same bytes, tried when the first one fails.
+# ephe_get <name> <sha> <url> [spare url]: verify-or-refetch once; silent on success. The
+# spare is a second address for the same bytes, tried when the first one fails.
 ephe_get() {
   if [ -s "$ephe/$1" ] && echo "$2  $ephe/$1" | sha256sum -c - >/dev/null 2>&1; then
     return 0
   fi
   command -v curl >/dev/null || { echo "ephe: FAILED $1 (curl is needed to download it; please install curl)" >&2; exit 1; }
   local tmp="$ephe/$1.tmp.$$" url
-  for url in "$3" ${ephe_spare:+"$ephe_spare"}; do
+  for url in "$3" ${4:+"$4"}; do
     if curl -fsSL -o "$tmp" "$url" --retry 3 && echo "$2  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ephe/$1"; then
       return 0
     fi
@@ -45,8 +45,8 @@ ephe_get sefstars.txt a9e3fbc1ac121f36458e2829848b41913d5d13b90c2b8c905bfb3811ce
 # .claude/cloud/setup.sh fetches the same files with the same hashes: change both together
 # (tests/test_ephe_fetch.py compares them).
 mkdir -p "$ephe/ast1"
-ephe_spare="https://raw.githubusercontent.com/lbds137/mazalot/ephe-ast1/se01181s.se1"
-ephe_get ast1/se01181s.se1 cbc77938627e92358320f4fb3cd260f9d08585e41a559ce490a6f9d10f034dd6 "https://ephe.scryr.io/ephe/ast1/se01181s.se1"
+ephe_get ast1/se01181s.se1 cbc77938627e92358320f4fb3cd260f9d08585e41a559ce490a6f9d10f034dd6 "https://ephe.scryr.io/ephe/ast1/se01181s.se1" \
+  "https://raw.githubusercontent.com/lbds137/mazalot/ephe-ast1/se01181s.se1"
 
 # pyswisseph has ready-made builds for Python 3.10 and 3.11, and none for 3.12 or newer: there
 # it is compiled. So uv comes first (it downloads Python 3.11 by itself), then an installed
