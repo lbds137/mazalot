@@ -41,6 +41,7 @@ function v5Sunrises(date, lat, lng) {
 // a chart for any moment, in the jyotish shape used by the v5 panels: { id: { sid, trop, speed, retro } } plus asc
 function v5Chart(date, lat, lng) {
   const ch = E.chart(date, lat, lng, { fast: true }), out = { _ch: ch, _ay: ch.ayanamsa };
+  // Rahu and Ketu always count as retrograde here, as the Jyotish rules have it, though the true node does move forward for days at a time; no ℞ is shown for them.
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id && (JY_PL.includes(id) || ['asc', 'mc', 'uranus', 'neptune', 'pluto'].includes(id))) out[id] = { sid: ch.pts[k].sid, trop: ch.pts[k].lon, speed: ch.pts[k].speed, retro: id.includes('node') || !!ch.pts[k].retro }; }
   return out;
 }

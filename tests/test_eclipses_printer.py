@@ -218,8 +218,9 @@ H = 1 / 24
     (0.0, -1.5, "partial from 08:15", "total phase below the horizon"),
     (-0.5, 0.0, "partial until 12:15", "total until 11:15"),
     (1.5, 0.0, "partial until 12:15", "total phase below the horizon"),
-    (-0.5, 0.5, "partial all the while", "total all the while"),
-    (1.5, -1.5, "partial 08:15–12:15", "total phase below the horizon"),   # sets, then rises again
+    (-0.5, 0.5, "partial from moonrise to moonset", "total from moonrise to moonset"),
+    (1.5, -1.5, "partial 08:15–08:45 and 11:45–12:15", "total phase below the horizon"),   # sets, then rises again
+    (0.5, -0.5, "partial 08:15–09:45 and 10:45–12:15", "total 09:15–09:45 and 10:45–11:15"),
 ])
 def test_lunar_phases_are_cut_at_moonrise_and_moonset(rise, set_, partial, total):
     loc = lunar_total().local._replace(rise=rise and JD_MAX + rise * H, set=set_ and JD_MAX + set_ * H)

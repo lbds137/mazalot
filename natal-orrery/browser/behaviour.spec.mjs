@@ -221,6 +221,17 @@ test('beyond the polar circle, with the Midheaven below the horizon, a birth und
   await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click(); await expect(page.locator('section.box', { has: page.locator('h3', { hasText: 'Firdaria' }) })).toContainText('Diurnal');
 });
 
+test('a birth date from before a country left the Old Style calendar brings up the date to enter instead', async ({ page }) => {
+  await openChart(page); if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator('[data-act=edit]:visible').click();
+  const note = page.locator('#oldstyle'), fill = async (tz, date) => { if (!await page.locator('#f-tz').isVisible()) await page.locator('#tzchange').click(); await page.locator('#f-tz').fill(tz); await page.locator('#f-date').fill(date); };
+  // Old Style dates and their New Style days as history books give them: Tchaikovsky's death, the October Revolution, the last Greek day
+  for (const [tz, date, want, days] of [['Europe/Moscow', '1893-10-25', 'Nov 6, 1893', 12], ['Europe/Moscow', '1917-10-25', 'Nov 7, 1917', 13], ['Europe/Athens', '1923-02-15', 'Feb 28, 1923', 13], ['Europe/Moscow', '1800-02-01', 'Feb 12, 1800', 11]]) {
+    await fill(tz, date); await expect(note, `${tz} ${date}`).toContainText(`enter ${want} instead: ${days} days later`);
+  }
+  for (const [tz, date] of [['Europe/Moscow', '1918-02-14'], ['Europe/Athens', '1923-03-01'], ['Europe/Paris', '1893-10-25'], ['Europe/Moscow', '1990-01-01']]) { await fill(tz, date); await expect(note, `${tz} ${date}`).toHaveText(''); }
+  await fill('Europe/Moscow', '1893-10-25'); expect(await faults(page)).toEqual([]);
+});
+
 // charts as an older version of the page saved them, with no clockOk
 const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
 const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });

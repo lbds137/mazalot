@@ -59,5 +59,7 @@ say('Karaka rows tried', seen.karaka + skipped, 40);
 const kc = src('kalachakra.js'), at = kc.indexOf('const kcNext'); if (at < 0) throw new Error('kalachakra.js: no "const kcNext" to cut the source at');
 const kcGroup = new Function(kc.slice(0, at) + '; return kcGroup;')();
 say('Kalachakra star groups', [...Array(27).keys()].map(kcGroup).join(''), '010233'.repeat(4) + '010');
+// Kaala: a Sun 90° past the Ascendant is under the earth, unless the Midheaven is below the horizon, when that half of the zodiac is up
+say('Kaala by day and by night', [false, true].map(mcBelow => DR.RUN.kaala({ asc: 0, sun: 90 }, { mcBelow }).kind).join(' '), 'night day');
 if (Object.keys(seen).length !== 47) { bad++; console.error('FAIL', 'only', Object.keys(seen).length, 'systems tried'); }
 console.log(bad ? bad + ' failed' : `dashas: ${n} sequences in 49 systems agree`); process.exit(bad ? 1 : 0);

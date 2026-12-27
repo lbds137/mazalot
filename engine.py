@@ -926,10 +926,11 @@ def _matched_local(jd_max, geo, loc_fn, what) -> Optional[tuple]:
 
 def _max_at(jd_max, rise, set_) -> str:
     """Whether a local search's maximum is really the moment of rise or set: when the
-    maximum is below the horizon, the search copies that time into it exactly. The
+    maximum is below the horizon, the search copies that time into it. The
     flag's ECL_MAX_VISIBLE is not used, since the lunar search can set it while it
     still returns rise or set (10 of 1708 cases at 28 made-up places, 2000-2040)."""
-    return "rise" if rise and jd_max == rise else "set" if set_ and jd_max == set_ else ""
+    same = lambda t: t and abs(jd_max - t) < 1e-8   # a millisecond
+    return "rise" if same(rise) else "set" if same(set_) else ""
 
 
 def _solar_local(jd_max, geo) -> Optional[EclipseLocal]:

@@ -25,12 +25,8 @@ function pvBala(C) { // Pancha-vargiya bala, the Tajika strength (out of 20)
 function tjSaham(a, b, c) { let v = a - b + c; if (E.norm(c - b) > E.norm(a - b)) v += 30; return E.norm(v); }
 function varshaData() {
   const p = place(), by = BIRTH.date.getUTCFullYear();
-  let Y = S.date.getUTCFullYear();
   // Only the return moment is memoised (it depends on the year and place); which year is running depends on S.date, so it is decided outside the memo.
-  const retOf = yr => yearStart(yr, p);
-  const base = { y: Y, d: retOf(Y) };
-  if (base.d > S.date.getTime()) { base.y = Y - 1; base.d = retOf(Y - 1); }
-  Y = base.y + V5.vyOff;
+  const Y = runningYear(p) + V5.vyOff;
   return jyMemo('varsha', Y + '|' + p.lat + '|' + p.lng, () => {
     const rd = siderealReturn(Y, p.lat, p.lng), C = v5Chart(rd, p.lat, p.lng), sr = v5Sunrises(rd, p.lat, p.lng);
     const day = sunIsUp(sr, rd, p.lat, p.lng), completed = Y - by;
