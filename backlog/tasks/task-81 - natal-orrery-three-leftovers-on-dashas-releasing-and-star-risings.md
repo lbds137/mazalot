@@ -4,6 +4,7 @@ title: 'natal-orrery: three leftovers on dashas, releasing and star risings'
 status: To Do
 assignee: []
 created_date: '2026-12-27T16:45:32Z'
+updated_date: '2026-12-27T20:31:45Z'
 labels:
   - natal-orrery
   - accuracy
@@ -22,3 +23,9 @@ From the second review of TASK-57, 58 and 59; the texts were quoted from memory,
 <!-- AC:BEGIN -->
 - [ ] #1 Each of the three is fixed or ruled out with a reason
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Point 1 is done: the translation of Parashara 46.40-41 gives Saturn Abhijit, Shravana and Dhanishtha, and the four-star groups put Uttara Ashadha with Venus; DX_NOTE says so. Points 2 and 3 are open. Point 2 needs a source on lots that share a sign, point 3 a refit of the depth of the Sun.
+<!-- SECTION:NOTES:END -->

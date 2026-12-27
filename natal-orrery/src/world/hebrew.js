@@ -29,13 +29,15 @@ function hebMolad(y, i) { // the i-th month from Tishrei: weekday (from 18:00 th
 }
 function hebrewBirth() {
   const l = wsLocal(BIRTH.date, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;
-  const after = !tu() && set && BIRTH.date >= set && l.h > 12, J = j + (after ? 1 : 0); return { J, after, set, wd: (J + 1) % 7, H: hebFromJDN(J), alt: tu() ? hebFromJDN(j + 1) : null };
+  // in a northern summer the Sun can set after midnight: born before that sunset, the day that began at the sunset before still runs
+  const eve = !tu() && l.h < 12 ? E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(new Date(noon.getTime() - 864e5)), 1) : null, late = !!eve && BIRTH.date < eve.date;
+  const after = !tu() && set && BIRTH.date >= set && l.h > 12, J = j + (after ? 1 : late ? -1 : 0); return { J, after, late, set, wd: (J + 1) % 7, H: hebFromJDN(J), alt: tu() ? hebFromJDN(j + 1) : null };
 }
 const hebDateTxt = H => `${H.d} ${H.name} ${H.y}`;
 const hebTd = (heb, rom) => `${hebHTML(heb)} ${esc(rom)}`;
 function hebrewPane() {
   const B = hebrewBirth(), H = B.H, mo = HEB_MON[H.m - 1], ml = hebMolad(H.y, H.i), ph = tu() ? null : E.planetaryHours(BIRTH.date, BIRTH.lat, BIRTH.lng, PLACES.birth.tz), hr = ph && ph.hours.find(x => BIRTH.date >= x.start && BIRTH.date < x.end), hid = hr && hr.ruler.toLowerCase(), sunS = Math.floor(NAT.sun.trop / 30);
-  let h = `<p class="lead"><strong>${hebDateTxt(H)}</strong>, ${HEB_DAY[B.wd]}${B.after ? ' by the Hebrew count: the birth came after sunset, so the next day had begun' : ''}. The mazal of ${mo[0]} is <strong>${mo[2]}</strong> ${hebHTML(mo[3])}, ${SIGNS[H.m - 1]}.</p>`;
+  let h = `<p class="lead"><strong>${hebDateTxt(H)}</strong>, ${HEB_DAY[B.wd]}${B.after ? ' by the Hebrew count: the birth came after sunset, so the next day had begun' : B.late ? ' by the Hebrew count: the Sun had not set yet, although it was past midnight, so the day before was still running' : ''}. The mazal of ${mo[0]} is <strong>${mo[2]}</strong> ${hebHTML(mo[3])}, ${SIGNS[H.m - 1]}.</p>`;
   if (B.alt) h += v5Need(`The birth time is unknown. Born after sunset, the date would be ${hebDateTxt(B.alt)}.`);
   h += wsKV([['Year', `${H.y}: ${H.leap ? 'a leap year of 13 months' : 'an ordinary year of 12 months'}, ${H.len} days`], ['Month', `${hebTd(mo[1], H.name)}, ${H.n} days`], ['Molad of the month', `${HEB_DAY[ml.day]}, ${ml.h} hours and ${ml.c} parts, counted from 6 in the evening before; Jerusalem mean time, 1080 parts to the hour`], ['Sun\'s sign at birth', `${SIGNS[sunS]} by the sky (tropical)${sunS === H.m - 1 ? ', the same as the month\'s mazal' : `; the month\'s mazal is ${SIGNS[H.m - 1]}`}`]]);
   h += `<h4>Shabbat 156a</h4><p class="small">The Talmud records two lists: one goes by the weekday of birth, the other by the planet of the hour. Rabbi Ḥanina's circle holds that the hour is what counts. Rabbi Yoḥanan answers that Israel is under no mazal at all.</p>` + table(['', 'Birth', 'It says'], [tr(['Weekday', HEB_DAY[B.wd], esc(TALMUD_DAY[B.wd])]), tr(['Hour', hid ? `${hebTd(HEB_PL[hid][1], HEB_PL[hid][0])}, ${esc(nm(hid))}` : tu() ? 'needs the birth time' : 'outside the hours computed', hid ? esc(TALMUD_HOUR[hid]) : ''])]);

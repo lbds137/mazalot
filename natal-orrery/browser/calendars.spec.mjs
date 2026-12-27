@@ -74,6 +74,23 @@ for (const date of ['1990-01-01', '1989-12-31']) test(`for a birth on ${date} th
   expect(veda.some(x => x[4] === (late ? 0 : 11)), 'some of these years begin in another calendar year').toBe(true);
 });
 
+test('Shadbala: the lords of the year and the month are counted from the creation', async ({ page }) => {
+  // worked outside the page by Surya Siddhanta 1.51-52 from Burgess's 714404108573 days on 1 January 1860: a year is 360 days, a month 30
+  for (const [date, abda, masa, vara] of [['1860-01-01', 'jupiter', 'saturn', 'sun'], ['1923-08-14', 'sun', 'mars', 'mars'], ['1985-06-20', 'sun', 'mercury', 'jupiter'], ['2001-03-09', 'saturn', 'sun', 'venus'], ['2040-11-30', 'sun', 'mars', 'venus']]) {
+    await born(page, { date, time: '12:00', tz: 'UTC', lat: 0, lng: 0 });
+    expect(await page.evaluate(() => { const f = T.shadbala().facts; return [f.abda, f.masa, f.vara]; }), date).toEqual([abda, masa, vara]);
+  }
+});
+
+test('the Hebrew day of a birth past midnight, before a late northern sunset, is still the day before', async ({ page }) => {
+  // Fairbanks, where the Sun sets about 00:47 at midsummer; 20 June 2001 was 29 Sivan 5761 by the day, by the calendar of the browser itself
+  for (const [time, d, words] of [['00:20', 29, 'still running'], ['01:30', 30, ''], ['12:00', 30, ''], ['23:50', 30, '']]) {
+    await born(page, { date: '2001-06-21', time, tz: 'America/Anchorage', lat: 64.84, lng: -147.72 });
+    const B = await page.evaluate(() => { const B = T.hebrewBirth(); return { d: B.H.d, name: B.H.name, text: T.hebrewPane() }; });
+    expect([B.d, B.name], time).toEqual([d, 'Sivan']); expect(B.text.includes('still running')).toBe(words !== '');
+  }
+});
+
 test('ordinals', async ({ page }) => {
   expect(await page.evaluate(() => [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111, 112].map(T.ord))).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th', '112th']);
 });

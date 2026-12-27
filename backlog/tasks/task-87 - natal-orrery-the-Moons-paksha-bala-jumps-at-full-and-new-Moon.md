@@ -1,9 +1,10 @@
 ---
 id: TASK-87
 title: 'natal-orrery: the Moon''s paksha bala jumps at full and new Moon'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T18:31:29Z'
+updated_date: '2026-12-27T20:31:40Z'
 labels:
   - natal-orrery
   - jyotish
@@ -24,6 +25,12 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The note says that the Moon's paksha bala jumps and why, or the rule follows a named source
-- [ ] #2 The note says that ayana bala leaves out latitude
+- [x] #1 The note says that the Moon's paksha bala jumps and why, or the rule follows a named source
+- [x] #2 The note says that ayana bala leaves out latitude
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+The rule stays: the text gives a benefic the distance from the Sun and a malefic 60 less that. The note says what follows, and that ayana bala leaves out latitude.
+<!-- SECTION:NOTES:END -->
