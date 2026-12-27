@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T21:33:47Z'
+updated_date: '2026-12-27T21:46:52Z'
 labels:
   - review-lows
   - natal-orrery
@@ -58,4 +58,16 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 2026-12-27 EST: note (8) of PR #194 (_weekday_at in engine.py) shipped with TASK-77.
 
 2026-12-27 EST: with TASK-67. From PR #186: (1) and (2) shipped; (3), a fold name in the saved Library folds that no longer exists, is ruled out: it does nothing, and the code to drop it would do more than the name does. From PR #205, all four shipped: settings.node of the MCP server is "mean" again, with its meaning in docs/mcp-server.md; the Vashya note says that Leo's 0 does not follow from the verse; check/western.js holds the depth of the Sun to a middle lean under 0.4 days (the old curve gave 0.8, and dates alone are too coarse to show it); the fit is in check/ (swe_star_depth.py, star-depth.js). The fit had 21 stars, not 22: one name was not found and had been passed over.
+
+2026-12-27 EST, low notes from the review of PR #206, open, for TASK-68 (same files):
+(1) `pinRow` in src/panels/plain-words.js saves the recent list from inside a render: say so where `render` calls it.
+(2) `findIndex()` runs at every render now: measure it while the time slider is dragged, and keep the index if it shows.
+(3) An error in `pinRow` takes every pane down: give the row its own try.
+(4) The fallback for tabs in `findIndex` (src/app/find.js) adds entries with no id, so a new tab with no Library row would have a star whose pin never shows: pass the tab as the id.
+(5) `chip()` joins two class names into "onoff": add a space.
+(6) `timing:` ids are in the index twice, from `toolList()` and from `TIMING_GROUPS`: check whether the second is needed.
+(7) check/western.js, the lean check: skip a star that never rises or sets, as check/star-depth.js does.
+(8) check/star-depth.js takes the upper of two middle values, check/western.js their mean: use the mean in both.
+(9) check/swe_star_depth.py: print how many cases it skipped.
+(10) Tests that are missing: unpinning, the limit of four recent tools shown and twelve kept, a layer pin scrolling to the wheel on a phone.
 <!-- SECTION:NOTES:END -->

@@ -4,6 +4,7 @@ title: 'natal-orrery layout step 5: one tool per row'
 status: To Do
 assignee: []
 created_date: '2026-12-27T14:13:18Z'
+updated_date: '2026-12-27T21:39:19Z'
 labels: []
 dependencies: []
 priority: medium
@@ -21,3 +22,9 @@ A step of the approved four-place layout (Chart, Timing, Together, Library). Not
 - [ ] #1 Each tool of Moon & hours and Synastry has its own row
 - [ ] #2 The table of all dashas opens a dasha and leads back
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 EST: the approved design for this step. All dashas is one row under Vedic periods. It opens the side-by-side table as the way to choose, in five sections (conditional star dashas, sign dashas, planet dashas, rare dashas, one year at a time) with a filter by name and buttons that jump to a section. A press on a name opens that dasha in the same panel, with a way back. Vimshottari, Yogini, Chara and Kalachakra keep their own rows. Long tables (the Alfonsine stars, Manazil, the Vimshottari tree) open on what concerns this chart, with a filter, Show all, and a line "On this page". The Progressed Moon, shown twice now, becomes one panel in Timing. The target for Shoola dasha is three presses: Timing, All dashas, Shoola.
+<!-- SECTION:NOTES:END -->
