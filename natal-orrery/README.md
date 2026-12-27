@@ -38,7 +38,7 @@ Western, Vedic, World and Your layer each have their own level in the "Showing â
 - A system nobody has set follows the Simple or Advanced switch. In Simple that means Western and Vedic at Simple, World and Your layer off.
 - Off hides the system's tabs, its lines in Summary and its boxes under Timing. Vedic also holds the divisional charts and kuta matching; Western also holds Pro math, Alfonsine and the Western periods.
 - Pressing Simple or Advanced moves every system along, except one that was turned off by hand.
-- The wheel, Positions, Aspects, the Inspector and Find are shared. The Inspector leaves out its Vedic lines (karaka, dasha, birth star) when Vedic is off. Find lists panels of a system that is off and turns it on when one is opened.
+- The wheel, Positions, Aspects, the Inspector, Find and the Library are shared. The Inspector leaves out its Vedic lines (karaka, dasha, birth star) when Vedic is off. Find lists panels of a system that is off and turns it on when one is opened.
 
 ## Chart file format
 
@@ -122,7 +122,7 @@ The files in `app/`, `panels/` and `jyotish/` are not ES modules. The build join
 
 ### Browser tests
 
-`browser/` opens the built page in Chromium (at a made-up web address, with no network) at four sizes (360 and 390 px phones, an 820 px tablet, a 1440 px desktop), imports the made-up example and walks every tab. It fails on a script error, sideways page scroll, anything off the screen, a control under 24 px, phone text under 12 px, overlapping diagram labels, a zodiac sign that would draw as an emoji, or controls, or lines and labels on the astrocartography map, below AA contrast in either theme. It also covers the menu, delete, overlays, Find, import and the public export. `inside.spec.mjs` calls the page's own functions on made-up people: every layer without a birth time, and what the AI reading and a public file leave out. `contrast.spec.mjs` measures the text of every section, chart style and layer against AA in both themes. `calendars.spec.mjs` holds the Maya, BaZi, tithi, Kota, special-star and Varshaphal arithmetic to published dates. Build first, then, from the repository root:
+`browser/` opens the built page in Chromium (at a made-up web address, with no network) at four sizes (360 and 390 px phones, an 820 px tablet, a 1440 px desktop), imports the made-up example and walks every tab. It fails on a script error, sideways page scroll, anything off the screen, a control under 24 px, phone text under 12 px, overlapping diagram labels, a zodiac sign that would draw as an emoji, or controls, or lines and labels on the astrocartography map, below AA contrast in either theme. It also covers the menu, delete, overlays, Find, import and the public export. `inside.spec.mjs` calls the page's own functions on made-up people: every layer without a birth time, and what the AI reading and a public file leave out. `contrast.spec.mjs` measures the text of every section, chart style and layer against AA in both themes. `library.spec.mjs` opens every row of the tool list (`src/app/tools.js`), which Find and the Library share, and checks that no panel is without one. `calendars.spec.mjs` holds the Maya, BaZi, tithi, Kota, special-star and Varshaphal arithmetic to published dates. Build first, then, from the repository root:
 
 ```
 pnpm install

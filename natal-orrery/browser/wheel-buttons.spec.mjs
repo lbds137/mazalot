@@ -1,5 +1,5 @@
 // The three buttons over the wheel (Layer, Date, Display) and the place of the wheel on the page.
-import { test, expect, openChart, openCtl, isPhone, faults } from './helpers.mjs';
+import { test, expect, openChart, openCtl, openInside, isPhone, faults } from './helpers.mjs';
 
 const but = (page, k) => page.locator(`[data-ctltoggle=${k}]`);
 const pickLayer = async (page, name) => { await openCtl(page, 'layer'); await (isPhone(page) ? page.locator('#layersel').selectOption(name) : page.locator(`[data-layer=${name}]`).click()); };
@@ -68,4 +68,21 @@ for (const [saved, open] of [['true', 'display'], ['false', ''], ['"foo"', ''], 
   // before there were three buttons, true meant that the phone's one fold was open
   await page.addInitScript(v => localStorage.setItem('natal-orrery.controls', v), saved); await openChart(page, { controls: false });
   await expect(page.locator('[data-ctltoggle]')).toHaveCount(3); const on = page.locator('[data-ctltoggle][aria-expanded=true]'); await expect(on).toHaveCount(open ? 1 : 0); if (open) await expect(on).toHaveAttribute('data-ctltoggle', open);
+});
+
+test('without a birth time, and with its note above the wheel, the wheel is still all on the first screen', async ({ page }) => {
+  test.skip(isPhone(page), 'on a phone the wheel is under the name and the buttons'); await openInside(page);
+  await page.evaluate(() => { T.CHARTS.splice(0, Infinity, { id: 'a', name: 'Made-up one', date: '1990-05-14', time: null, tz: 'UTC', lat: 40, lng: 20 }); T.loadChart(T.CHARTS[0]); T.render(); });
+  if (await page.locator('[data-ctltoggle][aria-expanded=true]').count()) await page.locator('[data-ctltoggle][aria-expanded=true]').click();
+  await expect(page.locator('.note.tunote')).toBeVisible();
+  for (const [width, height] of [[page.viewportSize().width, page.viewportSize().height], [1366, 768]]) {
+    await page.setViewportSize({ width, height }); const bottom = await page.locator('.wheelwrap .wscroll').evaluate(e => e.getBoundingClientRect().bottom + scrollY);
+    expect(bottom, `${width}`).toBeGreaterThan(300); expect(bottom, `${width}`).toBeLessThanOrEqual(height);
+  }
+});
+
+test('on a computer the wheel stays in view while you read, and scrolls away while a panel is open', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'one column on the smaller screens'); await openChart(page, { controls: false }); await page.locator('.tabs [data-tab=positions]').click();
+  const top = () => page.locator('.wheelwrap').evaluate(e => e.getBoundingClientRect().top); await page.evaluate(() => scrollTo(0, 1200)); expect(await top()).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() => scrollTo(0, 0)); await openCtl(page, 'display'); await page.evaluate(() => scrollTo(0, 1200)); expect(await top()).toBeLessThan(0);
 });

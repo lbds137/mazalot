@@ -1,6 +1,6 @@
 # Where does a new thing go?
 
-*The page is moving, one step at a time, to four places: Chart, Timing, Together and Library. The first step, the Layer, Date and Display buttons over the wheel, is in. Until the places themselves arrive, a new tool goes in the tab that fits it now, and its Library row says where it will live.*
+*The page is moving, one step at a time, to four places: Chart, Timing, Together and Library. The Layer, Date and Display buttons over the wheel are in, and so is the Library: a tab that lists every tool. Until the places themselves arrive, a new tool goes in the tab that fits it now, and its Library row says where it will live.*
 
 The app now holds about a hundred tools, and it works because each has one plain line and one home. These notes are a shared way to keep that true as it grows. Most of this is already how the app is built: the plain lines, the method notes, the labels and Find all exist.
 
@@ -25,7 +25,7 @@ If the row is hard to write, the feature is probably two things. Write two rows.
 - One plain line at the top, in everyday words.
 - Its source at the foot: which text or author the method follows.
 - A label when it could not be checked against a second source, or when it is this tool's own reading, in words, as the panels do now.
-- A Find entry: its name and the words a person would type for it.
+- A row in `src/app/tools.js`, under its place and heading: its name, its plain line and the words a person would type for it. Find and the Library both read that row, and a test fails if a panel has none.
 - Its tradition and its level, so the switches and the lists handle it without extra work.
 
 **Things we agree not to add.** A new button in the top bar. A new control above the wheel. A second way to pick the same thing (one partner picker, one date). A tool that can only be reached by scrolling past another tool.
