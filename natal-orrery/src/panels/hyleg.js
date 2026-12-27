@@ -38,7 +38,7 @@ const HY_ASP = d => ({ 0: 'present with it', 2: 'from sextile', 3: 'from quartil
 const hyDom = (g, lon, day) => { const s = hySign(lon), out = []; if (RULER[s] === g) out.push('house'); if (EXALT[g] === s) out.push('exaltation'); if (hyTerm(lon) === g) out.push('term'); if (hyTri(lon, day) === g) out.push('trigon'); if (hyConfig(NAT[g].trop, lon)) out.push('phase or aspect'); return out; };
 function hylegCalc() {
   return jyMemo('hyleg', '', () => {
-    const day = E.norm(NAT.asc.trop - NAT.sun.trop) < 180, sy = E.prenatalSyzygy(BIRTH.date) || null; // the search can come up empty, so every use below guards
+    const day = dayBirth(), sy = E.prenatalSyzygy(BIRTH.date) || null; // the search can come up empty, so every use below guards
     const asc = NAT.asc.trop, mc = NAT.mc.trop, ascS = hySign(asc), fort = NAT.lot_fortune.trop;
     // the preceding conjunction (day) and full moon (night): the prenatal-syzygy search's own quarter walk carries the last new moon and the last full moon before birth
     const conjLon = sy && sy.lastNew ? sy.lastNew.lon : null, fullLon = sy && sy.lastFull ? sy.lastFull.lon : null, syzNew = !sy || !sy.full;

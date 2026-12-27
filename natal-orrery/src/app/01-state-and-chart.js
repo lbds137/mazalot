@@ -102,7 +102,8 @@ const noteHTML = t => t && !S.redact ? `<p class="note" style="white-space:pre-l
 // longitude. A point counted from sunrise gives the same time back, so riseLabel names only its sign.
 const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
 const riseLabel = sid => S.redact ? SIGNS[signOfSid(sid)] : sidLabel(sid);
-const riseNote = () => S.redact ? '<p class="tiny">A point counted from sunrise shows only its sign in public mode.</p>' : '';
+const dayBirth = () => E.risen(NAT.sun.trop, NAT.asc.trop, natalChart.mcBelow); // born with the Sun above the horizon
+const riseNote = any => S.redact && any ? '<p class="tiny">A point counted from sunrise shows only its sign in public mode.</p>' : '';
 function sealedHTML(key) {
   if (S.redact) return '';
   const txt = noteOf('sealed_' + key) || (NOTE_ALIAS[key] ? noteOf('sealed_' + NOTE_ALIAS[key]) : '') || (key === 'overview' ? noteOf('sealed') : '');
@@ -169,7 +170,7 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
   SID_ASC = NAT.asc.sid;
   DASHA = E.vimshottari(effDate, NAT.moon.sid);
   YOGINI = E.yoginiDasha(effDate, NAT.moon.sid);
-  FIRDARIA = tu() ? [] : E.firdaria(effDate, NAT.asc.trop, NAT.sun.trop);
+  FIRDARIA = tu() ? [] : E.firdaria(effDate, NAT.asc.trop, NAT.sun.trop, ch.mcBelow);
   NATAL_ASPECTS = buildAspects(); DRAC_CROSS = buildCrossings(); computeStars();
   if (fullReload) {
     PARANS = tu() ? [] : E.solveParans(effDate, rec.lat, rec.lng, ALF_NOW, 2.5);

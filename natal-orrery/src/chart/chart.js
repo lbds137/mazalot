@@ -185,9 +185,9 @@
     }
     return out;
   }
-  function lots(pts) {
+  function lots(pts, mcBelow) {
     const asc = pts.Ascendant.lon, sun = pts.Sun.lon, moon = pts.Moon.lon, ven = pts.Venus.lon, mer = pts.Mercury.lon;
-    const day = norm(asc - sun) < 180;
+    const day = risen(sun, asc, mcBelow);
     const fortune = norm(day ? asc + moon - sun : asc + sun - moon);
     const spirit = norm(day ? asc + sun - moon : asc + moon - sun);
     const eros = norm(day ? asc + ven - spirit : asc + spirit - ven);
@@ -202,11 +202,19 @@
   let AYF = null;
   const setAyanamsa = f => { AYF = f || null; };
   const lahiri = t => (AYF ? AYF(t.date) : lahiri0(t));
+  // The Ascendant: of the two degrees of the ecliptic on the horizon, the one in the east, which rises. The formula gives the other one
+  // at times inside the polar circles, when the Midheaven is below the horizon; the rising one is always less than 180° ahead of the
+  // Midheaven (check/houses.js holds 40 polar charts to Swiss Ephemeris). ramc, lat and mc in degrees, e in radians.
+  function ascendant(ramc, lat, mc, e) { const a = risingPoint(ramc + 90, lat, e * r2d); return norm(a - mc) > 180 ? norm(a + 180) : a; }
+  // Whether the Midheaven is below the horizon: its declination is then more than 90° from the latitude. mc and lat in degrees, e in radians.
+  function mcBelow(mc, lat, e) { return Math.abs(lat - Math.asin(Math.sin(mc * d2r) * Math.sin(e)) * r2d) > 90; }
+  // Whether a degree of the ecliptic is above the horizon. The half on the Midheaven's side is up, unless the Midheaven itself is down.
+  function risen(lon, asc, mcBelow) { return (norm(asc - lon) < 180) !== !!mcBelow; }
   function angles(t, lat, lng) {
-    const ramc = norm(A.SiderealTime(t) * 15 + lng), e = obliq(t) * d2r, R = ramc * d2r, ph = lat * d2r;
+    const ramc = norm(A.SiderealTime(t) * 15 + lng), e = obliq(t) * d2r, R = ramc * d2r;
     const mc = norm(Math.atan2(Math.sin(R), Math.cos(R) * Math.cos(e)) * r2d);
-    const asc = norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
-    return { mc, asc, ramc, e };
+    const asc = ascendant(ramc, lat, mc, e);
+    return { mc, asc, ramc, e, mcBelow: mcBelow(mc, lat, e) };
   }
   function placidus(t, lat, lng) {
     const { mc, asc, ramc, e } = angles(t, lat, lng), ph = lat * d2r;
@@ -256,6 +264,13 @@
   }
   // Inside the polar circles a system can give no cusp at all, or cusps that do not follow one another round the zodiac.
   const cuspsInOrder = c => c.every(isFinite) && Math.abs(c.reduce((sum, x, i) => sum + norm(c[(i + 1) % 12] - x), 0) - 360) < 1e-6;
+  // Whether a system's own cusps can be used. Beyond the polar circle some degrees never rise, which leaves Placidus and Koch undefined, and the
+  // systems that turn the circle about the meridian point lose their order when the Midheaven is below the horizon.
+  function housesHold(cusps, lat, ang, sys = HSYS) {
+    if (['placidus', 'koch'].includes(sys) && Math.abs(lat) >= 90 - ang.e * r2d) return false;
+    if (['regiomontanus', 'campanus', 'topocentric'].includes(sys) && ang.mcBelow) return false;
+    return cuspsInOrder(cusps);
+  }
   function houseOf(l, cusps) { for (let h = 0; h < 12; h++) { const a = cusps[h], b = cusps[(h + 1) % 12]; if (norm(l - a) < norm(b - a)) return h + 1; } return 12; }
   const sign = l => SIGNS[Math.floor(norm(l) / 30)];
   const degIn = l => norm(l) % 30;
@@ -298,7 +313,7 @@
   function chart(date, lat, lng, opts = {}) {
     const t = time(date), ay = lahiri(t), ang = angles(t, lat, lng);
     let cusps = houseCusps(t, lat, lng), wholeSign = HSYS === 'whole', houseFallback = false;
-    if (!cuspsInOrder(cusps)) { wholeSign = houseFallback = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
+    if (!housesHold(cusps, lat, ang)) { wholeSign = houseFallback = true; const s0 = Math.floor(ang.asc / 30); cusps = [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30); }
     const pts = {};
     for (const p of PLANETS) pts[p] = { lon: lon(p, t), speed: speed(p, t) };
     pts['North Node'] = { lon: nodeLon(t) };
@@ -312,9 +327,9 @@
     const gal = galactic(t); pts['Galactic Center'] = { lon: gal.center.lon, lat: gal.center.lat }; pts['Galactic Anticenter'] = { lon: gal.anti.lon, lat: gal.anti.lat }; pts['Super-Galactic Center'] = { lon: gal.supergal.lon, lat: gal.supergal.lat };
     const pn = planetNodes(t); for (const k in pn) { pts['pan_' + k] = { lon: pn[k].asc }; pts['pdn_' + k] = { lon: pn[k].desc }; }
     pts['Mean Perigee'] = { lon: meanPerigee(t) }; pts['Interp Perigee'] = { lon: opts.fast ? meanPerigee(t) : interpPerigee(t) };
-    const lts = lots(pts); for (const lk in lts) pts[lk] = { lon: lts[lk] };
+    const lts = lots(pts, ang.mcBelow); for (const lk in lts) pts[lk] = { lon: lts[lk] };
     for (const k in pts) { const P = pts[k]; P.sid = norm(P.lon - ay); P.house = houseOf(P.lon, cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); P.retro = P.speed !== undefined && P.speed < 0; }
-    return { date, t, lat, lng, cusps, wholeSign, houseFallback, ayanamsa: ay, pts, galPlane: gal.plane };
+    return { date, t, lat, lng, cusps, wholeSign, houseFallback, mcBelow: ang.mcBelow, ayanamsa: ay, pts, galPlane: gal.plane };
   }
   function vimshottari(birthDate, moonSid) {
     const nk = nak(moonSid), lords = NAK_LORD, start = nk.i % 9;
@@ -358,8 +373,8 @@
   const FIRDAR_DAY = [['Sun', 10], ['Venus', 8], ['Mercury', 13], ['Moon', 9], ['Saturn', 11], ['Jupiter', 12], ['Mars', 7], ['North Node', 3], ['South Node', 2]];
   const FIRDAR_NIGHT = [['Moon', 9], ['Saturn', 11], ['Jupiter', 12], ['Mars', 7], ['Sun', 10], ['Venus', 8], ['Mercury', 13], ['North Node', 3], ['South Node', 2]];
   const FIRDAR_SUB7 = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
-  function firdaria(birthDate, ascLon, sunLon) {
-    const isDay = norm(ascLon - sunLon) < 180, seq = isDay ? FIRDAR_DAY : FIRDAR_NIGHT;
+  function firdaria(birthDate, ascLon, sunLon, mcBelow) {
+    const isDay = risen(sunLon, ascLon, mcBelow), seq = isDay ? FIRDAR_DAY : FIRDAR_NIGHT;
     const out = []; let cursor = birthDate.getTime();
     for (let c = 0; c < 2; c++) {
       for (const [lord, yrs] of seq) {
@@ -391,8 +406,7 @@
     const t = time(dateRef), e = obliq(t) * d2r, ph = latMid * d2r;
     const tryMC = mcTry => {
       const ramc = norm(Math.atan2(Math.sin(mcTry * d2r) * Math.cos(e), Math.cos(mcTry * d2r)) * r2d);
-      const R = ramc * d2r;
-      const asc = norm(Math.atan2(Math.cos(R), -(Math.sin(R) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
+      const asc = ascendant(ramc, latMid, mcTry, e);
       function cusp(off, frac, above) {
         let ra = ramc + off;
         for (let i = 0; i < 80; i++) {
@@ -408,7 +422,7 @@
       const c = { 1: asc, 10: mcTry, 4: norm(mcTry + 180), 7: norm(asc + 180), 11: cusp(30, 1 / 3, true), 12: cusp(60, 2 / 3, true), 2: cusp(120, 2 / 3, false), 3: cusp(150, 1 / 3, false) };
       c[5] = norm(c[11] + 180); c[6] = norm(c[12] + 180); c[8] = norm(c[2] + 180); c[9] = norm(c[3] + 180);
       const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => c[h]);
-      if (arr.some(v => !isFinite(v))) {
+      if (!housesHold(arr, latMid, { e, mcBelow: mcBelow(mcTry, latMid, e) }, 'placidus')) {
         const s0 = Math.floor(asc / 30);
         return { asc, mc: mcTry, wholeSign: true, cusps: [...Array(12)].map((_, i) => ((s0 + i) % 12) * 30) };
       }
@@ -529,10 +543,11 @@
     const age = (onDate - birthDate) / 864e5 / YEAR, pd = new Date(birthDate.getTime() + age * 864e5);
     const c = chart(pd, lat, lng);
     const arc = norm(c.pts.Sun.lon - natal.pts.Sun.lon), mc = norm(natal.pts.Midheaven.lon + arc), e = obliq(natal.t) * d2r;
-    const ramc = norm(Math.atan2(Math.sin(mc * d2r) * Math.cos(e), Math.cos(mc * d2r)) * r2d) * d2r, ph = lat * d2r;
-    const asc = norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(e) + Math.tan(ph) * Math.sin(e))) * r2d);
+    const ramc = norm(Math.atan2(Math.sin(mc * d2r) * Math.cos(e), Math.cos(mc * d2r)) * r2d);
+    const asc = ascendant(ramc, lat, mc, e);
     c.pts.Midheaven.lon = mc; c.pts.Ascendant.lon = asc;
-    const lts = lots(c.pts); for (const lk in lts) c.pts[lk].lon = lts[lk];
+    c.mcBelow = mcBelow(mc, lat, e);
+    const lts = lots(c.pts, c.mcBelow); for (const lk in lts) c.pts[lk].lon = lts[lk];
     for (const k in c.pts) { const P = c.pts[k]; P.sid = norm(P.lon - c.ayanamsa); P.house = houseOf(P.lon, natal.cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); }
     c.age = age; c.arc = arc; c.progDate = pd; c.elong = norm(c.pts.Moon.lon - c.pts.Sun.lon);
     return c;
@@ -604,7 +619,7 @@
   function conception(birth, lat, lng) {
     const DAY = 864e5, RATE = 13.1764, turn = (a, b) => ((a - b + 540) % 360) - 180, moon = d => bodyEcl('Moon', d).lon;
     const waxing = moonPhase(birth).waxing, asc = d => angles(time(d), lat, lng).asc, side = a => norm(a + (waxing ? 0 : 180)), ang = d => side(asc(d));
-    const m0 = moon(birth), asc0 = asc(birth), target = side(asc0), above = norm(m0 - asc0) >= 180;
+    const m0 = moon(birth), asc0 = asc(birth), target = side(asc0), above = risen(m0, asc0, angles(time(birth), lat, lng).mcBelow);
     let t = birth.getTime() - 273 * DAY + turn(target, m0) / RATE * DAY;
     for (let i = 0; i < 12; i++) t += turn(target, moon(new Date(t))) / RATE * DAY; // more than needed: the 8th step moved under a second on 2000 made-up moments
     const date = new Date(t); let rise = null;
@@ -623,6 +638,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

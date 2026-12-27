@@ -3,6 +3,8 @@ const UPA_NAME = { dhuma: 'Dhuma', vyatipata: 'Vyatipata', parivesha: 'Parivesha
 const UPA_SHORT = { dhuma: 'Dh', vyatipata: 'Vy', parivesha: 'Pv', indrachapa: 'Ic', upaketu: 'Uk', kala: 'Kl', mrityu: 'Mr', ardhaprahara: 'Ap', yamaghantaka: 'Yg', gulika: 'Gk', mandi: 'Md' };
 // the graha each one belongs to
 const UPA_OF = { dhuma: 'mars', vyatipata: 'node_true', parivesha: 'moon', indrachapa: 'venus', upaketu: 'snode_true', kala: 'sun', mrityu: 'mars', ardhaprahara: 'mercury', yamaghantaka: 'jupiter', gulika: 'saturn', mandi: 'saturn' };
+// The upagrahas taken from the eighths of the day or the night: name, the graha that rules the eighth, and whether its middle counts.
+const UPA_DAY = [['kala', 'sun', 1], ['mrityu', 'mars', 1], ['ardhaprahara', 'mercury', 1], ['yamaghantaka', 'jupiter', 1], ['gulika', 'saturn', 0], ['mandi', 'saturn', 1]];
 function upagrahas() {
   return jyMemo('upagraha', '', () => {
     const s = NAT.sun.sid, o = {}, why = {}; o.dhuma = E.norm(s + 400 / 3); o.vyatipata = E.norm(360 - o.dhuma); o.parivesha = E.norm(o.vyatipata + 180); o.indrachapa = E.norm(360 - o.parivesha); o.upaketu = E.norm(o.indrachapa + 50 / 3);
@@ -11,7 +13,7 @@ function upagrahas() {
     const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), f = shadbala().facts; if (!sr.rise || !sr.set || !sr.next) return { o, why, none: true };
     const day = BIRTH.date < sr.set, a = day ? sr.rise : sr.set, len = ((day ? sr.set : sr.next) - a) / 8, first = (SB_WEEK.indexOf(f.vara) + (day ? 0 : 4)) % 7;
     const at = (g, half) => v5Chart(new Date(+a + ((SB_WEEK.indexOf(g) - first + 7) % 7 + (half ? .5 : 0)) * len), BIRTH.lat, BIRTH.lng).asc.sid;
-    [['kala', 'sun', 1], ['mrityu', 'mars', 1], ['ardhaprahara', 'mercury', 1], ['yamaghantaka', 'jupiter', 1], ['gulika', 'saturn', 0], ['mandi', 'saturn', 1]].forEach(([k, g, h]) => { o[k] = at(g, h); why[k] = `the degree rising at the ${h ? 'middle' : 'start'} of ${nm(g) === 'Sun' ? 'the Sun' : nm(g)}'s eighth of the ${day ? 'day' : 'night'}`; });
+    UPA_DAY.forEach(([k, g, h]) => { o[k] = at(g, h); why[k] = `the degree rising at the ${h ? 'middle' : 'start'} of ${nm(g) === 'Sun' ? 'the Sun' : nm(g)}'s eighth of the ${day ? 'day' : 'night'}`; });
     return { o, why };
   });
 }
@@ -41,11 +43,10 @@ function charaKarakas(n) {
 const nearPts = sid => JY_PL.concat(['asc', 'lilith_mean', 'lilith_true']).filter(id => NAT[id] && !(tu() && id === 'asc') && E.sep(NAT[id].sid, sid) <= 1).map(id => `${nm(id)} ${orbSec(E.sep(NAT[id].sid, sid)).replace(/\d+″/, '')}`);
 const nearCell = sid => { const l = nearPts(sid); return l.length ? tag(esc(l.join(', ')), 's') : ''; };
 const riseNear = sid => S.redact ? '<span class="tiny muted">hidden</span>' : nearCell(sid); // for a point counted from sunrise
-const UPA_DAY = ['kala', 'mrityu', 'ardhaprahara', 'yamaghantaka', 'gulika', 'mandi']; // those taken from the eighths of the day or the night
 function pointsPane() {
   const U = upagrahas(), H = sid => tu() ? '—' : (signOfSid(sid) - v5Sgn('asc') + 12) % 12 + 1;
   let h = `<p class="lead">Sensitive points the grahas do not mark: the shadow points of the Sun and of the day, and the ranking of the grahas by degree.</p><h4>Upagrahas</h4>`;
-  h += table(['Point', 'Position', 'House', 'Found by', 'Within 1°'], Object.keys(UPA_NAME).filter(k => k in U.o).map(k => tr([`<strong>${UPA_NAME[k]}</strong><br><span class="tiny">of ${esc(nm(UPA_OF[k]).replace(/ \(.*/, ''))}</span>${lensTag(UPA_OF[k])}`, (UPA_DAY.includes(k) ? riseLabel : sidLabel)(U.o[k]), H(U.o[k]), `<span class="tiny">${U.why[k]}</span>`, (UPA_DAY.includes(k) ? riseNear : nearCell)(U.o[k])]))) + riseNote();
+  h += table(['Point', 'Position', 'House', 'Found by', 'Within 1°'], Object.keys(UPA_NAME).filter(k => k in U.o).map(k => tr([`<strong>${UPA_NAME[k]}</strong><br><span class="tiny">of ${esc(nm(UPA_OF[k]).replace(/ \(.*/, ''))}</span>${lensTag(UPA_OF[k])}`, (UPA_DAY.some(x => x[0] === k) ? riseLabel : sidLabel)(U.o[k]), H(U.o[k]), `<span class="tiny">${U.why[k]}</span>`, (UPA_DAY.some(x => x[0] === k) ? riseNear : nearCell)(U.o[k])]))) + riseNote('kala' in U.o);
   if (tu()) h += v5Need('Gulika, Mandi and the others that divide the day need the birth time.');
   else {
     const v = varnadaSign(), p = pranapada();
@@ -73,7 +74,7 @@ function sahamPane() {
   let h = `<p class="lead">A Saham is a point worked out from three places in the chart, each for one matter of life. The sphutas are sums of places. A point matters most where something in the chart stands on it, so contacts within one degree are marked.</p>`;
   h += `<div class="kv"><div><b>Yogi</b><span>${esc(yn.lord)}${lensTag(lordId(yn.lord))}, lord of ${esc(yn.name)}${nakTag(yn.name)}: helps</span></div><div><b>Duplicate Yogi</b><span>${esc(nm(dup))}${lensTag(dup)}, lord of ${SIGNS[signOfSid(Q.yo)]}: helps</span></div><div><b>Avayogi</b><span>${esc(an.lord)}${lensTag(lordId(an.lord))}, lord of ${esc(an.name)}${nakTag(an.name)}: hinders</span></div></div>`;
   h += `<h4>Sahams</h4>` + table(['Saham', 'Position', 'House', 'Formula', 'Within 1°'], A.rows.map(([n, m, l, f]) => tr([`<strong>${n}</strong> <span class="tiny">${m}</span>`, sidLabel(l), H(l), `<span class="tiny">${f}${A.day || /day and night/.test(f) ? '' : ' (first two swapped by night)'}</span>`, nearCell(l)])));
-  h += `<h4>Sphutas</h4>` + table(['Point', 'Position', 'House', 'Formula', 'Within 1°'], Q.rows.map(([n, l, f, rise]) => tr([`<strong>${n}</strong>`, (rise ? riseLabel : sidLabel)(l), H(l), `<span class="tiny">${f}</span>`, (rise ? riseNear : nearCell)(l)]))) + riseNote();
+  h += `<h4>Sphutas</h4>` + table(['Point', 'Position', 'House', 'Formula', 'Within 1°'], Q.rows.map(([n, l, f, rise]) => tr([`<strong>${n}</strong>`, (rise ? riseLabel : sidLabel)(l), H(l), `<span class="tiny">${f}</span>`, (rise ? riseNear : nearCell)(l)]))) + riseNote(Q.rows.some(r => r[3]));
   h += v5Need('Prana, Deha and Mrityu sphuta belong to the old longevity methods. They are places in the zodiac and nothing more here: this page draws no span of life from them.');
   h += GUESS_S('sahams', `Born by ${A.day ? 'day' : 'night'}. A Saham is A − B + C, with 30° added when C does not lie between B and A; most swap A and B by night. Beeja is read for a man's fertility and Kshetra for a woman's in the texts. The sums that multiply the lagna, the Moon or Gulika move several degrees for each minute of birth time.`);
   return box('Sahams and sphutas', h);

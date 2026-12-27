@@ -197,6 +197,30 @@ test('a point counted from sunrise shows only its sign in public mode, because i
   }
 });
 
+test('in public mode the Sudarsana chart shows points counted from sunrise in the Rasi only, and the note stands only beside such points', async ({ page }) => {
+  await openChart(page); const pane = page.locator('.pane'), NOTE = 'shows only its sign in public mode', D1 = 'are shown in D1 only', open = async sub => { await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, sub); }, charts = () => pane.locator('#sudv option').allInnerTexts();
+  const show = async v => { await pane.locator(`[data-v5="sudPts:${v}"]`).click(); };
+  await open('sudarsana'); const all = await charts(); expect(all.length).toBeGreaterThan(5);
+  for (const v of ['upagrahas', 'lagnas']) { await show(v); expect(await charts()).toEqual(all); }
+  await pane.locator('#sudv').selectOption('9'); // chosen before public mode, and then not kept
+  await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload(); await open('sudarsana');
+  for (const v of ['upagrahas', 'lagnas']) { await show(v); expect(await charts(), v).toEqual(['D1']); await expect(pane).toContainText(D1); }
+  await show('grahas'); expect(await charts()).toEqual(all); await expect(pane).not.toContainText(D1);
+  await open('points'); await expect(pane).toContainText(NOTE);
+  // no sunrise on the birth day, or no birth time: nothing is counted from sunrise, and nothing is said of it
+  for (const [name, birth] of [['Made-up no sunrise', { date: '1985-12-20', time: '12:30', tz: 'UTC', lat: 75, lng: 20 }], ['Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }]]) {
+    await importChart(page, madeUp(name, birth)); await open('points'); await expect(pane, name).toContainText('Upagrahas'); await expect(pane, name).not.toContainText(NOTE);
+  }
+});
+
+test('beyond the polar circle, with the Midheaven below the horizon, a birth under the Sun is still a day birth and the page explains the Midheaven', async ({ page }) => {
+  await openChart(page); const box = page.locator('section.box', { has: page.locator('h3', { hasText: 'Natal chart' }) }), LOW = 'the Midheaven can be below the horizon';
+  await page.locator('.tabs [data-tab=inspect]').click(); await expect(box).toBeVisible(); await expect(box).not.toContainText(LOW);
+  await importChart(page, madeUp('Made-up polar', { date: '1985-06-20', time: '23:30', tz: 'UTC', lat: 75, lng: 20 }));
+  await page.locator('.tabs [data-tab=inspect]').click(); await expect(box).toContainText(LOW); await expect(box).toContainText('whole-sign houses'); expect(await faults(page)).toEqual([]);
+  await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click(); await expect(page.locator('section.box', { has: page.locator('h3', { hasText: 'Firdaria' }) })).toContainText('Diurnal');
+});
+
 // charts as an older version of the page saved them, with no clockOk
 const savedBefore = (page, people) => page.evaluate(p => { localStorage.setItem('natal-orrery.charts', JSON.stringify(p)); localStorage.setItem('natal-orrery.last', JSON.stringify(p[0].id)); }, people);
 const old = (id, date, time, tz, lng) => ({ id, name: 'Made-up ' + id, date, time, tz, lat: 45, lng, place: 'Made-up place' });

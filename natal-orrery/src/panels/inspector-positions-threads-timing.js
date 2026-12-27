@@ -125,7 +125,7 @@ function overview(L) {
   const hasSec = !!(CUR.time && CUR.time.length > 5);
   const utc = BIRTH.date.toISOString().slice(0, hasSec ? 19 : 16).replace('T', ' ') + ' UT';
   const note = noteOf('overview');
-  return box('Natal chart · ' + layerLabel(L), `${natalChart.houseFallback ? '<p class="note">These houses are undefined at this latitude (near or beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
+  return box('Natal chart · ' + layerLabel(L), `${natalChart.houseFallback ? '<p class="note">These houses are undefined here (beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${natalChart.mcBelow && !tu() ? '<p class="note">Inside the polar circles the Midheaven can be below the horizon, as it is here. The Ascendant is the degree that rises in the east.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
     <div class="kv">
       <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + (meanOffset(BIRTH.date, PLACES.birth.tz) == null ? esc(CUR.tz) : 'mean time of the birthplace')}</span></div>
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>

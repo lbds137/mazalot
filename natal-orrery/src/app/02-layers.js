@@ -138,7 +138,7 @@ function layer() {
     out.inner = natalRing(f); out.asc = L === 'tropical' ? NAT.asc.trop : SID_ASC;
     out.cusps = L === 'tropical' ? NAT_CUSPS : wholeCusps(SID_ASC); out.whole = L === 'sidereal' || !!natalChart.wholeSign;
     out.aspects = NATAL_ASPECTS.map(a => ({ a: a.p1, b: a.p2, type: a.type, glyph: a.glyph, orb: a.orbVal, orbStr: a.orb, desc: a.desc, natal: a }));
-    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.houseFallback ? `whole sign (${houseWord()} is undefined at this latitude)` : houseWord()) : `Natal · sidereal (${ayWord()} ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
+    out.caption = L === 'tropical' ? 'Natal · tropical · ' + (natalChart.houseFallback ? `whole sign (${houseWord()} is undefined here)` : houseWord()) : `Natal · sidereal (${ayWord()} ${orbSec(natalChart.ayanamsa)}) · whole sign from ${SIGNS[Math.floor(SID_ASC / 30)]}`;
   } else if (L === 'draconic') {
     out.inner = natalRing('drac'); out.outer = natalRing('trop').map(p => Object.assign(p, { key: 'o:' + p.id }));
     out.asc = NAT.asc.drac; out.cusps = DRAC_CUSPS; out.whole = !!natalChart.wholeSign;

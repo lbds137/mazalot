@@ -93,11 +93,12 @@ function sudarsanaSVG(D, yrHouse) {
   return s + '</svg>';
 }
 function sudarsanaPane() {
-  const vs = coVargas(), vn = vs.includes(V5.sudV) ? V5.sudV : 1, pts = tu() ? 'grahas' : V5.sudPts, D = sudarsanaData(vn, pts), age = Math.max(0, Math.floor((S.date - BIRTH.date) / SUD_YEAR)), yh = (age % 12) + 1;
+  const pts = tu() ? 'grahas' : V5.sudPts, coarse = S.redact && pts !== 'grahas', vs = coarse ? [1] : coVargas(), vn = vs.includes(V5.sudV) ? V5.sudV : 1, D = sudarsanaData(vn, pts), age = Math.max(0, Math.floor((S.date - BIRTH.date) / SUD_YEAR)), yh = (age % 12) + 1;
   const agreeRows = D.rows.filter(r => r.agree);
   const line = r => `<strong>${esc(r.name)}</strong>: ${r.hs.map((h, i) => `${ORD(h)} from the ${D.refs[i][1]}`).join(', ')}`;
   let h = `<p class="lead">Three charts on one wheel: the houses counted from the ${D.refs.map(r => r[1]).join(', the ').replace(/, the ([^,]*)$/, ' and the $1')}. A planet that lands in the same kind of house in every ring speaks with one voice.</p>`;
   h += `<div class="controls"><label class="small">Divisional chart <select id="sudv">${vs.map(n => `<option value="${n}" ${n === vn ? 'selected' : ''}>D${n}</option>`).join('')}</select></label></div>` + (tu() ? '' : v5Chips('sudPts', [['grahas', 'Grahas'], ['upagrahas', 'Upagrahas'], ['lagnas', 'Special lagnas']], 'Show'));
+  if (coarse) h += '<p class="tiny">In public mode these points are shown in D1 only: a finer chart gives the degree of a point counted from sunrise, and so the time of sunrise.</p>';
   h += sudarsanaSVG(D, yh);
   h += `<p class="tiny">Inner ring: ${esc(D.refs[0][1])}; outer ring: ${esc(D.refs[D.refs.length - 1][1])}. <span class="ag-good-t">Gold</span>: angles and trines in every ring. <span class="ag-hard-t">Rose</span>: a hard house (6, 8, 12) in every ring. <span class="ag-same-t">Teal</span>: the same kind of house in every ring. The shaded house is this year's Sudarsana year.</p>`;
   h += `<h4>Planets that agree across the rings</h4>` + (agreeRows.length ? ul(agreeRows.map(r => `${line(r)}: ${r.agree === 'good' ? 'strong in every ring' : r.agree === 'hard' ? 'pressed in every ring' : 'all ' + HCLASS_TXT[r.cls[0]] + 's'}.`)) : '<p class="muted small">No planet falls in the same kind of house in all the rings.</p>');
@@ -346,7 +347,7 @@ function arudhaPane() {
   h += table(['Pada', 'Of house', 'Lord', 'Falls in', 'House', 'Planets there', 'Reads as'], AR.map(x => tr([`<strong>${ARUDHA_NAME[x.h - 1]}</strong>`, `${x.h} (${SIGNS[x.hs]})`, `${esc(nm(x.lord))} in ${SIGNS[x.ls]}`, `${SIGNS[x.a]}${x.ex ? ' <span class="tiny">(moved to the 10th: it fell on the house or its 7th)</span>' : ''}`, x.house, occ(x.a) || '—', ARUDHA_SENSE[x.h - 1]])));
   h += arudha12Html();
   const SL = specialLagnas();
-  h += `<h4>Special lagnas</h4>` + table(['Lagna', 'Position', 'House', 'Reads as', 'How'], SL.map(x => tr([`<strong>${x.n}</strong>`, x.lon != null ? (x.rise ? riseLabel : sidLabel)(x.lon) : x.sign != null ? SIGNS[x.sign] : '—', x.sign != null ? (x.sign - lag + 12) % 12 + 1 : '—', x.sense, `<span class="tiny">${esc(x.why)}</span>`]))) + riseNote();
+  h += `<h4>Special lagnas</h4>` + table(['Lagna', 'Position', 'House', 'Reads as', 'How'], SL.map(x => tr([`<strong>${x.n}</strong>`, x.lon != null ? (x.rise ? riseLabel : sidLabel)(x.lon) : x.sign != null ? SIGNS[x.sign] : '—', x.sign != null ? (x.sign - lag + 12) % 12 + 1 : '—', x.sense, `<span class="tiny">${esc(x.why)}</span>`]))) + riseNote(SL.some(x => x.rise));
   h += GUESS_S('arudha', 'Scorpio and Aquarius take the stronger of their two lords (Mars or Ketu, Saturn or Rahu) by the simplest test: the lord not sitting in the sign, then the one with more company. Sunrise is the Sun\'s upper limb at the birthplace with refraction. Varnada and pranapada lagna are not added yet.');
   return box('Arudhas and special lagnas', h);
 }

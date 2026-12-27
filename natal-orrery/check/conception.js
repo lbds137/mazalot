@@ -20,11 +20,20 @@ for (let i = 0; i < 240; i++) {
   if (Math.abs(c.rise.moonOff - E.sep(R.Moon.lon, side(N))) > 1e-6) fail(who, 'the Moon at the rising time is misreported');
   const k = `${above ? 'above' : 'below'} ${waxing ? 'waxing' : 'waning'}`; seen[k] = (seen[k] || 0) + 1;
 }
-// Near the pole some degrees never rise: then there is no rising time within 12 hours of the date (the panel says so), and the date stands all the same
+// Beyond the polar circle a degree whose declination is over 90° less the latitude never rises: then there is no rising time (the panel says so),
+// and the date stands all the same. Any other degree has one, and it must be on the eastern horizon (waxing) or the western (waning).
 {
-  const c = E.conception(new Date('2001-01-01T12:00:00Z'), 70, 20);
-  if (c.rise !== null) fail('70° N: a rising time where the degree does not rise', c.rise);
-  if (!(c.moonOff < 0.001) || !(Math.abs(c.days - 273) < 16)) fail('70° N: the date', c.moonOff, c.days);
+  let found = 0, none = 0;
+  for (let i = 0; i < 40; i++) {
+    const birth = new Date(Date.UTC(1950, 0, 1) + i * 613.7 * DAY), lat = [68, 72, 78, -71][i % 4], c = E.conception(birth, lat, 20), who = `${birth.toISOString()} ${lat}`;
+    const moon = E.bodyEcl('Moon', birth).lon, spare = 90 - Math.abs(lat) - Math.abs(Math.asin(Math.sin(moon * Math.PI / 180) * Math.sin(0.40909)) * 180 / Math.PI);
+    if (!(c.moonOff < 0.001) || !(Math.abs(c.days - 273) < 16)) fail(who, 'the date', c.moonOff, c.days);
+    if (Math.abs(spare) < 0.1) continue; // it grazes the horizon
+    if (!c.rise) { none++; if (spare > 0) fail(who, 'no rising time for a degree that rises'); continue; }
+    found++; const h = E.eclToHor(moon, 0, c.rise.date, lat, 20);
+    if (spare < 0) fail(who, 'a rising time for a degree that never rises'); if (Math.abs(h.alt) > 0.05 || (h.az < 180) !== c.waxing) fail(who, 'the degree is not on the right horizon', h.alt, h.az);
+  }
+  if (found < 10 || none < 10) fail('polar births: both cases must be tried', found, none);
 }
 if (Object.keys(seen).length !== 4) fail('not every order was tried', JSON.stringify(seen));
 console.log(bad ? bad + ' failed' : 'conception: 240 made-up births agree with the rule', JSON.stringify(seen)); process.exit(bad ? 1 : 0);

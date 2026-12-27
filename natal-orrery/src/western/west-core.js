@@ -30,14 +30,15 @@ const WC = (() => {
   const sees = (a, b) => [0, 2, 3, 4, 6, 8, 9, 10].includes(m12(sg(a) - sg(b))); // by whole signs
   const ASP = [[0, 'conjunction', '☌'], [60, 'sextile', '⚹'], [90, 'square', '□'], [120, 'trine', '△'], [180, 'opposition', '☍'], [240, 'trine', '△'], [270, 'square', '□'], [300, 'sextile', '⚹']];
   const MEAN = { sun: 0.98565, moon: 13.17640, mercury: 0.98565, venus: 0.98565, mars: 0.52403, jupiter: 0.08309, saturn: 0.03346 };
-  // P longitudes, V daily motions of the seven, asc the rising degree or null, house(id) or null
-  function condition(P, V, asc) {
-    const day = asc == null ? null : norm(asc - P.sun) < 180, behind = g => norm(P.sun - P[g]) < 180, sectOf = g => (['sun', 'jupiter', 'saturn'].includes(g) ? 'day' : ['moon', 'venus', 'mars'].includes(g) ? 'night' : behind('mercury') ? 'day' : 'night');
+  // P longitudes, V daily motions of the seven, asc the rising degree or null, mcBelow whether the Midheaven is below the horizon
+  function condition(P, V, asc, mcBelow) {
+    const up = l => (norm(asc - l) < 180) !== !!mcBelow; // the same rule as risen() in chart.js, which this file does not load
+    const day = asc == null ? null : up(P.sun), behind = g => norm(P.sun - P[g]) < 180, sectOf = g => (['sun', 'jupiter', 'saturn'].includes(g) ? 'day' : ['moon', 'venus', 'mars'].includes(g) ? 'night' : behind('mercury') ? 'day' : 'night');
     const rays = G7.flatMap(g => ASP.map(([a, n]) => ({ g, l: norm(P[g] + a), n, a }))), BEN = ['venus', 'jupiter'], MAL = ['mars', 'saturn'];
     return Object.fromEntries(G7.map(g => {
       const l = P[g], c = { sect: sectOf(g) }, sun = Math.abs(wrap(l - P.sun));
       if (day != null) {
-        c.above = norm(asc - l) < 180; c.inSect = (c.sect === 'day') === day; const masc = sg(l) % 2 === 0, side = c.sect === 'day' ? c.above === day : c.above !== day; // a day planet belongs on the Sun's side of the horizon, a night planet on the other
+        c.above = up(l); c.inSect = (c.sect === 'day') === day; const masc = sg(l) % 2 === 0, side = c.sect === 'day' ? c.above === day : c.above !== day; // a day planet belongs on the Sun's side of the horizon, a night planet on the other
         c.hayz = c.inSect && side && masc === (c.sect === 'day') ? 'hayz' : !c.inSect && !side && masc !== (c.sect === 'day') ? 'contrary' : '';
       }
       if (g !== 'sun') { c.sun = sun <= 17 / 60 ? 'cazimi' : sun <= 8.5 ? 'combust' : sun <= 17 ? 'under the beams' : 'free'; c.sunDist = sun; c.east = behind(g); }
