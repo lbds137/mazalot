@@ -1,0 +1,18 @@
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 55%]
+........................................................................ [ 74%]
+........................................................................ [ 92%]
+.............................                                            [100%]
+============================= slowest 10 durations =============================
+1.92s call     tests/test_mcp_server.py::test_year_round_trip
+1.87s call     tests/test_transits_cli.py::test_year_main_smoke
+0.33s call     tests/test_mcp_server.py::test_transits_round_trip
+0.27s call     tests/test_eclipses.py::test_no_contact_is_given_while_the_body_is_down[66]
+0.18s call     tests/test_ingresses.py::test_retro_matches_crossing_direction
+0.18s call     tests/test_ingresses.py::test_every_crossing_adjacent_signs
+0.18s call     tests/test_eclipses.py::test_no_contact_is_given_while_the_body_is_down[48]
+0.16s call     tests/test_eclipses.py::test_no_contact_is_given_while_the_body_is_down[0]
+0.16s call     tests/test_eclipses.py::test_no_contact_is_given_while_the_body_is_down[-35]
+0.12s call     tests/test_sidereal.py::test_ingresses_sit_on_swiss_ephemeris_sign_boundaries
+389 passed in 8.47s
