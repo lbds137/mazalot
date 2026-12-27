@@ -83,3 +83,15 @@ test('Pancha-vargiya bala: friend, neutral and enemy count three quarters, half 
   expect(await sun(240.5), '0°30′ Sagittarius: Jupiter\'s sign, hadda and drekkana; navamsha Aries, of Mars').toEqual({ ksh: 22.5, had: 11.25, dre: 7.5, nav: 3.75 });
   expect(await sun(120.5).then(b => [b.ksh, b.dre]), '0°30′ Leo, his own').toEqual([30, 10]);
 });
+
+test('zodiacal releasing: with both lots in one sign, Spirit starts one sign on, in the panel and on the time-lord line', async ({ page }) => {
+  const at = async (time, lot) => { await born(page, { date: '1990-01-26', time, tz: 'UTC', lat: 41.88, lng: -87.63 }); return page.evaluate(lot => {
+    T.TM.zrLot = lot; T.TM.zrYear = 360; const b = +T.BIRTH.date, day = 864e5; T.S.date = new Date(b + 10 * day);
+    const d = document.createElement('div'); d.innerHTML = T.zrPane(); const row = [...d.querySelector('table').rows].find(r => r.cells[0].tagName === 'TD'), first = T.timeLordRows(new Date(b), new Date(b + day)).zr[0];
+    return { lead: d.querySelector('.lead').textContent.split(' Now:')[0], panel: row.cells[0].textContent, peak: row.cells[3].textContent, line: first.t, linePeak: first.peak, days: (first.end - first.start) / day }; }, lot); };
+  // 13:15 UT: Fortune 303.6° and Spirit 309.9°, both in Aquarius; Pisces rules 12 years of 360 days, Aquarius 30
+  expect(await at('13:15', 'spirit')).toEqual({ lead: 'From the Lot of Spirit in Aquarius. The Lot of Fortune is in Aquarius too, so the periods start from the next sign, Pisces.', panel: 'Pisces (Jupiter)', peak: '', line: 'Pisces', linePeak: false, days: 4320 });
+  expect(await at('13:15', 'fortune')).toEqual({ lead: 'From the Lot of Fortune in Aquarius.', panel: 'Aquarius (Saturn)', peak: 'peak (Fortune\'s sign)', line: 'Aquarius', linePeak: true, days: 10800 });
+  // an hour later Spirit has moved into Pisces by itself, and nothing is added
+  expect(await at('14:15', 'spirit')).toEqual({ lead: 'From the Lot of Spirit in Pisces.', panel: 'Pisces (Jupiter)', peak: '', line: 'Pisces', linePeak: false, days: 4320 });
+});

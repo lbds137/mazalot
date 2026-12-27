@@ -12,8 +12,7 @@ function timeLordRows(from, to) {
   R.chara = cut(charaDasha().mds).map(p => ({ start: p.start, end: p.end, t: SIGNS[p.sign], id: RULER[p.sign] }));
   R.fir = cut(FIRDARIA).map(p => ({ ...p, t: p.lord, id: lordId(p.lord) })); R.firs = cut(FIRDARIA.flatMap(m => m.subs)).map(p => ({ ...p, t: p.lord, id: lordId(p.lord) }));
   R.prof = []; for (let a = Math.max(0, Math.floor((from - BIRTH.date) / (E.YEAR * 864e5))); ; a++) { const s = new Date(+BIRTH.date + a * E.YEAR * 864e5); if (s >= to) break; const x = (Math.floor(NAT.asc.trop / 30) + a) % 12; R.prof.push({ start: s, end: new Date(+s + E.YEAR * 864e5), t: `H${a % 12 + 1} ${sg(x)}`, id: RULER[x] }); }
-  const lot = NAT[TM.zrLot === 'fortune' ? 'lot_fortune' : 'lot_spirit'];
-  if (lot) { const { L1, Y } = zrPeriods(Math.floor(E.norm(lot.trop) / 30), BIRTH.date), f = Math.floor(E.norm(NAT.lot_fortune.trop) / 30), pk = s => [0, 3, 6, 9].includes((s - f + 12) % 12), w = p => ({ start: p.start, end: p.end, t: SIGNS[p.sign], id: RULER[p.sign], peak: pk(p.sign), lb: p.lb }); const l1 = cut(L1); R.zr = l1.map(w); R.zr2 = cut(l1.flatMap(p => zrSub(p, Y, 2))).map(w); }
+  if (NAT.lot_spirit && NAT.lot_fortune) { const { start, fort } = zrStart(), { L1, Y } = zrPeriods(start, BIRTH.date), pk = s => [0, 3, 6, 9].includes((s - fort + 12) % 12), w = p => ({ start: p.start, end: p.end, t: SIGNS[p.sign], id: RULER[p.sign], peak: pk(p.sign), lb: p.lb }); const l1 = cut(L1); R.zr = l1.map(w); R.zr2 = cut(l1.flatMap(p => zrSub(p, Y, 2))).map(w); }
   return R;
 }
 // a sub-period row is named after the system above it
