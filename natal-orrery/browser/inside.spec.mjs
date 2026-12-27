@@ -875,6 +875,12 @@ test('the note on what the aspect table leaves out stands only where the table r
   expect(got.south, 'both of these tables do list the South Node').toEqual(expect.arrayContaining(['composite', 'davison'])); expect(got.noted).toEqual(['tropical', 'sidereal']); expect(got.wrong).toEqual([]);
 });
 
+test('without a birth time, the note under the aspect table says that both angles are left out', async ({ page }) => {
+  await openInside(page); await load(page, [{ ...ANN, time: null }]);
+  const got = await page.evaluate(() => { T.S.layer = 'tropical'; const L = T.layer(); return { note: T.aspectsPane(L), angles: L.aspects.filter(a => ['asc', 'mc'].includes(a.a) || ['asc', 'mc'].includes(a.b)).length }; });
+  expect(got.angles).toBe(0); expect(got.note).toContain('the Ascendant and the Midheaven, which need a birth time'); expect(got.note).not.toContain('the angle between the Ascendant');
+});
+
 test('the Saturn timeline gives its dates in the same style as the tables', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
   const h = await page.evaluate(() => T.saturnPane()); expect(h).toMatch(/title="[^"]*: \w{3} \d{1,2}, \d{4} to \w{3} \d{1,2}, \d{4}"/); expect(h).not.toMatch(/\d{4}-\d\d-\d\d/);

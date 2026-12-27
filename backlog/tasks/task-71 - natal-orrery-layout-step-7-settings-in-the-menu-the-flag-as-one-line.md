@@ -1,0 +1,23 @@
+---
+id: TASK-71
+title: 'natal-orrery layout step 7: settings in the menu, the flag as one line'
+status: To Do
+assignee: []
+created_date: '2026-12-27T14:13:18Z'
+labels: []
+dependencies: []
+priority: medium
+ordinal: 71000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+A step of the approved four-place layout (Chart, Timing, Together, Library). Nothing is removed. Where a thing belongs: natal-orrery/WHERE-THINGS-GO.md. Move the settings into the menu and make the transit flag one line. After step 4.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The settings are in the menu
+- [ ] #2 The transit flag takes one line on a phone
+<!-- AC:END -->
