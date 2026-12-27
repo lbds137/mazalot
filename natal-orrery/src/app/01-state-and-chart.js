@@ -134,7 +134,7 @@ function buildCrossings() {
 }
 function computeStars() {
   const dy = (BIRTH.date.getTime() - Date.UTC(2000, 0, 1, 12)) / (365.25 * 864e5);
-  const prec = dy * 50.29 / 3600;
+  const prec = dy * 50.29 / 3600 + E.nutLon(E.time(BIRTH.date)); // precession and nutation, to the equinox the chart's own points use
   const activeIds = () => STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
   const ids = activeIds();
   BEHEN_NOW = BEHEN.map(([n, l]) => [n, E.norm(l + prec)]);

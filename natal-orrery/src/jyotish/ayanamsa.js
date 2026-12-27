@@ -1,7 +1,8 @@
 // ---------- v5 item 12: Ayanamsa comparator ----------
 const AY_PREC = T => (5029.0966 * T + 1.11113 * T * T) / 3600; // general precession in longitude since J2000, degrees
 const AY_T = d => (d.getTime() / 864e5 + 2440587.5 - 2451545) / 36525;
-const AY_FROM = (jd0, ay0) => d => ay0 + AY_PREC(AY_T(d)) - AY_PREC((jd0 - 2451545) / 36525);
+// Every ayanamsa here is counted from the true equinox of date (nutation included), as the longitudes it is taken from are.
+const AY_FROM = (jd0, ay0) => d => ay0 + AY_PREC(AY_T(d)) - AY_PREC((jd0 - 2451545) / 36525) + E.nutLon(E.time(d));
 function ayTrueChitra(d) { // Spica (alpha Virginis) held at 180° sidereal: J2000 position with proper motion, precessed and nutated to the date
   const A = E.A, yrs = (d.getTime() / 864e5 + 2440587.5 - 2451545) / 365.25, r2d = 180 / Math.PI;
   const ra = (201.2982475 + yrs * (-42.35e-3 / 3600) / Math.cos(-11.1613194 / r2d)) / r2d, de = (-11.1613194 + yrs * (-30.67e-3 / 3600)) / r2d;
@@ -42,7 +43,7 @@ function ayanamsaPane() {
     h += table(['Graha'].concat(R.map(r => r.n.replace(' (this page)', ''))), ids.map(id => tr([lbl(id)].concat(R.map(r => { const n = r.pos[id].nak, rn = ref.pos[id].nak, diff = n.i !== rn.i || n.pada !== rn.pada; return `<span class="${diff ? 'gold' : 'muted'}">${esc(NAK_SHORT(n.name))} ${n.pada}</span><br><span class="tiny">${posShort(r.pos[id].sid)}</span>`; })))));
   }
   h += `<p class="tiny">Gold: differs from ${esc(ref.n)}. Signs here are computed from the birth positions with each ayanamsa; the rest of the page keeps ${ayWord()}.</p>`;
-  h += GUESS_S('ayanamsa', 'Lahiri is the page\'s default (mean, precessed from the 1956 Calendar Reform value). Raman, Krishnamurti and Surya Siddhanta use the Swiss Ephemeris starting values (J1900 for Raman and KP, 499 CE for Surya Siddhanta) carried by the IAU general precession in longitude; Swiss Ephemeris applies its own precession models, so its figures can differ by a few arcseconds. The Surya Siddhanta value is the zero-point only: the text\'s own trepidation (an oscillation of up to 27°) is not modelled. True Chitra puts Spica (Hipparcos J2000 position with proper motion, precessed and nutated to the date) at exactly 180°.');
+  h += GUESS_S('ayanamsa', 'Lahiri is the page\'s default (precessed from the 1956 Calendar Reform value). Every value here includes nutation, the small nodding of the Earth\'s axis (up to about 19″), because the longitudes it is taken from include it too; the sidereal places are then free of it. A printed table of mean ayanamsas can differ by that much. Raman, Krishnamurti and Surya Siddhanta use the Swiss Ephemeris starting values (J1900 for Raman and KP, 499 CE for Surya Siddhanta) carried by the IAU general precession in longitude; Swiss Ephemeris applies its own precession models, so its figures can differ by a few arcseconds. The Surya Siddhanta value is the zero-point only: the text\'s own trepidation (an oscillation of up to 27°) is not modelled. True Chitra puts Spica (Hipparcos J2000 position with proper motion, precessed and nutated to the date) at exactly 180°.');
   return box('Ayanamsa comparator', h);
 }
 JY_SUBS.push(['ayanamsa', 'Ayanamsas']); JY_EXTRA.ayanamsa = ayanamsaPane;

@@ -24,4 +24,5 @@ Valens (Anthology IV) starts Spirit from the next sign when the Lots of Fortune 
 <!-- AC:BEGIN -->
 - [ ] #1 With both lots in one sign, Spirit starts one sign on, or the panel says that it does not follow Valens here
 - [ ] #2 A test pins one invented chart of this kind
+- [ ] #3 The source line that names Brennan is dropped, or his book was opened and agrees
 <!-- AC:END -->

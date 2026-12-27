@@ -31,6 +31,7 @@ These want one line each:
 - Narayana, Lagna Kendradi, Yogardha, Padanadhamsa: Rahu counts as exalted in Taurus and Gemini; nodes are not weighed.
 - Mandooka: Parashara gives 7, 8, 9 years. Sthira: always forward here. Shadbala: drekkana strength as Raman.
 - Ashtakavarga: commonly taught tables; the text of Parashara differs in a few cells.
+- Varshaphal: the drekkana part of the year strength uses the Parashari drekkana; Mehta, whose steps it follows, gives a Tajika table.
 - Lots of siblings and of marriage for men: the Dorotheus of Pingree reverses these by night (in brackets), al-Biruni does not.
 
 Put each line at the dasha it belongs to, not in the shared paragraph.
@@ -38,5 +39,8 @@ Put each line at the dasha it belongs to, not in the shared paragraph.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each item above has its fix or its line on the panel it belongs to
+- [ ] #1 Kalachakra is fixed or labelled
+- [ ] #2 Sudasa is fixed or labelled
+- [ ] #3 Karaka is fixed or labelled
+- [ ] #4 Each of the other items has its line on the panel it belongs to
 <!-- AC:END -->

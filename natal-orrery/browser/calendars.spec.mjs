@@ -66,3 +66,20 @@ test('the Varshaphal year follows the date, back and forth in one visit', async 
 test('ordinals', async ({ page }) => {
   expect(await page.evaluate(() => [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111, 112].map(T.ord))).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th', '112th']);
 });
+
+test('the example chart\'s Vedic years begin when Swiss Ephemeris says, with its rising sign', async ({ page }) => {
+  await born(page, { date: '2001-07-15', time: '14:30', tz: 'America/Chicago', lat: 41.8781, lng: -87.6298 });
+  // the sidereal (Lahiri) return of the Sun and the sidereal Ascendant at that moment, both from Swiss Ephemeris
+  for (const [iso, asc] of [['2002-07-16T01:34:43Z', 274.146], ['2010-07-16T02:44:06Z', 297.661], ['2020-07-15T16:19:46Z', 156.873], ['2026-07-16T05:12:16Z', 0.991]]) {
+    const V = await page.evaluate(iso => { T.S.date = new Date(+new Date(iso) + 30 * 864e5); const V = T.varshaData(); return { rd: +V.rd, asc: V.C.asc.sid, vl: V.vl }; }, iso);
+    expect(Math.abs(V.rd - Date.parse(iso)) / 6e4, iso + ', minutes off').toBeLessThan(2); expect(Math.abs(V.asc - asc), iso + ', rising degree').toBeLessThan(.6); expect(V.vl, iso).toBe(Math.floor(asc / 30));
+  }
+});
+
+test('Pancha-vargiya bala: friend, neutral and enemy count three quarters, half and a quarter', async ({ page }) => {
+  // every graha at one made-up degree; the Sun's friends are the Moon, Mars and Jupiter, Mercury is neutral, Venus and Saturn are enemies
+  const sun = sid => page.evaluate(sid => { const C = Object.fromEntries(T.SB_G.map(g => [g, { sid }])), { ksh, had, dre, nav } = T.pvBala(C).sun; return { ksh, had, dre, nav }; }, sid);
+  expect(await sun(60.5), '0°30′ Gemini: Mercury\'s sign, hadda and drekkana; navamsha Libra, of Venus').toEqual({ ksh: 15, had: 7.5, dre: 5, nav: 1.25 });
+  expect(await sun(240.5), '0°30′ Sagittarius: Jupiter\'s sign, hadda and drekkana; navamsha Aries, of Mars').toEqual({ ksh: 22.5, had: 11.25, dre: 7.5, nav: 3.75 });
+  expect(await sun(120.5).then(b => [b.ksh, b.dre]), '0°30′ Leo, his own').toEqual([30, 10]);
+});

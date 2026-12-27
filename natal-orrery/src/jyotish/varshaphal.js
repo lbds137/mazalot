@@ -9,14 +9,15 @@ const TJ_ASP = { 1: ['conjunction', 'n'], 3: ['sextile, friendly (hidden)', 'f']
 const TJ_ANG = { 1: 0, 3: 60, 11: 60, 5: 120, 9: 120, 4: 90, 10: 90, 7: 180 };
 function tjRel(a, b) { return a === b ? 1 : (SB_NAT[a] && SB_NAT[a][b]) || 0; }
 function pvBala(C) { // Pancha-vargiya bala, the Tajika strength (out of 20)
-  const o = {};
+  // the full part in its own place, three quarters in a friend's, half in a neutral's, a quarter in an enemy's (M. S. Mehta, Annual Horoscope)
+  const o = {}, step = (own, r, full) => full * (own ? 1 : r > 0 ? 0.75 : r === 0 ? 0.5 : 0.25);
   SB_G.forEach(g => {
     const sid = C[g].sid, s = signOfSid(sid), deg = sid % 30, rel = x => tjRel(g, RULER[x]);
-    const ksh = RULER[s] === g || EXALT[g] === s ? 30 : rel(s) > 0 ? 22.5 : rel(s) === 0 ? 15 : 7.5;
+    const ksh = step(RULER[s] === g || EXALT[g] === s, rel(s), 30);
     const uch = (180 - sbFold(sid - SB_EXDEG[g])) / 9;
-    const hl = TJ_HADDA[s].find(x => deg < x[1])[0], had = hl === g ? 15 : tjRel(g, hl) > 0 ? 7.5 : tjRel(g, hl) < 0 ? 3.75 : 0;
+    const hl = TJ_HADDA[s].find(x => deg < x[1])[0], had = step(hl === g, tjRel(g, hl), 15);
     const d3 = E.varga(sid, 3).sign, d9 = E.varga(sid, 9).sign;
-    const dre = RULER[d3] === g ? 10 : rel(d3) > 0 ? 5 : rel(d3) < 0 ? 2.5 : 0, nav = RULER[d9] === g ? 5 : rel(d9) > 0 ? 2.5 : rel(d9) < 0 ? 1.25 : 0;
+    const dre = step(RULER[d3] === g, rel(d3), 10), nav = step(RULER[d9] === g, rel(d9), 5);
     o[g] = { ksh, uch, had, dre, nav, total: (ksh + uch + had + dre + nav) / 4, hadda: hl };
   });
   return o;
@@ -82,7 +83,7 @@ function varshaPane() {
   if (V.kamb.length) h += `<p class="tiny"><strong>Kamboola:</strong> the Moon applies to ${andList(V.kamb.map(x => `${nm(x.a)}–${nm(x.b)}`))}, strengthening that Ithasala.</p>`;
   h += `<h4>Sahams</h4>` + table(['Saham', 'Position', 'House', 'Formula'], V.SAH.map(([n, l, fm]) => tr([n, sidLabel(l), house(signOfSid(l)), `<span class="tiny">${fm}${/day and night/.test(fm) ? '' : V.day ? '' : ' (reversed by night)'}</span>`])));
   h += `<h4>Mudda dasha</h4>` + table(['Lord', 'From', 'To', 'Days'], V.mudda.map(m => tr([esc(nm(m.lord)), fdate(m.start), fdate(m.end), m.days.toFixed(1)], now >= m.start && now < m.end ? 'class="cur"' : '')));
-  h += GUESS_S('varsha', 'The year starts at the sidereal (Lahiri) solar return, cast at the place in the Timing controls (the birthplace unless changed). Day or night is set by the Sun at that moment. The Muntha moves one sign a year from the birth lagna. Office-bearers: the lord of the Sun\'s sign by day or the Moon\'s by night, the birth-lagna lord, the Muntha lord, the year-lagna lord and the tri-rashi lord (table as in Tajika Neelakanthi, via Jagannatha Hora). The lord of the year is the strongest by Pancha-vargiya bala (kshetra, uchcha, hadda, drekkana and navamsha, ÷ 4) among those that aspect the year lagna; friendships are the natural ones. Tajika aspects count signs; deeptamsha orbs Sun 15, Moon 12, Mars 8, Mercury 7, Jupiter 9, Venus 7, Saturn 9, averaged per pair. Ithasala when the faster graha is behind the slower in degrees within orb; Ishrafa when past it. Nakta, Yamaya and the other Tajika yogas are not shown. Sahams use A − B + C with 30° added when C is not between B and A, and swap A and B by night where the texts say so. Mudda dasha: the Vimshottari order in one sidereal year, starting from the birth-star lord moved on one lord per completed year.');
+  h += GUESS_S('varsha', 'The year starts at the sidereal (Lahiri) solar return, cast at the place in the Timing controls (the birthplace unless changed). Day or night is set by the Sun at that moment. The Muntha moves one sign a year from the birth lagna. Office-bearers: the lord of the Sun\'s sign by day or the Moon\'s by night, the birth-lagna lord, the Muntha lord, the year-lagna lord and the tri-rashi lord (table as in Tajika Neelakanthi, via Jagannatha Hora). The lord of the year is the strongest by Pancha-vargiya bala (kshetra, uchcha, hadda, drekkana and navamsha, ÷ 4) among those that aspect the year lagna; friendships are the natural ones, and in every part but uchcha a friend\'s place counts three quarters of one\'s own, a neutral\'s half and an enemy\'s a quarter (M. S. Mehta). The drekkana is the Parashari one. Tajika aspects count signs; deeptamsha orbs Sun 15, Moon 12, Mars 8, Mercury 7, Jupiter 9, Venus 7, Saturn 9, averaged per pair. Ithasala when the faster graha is behind the slower in degrees within orb; Ishrafa when past it. Nakta, Yamaya and the other Tajika yogas are not shown. Sahams use A − B + C with 30° added when C is not between B and A, and swap A and B by night where the texts say so. Mudda dasha: the Vimshottari order in one sidereal year, starting from the birth-star lord moved on one lord per completed year.');
   return box('Varshaphal: the year chart', h);
 }
 JY_SUBS.push(['varsha', 'Varshaphal']); JY_EXTRA.varsha = varshaPane;

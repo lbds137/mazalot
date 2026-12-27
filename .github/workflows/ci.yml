@@ -111,6 +111,9 @@ jobs:
     - name: Western rules (against Swiss Ephemeris, and worked cases)
       run: node natal-orrery/check/western.js
 
+    - name: Sidereal places against Swiss Ephemeris
+      run: node natal-orrery/check/sidereal.js
+
     - name: Kuta matching (worked pairs)
       run: node natal-orrery/check/kuta.js
 

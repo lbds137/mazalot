@@ -22,10 +22,10 @@ for (const [jd, r] of Object.entries(ref)) {
 }
 for (const [k, s] of Object.entries(stats)) console.log(k.padEnd(17), 'max', s.max.toFixed(2) + "'", 'mean', (s.sum / s.n).toFixed(2) + "'", 'n', s.n, s.bad ? 'BAD ' + s.bad : '');
 // Limits, in arcminutes of maximum error over the reference set, set a little above what the engine measures today
-// (mean 0.32', true 11.34', interpolated 1.86', perigee 4.96'), so a regression fails and the known gap does not. The true
+// (mean 0.02', true 11.34', interpolated 1.86', perigee 4.96'), so a regression fails and the known gap does not. The true
 // limit is tight: if the vendored Astronomy Engine is updated, re-measure before loosening it. The last two reach 2.33' and
 // 6.31' on a denser set (12,000 dates over 1800 to 2100), hence their margins.
-const LIMITS = { 'mean (engine)': 0.5, 'true (engine)': 12, 'interp (engine)': 2.5, 'perigee (engine)': 6.5 };
+const LIMITS = { 'mean (engine)': 0.1, 'true (engine)': 12, 'interp (engine)': 2.5, 'perigee (engine)': 6.5 };
 let fail = 0;
 for (const [k, lim] of Object.entries(LIMITS)) {
   const s = stats[k];

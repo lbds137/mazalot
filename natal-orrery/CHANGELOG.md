@@ -4,6 +4,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Sidereal places are free of nutation, the small nodding of the Earth's axis. They were up to 33″ off, so the Vedic year chart started 5 minutes off in the middle case and up to 14, and about one year chart in twenty had the wrong rising sign; the example chart's 2026 year now has Aries rising, not Pisces. Vimshottari dates can move by up to a few days. The mean node, mean Lilith and the fixed stars now include nutation in the tropical zodiac, as the planets already did.
+- Varshaphal: a planet in a neutral's place no longer scores below one in an enemy's. Friend, neutral and enemy now count three quarters, half and a quarter of the full part throughout, after M. S. Mehta, so the lord of the year can change.
 - Whose you are: question 2's made-up-chart rate updated from about 40 to about 38 in 100 to match Jaimini co-lords (pinned by a new 20,000-birth check script).
 - Synastry (and partnerless Composite and Davison views) with sidereal display now draw the nakshatra, karma knot, lunar mansion, fixed-star, galactic-plane and cultural rings in the sidereal frame instead of offset by the ayanamsa; sidereal lunar mansions and outer Egyptian decans in Composite and Davison layers now use the joint ayanamsa too, and timing layers (transits, progressions, solar arc, returns) no longer mix natal and transit ayanamsas in their outer rings.
 - Link preview: the picture's address now changes with the picture, so chat apps stop showing a saved copy with the page's old name.

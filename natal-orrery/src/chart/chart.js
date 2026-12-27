@@ -27,9 +27,13 @@
   }
   function speed(name, t) { const h = 0.01; const a = lon(name, t.AddDays(-h)), b = lon(name, t.AddDays(h)); return (((b - a + 540) % 360) - 180) / (2 * h); }
   const Tc = t => t.tt / 36525;
-  function meanNode(t) { const T = Tc(t); return norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T ** 3 / 467441 - T ** 4 / 60616000); }
+  // Nutation in longitude, degrees. The planets, the angles and the true node are places on the true equinox of date and hold it
+  // already; a mean element or a precessed star does not, so it is added there. Every longitude then counts from the same equinox.
+  const nutLon = t => A.e_tilt(t).dpsi / 3600;
+  const meanNode0 = t => { const T = Tc(t); return 125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + T ** 3 / 467441 - T ** 4 / 60616000; };
+  const meanNode = t => norm(meanNode0(t) + nutLon(t));
   // Mean apogee of the Moon's orbit, projected from the mean orbit plane (inclination 5.145°) onto the ecliptic.
-  function meanLilith(t) { const T = Tc(t); const apo = norm(83.3532465 + 4069.0137287*T - 0.0103200*T*T - T**3/80053 + T**4/18999000 + 180); const node = meanNode(t), i = 5.145396*d2r, u = (apo - node)*d2r; return norm(node + Math.atan2(Math.cos(i)*Math.sin(u), Math.cos(u))*r2d); }
+  function meanLilith(t) { const T = Tc(t); const apo = norm(83.3532465 + 4069.0137287*T - 0.0103200*T*T - T**3/80053 + T**4/18999000 + 180); const node = meanNode0(t), i = 5.145396*d2r, u = (apo - node)*d2r; return norm(node + Math.atan2(Math.cos(i)*Math.sin(u), Math.cos(u))*r2d + nutLon(t)); }
   function trueNode(t) {
     const s = A.GeoMoonState(t), rot = A.Rotation_EQJ_ECT(t);
     const p = A.RotateVector(rot, new A.Vector(s.x, s.y, s.z, t)), v = A.RotateVector(rot, new A.Vector(s.vx, s.vy, s.vz, t));
@@ -150,11 +154,11 @@
     apo_pluto:   [17.14175, 224.518000, 110.303470, 1.39700, 1.39700]
   };
   function mandoccas(t) {
-    const T = Tc(t), out = { apo_sun: norm(102.937348 + 1.71946 * T) };
+    const T = Tc(t), nut = nutLon(t), out = { apo_sun: norm(102.937348 + 1.71946 * T + nut) };
     for (const k in MANDOCCA_ELEMS) {
       const [inc, vp0, om0, vpr, omr] = MANDOCCA_ELEMS[k];
       const vp = vp0 + vpr * T, om = om0 + omr * T, u = ((vp + 180) - om) * d2r, ir = inc * d2r;
-      out[k] = norm(om + Math.atan2(Math.cos(ir) * Math.sin(u), Math.cos(u)) * r2d);
+      out[k] = norm(om + Math.atan2(Math.cos(ir) * Math.sin(u), Math.cos(u)) * r2d + nut);
     }
     return out;
   }
@@ -168,7 +172,9 @@
     return { 'Lot of Fortune': fortune, 'Lot of Spirit': spirit, 'Lot of Eros': eros, 'Lot of Necessity': necessity };
   }
   const obliq = t => A.e_tilt(t).tobl;
-  function lahiri0(t) { const T = Tc(t); return 23.85306 + (5029.0966 * T + 1.11113 * T * T) / 3600; }
+  // Lahiri from the true equinox of date: the mean value (23.85709° at J2000, as in Swiss Ephemeris) and the nutation, so that
+  // taking it from a longitude takes the nutation out again. check/sidereal.js holds it to Swiss Ephemeris.
+  function lahiri0(t) { const T = Tc(t); return 23.85709 + (5029.0966 * T + 1.11113 * T * T) / 3600 + nutLon(t); }
   // The page's ayanamsa. Lahiri unless setAyanamsa gives another, as a function of the date; it holds for every chart after it.
   let AYF = null;
   const setAyanamsa = f => { AYF = f || null; };
@@ -588,6 +594,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
