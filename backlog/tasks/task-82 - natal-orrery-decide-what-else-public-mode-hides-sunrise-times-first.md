@@ -4,6 +4,7 @@ title: 'natal-orrery: decide what else public mode hides, sunrise times first'
 status: To Do
 assignee: []
 created_date: '2026-12-27T18:15:14Z'
+updated_date: '2026-12-27T18:31:32Z'
 labels:
   - natal-orrery
   - privacy
@@ -19,3 +20,9 @@ In public mode some panels can still narrow the birthplace down. TASK-76 closed 
 
 Left to decide with the owner, because the panels lose their use without them: Panchanga gives the sunrise and sunset of the birthplace, and from two such times the latitude can be worked out (and, with the zone, the longitude). The Ascendant with the birth time narrows the place down too. Astrocartography lines were not looked at as drawings.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 EST: the owner decided that public mode hides the sunrise and sunset times in Panchanga, and that the Ascendant stays. Look for other panels that show sunrise, sunset or planetary-hour times of the birthplace and treat them the same way.
+<!-- SECTION:NOTES:END -->
