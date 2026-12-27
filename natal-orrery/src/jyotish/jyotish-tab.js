@@ -470,6 +470,8 @@ function tripatLines(i) { // the other ends of the three lines through point i
   for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { let px = x + dx, py = y + dy; if (px < 0 || px > 4 || py < 0 || py > 4) continue; while (px > 0 && px < 4 && py > 0 && py < 4) { px += dx; py += dy; } const k = key([px, py]); if (k >= 0 && k !== i) out.push(k); }
   return [...new Set(out)];
 }
+// Counted from the UTC birthday, and so is the age beside it; the tropical return counts from the birthday as typed. For a birth near midnight
+// around New Year the two can give the same return the names of two neighbouring years.
 function siderealReturn(year, lat, lng) {
   const A = E.A, bm = BIRTH.date.getUTCMonth(), bd = BIRTH.date.getUTCDate();
   let d = new Date(Date.UTC(year, bm, bd));

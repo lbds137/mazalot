@@ -11,6 +11,7 @@ const DX = (() => {
   // Jupiter, Mercury and the lord, counted when they are in the sign or in its sight
   const helpers = (P, s, lord) => { const v = sees(s); return ['mercury', 'jupiter', lord].reduce((n, g) => n + (at(P, g) === s || v.includes(at(P, g)) ? 1 : 0), 0); };
   const pick = (a, b, tests) => { for (const f of tests) { const x = f(a), y = f(b); if (x !== y) return x > y ? a : b; } return b; };
+  // The Chara dasha panel has its own rule in charaLord (releasing-chara.js): 12 years with both lords in the sign. Here, as in PyJHora, a lord exalted there adds one.
   function strongerPlanet(P, a, b, during) { // of the two lords of Scorpio or Aquarius, one sitting in the sign yields to the other
     const sa = at(P, a), sb = at(P, b), two = (x, y) => (a === x && b === y) || (a === y && b === x), own = two('mars', 'snode_true') ? 7 : two('saturn', 'node_true') ? 10 : -1;
     if (own >= 0 && sa === own && sb !== own) return b; if (own >= 0 && sb === own && sa !== own) return a;

@@ -247,6 +247,21 @@ test('the hyleg arithmetic reproduces Valens, and the prenatal syzygy carries th
   expect(got.matches, 'the prenatal syzygy is its matching quarter').toBe(true);
 });
 
+test('the vital sector of the hyleg ends at a degree that rises, also beyond the polar circles', async ({ page }) => {
+  await openInside(page); let below = 0;
+  for (const [date, time, lat] of [['1984-03-10', '02:00', 70], ['1984-06-21', '11:00', 70], ['1984-09-14', '15:00', 74], ['1984-12-21', '20:00', 70], ['1984-10-02', '06:00', -72], ['1984-05-05', '05:00', 45]]) {
+    await load(page, [{ ...ANN, date, time, lat }]);
+    const got = await page.evaluate(() => {
+      const C = T.hylegCalc(), pick = C.ptPick, r = Math.PI / 180, e = T.E.obliq(T.BIRTH.date) * r, f = T.BIRTH.lat * r;
+      const eq = l => [Math.atan2(Math.sin(l * r) * Math.cos(e), Math.cos(l * r)), Math.asin(Math.sin(l * r) * Math.sin(e))];
+      const [mc, mcDec] = eq(pick.kind === 'planet' ? T.NAT[pick.id].trop : pick.lon), [ra, dec] = eq(C.vPt.secEnd), H = mc - ra; // hour angle with the hyleg on the meridian
+      return { alt: Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H)) / r, east: Math.sin(H) < 0, below: Math.cos(f - mcDec) < 0 };
+    });
+    below += got.below; expect(got.alt, `${date} ${lat}: on the horizon`).toBeCloseTo(0, 4); expect(got.east, `${date} ${lat}: in the east`).toBe(true);
+  }
+  expect(below, 'some of them have the hyleg below the horizon at the meridian').toBeGreaterThan(0);
+});
+
 test('the hyleg place maps, the risen ascendent and the year carry follow the texts', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
   const got = await page.evaluate(() => {
