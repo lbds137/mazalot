@@ -20,28 +20,33 @@ function zrLevel(s0, t0, t1, unit, lb) {
   }
   return out;
 }
-function zrPeriods(lotSign, birth) {
+function zrPeriods(start, birth) {
   const Y = TM.zrYear === 365 ? 365.2425 : 360, t0 = birth.getTime(), t1 = t0 + 110 * 365.2425 * 864e5;
-  const L1 = zrLevel(lotSign, t0, t1, Y, false);
+  const L1 = zrLevel(start, t0, t1, Y, false);
   // level-1 periods carry their full length even past the 110-year window
   return { L1, Y };
 }
 function zrSub(p, Y, level) { return zrLevel(p.sign, p.start.getTime(), p.end.getTime(), Y / Math.pow(12, level - 1), true); }
+// Valens (IV.4): with both lots in one sign, Spirit's periods start from the next sign. The panel and the time-lord rows both start here.
+function zrStart() {
+  const sign = id => Math.floor(E.norm(NAT[id].trop) / 30), fort = sign('lot_fortune'), fromFortune = TM.zrLot === 'fortune', lot = fromFortune ? fort : sign('lot_spirit'), shared = !fromFortune && lot === fort;
+  return { lot, fort, shared, start: shared ? (lot + 1) % 12 : lot };
+}
 function zrPane() {
   if (tu() || !NAT.lot_spirit || !NAT.lot_fortune) return box('3 · Zodiacal Releasing', '<p class="muted">Zodiacal Releasing starts from the Lot of Spirit or Fortune, which needs the birth time.</p>');
-  const lotId = TM.zrLot === 'fortune' ? 'lot_fortune' : 'lot_spirit', lotSign = Math.floor(E.norm(NAT[lotId].trop) / 30), fortSign = Math.floor(E.norm(NAT.lot_fortune.trop) / 30);
-  const { L1, Y } = zrPeriods(lotSign, BIRTH.date), now = S.date;
+  const { lot: lotSign, fort: fortSign, shared, start } = zrStart();
+  const { L1, Y } = zrPeriods(start, BIRTH.date), now = S.date;
   const angle = s => { const k = (s - fortSign + 12) % 12; return k === 0 ? 'peak (Fortune\'s sign)' : k === 9 ? 'peak (10th from Fortune)' : k === 6 ? 'peak (7th from Fortune)' : k === 3 ? 'peak (4th from Fortune)' : ''; };
   const curOf = list => list.find(p => now >= p.start && now < p.end);
   const c1 = curOf(L1), L2 = c1 ? zrSub(c1, Y, 2) : [], c2 = curOf(L2), L3 = c2 ? zrSub(c2, Y, 3) : [], c3 = curOf(L3);
   const lab = p => `${SIGNS[p.sign]} (${SIGN_LORD_NAME(p.sign)})`;
   const row = (p, cur) => tr([lab(p) + (p.lb ? ' <span class="tiny rose">loosing of the bond</span>' : ''), fdate(p.start), fdate(p.end), angle(p.sign)], p === cur ? 'class="cur"' : '');
   let h = `<div class="subnav" role="group" aria-label="Releasing from">${tmChips('zrLot', [['spirit', 'From Spirit (career, action)'], ['fortune', 'From Fortune (body, circumstance)']])}<span class="tiny" style="align-self:center;margin-left:8px">Year:</span>${tmChips('zrYear', [[360, '360 days'], [365, '365¼ days']])}</div>`;
-  h += `<p class="lead">From the Lot of ${TM.zrLot === 'fortune' ? 'Fortune' : 'Spirit'} in ${SIGNS[lotSign]}. ${c1 ? `Now: <strong>${lab(c1)}</strong> general period until ${fdate(c1.end)}${c2 ? `, <strong>${lab(c2)}</strong> sub-period until ${fdate(c2.end)}` : ''}${c3 ? `, <strong>${lab(c3)}</strong> third level until ${fdate(c3.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
+  h += `<p class="lead">From the Lot of ${TM.zrLot === 'fortune' ? 'Fortune' : 'Spirit'} in ${SIGNS[lotSign]}. ${shared ? `The Lot of Fortune is in ${SIGNS[lotSign]} too, so the periods start from the next sign, ${SIGNS[start]}. ` : ''}${c1 ? `Now: <strong>${lab(c1)}</strong> general period until ${fdate(c1.end)}${c2 ? `, <strong>${lab(c2)}</strong> sub-period until ${fdate(c2.end)}` : ''}${c3 ? `, <strong>${lab(c3)}</strong> third level until ${fdate(c3.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
   h += `<h4>Level 1: general periods (years)</h4>` + table(['Sign', 'From', 'To', 'Angular to Fortune'], L1.filter(p => p.start.getTime() < BIRTH.date.getTime() + 100 * 365.2425 * 864e5).map(p => row(p, c1)));
   if (c1) h += `<h4>Level 2 inside ${SIGNS[c1.sign]} (months)</h4>` + table(['Sign', 'From', 'To', 'Angular to Fortune'], L2.map(p => row(p, c2)));
   if (c2) h += `<h4>Level 3 inside ${SIGNS[c2.sign]} (days)</h4>` + table(['Sign', 'From', 'To', 'Angular to Fortune'], L3.map(p => row(p, c3)));
-  h += GUESS_S('zr', `Vettius Valens' method. Period lengths are the signs' minor years (Aries 15, Taurus 8, Gemini 20, Cancer 25, Leo 19, Virgo 20, Libra 8, Scorpio 15, Sagittarius 12, Capricorn 27, Aquarius 30, Pisces 12). Each lower level is a twelfth of the one above: years, then months, then periods of a few days. ${Y === 360 ? 'Years are 360 days, as in Valens; the 365¼-day year is the other common choice.' : 'Years are 365¼ days; Valens used 360-day years.'} When a level runs through all twelve signs inside one period above it, the next sub-period jumps to the sign opposite the first one (the loosing of the bond), then continues in order. Peaks are signs angular to the Lot of Fortune, the 10th from Fortune the strongest. Tropical signs, from the lot by whole sign.`);
+  h += GUESS_S('zr', `Vettius Valens' method. Period lengths are the signs' minor years (Aries 15, Taurus 8, Gemini 20, Cancer 25, Leo 19, Virgo 20, Libra 8, Scorpio 15, Sagittarius 12, Capricorn 27, Aquarius 30, Pisces 12). Each lower level is a twelfth of the one above: years, then months, then periods of a few days. ${Y === 360 ? 'Years are 360 days, as in Valens; the 365¼-day year is the other common choice.' : 'Years are 365¼ days; Valens used 360-day years.'} When a level runs through all twelve signs inside one period above it, the next sub-period jumps to the sign opposite the first one (the loosing of the bond), then continues in order. Peaks are signs angular to the Lot of Fortune, the 10th from Fortune the strongest. Tropical signs, from the lot by whole sign. When both lots fall in one sign, the periods from Spirit start from the next sign, as in Valens; the peaks still count from Fortune's own sign.`);
   return box('3 · Zodiacal Releasing', h);
 }
 // Jaimini Chara dasha, K. N. Rao's rules as Jagannatha Hora applies them (checked against PyJHora's reconstruction)

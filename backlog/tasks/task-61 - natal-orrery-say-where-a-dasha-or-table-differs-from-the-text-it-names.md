@@ -31,6 +31,7 @@ These want one line each:
 - Narayana, Lagna Kendradi, Yogardha, Padanadhamsa: Rahu counts as exalted in Taurus and Gemini; nodes are not weighed.
 - Mandooka: Parashara gives 7, 8, 9 years. Sthira: always forward here. Shadbala: drekkana strength as Raman.
 - Ashtakavarga: commonly taught tables; the text of Parashara differs in a few cells.
+- Profections name the same Brennan book that the releasing panel did, and nobody here opened it: check it or drop the line.
 - Varshaphal: the drekkana part of the year strength uses the Parashari drekkana; Mehta, whose steps it follows, gives a Tajika table.
 - Lots of siblings and of marriage for men: the Dorotheus of Pingree reverses these by night (in brackets), al-Biruni does not.
 
