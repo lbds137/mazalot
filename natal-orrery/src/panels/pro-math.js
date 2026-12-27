@@ -252,7 +252,7 @@ const latTxt = l => `${dm(l)} ${l >= 0 ? 'N' : 'S'}`;
 function paransPane() {
   if (tu()) return proNeedTime('Parans');
   const orb = +PRO.parOrb || 2.5, pp = planetParans(orb);
-  let h = `<p class="lead">A paran pairs two bodies that reach the horizon or the meridian at the same moment of the birth day, seen from the birthplace. The Alfonsine tab lists star–planet parans; here are the planet–planet parans and, for any star, the latitudes where each of its parans with a planet is exact.</p>`;
+  let h = `<p class="lead">A paran pairs two bodies that reach the horizon or the meridian at the same moment of the birth day, seen from the birthplace. Birth-day star parans lists star–planet parans; here are the planet–planet parans and, for any star, the latitudes where each of its parans with a planet is exact.</p>`;
   h += proChips('parOrb', [[1, '1 min'], [2.5, '2.5 min'], [4, '4 min']], orb, 'Orb (minutes of time)');
   h += `<h4>Planet with planet, birth day</h4>` + (pp.length ? table(['Paran', 'Time from birth', 'Orb'], pp.map(q => tr([`${esc(q.a.body)} ${q.a.ev.toLowerCase()} as ${esc(q.b.body)} ${q.b.ev.toLowerCase()}`, `${q.a.off < 0 ? '−' : '+'}${Math.floor(Math.abs(q.a.off) / 60)}h ${String(Math.round(Math.abs(q.a.off) % 60)).padStart(2, '0')}m`, `${q.d.toFixed(1)} min`]))) : '<p class="muted small">No planet–planet paran within this orb.</p>');
   const stars = (ALF_NOW || []).slice().sort((a, b) => (a.m || 9) - (b.m || 9));

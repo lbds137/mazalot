@@ -8,18 +8,20 @@ The app now holds about a hundred tools, and it works because each has one plain
 
 > name · one plain line · tradition · the question it answers (this chart, when, or these people) · Simple or Advanced
 
+The Library is the searchable list of every tool; "its Library row" is its line there. In the code, a row of `src/app/tools.js` is `[where, name, plain line, search words, needs]`, where `where` is `tab:panel`, under its place and heading.
+
 If the row can be written, it has answered everything:
 - The question is the place: Chart, Timing or Together.
-- The tradition is the heading it sits under, and the switch that hides it.
+- The tradition is the switch that hides it. In Chart it is also the heading it sits under; in Timing and Together the headings are topics.
 - It displaces nothing. It takes one row in a list.
-- It starts in Advanced. If it belongs in Simple, name the Simple row it swaps with, so the Simple lists stay short.
-- If it draws on the wheel, the drawing is a switch inside Layer or Display, and the tool carries an "On the wheel" button.
+- It starts in Advanced. If it belongs in Simple, name the Simple row it swaps with, so the Simple lists stay short. (The Simple lists are `SYS_SIMPLE` in `src/app/systems.js`, `WX_SIMPLE` in `src/western/western-tab.js` and, for Timing, the `needs` of its row or `TIMING_NEED`.)
+- If it draws on the wheel, the drawing is a switch inside Layer or Display (two of the buttons over the wheel), and the tool carries a button that says "Show on the wheel".
 
 If the row is hard to write, the feature is probably two things. Write two rows.
 
 **Two examples from what exists.**
-- *Muhurta.* "Muhurta: choosing a night · compares the coming nights with this chart's birth star and Moon sign · Vedic · when · Simple." So it lives in Timing under Choose or ask, next to the Western way of choosing a moment. Today it is the fourth part of Moon & hours, where few will find it.
-- *Lots.* Two rows. The table: "Lots · turns three places in the chart into one point for a matter such as fortune or love · Western · this chart · Advanced", in Chart under Western. The marks on the wheel: a switch in Display under Points. The table has an "On the wheel" button, so nobody needs to know these are two things.
+- *Muhurta.* "Muhurta: choosing a night · compares the coming nights with this chart's birth star and Moon sign · Vedic · when · Simple." So it lives in Timing under Choose or ask, next to the Western way of choosing a moment. (In the old tabs it is still inside Moon & hours.)
+- *Lots.* Two rows. The table: "Lots · turns three places in the chart into one point for a matter such as fortune or love · Western · this chart · Advanced", in Chart under Western. The marks on the wheel: a switch in Display under Points. The table should offer a "Show on the wheel" button, so nobody needs to know these are two things; it has none yet.
 
 **What every new panel carries.**
 - One plain line at the top, in everyday words.
@@ -28,7 +30,7 @@ If the row is hard to write, the feature is probably two things. Write two rows.
 - A row in `src/app/tools.js`, under its place and heading: its name, its plain line and the words a person would type for it. Find and the Library both read that row, and a test fails if a panel has none.
 - Its tradition and its level, so the switches and the lists handle it without extra work.
 
-**Things we agree not to add.** A new button in the top bar. A new control above the wheel. A second way to pick the same thing (one partner picker, one date). A tool that can only be reached by scrolling past another tool.
+**Things we agree not to add.** A new button in the top bar. A new control above the wheel. A second way to pick the same thing (one control for the second person, one for the date). A tool that can only be reached by scrolling past another tool.
 
 **When something does not fit.** If a feature answers none of the three questions, that is worth a conversation before building, because it may mean a fifth place. That should be rare and decided together.
 

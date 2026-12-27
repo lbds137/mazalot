@@ -466,6 +466,7 @@ header.top .findbar{margin:0; width:260px}
 @media (max-width:700px){ .qrow{min-height:44px} }
 @media (max-width:640px){
   .app.places{padding-bottom:86px}
+  .places :focus-visible{scroll-margin-bottom:90px} /* a focused control stops above the bar */
   .places > .quarters{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--line2); padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .places > .quarters button{flex:1; min-height:52px; border-bottom:0; border-top:3px solid transparent}
   .places > .quarters button.on{border-top-color:var(--gold)}
@@ -5816,7 +5817,7 @@ function flagsPane() {
   h += cur.length ? `<div class="flagbar big"><span class="g">⚑</span> On ${fdate(S.date)}: ${cur.map(x => `<strong>${x.name}</strong> in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</div>` : `<p class="youhere">No flag on ${fdate(S.date)}: Saturn, Rahu and Ketu are outside your sensitive stars.</p>`;
   h += `<h4>Your sensitive stars</h4>` + table(['Star', lensHead('nak'), 'Why'], Object.keys(sens).sort((a, b) => a - b).map(i => tr([esc(E.NAK[i]), esc(lensDeity('nak', E.NAK[i])), esc(sens[i].join('; '))])));
   h += `<h4>Entries, a year back to twelve years ahead</h4>` + (all.length ? table(['Date', 'Planet', 'Enters', 'Why it matters'], all.map(x => tr([fdate(x.date), `${x.name}${x.retro && x.id === 'saturn' ? ' ℞' : ''}`, esc(x.nak), esc(x.why.join('; '))], x.date.getTime() <= now && (all.find(y => y.id === x.id && y.date > x.date) || { date: new Date(8.64e15) }).date.getTime() > now ? 'class="cur"' : ''))) : '<p class="muted small">No entries in this window.</p>');
-  h += `<p class="tiny">℞: Saturn backing into the star while retrograde. ${S.node === 'mean' ? 'The mean node only moves backward, so Rahu and Ketu enter each star once.' : 'The true node wobbles, so Rahu and Ketu can step in and out of a star more than once near a boundary.'} The flag also shows above the wheel on every tab while it is up.</p>`;
+  h += `<p class="tiny">℞: Saturn backing into the star while retrograde. ${S.node === 'mean' ? 'The mean node only moves backward, so Rahu and Ketu enter each star once.' : 'The true node wobbles, so Rahu and Ketu can step in and out of a star more than once near a boundary.'} The flag also shows above the wheel, wherever you are on the page, while it is up.</p>`;
   h += GUESS_S('flags', 'Sensitive stars are the birth star, the six Sarvatobhadra special stars (Vainasika taken as the 23rd star from the Moon\'s star, as in the Sarvatobhadra list; other teachings use the 22nd star, or the star holding the 88th pada from the Moon\'s pada), the lagna\'s star, the soul planet\'s star and any star holding a birth point in gandanta. Rahu and Ketu use the ' + nodeWord() + ' node, as the rest of the page does.');
   return box('Transit flags', h);
 }
@@ -6071,7 +6072,7 @@ const latTxt = l => `${dm(l)} ${l >= 0 ? 'N' : 'S'}`;
 function paransPane() {
   if (tu()) return proNeedTime('Parans');
   const orb = +PRO.parOrb || 2.5, pp = planetParans(orb);
-  let h = `<p class="lead">A paran pairs two bodies that reach the horizon or the meridian at the same moment of the birth day, seen from the birthplace. The Alfonsine tab lists star–planet parans; here are the planet–planet parans and, for any star, the latitudes where each of its parans with a planet is exact.</p>`;
+  let h = `<p class="lead">A paran pairs two bodies that reach the horizon or the meridian at the same moment of the birth day, seen from the birthplace. Birth-day star parans lists star–planet parans; here are the planet–planet parans and, for any star, the latitudes where each of its parans with a planet is exact.</p>`;
   h += proChips('parOrb', [[1, '1 min'], [2.5, '2.5 min'], [4, '4 min']], orb, 'Orb (minutes of time)');
   h += `<h4>Planet with planet, birth day</h4>` + (pp.length ? table(['Paran', 'Time from birth', 'Orb'], pp.map(q => tr([`${esc(q.a.body)} ${q.a.ev.toLowerCase()} as ${esc(q.b.body)} ${q.b.ev.toLowerCase()}`, `${q.a.off < 0 ? '−' : '+'}${Math.floor(Math.abs(q.a.off) / 60)}h ${String(Math.round(Math.abs(q.a.off) % 60)).padStart(2, '0')}m`, `${q.d.toFixed(1)} min`]))) : '<p class="muted small">No planet–planet paran within this orb.</p>');
   const stars = (ALF_NOW || []).slice().sort((a, b) => (a.m || 9) - (b.m || 9));

@@ -37,6 +37,8 @@ test('every row of every place opens its panel, named at its head, with no layou
       await expect(page.locator(`[data-quarter=${q}][aria-current=page]`)).toBeVisible();
       const name = await page.locator('.panelhead h2').textContent();
       if (!name) bad.push(`${q} ${id}: no name at the head`);
+      const tabWord = (await page.locator('.pane').innerText()).match(/.{0,30}(?<![.\w])tabs?\b.{0,30}/i);
+      if (tabWord) bad.push(`${q} ${id}: speaks of a tab: ${tabWord[0]}`);
       await page.mouse.move(0, 0); // a pointer left over the wheel dims the other points on purpose
       bad.push(...(await faults(page)).map(f => `${q} ${id}: ${f}`), ...(await lowText(page)).low.map(f => `${q} ${id}: ${f}`));
     }
@@ -135,4 +137,14 @@ for (const theme of ['dark', 'light']) test(`the controls of the four places mee
     await openList(page); await page.evaluate(() => document.querySelectorAll('.qgroup').forEach(d => { d.open = true; })); await look(`${q}, list open`);
   }
   expect(low).toEqual([]); expect(small).toEqual([]);
+});
+
+test('a visitor of the old page comes back to the same panel, in its place', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await page.evaluate(() => { for (const k of ['nav', 'quarter', 'quarterLast', 'quarterFolds']) localStorage.removeItem('natal-orrery.' + k); localStorage.setItem('natal-orrery.tab', '"jyotish"'); localStorage.setItem('natal-orrery.jsub', '"yogas"'); });
+  await page.reload();
+  await expect(page.locator('[data-quarter=chart][aria-current=page]')).toBeVisible();
+  await openList(page);
+  await expect(page.locator('[data-row="jyotish:yogas"]')).toHaveAttribute('aria-current', /.+/);
+  await expect(page.locator('.pane')).not.toContainText('Something went wrong');
 });

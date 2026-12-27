@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T21:46:52Z'
+updated_date: '2026-12-27T23:32:41Z'
 labels:
   - review-lows
   - natal-orrery
@@ -70,4 +70,6 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 (8) check/star-depth.js takes the upper of two middle values, check/western.js their mean: use the mean in both.
 (9) check/swe_star_depth.py: print how many cases it skipped.
 (10) Tests that are missing: unpinning, the limit of four recent tools shown and twelve kept, a layer pin scrolling to the wheel on a phone.
+
+2026-12-27 EST, the PR #206 lows, taken with TASK-68: 1, 3, 4, 5, 7, 8, 9, 10 done. 2: findIndex() 0.56 ms of a 7.8 ms render (220 entries, desktop, not measured during a slider drag), no kept index needed. 6: no duplicate ids in the index; the bare timing: entries are the only ones that open a whole group, so both sources stay.
 <!-- SECTION:NOTES:END -->

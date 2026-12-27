@@ -437,6 +437,7 @@ header.top .findbar{margin:0; width:260px}
 @media (max-width:700px){ .qrow{min-height:44px} }
 @media (max-width:640px){
   .app.places{padding-bottom:86px}
+  .places :focus-visible{scroll-margin-bottom:90px} /* a focused control stops above the bar */
   .places > .quarters{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--line2); padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .places > .quarters button{flex:1; min-height:52px; border-bottom:0; border-top:3px solid transparent}
   .places > .quarters button.on{border-top-color:var(--gold)}
