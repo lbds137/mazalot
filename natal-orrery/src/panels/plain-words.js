@@ -97,6 +97,7 @@ function pinOpen(id) {
   const [t, k] = id.split(':'); S.msg = '';
   if (t === 'layer') { if (TU_OFF(k)) S.msg = 'That chart needs the birth time. Press Edit to add it.'; else { S.layer = k; S.sel = null; } return; }
   S.back = null; S.tab = t === 'dasha' ? 'jyotish' : t;
+  if (!k) return; // a tab by itself keeps the panel it had open
   if (t === 'dasha') { S.jsub = 'dashas'; V5.dxSel = k; v5Save(); }
   else if (t === 'jyotish') { S.jsub = k; if (k === 'dashas') { V5.dxSel = 'now'; v5Save(); } }
   else if (t === 'yours') S.ysub = k;

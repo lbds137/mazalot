@@ -6,6 +6,8 @@ const MSGS = { clock: 'This local time does not exist in that time zone (the clo
 const THEMES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 function themePref() { const t = store.get('theme', 'dark'); return THEMES.some(x => x[0] === t) ? t : 'dark'; }
 function applyTheme(t) { const r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t); }
+// the switch for every system at once; the page's own buttons and Find both set it here
+function setAdvanced(on) { S.advanced = on; store.set('advanced', on); sysFollow(); }
 function advSwitch() { return `<div class="seg themeseg" role="group" aria-label="View">${[['0', 'Simple'], ['1', 'Advanced']].map(([k, l]) => { const on = (k === '1') === !!S.advanced; return `<button type="button" data-adv="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}" title="${k === '1' ? 'Every system at Advanced, with the overlays and the 3D views; a system you turned off stays off' : 'The core chart, the Start here guide and a few panels of each system'}">${l}</button>`; }).join('')}</div>`; }
 function themeSwitch() {
   const cur = themePref();
@@ -319,7 +321,7 @@ document.addEventListener('click', ev => {
   const t = ev.target; if (!t || !t.closest) return;
   const o = t.closest('#res .opt'); if (o) { pickResult(+o.dataset.i); return; }
   if (t.closest('#tzchange')) { const e = $('tzedit'), b = $('tzchange'); e.hidden = !e.hidden; b.setAttribute('aria-expanded', String(!e.hidden)); b.textContent = e.hidden ? 'change' : 'done'; if (!e.hidden) $('f-tz').focus(); return; }
-  const av = t.closest('[data-adv]'); if (av) { S.advanced = av.dataset.adv === '1'; store.set('advanced', S.advanced); sysFollow(); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
+  const av = t.closest('[data-adv]'); if (av) { setAdvanced(av.dataset.adv === '1'); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
   const th = t.closest('[data-theme-set]'); if (th) { store.set('theme', th.dataset.themeSet); applyTheme(th.dataset.themeSet); document.querySelectorAll('[data-theme-set]').forEach(b => { const on = b.dataset.themeSet === th.dataset.themeSet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
   if (!t.closest('#qwrap') && $('res') && !$('res').hidden) closeResults();
 });

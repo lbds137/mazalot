@@ -3905,27 +3905,34 @@ function findPart(name) {
   window.scrollTo({ top: at.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   h.tabIndex = -1; h.focus({ preventScroll: true }); at.classList.add('findhit'); setTimeout(() => at.classList.remove('findhit'), 2400); return true;
 }
+function goPin(steps) {
+  const dasha = steps.find(s => s[0] === 'dasha'), sub = steps.slice(1).find(s => s[0] !== 'part');
+  return dasha ? 'dasha:' + dasha[1] : steps[0][1] + (sub ? ':' + sub[1].split(':').pop() : '');
+}
 function findGo(e) {
   if (!e) return;
-  const needAdv = e.adv && !S.advanced;
-  const steps = e.go.slice();
-  const run = () => {
-    for (const [a, v] of steps) {
-      if (a === 'layer') { ctlOpen('layer'); const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.querySelector('#layersel,#varsel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
-      if (a === 'sel') { if (!document.querySelector(v)) ctlOpen('display'); let el = document.querySelector(v); if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(v); } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
-      if (a === 'data-jsub' && S.jsub !== v) { S.jsub = v; render(); continue; } // its button may be in a group that is not open
-      if (a === 'dasha') { V5.dxSel = v; v5Save(); render(); continue; }
-      if (a === 'part') continue; // looked for below, once its panel is open
-      const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
-    }
-    const last = steps[steps.length - 1];
-    if (last[0] === 'part' && findPart(last[1])) return;
-    if (last[0] !== 'sel') { const target = last[0] === 'layer' ? document.querySelector('.wheelwrap') : document.querySelector('.pane'); if (target) { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); target.classList.add('findhit'); setTimeout(() => target.classList.remove('findhit'), 2400); } }
-  };
-  if (needAdv) { const a = document.querySelector('[data-adv="1"]'); if (a) a.click(); }
-  if (e.sys && !sysOn(...e.sys)) { sysNeed(...e.sys); render(); }
-  run();
+  const steps = e.go, [first, firstValue] = steps[0];
+  if (e.adv && !S.advanced) setAdvanced(true);
+  if (e.sys && !sysOn(...e.sys)) sysNeed(...e.sys);
+  if (first === 'data-tab') {
+    pinOpen(goPin(steps)); persist();
+    KEEP = '.tabs'; REFOCUS = `[data-tab="${firstValue}"]`; render();
+  } else if (first === 'layer') {
+    render(); ctlOpen('layer');
+    const b = document.querySelector(`[data-layer="${firstValue}"]`), s = document.querySelector('#layersel,#varsel');
+    if (b) b.click(); else if (s) { s.value = firstValue; s.dispatchEvent(new Event('change', { bubbles: true })); }
+  } else {
+    render(); if (!document.querySelector(firstValue)) ctlOpen('display');
+    let el = document.querySelector(firstValue);
+    if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(firstValue); }
+    if (el) findMark(el, 'center').focus({ preventScroll: true });
+    return;
+  }
+  const last = steps[steps.length - 1];
+  if (last[0] === 'part' && findPart(last[1])) return;
+  const target = document.querySelector(first === 'layer' ? '.wheelwrap' : '.pane'); if (target) findMark(target, 'start');
 }
+function findMark(el, block) { el.scrollIntoView({ block, behavior: 'smooth' }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); return el; }
 document.addEventListener('input', ev => { if (ev.target.id === 'findq') findShow(ev.target.value); });
 document.addEventListener('keydown', ev => {
   if (ev.target.id !== 'findq') return;
@@ -8391,6 +8398,7 @@ function pinOpen(id) {
   const [t, k] = id.split(':'); S.msg = '';
   if (t === 'layer') { if (TU_OFF(k)) S.msg = 'That chart needs the birth time. Press Edit to add it.'; else { S.layer = k; S.sel = null; } return; }
   S.back = null; S.tab = t === 'dasha' ? 'jyotish' : t;
+  if (!k) return; // a tab by itself keeps the panel it had open
   if (t === 'dasha') { S.jsub = 'dashas'; V5.dxSel = k; v5Save(); }
   else if (t === 'jyotish') { S.jsub = k; if (k === 'dashas') { V5.dxSel = 'now'; v5Save(); } }
   else if (t === 'yours') S.ysub = k;
@@ -9931,6 +9939,7 @@ const MSGS = { clock: 'This local time does not exist in that time zone (the clo
 const THEMES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
 function themePref() { const t = store.get('theme', 'dark'); return THEMES.some(x => x[0] === t) ? t : 'dark'; }
 function applyTheme(t) { const r = document.documentElement; if (t === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t); }
+function setAdvanced(on) { S.advanced = on; store.set('advanced', on); sysFollow(); }
 function advSwitch() { return `<div class="seg themeseg" role="group" aria-label="View">${[['0', 'Simple'], ['1', 'Advanced']].map(([k, l]) => { const on = (k === '1') === !!S.advanced; return `<button type="button" data-adv="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}" title="${k === '1' ? 'Every system at Advanced, with the overlays and the 3D views; a system you turned off stays off' : 'The core chart, the Start here guide and a few panels of each system'}">${l}</button>`; }).join('')}</div>`; }
 function themeSwitch() {
   const cur = themePref();
@@ -10228,7 +10237,7 @@ document.addEventListener('click', ev => {
   const t = ev.target; if (!t || !t.closest) return;
   const o = t.closest('#res .opt'); if (o) { pickResult(+o.dataset.i); return; }
   if (t.closest('#tzchange')) { const e = $('tzedit'), b = $('tzchange'); e.hidden = !e.hidden; b.setAttribute('aria-expanded', String(!e.hidden)); b.textContent = e.hidden ? 'change' : 'done'; if (!e.hidden) $('f-tz').focus(); return; }
-  const av = t.closest('[data-adv]'); if (av) { S.advanced = av.dataset.adv === '1'; store.set('advanced', S.advanced); sysFollow(); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
+  const av = t.closest('[data-adv]'); if (av) { setAdvanced(av.dataset.adv === '1'); REFOCUS = '[data-adv="' + av.dataset.adv + '"]'; render(); return; }
   const th = t.closest('[data-theme-set]'); if (th) { store.set('theme', th.dataset.themeSet); applyTheme(th.dataset.themeSet); document.querySelectorAll('[data-theme-set]').forEach(b => { const on = b.dataset.themeSet === th.dataset.themeSet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
   if (!t.closest('#qwrap') && $('res') && !$('res').hidden) closeResults();
 });

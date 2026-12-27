@@ -68,27 +68,37 @@ function findPart(name) {
   window.scrollTo({ top: at.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   h.tabIndex = -1; h.focus({ preventScroll: true }); at.classList.add('findhit'); setTimeout(() => at.classList.remove('findhit'), 2400); return true;
 }
+// the pin id that a tool's steps lead to: 'tab', 'tab:panel' or 'dasha:key'
+function goPin(steps) {
+  const dasha = steps.find(s => s[0] === 'dasha'), sub = steps.slice(1).find(s => s[0] !== 'part');
+  return dasha ? 'dasha:' + dasha[1] : steps[0][1] + (sub ? ':' + sub[1].split(':').pop() : '');
+}
+// a panel is opened by setting what the page shows, not by pressing its buttons, which are not on every screen
 function findGo(e) {
   if (!e) return;
-  const needAdv = e.adv && !S.advanced;
-  const steps = e.go.slice();
-  const run = () => {
-    for (const [a, v] of steps) {
-      if (a === 'layer') { ctlOpen('layer'); const b = document.querySelector(`[data-layer="${v}"]`); if (b) b.click(); else { const s = document.querySelector('#layersel,#varsel'); if (s) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); } } continue; }
-      if (a === 'sel') { if (!document.querySelector(v)) ctlOpen('display'); let el = document.querySelector(v); if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(v); } if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); } continue; }
-      if (a === 'data-jsub' && S.jsub !== v) { S.jsub = v; render(); continue; } // its button may be in a group that is not open
-      if (a === 'dasha') { V5.dxSel = v; v5Save(); render(); continue; }
-      if (a === 'part') continue; // looked for below, once its panel is open
-      const el = document.querySelector(`[${a}="${v}"]`); if (el) el.click();
-    }
-    const last = steps[steps.length - 1];
-    if (last[0] === 'part' && findPart(last[1])) return;
-    if (last[0] !== 'sel') { const target = last[0] === 'layer' ? document.querySelector('.wheelwrap') : document.querySelector('.pane'); if (target) { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); target.classList.add('findhit'); setTimeout(() => target.classList.remove('findhit'), 2400); } }
-  };
-  if (needAdv) { const a = document.querySelector('[data-adv="1"]'); if (a) a.click(); }
-  if (e.sys && !sysOn(...e.sys)) { sysNeed(...e.sys); render(); }
-  run();
+  const steps = e.go, [first, firstValue] = steps[0];
+  if (e.adv && !S.advanced) setAdvanced(true);
+  if (e.sys && !sysOn(...e.sys)) sysNeed(...e.sys);
+  if (first === 'data-tab') {
+    pinOpen(goPin(steps)); persist();
+    KEEP = '.tabs'; REFOCUS = `[data-tab="${firstValue}"]`; render();
+  } else if (first === 'layer') {
+    render(); ctlOpen('layer');
+    const b = document.querySelector(`[data-layer="${firstValue}"]`), s = document.querySelector('#layersel,#varsel');
+    if (b) b.click(); else if (s) { s.value = firstValue; s.dispatchEvent(new Event('change', { bubbles: true })); }
+  } else {
+    render(); if (!document.querySelector(firstValue)) ctlOpen('display');
+    let el = document.querySelector(firstValue);
+    if (!el && !S.ovOpen) { S.ovOpen = true; render(); el = document.querySelector(firstValue); }
+    if (el) findMark(el, 'center').focus({ preventScroll: true });
+    return;
+  }
+  const last = steps[steps.length - 1];
+  if (last[0] === 'part' && findPart(last[1])) return;
+  const target = document.querySelector(first === 'layer' ? '.wheelwrap' : '.pane'); if (target) findMark(target, 'start');
 }
+// brings the element into view and lights it for a moment
+function findMark(el, block) { el.scrollIntoView({ block, behavior: 'smooth' }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); return el; }
 document.addEventListener('input', ev => { if (ev.target.id === 'findq') findShow(ev.target.value); });
 document.addEventListener('keydown', ev => {
   if (ev.target.id !== 'findq') return;
