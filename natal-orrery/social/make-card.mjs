@@ -1,6 +1,7 @@
 // Draws social/card.png, the picture chat apps show under a link to the page: the wheel of the made-up example chart, in the page's
 // own fonts and colours. Run by hand from the repository root when the wheel's look changes: node natal-orrery/social/make-card.mjs
 import { chromium } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { EXAMPLE } from '../browser/helpers.mjs';
 const here = p => fileURLToPath(new URL(p, import.meta.url));
@@ -22,5 +23,6 @@ try {
     card.id = 'card'; card.append(wheel); document.body.append(card);
     await document.fonts.ready;
   });
-  await page.screenshot({ path: here('card.png') });
+  const png = await page.screenshot({ path: here('card.png') });
+  console.log(`og:image in src/index.html should end in card.png?v=${createHash('sha256').update(png).digest('hex').slice(0, 8)}`);
 } finally { await browser.close(); }

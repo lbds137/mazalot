@@ -134,7 +134,7 @@ One batch of work gets one new number, set in the pull request that completes it
 
 ## Link preview
 
-The `og:` tags in `src/index.html` give chat apps the title, text and picture they show under a link to the page. The picture is `social/card.png`, which the Pages workflow puts beside the page. `node natal-orrery/social/make-card.mjs` redraws it from the built page and the made-up example chart; run it by hand when the wheel's look changes. Discord keeps its copy of a picture by address, so the address ends in the first eight characters of the picture's SHA-256 (`card.png?v=…`). After a redraw, put the new ones in `og:image`; `check/static.js` fails until they match and prints the right value. Discord also keeps the preview of a link for a while, so a change can still take time to show.
+The `og:` tags in `src/index.html` give chat apps the title, text and picture they show under a link to the page. The picture is `social/card.png`, which the Pages workflow puts beside the page. `node natal-orrery/social/make-card.mjs` redraws it from the built page and the made-up example chart; run it by hand when the wheel's look changes. Discord keeps its copy of a picture by address, so the address ends in the first eight characters of the picture's SHA-256 (`card.png?v=…`). After a redraw, put the new eight characters in `og:image`; `make-card.mjs` prints the whole ending, and `check/static.js` fails until it matches. Discord also keeps the preview of a link for a while, so a change can still take time to show.
 
 ## Not built in
 

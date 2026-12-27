@@ -180,6 +180,11 @@ test('each glyph on the wheel is one Tab stop', async ({ page }) => {
   expect(await merged.locator('[tabindex="0"]').getAttribute('aria-label'), 'the button names every point in it, and the deity lines its hover text has').toMatch(/2 points within 3 degrees: .+; .+\. \S+: \S+/);
 });
 
+test('the keyboard hint describes the table rows and stays out of the reading order', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=positions]').click();
+  await expect(page.locator('.pane tr[aria-describedby="kb-hint"]').first()).toHaveAccessibleDescription(/^Press Enter or Space to select/); await expect(page.locator('#kb-hint')).toBeHidden();
+});
+
 test('Space on a chart target acts when it is let go, and moving focus away first cancels it', async ({ page }) => {
   await openChart(page); const card = page.locator('.pane [data-selclose]'), glyph = page.locator('.wheelwrap g.pt[tabindex="0"]').first();
   await glyph.focus(); await page.keyboard.down(' '); await expect(card).toHaveCount(0); await page.keyboard.press('Tab'); await page.keyboard.up(' '); await expect(card).toHaveCount(0);
@@ -255,8 +260,8 @@ test('the 3D motion runs at the chosen speed, and the date under the chart follo
     await speed.selectOption(String(i)); const [start] = await sample();
     await play.click();
     let a = start, t0 = 0, b = start, t1 = 0;
-    await expect.poll(async () => { [a, t0] = await sample(); return a - start; }, { timeout: 10000 }).toBeGreaterThan(0);
-    await expect.poll(async () => { [b, t1] = await sample(); return b - a; }, { timeout: 10000 }).toBeGreaterThanOrEqual(minDays);
+    await expect.poll(async () => { [a, t0] = await sample(); return a - start; }, { timeout: 10000, intervals: [16] }).toBeGreaterThan(0);
+    await expect.poll(async () => { [b, t1] = await sample(); return b - a; }, { timeout: 10000, intervals: [16] }).toBeGreaterThanOrEqual(minDays);
     await play.click();
     return (b - a) / ((t1 - t0) / 1000);
   };
@@ -597,12 +602,15 @@ test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the cl
 
 test('the Tree of Life starts with the common names, and the Hebrew ones reach every label and are remembered', async ({ page }) => {
   const open = async () => { await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click(); };
-  const press = v => page.locator(`[data-tmset="${v}"]`).click(), svg = page.locator('.pane svg[role=img]'), names = () => svg.locator('text[font-size="9"]').allTextContents();
+  const press = v => page.locator(`[data-tmset="${v}"]`).click(), svg = page.locator('.pane svg[role=img]'), names = () => svg.locator('text.treename').allTextContents();
   const common = [['Kether', 'Chokmah', 'Binah', 'Daath', 'Chesed', 'Geburah', 'Tiphareth', 'Netzach', 'Hod', 'Yesod', 'Malkuth'], ['Thaumiel', 'Ghagiel', 'Satariel', 'Daath', "Gha'agsheblah", 'Golachab', 'Thagirion', "A'arab Zaraq", 'Samael', 'Gamaliel', 'Nahemoth']];
   const hebrew = [['Keter', 'Ḥokhmah', 'Binah', 'Daʿat', 'Ḥesed', 'Gevurah', 'Tifʾeret', 'Netzaḥ', 'Hod', 'Yesod', 'Malkhut'], ['Taʾumiel', 'ʿOgiel', 'Satriel', 'Daʿat', 'Gaʿashekhlah', 'Golahab', 'Tagiriron', 'ʿOrev Zaraq', 'Samael', 'Gamliel', 'Lilith']];
   await openChart(page); await open(); expect(await names()).toEqual(common[0]); await expect(svg.locator('.heb')).toHaveCount(0);
   await press('tree:qliph'); expect(await names()).toEqual(common[1]);
   await press('treeNames:hebrew'); expect(await names()).toEqual(hebrew[1]); await expect(svg.locator('.heb')).toHaveText(['תאומיאל', 'עוגיאל', 'סתריאל', 'דעת', 'געשכלה', 'גולהב', 'תגירירון', 'ערב זרק', 'סמאל', 'גמליאל', 'לילית']);
+  // the Hebrew is drawn larger than the names under it, and the edge round a name has the colour of the box behind it
+  const look = await svg.locator('.heb').first().evaluate(t => { let box = t.ownerSVGElement; while (getComputedStyle(box).backgroundColor === 'rgba(0, 0, 0, 0)') box = box.parentElement; return [getComputedStyle(t).fontSize, getComputedStyle(t.parentNode.querySelector('.treename')).fontSize, getComputedStyle(t).stroke === getComputedStyle(box).backgroundColor]; });
+  expect(look).toEqual(['13px', '11px', true]);
   // a common name stays only where the table and the method note say what it is
   const old = common.flat().filter(n => !hebrew.flat().includes(n)), said = await page.locator('.pane').evaluate(p => { const c = p.cloneNode(true); c.querySelectorAll('td .tiny, .jyguess').forEach(e => e.remove()); return c.textContent; }); expect(old.filter(n => said.includes(n))).toEqual([]);
   await page.reload(); await open(); expect(await names()).toEqual(hebrew[1]); await press('tree:seph'); expect(await names()).toEqual(hebrew[0]);
