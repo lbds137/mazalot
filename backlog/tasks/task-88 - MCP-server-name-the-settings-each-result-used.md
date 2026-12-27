@@ -23,4 +23,5 @@ From the second accuracy review of 2026-12-27 (read at fa95266, made-up births).
 <!-- AC:BEGIN -->
 - [ ] #1 Each result has a settings object with the house system, UT moment, ayanamsa and ephemeris version
 - [ ] #2 A test reads them back
+- [ ] #3 Each measured difference from the page (Venus 8.4 arcseconds, true node 13.5 arcseconds, true Lilith 2.6 arcminutes) is explained in the docs or filed as its own card
 <!-- AC:END -->

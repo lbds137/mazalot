@@ -1,5 +1,6 @@
-"""ingresses() against the real 2027 sky. The expected crossings are probed Swiss
-Ephemeris answers — Makar and Mesha Sankranti among them, plus Saturn's and
+"""ingresses() against the real 2027 sky. The expected crossings come from Swiss
+Ephemeris's own sidereal positions (FLG_SIDEREAL), searched without the engine —
+Makar and Mesha Sankranti among them, plus Saturn's and
 Jupiter's retrograde re-entries — with the bisected times pinned to 0.002 d and
 the sign and retrograde flags pinned exactly, since the flags are what the 1-day
 walk exists to get right. All bodies are ephemeris answers, no chart data. Runs
@@ -30,7 +31,7 @@ def test_sun_enters_capricorn_2027():
     cap = [e for e in evs if e.to_sign == 9]
     assert len(cap) == 1
     ev = cap[0]
-    assert abs(ev.jd - E.julday((2027, 1, 14, 15.6006))) < 0.002
+    assert abs(ev.jd - E.julday((2027, 1, 14, 15.6738))) < 0.002
     assert (ev.from_sign, ev.to_sign, ev.retro) == (8, 9, False)
 
 
@@ -41,7 +42,7 @@ def test_sun_enters_aries_wrap_2027():
     ari = [e for e in evs if e.to_sign == 0]
     assert len(ari) == 1
     ev = ari[0]
-    assert abs(ev.jd - E.julday((2027, 4, 14, 9.8991))) < 0.002
+    assert abs(ev.jd - E.julday((2027, 4, 14, 9.9731))) < 0.002
     assert (ev.from_sign, ev.to_sign, ev.retro) == (11, 0, False)
 
 
@@ -51,9 +52,9 @@ def test_saturn_2027_forward_and_retro_pair():
     evs = by_body(E.ingresses(JD0_2027, E.movers(False), YEAR_DAYS), "Saturn")
     assert len(evs) == 2
     fwd, back = evs
-    assert abs(fwd.jd - E.julday((2027, 6, 2, 23.23))) < 0.002
+    assert abs(fwd.jd - E.julday((2027, 6, 2, 23.9706))) < 0.002
     assert (fwd.from_sign, fwd.to_sign, fwd.retro) == (11, 0, False)
-    assert abs(back.jd - E.julday((2027, 10, 20, 2.72))) < 0.002
+    assert abs(back.jd - E.julday((2027, 10, 20, 1.7023))) < 0.002
     assert (back.from_sign, back.to_sign, back.retro) == (0, 11, True)
 
 
@@ -62,7 +63,7 @@ def test_jupiter_retrograde_back_into_cancer():
     back = [e for e in evs if e.retro]
     assert len(back) == 1
     ev = back[0]
-    assert abs(ev.jd - E.julday((2027, 1, 24, 20.70))) < 0.002
+    assert abs(ev.jd - E.julday((2027, 1, 24, 20.0246))) < 0.002
     assert (ev.from_sign, ev.to_sign, ev.retro) == (4, 3, True)
 
 

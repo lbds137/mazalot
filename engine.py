@@ -533,8 +533,11 @@ def altitude(jd, body, geo) -> float:
 
 
 def ayanamsa(jd) -> float:
-    """The Lahiri ayanamsa (the one engine-wide sidereal zodiac) at Julian day jd."""
-    return _swe("Computing the ayanamsa", swe.get_ayanamsa_ut, jd)
+    """The Lahiri ayanamsa (the one engine-wide sidereal zodiac) at Julian day jd.
+
+    With nutation, like the longitudes of position() it is taken from, so that nutation
+    cancels out of the difference. swe.get_ayanamsa_ut leaves it out (up to 19 arcseconds)."""
+    return _swe("Computing the ayanamsa", swe.get_ayanamsa_ex_ut, jd, swe.FLG_SWIEPH)[1]
 
 
 def natal_points(chart) -> list:
@@ -736,10 +739,9 @@ def ingresses(jd0, moving, days) -> list:
     INGRESS_WALK_STEP comment for the measured rationale, the station split and
     what remains; the one-line consequence: no step knob is offered, and a
     supplied step could skip or double-cross a boundary silently. The frame is the
-    engine-wide sidereal one, position() minus ayanamsa() (Lahiri),
-    deliberately not FLG_SIDEREAL, which differs by 2.9-3.7e-3 degrees in 2027
-    (measured); the printers already convert this way, so every surface reports the
-    same signs. A backward crossing is a real retrograde re-entry, and it lands in
+    engine-wide sidereal one, position() minus ayanamsa() (Lahiri), as in the
+    printers, so every surface reports the same signs; Swiss Ephemeris's own
+    FLG_SIDEREAL gives the same places (tests/test_sidereal.py). A backward crossing is a real retrograde re-entry, and it lands in
     `retro`: the flag is derived from the walked direction, not from the speed —
     the speed sampled at the bisected moment is float noise beside a station, and
     a backward crossing sampled with speed +1e-9 would misprint "enters".
@@ -822,9 +824,10 @@ ECLIPSE_WALK_STEP = 1.0
 # scan_events), and a touch too shallow to show at the split reports no ingress:
 # both sub-windows' endpoints stay on the same sign. The split sits at the tropical
 # station, while the boundary is sidereal, and the ayanamsa's drift (3.8e-5
-# deg/day) turns the sidereal longitude around at a slightly different time: up to
-# about two hours away for Pluto, but there the longitude is so flat that the touch
-# missed is under 0.01 arcsecond deep for every body (measured, 2024-2033). The
+# deg/day on average, -0.5e-5 to 10.4e-5 with nutation) turns the sidereal longitude
+# around at a slightly different time: up to about four hours away for Pluto, but there
+# the longitude is so flat that the touch missed is under 0.03 arcsecond deep for every
+# body (measured, 2024-2033). The
 # loud ChartError covers only multi-sign jumps.
 INGRESS_WALK_STEP = 1.0
 
@@ -1221,8 +1224,7 @@ def _weekday_at(chart, t) -> int:
     not be). The calendar day of a birth near midnight needs the place's own zone."""
     here = t.astimezone(chart.tzinfo)
     mean = timedelta(hours=chart.lon / 15)
-    ahead = here.utcoffset() - mean
-    gap = ahead.total_seconds() / 3600
+    gap = (here.utcoffset() - mean).total_seconds() / 3600
     if abs((gap + 12) % 24 - 12) > 4:
         here = t.astimezone(timezone(mean))
     elif t.timestamp() < _MEAN_END.get(chart.tz.lower(), -math.inf):

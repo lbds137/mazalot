@@ -17,7 +17,7 @@ ordinal: 83000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 SAROS_START in src/panels/saros.js was built with the page's own eclipse search, which differs from NASA and Swiss Ephemeris at the faint first eclipse of some series. Series numbers are right, member numbers are not: solar 2024-10-02 (series 144) shows 18 and should show 17.
 
-Corrected q values as reported. Solar: 107 -83, 110 -88, 111 -84, 115 -77, 143 -24, 144 -17, 152 -14. Lunar: 95 -94, 97 -89, 98 -90, 100 -89, 104 -87, 120 -58, 138 -29, 139 -22, 140 -25.
+Corrected q values as reported (q is the starting offset of each series in SAROS_START). Solar: 107 -83, 110 -88, 111 -84, 115 -77, 143 -24, 144 -17, 152 -14. Lunar: 95 -94, 97 -89, 98 -90, 100 -89, 104 -87, 120 -58, 138 -29, 139 -22, 140 -25.
 
 check/saros.js compares the table with the library that built it, so it cannot see this.
 
