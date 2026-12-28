@@ -150,24 +150,37 @@ function dxRun(k) {
 }
 const dxNow = L => L.find(p => S.date >= p.start && S.date < p.end), dxPlain = p => p.id ? nm(p.id) : p.star != null ? E.nak(p.star * 40 / 3 + 1).name : p.svara != null ? DX_SVARA[p.svara][0] : SIGNS[p.sign], dxName = p => p.id ? `<strong>${esc(nm(p.id))}</strong>${lensTag(p.id)}` : p.star != null ? `<strong>${esc(dxPlain(p))}</strong>` : p.svara != null ? `<strong>${DX_SVARA[p.svara][0]}</strong> <span class="tiny">${DX_SVARA[p.svara][1]}</span>` : `<strong>${SIGNS[p.sign]}</strong> <span class="tiny">${esc(nm(RULER[p.sign]))}</span>`;
 const dxTo = p => p.open ? '—' : fdate(p.end);
-const dxLink = (k, lab) => `<button type="button" class="linkbtn" style="padding-left:0;text-align:left" data-v5="dxSel:${k}" data-focus="#dxsel">${esc(lab)}</button>`;
+const dxLink = (k, lab) => `<button type="button" class="linkbtn" style="padding-left:0;text-align:left" data-v5="dxSel:${k}" data-focus="${inPlaces() ? '#dxhead' : '#dxsel'}">${esc(lab)}</button>`;
 const dxGroups = () => [['Conditional star dashas', DX_STAR], ['Sign dashas', DX_SIGN], ['Planet dashas', DX_PLANET], ['Rare dashas', DX_RARE], ['One year at a time', DX_YEAR]];
+// In the four places the table itself is the way to choose a dasha: a filter by name, a jump to each section, and a way back
+let DXQ = '';
+const dxHit = name => name.toLowerCase().includes(DXQ.trim().toLowerCase());
+const dxRow = (cells, name) => tr(cells, inPlaces() ? `data-dxn="${esc(name)}"${dxHit(name) ? '' : ' hidden'}` : '');
+function dxFilter() {
+  document.querySelectorAll('[data-dxn]').forEach(e => { e.hidden = !dxHit(e.dataset.dxn); });
+  const sections = [...document.querySelectorAll('[data-dxsec]')]; sections.forEach(s => { s.hidden = !s.querySelector('[data-dxn]:not([hidden])'); });
+  const none = document.getElementById('dxnone'); if (none) none.hidden = sections.some(s => !s.hidden);
+}
+document.addEventListener('input', ev => { if (ev.target.id === 'dxq') { DXQ = ev.target.value; dxFilter(); } });
+const dxSection = (i, html, O) => inPlaces() ? `<section data-dxsec id="dxs${i}" tabindex="-1"${Object.values(O).some(d => dxHit(d[0])) ? '' : ' hidden'}>${html}</section>` : html;
+const dxTools = () => `<div class="controls"><label class="small" for="dxq">Show only the dashas named</label><input type="search" id="dxq" value="${esc(DXQ)}" autocomplete="off"></div><nav class="jumpbar" aria-label="Jump to a kind of dasha">${dxGroups().map(([g], i) => `<button type="button" class="chip" data-tjump="dxs${i}">${g}</button>`).join('')}</nav><p class="muted" id="dxnone" role="status"${Object.values(dxGroups()).some(([, O]) => Object.values(O).some(d => dxHit(d[0]))) ? ' hidden' : ''}>No dasha has that in its name.</p>`;
 function dashasPane() {
   if (tu()) return jyNeedTime('More dashas');
   const sel = dxInfo(V5.dxSel) ? V5.dxSel : 'now';
   // the running period and its sub-period, each with its last date under it, so three columns fit a phone
   const cell = p => dxName(p) + (p.open ? '' : `<br><span class="tiny">to ${fdate(p.end)}</span>`);
   const line = k => { const R = dxRun(k); if (!R.md) return ['—', '—']; const m = dxNow(R.md), a = m && dxNow(m.sub); return m ? [cell(m), a ? cell(a) : '—'] : ['<span class="muted">its rounds are over, or not begun</span>', '—']; };
-  let h = `<div class="subnav"><label class="small">Dasha <select id="dxsel"><option value="now" ${sel === 'now' ? 'selected' : ''}>All, side by side</option>${dxGroups().map(([g, O]) => `<optgroup label="${g}">${Object.keys(O).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(O[k][0])}</option>`).join('')}</optgroup>`).join('')}</select></label></div>`;
+  let h = inPlaces() ? sel === 'now' ? '' : `<div class="subnav"><button type="button" class="chip" data-v5="dxSel:now" data-focus='[data-v5="dxSel:${sel}"]'><span aria-hidden="true">←</span> All dashas</button></div>` : `<div class="subnav"><label class="small">Dasha <select id="dxsel"><option value="now" ${sel === 'now' ? 'selected' : ''}>All, side by side</option>${dxGroups().map(([g, O]) => `<optgroup label="${g}">${Object.keys(O).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(O[k][0])}</option>`).join('')}</optgroup>`).join('')}</select></label></div>`;
   if (sel === 'now') {
     const ok = Object.keys(DX_STAR).filter(k => DX_STAR[k][2]()[0]);
     h += `<p class="lead">Parashara gives nine star dashas that open only when a chart meets their condition. ${ok.length ? `This chart opens <strong>${andList(ok.map(k => DX_STAR[k][0]))}</strong>.` : 'This chart opens none of them.'} The sign dashas below them run for every chart, each for its own matter, and so do the planet dashas and the rare ones after them. Press a name to see it in full.</p>`;
-    h += `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); const what = `${dxLink(k, d[0])} ${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${DX.STAR[k].n} years. ${esc(d[1])} <span class="muted">${esc(why)}</span></span>`; return y ? tr([what].concat(line(k))) : `<tr><td colspan="3">${what}</td></tr>`; }));
-    const list = (title, O) => `<h4>${title}</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(O).map(([k, d]) => tr([`${dxLink(k, d[0])}<br><span class="tiny">${esc(d[1])}</span>`].concat(line(k)))));
-    h += list('The sign dashas', DX_SIGN) + list('The planet dashas', DX_PLANET) + list('The rare dashas', DX_RARE) + list(`One year at a time: ${varshaData().Y}`, DX_YEAR);
+    if (inPlaces()) h += dxTools();
+    h += dxSection(0, `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); const what = `${dxLink(k, d[0])} ${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${DX.STAR[k].n} years. ${esc(d[1])} <span class="muted">${esc(why)}</span></span>`; return y ? dxRow([what].concat(line(k)), d[0]) : `<tr${inPlaces() ? ` data-dxn="${esc(d[0])}"${dxHit(d[0]) ? '' : ' hidden'}` : ''}><td colspan="3">${what}</td></tr>`; })), DX_STAR);
+    const list = (i, title, O) => dxSection(i, `<h4>${title}</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(O).map(([k, d]) => dxRow([`${dxLink(k, d[0])}<br><span class="tiny">${esc(d[1])}</span>`].concat(line(k)), d[0]))), O);
+    h += list(1, 'The sign dashas', DX_SIGN) + list(2, 'The planet dashas', DX_PLANET) + list(3, 'The rare dashas', DX_RARE) + list(4, `One year at a time: ${varshaData().Y}`, DX_YEAR);
   } else {
     const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
-    h += `<h4>${esc(dxInfo(sel)[0])}</h4>`;
+    h += `<h4 id="dxhead" tabindex="-1">${esc(dxInfo(sel)[0])}</h4>`;
     if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
     else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${esc(dxInfo(sel)[2])}</p>`;
     if (DX_NOTE[sel]) h += `<p class="small"><b>About the source.</b> ${esc(DX_NOTE[sel])}</p>`;

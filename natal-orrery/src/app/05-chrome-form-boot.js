@@ -268,7 +268,7 @@ function onCoords(f) {
   fb.className = 'small'; $('picked').textContent = ''; refreshForm();
 }
 document.addEventListener('input', ev => {
-  if (ev.target && ev.target.id === 'alfq') { S.alfQ = ev.target.value; const tb = document.getElementById('alftbody'); if (tb) tb.innerHTML = S.alfSub === 'stars' ? alfStarRowsHTML(S.alfZone, S.alfQ) : alfConstRowsHTML(S.alfZone, S.alfQ); return; }
+  if (ev.target && ev.target.id === 'alfq') { S.alfQ = ev.target.value; const tb = document.getElementById('alftbody'); if (tb) tb.innerHTML = S.alfSub === 'stars' ? alfStarRowsHTML(alfZone(), S.alfQ) : alfConstRowsHTML(alfZone(), S.alfQ); return; }
   if (ev.target && ev.target.id === 'paranrng') {
     S.paranMin = parseFloat(ev.target.value) || 0;
     const lbl = document.getElementById('paranlbl');

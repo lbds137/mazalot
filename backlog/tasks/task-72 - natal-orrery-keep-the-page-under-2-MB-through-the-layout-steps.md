@@ -4,7 +4,7 @@ title: 'natal-orrery: keep the page under 2 MB through the layout steps'
 status: In Progress
 assignee: []
 created_date: '2026-12-27T15:07:32Z'
-updated_date: '2026-12-27T23:32:42Z'
+updated_date: '2026-12-28T01:18:48Z'
 labels: []
 dependencies: []
 priority: medium
@@ -49,4 +49,6 @@ If more room is needed (approximate, not built): indentation 22 KB, trailing `//
 2026-12-27 EST: with TASK-67 the page has 1937037 bytes, against 1,934,920 before it.
 
 2026-12-27 EST: with TASK-68 built the page is 1954142 bytes; the rest of the 2,000,000 is for TASK-69, 70, 71 and 93.
+
+After TASK-69: natal-orrery/dist/Natal_Orrery.html is 1,966,566 bytes (from 1,959,481).
 <!-- SECTION:NOTES:END -->

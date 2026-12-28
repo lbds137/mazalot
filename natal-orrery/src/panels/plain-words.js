@@ -67,7 +67,7 @@ const PLAIN_TAB = {
   library: 'Every tool in one list, with a line on what it does. Press a name to open it.'
 };
 const PLAIN_TIMING = { now: () => sysOn('vedic', 'adv') || sysOn('west', 'adv') ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => sysOn('vedic', 'adv') ? 'Lists the chapters of life by three Vedic ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', wperiods: 'Lists the chapters of life by the Western and Persian time lords, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
-const withPlainTab = (html, k) => { const p = k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k], t = typeof p === 'function' ? p() : p; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
+const withPlainTab = (html, k) => { const here = pinHere() || '', tool = here.includes('#') && toolList().find(e => e.id === here), p = tool ? tool.line : k === 'timing' ? PLAIN_TIMING[timingGroup()] : PLAIN_TAB[k], t = typeof p === 'function' ? p() : p; return t ? html.replace('</h3>', `</h3><p class="plainline"><b>In plain words:</b> ${esc(t)}</p>`) : html; };
 // ---------- pins: a star on each panel, and one row on every tab with the starred ones and the last few opened ----------
 // A pin is the id of an entry of findIndex(): 'tab', 'tab:panel', 'dasha:key' or 'layer:key'.
 const pinIds = k => { const L = store.get(k, []); return Array.isArray(L) ? L.filter(x => typeof x === 'string') : []; };
@@ -77,7 +77,9 @@ const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : 
 // what is open now; Start here and the Library lead to the tools and are none themselves
 function pinHere() {
   if (['guide', 'library'].includes(S.tab)) return null;
-  const k = pinSub(S.tab); return k === 'dashas' && dxInfo(V5.dxSel) ? 'dasha:' + V5.dxSel : k ? `${S.tab}:${k}` : S.tab;
+  const k = pinSub(S.tab); if (k === 'dashas' && dxInfo(V5.dxSel)) return 'dasha:' + V5.dxSel;
+  const id = k ? `${S.tab}:${k}` : S.tab, part = partOf(id);
+  return part ? `${id}#${part}` : id;
 }
 // the Inspector opens at every press on the wheel, so it would always be among the last ones
 const recentWith = here => !here || here === 'inspect' ? RECENT : [here].concat(RECENT.filter(x => x !== here)).slice(0, 12);
@@ -94,8 +96,9 @@ function pinRow(index = findIndex(), star = true) {
   return (star && here) || P.length || recent ? `<div class="pinrow" role="group" aria-label="Pinned and recent tools">${star && here ? pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel') : ''}${P.map(e => chip(e, '<span aria-hidden="true">★ </span>')).join('')}${recent}</div>` : '';
 }
 function pinOpen(id) {
-  const [t, k] = id.split(':'); S.msg = '';
+  const [main, part] = id.split('#'), [t, k] = main.split(':'); S.msg = '';
   if (t === 'layer') { if (TU_OFF(k)) S.msg = 'That chart needs the birth time. Press Edit to add it.'; else { S.layer = k; S.sel = null; } return; }
+  setPart(main, part);
   S.back = null; S.tab = t === 'dasha' ? 'jyotish' : t;
   if (!k) return; // a tab by itself keeps the panel it had open
   if (t === 'dasha') { S.jsub = 'dashas'; V5.dxSel = k; v5Save(); }
@@ -105,7 +108,7 @@ function pinOpen(id) {
   else if (t === 'world') { WSUB = k; store.set('wsub', k); }
   else if (t === 'western') { V5.wxSub = k; v5Save(); }
   else if (t === 'timing') { V5.tgroup = k; v5Save(); }
-  else if (t === 'alfonsine') { S.alfSub = k; S.alfZone = 'all'; S.alfQ = ''; }
+  else if (t === 'alfonsine') { S.alfSub = k; S.alfZone = ''; S.alfQ = ''; }
   else if (t === 'reading') S.rsub = k;
 }
 document.addEventListener('click', ev => {
