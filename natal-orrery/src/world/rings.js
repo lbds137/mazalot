@@ -33,7 +33,7 @@ document.addEventListener('click', ev => {
   if (a.dataset.mansag != null) { S.threads.stars = true; S.sel = { kind: 'mans', i: +a.dataset.mansag }; S.tab = 'inspect'; persist(); render(); return; }
   if (a.dataset.naksel != null) { S.threads.stars = true; S.sel = { kind: 'nak', i: +a.dataset.naksel }; S.tab = 'inspect'; persist(); render(); return; }
   const n = +a.dataset.mansrow; openManazil();
-  const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.hidden = false; row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
+  const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.hidden = false; const none = document.getElementById('cutnone-mans'); if (none) none.hidden = true; row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
 });
 const mansSpan = (i, L) => { const a = mansToTrop(i * 360 / 28, L), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (${ayWord()} sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');

@@ -444,7 +444,6 @@ header.top .findbar{margin:0; width:260px}
 .qlist .pinrow .chip{white-space:normal; text-align:left}
 .qlist ul{list-style:none; margin:0; padding:0}
 .qlist h4{margin:10px 0 2px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint)}
-.vimall summary{min-height:44px; padding:10px 0; cursor:pointer; color:var(--gold)} .vimall .vimall{margin-left:14px}
 .qgroup > summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer}
 .qgroup > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .qgroup[open] > summary::before{content:'▾'; content:'▾' / ''}
@@ -453,6 +452,7 @@ header.top .findbar{margin:0; width:260px}
 .qrow[aria-current]{border-left-color:var(--gold); background:var(--panel2); font-weight:700; color:var(--gold)}
 .qrow[aria-current]::before{content:'▸'; content:'▸' / ''; position:absolute; left:5px}
 .qrow .libtag{margin-left:6px}
+.vimall summary{min-height:44px; padding:10px 0; cursor:pointer; color:var(--gold)} .vimall .vimall{margin-left:14px}
 .panel{min-width:0}
 .panelhead{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:12px 14px 0}
 .panelhead .qpath{flex-basis:100%; margin:0; font-family:var(--mono); font-size:12px; color:var(--muted)}
@@ -4752,7 +4752,7 @@ function timingPane(L) {
   if (on('moon') && wants('timing:moon', 'A month of the Moon')) h += moonCalendarBox();
   if (on('moon') && wants('timing:moon', 'Almanac')) h += almanacBox();
   if (on('moon') && wants('timing:moon', 'Muhurta')) h += sysOn('vedic') ? muhurtaPane() : partOf('timing:moon') ? vedicOffBox('Muhurta: choosing a night') : '';
-  if (S.advanced && on('slow') && wants('timing:slow', 'Progressed Moon')) { // the four places have the Progressed Moon tool under Transits and progressions
+  if (S.advanced && on('slow') && !inPlaces()) { // the four places have the Progressed Moon tool under Transits and progressions
   const pr = E.progressed(BIRTH.date, BIRTH.lat, BIRTH.lng, now, natalChart);
   const phaseName = ['New', 'Crescent', 'First quarter', 'Gibbous', 'Full', 'Disseminating', 'Last quarter', 'Balsamic'][Math.floor(pr.elong / 45)];
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
@@ -8319,7 +8319,8 @@ const dxLink = (k, lab) => `<button type="button" class="linkbtn" style="padding
 const dxGroups = () => [['Conditional star dashas', DX_STAR], ['Sign dashas', DX_SIGN], ['Planet dashas', DX_PLANET], ['Rare dashas', DX_RARE], ['One year at a time', DX_YEAR]];
 let DXQ = '';
 const dxHit = name => name.toLowerCase().includes(DXQ.trim().toLowerCase());
-const dxRow = (cells, name) => tr(cells, inPlaces() ? `data-dxn="${esc(name)}"${dxHit(name) ? '' : ' hidden'}` : '');
+const dxAttr = name => inPlaces() ? `data-dxn="${esc(name)}"${dxHit(name) ? '' : ' hidden'}` : '';
+const dxRow = (cells, name) => tr(cells, dxAttr(name));
 function dxFilter() {
   document.querySelectorAll('[data-dxn]').forEach(e => { e.hidden = !dxHit(e.dataset.dxn); });
   const sections = [...document.querySelectorAll('[data-dxsec]')]; sections.forEach(s => { s.hidden = !s.querySelector('[data-dxn]:not([hidden])'); });
@@ -8327,7 +8328,7 @@ function dxFilter() {
 }
 document.addEventListener('input', ev => { if (ev.target.id === 'dxq') { DXQ = ev.target.value; dxFilter(); } });
 const dxSection = (i, html, O) => inPlaces() ? `<section data-dxsec id="dxs${i}" tabindex="-1"${Object.values(O).some(d => dxHit(d[0])) ? '' : ' hidden'}>${html}</section>` : html;
-const dxTools = () => `<div class="controls"><label class="small" for="dxq">Show only the dashas named</label><input type="search" id="dxq" value="${esc(DXQ)}" autocomplete="off"></div><nav class="jumpbar" aria-label="Jump to a kind of dasha">${dxGroups().map(([g], i) => `<button type="button" class="chip" data-tjump="dxs${i}">${g}</button>`).join('')}</nav><p class="muted" id="dxnone" role="status"${Object.values(dxGroups()).some(([, O]) => Object.values(O).some(d => dxHit(d[0]))) ? ' hidden' : ''}>No dasha has that in its name.</p>`;
+const dxTools = () => `<div class="controls"><label class="small" for="dxq">Show only the dashas named</label><input type="search" id="dxq" value="${esc(DXQ)}" autocomplete="off"></div><nav class="jumpbar" aria-label="Jump to a kind of dasha">${dxGroups().map(([g], i) => `<button type="button" class="chip" data-tjump="dxs${i}">${g}</button>`).join('')}</nav><p class="muted" id="dxnone" role="status"${dxGroups().some(([, O]) =>Object.values(O).some(d => dxHit(d[0]))) ? ' hidden' : ''}>No dasha has that in its name.</p>`;
 function dashasPane() {
   if (tu()) return jyNeedTime('More dashas');
   const sel = dxInfo(V5.dxSel) ? V5.dxSel : 'now';
@@ -8338,7 +8339,7 @@ function dashasPane() {
     const ok = Object.keys(DX_STAR).filter(k => DX_STAR[k][2]()[0]);
     h += `<p class="lead">Parashara gives nine star dashas that open only when a chart meets their condition. ${ok.length ? `This chart opens <strong>${andList(ok.map(k => DX_STAR[k][0]))}</strong>.` : 'This chart opens none of them.'} The sign dashas below them run for every chart, each for its own matter, and so do the planet dashas and the rare ones after them. Press a name to see it in full.</p>`;
     if (inPlaces()) h += dxTools();
-    h += dxSection(0, `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); const what = `${dxLink(k, d[0])} ${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${DX.STAR[k].n} years. ${esc(d[1])} <span class="muted">${esc(why)}</span></span>`; return y ? dxRow([what].concat(line(k)), d[0]) : `<tr${inPlaces() ? ` data-dxn="${esc(d[0])}"${dxHit(d[0]) ? '' : ' hidden'}` : ''}><td colspan="3">${what}</td></tr>`; })), DX_STAR);
+    h += dxSection(0, `<h4>The nine conditional dashas</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(DX_STAR).map(([k, d]) => { const [y, why] = d[2](); const what = `${dxLink(k, d[0])} ${y ? tag('open', 'm') : tag('closed', '')}<br><span class="tiny">${DX.STAR[k].n} years. ${esc(d[1])} <span class="muted">${esc(why)}</span></span>`; return y ? dxRow([what].concat(line(k)), d[0]) : `<tr ${dxAttr(d[0])}><td colspan="3">${what}</td></tr>`; })), DX_STAR);
     const list = (i, title, O) => dxSection(i, `<h4>${title}</h4>` + table(['Dasha', 'Now', 'Within it'], Object.entries(O).map(([k, d]) => dxRow([`${dxLink(k, d[0])}<br><span class="tiny">${esc(d[1])}</span>`].concat(line(k)), d[0]))), O);
     h += list(1, 'The sign dashas', DX_SIGN) + list(2, 'The planet dashas', DX_PLANET) + list(3, 'The rare dashas', DX_RARE) + list(4, `One year at a time: ${varshaData().Y}`, DX_YEAR);
   } else {
@@ -9483,7 +9484,7 @@ document.addEventListener('click', ev => {
   if (a.dataset.mansag != null) { S.threads.stars = true; S.sel = { kind: 'mans', i: +a.dataset.mansag }; S.tab = 'inspect'; persist(); render(); return; }
   if (a.dataset.naksel != null) { S.threads.stars = true; S.sel = { kind: 'nak', i: +a.dataset.naksel }; S.tab = 'inspect'; persist(); render(); return; }
   const n = +a.dataset.mansrow; openManazil();
-  const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.hidden = false; row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
+  const row = document.getElementById('mans-row-' + (n + 1)); if (row) { row.hidden = false; const none = document.getElementById('cutnone-mans'); if (none) none.hidden = true; row.scrollIntoView({ block: 'center' }); row.classList.add('flash'); row.querySelector('button,a') && row.querySelector('button,a').focus({ preventScroll: true }); setTimeout(() => row.classList.remove('flash'), 1800); }
 });
 const mansSpan = (i, L) => { const a = mansToTrop(i * 360 / 28, L), at = l => `${posShort(l)} to ${posShort(E.norm(l + 360 / 28))}`; return mansSid() ? `${at(i * 360 / 28)} (${ayWord()} sidereal), which is ${at(a)} (tropical)` : `${at(a)} (tropical)`; };
 const mansFrameChips = () => v5Chips('mansFrame', [['trop', 'Tropical'], ['sid', 'Sidereal']], '28 mansions counted in');
@@ -9752,9 +9753,10 @@ const ringBtn = k => `<p><button type="button" class="chip ${S.cring === k ? 'on
 const ptRow = id => glyphHTML(id) + ' ' + esc(nm(id));
 const CUT = {};
 const cutHit = (k, text, mine) => { const c = CUT[k] || {}, q = (c.q || '').trim().toLowerCase(); return q ? text.toLowerCase().includes(q) : !!(c.all || mine); };
-const cutRow = (k, cells, mine, attrs = '') => inPlaces() ? tr(cells, `${attrs} data-cut="${k}"${mine ? ' data-mine' : ''}${cutHit(k, cells.join(' ').replace(/<[^>]*>/g, ' '), mine) ? '' : ' hidden'}`) : tr(cells, attrs);
+const cutRow = (k, cells, mine, attrs = '') => inPlaces() ? tr(cells, `${attrs} data-cut="${k}"${mine ? ' data-mine' : ''}${cutHit(k, cutText(cells), mine) ? '' : ' hidden'}`) : tr(cells, attrs);
+const cutText = cells => cells.join('').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e]));
 const cutEmpty = q => (q || '').trim() ? 'No row has that in it.' : 'No row here holds a point of this chart. Press Show all to see every row.';
-const cutTools = (k, what, rows) => inPlaces() ? `<div class="controls"><label class="small" for="cut-${k}">Filter ${what}</label><input type="search" id="cut-${k}" data-cutq="${k}" value="${esc((CUT[k] || {}).q || '')}" autocomplete="off"><button type="button" class="chip" data-cutall="${k}" aria-pressed="${!!(CUT[k] || {}).all}">Show all</button></div><p class="small muted">It opens on the rows of this chart.</p><p class="muted" id="cutnone-${k}" role="status"${rows.every(r => r.includes(' hidden>')) ? '' : ' hidden'}>${cutEmpty((CUT[k] || {}).q)}</p>` : '';
+const cutTools = (k, what, rows) => inPlaces() ? `<div class="controls"><label class="small" for="cut-${k}">Filter ${what}</label><input type="search" id="cut-${k}" data-cutq="${k}" value="${esc((CUT[k] || {}).q || '')}" autocomplete="off"><button type="button" class="chip" data-cutall="${k}" aria-pressed="${!!(CUT[k] || {}).all}">Show all</button></div><p class="small muted">It opens on the rows of this chart.</p><p class="muted" id="cutnone-${k}" role="status"${rows.every(r => /^<tr [^>]* hidden>/.test(r)) ? '' : ' hidden'}>${cutEmpty((CUT[k] || {}).q)}</p>` : '';
 const cutApply = k => { const rows = [...document.querySelectorAll(`[data-cut="${k}"]`)]; rows.forEach(r => { r.hidden = !cutHit(k, r.textContent, r.hasAttribute('data-mine')); }); const none = document.getElementById(`cutnone-${k}`); if (none) { none.textContent = cutEmpty((CUT[k] || {}).q); none.hidden = rows.some(r => !r.hidden); } };
 document.addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.cutq; if (k) { CUT[k] = { ...CUT[k], q: ev.target.value }; cutApply(k); } });
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-cutall]'); if (!t) return; const k = t.dataset.cutall, all = !(CUT[k] || {}).all; CUT[k] = { ...CUT[k], all }; t.setAttribute('aria-pressed', all); cutApply(k); });
@@ -10009,7 +10011,7 @@ function kujaLists(A, B, PB) {
 const kujaBox = (A, B, PB) => box('Kuja (Manglik)', KUTA_CAVEAT + kujaLists(A, B, PB) + GUESS_S('kuta', 'Kuja counts the 1st, 2nd, 4th, 7th, 8th and 12th; some leave out the 2nd.'));
 function kutaBox(A, B, PB) {
   const a = KC.moon(NAT.moon.sid), b = KC.moon(PB.nat.moon.sid), sys = ['ten', 'moons'].includes(V5.kuSys) ? V5.kuSys : 'eight', ws = [kuMoons(BIRTH.date, NAT.moon.sid, tu()), kuMoons(PB.date, PB.nat.moon.sid, PB.tu)], pt = x => String(x).replace('.5', '½').replace(/^0½/, '½');
-  let h = KUTA_CAVEAT + `<p class="small">The old texts write for a groom and a bride, and some of these rules come out differently by who sits in which seat. Both ways are counted here, so nobody has to be either. That does not remove the assumptions: Two Moons only leaves out the rules that are about marriage.</p>` + v5Chips('kuSys', [['eight', 'Eight kutas, 36 points'], ['ten', 'Ten poruthams'], ['moons', 'Two Moons only']], 'Tradition');
+  let h = KUTA_CAVEAT + `<p class="lead">The Vedic way to match two people by their Moons. ${A}\'s Moon is in <strong>${kuStar(a)}</strong>; ${B}\'s is in <strong>${kuStar(b)}</strong>.</p><p class="small">The old texts write for a groom and a bride, and some of these rules come out differently by who sits in which seat. Both ways are counted here, so nobody has to be either. That does not remove the assumptions: Two Moons only leaves out the rules that are about marriage.</p>` + v5Chips('kuSys', [['eight', 'Eight kutas, 36 points'], ['ten', 'Ten poruthams'], ['moons', 'Two Moons only']], 'Tradition');
   const range = f => { const v = ws[0].flatMap(x => ws[1].map(y => f(x, y))); return [Math.min(...v), Math.max(...v)]; }, unsure = tu() || PB.tu, span = r => unsure && r[0] !== r[1] ? `<br><span class="tiny">from ${pt(r[0])} to ${pt(r[1])} by the birth hour</span>` : '', head = ['Kuta', `${A} in the first seat`, `${B} in the first seat`], holds = r => r === 'neutral' ? 'neutral' : r === 'enemy' ? 'an enemy' : 'a friend';
   if (sys === 'moons') { // what is left when the rules about a marriage are set aside; no total to pass
     const X = KC.eight(a, b, kuYoni), Y = KC.eight(b, a, kuYoni), at = k => X.K.findIndex(q => q.k === k), rows = [['Gana', 'the nature of each Moon\'s star', k => `${esc(k.a)} and ${esc(k.b)}`], ['Graha Maitri', 'how the lords of the two Moon signs regard each other', k => k.a === k.b ? `both signs belong to ${esc(nm(k.a))}` : `${esc(nm(k.a))} holds ${esc(nm(k.b))} ${holds(k.rel[0])}, ${esc(nm(k.b))} holds ${esc(nm(k.a))} ${holds(k.rel[1])}`], ['Tara', 'how each star counts from the other', k => `${esc(k.a)} and ${esc(k.b)}`], ['Yoni', 'the animals of the two stars', k => `${esc(k.a)} and ${esc(k.b)}`]];

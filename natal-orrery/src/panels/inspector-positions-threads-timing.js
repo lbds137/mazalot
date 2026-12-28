@@ -363,7 +363,7 @@ function timingPane(L) {
   if (on('moon') && wants('timing:moon', 'Almanac')) h += almanacBox();
   if (on('moon') && wants('timing:moon', 'Muhurta')) h += sysOn('vedic') ? muhurtaPane() : partOf('timing:moon') ? vedicOffBox('Muhurta: choosing a night') : '';
   // progressions summary
-  if (S.advanced && on('slow') && wants('timing:slow', 'Progressed Moon')) { // the four places have the Progressed Moon tool under Transits and progressions
+  if (S.advanced && on('slow') && !inPlaces()) { // the four places have the Progressed Moon tool under Transits and progressions
   const pr = E.progressed(BIRTH.date, BIRTH.lat, BIRTH.lng, now, natalChart);
   const phaseName = ['New', 'Crescent', 'First quarter', 'Gibbous', 'Full', 'Disseminating', 'Last quarter', 'Balsamic'][Math.floor(pr.elong / 45)];
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
