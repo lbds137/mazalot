@@ -243,7 +243,7 @@ test('an edit that puts a removed chart back says so, with no stray space, and k
   await editAndSave(page, '#f-name', 'Made-up renamed'); expect(await notesOf(page, 'Made-up renamed')).toEqual({ overview: 'Made-up note from the other tab' });
   await page.getByRole('button', { name: 'Edit', exact: true }).click(); await elsewhere(page, list => []);
   await page.locator('#chartform [type=submit]').click();
-  expect(await page.locator('.msgbar').textContent()).toBe('Another tab had removed this chart, and saving here put it back.');
+  expect(await page.locator('.msgbar').textContent()).toBe('Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.');
 });
 
 test('"Try saving again" tries the setting that failed, and leaves a setting it cannot read alone', async ({ page }, ti) => {
@@ -270,4 +270,14 @@ test('a rectified birth time is written to the chart', async ({ page }, ti) => {
   await openCtl(page, 'layer'); await page.locator('[data-layer=sidereal]').first().click(); await page.locator('#rectrng').fill('90'); await page.locator('#rectrng').dispatchEvent('change');
   await page.locator('[data-act=rect-commit]').click(); await expect(page.locator('.msgbar')).toContainText('Committed rectified birth time');
   expect((await stored(page))[0].time).not.toBe(was);
+});
+
+test('a full export of a chart marked as public brings its settings back', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up public', { redact: true })));
+  await expect(page.locator('.msgbar')).toContainText('Imported'); await page.getByRole('button', { name: 'Exit Public mode' }).first().click();
+  await page.evaluate(() => { const id = JSON.parse(localStorage.getItem('natal-orrery.charts'))[0].id; localStorage.setItem('natal-orrery.devmap', JSON.stringify({ [id]: { sun: 'Surya' } })); localStorage.setItem('natal-orrery.chakramap', JSON.stringify({ [id]: { saturn: 3 } })); });
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Full', exact: true }).click()]);
+  const buffer = await readFile(await dl.path()); await remove(page); await page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer });
+  await expect(page.locator('.msgbar')).toContainText('Imported');
+  expect(await page.evaluate(() => ['devmap', 'chakramap'].map(k => Object.values(JSON.parse(localStorage.getItem('natal-orrery.' + k) || '{}'))))).toEqual([[{ sun: 'Surya' }], [{ saturn: 3 }]]);
 });

@@ -25,5 +25,5 @@ Found while fixing saving (PR #215), not fixed there. The notes boxes have no le
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Reproduced in a browser: a 30,000-character note saved and exported, and import refused it. Fixed by lifting the per-note and 500-entry limits and setting one 20 MB whole-file limit (a per-box cap would not have helped notes already saved, and 36 or more capped notes pass the old 1 MB).
+Reproduced in a browser: a 24,000-character note saved and exported, and import refused it. Fixed by lifting the per-note and 500-entry limits and setting one 20 MB whole-file limit (a per-box cap would not have helped notes already saved, and capped point notes or non-Latin text could still pass the old 1 MB).
 <!-- SECTION:NOTES:END -->

@@ -304,7 +304,7 @@ function chartsTake(list) {
 const PUT_BACK = new Set(); // the charts the last read of the list put back
 const chartEdit = (id, edit, back) => list => { let c = list.find(x => x.id === id); if (!c && back) { PUT_BACK.add(id); list.push(c = back); } if (c) edit(c); };
 // the message after a save of the chart `id`: none when the storage refused it, because then saveFailHTML speaks
-const savedMsg = (ok, text, id) => { S.msg = !ok ? '' : PUT_BACK.has(id) ? `${text} Another tab had removed this chart, and saving here put it back.`.trim() : text; };
+const savedMsg = (ok, text, id) => { S.msg = !ok ? '' : PUT_BACK.has(id) ? `${text} Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.`.trim() : text; };
 function validZone(tz) { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } }
 function validDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1800 && y <= 2100; }
 function validTime(s) { const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s); return !!m && +m[1] < 24 && +m[2] < 60 && (m[3] == null || +m[3] < 60); }
@@ -333,12 +333,12 @@ function parseChartFile(text) {
   const rec = { id: '', name: o.name || '', date: b.date, time: b.time, tz: b.tz, lat: b.lat, lng: b.lng };
   if (b.place) rec.place = b.place; if (o.redact === true) rec.redact = true; if (notes && Object.keys(notes).length) rec.notes = notes;
   let devmap = null;
-  if (o.devmap != null && o.redact !== true) {
+  if (o.devmap != null) {
     if (typeof o.devmap !== 'object' || Array.isArray(o.devmap)) return { error: '"devmap" must be an object of text values.' };
     devmap = {}; for (const k of Object.keys(o.devmap).slice(0, 50)) { const v = o.devmap[k]; if (k === '__proto__' || typeof v !== 'string') continue; devmap[String(k).slice(0, 40)] = v.slice(0, 60); }
   }
   let chakramap = null;
-  if (o.chakramap != null && o.redact !== true) {
+  if (o.chakramap != null) {
     if (typeof o.chakramap !== 'object' || Array.isArray(o.chakramap)) return { error: '"chakramap" must be an object of centre numbers.' };
     chakramap = {}; for (const k of Object.keys(o.chakramap).slice(0, 80)) { const v = o.chakramap[k]; if (!CHAKRA_PTS.includes(k)) continue; if (v === null || (Number.isInteger(v) && v >= 0 && v <= 6)) chakramap[k] = v; }
   }
@@ -397,7 +397,7 @@ function chartIn(r) {
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
   if (ok) S.msg = (gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic);
 }
-// Above anything the page can export: browsers give a page a few million characters of storage, at up to 3 bytes each in a file.
+// Above anything the page can save and so export: browsers give a page a few million characters of storage, at up to 3 bytes each in a file.
 const IMPORT_MAX = 20 * 1024 * 1024;
 function importText(text, asPartner) {
   if (String(text).length > IMPORT_MAX) { S.msg = 'Import failed: the text is larger than 20 MB, so it is not an Orrery chart file.'; return false; }
