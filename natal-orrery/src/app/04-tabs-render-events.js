@@ -17,6 +17,9 @@ const THREAD_INFO = {
   mother: 'The Moon (mind, body, mother) and Saturn (time, karma, limits), with the Black Moon, the Ascendant, and this chart\'s own atmakaraka (soul planet) and chart lord. Saturn passing over the Moon is sade sati in Jyotish; this thread follows the mind under the weight of time.',
   stars: 'The fixed-star layer: points within 1.5° of the fifteen Behenian stars and the tightest birth-day parans, with the nakshatras by gana (a letter on each: D Deva, M Manushya, R Rakshasa), the gandanta knots and the twenty-eight lunar mansions drawn around the wheel, both with their names. Each nakshatra is linked to the mansion on the same list index (Abhijit counted 22nd): hover one to see its counterparts. A control above the wheel counts the mansions in the tropical or the sidereal zodiac. Click a star or mansion for its card.'
 };
+const REL_LAYERS = ['synastry', 'composite', 'davison'];
+// the one place the partner is picked: the top of a Together panel in the four places, over the wheel or in the Synastry tab in the old layout
+const partnerSel = others => { const p = partnerPick(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label>`; };
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
@@ -29,10 +32,12 @@ function chartRender(app) {
   const varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   // the 23 divisional charts are one list, so they don't fill the page above the wheel
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
-  const relLayer = ['synastry', 'composite', 'davison'].includes(S.layer);
+  const relLayer = REL_LAYERS.includes(S.layer);
+  // over the wheel, outside Together, the four places name the partner and lead to the picker
+  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
-  const relCtl = relLayer ? (others.length ? `<label>Partner <select id="partselTop">${others.map(c => `<option value="${esc(c.id)}" ${c.id === S.partnerId ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
+  const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
   // what the layer itself needs (a year, a partner) is never folded away
   const layerCtl = `${S.layer === 'return' ? `<label>Year <input type="number" id="sry" value="${S.srYear}" min="${+CUR.date.slice(0, 4)}" max="${+CUR.date.slice(0, 4) + 100}" style="width:84px"></label>` : ''}${relCtl}`;
   const controls = ctlBar(layerCtl) + ctlPanel({
@@ -45,6 +50,7 @@ function chartRender(app) {
     pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
     pane = withPlainTab(pane, S.tab);
     if (places && S.tab === 'summary') pane = overviewTop() + pane;
+    if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}</div>` + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
   // the old tabs keep the row of pins above the panel; a fault in it must not take the panel down. (It also notes what was opened, from inside this render.)
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
@@ -200,6 +206,6 @@ document.addEventListener('change', ev => {
   if (t.id === 'dt' && t.value) { const [d, hm] = t.value.split('T'); const [y, mo, da] = d.split('-').map(Number), [hh, mi] = hm.split(':').map(Number); S.date = zonedToUtc(y, mo, da, hh, mi, tzOf()); CACHE = {}; render(); }
   else if (t.id === 'place') { S.place = t.value; CACHE = {}; if (S.place === 'here' && !S.here && navigator.geolocation) { navigator.geolocation.getCurrentPosition(g => { S.here = { name: 'My location', lat: g.coords.latitude, lng: g.coords.longitude, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; CACHE = {}; render(); }, () => { S.place = 'birth'; render(); }); } persist(); render(); }
   else if (t.id === 'sry') { const y = parseInt(t.value, 10); if (y >= +CUR.date.slice(0, 4) && y <= +CUR.date.slice(0, 4) + 100) { S.srYear = y; CACHE = {}; render(); } }
-  else if (t.id === 'partsel' || t.id === 'partselTop') { S.partnerId = t.value; CACHE = {}; persist(); render(); }
+  else if (t.id === 'partsel') { S.partnerId = t.value; CACHE = {}; persist(); REFOCUS = KEEP = '#partsel'; render(); }
   else if (t.id === 'tscrub' || t.id === 'rectrng' || t.id === 'paranrng') { render(); }
 });
