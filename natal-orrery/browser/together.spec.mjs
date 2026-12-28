@@ -24,7 +24,7 @@ test.describe('in the four places', () => {
     await expect(all).toHaveCount(0);
     await expect(page.locator('.wheelwrap')).toContainText('With Made-up three');
     await page.getByRole('button', { name: 'Change partner' }).click();
-    await expect(picker).toHaveValue('c');
+    await expect(picker).toHaveValue('c'); await expect(picker).toBeFocused();
     expect(await page.evaluate(() => T.S.layer)).toBe('composite');
   });
 

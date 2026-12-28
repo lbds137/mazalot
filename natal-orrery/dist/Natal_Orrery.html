@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-S4XD424nNlGRpP5ZZR47BMsKpluc8GQgIWIEcGVIYow='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-0D5WzCklE5Vc1z7DrFrNtkSHdJriSD4lW8Y6XUyL7Kk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -4381,7 +4381,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-quarter],[data-row],[data-listfold],[data-wheelfold],[data-wheelaway],[data-flagok],[data-findfold],[data-showhidden],[data-about],[data-nav],.qgroup > summary'); if (!t) return;
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
-  else if (d.row) openFromList(d.row, !ev.detail); // a click that no pointer made
+  else if (d.row) { openFromList(d.row, !ev.detail); if (d.then) document.querySelector(d.then)?.focus(); } // !ev.detail: a click that no pointer made
   else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
   else if ('wheelfold' in d && wheelAway()) { wheelShow(); REFOCUS = '[data-ctltoggle]'; render(); wheelInView(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
@@ -5230,7 +5230,7 @@ function synastryPane(L) {
   const PB = partnerBundle(); if (!PB) return '';
   const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
   const f = S.synSid ? 'sid' : 'trop';
-  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`;
+  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`; // else relWho() in 04-tabs-render-events.js draws it over the wheel: keep the two in step
 
   const karakas = nat => karakaRank(+V5.karakas, nat);
   const kA = karakas(NAT), kB = karakas(PB.nat);
@@ -10517,7 +10517,7 @@ function chartRender(app) {
   const varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
   const relLayer = REL_LAYERS.includes(S.layer);
-  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects">Change partner</button>`;
+  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';

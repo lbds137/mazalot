@@ -34,7 +34,7 @@ function chartRender(app) {
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${Object.entries(LAYERS).filter(([, v]) => v.group === 'Divisional').map(([k]) => layerOpt(k)).join('')}</select></div>`;
   const relLayer = REL_LAYERS.includes(S.layer);
   // over the wheel, outside Together, the four places name the partner and lead to the picker
-  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects">Change partner</button>`;
+  const relWho = () => !places ? partnerSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc(chartLabel(partnerPick()))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
