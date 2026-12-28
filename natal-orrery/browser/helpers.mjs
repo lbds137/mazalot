@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 export const FILE = process.env.ORRERY_PAGE || here('../dist/Natal_Orrery.html'); // ORRERY_PAGE: run the same tests on another build
 // Served to the browser from FILE, with no network, at a web address as on GitHub Pages. Opened as file://, Chromium's throwaway
@@ -9,12 +10,14 @@ export const PAGE = 'https://orrery.test/';
 const serve = (page, html) => page.route(PAGE + '**', r => new URL(r.request().url()).pathname === '/' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 404, body: '' }));
 export const EXAMPLE = here('../example-chart.json'); // the made-up example; never test with a real person's chart
 export { expect };
-// every test also fails on an uncaught script error and has no network: any web request but the page's own is refused
+// what the browser logs when the page's own content security policy stops something
+const watchPolicy = (page, errs) => page.on('console', m => { if (m.text().includes('Content Security Policy')) errs.push(m.text()); });
+// every test also fails on an uncaught script error or a policy refusal, and has no network: any web request but the page's own is refused
 // navMode: the four places or the old row of tabs. The specs written for the tabs keep them; places.spec takes the places.
-export const test = base.extend({ navMode: ['tabs', { option: true }], page: async ({ page, navMode }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.addInitScript(mode => { if (localStorage.getItem('natal-orrery.nav') === null) localStorage.setItem('natal-orrery.nav', JSON.stringify(mode)); }, navMode); await page.route(/^https?:/, r => r.abort()); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
-// A second tab of the same browser, open on the page: it shares the first tab's saved charts. Its uncaught script errors are in tab.errs.
+export const test = base.extend({ navMode: ['tabs', { option: true }], page: async ({ page, navMode }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); watchPolicy(page, errs); await page.addInitScript(mode => { if (localStorage.getItem('natal-orrery.nav') === null) localStorage.setItem('natal-orrery.nav', JSON.stringify(mode)); }, navMode); await page.route(/^https?:/, r => r.abort()); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors and policy refusals').toEqual([]); } });
+// A second tab of the same browser, open on the page: it shares the first tab's saved charts. Its uncaught script errors and policy refusals are in tab.errs.
 export async function otherTab(page) {
-  const tab = await page.context().newPage(); tab.errs = []; tab.on('pageerror', e => tab.errs.push(e.message));
+  const tab = await page.context().newPage(); tab.errs = []; tab.on('pageerror', e => tab.errs.push(e.message)); watchPolicy(tab, tab.errs);
   await tab.route(/^https?:/, r => r.abort()); await serve(tab, await readFile(FILE, 'utf8')); await tab.goto(PAGE); return tab;
 }
 // a browser that has used the page before (any saved natal-orrery.* key) starts in Advanced
@@ -83,7 +86,11 @@ export const lowContrast = (page, scope) => page.evaluate(scope => {
 export async function openInside(page) {
   const html = await readFile(FILE, 'utf8'), end = html.lastIndexOf('})();\n</script>');
   expect(end, 'the end of the page script').toBeGreaterThan(0);
-  await serve(page, html.slice(0, end) + 'window.T = { S, V5, WC, WX_SUBS, wxSubs, westernPane, wxDates, wxElect, davisonOf, synastryPane, inspectSel, cringSVG, mulEdges, starsRing, starsFrame, sidFrame, KC, JY_EXTRA, findSearch, findGo, findIndex, pinOpen, pinHere, toolList, dashaList, JY_SUBS, YL_SUBS, WS_SUBS, PRO_SUBS, LAYERS, charaYears, hebrewBirth, hebrewPane, dxRun, dxPart, DX_STAR, DX_SIGN, DX_YEAR, dashasPane, CHARTS, layer, setNode, partnerBundle, ephSamples, flagScan, jySid, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, pvBala, TM, zrPane, timeLordRows, aspectsPane, timingPane, saturnPane, ord, aiBase, V5, E, ASP_ALL, aspectSentence, THREADS, computeThreads, atmaOf, almuten, EGYPT_TERMS, TJ_HADDA, sudarsanaData, SB_G, yogaMore, hebFromJDN, hebMolad, zorDates, zorTxt, natalAspect, moonVoids, lunarReturnDate, natalSahams, shadbala, holdRead, holdPhala, SB_ML, currentDasha, lordId, hylegCalc, hylegPane, hyYr, hySpan, hyPlace, doRisen, HY_LILLY, diamondSVG, JY_CACHE, get NAT() { return NAT; }, get CUR() { return CUR; }, PLACE_LISTS, quarterRows, TABS, TIMING_GROUPS, get BIRTH() { return BIRTH; }, get BEHEN_NOW() { return BEHEN_NOW; }, get ALF_NOW() { return ALF_NOW; } };\n' + html.slice(end));
+  const inside = html.slice(0, end) + 'window.T = { S, V5, WC, WX_SUBS, wxSubs, westernPane, wxDates, wxElect, davisonOf, synastryPane, inspectSel, cringSVG, mulEdges, starsRing, starsFrame, sidFrame, KC, JY_EXTRA, findSearch, findGo, findIndex, pinOpen, pinHere, toolList, dashaList, JY_SUBS, YL_SUBS, WS_SUBS, PRO_SUBS, LAYERS, charaYears, hebrewBirth, hebrewPane, dxRun, dxPart, DX_STAR, DX_SIGN, DX_YEAR, dashasPane, CHARTS, layer, setNode, partnerBundle, ephSamples, flagScan, jySid, loadChart, buildChartStateFromDate, aiScrub, aiSourceText, chartToFile, chartReading, effTimeText, fdate, fdt, ftime, render, PRO, mayaDay, MAYA_SIGN, MAYA_HAAB, wsJDN, baziData, BZ_STEM, BZ_BRANCH, panchangaAt, tithiName, karanaName, KOTA_ZONE, specialNaks, varshaData, pvBala, TM, zrPane, timeLordRows, aspectsPane, timingPane, saturnPane, ord, aiBase, V5, E, ASP_ALL, aspectSentence, THREADS, computeThreads, atmaOf, almuten, EGYPT_TERMS, TJ_HADDA, sudarsanaData, SB_G, yogaMore, hebFromJDN, hebMolad, zorDates, zorTxt, natalAspect, moonVoids, lunarReturnDate, natalSahams, shadbala, holdRead, holdPhala, SB_ML, currentDasha, lordId, hylegCalc, hylegPane, hyYr, hySpan, hyPlace, doRisen, HY_LILLY, diamondSVG, JY_CACHE, get NAT() { return NAT; }, get CUR() { return CUR; }, PLACE_LISTS, quarterRows, TABS, TIMING_GROUPS, get BIRTH() { return BIRTH; }, get BEHEN_NOW() { return BEHEN_NOW; }, get ALF_NOW() { return ALF_NOW; } };\n' + html.slice(end);
+  // the page's policy lists each script by hash, so the script with the added line needs its own
+  const hash = h => createHash('sha256').update(h.slice(h.lastIndexOf('<script>') + 8, h.lastIndexOf('</script>'))).digest('base64');
+  expect(html, 'the hash of the page script').toContain(hash(html));
+  await serve(page, inside.replace(hash(html), hash(inside)));
   await knownVisitor(page); await page.goto(PAGE); expect(await page.evaluate(() => typeof window.T.layer)).toBe('function');
 }
 

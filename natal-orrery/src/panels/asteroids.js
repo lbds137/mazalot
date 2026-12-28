@@ -31,7 +31,6 @@ function astParse(o) {
 }
 function astInit() {
   AST_DATA = null; AST_SRC = ''; AST_CACHE = {};
-  try { if (window.ORRERY_ASTEROIDS) { AST_DATA = astParse(window.ORRERY_ASTEROIDS); AST_SRC = 'file'; return; } } catch (e) { AST_ERR = e.message; }
   try { const raw = localStorage.getItem(AST_KEY), o = raw === null ? null : JSON.parse(raw); if (o) { AST_DATA = astParse(o); AST_SRC = 'stored'; } } catch (e) { AST_ERR = e.message; }
 }
 function astLoadText(text) {
@@ -136,7 +135,7 @@ function astLoaderHTML() {
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
   if (!AST_DATA) {
-    h += `<p>No asteroid file is loaded. Put <span class="mono">Natal_Orrery-asteroids.js</span> in the same folder as this page and reload, or load it here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
+    h += `<p>No asteroid file is loaded. Load <span class="mono">Natal_Orrery-asteroids.js</span> here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
     h += GUESS_S('astlic', AST_LICENSE_TXT);
     return box('Chiron and asteroids', h);
   }

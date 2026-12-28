@@ -144,6 +144,14 @@ const heads = [...fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'u
 const inTitle = (/<title>Mazalot Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
 check('the version is the same in the title and the header' + (own ? ', and in the newest numbered changelog section' : ''), /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && (!own || inTitle === newest), `title ${inTitle}, header ${inHeader}${own ? ', changelog ' + newest : ''}`);
 
+// The page's content security policy (build.mjs) lets a script run only by its hash, and no script comes from a file.
+if (own) {
+  const csp = (/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page) || [])[1] || '';
+  const listed = (/(?:^|; )script-src ([^;]*)/.exec(csp) || ['', ''])[1].split(' ');
+  const want = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(s => "'sha256-" + require('crypto').createHash('sha256').update(s[1]).digest('base64') + "'");
+  check('the content security policy refuses by default and lists exactly the scripts of the page, by hash', csp.startsWith("default-src 'none';") && listed.join() === want.join() && !/^<script\b[^>]*\bsrc=/m.test(page), listed.length + ' listed, ' + want.length + ' in the page');
+}
+
 // The link preview: chat apps read these tags from the page and fetch the picture from the site, where pages.yml puts social/card.png.
 if (own) {
   const tag = n => (new RegExp(`<meta (?:property|name)="${n}" content="([^"]+)">`).exec(page) || [])[1];

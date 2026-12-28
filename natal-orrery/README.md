@@ -1,6 +1,6 @@
 # Mazalot Orrery
 
-One self-contained page, `dist/Natal_Orrery.html`: open it in a browser, enter birth data, and it draws the chart wheel with its layers (tropical, sidereal, draconic, divisional charts, transits, progressions, solar arc, solar and lunar returns, and charts for two people) and the panels around it. The place search and the chart maths run in the page, offline. The one thing that talks to the network is the optional AI reading, which sends the reading text and your API key to the provider you pick. This file describes how the page behaves; each statement was checked against the source in this folder.
+One self-contained page, `dist/Natal_Orrery.html`: open it in a browser, enter birth data, and it draws the chart wheel with its layers (tropical, sidereal, draconic, divisional charts, transits, progressions, solar arc, solar and lunar returns, and charts for two people) and the panels around it. The place search and the chart maths run in the page, offline. The one thing that talks to the network is the optional AI reading, which sends the reading text and your API key to the provider you pick; the model list, where a provider has one, is asked for only when you press "Load model list". The page carries a content security policy: the browser runs only the scripts built into it, and lets it send requests only to `https` addresses or to a model on your own computer. This file describes how the page behaves; each statement was checked against the source in this folder.
 
 Original orrery by Lammy / Nevae; Astronomy Engine by Don Cross (MIT).
 
@@ -171,4 +171,4 @@ Sources that parts of the page are built on:
 
 ## Not built in
 
-`Natal_Orrery-asteroids.js` (Chiron, three asteroids and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Put it next to the built page to use it.
+`Natal_Orrery-asteroids.js` (Chiron, three asteroids and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Load it with "Load asteroid file" in Chiron & asteroids; the browser keeps it for the next visit.

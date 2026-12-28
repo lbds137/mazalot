@@ -1,4 +1,4 @@
-import { test, expect, openChart, openInside, knownVisitor, isPhone, openCtl, setDate, PAGE, FILE, EXAMPLE, faults } from './helpers.mjs';
+import { test, expect, openChart, openInside, knownVisitor, isPhone, openCtl, setDate, PAGE, FILE, EXAMPLE, faults, otherTab } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
@@ -395,7 +395,9 @@ const watchCanvas = page => page.addInitScript(() => {
 });
 
 test('in the geocentric 3D view the asteroids sit between Mars and Jupiter, and Chiron between Saturn and Uranus', async ({ page }) => {
-  await page.addInitScript({ path: ASTEROIDS }); await page.addInitScript(() => localStorage.setItem('natal-orrery.astWheel', 'true'));
+  // the file as the page keeps it once it has been loaded
+  const file = await readFile(ASTEROIDS, 'utf8');
+  await page.addInitScript(data => { localStorage.setItem('natal-orrery.astdata', data); localStorage.setItem('natal-orrery.astWheel', 'true'); }, file.slice(file.indexOf('{'), file.lastIndexOf('}') + 1));
   await watchCanvas(page); await topDown3d(page);
   // Chiron, 1181 Lilith and 100 Hekate at their farthest from the plane (7.6 degrees south, 9.7 and 9.6 north)
   for (const day of ['1992-01-15T12:00', '2047-09-23T12:00', '1976-05-08T12:00']) {
@@ -1084,4 +1086,37 @@ test('a birth before 1970 gets the clock of its own country', async ({ page }) =
   // Sweden had no summer time in 1943; the zone data in browsers has Germany's, UTC+2 (check/tz.js has more places)
   await expect(page.locator('#utcprev')).toHaveText('= 1943-07-01 11:00 universal time (UTC+1)'); await expect(page.locator('#tzshow')).toHaveText('Europe/Stockholm (UTC+1 on that date)');
   await page.locator('#chartform [type=submit]').click(); await expect(page.locator('#chartform')).toHaveCount(0);
+});
+
+test('the asteroid file is loaded with its button, and kept for the next visit', async ({ page }) => {
+  await openChart(page);
+  const open = async () => { await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:ast"]').click(); };
+  await open(); await expect(page.locator('.pane')).toContainText('No asteroid file is loaded');
+  await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS); await expect(page.locator('.pane')).toContainText('1181 Lilith');
+  await expect(page.locator('.pane table').first()).toContainText('Chiron');
+  await page.reload(); await open(); await expect(page.locator('.pane table').first()).toContainText('Chiron');
+});
+
+test('the model list is asked for on a click, never by drawing the Reading panel', async ({ page }) => {
+  const asked = [];
+  await page.addInitScript(() => { localStorage.setItem('natal-orrery.aiprov', '"groq"'); localStorage.setItem('natal-orrery.aikey_groq', '"made-up-key"'); });
+  await openChart(page);
+  // routes added later are asked first, so these answer in place of the refusal of every web request
+  for (const host of ['https://api.groq.com/**', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/**']) await page.route(host, r => { asked.push([new URL(r.request().url()).host, r.request().headers().authorization]); return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"data":[{"id":"made-up-model"}]}' }); });
+  await page.locator('.tabs [data-tab=reading]').click();
+  const load = page.locator('[data-ai=models]');
+  await expect(load).toBeVisible(); await page.waitForTimeout(300); expect(asked).toEqual([]);
+  await load.click(); await expect(page.locator('#aimodelsel option', { hasText: 'made-up-model' })).toHaveCount(1);
+  expect(asked).toEqual([['api.groq.com', 'Bearer made-up-key']]);
+  // a provider that needs no key is not asked by choosing it either
+  await page.locator('[data-ai="prov:ovh"]').click(); await expect(load).toBeVisible(); await page.waitForTimeout(300); expect(asked.length).toBe(1);
+});
+
+test('the page runs no script and sends nothing that its policy does not allow', async ({ page }) => {
+  await openChart(page); const tab = await otherTab(page);
+  await tab.evaluate(() => document.body.append(Object.assign(document.createElement('script'), { textContent: 'window.injected = 1' })));
+  expect(await tab.evaluate(() => window.injected)).toBeUndefined();
+  expect(await tab.evaluate(() => fetch('http://example.com/').then(() => 'sent', () => 'refused'))).toBe('refused');
+  // the browser logs both refusals, one of them in two lines
+  await expect.poll(() => [/inline script/i, /example\.com/].map(re => tab.errs.some(m => re.test(m)))).toEqual([true, true]);
 });

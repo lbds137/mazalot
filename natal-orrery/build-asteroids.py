@@ -32,7 +32,7 @@ BODIES = [
 ]
 HEAD = '''/* Mazalot Orrery asteroid data: Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea, Makemake, Orcus and Quaoar, 1800-2099.
    Derived from the Swiss Ephemeris (Astrodienst AG). Licence: GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence.
-   Optional: put this file beside the Mazalot Orrery page, or load it from the page. */
+   Optional: load it into the Mazalot Orrery page with its "Load asteroid file" button. */
 '''
 
 

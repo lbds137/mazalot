@@ -3,9 +3,11 @@
 // src/index.html is the page skeleton; each {{include:path}} is replaced by that file from src/. Whole-line // comments of the
 // page's own scripts stay in src/ and are left out of the built page; everything else in an included file goes in byte for byte.
 // {{tables}} is replaced by the tables of src/data/ listed in TABLE_FILES, packed (src/data/tables.b64).
+// {{csp}} is replaced by the page's content security policy, with a hash of each of its scripts.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
@@ -37,10 +39,17 @@ function packedTables() {
   return packed;
 }
 
-const html = readFileSync(join(src, 'index.html'), 'utf8')
+// The browser runs only the scripts listed here by hash: not a file lying beside the page, an inline handler or injected markup.
+// Requests go to https addresses, or to a model on this computer (the AI reading); pictures and fonts come from the page itself.
+const policy = page => ["default-src 'none'",
+  'script-src ' + [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' '),
+  "style-src 'unsafe-inline'", 'img-src data: blob:', 'font-src data:', 'connect-src https: http://localhost:* http://127.0.0.1:*', "base-uri 'none'", "form-action 'none'"].join('; ');
+
+const body = readFileSync(join(src, 'index.html'), 'utf8')
   .replace('{{tables}}', packedTables) // before the includes, so that the marker is the one in index.html
   .replace(/\{\{include:([^}]+)\}\}/g, (_, p) => { const text = readFileSync(join(src, p), 'utf8'); return p.endsWith('.js') && !p.startsWith('engine/') ? withoutComments(text) : text; });
-if (html.includes('{{include:') || html.includes('{{tables}}')) throw new Error('An include was not resolved.');
+if (body.includes('{{include:') || body.includes('{{tables}}')) throw new Error('An include was not resolved.');
+const html = body.replace('{{csp}}', () => policy(body));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html);
 console.log(`Wrote ${out} (${(Buffer.byteLength(html) / 1e6).toFixed(2)} MB).`);

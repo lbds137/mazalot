@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-+b8WVWNdjcGx1rDfUCld/SnLqxJoC4PqUKm70fR/AZ8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -1351,7 +1352,6 @@ const EXAMPLE_CHART = {
   }
 }
 ;</script>
-<script src="Natal_Orrery-asteroids.js"></script>
 <script>(function () {
 'use strict';
 const E = window.Chart;
@@ -6343,7 +6343,6 @@ function astParse(o) {
 }
 function astInit() {
   AST_DATA = null; AST_SRC = ''; AST_CACHE = {};
-  try { if (window.ORRERY_ASTEROIDS) { AST_DATA = astParse(window.ORRERY_ASTEROIDS); AST_SRC = 'file'; return; } } catch (e) { AST_ERR = e.message; }
   try { const raw = localStorage.getItem(AST_KEY), o = raw === null ? null : JSON.parse(raw); if (o) { AST_DATA = astParse(o); AST_SRC = 'stored'; } } catch (e) { AST_ERR = e.message; }
 }
 function astLoadText(text) {
@@ -6444,7 +6443,7 @@ function astLoaderHTML() {
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
   if (!AST_DATA) {
-    h += `<p>No asteroid file is loaded. Put <span class="mono">Natal_Orrery-asteroids.js</span> in the same folder as this page and reload, or load it here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
+    h += `<p>No asteroid file is loaded. Load <span class="mono">Natal_Orrery-asteroids.js</span> here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
     h += GUESS_S('astlic', AST_LICENSE_TXT);
     return box('Chiron and asteroids', h);
   }
@@ -6493,19 +6492,20 @@ function aiModel() { const P = AI_PROV[aiProv()]; return (store.get(P.modelStore
 function aiBase(prov = aiProv()) { const P = AI_PROV[prov]; if (!P.custom) return P.base; const u = String(store.get('aibase_custom', '') || '').trim().replace(/\/+$/, ''); return /^(https:\/\/([^\s:/?#@\\]+|\[[\da-f:.]+\])|http:\/\/(localhost|127\.0\.0\.1))(:\d+)?(\/[^\s?#]*)?$/i.test(u) ? u : ''; }
 const aiHost = () => { try { return new URL(aiBase()).host; } catch (e) { return 'the endpoint'; } };
 const AI_NOT_CHAT = /(whisper|tts|embed|bge|guard|moderation|rerank|playai|orpheus|imagen|veo|aqa|nvr-|vision-only)/i;
-async function aiLoadModels(prov, force) {
-  const P = AI_PROV[prov], base = aiBase(prov), key = aiKey(prov), sig = base + '|' + key;
-  if (!P.list || P.blocked || !base || (!key && !P.keyless) || (P.custom && !force)) return;
-  const m = AI.models[prov]; if (!force && m && m.sig === sig && (!m.err || Date.now() - m.at < 30000)) return;
-  AI.models[prov] = { sig, loading: true, list: [], err: '', at: Date.now() };
+const aiSig = prov => aiBase(prov) + '|' + aiKey(prov);
+const aiCanList = prov => { const P = AI_PROV[prov]; return !!(P.list && !P.blocked && aiBase(prov) && (aiKey(prov) || P.keyless)); };
+async function aiLoadModels(prov) {
+  if (!aiCanList(prov)) return;
+  const base = aiBase(prov), key = aiKey(prov), sig = aiSig(prov);
+  AI.models[prov] = { sig, loading: true, list: [], err: '' };
   try {
     const res = await fetch(base + '/models', { headers: key ? { authorization: 'Bearer ' + key } : {} });
     if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'the key was not accepted' : 'status ' + res.status);
     const j = await res.json(), data = Array.isArray(j.data) ? j.data : Array.isArray(j.models) ? j.models : [];
     const ids = [...new Set(data.filter(x => x && (x.context_length == null || x.context_length > 0) && x.active !== false).map(x => String(x.id || x.name || '').replace(/^models\//, '')).filter(id => id && !AI_NOT_CHAT.test(id)))].sort();
     if (!ids.length) throw new Error('the list was empty');
-    AI.models[prov] = { sig, loading: false, list: ids, err: '', at: Date.now() };
-  } catch (e) { AI.models[prov] = { sig, loading: false, list: [], err: e.message === 'Failed to fetch' ? 'the request was refused or the network is offline' : e.message, at: Date.now() }; }
+    AI.models[prov] = { sig, loading: false, list: ids, err: '' };
+  } catch (e) { AI.models[prov] = { sig, loading: false, list: [], err: e.message === 'Failed to fetch' ? 'the request was refused or the network is offline' : e.message }; }
   const ae = document.activeElement; if (aiProv() === prov && !AI.busy && !(ae && /^(aibase|aikey|aimodel|aimodelsel)$/.test(ae.id))) render();
 }
 function aiScrub(txt) {
@@ -6544,8 +6544,7 @@ function aiMd(t) { return esc(t).split(/\n{2,}/).map(p => `<p>${p.replace(/\*\*(
 const aiOutHTML = () => (AI.text ? aiMd(AI.text) : '') + (AI.err ? `<p class="rose small">${esc(AI.err)}</p>` : '') + (AI.status ? `<p class="tiny muted">${esc(AI.status)}</p>` : '');
 function aiPaint() { const o = document.getElementById('aiout'); if (o) o.innerHTML = aiOutHTML(); }
 function aiBox(L) {
-  const prov = aiProv(), P = AI_PROV[prov], src = aiSourceText(L), model = aiModel(), remembered = !!store.get(P.keyStore, ''), ml = AI.models[prov];
-  if (P.list && !P.blocked && !P.custom) setTimeout(() => aiLoadModels(prov), 0);
+  const prov = aiProv(), P = AI_PROV[prov], src = aiSourceText(L), model = aiModel(), remembered = !!store.get(P.keyStore, ''), ml = AI.models[prov] && AI.models[prov].sig === aiSig(prov) ? AI.models[prov] : null;
   let h = `<p class="small">Sends the written reading above, and nothing else, to the chosen model with your own API key (from the provider chosen below), and asks for one flowing interpretation. Your name, birth date, time, place and coordinates are never sent, and in synastry and composite neither are your partner's.</p><p class="small">Written-out dates, such as a return date or the end of a period, show as [date withheld], and clock times as [time withheld], since they can give away the birthday; readings of timing layers are vaguer for it.</p><p class="small">The planet positions in the reading are sent, and they are the chart itself: someone with an ephemeris could work back from them to the birth date. The exact text that leaves this page is shown below.</p>`;
   h += `<div class="row"><span class="small">Provider</span>${Object.keys(AI_PROV).map(k => `<button type="button" class="chip ${k === prov ? 'on' : ''}" data-ai="prov:${k}" aria-pressed="${k === prov}">${AI_PROV[k].label}</button>`).join('')}</div>`;
   h += `<p class="tiny aiprovnote${P.blocked ? ' rose' : ''}" id="aiprovnote">${esc(P.label)}: ${esc(P.note)}</p>`;
@@ -6556,8 +6555,8 @@ function aiBox(L) {
     const modelCtl = useList
       ? `<label>Model <select id="aimodelsel">${(ml.list.includes(model) ? [] : [model]).filter(Boolean).concat(ml.list).map(id => `<option value="${esc(id)}" ${id === model ? 'selected' : ''}>${esc(id)}</option>`).join('')}</select></label>`
       : `<label>Model <input type="text" id="aimodel" value="${esc(model)}" spellcheck="false" maxlength="100"></label>`;
-    const listNote = !P.list ? '' : ml && ml.loading ? '<span class="tiny muted">Loading the model list…</span>' : ml && ml.err ? `<span class="tiny muted">The model list could not be loaded (${esc(ml.err)}); type a model name.</span>` : !useList && !aiKey() && !P.keyless ? '<span class="tiny muted">The model list loads once a key is entered.</span>' : '';
-    const loadBtn = P.custom && aiBase() && !(ml && ml.loading) ? `<button type="button" class="chip" data-ai="models" title="Asks ${esc(aiHost())} for its model list, sending the key if one is set">Load model list</button>` : '';
+    const listNote = !P.list ? '' : ml && ml.loading ? '<span class="tiny muted">Loading the model list…</span>' : ml && ml.err ? `<span class="tiny muted">The model list could not be loaded (${esc(ml.err)}); type a model name.</span>` : !useList && !aiKey() && !P.keyless ? '<span class="tiny muted">Once a key is entered, the model list can be loaded.</span>' : '';
+    const loadBtn = aiCanList(prov) && !(ml && ml.loading) ? `<button type="button" class="chip" data-ai="models" title="Asks ${esc(aiHost())} for its model list, sending the key if one is set">Load model list</button>` : '';
     const ready = !!aiBase() && !!model;
     h += `<div class="row">${modelCtl}${listNote}${loadBtn}<button type="button" class="chip on" data-ai="go" ${AI.busy || !ready ? 'disabled' : ''}>${AI.busy ? 'Writing…' : 'Write the AI reading'}</button>${AI.busy ? '<button type="button" class="chip" data-ai="stop">Stop</button>' : ''}</div>`;
   }
@@ -6625,7 +6624,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-ai]'); if (!t) return;
   if (t.dataset.ai === 'go') aiRun(layer());
   else if (t.dataset.ai === 'stop' && AI.ctl) AI.ctl.abort();
-  else if (t.dataset.ai === 'models') aiLoadModels(aiProv(), true);
+  else if (t.dataset.ai === 'models') aiLoadModels(aiProv());
   else if (t.dataset.ai === 'forget') { const P = AI_PROV[aiProv()]; AI.keys[aiProv()] = ''; try { localStorage.removeItem('natal-orrery.' + P.keyStore); } catch (e) { } render(); }
   else if (t.dataset.ai.startsWith('prov:') && !AI.busy) { const k = t.dataset.ai.slice(5); if (AI_PROV[k]) { store.set('aiprov', k); AI.err = ''; render(); } }
 });
