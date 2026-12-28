@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-TJGSNbPH5az6elzq9CDat0TZpiQhUF9MhmfpHgg/JX4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-6+iqiX0PZ/yRH89Nc6nScnWlayVPGytmv393ZbJP2ZA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -9441,7 +9441,7 @@ wxAdd('wxhelio', 'From the Sun', () => {
   const B = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], P = Object.fromEntries(B.map(b => [b, E.helioEcl(b, BIRTH.date).lon])), A = B.flatMap((a, i) => B.slice(i + 1).flatMap(b => WC.ASP.slice(0, 5).map(([d, n, g]) => ({ a, b, n, g, o: Math.abs(E.sep(P[a], P[b]) - d) })))).filter(x => x.o <= 3).sort((x, y) => x.o - y.o);
   let h = `<p class="lead">The same moment seen from the Sun. There is no Moon, no rising sign and no planet going backward, and the Earth has a place of her own, opposite the Sun of the birth chart.</p>`;
   h += table(['Planet', 'Seen from the Sun', 'Seen from the Earth'], B.map(b => tr([`<strong>${b}</strong>`, `<span class="mono">${posShort(P[b])}</span>`, b === 'Earth' ? '<span class="muted">none</span>' : `<span class="mono">${posShort(NAT[b.toLowerCase()].trop)}</span>`])));
-  h += `<h4>Angles within 3°</h4>` + (A.length ? table(['Angle', 'Off by'], A.map(x => tr([`<strong>${x.a}</strong> ${x.g} <span class="tiny">${x.n}</span> <strong>${x.b}</strong>`, dm(x.o)]))) : '<p class="muted">None.</p>');
+  h += `<h4>Aspects within 3°</h4>` + (A.length ? table(['Aspect', 'Off by'], A.map(x => tr([`<strong>${x.a}</strong> ${x.g} <span class="tiny">${x.n}</span> <strong>${x.b}</strong>`, dm(x.o)]))) : '<p class="muted">None.</p>');
   h += GUESS_S('wxhelio', `Heliocentric longitudes, tropical, without light-time.${tu() ? ' Without a birth time Mercury can be off by a little over 3°, and the others by less than 1°.' : ''}`);
   return box('The chart seen from the Sun', h);
 });

@@ -12,7 +12,7 @@ wxAdd('wxhelio', 'From the Sun', () => {
   const B = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], P = Object.fromEntries(B.map(b => [b, E.helioEcl(b, BIRTH.date).lon])), A = B.flatMap((a, i) => B.slice(i + 1).flatMap(b => WC.ASP.slice(0, 5).map(([d, n, g]) => ({ a, b, n, g, o: Math.abs(E.sep(P[a], P[b]) - d) })))).filter(x => x.o <= 3).sort((x, y) => x.o - y.o);
   let h = `<p class="lead">The same moment seen from the Sun. There is no Moon, no rising sign and no planet going backward, and the Earth has a place of her own, opposite the Sun of the birth chart.</p>`;
   h += table(['Planet', 'Seen from the Sun', 'Seen from the Earth'], B.map(b => tr([`<strong>${b}</strong>`, `<span class="mono">${posShort(P[b])}</span>`, b === 'Earth' ? '<span class="muted">none</span>' : `<span class="mono">${posShort(NAT[b.toLowerCase()].trop)}</span>`])));
-  h += `<h4>Angles within 3°</h4>` + (A.length ? table(['Angle', 'Off by'], A.map(x => tr([`<strong>${x.a}</strong> ${x.g} <span class="tiny">${x.n}</span> <strong>${x.b}</strong>`, dm(x.o)]))) : '<p class="muted">None.</p>');
+  h += `<h4>Aspects within 3°</h4>` + (A.length ? table(['Aspect', 'Off by'], A.map(x => tr([`<strong>${x.a}</strong> ${x.g} <span class="tiny">${x.n}</span> <strong>${x.b}</strong>`, dm(x.o)]))) : '<p class="muted">None.</p>');
   h += GUESS_S('wxhelio', `Heliocentric longitudes, tropical, without light-time.${tu() ? ' Without a birth time Mercury can be off by a little over 3°, and the others by less than 1°.' : ''}`);
   return box('The chart seen from the Sun', h);
 });
