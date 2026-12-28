@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-hZnbGI7yGwKFoFlk4J5WsKKinjemCCMoFXk6Utq5MUw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-hgZTbvoKQHNS4GLKf4WJPerdzmGd0vhqSHCyk/RKgOI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -57,6 +57,7 @@ header.top{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:flex-end; ju
 /* selected card: back to the list it came from, close to show the overview again (44 px targets on every screen) */
 .selbar{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px}
 .panel .chip{white-space:normal; max-width:100%}
+.panel td .chip{border-radius:14px} /* a label that wraps in a narrow column is a rounded box, not an oval */
 .selbar .chip{min-height:44px; padding:8px 14px; font-size:14px; color:var(--text)}
 .chip.on{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 4%, var(--panel))}
 .chip.thread.on.lilith{border-color:var(--rose); color:var(--rose); background:color-mix(in srgb, var(--rose) 12%, var(--panel))}
@@ -2199,9 +2200,10 @@ function chartIn(r) {
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
   rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
   if (!partner) CUR = null;
-  const own = list => chartSettings(gone, rec.id, r, list);
-  own.file = ['devmap', 'chakramap'].some(k => r[k] && Object.keys(r[k]).length); // what saveFailHTML calls it if refused
-  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !store.lost && !OWED.length;
+  const file = { devmap: r.devmap, chakramap: r.chakramap, bzsex: r.bzsex }; // not all of r: a refused `own` waits with what it holds
+  const own = list => chartSettings(gone, rec.id, file, list);
+  own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
+  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
   if (saved && !ok) S.msg = putBack(rec.id);
   if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
@@ -10541,8 +10543,9 @@ function saveFailHTML() {
   const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
   const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
     : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
-  const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`)
-    : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${OWED.some(o => o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : ''}`;
+  const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
+  const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
+    : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${held}`;
   const hand = (n || owed) && store.lost ? ' A setting you changed was not kept either: make that change again once there is room.' : '';
   const alert = what + hand !== SAVE_SAID; SAVE_SAID = what + hand;
   return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}${hand}<div class="row">${CUR && !gone && !owed ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
@@ -10892,11 +10895,12 @@ function actOn(act) {
     S.rejAsk = false; REFOCUS = '#menubtn';
     DROP = true; const ok = chartsSave(); DROP = false;
     if (ok) { try { localStorage.removeItem('natal-orrery.charts-unread'); } catch (e) { } } else chartsStored();
-    S.msg = ok && !rejects().length ? withPutBack('The unreadable records were removed from this browser.') :'The unreadable records could not be removed: the browser refused the change.';
+    S.msg = ok && !rejects().length ? withPutBack('The unreadable records were removed from this browser.') : 'The unreadable records could not be removed: the browser refused the change.';
   }
   else if (act === 'save-again') { // settings owed are written; a key that refused a change made by hand is only tried, as it is: that change is not held
     const lost = [...(store.lost || [])]; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
-    const ok = chartsSave(); if (ok) OWED = settle(CHARTS, OWED); lost.forEach(store.again);
+    const before = OWED.length, ok = chartsSave(); // what this save adds to OWED was tried just now: only the older entries are run
+    if (ok) OWED = [...settle(CHARTS, OWED.slice(0, before)), ...OWED.slice(before)]; lost.forEach(store.again);
     if (ok && !store.lost && !OWED.length) { S.msg = withPutBack(lost.length ? 'Saved. A setting change that was refused earlier was not kept: check it, and make it again if it is missing.' : 'Saved. Everything you see here is now kept in this browser.'); REFOCUS = '#menubtn'; }
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }

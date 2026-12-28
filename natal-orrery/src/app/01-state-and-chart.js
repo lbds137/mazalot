@@ -414,9 +414,10 @@ function chartIn(r) {
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
   rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
   if (!partner) CUR = null;
-  const own = list => chartSettings(gone, rec.id, r, list);
-  own.file = ['devmap', 'chakramap'].some(k => r[k] && Object.keys(r[k]).length); // what saveFailHTML calls it if refused
-  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !store.lost && !OWED.length;
+  const file = { devmap: r.devmap, chakramap: r.chakramap, bzsex: r.bzsex }; // not all of r: a refused `own` waits with what it holds
+  const own = list => chartSettings(gone, rec.id, file, list);
+  own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
+  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
   if (saved && !ok) S.msg = putBack(rec.id);
   if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }

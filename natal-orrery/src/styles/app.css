@@ -27,6 +27,7 @@ header.top{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:flex-end; ju
 /* selected card: back to the list it came from, close to show the overview again (44 px targets on every screen) */
 .selbar{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px}
 .panel .chip{white-space:normal; max-width:100%}
+.panel td .chip{border-radius:14px} /* a label that wraps in a narrow column is a rounded box, not an oval */
 .selbar .chip{min-height:44px; padding:8px 14px; font-size:14px; color:var(--text)}
 .chip.on{border-color:var(--gold); color:var(--gold); background:color-mix(in srgb, var(--gold) 4%, var(--panel))}
 .chip.thread.on.lilith{border-color:var(--rose); color:var(--rose); background:color-mix(in srgb, var(--rose) 12%, var(--panel))}

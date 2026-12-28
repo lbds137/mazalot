@@ -90,8 +90,10 @@ function saveFailHTML() {
   const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
   const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
     : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
-  const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`)
-    : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${OWED.some(o => o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : ''}`;
+  // an imported file's own settings wait in either list, and an export does not hold them yet
+  const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
+  const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
+    : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${held}`;
   // the lines above name only what is held; a change made by hand and refused is not, so it gets its own sentence
   const hand = (n || owed) && store.lost ? ' A setting you changed was not kept either: make that change again once there is room.' : '';
   const alert = what + hand !== SAVE_SAID; SAVE_SAID = what + hand;
@@ -458,11 +460,12 @@ function actOn(act) {
     S.rejAsk = false; REFOCUS = '#menubtn';
     DROP = true; const ok = chartsSave(); DROP = false;
     if (ok) { try { localStorage.removeItem('natal-orrery.charts-unread'); } catch (e) { } } else chartsStored();
-    S.msg = ok && !rejects().length ? withPutBack('The unreadable records were removed from this browser.') :'The unreadable records could not be removed: the browser refused the change.';
+    S.msg = ok && !rejects().length ? withPutBack('The unreadable records were removed from this browser.') : 'The unreadable records could not be removed: the browser refused the change.';
   }
   else if (act === 'save-again') { // settings owed are written; a key that refused a change made by hand is only tried, as it is: that change is not held
     const lost = [...(store.lost || [])]; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
-    const ok = chartsSave(); if (ok) OWED = settle(CHARTS, OWED); lost.forEach(store.again);
+    const before = OWED.length, ok = chartsSave(); // what this save adds to OWED was tried just now: only the older entries are run
+    if (ok) OWED = [...settle(CHARTS, OWED.slice(0, before)), ...OWED.slice(before)]; lost.forEach(store.again);
     if (ok && !store.lost && !OWED.length) { S.msg = withPutBack(lost.length ? 'Saved. A setting change that was refused earlier was not kept: check it, and make it again if it is missing.' : 'Saved. Everything you see here is now kept in this browser.'); REFOCUS = '#menubtn'; }
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }

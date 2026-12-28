@@ -364,3 +364,45 @@ test('a full export of a chart marked as public brings its settings back', async
   await expect(page.locator('.msgbar')).toContainText('Imported');
   expect(await page.evaluate(() => ['devmap', 'chakramap'].map(k => Object.values(JSON.parse(localStorage.getItem('natal-orrery.' + k) || '{}'))))).toEqual([[{ sun: 'Surya' }], [{ saturn: 3 }]]);
 });
+
+test('an import says so while another chart\'s settings still wait, or a change made by hand was refused', async ({ page }, ti) => {
+  once(ti); await openChart(page); await refuse(page, /chakramap$/);
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up waiting', { chakramap: { saturn: 3 } })));
+  await expect(fail(page)).toContainText('The settings from the file for "Made-up waiting" were NOT saved'); await expect(page.locator('.msgbar')).toHaveCount(0);
+  await importChart(page, madeUp('Made-up plain')); await expect(fail(page), 'the first one still waits').toContainText('"Made-up waiting"');
+  await page.evaluate(() => { const s = document.createElement('select'); s.dataset.chakramap = 'saturn'; s.add(new Option('3', '3')); document.getElementById('app').appendChild(s); s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await importChart(page, madeUp('Made-up after a hand change'));
+});
+
+test('a file\'s settings that wait are spoken of while a change to the charts waits too', async ({ page }, ti) => {
+  once(ti); await openChart(page); await refuse(page, /chakramap$/);
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up waiting', { chakramap: { saturn: 3 } }))); await expect(fail(page)).toBeVisible();
+  await refuse(page, /(charts|chakramap)$/); await openNotes(page); await page.locator('#nt-overview').fill('A made-up note'); await page.locator('[data-act=notes-save]').click();
+  await expect(fail(page)).toContainText('Your notes on "Made-up waiting" were NOT saved'); await expect(fail(page)).toContainText('Keep the file you imported');
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
+  expect(Object.values(await chakras(page))).toEqual([{ saturn: 3 }]);
+});
+
+test('"Got it" on a corrected chart names a chart that the same save put back', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE);
+  const old = { id: 'old', name: 'Made-up old clock', date: '1870-06-01', time: '12:00', tz: 'America/Chicago', lat: 40, lng: -95.94 };
+  await page.evaluate(list => localStorage.setItem('natal-orrery.charts', JSON.stringify(list)), [old, WHOLE]); await page.reload(); await pick(page, 'Made-up whole');
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note'); await refuse(page, /charts$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible();
+  await pick(page, 'Made-up old clock'); await refuse(page, null); await elsewhere(page, list => list.filter(c => c.id !== 'whole')); await page.locator('[data-act=clock-ok]').click();
+  await expect(page.locator('.msgbar')).toHaveText('Another tab had removed "Made-up whole", and saving here put it back, without any devata, chakra or BaZi settings it had.');
+});
+
+test('removing the unreadable records names a chart that the same save put back', async ({ page }, ti) => {
+  once(ti); await startWith(page, JSON.stringify([WHOLE, BROKEN]));
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note'); await refuse(page, /charts$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible();
+  await refuse(page, null); await elsewhere(page, list => list.filter(c => c.id !== 'whole'));
+  await rej(page).locator('[data-act=rejects-ask]').click(); await rej(page).locator('[data-act=rejects-remove]').click();
+  await expect(page.locator('.msgbar')).toContainText('The unreadable records were removed from this browser. Another tab had removed');
+});
+
+test('a replacement whose old settings the browser would not drop says so', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second', { chakramap: { saturn: 3 } })); const old = await idOf(page, 'Made-up second');
+  await refuse(page, /chakramap$/); await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up second'))); await page.locator('[data-act=name-replace]').click();
+  await expect(fail(page)).toContainText('The removal of the old settings of "Made-up second" was NOT saved'); await expect(page.locator('.msgbar')).toHaveCount(0);
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); expect((await chakras(page))[old]).toBeUndefined();
+});
