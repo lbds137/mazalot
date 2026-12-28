@@ -4,6 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Ayanamsa comparator, fixed: True Chitra takes Spica where its light appears to come from (with aberration), as Swiss Ephemeris does and as the planets on the page already were. The value moves by up to about 21″.
 - Saving, fixed: a chart with a very long note, or very many notes, exports to a file that imports again. A chart file may now be up to 20 MB.
 - Saved charts: the question about a name already in use has a Cancel button, and Escape now cancels instead of keeping both. Removing a chart removes its settings too. Editing a chart from a public file keeps it marked as one. "Try saving again" writes a chart file's devata and chakra settings that were refused, and finishes removing those of a removed chart; a setting changed by hand and refused is said to be lost. A first chart being typed is no longer replaced by one another tab saves, and one emptied again gives way. A chart put back after another tab removed it is named, whichever save wrote it. A full export of a chart from a public file brings its devata and chakra settings back. An import says it succeeded while another chart's settings still wait.
 - Fixed: in a narrow table column, a button whose label takes two lines is a rounded box, not an oval.

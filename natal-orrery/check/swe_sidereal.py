@@ -8,7 +8,7 @@ swe.set_ephe_path(os.path.expanduser("~/.local/share/swisseph"))
 F, LAT, LNG = swe.FLG_SWIEPH, 41.9, -87.6
 S = F | swe.FLG_SIDEREAL
 TNP = ("cupido", "hades", "zeus", "kronos", "apollon", "admetos", "vulkanus", "poseidon")
-MODES = (("lahiri", swe.SIDM_LAHIRI), ("raman", swe.SIDM_RAMAN), ("kp", swe.SIDM_KRISHNAMURTI), ("ss", swe.SIDM_SURYASIDDHANTA))
+MODES = (("lahiri", swe.SIDM_LAHIRI), ("raman", swe.SIDM_RAMAN), ("kp", swe.SIDM_KRISHNAMURTI), ("ss", swe.SIDM_SURYASIDDHANTA), ("chitra", swe.SIDM_TRUE_CITRA))
 
 
 def lon(jd, body, flags):
