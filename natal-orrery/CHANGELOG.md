@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.19.0
 
 - Ayanamsa comparator, fixed: True Chitra takes Spica where its light appears to come from (with aberration), as Swiss Ephemeris does and as the planets on the page already were. The value moves by up to about 21″.
 - Saving, fixed: a chart with a very long note, or very many notes, exports to a file that imports again. A chart file may now be up to 20 MB.

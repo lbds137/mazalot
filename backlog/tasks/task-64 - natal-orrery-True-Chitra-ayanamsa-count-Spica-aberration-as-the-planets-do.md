@@ -34,5 +34,5 @@ The Sun,chitra row now has its own limit of 2 arcseconds. The leftover 0.2 arcse
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-ayTrueChitra adds the Earth's velocity over c to Spica's direction. Sun, chitra row in check/sidereal.js: 21.13" before, 1.25" after (limit 5"). Ayanamsa alone against Swiss, 102 dates 1800 to 2098: worst 0.210".
+ayTrueChitra adds the Earth's velocity over c to Spica's direction. Sun, chitra row in check/sidereal.js: 21.13" before, 1.25" after (limit 2"). Ayanamsa alone against Swiss, 102 dates 1800 to 2098: worst 0.210".
 <!-- SECTION:FINAL_SUMMARY:END -->
