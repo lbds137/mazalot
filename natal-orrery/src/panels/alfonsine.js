@@ -111,7 +111,7 @@ function synastryPane(L) {
   const PB = partnerBundle(); if (!PB) return '';
   const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
   const f = S.synSid ? 'sid' : 'trop';
-  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`;
+  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`;
 
   // Chara Karakas, by the page's choice of seven or eight
   const karakas = nat => karakaRank(+V5.karakas, nat);

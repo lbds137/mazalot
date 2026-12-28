@@ -74,9 +74,9 @@ function sudarsanaData(n = 1, pts = 'grahas') {
 const SUD_YEAR = 365.256364 * 864e5; // a sidereal solar year
 function sudarsanaDasha(D, age) { // twelve years, one house each, and the twelve parts of the running year
   const Y = SUD_YEAR, at = k => new Date(BIRTH.date.getTime() + k * Y), y0 = age - age % 12, now = S.date, yh = age % 12, lord = V5.sudFrom === 'lord';
-  const rows = [...Array(12)].map((_, i) => tr([`${y0 + i}`, fdate(at(y0 + i)), ORD(i + 1), ...D.refs.map(r => SIGNS[(r[2] + i) % 12])], i === yh ? 'class="cur"' : ''));
+  const rows = [...Array(12)].map((_, i) => tr([`${y0 + i}`, fromCell(at(y0 + i), 'sud'), ORD(i + 1), ...D.refs.map(r => SIGNS[(r[2] + i) % 12])], i === yh ? 'class="cur"' : ''));
   const t0 = at(age).getTime(), st = D.refs.map(r => { const s = (r[2] + yh) % 12; return lord ? E.varga(NAT[RULER[s]].sid, D.n).sign : s; });
-  const sub = [...Array(12)].map((_, i) => { const a = t0 + i * Y / 12, b = a + Y / 12; return tr([fdate(new Date(a)), fdate(new Date(b)), ...st.map(s => SIGNS[(s + i) % 12])], now >= a && now < b ? 'class="cur"' : ''); });
+  const sub = [...Array(12)].map((_, i) => { const a = t0 + i * Y / 12, b = a + Y / 12; return tr([fromCell(a, 'sudp'), fdate(new Date(b)), ...st.map(s => SIGNS[(s + i) % 12])], now >= a && now < b ? 'class="cur"' : ''); });
   return `<h4>The twelve years around this one</h4>` + table(['Age', 'From', 'House', ...D.refs.map(r => 'From the ' + r[1])], rows) + `<h4>The twelve parts of this year</h4>` + v5Chips('sudFrom', [['sign', 'The year\'s sign'], ['lord', 'The sign its lord is in']], 'Start from') + table(['From', 'To', ...D.refs.map(r => r[1] + ' ring')], sub) + '<p class="tiny">Years are counted in sidereal solar years from birth; each part is a twelfth of one. Starting from the year\'s sign is the plainer count. Starting from its lord is offered because some software does so.</p>';
 }
 document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sudv') { V5.sudV = +ev.target.value; v5Save(); REFOCUS = KEEP = '#sudv'; render(); } });
@@ -401,9 +401,9 @@ function saturnPane() {
   h += `<p class="tiny"><span style="color:#8f5fc8">■</span> sade sati (peak darker) · <span style="color:var(--orange)">■</span> 4th · <span style="color:#e0567a">■</span> 8th · ages from birth to 90 · the white line is the scrubbed date; move it with the date control.</p>`;
   const sadeCycles = []; mSp.filter(x => x.cat.startsWith('sade')).forEach(x => { const L = sadeCycles[sadeCycles.length - 1]; if (L && x.a - L.b < 500 * 864e5) { L.b = x.b; L.parts.push(x); } else sadeCycles.push({ a: x.a, b: x.b, parts: [x] }); });
   const ageAt = t => ((t - t0) / (E.YEAR * 864e5)).toFixed(1);
-  h += `<h4>Sade sati cycles</h4>` + table(['Cycle', 'From', 'To', 'Ages', 'Peak (over the Moon)'], sadeCycles.filter(c => c.b > t0 && c.a < t1).map((c, i) => { const pks = c.parts.filter(p => p.cat.includes('peak')), pk = pks.length ? { a: Math.min(...pks.map(p => p.a)), b: Math.max(...pks.map(p => p.b)) } : null; return tr([i + 1, fdate(new Date(c.a)), fdate(new Date(c.b)), `${ageAt(c.a)} to ${ageAt(c.b)}`, pk ? `${fdate(new Date(pk.a))} to ${fdate(new Date(pk.b))}` : '—'], now >= c.a && now < c.b ? 'class="cur"' : ''); }));
+  h += `<h4>Sade sati cycles</h4>` + table(['Cycle', 'From', 'To', 'Ages', 'Peak (over the Moon)'], sadeCycles.filter(c => c.b > t0 && c.a < t1).map((c, i) => { const pks = c.parts.filter(p => p.cat.includes('peak')), pk = pks.length ? { a: Math.min(...pks.map(p => p.a)), b: Math.max(...pks.map(p => p.b)) } : null; return tr([i + 1, fromCell(c.a, 'sade'), fdate(new Date(c.b)), `${ageAt(c.a)} to ${ageAt(c.b)}`, pk ? `${fdate(new Date(pk.a))} to ${fdate(new Date(pk.b))}` : '—'], now >= c.a && now < c.b ? 'class="cur"' : ''); }));
   const others = mSp.filter(x => !x.cat.startsWith('sade')).concat(lSp).sort((a, b) => a.a - b.a).filter(x => x.b > t0 && x.a < t1);
-  h += `<h4>4th and 8th</h4>` + table(['Phase', 'From', 'To', 'Ages'], others.map(x => tr([esc(x.cat), fdate(new Date(x.a)), fdate(new Date(x.b)), `${ageAt(x.a)} to ${ageAt(x.b)}`], now >= x.a && now < x.b ? 'class="cur"' : '')));
+  h += `<h4>4th and 8th</h4>` + table(['Phase', 'From', 'To', 'Ages'], others.map(x => tr([esc(x.cat), fromCell(x.a, 'phase'), fdate(new Date(x.b)), `${ageAt(x.a)} to ${ageAt(x.b)}`], now >= x.a && now < x.b ? 'class="cur"' : '')));
   h += GUESS_S('saturn', 'Sidereal (Lahiri) signs, whole sign from the Moon and the lagna. A retrograde dip back into the previous sign is folded into the same period when it lasts less than about 16 months, so each period runs from first entry to final exit.');
   return box('Saturn timeline', h);
 }

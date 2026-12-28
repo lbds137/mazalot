@@ -4,15 +4,15 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T16:11:30Z'
-field_updated_at:
-  content: '2026-12-28T16:11:30.336Z'
+updated_date: '2026-12-28T22:01:05Z'
 labels:
   - review-lows
   - natal-orrery
 dependencies: []
 priority: low
 ordinal: 55000
+field_updated_at:
+  content: '2026-12-28T16:11:30.336Z'
 ---
 
 ## Description
@@ -112,4 +112,6 @@ From TASK-101: importText and chartIn still take asPartner, but nothing in the a
 2026-12-28, a second batch with no page rebuild: #194 (4) README old link names; #217 static.js spacing and a note above 2 MB; the lows from PR #224 and PR #225 (their optional shared source-cutting helper in check/ is not done); PR #214's card lows ruled obsolete.
 
 2026-12-28: the saving lows (2)-(6) from PR #221's review shipped in one PR. (2) an emptied first form gives way to another tab's chart; (3) every save says what it put back, by name for another chart; (4) refused settings removals are named for their chart, and a put-back no longer says settings were lost when they are still there; (5) a file's refused settings are kept and written by Try saving again, a change made by hand is said to be lost; (6) comment only, the limit unchanged.
+
+Low notes from the review of PR #233, open: (1) a truncated flag line on a computer has no title with the full words; (2) .formcard .row{display:contents} is broad; (3) the newer phone rules could join the existing 640px block in app.css. The other two shipped with TASK-70.
 <!-- SECTION:NOTES:END -->

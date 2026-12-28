@@ -310,8 +310,8 @@ function yoginiBox(yg) {
   const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
   const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
   const lastY = BIRTH.date.getUTCFullYear() + 108;
-  const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fdate(m.start < BIRTH.date ? BIRTH.date : m.start), fdate(m.end)], m === yg.md ? 'class="cur"' : ''));
-  const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fdate(a.start), fdate(a.end)], a === yg.ad ? 'class="cur"' : '')) : [];
+  const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fromCell(m.start < BIRTH.date ? BIRTH.date : m.start, 'ygm'), fdate(m.end)], m === yg.md ? 'class="cur"' : ''));
+  const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fromCell(a.start, 'yga'), fdate(a.end)], a === yg.ad ? 'class="cur"' : '')) : [];
   let h = `<p class="lead">${yg.md ? `Now: <strong>${esc(yg.md.name)}</strong> mahadasha (${esc(yg.md.ruler)}, ${esc(lensDeity('graha', YOGINI_ID[yg.md.ruler]))})${yg.ad ? `, <strong>${esc(yg.ad.name)}</strong> antardasha (${esc(yg.ad.ruler)}, ${esc(lensDeity('graha', YOGINI_ID[yg.ad.ruler]))}) until ${fdate(yg.ad.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
   h += `<p class="small">Birth star ${esc(nk.name)} (number ${nk.i + 1}): (${nk.i + 1} + 3) mod 8 = ${(nk.i + 4) % 8}, so the first yogini is <strong>${esc(first.name)}</strong>. The Moon has ${(left * 100).toFixed(1)}% of the nakshatra left, which leaves ${balY.toFixed(2)} of ${first.yrs} years of ${esc(first.name)} at birth.</p>`;
   h += `<h4>Mahadashas</h4>` + table(['Yogini', 'Planet', lensHead('graha'), 'Years', 'From', 'To'], mdRows);
@@ -334,8 +334,8 @@ function timingPane(L) {
   const now = S.date, { md, ad, pd } = currentDasha(now), yg = currentYogini(now), fd = currentFirdar(now), p = place();
   const by0 = BIRTH.date.getUTCFullYear(), span0 = Date.UTC(by0, 0, 1), span1 = Date.UTC(by0 + 81, 0, 1), pct = t => ((t - span0) / (span1 - span0) * 100);
   let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${fdate(m.start)} to ${fdate(m.end)}"><span class="lordn${m.lord.length > 4 ? ' long' : ''}">${m.lord}</span><abbr title="${m.lord}">${m.lord.slice(0, 2)}</abbr></div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
-  const adRows = md ? md.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
-  const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
+  const adRows = md ? md.antar.map(a => tr([a.lord, fromCell(a.start, 'vad'), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
+  const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fromCell(pr.start, 'vpd'), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
   if ((sysOn('vedic', 'adv') || sysOn('west', 'adv')) && on('now')) h += timeLordsBox();
   const lone = !!partOf(`timing:${g}`); // a tool shown alone says why it is empty, where the whole panel leaves its box out
@@ -346,7 +346,7 @@ function timingPane(L) {
   if (on('wperiods') && wants('timing:wperiods', 'Zodiacal Releasing')) h += zrPane();
   const firdaria = on('wperiods') && wants('timing:wperiods', 'Persian Firdaria'), profections = on('wperiods') && wants('timing:wperiods', 'Annual');
   if (firdaria && !tu() && fd.md) {
-    const fdRows = fd.md.subs.map(s => tr([s.lord, fdate(s.start), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));
+    const fdRows = fd.md.subs.map(s => tr([s.lord, fromCell(s.start, 'fir'), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));
     h += box(`5 · Persian Firdaria (${fd.md.isDay ? 'Diurnal' : 'Nocturnal'} 75-year sequence)`, `<p class="lead"><strong>${fd.md.lord}</strong> major firdar (${fd.md.yrs}y: ${fdate(fd.md.start)} to ${fdate(fd.md.end)})${fd.sd ? `, <strong>${fd.sd.lord}</strong> sub-period until ${fdate(fd.sd.end)}` : ''}.</p>` + table(['Sub-ruler', 'From', 'To'], fdRows));
   } else if (firdaria && lone) h += box('Persian Firdaria', `<p class="muted">${tu() ? 'Firdaria starts differently for a birth by day and by night, which needs the birth time.' : 'No firdar covers the selected date.'}</p>`);
   if (profections && !tu()) {
