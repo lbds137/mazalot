@@ -304,9 +304,32 @@ test('the menu reaches every setting, and a long flag takes one line on a phone'
     await expect(line).toBeVisible(); expect((await line.boundingBox()).height).toBeLessThanOrEqual(60);
     expect(await words.evaluate(e => e.scrollWidth > e.clientWidth && e.offsetHeight < 30)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // under the wheel drawing, with room for the words and both buttons big enough to hit
+    expect(await line.evaluate(e => !!e.closest('.wheelwrap') && e.getBoundingClientRect().top >= e.closest('.wheelwrap').querySelector('svg').getBoundingClientRect().bottom)).toBe(true);
+    const wide = (await words.boundingBox()).width; expect(wide).toBeGreaterThanOrEqual(150);
+    await expect(line.getByRole('button', { name: 'See all transit flags' })).toHaveText('See all');
+    for (const b of await line.locator('button').all()) { const r = await b.boundingBox(); expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(24); }
   }
+  // with the wheel folded the line is still shown, at the top
+  await place(page, 'timing'); await expect(line).toBeVisible(); expect(await line.evaluate(e => !e.closest('.wheelwrap'))).toBe(true);
+  await page.setViewportSize({ width: 1200, height: 800 }); await place(page, 'chart');
+  await expect(line.locator('[data-ysubgo=flags]')).toHaveText('See transit flags');
   const full = (await words.textContent()).split(' is in ')[1].split(',')[0];
   await line.locator('[data-ysubgo=flags]').click(); await expect(page.locator('.flagbar.big')).toContainText(full);
+});
+
+test('on a phone Save and open stays at the foot of the birth form and covers no field', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(PAGE);
+  const save = page.locator('#chartform [type=submit]');
+  await expect(save).toBeInViewport({ ratio: 1 });
+  await page.locator('#fallback summary').click();
+  const clear = id => page.evaluate(id => { const e = document.getElementById(id).getBoundingClientRect(), s = document.querySelector('#chartform [type=submit]').getBoundingClientRect(); return e.bottom <= s.top || e.top >= s.bottom; }, id);
+  // a field that lies where the button stands is brought clear of it when it takes the focus
+  await page.evaluate(() => { const e = document.getElementById('f-lat'), s = document.querySelector('#chartform [type=submit]'); scrollBy(0, e.getBoundingClientRect().top - s.getBoundingClientRect().top); });
+  await page.locator('#f-lat').evaluate(e => e.focus()); expect(await clear('f-lat')).toBe(true);
+  await page.locator('#f-place').focus(); expect(await clear('f-place')).toBe(true);
+  await expect(save).toBeInViewport({ ratio: 1 });
 });
 
 test('the old tabs can be chosen in the menu, and the choice stays', async ({ page }) => {
