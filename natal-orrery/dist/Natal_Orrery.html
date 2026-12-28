@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-/1+vZF+ZiJP41z3rpIZQ3xH3DvW4GlXSJUTmPnXQBUw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Dymz2h/Jf7NEFy72ce3c3peVPC3xEOKldP06nF9Oqco='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2096,9 +2096,11 @@ function chartsFresh() { const list = chartsStored(); PUT_BACK.clear(); PENDING.
 function chartsSave(change, kind, name, also) {
   if (change) PENDING.push({ change, kind, name, also });
   const list = chartsFresh(), ok = HELD !== false && store.set('charts', HELD ? list.concat(HELD) : list);
-  if (ok) PENDING.splice(0).forEach(p => p.also && p.also());
+  if (ok) OWED.push(...settle(list, PENDING.splice(0).filter(p => p.also)));
   chartsTake(list); return ok;
 }
+let OWED = [];
+function settle(list, owed) { const lost = store.lost; const left = owed.filter(p => !p.also(list)); store.lost = lost; return left; }
 function chartsTake(list) {
   CHARTS.splice(0, Infinity, ...list);
   const was = CUR, mine = was && list.find(c => c.id === was.id);
@@ -2110,7 +2112,15 @@ function chartsTake(list) {
 }
 const PUT_BACK = new Set(); // the charts the last read of the list put back
 const chartEdit = (id, edit, back) => list => { let c = list.find(x => x.id === id); if (!c && back) { PUT_BACK.add(id); list.push(c = back); } if (c) edit(c); };
-const savedMsg = (ok, text, id) => { S.msg = !ok ? '' : PUT_BACK.has(id) ? `${text} Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.`.trim() : text; };
+function putBack(own) {
+  return [...PUT_BACK].map(id => {
+    const c = CHARTS.find(x => x.id === id); if (!c) return '';
+    const kept = ['devmap', 'chakramap', 'bzsex'].some(k => (store.get(k, {}) || {})[id]);
+    return `Another tab had removed ${id === own ? 'this chart' : `"${c.name || 'Unnamed'}"`}, and saving here put it back${kept ? '' : ', without any devata, chakra or BaZi settings it had'}.`;
+  }).filter(Boolean).join(' ');
+}
+const withPutBack = (text, own) => [text, putBack(own)].filter(Boolean).join(' ');
+const savedMsg = (ok, text, id) => { S.msg = ok ? withPutBack(text, id) : ''; };
 function validZone(tz) { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } }
 function validDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1800 && y <= 2100; }
 function validTime(s) { const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s); return !!m && +m[1] < 24 && +m[2] < 60 && (m[3] == null || +m[3] < 60); }
@@ -2172,7 +2182,16 @@ function chartToFile(rec, forcePublic) {
   if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id] || {}, known = CHAKRA_PTS.filter(k => cm[k] !== undefined); if (known.length) o.chakramap = Object.fromEntries(known.map(k => [k, cm[k]])); }
   return JSON.stringify(o, null, 2) + '\n';
 }
-function chartSettings(gone, id, r) { for (const k of ['devmap', 'chakramap', 'bzsex', 'flagSeen']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[id] = r[k]; store.set(k, m); } }
+function chartSettings(gone, id, r, list) {
+  const here = x => list.some(c => c.id === x); let ok = true;
+  for (const k of ['devmap', 'chakramap', 'bzsex', 'flagSeen']) {
+    const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = here(id) && r[k] && Object.keys(r[k]).length, drop = gone && !here(gone) && m[gone];
+    if (!mine && !drop) continue;
+    if (drop) delete m[gone]; if (mine) m[id] = Object.assign({}, r[k], m[id]);
+    if (!store.set(k, m)) ok = false;
+  }
+  return ok;
+}
 function chartIn(r) {
   const rec = r.rec, name = rec.name || 'Unnamed', old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
@@ -2180,13 +2199,15 @@ function chartIn(r) {
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
   rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
   if (!partner) CUR = null;
-  const own = () => chartSettings(gone, rec.id, r);
-  const ok = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
+  const own = list => chartSettings(gone, rec.id, r, list);
+  own.file = ['devmap', 'chakramap'].some(k => r[k] && Object.keys(r[k]).length); // what saveFailHTML calls it if refused
+  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !store.lost && !OWED.length;
+  if (saved && !ok) S.msg = putBack(rec.id);
   if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  if (ok) S.msg = (gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic);
+  if (ok) S.msg = withPutBack((gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
 }
 const IMPORT_MAX = 20 * 1024 * 1024;
 function importText(text, asPartner) {
@@ -10515,13 +10536,15 @@ function rejectsHTML() {
 }
 let SAVE_SAID = '';
 function saveFailHTML() {
-  const n = PENDING.length, p = PENDING[n - 1], said = n + '/' + !!store.lost, alert = said !== SAVE_SAID;
-  if (!n && !store.lost) { SAVE_SAID = ''; return ''; }
-  SAVE_SAID = said;
-  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone';
-  const what = !n ? 'A setting of this chart was' : n > 1 ? `Your last ${n} changes were` : gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`;
-  const then = !n ? 'The change was not kept: make it again once there is room.' : gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`;
-  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
+  const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
+  if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
+  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
+  const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
+    : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
+  const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`)
+    : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${OWED.some(o => o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : ''}`;
+  const alert = what !== SAVE_SAID; SAVE_SAID = what;
+  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone && !owed ?`<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
 }
 function clockNoteHTML() {
   if (!CUR || CUR.clockOk || S.redact || S.form) return '';
@@ -10858,7 +10881,7 @@ function actOn(act) {
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
-  else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; }), 'chart', CUR.name); REFOCUS = '#menubtn'; }
+  else if (act === 'clock-ok' && CUR) { const id = CUR.id; if (chartsSave(chartEdit(id, c => { c.clockOk = true; }), 'chart', CUR.name)) S.msg = putBack(id) || S.msg; REFOCUS = '#menubtn'; }
   else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
   else if (act === 'name-cancel' && S.nameAsk) { REFOCUS = S.nameAsk.form ? '#f-name' : '#menubtn'; S.nameAsk = null; }
   else if (act === 'rejects-get') { REFOCUS = '#rejget'; expDownload(new Blob([JSON.stringify({ format: 'orrery-unreadable-charts', about: 'Saved records that the Orrery could not read as charts.', items: rejects().map(s => { try { return JSON.parse(s); } catch (e) { return s; } }) }, null, 1)], { type: 'application/json' }), 'orrery-unreadable-charts.json'); }
@@ -10868,19 +10891,19 @@ function actOn(act) {
     S.rejAsk = false; REFOCUS = '#menubtn';
     DROP = true; const ok = chartsSave(); DROP = false;
     if (ok) { try { localStorage.removeItem('natal-orrery.charts-unread'); } catch (e) { } } else chartsStored();
-    S.msg = ok && !rejects().length ? 'The unreadable records were removed from this browser.' : 'The unreadable records could not be removed: the browser refused the change.';
+    S.msg = ok && !rejects().length ? withPutBack('The unreadable records were removed from this browser.') :'The unreadable records could not be removed: the browser refused the change.';
   }
-  else if (act === 'save-again') { // the settings keys that refused are tried too, each as it is
-    const lost = store.lost || []; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
-    const ok = chartsSave(); lost.forEach(store.again);
-    if (ok && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; }
+  else if (act === 'save-again') { // settings owed are written; a key that refused a change made by hand is only tried, as it is: that change is not held
+    const lost = [...(store.lost || [])]; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
+    const ok = chartsSave(); if (ok) OWED = settle(CHARTS, OWED); lost.forEach(store.again);
+    if (ok && !store.lost && !OWED.length) { S.msg = withPutBack(lost.length ? 'Saved. A setting change that was refused earlier was not kept: check it, and make it again if it is missing.' : 'Saved. Everything you see here is now kept in this browser.'); REFOCUS = '#menubtn'; }
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';
-    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, () => chartSettings(id, null, {}));
+    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, list => chartSettings(id, null, {}, list));
     const next = CHARTS[0] || null;
-    if (next) { loadChart(next); S.msg = ok ? 'Chart removed.' : ''; } else { natalChart = null; S.msg = ''; }
+    if (next) { loadChart(next); S.msg = ok ? withPutBack('Chart removed.') : ''; } else { natalChart = null; S.msg = ''; }
   }
 }
 function readFileTextFallback(file) {
@@ -10922,7 +10945,12 @@ function phoneDiagrams(root) {
   });
 }
 let STALE = false;
-const typing = () => { const a = document.activeElement; return !!(a && a.matches('input,textarea,select')) || [...document.querySelectorAll('#chartform input,#pastetxt,.notescard textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue); };
+const blankForm = f => { const v = formValues(f); return !v.tu && !['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'].some(k => v[k]) && ![...f.elements].some(e => e.validity && e.validity.badInput); };
+const typing = () => {
+  const a = document.activeElement; if (a && a.matches('input,textarea,select')) return true;
+  const first = !CUR && document.getElementById('chartform'); if (first && !blankForm(first)) return true;
+  return [...document.querySelectorAll(first ? '#pastetxt' : '#chartform input,#pastetxt,.notescard textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue);
+};
 window.addEventListener('storage', ev => {
   if (ev.key !== null && ev.key !== 'natal-orrery.charts' && ev.key !== 'natal-orrery.charts-unread') return;
   STALE = true; const a = document.activeElement;
@@ -10930,7 +10958,8 @@ window.addEventListener('storage', ev => {
 });
 function render() {
   const app = document.getElementById('app'), first = !CUR && document.getElementById('chartform');
-  if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
+  if (first && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place; once kept it follows the fields
+  if (first && STALE && !typing()) S.form = null; // emptied again: what another tab saved may take its place (only then, so an empty form's error stays)
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
   const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop, r0 = l0 && l0.querySelector('.recent'), rh = r0 ? r0.offsetHeight : 0; // the list of tools stays where it was scrolled to

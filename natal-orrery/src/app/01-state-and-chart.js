@@ -285,9 +285,14 @@ function chartsFresh() { const list = chartsStored(); PUT_BACK.clear(); PENDING.
 function chartsSave(change, kind, name, also) {
   if (change) PENDING.push({ change, kind, name, also });
   const list = chartsFresh(), ok = HELD !== false && store.set('charts', HELD ? list.concat(HELD) : list);
-  if (ok) PENDING.splice(0).forEach(p => p.also && p.also());
+  if (ok) OWED.push(...settle(list, PENDING.splice(0).filter(p => p.also)));
   chartsTake(list); return ok;
 }
+// A chart's settings that the storage refused after its list was written wait here for "Try saving again".
+let OWED = [];
+// Runs each entry's `also` and returns those refused again. They are not marked in store.lost, which is for settings changed by
+// hand: those are not held.
+function settle(list, owed) { const lost = store.lost; const left = owed.filter(p => !p.also(list)); store.lost = lost; return left; }
 // The list just read becomes this tab's own. The open chart follows its stored record, and is worked out again when its birth data
 // are no longer the same. If another tab removed it, the first chart opens in its place, or the birth form when none is left.
 function chartsTake(list) {
@@ -303,8 +308,18 @@ function chartsTake(list) {
 // copy (back) goes into the list again, and the message says so.
 const PUT_BACK = new Set(); // the charts the last read of the list put back
 const chartEdit = (id, edit, back) => list => { let c = list.find(x => x.id === id); if (!c && back) { PUT_BACK.add(id); list.push(c = back); } if (c) edit(c); };
+// What the save just made put back, to be said straight after it (the next read of the list forgets it). The chart `own` is "this
+// chart"; any other, put back because its change was still waiting, is named.
+function putBack(own) {
+  return [...PUT_BACK].map(id => {
+    const c = CHARTS.find(x => x.id === id); if (!c) return '';
+    const kept = ['devmap', 'chakramap', 'bzsex'].some(k => (store.get(k, {}) || {})[id]);
+    return `Another tab had removed ${id === own ? 'this chart' : `"${c.name || 'Unnamed'}"`}, and saving here put it back${kept ? '' : ', without any devata, chakra or BaZi settings it had'}.`;
+  }).filter(Boolean).join(' ');
+}
+const withPutBack = (text, own) => [text, putBack(own)].filter(Boolean).join(' ');
 // the message after a save of the chart `id`: none when the storage refused it, because then saveFailHTML speaks
-const savedMsg = (ok, text, id) => { S.msg = !ok ? '' : PUT_BACK.has(id) ? `${text} Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.`.trim() : text; };
+const savedMsg = (ok, text, id) => { S.msg = ok ? withPutBack(text, id) : ''; };
 function validZone(tz) { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } }
 function validDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1800 && y <= 2100; }
 function validTime(s) { const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s); return !!m && +m[1] < 24 && +m[2] < 60 && (m[3] == null || +m[3] < 60); }
@@ -375,7 +390,18 @@ function chartToFile(rec, forcePublic) {
   return JSON.stringify(o, null, 2) + '\n';
 }
 // A chart's own settings in this browser: those of the chart `gone` are removed, and r's, from a file, are kept for the chart `id`.
-function chartSettings(gone, id, r) { for (const k of ['devmap', 'chakramap', 'bzsex', 'flagSeen']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[id] = r[k]; store.set(k, m); } }
+// It may run again after a refusal (settle), so it goes by the charts in `list` now: a chart put back keeps its settings, a chart
+// removed since gets none, and a setting made since stays over the file's. False when a write was refused.
+function chartSettings(gone, id, r, list) {
+  const here = x => list.some(c => c.id === x); let ok = true;
+  for (const k of ['devmap', 'chakramap', 'bzsex', 'flagSeen']) {
+    const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = here(id) && r[k] && Object.keys(r[k]).length, drop = gone && !here(gone) && m[gone];
+    if (!mine && !drop) continue;
+    if (drop) delete m[gone]; if (mine) m[id] = Object.assign({}, r[k], m[id]);
+    if (!store.set(k, m)) ok = false;
+  }
+  return ok;
+}
 // clockOk: the reader has seen which moment the page takes for this birth (clockNoteHTML)
 // Puts a new chart into the list and opens it. r.rec is the chart, from the birth form (r.form) or from a file, which can bring the
 // chart's own settings (r.devmap, r.chakramap). It says "Imported" only when everything was written.
@@ -388,16 +414,20 @@ function chartIn(r) {
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
   rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
   if (!partner) CUR = null;
-  const own = () => chartSettings(gone, rec.id, r);
-  const ok = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
+  const own = list => chartSettings(gone, rec.id, r, list);
+  own.file = ['devmap', 'chakramap'].some(k => r[k] && Object.keys(r[k]).length); // what saveFailHTML calls it if refused
+  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !store.lost && !OWED.length;
+  if (saved && !ok) S.msg = putBack(rec.id);
   if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  if (ok) S.msg = (gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic);
+  if (ok) S.msg = withPutBack((gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
 }
 // Above anything the page can save and so export: browsers give a page a few million characters of storage, at up to 3 bytes each in a file.
+// (A control character is stored escaped, so the storage limit counts its six characters too.) A file is measured in bytes, pasted
+// text in characters, so a paste in letters of more than one byte gets more through than a file does.
 const IMPORT_MAX = 20 * 1024 * 1024;
 function importText(text, asPartner) {
   if (String(text).length > IMPORT_MAX) { S.msg = 'Import failed: the text is larger than 20 MB, so it is not an Orrery chart file.'; return false; }

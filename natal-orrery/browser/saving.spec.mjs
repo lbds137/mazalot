@@ -108,7 +108,7 @@ test('a new visitor\'s refused chart, a refused setting from a file and a refuse
   await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up first', { chakramap: { saturn: 3 } })));
   await expect(fail(page)).toContainText('The chart "Made-up first" was NOT saved in this browser.'); await expect(page.locator('.msgbar')).toHaveCount(0); await expect(options(page)).toHaveCount(1);
   await refuse(page, /chakramap$/); await fail(page).locator('[data-act=save-again]').click();
-  await expect(fail(page)).toContainText('A setting of this chart was NOT saved in this browser.'); await expect(page.locator('.msgbar')).toHaveCount(0); expect(await names(page)).toEqual(['Made-up first']);
+  await expect(fail(page)).toContainText('The settings from the file for "Made-up first" were NOT saved in this browser.'); await expect(page.locator('.msgbar')).toHaveCount(0); expect(await names(page)).toEqual(['Made-up first']);
   await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
   await refuse(page, /charts$/); await remove(page);
   await expect(fail(page)).toContainText('The removal of "Made-up first" was NOT saved in this browser. The browser\'s storage for this page is full or blocked. The chart will be back when the page reloads.'); await expect(page.locator('#chartform')).toBeVisible();
@@ -231,12 +231,64 @@ test('the name question can be cancelled, by its button and by Escape, and nothi
   await expect(ask).toHaveCount(0); expect(await stored(page)).toEqual(was); await expect(page.locator('.msgbar')).toHaveCount(0);
 });
 
-test('"put it back" is said of the chart that was put back and of no other save', async ({ page }, ti) => {
+const PUT = `Another tab had removed "${EX}", and saving here put it back, without any devata, chakra or BaZi settings it had.`;
+test('a put-back that waited for a later save names its chart', async ({ page }, ti) => {
   once(ti); await openChart(page); await importChart(page, madeUp('Made-up second')); await pick(page, EX);
   await openNotes(page); await page.locator('#nt-overview').fill('A made-up note');
   await elsewhere(page, list => list.slice(1)); await refuse(page, /charts$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible();
   await refuse(page, null); await pick(page, 'Made-up second'); await openNotes(page); await page.locator('#nt-overview').fill('Another made-up note'); await saveNotes(page);
-  await expect(page.locator('.msgbar')).toHaveText('Saved notes and sealed commentary.');
+  await expect(page.locator('.msgbar')).toHaveText(`Saved notes and sealed commentary. ${PUT}`);
+  await openNotes(page); await page.locator('#nt-overview').fill('A third made-up note'); await saveNotes(page); await expect(page.locator('.msgbar'), 'and only for the save that wrote it').toHaveText('Saved notes and sealed commentary.');
+});
+
+test('"Try saving again" says which chart it put back', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second')); await pick(page, EX);
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note');
+  await elsewhere(page, list => list.slice(1)); await refuse(page, /charts$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible();
+  await refuse(page, null); await pick(page, 'Made-up second'); await fail(page).locator('[data-act=save-again]').click();
+  await expect(page.locator('.msgbar')).toHaveText(`Saved. Everything you see here is now kept in this browser. ${PUT}`);
+});
+
+const chakras = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.chakramap') || '{}'));
+const idOf = async (page, name) => (await stored(page)).find(c => c.name === name).id;
+test('a removed chart\'s settings that the browser would not remove are said to be that chart\'s, and go on "Try saving again"', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second', { chakramap: { saturn: 3 } })); const id = await idOf(page, 'Made-up second');
+  await refuse(page, /chakramap$/); await remove(page);
+  await expect(fail(page)).toContainText('The removal of the old settings of "Made-up second" was NOT saved in this browser.');
+  await expect(fail(page).locator('[data-act=export-full]'), 'the open chart is another one: nothing to export').toHaveCount(0);
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); expect((await chakras(page))[id]).toBeUndefined();
+});
+
+test('a chart put back while its settings still wait to be removed keeps them', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second', { chakramap: { saturn: 3 } })); const rec = (await stored(page))[1];
+  await refuse(page, /chakramap$/); await remove(page); await expect(fail(page)).toBeVisible();
+  await page.evaluate(c => { const list = JSON.parse(localStorage.getItem('natal-orrery.charts')); localStorage.setItem('natal-orrery.charts', JSON.stringify(list.concat(c))); }, rec);
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); expect((await chakras(page))[rec.id]).toEqual({ saturn: 3 });
+});
+
+test('"put it back" says nothing of settings lost when the chart still has them', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second', { chakramap: { saturn: 3 } }));
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note'); await elsewhere(page, list => list.slice(0, 1)); await page.locator('[data-act=notes-save]').click();
+  await expect(page.locator('.msgbar')).toHaveText('Saved notes and sealed commentary. Another tab had removed this chart, and saving here put it back.');
+});
+
+test('a setting changed by hand and refused is said to be lost, not saved', async ({ page }, ti) => {
+  once(ti); await openChart(page); await refuse(page, /chakramap$/);
+  // the page's own change listener, reached without walking to the chakra panel
+  await page.evaluate(() => { const s = document.createElement('select'); s.dataset.chakramap = 'saturn'; s.add(new Option('3', '3')); document.getElementById('app').appendChild(s); s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(fail(page)).toContainText('A setting of this chart was NOT saved');
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
+  await expect(page.locator('.msgbar')).toContainText('A setting change that was refused earlier was not kept');
+});
+
+test('a first chart typed and then emptied again gives way to one another tab saves', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); const b = await otherTab(page);
+  // a redraw while something is typed is what keeps the form
+  await b.locator('#f-name').fill('Made-up typed name'); await b.locator('#chartform [data-act=paste]').click(); await expect(b.locator('#pastetxt')).toBeVisible();
+  await b.locator('#f-name').fill(''); await b.locator('#chartform [data-act=paste]').click(); await expect(b.locator('#pastetxt')).toHaveCount(0);
+  await expect(b.locator('#f-name'), 'a redraw does not bring back what was emptied').toHaveValue('');
+  await importChart(page, madeUp('Made-up from the first tab'));
+  await expect(options(b)).toHaveCount(1); await expect(b.locator('#chartform')).toHaveCount(0); expect(b.errs).toEqual([]);
 });
 
 test('an edit that puts a removed chart back says so, with no stray space, and keeps notes another tab saved', async ({ page }, ti) => {
@@ -251,11 +303,15 @@ test('an edit that puts a removed chart back says so, with no stray space, and k
 
 test('"Try saving again" tries the setting that failed, and leaves a setting it cannot read alone', async ({ page }, ti) => {
   once(ti); await knownVisitor(page); await page.goto(PAGE); await refuse(page, /chakramap$/);
-  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up first', { chakramap: { saturn: 3 } }))); await expect(fail(page)).toContainText('A setting of this chart was NOT saved');
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up first', { chakramap: { saturn: 3 } }))); await expect(fail(page)).toContainText('The settings from the file for "Made-up first" were NOT saved');
+  await expect(fail(page)).toContainText('Keep the file you imported');
   await page.evaluate(() => window.realSet.call(localStorage, 'natal-orrery.devmap', '{unreadable'));
   await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page), 'the failed key is still refused').toBeVisible();
+  // a setting of the same chart made since the refusal stays
+  await page.evaluate(() => { const id = JSON.parse(localStorage.getItem('natal-orrery.charts'))[0].id; window.realSet.call(localStorage, 'natal-orrery.chakramap', JSON.stringify({ [id]: { sun: 1 } })); });
   await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
-  expect(await page.evaluate(() => [localStorage.getItem('natal-orrery.devmap'), localStorage.getItem('natal-orrery.chakramap')])).toEqual(['{unreadable', null]);
+  expect(await page.evaluate(() => localStorage.getItem('natal-orrery.devmap'))).toBe('{unreadable');
+  expect(Object.values(await chakras(page)), 'the value the file brought is written').toEqual([{ saturn: 3, sun: 1 }]);
 });
 
 test('a first chart being typed stays when another tab saves one', async ({ page }, ti) => {
