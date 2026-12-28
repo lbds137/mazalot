@@ -310,6 +310,15 @@ test('the menu reaches every setting, and a long flag takes one line on a phone'
     await expect(line.getByRole('button', { name: 'See all transit flags' })).toHaveText('See all');
     for (const b of await line.locator('button').all()) { const r = await b.boundingBox(); expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(24); }
   }
+  // two or three flags name the planets only, and every name is on the screen
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const n of [2, 3]) {
+    const names = await page.evaluate(n => { const T = window.T; T.S.date = new Date(Date.UTC(2000, 0, 1)); for (let i = 0; i < 3000; i++) { T.S.date = new Date(+T.S.date + 10 * 864e5); T.clearCache(); const f = T.currentFlags(); if (f.length === n) { T.render(); return f.map(x => x.name); } } return []; }, n);
+    expect(names, `a date with ${n} flags`).toHaveLength(n);
+    await expect(words).toHaveText(`${n} flags: ${names.join(', ')}`);
+    expect((await line.boundingBox()).height).toBeLessThanOrEqual(60);
+    expect(await words.evaluate(e => e.scrollWidth <= e.clientWidth && e.offsetHeight < 30), `${n} flags fit`).toBe(true);
+  }
   // with the wheel folded the line is still shown, at the top
   await place(page, 'timing'); await expect(line).toBeVisible(); expect(await line.evaluate(e => !e.closest('.wheelwrap'))).toBe(true);
   await page.setViewportSize({ width: 1200, height: 800 }); await place(page, 'chart');
