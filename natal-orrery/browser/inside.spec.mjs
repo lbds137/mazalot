@@ -904,7 +904,7 @@ test('the Saturn timeline gives its dates in the same style as the tables', asyn
 test('a dasha that departs from its text says so on its own entry, and Revati opens the Kalachakra with Ashwini\'s stars', async ({ page }) => {
   await openInside(page); await load(page, [ANN]);
   const got = await page.evaluate(() => {
-    const d = document.createElement('div'), show = h => { d.innerHTML = h; return d.textContent; }, note = k => { T.V5.dxSel = k; const t = show(T.JY_EXTRA.dashas()); return (t.match(/About the source\. (.*?)(?=Here it begins|Begin from|By the arc|Now:|The chosen date|For the year|$)/s) || [])[1] || ''; };
+    const d = document.createElement('div'), show = h => { d.innerHTML = h; return d.textContent; }, note = k => { T.V5.dxSel = k; d.innerHTML = T.JY_EXTRA.dashas(); const p = [...d.querySelectorAll('p')].find(e => e.querySelector('b')?.textContent === 'About the source.'); return p ? p.textContent.slice('About the source. '.length) : ''; };
     const out = { sudasa: note('sudasa'), karaka: note('karaka'), saptarishi: note('saptarishi'), drig: note('drig') };
     out.ported = ['paryaya', 'brahma', 'ashtakavarga', 'buddhigati', 'tithiyogini', 'yogavimshottari', 'karanachaturashiti', 'rashiyanka', 'chaturvidha', 'rashmi', 'saptarishi'].filter(k => !note(k).includes('Rule known only from the program it was ported from'));
     out.differs = ['narayana', 'lagnakendradi', 'yogardha', 'padanadhamsa', 'shoola', 'niryana', 'sthira', 'navamsha', 'karakakendradi', 'mandooka', 'varnada', 'atmakendradi', 'lagnamsaka', 'panchasvara'].filter(k => note(k).length < 40);

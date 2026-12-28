@@ -122,6 +122,9 @@ jobs:
     - name: Points of a crowded South, East or North Indian cell stay inside it and apart
       run: node natal-orrery/check/cells.js
 
+    - name: Names of crowded dots on a Gandanta line, against places worked by hand
+      run: node natal-orrery/check/spread.js
+
     - name: Conception estimate (the Trutine of Hermes on made-up births)
       run: node natal-orrery/check/conception.js
 

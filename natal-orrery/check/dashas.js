@@ -54,6 +54,11 @@ const kar = ['saturn', 'mars', 'venus', 'jupiter', 'mercury', 'sun', 'moon'];
 const ky = o => DR.RUN.karaka(sky(o), { kar }).md.map(q => q.g + ':' + q.y).join(' ');
 say('Karaka, the soul planet in the lagna', ky({ asc: 5, saturn: 5, mars: 7 }), 'saturn:12 mars:2 venus:7 jupiter:7 mercury:7 sun:7 moon:7');
 say('Karaka, every one in the lagna', ky({}), kar.map(g => g + ':12').join(' '));
+// The sub-periods of the first, Saturn's 12 years: they begin with the next karaka and share the 12 by each one's own years, of 49
+// in all (12 + 2 + five of 7). So Mars has 12 × 2/49, each of the five 12 × 7/49 and Saturn, last, 12 × 12/49.
+const kr = DR.RUN.karaka(sky({ asc: 5, saturn: 5, mars: 7 }), { kar }), ks = kr.sub(kr.md[0]), kw = ks.reduce((a, q) => a + q.w, 0);
+say('Karaka, sub-periods of the planet in the lagna', ks.map(q => q.g + ':' + (q.w / kw * kr.md[0].y).toFixed(3)).join(' '), 'mars:0.490 venus:1.714 jupiter:1.714 mercury:1.714 sun:1.714 moon:1.714 saturn:2.939');
+// 40 of the 80 skies of dashas.json have a Karaka row: those compared whole, and those compared by their years alone
 say('Karaka rows tried', seen.karaka + skipped, 40);
 // Kalachakra (Parashara 46.56-65): the star groups repeat every six stars, so Revati, the 27th, goes with Ashwini
 const kc = src('kalachakra.js'), at = kc.indexOf('const kcNext'); if (at < 0) throw new Error('kalachakra.js: no "const kcNext" to cut the source at');

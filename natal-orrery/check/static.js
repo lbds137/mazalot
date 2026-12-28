@@ -137,6 +137,9 @@ check('the square and the opposition share the one colour their legend entry sho
 const scripts = [...page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(s => !/\bsrc=/.test(s[1]));
 const broken = scripts.map((s, i) => { try { new vm.Script(s[2]); return ''; } catch (e) { return 'script ' + (i + 1) + ': ' + e; } }).filter(Boolean);
 check('every inline script parses', scripts.length > 0 && broken.length === 0, scripts.length + ' script(s)' + (broken.length ? ', ' + broken.join('; ') : ''));
+// build.mjs hashes only a bare <script> for the content security policy, so a tag written any other way, anywhere in the page, would not run.
+const dressed = (page.match(/<script(?![\w-])[^>]{0,60}>?/gi) || []).filter(t => t !== '<script>');
+check('every script tag is bare, with no attribute', dressed.length === 0, dressed.map(t => JSON.stringify(t)).join(', ') || undefined);
 
 // The version is one number, MAJOR.MINOR.PATCH, written in the title and the header; the changelog's newest numbered section is
 // its entry, under an optional "Unreleased" one. Another build (a path was given) has its own changelog, so only the page is read.
@@ -149,7 +152,7 @@ if (own) {
   const csp = (/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page) || [])[1] || '';
   const listed = (/(?:^|; )script-src ([^;]*)/.exec(csp) || ['', ''])[1].split(' ');
   const want = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(s => "'sha256-" + require('crypto').createHash('sha256').update(s[1]).digest('base64') + "'");
-  check('the content security policy refuses by default and lists exactly the scripts of the page, by hash', csp.startsWith("default-src 'none';") && listed.join() === want.join() && !/^<script\b[^>]*\bsrc=/m.test(page), listed.length + ' listed, ' + want.length + ' in the page');
+  check('the content security policy refuses by default and lists exactly the scripts of the page, by hash', csp.startsWith("default-src 'none';") && listed.join() === want.join(), listed.length + ' listed, ' + want.length + ' in the page');
 }
 
 // The link preview: chat apps read these tags from the page and fetch the picture from the site, where pages.yml puts social/card.png.

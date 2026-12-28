@@ -96,8 +96,10 @@ test('a chart with long notes and many notes comes back from its own export', as
 
 test('pasted JSON over 20 MB is refused, as a file of that size is', async ({ page }, ti) => {
   once(ti); await knownVisitor(page); await page.goto(PAGE);
-  const big = madeUp('Made-up and far too long', { notes: { overview: 'x'.repeat(20 * 1024 * 1024) } });
-  await page.locator('#chartform [data-act=paste]').click(); await page.locator('#pastetxt').fill(JSON.stringify(big)); await page.locator('[data-act=paste-go]').click();
+  await page.locator('#chartform [data-act=paste]').click();
+  // the text is made and put in the box inside the page: typing 20 MB into it from here is slow
+  await page.locator('#pastetxt').evaluate((box, chart) => { chart.notes = { overview: 'x'.repeat(20 * 1024 * 1024) }; box.value = JSON.stringify(chart); }, madeUp('Made-up and far too long'));
+  await page.locator('[data-act=paste-go]').click();
   await expect(page.locator('.msgbar')).toContainText('Import failed: the text is larger than 20 MB'); expect(await names(page)).toEqual([]);
 });
 
@@ -243,7 +245,8 @@ test('an edit that puts a removed chart back says so, with no stray space, and k
   await editAndSave(page, '#f-name', 'Made-up renamed'); expect(await notesOf(page, 'Made-up renamed')).toEqual({ overview: 'Made-up note from the other tab' });
   await page.getByRole('button', { name: 'Edit', exact: true }).click(); await elsewhere(page, list => []);
   await page.locator('#chartform [type=submit]').click();
-  expect(await page.locator('.msgbar').textContent()).toBe('Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.');
+  // textContent, polled: toHaveText would fold a doubled space into one
+  await expect.poll(() => page.locator('.msgbar').textContent()).toBe('Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.');
 });
 
 test('"Try saving again" tries the setting that failed, and leaves a setting it cannot read alone', async ({ page }, ti) => {

@@ -164,7 +164,7 @@ test('the paran latitudes do not tell the birth latitude in public mode', async 
   await open(); await expect(box).toContainText('Nearest to the birth latitude first'); await expect(box.locator('th', { hasText: 'From the birth latitude' })).toHaveCount(1);
   await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload(); await open();
   await expect(box.locator('th', { hasText: 'From the birth latitude' })).toHaveCount(0); await expect(box.locator('tr.cur')).toHaveCount(0);
-  const lats = await box.locator('table').last().locator('tbody tr td:nth-child(3), tr td:nth-child(3)').allInnerTexts(), deg = lats.map(t => { const [, d, m, h] = /(\d+)°(\d+)′ ([NS])/.exec(t); return (+d + m / 60) * (h === 'N' ? 1 : -1); });
+  const lats = await box.locator('table').last().locator('tr td:nth-child(3)').allInnerTexts(),deg = lats.map(t => { const [, d, m, h] = /(\d+)°(\d+)′ ([NS])/.exec(t); return (+d + m / 60) * (h === 'N' ? 1 : -1); });
   expect(deg.length).toBeGreaterThan(3); expect(deg).toEqual([...deg].sort((a, b) => b - a));
 });
 
@@ -244,6 +244,35 @@ test('a saved chart that the old clocks have moved says so once', async ({ page 
   await ok.click(); await expect(ok).toHaveCount(0); await expect(page.locator('#menubtn')).toBeFocused(); await page.reload(); await expect(page.locator('#chartsel')).toBeVisible(); await expect(ok).toHaveCount(0);
   await page.locator('#chartsel').selectOption('later'); await expect(page.locator('#chartsel')).toHaveValue('later'); await expect(ok).toHaveCount(0);
   await page.locator('#chartsel').selectOption('untimed'); await expect(note).toContainText('It is still drawn for noon');
+});
+
+test('a chart of 1943 in Stockholm says that it is now read on the clock Sweden kept', async ({ page }) => {
+  await knownVisitor(page); await page.goto(PAGE);
+  // the note is there only because the browser's own data gives Stockholm the summer time of Berlin, which Sweden did not keep
+  expect(await page.evaluate(() => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', hour: '2-digit', hourCycle: 'h23' }).format(Date.UTC(1943, 6, 1, 10))), 'the browser alone reads Stockholm as UTC+2').toBe('12');
+  await savedBefore(page, [old('sweden', '1943-07-01', '12:00', 'Europe/Stockholm', 18.07)]); await page.reload();
+  const note = page.locator('.asknote'); await expect(note).toContainText('on the clock its own country kept then'); await expect(note).toContainText('That is 1 hour later than before');
+});
+
+test('the clock note leaves out a shift smaller than the birth time is given to', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
+  await knownVisitor(page); await page.goto(PAGE); const note = page.locator('.asknote'), shown = page.locator('[data-act=clock-ok]'), pick = id => page.locator('#chartsel').selectOption(id);
+  // Chicago's own mean time is 5:50:36 behind Greenwich, 21036 seconds. At 87.654° west the mean time is 87.654 × 240 = 21036.96,
+  // 21037 seconds behind: one second more. At 87.65° west it is 21036: none.
+  await savedBefore(page, [old('second', '1870-06-01', '12:00:00', 'America/Chicago', -87.654), old('none', '1870-06-01', '12:00:00', 'America/Chicago', -87.65), old('minutes', '1870-06-01', '12:00', 'America/Chicago', -87.654)]);
+  await page.reload(); await expect(note).toContainText('That is 1 second later than before');
+  for (const id of ['none', 'minutes']) { await pick(id); await expect(page.locator('#chartsel')).toHaveValue(id); await expect(shown, id).toHaveCount(0); }
+});
+
+test.describe('at "My location"', () => {
+  test.use({ timezoneId: 'America/Chicago', geolocation: { latitude: 41.26, longitude: -95.94 }, permissions: ['geolocation'] });
+  test('a date before standard time is shown in the mean time of that spot, not of the zone\'s city', async ({ page }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
+    await openChart(page); await importChart(page, madeUp('Made-up in universal time', { date: '2001-01-01', time: '12:00', tz: 'UTC', lat: 10, lng: 10 }));
+    await setDate(page, '1870-06-01T12:00'); await page.locator('#place').selectOption('here');
+    // noon universal time, less 95.94 × 4 minutes = 6:23:46. Chicago's own 5:50:36 would give 06:09.
+    await expect(page.locator('#dt')).toHaveValue('1870-06-01T05:36');
+  });
 });
 
 test('an untimed public file in UTC says it may need exporting again', async ({ page }) => {
@@ -1105,6 +1134,7 @@ test('the model list is asked for on a click, never by drawing the Reading panel
   for (const host of ['https://api.groq.com/**', 'https://oai.endpoints.kepler.ai.cloud.ovh.net/**']) await page.route(host, r => { asked.push([new URL(r.request().url()).host, r.request().headers().authorization]); return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"data":[{"id":"made-up-model"}]}' }); });
   await page.locator('.tabs [data-tab=reading]').click();
   const load = page.locator('[data-ai=models]');
+  // a request made by drawing the panel would have left before the button showed: the wait is only for it to reach the routes above
   await expect(load).toBeVisible(); await page.waitForTimeout(300); expect(asked).toEqual([]);
   await load.click(); await expect(page.locator('#aimodelsel option', { hasText: 'made-up-model' })).toHaveCount(1);
   expect(asked).toEqual([['api.groq.com', 'Bearer made-up-key']]);
