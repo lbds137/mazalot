@@ -50,5 +50,5 @@ If more room is needed (approximate, not built): indentation 22 KB, trailing `//
 
 2026-12-27 EST: with TASK-68 built the page is 1954142 bytes; the rest of the 2,000,000 is for TASK-69, 70, 71 and 93.
 
-After TASK-69: natal-orrery/dist/Natal_Orrery.html is 1,966,566 bytes (from 1,959,481).
+After TASK-69: natal-orrery/dist/Natal_Orrery.html is 1,967,075 bytes (from 1,959,481).
 <!-- SECTION:NOTES:END -->

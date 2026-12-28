@@ -14,7 +14,7 @@ const viewKept = store.get('view', 'wheel'), threadsKept = store.get('threads', 
 const S = {
   layer: store.get('layer', 'tropical'), tab: store.get('tab', 'inspect'),
   threads: Object.fromEntries(['lilith', 'serpent', 'mother', 'stars'].map(k => [k, threadsKept[k] === true])),
-  node: store.get('node', 'true') === 'mean' ? 'mean' : 'true', all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: 'all', alfQ: '',
+  node: store.get('node', 'true') === 'mean' ? 'mean' : 'true', all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: '', alfQ: '',
   shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
   partnerId: store.get('partnerId', ''), synSid: store.get('synSid', false),
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
