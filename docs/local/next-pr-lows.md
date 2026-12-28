@@ -12,7 +12,6 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 Open `natal-orrery` review lows live on backlog **TASK-55**.
 
-
 ## Ruled out / obsolete
 
 Historical ruled-out / obsolete records kept here for reference:

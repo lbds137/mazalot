@@ -29,7 +29,6 @@ Two items depend on how the wheel is laid out, so they wait for the layout decis
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-<!-- SECTION:NOTES:BEGIN -->
 2026-12-26 EST (PR #172): consolidated open natal-orrery review lows from TASK-19, docs/local/next-pr-lows.md, PR #170 round 1 and PR #171 round 1 into Description.
 
 2026-12-26 EST (PR #173): shipped the first code-only review-lows batch and removed them from Description — PR #148 `ishtaSeat()` shared helper in `src/jyotish/points-more.js` (used by `your-layer.js`, `tally.js`, `release-markers.js`, `whose-you-are.js`); TASK-19 keyboard-bridge runtime gap tests (`Enter` on focused `g.pt` and single-row table arrow no-op in `browser/behaviour.spec.mjs`); PR #170 lows in `check/whose-you-are.js` (`Math.round(got) === exp`, parity/stub/runtime comments); PR #171 lows (`\(c\)\s*\d{4}` in `build.mjs`, `natalAy` field in `browser/inside.spec.mjs`, `cutOneLine` line anchor, `{ cause: e }` and edge-case self-checks in `check/cells.js`). Also cleaned up PR #172 round-2 findings #1 (deduped these notes) and #5 (`docs/local/next-pr-lows.md` headings).
@@ -106,7 +105,7 @@ From TASK-101: importText and chartIn still take asPartner, but nothing in the a
 
 2026-12-28, low notes from the review of PR #221, open (its note 1, the broken notes marker here, is fixed): (2) render: once the first form has had focus, S.form stays set, so clearing it and leaving still hides a chart another tab saves, until submit or reload; (3) savedMsg: a put-back of a chart other than the one being saved is written but never said; (4) a removal whose settings write is refused says a setting of 'this chart' was not saved, and a later put-back text is then untrue; (5) 'Try saving again' cannot write the refused value itself, yet says everything shown is kept: keep the value or say it is lost; (6) IMPORT_MAX comment: a control character takes 6 bytes in JSON, and pasted text is counted in characters, not MB; (7) saving.spec: use a retrying toHaveText for the put-back message and set the 20 MB paste without fill.
 
-2026-12-28, the lows that needed no rebuild of the page, shipped in one PR: #184 (1)-(3); #218 (1) and (3); #221 (7), with a polled textContent because toHaveText would fold a doubled space; #194 (6) and (7); the direct test of spreadLine (check/spread.js). Still open: #184 (4); the other #194 and #218 notes; the spreadLine comment in your-layer.js, which waits for PR #216 (same file).<!-- SECTION:NOTES:END -->
+2026-12-28, the lows that needed no rebuild of the page, shipped in one PR: #184 (1)-(3); #218 (1) and (3); #221 (7), with a polled textContent because toHaveText would fold a doubled space; #194 (6) and (7); the direct test of spreadLine (check/spread.js). Still open: #184 (4); the other #194 and #218 notes; the spreadLine comment in your-layer.js, which waits for PR #216 (same file).
 
 2026-12-28, a second batch with no page rebuild: #194 (4) README old link names; #217 static.js spacing and a note above 2 MB; the lows from PR #224 and PR #225 (their optional shared source-cutting helper in check/ is not done); PR #214's card lows ruled obsolete.
 <!-- SECTION:NOTES:END -->
