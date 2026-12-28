@@ -464,6 +464,14 @@ test('with Vedic off, or nothing to lock, a tool of its own says so', async ({ p
   await expect(page.locator('.pane')).toContainText('belongs to Vedic astrology, which is off');
 });
 
+test('on a date no firdar covers, the Firdaria tool says so', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE);
+  await openRowOf(page, 'timing', 'timing:wperiods#Persian Firdaria');
+  await page.evaluate(() => { const T = window.T; T.S.date = new Date('1900-01-01T12:00:00Z'); T.clearCache(); T.render(); }); // before the made-up birth
+  await expect(page.locator('.pane h3')).toHaveText('Persian Firdaria');
+  await expect(page.locator('.pane')).toContainText('No firdar covers the selected date.');
+});
+
 test('below Advanced Vedic, or with no birth time, a period system of its own says so', async ({ page }) => {
   await openChart(page, { controls: false });
   await openRowOf(page, 'timing', 'timing:periods#Yogini');
