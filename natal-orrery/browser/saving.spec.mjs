@@ -1,4 +1,5 @@
 // Saved charts: nothing is lost quietly. Every chart here is made up.
+import { readFile } from 'node:fs/promises';
 import { test, expect, openChart, otherTab, knownVisitor, PAGE, faults, lowContrast, isPhone } from './helpers.mjs';
 const once = ti => test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
 const EX = 'Example (made-up data)';
@@ -138,4 +139,49 @@ test('the ask about a name goes with the form it belongs to, and a new name save
   await page.locator('#chartform [data-act=cancel]').click(); await expect(ask(page)).toHaveCount(0); expect((await stored(page))[0]).toEqual(first); expect(await names(page)).toEqual([EX, 'Made-up renamed']);
   await page.locator('#impfile').setInputFiles(fileOf(madeUp(''))); await expect(options(page)).toHaveCount(3); await page.locator('#impfile').setInputFiles(fileOf(madeUp('')));
   await expect(ask(page), 'charts without a name never ask').toHaveCount(0); await expect(options(page)).toHaveCount(4);
+});
+
+const WHOLE = { id: 'whole', name: 'Made-up whole', date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 };
+const BROKEN = { id: 'broken', name: 'Made-up broken', date: '1999-99-99', time: '09:09', tz: 'UTC', lat: 10, lng: 10, notes: { overview: 'A made-up note worth keeping' } };
+// the page starts with this text as its saved list
+const startWith = async (page, text) => { await knownVisitor(page); await page.goto(PAGE); await page.evaluate(t => localStorage.setItem('natal-orrery.charts', t), text); await page.reload(); };
+const rej = page => page.locator('.rejects');
+const unread = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.charts-unread') || '[]').map(s => { try { return JSON.parse(s); } catch (e) { return s; } }));
+const fileItems = async (page, button) => { const [file] = await Promise.all([page.waitForEvent('download'), button.click()]); expect(file.suggestedFilename()).toBe('orrery-unreadable-charts.json'); return JSON.parse(await readFile(await file.path(), 'utf8')).items; };
+
+test('saved records the page cannot read are set aside, counted and handed out as a file, and no save erases them', async ({ page }) => {
+  await startWith(page, JSON.stringify([WHOLE, BROKEN, 'not a chart at all']));
+  await expect(rej(page)).toContainText('2 saved records could not be read as charts. They are not in your list, and nothing was deleted: the page keeps them apart in this browser. Download them to see what they hold.');
+  await expect(rej(page).locator('[role=status]'), 'it is read out').toHaveCount(1); await expect(options(page)).toHaveCount(1);
+  expect(await faults(page)).toEqual([]); await bothThemes(page, '.rejects, .rejects b, .rejects span, .rejects button');
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note'); await saveNotes(page);
+  expect(await stored(page), 'the save wrote the charts it can read').toEqual([{ ...WHOLE, notes: { overview: 'A made-up note' } }]); expect(await unread(page), 'and the others are kept, notes and all').toEqual([BROKEN, 'not a chart at all']);
+  await expect(rej(page)).toBeVisible(); await expect(rej(page).locator('[role=status]'), 'it is not read out at every redraw').toHaveCount(0);
+  expect(await fileItems(page, rej(page).locator('[data-act=rejects-get]'))).toEqual([BROKEN, 'not a chart at all']);
+  await page.reload(); await expect(rej(page)).toContainText('2 saved records'); expect(await unread(page)).toHaveLength(2);
+  await rej(page).locator('[data-act=rejects-ask]').click(); await expect(rej(page)).toHaveAttribute('role', 'alertdialog'); await expect(page.locator('#rejno'), 'keeping them is the default').toBeFocused();
+  await expect(rej(page)).toContainText('Remove the 2 unreadable records from this browser? This cannot be undone. Download them first if you want to keep them.'); expect(await faults(page)).toEqual([]);
+  await page.keyboard.press('Escape'); await expect(rej(page)).toContainText('2 saved records'); expect(await unread(page)).toHaveLength(2);
+  await rej(page).locator('[data-act=rejects-ask]').click(); await rej(page).locator('[data-act=rejects-remove]').click();
+  await expect(rej(page)).toHaveCount(0); await expect(page.locator('.msgbar')).toContainText('The unreadable records were removed from this browser.'); expect(await unread(page)).toEqual([]); expect(await names(page)).toEqual(['Made-up whole']);
+  await page.reload(); await expect(options(page)).toHaveCount(1); await expect(rej(page)).toHaveCount(0);
+});
+
+test('a saved list that cannot be read at all is kept too, and the next chart does not write over it', async ({ page }, ti) => {
+  once(ti); const cut = '[{"id":"cut","name":"Made-up and cut sh';
+  await startWith(page, cut);
+  await expect(rej(page)).toContainText('1 saved record could not be read as a chart. It is not in your list, and nothing was deleted: the page keeps it apart in this browser. Download it to see what it holds.'); await expect(page.locator('#chartform')).toBeVisible();
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up after'))); await expect(page.locator('.msgbar')).toContainText('Imported "Made-up after"');
+  expect(await names(page)).toEqual(['Made-up after']); expect(await unread(page)).toEqual([cut]); await expect(rej(page)).toContainText('1 saved record');
+});
+
+test('when the browser refuses to set a record aside, a save leaves it where it is', async ({ page }, ti) => {
+  once(ti); await page.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/charts-unread$/.test(k)) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); return set.call(this, k, v); }; });
+  await startWith(page, JSON.stringify([WHOLE, BROKEN]));
+  await expect(rej(page)).toContainText('1 saved record could not be read as a chart.'); expect(await unread(page)).toEqual([]);
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note'); await saveNotes(page);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.charts'))), 'the record is still in the list').toEqual([{ ...WHOLE, notes: { overview: 'A made-up note' } }, BROKEN]); await expect(options(page)).toHaveCount(1);
+  expect(await fileItems(page, rej(page).locator('[data-act=rejects-get]'))).toEqual([BROKEN]);
+  await rej(page).locator('[data-act=rejects-ask]').click(); await rej(page).locator('[data-act=rejects-remove]').click(); await expect(rej(page)).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.charts')))).toEqual([{ ...WHOLE, notes: { overview: 'A made-up note' } }]);
 });

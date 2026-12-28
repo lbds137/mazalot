@@ -259,7 +259,21 @@ const birthLine = () => S.redact
 // A save reads the stored list again, makes this tab's one change to it and writes it back, so what another open tab has added,
 // edited or removed since this tab last looked stays as it is. A change is a function that edits the list it is given.
 const chartOk = c => c && typeof c === 'object' && typeof c.id === 'string' && validDate(c.date) && (c.time === null || validTime(c.time)) && typeof c.tz === 'string' && validZone(c.tz) && typeof c.lat === 'number' && typeof c.lng === 'number' && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180;
-function chartsStored() { const v = store.get('charts', []); return Array.isArray(v) ? v.filter(chartOk) : []; }
+// A saved record that is not a chart, and a `charts` value that is not a list, are not thrown away. Every read moves them, as the text
+// they were saved as, to the key `charts-unread`, where rejectsHTML counts them and hands them out as a file. HELD: the storage refused
+// that move, so a save must leave them where they are. It writes the rejected records back with the list, or (false: nothing in
+// `charts` can be read) does not write at all. UNMOVED is their text, for the count and the file. DROP: the reader asked for their
+// removal, so they are not moved and the save that follows writes the list without them.
+let HELD = null, UNMOVED = [], DROP = false;
+const setAside = () => { const v = store.get('charts-unread', []); return Array.isArray(v) ? v.filter(s => typeof s === 'string') : []; };
+const rejects = () => setAside().concat(UNMOVED);
+function chartsStored() {
+  let raw = null, v; try { raw = localStorage.getItem('natal-orrery.charts'); v = JSON.parse(raw); } catch (e) { }
+  HELD = null; UNMOVED = []; if (raw == null) return [];
+  const list = Array.isArray(v), bad = list ? v.filter(c => !chartOk(c)) : [raw], kept = setAside(), add = [...new Set(bad.map(c => list ? JSON.stringify(c) : c))].filter(s => !kept.includes(s));
+  if (add.length && !DROP && !store.set('charts-unread', kept.concat(add))) { HELD = list ? bad : false; UNMOVED = add; }
+  return list ? v.filter(chartOk) : [];
+}
 // A change the storage refused waits in PENDING, is made again to every list read after it, and goes in with the next save that works.
 // So this tab keeps showing what it could not save, and saveFailHTML says so until it is saved. kind: 'chart', 'notes' or 'gone' (a removal).
 // also: what else belongs to the change (a file's own settings for its chart), written once the list is.
@@ -267,7 +281,7 @@ let PENDING = [];
 function chartsFresh() { const list = chartsStored(); PENDING.forEach(p => p.change(list)); return list; }
 function chartsSave(change, kind, name, also) {
   if (change) PENDING.push({ change, kind, name, also });
-  const list = chartsFresh(), ok = store.set('charts', list);
+  const list = chartsFresh(), ok = HELD !== false && store.set('charts', HELD ? list.concat(HELD) : list);
   if (ok) PENDING.splice(0).forEach(p => p.also && p.also());
   chartsTake(list); return ok;
 }

@@ -53,6 +53,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Fixed: when the browser refused a save (its storage full or blocked), the page still said "Saved" or "Imported" and the work was gone at the next reload. Now a message says what was NOT saved in this browser and stays until a save works, with "Export Full" and "Try saving again" beside it. What could not be saved stays on screen to be exported.
 - Pasted JSON has the same 1 MB limit as an imported file.
 - Changed: a new or imported chart with the name of a saved one no longer replaces it without asking. The page asks, and keeps both unless you choose "Replace the old chart". A replacement takes nothing over: the old chart's notes and settings go, and the ask says so.
+- Fixed: a saved record the page could not read as a chart, or a saved list it could not read at all, vanished without a word and was erased by the next save. Such records are now kept apart in this browser. A message says how many there are and offers them as a file ("Download them"); "Remove them…" asks first.
 
 ## 1.18.0
 
