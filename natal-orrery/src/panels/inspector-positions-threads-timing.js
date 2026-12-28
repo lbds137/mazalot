@@ -327,7 +327,7 @@ const TIMING_GROUPS = [['now', 'Now'], ['periods', 'Vedic periods'], ['wperiods'
 const TIMING_NEED = { periods: ['vedic', 'simple'], wperiods: ['west', 'adv'], slow: 'adv' };
 const timingGroups = () => TIMING_GROUPS.filter(([k]) => { const n = TIMING_NEED[k]; return !n || (n === 'adv' ? S.advanced : sysOn(...n)); });
 // the scrubber's items and the boxes of a period list are numbered as they stand on the page
-const timingNumbers = (h, g) => { let n = 0, c = 0; return h.replace(/<b><span>\d+ · /g, () => `<b><span>${++c} · `).replace(/<h3>\d+ · /g, () => ['periods', 'wperiods'].includes(g) ? `<h3>${++n} · ` : '<h3>'); };
+const timingNumbers = (h, g) => { let n = 0, c = 0; const numbered = ['periods', 'wperiods'].includes(g) && !partOf(`timing:${g}`); return h.replace(/<b><span>\d+ · /g, () => `<b><span>${++c} · `).replace(/<h3>\d+ · /g, () => numbered ? `<h3>${++n} · ` : '<h3>'); };
 const timingGroup = () => timingGroups().some(x => x[0] === V5.tgroup) ? V5.tgroup : 'now';
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-tgroup]'); if (!t) return; V5.tgroup = t.dataset.tgroup; v5Save(); REFOCUS = KEEP = `[data-tgroup="${V5.tgroup}"]`; render(); });
 function timingPane(L) {
@@ -338,20 +338,22 @@ function timingPane(L) {
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
   if ((sysOn('vedic', 'adv') || sysOn('west', 'adv')) && on('now')) h += timeLordsBox();
-  if (on('periods')) h += box(`1 · Vimshottari dasha (${sysOn('vedic', 'adv') ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${fdate(md.start)} to ${fdate(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${sysOn('vedic', 'adv') && pd ? vimDeepHTML(md, ad, pd, now) : ''}${vimAllHTML(md, ad)}`);
-  if (sysOn('vedic', 'adv') && on('periods') && YOGINI.length) h += yoginiBox(yg);
+  const lone = !!partOf(`timing:${g}`); // a tool shown alone says why it is empty, where the whole panel leaves its box out
+  if (on('periods') && wants('timing:periods', 'Vimshottari')) h += box(`1 · Vimshottari dasha (${sysOn('vedic', 'adv') ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${fdate(md.start)} to ${fdate(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${sysOn('vedic', 'adv') && pd ? vimDeepHTML(md, ad, pd, now) : ''}${vimAllHTML(md, ad)}`);
+  if (on('periods') && wants('timing:periods', 'Yogini') && YOGINI.length) h += sysOn('vedic', 'adv') ? yoginiBox(yg) : lone ? vedicAdvBox('Yogini dasha') : '';
   if (S.advanced && on('slow') && wants('timing:slow', 'Graphical ephemeris')) h += ephPane();
-  if (sysOn('vedic', 'adv') && on('periods')) h += charaPane();
-  if (on('wperiods')) h += zrPane();
-  if (on('wperiods') && !tu() && fd.md) {
+  if (on('periods') && wants('timing:periods', 'Jaimini Chara')) h += sysOn('vedic', 'adv') ? charaPane() : lone ? vedicAdvBox('Jaimini Chara dasha') : '';
+  if (on('wperiods') && wants('timing:wperiods', 'Zodiacal Releasing')) h += zrPane();
+  const firdaria = on('wperiods') && wants('timing:wperiods', 'Persian Firdaria'), profections = on('wperiods') && wants('timing:wperiods', 'Annual');
+  if (firdaria && !tu() && fd.md) {
     const fdRows = fd.md.subs.map(s => tr([s.lord, fdate(s.start), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));
     h += box(`5 · Persian Firdaria (${fd.md.isDay ? 'Diurnal' : 'Nocturnal'} 75-year sequence)`, `<p class="lead"><strong>${fd.md.lord}</strong> major firdar (${fd.md.yrs}y: ${fdate(fd.md.start)} to ${fdate(fd.md.end)})${fd.sd ? `, <strong>${fd.sd.lord}</strong> sub-period until ${fdate(fd.sd.end)}` : ''}.</p>` + table(['Sub-ruler', 'From', 'To'], fdRows));
-  }
-  if (on('wperiods') && !tu()) {
+  } else if (firdaria && lone) h += box('Persian Firdaria', `<p class="muted">${tu() ? 'Firdaria starts differently for a birth by day and by night, which needs the birth time.' : 'No firdar covers the selected date.'}</p>`);
+  if (profections && !tu()) {
     const pf = E.profection(BIRTH.date, now, NAT.asc.trop, SID_ASC);
     h += box('6 · Annual & Monthly Profections', `<div class="kv"><div><b>Activated House</b><span>${ORD(pf.house)} house (age ${pf.age})</span></div><div><b>Tropical Time Lord</b><span>${SIGNS[pf.tropSign]} · <strong>${pf.lord}</strong></span></div><div><b>Sidereal Time Lord</b><span>${SIGNS[pf.sidSign]} · <strong>${pf.sidLord}</strong></span></div><div><b>Monthly Profection</b><span>${ORD(pf.monthHouse)} house · ${SIGNS[pf.monthSign]} (${pf.monthLord})</span></div></div>`);
-  }
-  if (on('wperiods')) h += hylegPane();
+  } else if (profections && lone) h += box('Annual & Monthly Profections', '<p class="muted">Profections count from the rising sign, which needs the birth time.</p>');
+  if (on('wperiods') && wants('timing:wperiods', 'Hyleg')) h += hylegPane();
   // sky now
   if (on('now') || on('moon')) {
   const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng, { fast: true }), mn = tch.pts.Moon;
