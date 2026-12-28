@@ -18,7 +18,7 @@ for (const r of R.rows) {
 const nuts = R.rows.map(r => r.nut); let failed = 0;
 if (R.rows.length < 40 || Math.max(...nuts) < 15 || Math.min(...nuts) > -15) { console.log('FAIL the reference set has too few moments of large nutation'); failed++; }
 // Arcseconds, a little above what the engine measures today
-const LIMIT = k => k === 'Moon' ? 10 : 5;
+const LIMIT = k => k === 'Moon' ? 10 : k === 'Sun, chitra' ? 2 : 5;
 for (const k in worst) { const ok = worst[k] <= LIMIT(k); if (!ok) failed++; console.log((ok ? 'ok  ' : 'FAIL') + ` ${k}: worst ${worst[k].toFixed(2)}″ of ${LIMIT(k)}″`); }
 if (failed) process.exit(1);
 console.log(`${R.rows.length} moments, nutation ${Math.min(...nuts)}″ to ${Math.max(...nuts)}″`);

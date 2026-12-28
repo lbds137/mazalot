@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-27T13:48:10Z'
-updated_date: '2026-12-28T10:58:30Z'
+updated_date: '2026-12-28T18:51:17Z'
 labels:
   - accuracy
 dependencies: []
@@ -24,6 +24,12 @@ True Chitra is up to 20.7 arcseconds from Swiss Ephemeris (102 dates, 1800 to 21
 <!-- AC:BEGIN -->
 - [x] #1 True Chitra is within 5 arcseconds of Swiss Ephemeris in check/sidereal.js, in place of the row that only guards against adding nutation twice
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+The Sun,chitra row now has its own limit of 2 arcseconds. The leftover 0.2 arcseconds against Swiss Ephemeris is likely the bending of light by the Sun (unverified).
+<!-- SECTION:NOTES:END -->
 
 ## Final Summary
 

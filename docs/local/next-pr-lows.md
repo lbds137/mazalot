@@ -20,16 +20,11 @@ Open `natal-orrery` review lows live on backlog **TASK-55**.
   message when something is still refused; the banner's alert does not re-fire when only the "Keep the file" sentence
   appears; share the form field list between `formValues` and `blankForm` and comment the checkbox change in `typing()`;
   assert the hand-change sentence in the "an import says so" test.
-- PR #222 (True Chitra, draft): fold in at its rebase — Sun,chitra limit 2″ in `check/sidereal.js`; say in the card that
-  the leftover 0.2″ is likely light deflection (unverified). Not doing: a cache for BaryState (no profile shows a cost),
-  and a CI check of the 0.210″ ayanamsa-only figure (the Sun,chitra row covers the fix).
-- PR #223 (periods panels, draft; fold at its rebase): no test for Firdaria's lone "No firdar covers the selected date";
-  `muted` boxes vs Hyleg's `v5Need` note in Western periods; lone box titles repeat the full boxes' literals; nested
-  ternary on the Yogini line in `timingPane`.
 
 ## Ruled out / obsolete
 
 Historical ruled-out / obsolete records kept here for reference:
+- PR #222 and PR #223 lows, shipped or closed in PR #222: the 2″ Sun,chitra limit, the card sentence, a missing space in `places.spec.mjs` and (in PR #223) the Firdaria test. Not doing: a BaryState cache, a CI check of the ayanamsa-only figure, and three cosmetic points of PR #223 that match neighbouring code.
 - PR #214, backlog cards, obsolete: TASK-98 is done, and `browser/behaviour.spec.mjs` already opens the page from `file://`
   under the fixture that fails on a policy refusal. The terse TASK-55 notes name their symbols, which is enough.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
