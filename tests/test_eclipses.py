@@ -6,8 +6,10 @@ version bump cannot redden the suite while a wrong kind, type or date still fail
 All coordinates are bare city-style points; no chart data. Runs wherever the
 ephemeris files are fetched (the wrapper and .claude/cloud/setup.sh both do it);
 skips, with the reason named, where they are not."""
+import json
 import re
 from datetime import timezone
+from pathlib import Path
 
 import pytest
 
@@ -35,6 +37,37 @@ def test_2027_eclipses_types_and_times():
               (2027, 8, 2, 10.1115), (2027, 8, 17, 7.2309))
     for e, ut in zip(evs, probed):
         assert abs(e.jd - E.julday(ut)) < 2 / 24
+
+
+def test_types_match_nasa_from_1800_to_2200():
+    # the catalogue file is the outside source: copied from NASA's century tables, not from this code
+    nasa = json.loads((Path(__file__).parent.parent / "natal-orrery" / "check" / "eclipse-types.json")
+                      .read_text(encoding="utf-8"))
+    names = {"A": "annular", "T": "total", "H": "annular-total", "P": "partial", "N": "penumbral"}
+    catalogue = {(kind, (int(year), int(row[:2]), int(row[2:4]))): names[row[4]]
+                 for kind, key in (("solar", "sol"), ("lunar", "lun"))
+                 for year, rows in nasa[key].items() for row in rows.split()}
+    start, end = E.julday((1800, 2, 1, 0)), E.julday((2201, 1, 1, 0))
+    seen, wrong = 0, []
+    while start < end:
+        span = min(3650, end - start)
+        for e in E.eclipses(start, span):
+            # their clock and ours differ by up to minutes, so a maximum near 0h can carry the day before
+            dates = [tuple(map(int, E.date_of(jd).split("-"))) for jd in (e.jd, e.jd - 0.25)]
+            want = next((catalogue[e.kind, d] for d in dates if (e.kind, d) in catalogue), None)
+            seen += 1
+            if e.type != want:
+                wrong.append((dates[0], e.kind, e.type, want))
+        start += span
+    assert seen > 1800
+    assert wrong == []
+
+
+def test_no_totality_is_claimed_where_nasa_has_none():
+    # 1948-05-09: Swiss Ephemeris finds a moment of totality on the path, NASA has it annular
+    (ev,) = [e for e in E.eclipses(E.julday((1948, 5, 9, 0)), 2) if e.kind == "solar"]
+    lon, lat = E.swe.sol_eclipse_where(ev.jd, E.swe.FLG_SWIEPH)[1][:2]
+    assert E.eclipse_local(ev, (lon, lat, 0.0)).ltype == "annular"
 
 
 def test_max_longitudes_sit_on_the_luminaries():

@@ -1,9 +1,10 @@
 ---
 id: TASK-91
 title: 'engine and MCP: seven eclipse types differ from NASA'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T19:58:34Z'
+updated_date: '2026-12-28T05:19:17Z'
 labels:
   - accuracy
 dependencies: []
@@ -19,5 +20,11 @@ Swiss Ephemeris (sol_eclipse_when_glob) flags six solar eclipses between 1800 an
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The command line and the page name the same type for these seven, or the docs say why not
+- [x] #1 The command line and the page name the same type for these seven, or the docs say why not
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+engine.py follows NASA for the ten solar eclipses of 1800-2200 where Swiss differs (the card's seven and three after 2100); a test compares every type with natal-orrery/check/eclipse-types.json.
+<!-- SECTION:FINAL_SUMMARY:END -->

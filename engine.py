@@ -906,6 +906,24 @@ def _eclipse_type(ret, table) -> str:
                      f"(flag {ret}); the type tables in engine.py need a new entry.")
 
 
+# The solar eclipses of 1800 to 2200 where NASA's catalogue (eclipse.gsfc.nasa.gov/SEcat5/) names another
+# type than Swiss Ephemeris, by the UT date of the maximum. These are marginal cases between annular,
+# total and hybrid ("annular-total"), and the orrery page prints NASA's.
+_NASA_SOLAR_TYPES = {
+    **dict.fromkeys(((1822, 2, 21), (1840, 3, 4), (1858, 3, 15), (1876, 3, 25), (1927, 1, 3),
+                     (1948, 5, 9), (2146, 3, 12), (2191, 4, 23)), "annular"),
+    **dict.fromkeys(((1825, 12, 9), (2172, 10, 17)), "annular-total"),
+}
+
+
+def _local_solar_type(jd_max, ret) -> str:
+    """The type at one place. Where NASA has no totality anywhere, none is claimed here either."""
+    here = _eclipse_type(ret, _SOLAR_TYPES)
+    if here == "total" and _NASA_SOLAR_TYPES.get(swe.revjul(jd_max)[:3]) == "annular":
+        return "annular"
+    return here
+
+
 def _lunar_phases(tret) -> tuple:
     """((partial begin, end), (totality begin, end), (penumbral begin, end)) from a
     lunar search's tret. Index layout pinned empirically on pyswisseph 2.10.03:
@@ -966,7 +984,7 @@ def _solar_local(jd_max, geo) -> Optional[EclipseLocal]:
             swe.ECL_1ST_VISIBLE, swe.ECL_2ND_VISIBLE, swe.ECL_3RD_VISIBLE, swe.ECL_4TH_VISIBLE)))
     return EclipseLocal(first, tret[0], fourth, second, third,
                         attr[0], attr[2], attr[6], tret[5], tret[6],
-                        _eclipse_type(ret, _SOLAR_TYPES), _max_at(tret[0], tret[5], tret[6]))
+                        _local_solar_type(jd_max, ret), _max_at(tret[0], tret[5], tret[6]))
 
 
 def _lunar_local(jd_max, geo) -> Optional[EclipseLocal]:
@@ -1038,7 +1056,8 @@ def eclipses(jd0, days, geo=None) -> list:
                              f"its search start ({tret[0]} <= {jd}); refusing to report it.")
         if tret[0] > end:
             break
-        found.append(Eclipse(jd=tret[0], kind="solar", type=_eclipse_type(ret, _SOLAR_TYPES),
+        found.append(Eclipse(jd=tret[0], kind="solar",
+                             type=_NASA_SOLAR_TYPES.get(swe.revjul(tret[0])[:3]) or _eclipse_type(ret, _SOLAR_TYPES),
                              sun_lon=position(tret[0], swe.SUN)[0],
                              moon_lon=position(tret[0], swe.MOON)[0],
                              partial=(0.0, 0.0), totality=(0.0, 0.0), penumbral=(0.0, 0.0),
