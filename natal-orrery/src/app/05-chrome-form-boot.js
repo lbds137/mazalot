@@ -85,13 +85,17 @@ function rejectsHTML() {
 // The storage refused a save. This stays, through every redraw, until a save works; it is read out when it appears or changes.
 let SAVE_SAID = '';
 function saveFailHTML() {
-  const n = PENDING.length, p = PENDING[n - 1], said = n + '/' + !!store.lost, alert = said !== SAVE_SAID;
-  if (!n && !store.lost) { SAVE_SAID = ''; return ''; }
-  SAVE_SAID = said;
-  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone';
-  const what = !n ? 'A setting of this chart was' : n > 1 ? `Your last ${n} changes were` : gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`;
-  const then = !n ? 'The change was not kept: make it again once there is room.' : gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`;
-  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
+  const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
+  if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
+  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
+  const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
+    : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
+  // an imported file's own settings wait in either list, and an export does not hold them yet
+  const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
+  const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
+    : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${held}`;
+  const alert = what !== SAVE_SAID; SAVE_SAID = what;
+  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone && !owed ?`<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
 }
 // A chart saved before the page knew the old clocks (src/data/old-zones.json) opens at another moment than it used to. This says so, once.
 // A shift smaller than the birth time's own precision, a minute or a second, is left out.
@@ -444,7 +448,7 @@ function actOn(act) {
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
-  else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; }), 'chart', CUR.name); REFOCUS = '#menubtn'; }
+  else if (act === 'clock-ok' && CUR) { const id = CUR.id; if (chartsSave(chartEdit(id, c => { c.clockOk = true; }), 'chart', CUR.name)) S.msg = putBack(id) || S.msg; REFOCUS = '#menubtn'; }
   else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
   else if (act === 'name-cancel' && S.nameAsk) { REFOCUS = S.nameAsk.form ? '#f-name' : '#menubtn'; S.nameAsk = null; }
   else if (act === 'rejects-get') { REFOCUS = '#rejget'; expDownload(new Blob([JSON.stringify({ format: 'orrery-unreadable-charts', about: 'Saved records that the Orrery could not read as charts.', items: rejects().map(s => { try { return JSON.parse(s); } catch (e) { return s; } }) }, null, 1)], { type: 'application/json' }), 'orrery-unreadable-charts.json'); }
@@ -454,19 +458,20 @@ function actOn(act) {
     S.rejAsk = false; REFOCUS = '#menubtn';
     DROP = true; const ok = chartsSave(); DROP = false;
     if (ok) { try { localStorage.removeItem('natal-orrery.charts-unread'); } catch (e) { } } else chartsStored();
-    S.msg = ok && !rejects().length ? 'The unreadable records were removed from this browser.' : 'The unreadable records could not be removed: the browser refused the change.';
+    S.msg = ok && !rejects().length ? withPutBack('The unreadable records were removed from this browser.') : 'The unreadable records could not be removed: the browser refused the change.';
   }
-  else if (act === 'save-again') { // the settings keys that refused are tried too, each as it is
-    const lost = store.lost || []; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
-    const ok = chartsSave(); lost.forEach(store.again);
-    if (ok && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; }
+  else if (act === 'save-again') { // settings owed are written; a key that refused a change made by hand is only tried, as it is: that change is not held
+    const lost = [...(store.lost || [])]; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
+    const before = OWED.length, ok = chartsSave(); // what this save adds to OWED was tried just now: only the older entries are run
+    if (ok) OWED = [...settle(CHARTS, OWED.slice(0, before)), ...OWED.slice(before)]; lost.forEach(store.again);
+    if (ok && !store.lost && !OWED.length) { S.msg = withPutBack(lost.length ? 'Saved. A setting change that was refused earlier was not kept: check it, and make it again if it is missing.' : 'Saved. Everything you see here is now kept in this browser.'); REFOCUS = '#menubtn'; }
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';
-    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, () => chartSettings(id, null, {}));
+    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, list => chartSettings(id, null, {}, list));
     const next = CHARTS[0] || null;
-    if (next) { loadChart(next); S.msg = ok ? 'Chart removed.' : ''; } else { natalChart = null; S.msg = ''; }
+    if (next) { loadChart(next); S.msg = ok ? withPutBack('Chart removed.') : ''; } else { natalChart = null; S.msg = ''; }
   }
 }
 function readFileTextFallback(file) {
@@ -511,8 +516,14 @@ function phoneDiagrams(root) {
 }
 // Another tab saved its charts: this tab takes the stored list as its own. The page is drawn again at once unless someone is typing
 // (an open form or notes editor with something typed, pasted text, or the cursor in a field); then the list waits for the next draw.
+// The first form of a browser with no chart is judged by what it holds, so one emptied again is not being typed.
 let STALE = false;
-const typing = () => { const a = document.activeElement; return !!(a && a.matches('input,textarea,select')) || [...document.querySelectorAll('#chartform input,#pastetxt,.notescard textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue); };
+const blankForm = f => { const v = formValues(f); return !v.tu && !['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'].some(k => v[k]) && ![...f.elements].some(e => e.validity && e.validity.badInput); };
+const typing = () => {
+  const a = document.activeElement; if (a && a.matches('input,textarea,select')) return true;
+  const first = !CUR && document.getElementById('chartform'); if (first && !blankForm(first)) return true;
+  return [...document.querySelectorAll(first ? '#pastetxt' : '#chartform input,#pastetxt,.notescard textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue);
+};
 window.addEventListener('storage', ev => {
   if (ev.key !== null && ev.key !== 'natal-orrery.charts' && ev.key !== 'natal-orrery.charts-unread') return;
   STALE = true; const a = document.activeElement;
@@ -520,7 +531,8 @@ window.addEventListener('storage', ev => {
 });
 function render() {
   const app = document.getElementById('app'), first = !CUR && document.getElementById('chartform');
-  if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
+  if (first && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place; once kept it follows the fields
+  if (first && STALE && !typing()) S.form = null; // emptied again: what another tab saved may take its place (only then, so an empty form's error stays)
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
   const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop, r0 = l0 && l0.querySelector('.recent'), rh = r0 ? r0.offsetHeight : 0; // the list of tools stays where it was scrolled to
