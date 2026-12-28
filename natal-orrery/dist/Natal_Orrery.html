@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-+BuH/BLT5LkvOu2gTznAWqYI8kFYdgm//hM+AEsBpFE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-aTvGZiaUqgkilxy9ZSMwkGvpF2Rdf3iafomEG3Uc6FY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -10816,8 +10816,8 @@ window.addEventListener('storage', ev => {
   if (!typing()) { if (a && a.id) REFOCUS = '#' + CSS.escape(a.id); render(); }
 });
 function render() {
-  const app = document.getElementById('app'), first = !CUR && !S.form && document.getElementById('chartform');
-  if (first && typing()) S.form = formValues(first); // a first chart being typed is kept, and another tab's chart does not take its place
+  const app = document.getElementById('app'), first = !CUR && document.getElementById('chartform');
+  if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];

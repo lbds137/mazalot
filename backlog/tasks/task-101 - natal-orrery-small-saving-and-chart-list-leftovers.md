@@ -1,10 +1,10 @@
 ---
 id: TASK-101
 title: 'natal-orrery: small saving and chart-list leftovers'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-28T03:18:02Z'
-updated_date: '2026-12-28T03:33:12Z'
+updated_date: '2026-12-28T05:56:34Z'
 labels: []
 dependencies: []
 priority: low
@@ -19,11 +19,13 @@ Found while fixing saving (PR #215), not fixed there. (1) Deleting a chart leave
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of the five is fixed, or reproduced and ruled out with the reason recorded
+- [x] #1 Each of the five is fixed, or reproduced and ruled out with the reason recorded
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 PR #215 review lows (comment on the PR), added 2026-12-27. Do them in the next PR that touches saving, not in one of their own. In the Deck session's order: (a) findings 2+3, Try saving again probes with a throwaway key and claims success only for the setting key that failed; (b) finding 6, do not take over the other tab's chart while someone types in the empty first form (typing() in render); (c) findings 1+7, clear PUT_BACK at the start of chartsSave and drop the leading space in the message; (d) finding 10, the missing tests (commitRectSec, clock-ok, edit form beside another tab's note, partner import with a taken name). Also worth taking: finding 4, a Cancel import button in the same-name question, with Escape mapped to it. Finding 8 is this card already. Findings 5 and 9 only if already in those lines.
+
+Items 1, 2, 4 and 5 fixed with tests. Item 3 ruled out: on the unfixed page the picker already numbers two charts that read the same (chartLabels); the test stays. Review findings done: 1+7, 2+3, 4, 6, 8, and finding 10's tests for commitRectSec and the edit form (clock-ok was already covered in behaviour.spec). Skipped: 5 and 9 (not in the changed lines), and finding 10's partner import test, since no caller passes asPartner (on TASK-55).
 <!-- SECTION:NOTES:END -->

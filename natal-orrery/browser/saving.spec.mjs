@@ -260,7 +260,9 @@ test('a first chart being typed stays when another tab saves one', async ({ page
   await b.locator('#f-name').fill('Made-up typed name');
   await importChart(page, madeUp('Made-up from the first tab')); await expect.poll(() => names(b)).toHaveLength(1);
   await b.locator('#chartform [data-act=paste]').click(); await expect(b.locator('#pastetxt')).toBeVisible();
-  await expect(b.locator('#f-name')).toHaveValue('Made-up typed name'); expect(b.errs).toEqual([]);
+  await expect(b.locator('#f-name')).toHaveValue('Made-up typed name');
+  await b.locator('#f-name').fill('Made-up typed again'); await b.locator('#chartform [data-act=paste]').click(); await expect(b.locator('#pastetxt')).toHaveCount(0);
+  await expect(b.locator('#f-name'), 'and what is typed after that').toHaveValue('Made-up typed again'); expect(b.errs).toEqual([]);
 });
 
 test('a rectified birth time is written to the chart', async ({ page }, ti) => {

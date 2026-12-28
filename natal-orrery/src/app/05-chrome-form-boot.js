@@ -494,8 +494,8 @@ window.addEventListener('storage', ev => {
   if (!typing()) { if (a && a.id) REFOCUS = '#' + CSS.escape(a.id); render(); }
 });
 function render() {
-  const app = document.getElementById('app'), first = !CUR && !S.form && document.getElementById('chartform');
-  if (first && typing()) S.form = formValues(first); // a first chart being typed is kept, and another tab's chart does not take its place
+  const app = document.getElementById('app'), first = !CUR && document.getElementById('chartform');
+  if (first && typing()) S.form = Object.assign(S.form || {}, formValues(first)); // a first chart being typed is kept, and another tab's chart does not take its place
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];

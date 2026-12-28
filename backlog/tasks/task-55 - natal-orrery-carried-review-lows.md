@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T05:34:47Z'
+updated_date: '2026-12-28T05:56:34Z'
 labels:
   - review-lows
   - natal-orrery
@@ -102,4 +102,5 @@ PR #217 review lows (Tree of Life): treeShut's 'it' would name Malkuth if a layo
 2026-12-28, low notes from the second review of PR #219, open: (1) ephOpen (panels/graphical-ephemeris.js) does the job of showOnWheel without opening the folded wheel: share it; (2) Transit dates and Choosing a moment: say the list keeps its start after a press on a row, as their lead lines still say it starts at the date in the controls; (3) comment that LIST_HOLD is not kept across a reload, on purpose; (4) no test for the Synastry, Returns, Eclipses and electional buttons, focus after a press, or no birth time.
 
 PR #220 review lows (comment on the PR), added 2026-12-28, all in engine.py, mcp_server.py and their tests: (1) EPHE_PUBLIC also covers house, rise and altitude failures: make it neutral or let _swe callers pass their own; (2) the _matched_local docstring and the mcp_server.py local_view comment still say the local search raises past the files, but it falls back to Moshier silently; (3) say that the _NASA_SOLAR_TYPES keys are Swiss Ephemeris UT dates of maximum; (4) the NASA test should also fail on a catalogue eclipse Swiss misses; (5) assert_refused_without_path should check the message text, not the whole envelope; (6) say in eclipses() that the end checks assume no gap in the files.
-<!-- SECTION:NOTES:END -->
+
+From TASK-101: importText and chartIn still take asPartner, but nothing in the app passes it, so the partner branch is unreachable: remove it or wire it up.<!-- SECTION:NOTES:END -->
