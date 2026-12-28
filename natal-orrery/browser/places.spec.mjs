@@ -192,7 +192,7 @@ const openRowOf = async (page, q, id) => {
   await row.click();
 };
 // the row of each tool that shares a long panel, and the titles the panel then holds
-const ALONE = [['timing', 'timing:moon#Planetary hours', /^Planetary hours · /], ['timing', 'timing:moon#A month of the Moon', /^A month of the Moon$/], ['timing', 'timing:moon#Muhurta', /^Muhurta: choosing a night$/],
+const ALONE = [['timing', 'timing:moon#Planetary hours', /^Planetary hours · /], ['timing', 'timing:moon#A month of the Moon', /^A month of the Moon$/], ['timing', 'timing:moon#Almanac', /^Almanac$/], ['timing', 'timing:moon#Muhurta', /^Muhurta: choosing a night$/],
   ['timing', 'timing:slow#Graphical ephemeris', /^Graphical ephemeris/], ['together', 'synastry#Soul, Karaka', /^Soul, Karaka & Gana /], ['together', 'synastry#Black Moon', /^Black Moon Lilith /],
   ['together', 'synastry#Exact Cross-Aspects', /^Exact Cross-Aspects /], ['together', 'synastry#Kuta matching', /^Kuta matching$/], ['together', 'synastry#Kuja', /^Kuja \(Manglik\)$/], ['together', 'synastry#Yoni koota', /^Yoni koota /]];
 
