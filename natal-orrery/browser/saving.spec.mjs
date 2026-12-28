@@ -1,5 +1,5 @@
 // Saved charts: nothing is lost quietly. Every chart here is made up.
-import { test, expect, openChart, otherTab, knownVisitor, PAGE, faults, lowContrast } from './helpers.mjs';
+import { test, expect, openChart, otherTab, knownVisitor, PAGE, faults, lowContrast, isPhone } from './helpers.mjs';
 const once = ti => test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
 const EX = 'Example (made-up data)';
 const madeUp = (name, more) => ({ format: 'orrery-chart', version: 2, name, birth: { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 }, ...more });
@@ -99,4 +99,43 @@ test('a new visitor\'s refused chart, a refused setting from a file and a refuse
   await refuse(page, /charts$/); await remove(page);
   await expect(fail(page)).toContainText('The removal of "Made-up first" was NOT saved in this browser. The browser\'s storage for this page is full or blocked. The chart will be back when the page reloads.'); await expect(page.locator('#chartform')).toBeVisible();
   await page.reload(); await expect(options(page)).toHaveCount(1);
+});
+
+const ask = page => page.locator('.nameask');
+const twin = more => madeUp(EX, more);
+test('a new chart with a saved chart\'s name asks first: both are kept unless you choose to replace, and replacing says what goes', async ({ page }) => {
+  await openChart(page); await page.evaluate(() => { const id = JSON.parse(localStorage.getItem('natal-orrery.charts'))[0].id; localStorage.setItem('natal-orrery.chakramap', JSON.stringify({ [id]: { saturn: 3 } })); });
+  const first = (await stored(page))[0];
+  await page.locator('#impfile').setInputFiles(fileOf(twin()));
+  await expect(ask(page)).toContainText(`A saved chart is already named "${EX}".`); await expect(ask(page)).toContainText('Replacing removes the old chart, its notes and its settings from this browser');
+  await expect(ask(page)).toHaveAttribute('role', 'alertdialog'); await expect(page.locator('#nameboth'), 'keeping both is the default').toBeFocused(); await expect(ask(page).locator('button')).toHaveText(['Keep both', 'Replace the old chart']);
+  expect(await stored(page), 'nothing is changed before the answer').toEqual([first]); await expect(page.locator('.msgbar')).toHaveCount(0);
+  expect(await faults(page)).toEqual([]); await bothThemes(page, '.nameask, .nameask b, .nameask span, .nameask button');
+  await page.keyboard.press('Escape'); await expect(ask(page)).toHaveCount(0); await expect(page.locator('.msgbar')).toContainText(`Kept both: two charts are now named "${EX}".`);
+  let list = await stored(page); expect(list.map(c => c.name)).toEqual([EX, EX]); expect(list[0], 'the old chart is as it was').toEqual(first); expect(list[1].notes).toBeUndefined(); expect(list[1].id).not.toBe(first.id);
+  await remove(page); await expect(options(page)).toHaveCount(1);
+  // the birth form asks too, and keeps what was typed while it asks
+  if (isPhone(page)) await page.locator('#menubtn').click(); await page.locator('[data-act="new"]:visible').first().click();
+  await page.locator('#f-name').fill(EX); await page.locator('#f-date').fill('1999-09-09'); await page.locator('#f-time').fill('09:09'); await page.locator('#f-q').fill('london'); await page.locator('#res .opt').first().click();
+  await page.locator('#chartform [type=submit]').click(); await expect(ask(page)).toBeVisible(); await expect(page.locator('#nameboth')).toBeFocused(); await expect(page.locator('#f-name')).toHaveValue(EX); await expect(page.locator('#f-date')).toHaveValue('1999-09-09');
+  expect(await stored(page)).toEqual([first]); expect(await faults(page)).toEqual([]);
+  await page.locator('#f-q').focus(); await page.keyboard.press('Escape'); await expect(ask(page), 'Escape in the form is not an answer').toBeVisible(); expect(await stored(page)).toEqual([first]);
+  await page.locator('[data-act=name-replace]').click(); await expect(ask(page)).toHaveCount(0); await expect(page.locator('#chartform')).toHaveCount(0);
+  await expect(page.locator('.msgbar')).toContainText(`Replaced the chart named "${EX}". The old chart, its notes and its settings are gone.`);
+  list = await stored(page); expect(list.map(c => c.name)).toEqual([EX]); expect(list[0].id).not.toBe(first.id); expect(list[0].notes, 'the new chart takes no notes over').toBeUndefined(); expect(list[0].lat).toBe(51.51);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.chakramap'))), 'nor the old chart\'s settings').toEqual({});
+});
+
+test('the ask about a name goes with the form it belongs to, and a new name saves without one', async ({ page }, ti) => {
+  once(ti); await openChart(page); const first = (await stored(page))[0];
+  await page.locator('[data-act="new"]:visible').first().click();
+  await page.locator('#f-name').fill(EX); await page.locator('#f-date').fill('1999-09-09'); await page.locator('#f-time').fill('09:09'); await page.locator('#f-q').fill('london'); await page.locator('#res .opt').first().click();
+  await page.locator('#chartform [type=submit]').click(); await expect(ask(page)).toBeVisible();
+  await page.locator('#f-name').fill('Made-up renamed'); await page.locator('#chartform [type=submit]').click(); await expect(ask(page)).toHaveCount(0); expect(await names(page)).toEqual([EX, 'Made-up renamed']);
+  await page.locator('[data-act="new"]:visible').first().click();
+  await page.locator('#f-name').fill(EX); await page.locator('#f-date').fill('1999-09-09'); await page.locator('#f-time').fill('09:09'); await page.locator('#f-q').fill('london'); await page.locator('#res .opt').first().click();
+  await page.locator('#chartform [type=submit]').click(); await expect(ask(page)).toBeVisible();
+  await page.locator('#chartform [data-act=cancel]').click(); await expect(ask(page)).toHaveCount(0); expect((await stored(page))[0]).toEqual(first); expect(await names(page)).toEqual([EX, 'Made-up renamed']);
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp(''))); await expect(options(page)).toHaveCount(3); await page.locator('#impfile').setInputFiles(fileOf(madeUp('')));
+  await expect(ask(page), 'charts without a name never ask').toHaveCount(0); await expect(options(page)).toHaveCount(4);
 });

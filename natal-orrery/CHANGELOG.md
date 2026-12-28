@@ -52,6 +52,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - A tab shows at once what another tab saves, unless you are typing in it: then a form or a note being typed is left alone, and the list catches up afterwards. If the chart open in one tab is removed in another, the tab says so and opens the next chart; if you were typing a note on it, saving the note puts the chart back and says so.
 - Fixed: when the browser refused a save (its storage full or blocked), the page still said "Saved" or "Imported" and the work was gone at the next reload. Now a message says what was NOT saved in this browser and stays until a save works, with "Export Full" and "Try saving again" beside it. What could not be saved stays on screen to be exported.
 - Pasted JSON has the same 1 MB limit as an imported file.
+- Changed: a new or imported chart with the name of a saved one no longer replaces it without asking. The page asks, and keeps both unless you choose "Replace the old chart". A replacement takes nothing over: the old chart's notes and settings go, and the ask says so.
 
 ## 1.18.0
 

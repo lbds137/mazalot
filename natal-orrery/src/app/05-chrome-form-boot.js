@@ -42,6 +42,12 @@ function pasteHTML() {
 function delAskHTML() {
   return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
 }
+// A new chart has the name of a saved one (chartIn). "Keep both" is the first button and has the focus, and Escape pressed in the ask means it too.
+// The ask of a birth form goes when that form is left or sent again.
+function nameAskHTML() {
+  const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
+  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart is already named "${esc(a.rec.name)}".</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button></div></div>`;
+}
 // The storage refused a save. This stays, through every redraw, until a save works; it is read out when it appears or changes.
 let SAVE_SAID = '';
 function saveFailHTML() {
@@ -79,6 +85,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
   if (menuOpen()) { ev.preventDefault(); setMenu(false, true); }
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
+  else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-both'); render(); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -90,7 +97,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -211,7 +218,7 @@ function submitForm(form) {
   const r = readForm(form);
   if (r.error) { S.form = Object.assign(S.form || {}, formValues(form), { err: r.error }); return false; }
   const rec = r.rec, id = S.form && S.form.id;
-  if (!id) { chartIn({ rec, form: true }); return true; }
+  if (!id) { S.form = Object.assign(S.form || {}, formValues(form), { err: '' }); chartIn({ rec, form: S.form }); return true; } // the form keeps what was typed while nameAskHTML asks
   // an edit writes the form's fields onto the stored record and keeps its notes, which another tab may have changed since
   rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
   savedMsg(chartsSave(chartEdit(id, c => { const n = c.notes; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; }, mine), 'chart', rec.name), '');
@@ -402,6 +409,7 @@ function actOn(act) {
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
   else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; }), 'chart', CUR.name); REFOCUS = '#menubtn'; }
+  else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
   else if (act === 'save-again') { // a refused setting is tried with one of the three keys, written back as it is
     const lost = store.lost; store.lost = false; SAVE_SAID = ''; REFOCUS = '#saveagain';
     if (chartsSave() && store.set('devmap', store.get('devmap', {})) && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; } else if (lost) store.lost = true;
@@ -426,7 +434,7 @@ function readFileTextFallback(file) {
 async function readChartFile(file, inputEl) {
   if (!file) return;
   // the result message sits in the header; Import may have been pressed at the foot of a long form, so bring it on screen
-  const shown = () => { render(); const m = document.querySelector('.savefail,.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
+  const shown = () => { render(); const m = document.querySelector('.nameask,.savefail,.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
   try {
     if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; shown(); return; }
     let text;

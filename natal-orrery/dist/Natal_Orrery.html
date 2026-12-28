@@ -2137,16 +2137,19 @@ function chartToFile(rec, forcePublic) {
   return JSON.stringify(o, null, 2) + '\n';
 }
 function chartIn(r) {
-  const rec = r.rec, name = rec.name || 'Unnamed', partner = r.asPartner && CUR; let same = false;
-  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = null; S.pasteOpen = false; S.msg = '';
+  const rec = r.rec, name = rec.name || 'Unnamed', old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
+  S.msg = ''; if (!r.form) S.pasteOpen = false;
+  if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
+  const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
   if (!partner) CUR = null;
-  const own = () => { for (const k of ['devmap', 'chakramap']) if (r[k] && Object.keys(r[k]).length) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}; m[rec.id] = r[k]; store.set(k, m); } };
-  const ok = chartsSave(list => { const i = rec.name ? list.findIndex(c => c.name === rec.name) : -1; same = i >= 0; if (same) { rec.id = list[i].id; list[i] = rec; } else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
-  if (partner && rec.id !== CUR.id) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
+  const own = () => { for (const k of ['devmap', 'chakramap', 'bzsex']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[rec.id] = r[k]; store.set(k, m); } };
+  const ok = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
+  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  if (ok && !r.form) S.msg = (same ? 'Replaced the chart named "' : 'Imported "') + name + '".' + oldPublic;
+  if (ok) S.msg = (gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic);
 }
 function importText(text, asPartner) {
   if (String(text).length > 1024 * 1024) { S.msg = 'Import failed: the text is larger than 1 MB, so it is not an Orrery chart file.'; return false; }
@@ -10339,6 +10342,10 @@ function pasteHTML() {
 function delAskHTML() {
   return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
 }
+function nameAskHTML() {
+  const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
+  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart is already named "${esc(a.rec.name)}".</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button></div></div>`;
+}
 let SAVE_SAID = '';
 function saveFailHTML() {
   const n = PENDING.length, p = PENDING[n - 1], said = n + '/' + !!store.lost, alert = said !== SAVE_SAID;
@@ -10373,6 +10380,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
   if (menuOpen()) { ev.preventDefault(); setMenu(false, true); }
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
+  else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-both'); render(); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -10384,7 +10392,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;
@@ -10501,7 +10509,7 @@ function submitForm(form) {
   const r = readForm(form);
   if (r.error) { S.form = Object.assign(S.form || {}, formValues(form), { err: r.error }); return false; }
   const rec = r.rec, id = S.form && S.form.id;
-  if (!id) { chartIn({ rec, form: true }); return true; }
+  if (!id) { S.form = Object.assign(S.form || {}, formValues(form), { err: '' }); chartIn({ rec, form: S.form }); return true; } // the form keeps what was typed while nameAskHTML asks
   rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
   savedMsg(chartsSave(chartEdit(id, c => { const n = c.notes; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; }, mine), 'chart', rec.name), '');
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
@@ -10683,6 +10691,7 @@ function actOn(act) {
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
   else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; }), 'chart', CUR.name); REFOCUS = '#menubtn'; }
+  else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
   else if (act === 'save-again') { // a refused setting is tried with one of the three keys, written back as it is
     const lost = store.lost; store.lost = false; SAVE_SAID = ''; REFOCUS = '#saveagain';
     if (chartsSave() && store.set('devmap', store.get('devmap', {})) && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; } else if (lost) store.lost = true;
@@ -10706,7 +10715,7 @@ function readFileTextFallback(file) {
 }
 async function readChartFile(file, inputEl) {
   if (!file) return;
-  const shown = () => { render(); const m = document.querySelector('.savefail,.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
+  const shown = () => { render(); const m = document.querySelector('.nameask,.savefail,.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
   try {
     if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; shown(); return; }
     let text;

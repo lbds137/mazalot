@@ -361,18 +361,23 @@ function chartToFile(rec, forcePublic) {
 // clockOk: the reader has seen which moment the page takes for this birth (clockNoteHTML)
 // Puts a new chart into the list and opens it. r.rec is the chart, from the birth form (r.form) or from a file, which can bring the
 // chart's own settings (r.devmap, r.chakramap). It says "Imported" only when everything was written.
+// A saved chart with the same name is never replaced unasked: the chart waits in S.nameAsk for nameAskHTML's answer, r.pick ('both' or
+// 'replace'). A replacement is a new chart in the old one's place: it takes nothing over, and the old chart's notes and settings go.
 function chartIn(r) {
-  const rec = r.rec, name = rec.name || 'Unnamed', partner = r.asPartner && CUR; let same = false;
-  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = null; S.pasteOpen = false; S.msg = '';
+  const rec = r.rec, name = rec.name || 'Unnamed', old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
+  S.msg = ''; if (!r.form) S.pasteOpen = false;
+  if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
+  const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
   if (!partner) CUR = null;
-  const own = () => { for (const k of ['devmap', 'chakramap']) if (r[k] && Object.keys(r[k]).length) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}; m[rec.id] = r[k]; store.set(k, m); } };
-  const ok = chartsSave(list => { const i = rec.name ? list.findIndex(c => c.name === rec.name) : -1; same = i >= 0; if (same) { rec.id = list[i].id; list[i] = rec; } else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
-  if (partner && rec.id !== CUR.id) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
+  const own = () => { for (const k of ['devmap', 'chakramap', 'bzsex']) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}, mine = r[k] && Object.keys(r[k]).length; if (!mine && !(gone && m[gone])) continue; if (gone) delete m[gone]; if (mine) m[rec.id] = r[k]; store.set(k, m); } };
+  const ok = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
+  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  if (ok && !r.form) S.msg = (same ? 'Replaced the chart named "' : 'Imported "') + name + '".' + oldPublic;
+  if (ok) S.msg = (gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic);
 }
 function importText(text, asPartner) {
   if (String(text).length > 1024 * 1024) { S.msg = 'Import failed: the text is larger than 1 MB, so it is not an Orrery chart file.'; return false; }
