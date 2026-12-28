@@ -46,8 +46,9 @@ class ChartError(ValueError):
 
 
 # Swiss Ephemeris names its data directory in its own error text, so none of that text is public.
-EPHE_PUBLIC = ("Swiss Ephemeris could not answer: the date is outside the range of the data "
-               "files (about 1800 to 2399, shorter for some bodies), or a data file is missing.")
+EPHE_PUBLIC = ("Swiss Ephemeris could not answer this request. Most often the date is outside the "
+               "range of the data files (about 1800 to 2399, shorter for some bodies), or a data "
+               "file is missing.")
 
 
 class CircumpolarError(ChartError):
@@ -907,8 +908,10 @@ def _eclipse_type(ret, table) -> str:
 
 
 # The solar eclipses of 1800 to 2200 where NASA's catalogue (eclipse.gsfc.nasa.gov/SEcat5/) names another
-# type than Swiss Ephemeris, by the UT date of the maximum. These are marginal cases between annular,
-# total and hybrid ("annular-total"), and the orrery page prints NASA's.
+# type than Swiss Ephemeris. These are marginal cases between annular, total and hybrid
+# ("annular-total"), and the orrery page prints NASA's. The keys are Swiss Ephemeris's UT date of the
+# maximum, which can differ from the date NASA prints for an eclipse near 0h; tests/test_eclipses.py
+# compares every eclipse with the catalogue.
 _NASA_SOLAR_TYPES = {
     **dict.fromkeys(((1822, 2, 21), (1840, 3, 4), (1858, 3, 15), (1876, 3, 25), (1927, 1, 3),
                      (1948, 5, 9), (2146, 3, 12), (2191, 4, 23)), "annular"),
@@ -943,12 +946,12 @@ def _matched_local(jd_max, geo, loc_fn, what) -> Optional[tuple]:
     criterion is the search's own, not recomputed here. The return flag comes back
     whole for the caller to decode: its type bits name the eclipse type here
     (_eclipse_type), and _solar_local reads which contacts are visible from it; the
-    time match, not the flag, decides whether the eclipse is visible at all. The
-    forward search can outrun the ephemeris files'
-    covered range when an eclipse is
-    not observable nearby, raising ChartError there — kept loud on purpose, so a real
-    failure never reads as "not observable" — and each unobservable event costs one
-    search to the next observable one, up to years."""
+    time match, not the flag, decides whether the eclipse is visible at all. Each
+    unobservable event costs one search to the next observable one, up to years, and
+    that search can pass the end of the ephemeris files: there Swiss Ephemeris falls
+    back to Moshier without raising. The time match still returns None for such a
+    later eclipse, and an event from eclipses() lies inside the files, whose window
+    ends it asks for as positions first."""
     ret, tret, attr = _swe(what, loc_fn, jd_max - 0.5, geo, swe.FLG_SWIEPH)
     if abs(tret[0] - jd_max) > 0.4:
         return None
@@ -1014,8 +1017,8 @@ def eclipse_edge(ev) -> str:
 
 def eclipse_local(ev, geo) -> Optional[EclipseLocal]:
     """The local view of the eclipse event `ev` (an Eclipse from eclipses()) from `geo`,
-    dispatching on ev.kind; the same Optional[EclipseLocal]/loud-range-end contract the
-    geo= path has."""
+    dispatching on ev.kind; the same Optional[EclipseLocal] contract the geo= path
+    has."""
     if ev.kind == "solar":
         return _solar_local(ev.jd, geo)
     if ev.kind == "lunar":
@@ -1039,7 +1042,8 @@ def eclipses(jd0, days, geo=None) -> list:
     above-the-horizon at maximum, so trust it rather than an altitude recomputation.
     The window rules of check_scan_window apply. A window reaching past the ephemeris
     files raises ChartError: the eclipse searches themselves fall back to Moshier without
-    saying so, so both ends are asked for as positions first."""
+    saying so, so both ends are asked for as positions first. Only the two ends are
+    asked for, so this assumes the data files have no gap inside the window."""
     check_scan_window(days)
     end = jd0 + days
     for edge in (jd0, end):

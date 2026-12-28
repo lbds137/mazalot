@@ -316,7 +316,7 @@ def local_view(ev, geo):
     try:
         alt = E.altitude(ev.jd, body, geo)
     except E.ChartError:
-        alt = None  # any doubt runs the full search; its loud range-end raise stands
+        alt = None  # any doubt runs the full search
     if alt is not None and alt < _LOCAL_MIN_ALT:
         return None
     return E.eclipse_local(ev, geo)

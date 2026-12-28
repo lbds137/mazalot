@@ -352,7 +352,9 @@ def assert_refused_without_path(response):
     assert message_of(response) == E.EPHE_PUBLIC
     for part in Path(E.EPHE_PATH).parts:
         if part != "/":
-            assert part not in json.dumps(response), part
+            assert part not in message_of(response), part
+    # parts such as "share" or "data" may occur elsewhere in the envelope; the whole path may not
+    assert E.EPHE_PATH not in json.dumps(response)
 
 
 def swiss_error(*_args):

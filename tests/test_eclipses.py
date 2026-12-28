@@ -48,19 +48,22 @@ def test_types_match_nasa_from_1800_to_2200():
                  for kind, key in (("solar", "sol"), ("lunar", "lun"))
                  for year, rows in nasa[key].items() for row in rows.split()}
     start, end = E.julday((1800, 2, 1, 0)), E.julday((2201, 1, 1, 0))
-    seen, wrong = 0, []
+    listed = {(kind, d) for kind, d in catalogue if start <= E.julday((*d, 12)) < end}
+    seen, wrong = set(), []
     while start < end:
         span = min(3650, end - start)
         for e in E.eclipses(start, span):
             # their clock and ours differ by up to minutes, so a maximum near 0h can carry the day before
             dates = [tuple(map(int, E.date_of(jd).split("-"))) for jd in (e.jd, e.jd - 0.25)]
-            want = next((catalogue[e.kind, d] for d in dates if (e.kind, d) in catalogue), None)
-            seen += 1
+            found = next(((e.kind, d) for d in dates if (e.kind, d) in catalogue), None)
+            want = catalogue.get(found)
+            seen.add(found)
             if e.type != want:
                 wrong.append((dates[0], e.kind, e.type, want))
         start += span
-    assert seen > 1800
+    assert len(listed) > 1800
     assert wrong == []
+    assert listed - seen == set()   # none that NASA lists is missed
 
 
 def test_no_totality_is_claimed_where_nasa_has_none():

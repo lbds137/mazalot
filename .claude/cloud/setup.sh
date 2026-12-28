@@ -91,6 +91,8 @@ for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
     echo "ephe: ok (existing $f)"
   else
     tmp="$ephe/$f.tmp.$$"
+    # --retry-all-errors needs curl 7.71 or newer; an older curl stops on the unknown
+    # option, which shows here as a failed download.
     if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$tmp" "$ephe_url/$f" --retry 6 --retry-all-errors --retry-delay 15 \
         && echo "$sha  $tmp" | sha256sum -c - >/dev/null 2>&1 && mv -fT "$tmp" "$ephe/$f"; then
       echo "ephe: fetched $f (sha256 ok)"
