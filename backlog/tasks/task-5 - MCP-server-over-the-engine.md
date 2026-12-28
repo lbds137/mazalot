@@ -4,7 +4,7 @@ title: MCP server over the engine
 status: Done
 assignee: []
 created_date: '2026-12-17T17:03:00Z'
-updated_date: '2026-12-18T02:21:02Z'
+updated_date: '2026-12-28T15:06:54Z'
 labels:
   - mcp
 dependencies:
@@ -26,11 +26,8 @@ bound it here (stop at jd_max plus a tolerance, or a cheap altitude pre-check) a
 loud raise honest.
 <!-- SECTION:DESCRIPTION:END -->
 
-## Acceptance Criteria
-<!-- AC:BEGIN -->
-<!-- AC:END -->
+## Implementation Notes
 
-## Implementation notes
 <!-- SECTION:NOTES:BEGIN -->
 UNHELD: the shared Seyag `mcp-server` skill landed — seyag PR #783, `a7b05fcf` on seyag main. Build against `plugins/seyag/skills/mcp-server/SKILL.md` + `references/python.md` so nothing needs rework; cite the skill in the task's PR. Re-read the skill if a 6-nit follow-up PR lands there while this is open.
 
@@ -41,4 +38,6 @@ Grounding from the 12-17 spec pass, standard-independent parts preserved for who
 - **PR #22 review caveat (12-17):** `sky_data` calls `swe.calc_ut` directly and bypasses position()'s Moshier-fallback check — the MCP natal tool must not present sky_data output as full-precision unless that hole is closed first (carried in TASK-18 / next-pr-lows.md, PR #22 round 1).
 
 Done 12-17 as PR #27 (d409035): `mcp_server.py` + `./mcp-server`, four tools (natal, transits, eclipses, year) over spec rev 2026-07-28, built against the seyag mcp-server skill (cited in the PR body). Engine gained public `altitude()`/`eclipse_local()` and the −60° local-view pre-check; every tool argument is validated value-free before any engine call, so no ChartError path can echo birth data (the polar-house pass-through is documented). The wrappers share a new `wrapper-common.sh`; its first cut had a real bug — a distrobox setup session inheriting the caller's stdin pipe drains it — fixed with `</dev/null` on all three setup lines. Cloud suite green: 237 passed rc=0. Omitted from v1: dashas in the natal tool — follow-up when a client asks. TASK-18's norm360 and karakamsa lines shipped in this PR.
+
+Later (PR #220, 2026-12-28): the local eclipse searches no longer raise past the ephemeris files; they fall back to Moshier without a word. The range-end raise described above is historical.
 <!-- SECTION:NOTES:END -->

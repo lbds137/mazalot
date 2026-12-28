@@ -87,7 +87,7 @@ The offline place search uses the GeoNames `cities15000` data set, licensed CC B
 
 Birth times before 1970 use the clock history of the birthplace's own country. The time zone data in browsers (seen in Chromium 160 and Firefox 162) gives Sweden the past of Germany, Norway too, Iceland that of Ivory Coast, and so on for 95 zones; `src/data/old-zones.json` holds the lost part, from the file `backzone` of the tz database. The tz project calls that file less reliable than the rest, so check an old time against a local source when an hour matters. Zones that the project dropped because it doubts the data (some towns in Canada and China) stay merged.
 
-Before standard time, each town kept the mean time of its own longitude. The zone data has only that of the city the zone is named after, so the page works it out from the longitude of the birthplace, 4 minutes a degree, up to the date in `old-zones.json` (`mean`) when the zone took a common time. Real towns changed at different dates (many had railway time earlier), so check a birth in those years against a local source.
+Before standard time, each town kept the mean time of its own longitude. The zone data has only that of the city the zone is named after, so the page works it out from the longitude of the birthplace, 4 minutes a degree, up to the date in `old-zones.json` (`mean`) when the zone took a common time. Real towns changed at different dates (many had railway time earlier), so check a birth in those years against a local source. The old link names (`CET`, `EST`, `Japan` and the like) follow the same rule: before their own such date they too are read in the mean time of the birthplace, not as the offset the name suggests.
 
 ## Building from source
 

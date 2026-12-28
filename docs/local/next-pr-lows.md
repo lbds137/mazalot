@@ -12,13 +12,12 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 Open `natal-orrery` review lows live on backlog **TASK-55**.
 
-- PR #214, backlog cards (fold in when a card is next edited): TASK-98's paths are under `natal-orrery/` (`build.mjs` is
-  not in `src/`); test the CSP from `file://` too; the asteroid tag's removal changes both READMEs and
-  `panels/asteroids.js:139`; record the saving-fix ordering as a dependency. TASK-55's almOff and v5Chips notes are terse.
 
 ## Ruled out / obsolete
 
 Historical ruled-out / obsolete records kept here for reference:
+- PR #214, backlog cards, obsolete: TASK-98 is done, and `browser/behaviour.spec.mjs` already opens the page from `file://`
+  under the fixture that fails on a policy refusal. The terse TASK-55 notes name their symbols, which is enough.
 - PR #112 review low 7, ruled out: the years the node elements cover end at a moment, not at a local midnight, so
   `pnodeOut` reading the UTC year is right to within the elements' own error.
 - PR #59 round 3, gone-target focus, obsolete: the fallback now focuses the opened card's Back or Close button before

@@ -164,7 +164,7 @@ test('the paran latitudes do not tell the birth latitude in public mode', async 
   await open(); await expect(box).toContainText('Nearest to the birth latitude first'); await expect(box.locator('th', { hasText: 'From the birth latitude' })).toHaveCount(1);
   await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload(); await open();
   await expect(box.locator('th', { hasText: 'From the birth latitude' })).toHaveCount(0); await expect(box.locator('tr.cur')).toHaveCount(0);
-  const lats = await box.locator('table').last().locator('tr td:nth-child(3)').allInnerTexts(),deg = lats.map(t => { const [, d, m, h] = /(\d+)°(\d+)′ ([NS])/.exec(t); return (+d + m / 60) * (h === 'N' ? 1 : -1); });
+  const lats = await box.locator('table').last().locator('tr td:nth-child(3)').allInnerTexts(), deg = lats.map(t => { const [, d, m, h] = /(\d+)°(\d+)′ ([NS])/.exec(t); return (+d + m / 60) * (h === 'N' ? 1 : -1); });
   expect(deg.length).toBeGreaterThan(3); expect(deg).toEqual([...deg].sort((a, b) => b - a));
 });
 
@@ -261,7 +261,10 @@ test('the clock note leaves out a shift smaller than the birth time is given to'
   // 21037 seconds behind: one second more. At 87.65° west it is 21036: none.
   await savedBefore(page, [old('second', '1870-06-01', '12:00:00', 'America/Chicago', -87.654), old('none', '1870-06-01', '12:00:00', 'America/Chicago', -87.65), old('minutes', '1870-06-01', '12:00', 'America/Chicago', -87.654)]);
   await page.reload(); await expect(note).toContainText('That is 1 second later than before');
-  for (const id of ['none', 'minutes']) { await pick(id); await expect(page.locator('#chartsel')).toHaveValue(id); await expect(shown, id).toHaveCount(0); }
+  for (const id of ['none', 'minutes']) {
+    await page.locator('#chartsel').evaluate(e => { e.dataset.stale = '1'; }); await pick(id);
+    await expect(page.locator('#chartsel:not([data-stale])')).toHaveValue(id); await expect(shown, id).toHaveCount(0); // the header is drawn anew
+  }
 });
 
 test.describe('at "My location"', () => {

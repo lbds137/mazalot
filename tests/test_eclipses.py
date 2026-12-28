@@ -48,7 +48,8 @@ def test_types_match_nasa_from_1800_to_2200():
                  for kind, key in (("solar", "sol"), ("lunar", "lun"))
                  for year, rows in nasa[key].items() for row in rows.split()}
     start, end = E.julday((1800, 2, 1, 0)), E.julday((2201, 1, 1, 0))
-    listed = {(kind, d) for kind, d in catalogue if start <= E.julday((*d, 12)) < end}
+    # a day in from each end: an eclipse next to 0h there can fall outside the scan by the difference of the clocks
+    listed = {(kind, d) for kind, d in catalogue if start + 1 <= E.julday((*d, 12)) < end - 1}
     seen, wrong = set(), []
     while start < end:
         span = min(3650, end - start)
@@ -57,7 +58,8 @@ def test_types_match_nasa_from_1800_to_2200():
             dates = [tuple(map(int, E.date_of(jd).split("-"))) for jd in (e.jd, e.jd - 0.25)]
             found = next(((e.kind, d) for d in dates if (e.kind, d) in catalogue), None)
             want = catalogue.get(found)
-            seen.add(found)
+            if found:
+                seen.add(found)
             if e.type != want:
                 wrong.append((dates[0], e.kind, e.type, want))
         start += span
