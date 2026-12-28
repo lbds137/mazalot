@@ -4,7 +4,7 @@ title: 'natal-orrery layout step 4: the four places'
 status: Done
 assignee: []
 created_date: '2026-12-27T14:13:17Z'
-updated_date: '2026-12-27T23:32:43Z'
+updated_date: '2026-12-28T11:22:00Z'
 labels: []
 dependencies: []
 priority: high
@@ -56,4 +56,6 @@ Reach: any tool in three presses at most (place, heading if folded, row). Find i
 Files: src/app/04-tabs-render-events.js (the tab list), src/app/systems.js (tradition per row, Showing), src/jyotish/jyotish-tab.js (its groups become the labels), src/app/tools.js and src/app/find.js (the rows), src/panels/plain-words.js (pins).
 
 With this step the opening lines of WHERE-THINGS-GO.md ("The page is moving") change too, and the page for contributors gets a public read before it ships. Size: see TASK-72, about 63 KB was left for TASK-68 to TASK-71 (2,000,000 bytes minus 1,937,037, measured at PR #206).
+
+Lila 12-28: Recent moves to the foot of the list (PR #216), so rows do not move under the pointer; pins stay at the top.
 <!-- SECTION:NOTES:END -->

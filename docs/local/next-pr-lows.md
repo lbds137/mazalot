@@ -12,6 +12,21 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 Open `natal-orrery` review lows live on backlog **TASK-55**.
 
+- PR #225 (natal-orrery checks), optional: a shared source-cutting helper in `check/`.
+- PR #228 (natal-orrery checks): say why `check/static.js` prints the page size with 2 decimals in the check and 3 in the
+  note; rewrap the Karaka sub-period comment in `check/dashas.js`. (Its TASK-5 card reformat is the backlog CLI's: fine.)
+- PR #229 (natal-orrery saving), from its second review: "The settings of N charts" counts waiting entries, not charts;
+  comment that a waiting removal goes unmentioned while a change is pending; "Try saving again" drops the put-back
+  message when something is still refused; the banner's alert does not re-fire when only the "Keep the file" sentence
+  appears; share the form field list between `formValues` and `blankForm` and comment the checkbox change in `typing()`;
+  assert the hand-change sentence in the "an import says so" test.
+- PR #222 (True Chitra, draft): fold in at its rebase — Sun,chitra limit 2″ in `check/sidereal.js`; say in the card that
+  the leftover 0.2″ is likely light deflection (unverified). Not doing: a cache for BaryState (no profile shows a cost),
+  and a CI check of the 0.210″ ayanamsa-only figure (the Sun,chitra row covers the fix).
+- PR #223 (periods panels, draft; fold at its rebase): no test for Firdaria's lone "No firdar covers the selected date";
+  `muted` boxes vs Hyleg's `v5Need` note in Western periods; lone box titles repeat the full boxes' literals; nested
+  ternary on the Yogini line in `timingPane`.
+
 ## Ruled out / obsolete
 
 Historical ruled-out / obsolete records kept here for reference:
