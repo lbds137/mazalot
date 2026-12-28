@@ -747,11 +747,18 @@ test('the paths of the Tree of Life are lit by aspects at first, and by signs in
   const rows = () => page.locator('#treepaths tbody tr').evaluateAll(l => l.map(e => [0, 1, 4].map(i => e.cells[i].textContent)));
   const spots = await pane.locator('table').first().locator('tbody tr').evaluateAll(l => l.map(e => [e.cells[2].textContent, e.cells[3].textContent]));
   const signs = { Heh: 'Aries', Vav: 'Taurus', Zayin: 'Gemini', Cheth: 'Cancer', Teth: 'Leo', Yod: 'Virgo', Lamed: 'Libra', Nun: 'Scorpio', Samekh: 'Sagittarius', Ayin: 'Capricorn', Tzaddi: 'Aquarius', Qoph: 'Pisces' };
-  const some = { golden: { Daleth: 'Chokmah – Binah', Samekh: 'Tiphareth – Yesod', Tav: 'Yesod – Malkuth' }, lurianic: { Shin: 'Chokmah – Binah', Samekh: 'Chokmah – Tiphareth', Teth: 'Tiphareth – Hod', Zayin: 'Chokmah – Geburah', Tav: 'Yesod – Malkuth' }, gaon: { Shin: 'Chokmah – Binah', Teth: 'Chesed – Tiphareth', Lamed: 'Chesed – Yesod', Yod: 'Geburah – Tiphareth', Samekh: 'Netzach – Yesod', Tav: 'Yesod – Malkuth' } };
+  // All 22 paths of each layout in the letters' order, by the numbers of the spheres (1 Kether to 10 Malkuth). Golden Dawn: Liber 777.
+  // Lurianic: Kaplan's Sefer Yetzirah, figure 4, and the Work of the Chariot's drawing. Vilna Gaon: Kaplan, figure 5.
+  const spheres = ['Kether', 'Chokmah', 'Binah', 'Chesed', 'Geburah', 'Tiphareth', 'Netzach', 'Hod', 'Yesod', 'Malkuth'];
+  const all = {
+    golden: '1-2 1-3 1-6 2-3 2-6 2-4 3-6 3-5 4-5 4-6 4-7 5-6 5-8 6-7 6-9 6-8 7-8 7-9 7-10 8-9 8-10 9-10',
+    lurianic: '4-5 2-4 3-5 1-6 1-2 1-3 2-5 4-6 6-8 6-7 4-7 8-9 7-8 7-9 2-6 3-6 5-8 5-6 3-4 6-9 2-3 9-10',
+    gaon: '4-5 1-6 2-4 3-5 1-2 1-3 2-6 3-6 4-6 5-6 4-7 4-9 7-8 5-9 7-9 8-9 5-8 7-10 8-10 6-9 2-3 9-10'
+  };
   for (const layout of ['golden', 'gaon', 'lurianic']) {
     await press('treeLayout:' + layout); await press('treeLight:sign'); const got = await rows();
     expect(new Set(got.map(x => x[0])).size, layout).toBe(22); expect(new Set(got.map(x => x[1])).size, layout).toBe(22);
-    for (const [l, path] of Object.entries(some[layout])) expect(got.find(x => x[0].endsWith(' ' + l))[1], `${layout} ${l}`).toBe(path);
+    expect(got.map(x => x[1]), layout).toEqual(all[layout].split(' ').map(p => p.split('-').map(n => spheres[n - 1]).join(' – ')));
     for (const [ch, , by] of got) { const sg = signs[ch.split(' ')[1]], held = sg ? spots.filter(x => x[1].includes(sg.slice(0, 3))).length : 0; expect(!!by, `${layout} ${ch}: ${by}`).toBe(held > 0); }
     await expect(road).toContainText(`${got.filter(x => x[2]).length} of the 22 paths`);
     // both counts a path that either of the two lights
@@ -760,6 +767,38 @@ test('the paths of the Tree of Life are lit by aspects at first, and by signs in
     await expect(pane.locator('text.treeletter')).toHaveCount(22); expect(await faults(page), layout).toEqual([]);
   }
   await page.reload(); await expect(page.locator('[data-tmset="treeLayout:lurianic"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the Tree of Life says what a layout or a chart cannot light, marks a path lit by sign without colour, and keeps its table open', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click();
+  const press = v => page.locator(`[data-tmset="${v}"]`).click(), pane = page.locator('.pane'), road = page.locator('#treeroad'), double = pane.locator('svg[role=img] line.treesign');
+  const outer = async on => { const b = pane.locator('[data-ytog=outer]'); if ((await b.getAttribute('aria-pressed') === 'true') !== on) await b.click(); };
+  await outer(true); await page.locator('#treepaths summary').click();
+  // the sign-lit paths are the ones drawn double, and the table stays open through every choice
+  const signLit = () => page.locator('#treepaths tbody tr').evaluateAll(l => l.filter(e => / in (Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)/.test(e.cells[4].textContent)).length);
+  await expect(double).toHaveCount(0);
+  for (const light of ['sign', 'both']) { await press('treeLight:' + light); await expect(page.locator('#treepaths')).toHaveAttribute('open', ''); const n = await signLit(); expect(n).toBeGreaterThan(0); await expect(double).toHaveCount(n); await expect(pane.locator('[aria-label="Key to the lines"]')).toContainText('double line'); }
+  await expect(road).not.toContainText(/never|cannot/);
+  await press('treeLight:sign'); await press('treeLayout:lurianic'); await expect(road).toContainText("In this layout Malkuth's only path is Tav, which has no sign, so signs alone never light it.");
+  await press('treeNames:hebrew'); await expect(road).toContainText("Malkhut's only path is Tav"); await press('treeNames:common');
+  await press('treeLayout:golden'); await expect(road).toContainText("In this layout Kether's paths are Aleph, Beth and Gimel, none with a sign, so signs alone never light a path to it."); await expect(road).not.toContainText("Malkuth's only path");
+  await press('treeLayout:gaon'); await expect(road).not.toContainText(/never|cannot/);
+  await press('treeLayout:golden'); await press('treeLight:aspect'); await expect(road).not.toContainText(/never|cannot/);
+  await outer(false); await expect(road).toContainText('Nothing stands in Kether while the outer planets are left out, so aspects cannot light a path to it.');
+  // without a birth time nothing stands in Malkuth, and a noon Moon at the edge of a sign may be in the next one
+  const day = d => importChart(page, madeUp('Made-up untimed ' + d, { date: d, time: null, tz: 'UTC', lat: 40, lng: 20 })), tree = async () => { await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click(); };
+  await day('1985-06-06'); await tree(); await expect(road).toContainText('Nothing stands in Malkuth without a birth time, so aspects cannot light a path out of it.'); await expect(road).not.toContainText("Moon's sign");
+  await press('treeLight:sign'); await expect(road).toContainText("Without a birth time the Moon's sign is not certain: at noon it is near the edge of Aquarius."); await expect(road).not.toContainText('Nothing stands');
+  await day('1985-06-05'); await tree(); await expect(road).toBeVisible(); await expect(road).not.toContainText("Moon's sign");
+});
+
+test('the letters on the Tree of Life stand clear of the Hebrew names, and the note names what they were checked against', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click();
+  const press = v => page.locator(`[data-tmset="${v}"]`).click(), pane = page.locator('.pane');
+  await press('treeNames:hebrew'); await page.locator('#treeletters').click();
+  for (const tree of ['seph', 'qliph']) for (const layout of ['golden', 'lurianic', 'gaon']) { await press('tree:' + tree); await press('treeLayout:' + layout); await expect(pane.locator('text.treeletter')).toHaveCount(22); expect(await faults(page), `${tree} ${layout}`).toEqual([]); }
+  const note = pane.locator('.jyguess'); await expect(note).toContainText('figure 4 (page 29)'); await expect(note).toContainText('figure 5 (page 30)'); await expect(note).toContainText('Signs light about as many paths as aspects do.');
+  await expect(note).not.toContainText(/far more|not checked|J\. Smith/);
 });
 
 test('the ayanamsa and the house system are named wherever the page states them', async ({ page }) => {

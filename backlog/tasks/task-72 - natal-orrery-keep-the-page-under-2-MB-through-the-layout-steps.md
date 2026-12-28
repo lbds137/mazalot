@@ -1,10 +1,10 @@
 ---
 id: TASK-72
 title: 'natal-orrery: keep the page under 2 MB through the layout steps'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-27T15:07:32Z'
-updated_date: '2026-12-28T02:25:06Z'
+updated_date: '2026-12-28T03:14:05Z'
 labels: []
 dependencies: []
 priority: medium
@@ -20,7 +20,7 @@ ordinal: 72000
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The size of each large part of the page is listed
-- [ ] #2 TASK-67 to TASK-71 fit under the limit, or the owner has decided on another one
+- [x] #2 TASK-67 to TASK-71 fit under the limit, or the owner has decided on another one
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -53,4 +53,8 @@ If more room is needed (approximate, not built): indentation 22 KB, trailing `//
 After TASK-69: natal-orrery/dist/Natal_Orrery.html is 1,967,606 bytes (from 1,959,481).
 
 2026-12-27: main after TASK-69 is 1,977,075 bytes; TASK-96 (almanac fixes) makes it 1,978,050. PR #212, open, adds 9,047 on its own base.
+
+2026-12-27, relayed by the Deck session from the owner (22:00 EST): 'if we need to exceed 2 megabytes, it's not the end of the world. That's my personal opinion, at least.' How to apply (the Deck session's reading): 2 MB stays the aim; no fix or planned feature is cut, and no readable code is squeezed, only to stay under it. When a change really does not fit, ask the owner for the new number and tell the contributor why in that PR. main is 1,987,100 bytes (about 942,000 with gzip -9). The check in check/static.js is unchanged until then.
+
+2026-12-27: the owner set the limit to 3 MB (22:08 EST, relayed by the Deck session), which replaces the note above. Keep the page as lean as is comfortable; ask for a new number when the limit starts to get in the way of the work. check/static.js and the README say 3 MB from the TASK-97 follow-up; main was then 1,987,100 bytes, and 1,989,116 with that change.
 <!-- SECTION:NOTES:END -->

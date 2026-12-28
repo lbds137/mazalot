@@ -12,6 +12,10 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 Open `natal-orrery` review lows live on backlog **TASK-55**.
 
+- PR #214, backlog cards (fold in when a card is next edited): TASK-98's paths are under `natal-orrery/` (`build.mjs` is
+  not in `src/`); test the CSP from `file://` too; the asteroid tag's removal changes both READMEs and
+  `panels/asteroids.js:139`; record the saving-fix ordering as a dependency. TASK-55's almOff and v5Chips notes are terse.
+
 ## Ruled out / obsolete
 
 Historical ruled-out / obsolete records kept here for reference:

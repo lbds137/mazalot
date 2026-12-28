@@ -10,6 +10,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
 - The Alfonsine stars and constellations and the manazil tables open on the rows of your chart, with a filter and a way to see all.
 - Tree of Life: paths can be lit by signs as well as by aspects (a planet of the tree in the sign of the path's letter), and the letters can stand in the Golden Dawn layout, the Lurianic one or the Vilna Gaon's, which also moves some spheres. A new part says in words which spheres the lit paths join and how far they lead up from Malkuth, and a table lists the 22 paths with their letters. The tree starts as before, lit by aspects.
+- Tree of Life: a path lit by sign is drawn as a double line, so it can be told without its colour. The page says when nothing could light a path out of Malkuth or into Kether as things are set, and when the Moon's sign is not certain for want of a birth time. The letters of the two Jewish layouts are checked against the diagrams in Aryeh Kaplan's book. The table of paths stays open while you change choices, and no letter covers a Hebrew name.
 
 - Each Method note is now one line, "Method and sources", that opens with a tap and names the kinds of source it rests on. Long notes are split into short paragraphs under small headings, and a few other long blocks into shorter paragraphs or lists. The wording is unchanged.
 

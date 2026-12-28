@@ -100,7 +100,7 @@ node build.mjs path/to/out.html
 
 No frameworks and no dependencies: Node 18 or later is enough. The output is byte-for-byte the file in `dist/`.
 
-The page stays under 2 MB, and `check/static.js` fails if it grows past that. To keep it there the build leaves out whole-line `//` comments, the town list and the other tables of `src/data/` are packed, and the second (accented) file of each font holds only Latin Extended-A, combining marks and the letters the page and its town names use; another letter falls back to a system font.
+The page stays under 3 MB, and `check/static.js` fails if it grows past that. The aim is still a lean page; when the limit starts to get in the way of the work, ask the owner for a new number rather than squeezing the code. To keep it small the build leaves out whole-line `//` comments, the town list and the other tables of `src/data/` are packed, and the second (accented) file of each font holds only Latin Extended-A, combining marks and the letters the page and its town names use; another letter falls back to a system font.
 
 Edit the tables in their own `.js` files. When one has changed, the build packs them all again into `src/data/tables.b64`; commit that file with the page. After a merge conflict in it, take either side and build. To add a table, name its file and the table in `build.mjs`, and the table in `src/index.html`. Comments in these files do not reach the page, so a credit the page must show goes elsewhere.
 
