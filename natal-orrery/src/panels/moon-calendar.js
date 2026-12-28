@@ -32,7 +32,7 @@ function moonCalendarBox() {
   let h = `<div class="subnav" role="group" aria-label="Month"><button type="button" class="chip" id="mcprev" data-v5="mcOff:${V5.mcOff - 1}">Earlier month</button><button type="button" class="chip" id="mcnow" data-v5="mcOff:0">This month</button><button type="button" class="chip" id="mcnext" data-v5="mcOff:${V5.mcOff + 1}">Later month</button></div><h4>${mon} ${Y}</h4>`;
   h += grid;
   h += '<p class="tiny">Press a day to move the date there; the planetary hours, the muhurta table and everything else that follows the date go with it. The glyph beside each number is the day\'s ruler. The percentage is how much of the Moon is lit at noon.</p>';
-  h += GUESS_S('mooncal', 'Sign (tropical), nakshatra (sidereal) and tithi are those of local noon. Void of course runs from the Moon\'s last exact conjunction, sextile, square, trine or opposition to the Sun, Mercury, Venus, Mars, Jupiter or Saturn until she enters the next sign; modern lists that add Uranus, Neptune and Pluto give shorter times. Times are found to about a minute or two.');
+  h += GUESS_S('mooncal', 'Sign (tropical), nakshatra (sidereal) and tithi are those of local noon. ¶Void of course¶Void of course runs from the Moon\'s last exact conjunction, sextile, square, trine or opposition to the Sun, Mercury, Venus, Mars, Jupiter or Saturn until she enters the next sign; modern lists that add Uranus, Neptune and Pluto give shorter times. Times are found to about a minute or two.');
   return box('A month of the Moon', h);
 }
 const SB_DAYN = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];

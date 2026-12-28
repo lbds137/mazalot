@@ -82,7 +82,7 @@ function chakraPane() {
     }));
     h += `<p class="tiny">The map is saved for this chart in this browser. It goes into Export Full only, never Export Public.</p>`;
   }
-  h += GUESS_S('chakra', 'Petal counts, letters, bijas, elements, deities and Shaktis follow the Ṣaṭ-cakra-nirūpaṇa as Avalon gives it; the Sahasrara Shakti (Yakini) follows the Lalita Sahasranama. The planet layer is a modern pairing (Saturn to Muladhara, Jupiter to Svadhisthana, Mars to Manipura, Venus to Anahata, Mercury to Vishuddha, the Sun and Moon to Ajna); the mean Black Moon starts at Muladhara, and every point can be moved. The letter layer takes the avakahada syllable of the Moon\'s pada and the Lagna\'s pada, and lights the petal that carries its first letter.');
+  h += GUESS_S('chakra', 'Petal counts, letters, bijas, elements, deities and Shaktis follow the Ṣaṭ-cakra-nirūpaṇa as Avalon gives it; the Sahasrara Shakti (Yakini) follows the Lalita Sahasranama. ¶Planet layer¶The planet layer is a modern pairing (Saturn to Muladhara, Jupiter to Svadhisthana, Mars to Manipura, Venus to Anahata, Mercury to Vishuddha, the Sun and Moon to Ajna); the mean Black Moon starts at Muladhara, and every point can be moved. ¶Letter layer¶The letter layer takes the avakahada syllable of the Moon\'s pada and the Lagna\'s pada, and lights the petal that carries its first letter.');
   return box('Chakras (Shakta reading)', h);
 }
 document.addEventListener('change', ev => {

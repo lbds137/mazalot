@@ -10,6 +10,6 @@ function vimDeepHTML(md, ad, pd, now) {
   let h = `<p class="lead">${cs ? `Sookshma <strong>${cs.lord}</strong> until ${fdt(cs.end)}` : ''}${cp ? `, prana <strong>${cp.lord}</strong> until ${fdt(cp.end)}` : ''}.</p>`;
   h += `<h4>Sookshma dashas of ${md.lord}–${ad.lord}–${pd.lord}</h4>` + table(['Sookshma', 'From', 'To', 'Length'], sd.map(x => tr([x.lord, fdt(x.start), fdt(x.end), span(x)], x === cs ? 'class="cur"' : '')));
   if (cs) h += `<h4>Prana dashas of …–${pd.lord}–${cs.lord}</h4>` + table(['Prana', 'From', 'To', 'Length'], pr.map(x => tr([x.lord, fdt(x.start), fdt(x.end), span(x)], x === cp ? 'class="cur"' : '')));
-  h += GUESS_S('vimdeep', 'Each level divides the one above into nine, starting from that period\'s own lord, in proportion to the Vimshottari years (Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, of 120). Years of 365.2422 days, as in the levels above. At these depths a few minutes\' error in the birth time moves the boundaries by hours.');
+  h += GUESS_S('vimdeep', 'Each level divides the one above into nine, starting from that period\'s own lord, in proportion to the Vimshottari years (Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, of 120). ¶Years and accuracy¶Years of 365.2422 days, as in the levels above. At these depths a few minutes\' error in the birth time moves the boundaries by hours.');
   return h;
 }

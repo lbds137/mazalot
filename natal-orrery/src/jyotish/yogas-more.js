@@ -60,7 +60,7 @@ function doshaPane() {
   const L = doshaList(), W = { formed: ['present', 's'], cancelled: ['present, with an exception', 'm'], absent: ['not present', ''] };
   let h = `<p class="lead">A dosha is a strain the tradition watches for. Almost every one has exceptions that lift it, so each rule is shown with the reason and with any exception this chart meets.</p>`;
   h += table(['Dosha', 'Rule', 'In this chart', 'Exception met'], L.map(r => tr([`<strong>${esc(r.name)}</strong>${r.where ? ` <span class="tiny">${esc(r.where)}</span>` : ''}<br>${r.who.map(id => `<span class="tiny">${esc(nm(id).replace(/ \(.*/, ''))}</span>${lensTag(id)}`).join(', ')}<br>${tag(...W[r.st])}`, `<span class="tiny">${esc(r.rule)}</span>`, esc(r.why), r.ex.length ? esc(r.ex.join('; ')) + '.' : '<span class="muted">—</span>'])));
-  h += GUESS_S('doshas', 'Whole signs, sidereal (Lahiri); aspects by sign. Kuja is counted from the lagna, the Moon and Venus on separate rows, because authors differ on which to use. Only the commonest exceptions are tested: Mars in its own or exaltation sign, and Jupiter with or aspecting the graha concerned. Regional lists hold many more, so a row without an exception here may still have one.');
+  h += GUESS_S('doshas', 'Whole signs, sidereal (Lahiri); aspects by sign. Kuja is counted from the lagna, the Moon and Venus on separate rows, because authors differ on which to use. ¶Exceptions¶Only the commonest exceptions are tested: Mars in its own or exaltation sign, and Jupiter with or aspecting the graha concerned. Regional lists hold many more, so a row without an exception here may still have one.');
   return box('Doshas', h);
 }
 JY_SUBS.push(['doshas', 'Doshas']); JY_EXTRA.doshas = doshaPane;

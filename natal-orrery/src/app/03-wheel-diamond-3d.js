@@ -339,7 +339,7 @@ function starsPaneBox(L) {
     `<strong>The animals:</strong> ${yon.join('; ')}.`,
     `<strong>The Moon's mansion:</strong> ${mm + 1}, ${MANSIONS[mm]}, ${MANS_INFO[mm][0]}.`,
     `<strong>Behenian stars on the chart:</strong> ${STAR_HITS.map(h => `${h[0]} with ${h[2].map(x => nm(x[0]) + ' (' + orbFmt(x[1]) + ')').join(', ')}`).join('; ') || 'none'}.`,
-    `<strong>Alfonsine catalog hits (≤ 1.5°):</strong> ${ALF_HITS.length ? ALF_HITS.map(h => `<a href="#" data-ring="alf:${h.st.idx}">${esc(h.st.n)}</a> (${esc(ALF_CONST[h.st.c][0])}) with ${h.hits.map(x => esc(nm(x[0])) + ' ' + orbFmt(x[1])).join(', ')}`).join('; ') : 'none'}.`
+    `<strong>Alfonsine catalog hits (≤ 1.5°):</strong> ${ALF_HITS.length ? `<ul>${ALF_HITS.map(h => `<li><a href="#" data-ring="alf:${h.st.idx}">${esc(h.st.n)}</a> (${esc(ALF_CONST[h.st.c][0])}) with ${h.hits.map(x => esc(nm(x[0])) + ' ' + orbFmt(x[1])).join(', ')}</li>`).join('')}</ul>` : 'none.'}`
   ]);
   h += `<p class="small"><button type="button" class="chip ${S.alfonsine ? 'on' : ''}" data-act="toggle-alf">${S.alfonsine ? 'Alfonsine ring on' : 'Show Alfonsine stars & constellations on wheel'}</button> <button type="button" class="chip" data-tab="alfonsine">Open Alfonsine catalog (${ALF_STARS.length} stars · 48 constellations)</button></p>`;
   return h;

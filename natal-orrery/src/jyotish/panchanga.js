@@ -49,7 +49,7 @@ function panchangaPane() {
   h += `</tbody></table></div>`;
   if (S.redact) h += `<p class="tiny">${SUN_HIDDEN}</p>`;
   else if (P.sr.rise) h += `<p class="tiny">Sunrise ${when(P.sr.rise)}${P.sr.set ? ', sunset ' + when(P.sr.set) : ''}${P.sr.next ? ', next sunrise ' + when(P.sr.next) : ''}.</p>`;
-  h += GUESS_S('panchanga', 'True (drik) positions from the Astronomy Engine, sidereal by Lahiri. Tithi and karana from the Moon\'s elongation from the Sun; nakshatra from the sidereal Moon; yoga from the sum of the sidereal Sun and Moon. The weekday changes at local sunrise (upper limb, with refraction), not at midnight. Start and end times are found by search, to the minute. The Nitya follows the tithi as elsewhere in this page: Kameshvari to Chitra through the bright half, back from Chitra to Kameshvari through the dark half, with Lalita as the sixteenth.');
+  h += GUESS_S('panchanga', 'True (drik) positions from the Astronomy Engine, sidereal by Lahiri. Tithi and karana from the Moon\'s elongation from the Sun; nakshatra from the sidereal Moon; yoga from the sum of the sidereal Sun and Moon. ¶Times and Nitya¶The weekday changes at local sunrise (upper limb, with refraction), not at midnight. Start and end times are found by search, to the minute. The Nitya follows the tithi as elsewhere in this page: Kameshvari to Chitra through the bright half, back from Chitra to Kameshvari through the dark half, with Lalita as the sixteenth.');
   return box('Panchanga', h);
 }
 JY_SUBS.push(['panchanga', 'Panchanga']); JY_EXTRA.panchanga = panchangaPane;

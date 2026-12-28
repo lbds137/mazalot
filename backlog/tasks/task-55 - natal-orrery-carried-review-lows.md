@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-27T23:32:41Z'
+updated_date: '2026-12-28T00:34:05Z'
 labels:
   - review-lows
   - natal-orrery
@@ -72,4 +72,6 @@ Low notes from the review of PR #184 (1.18.0): (1) check/dashas.js: work one Kar
 (10) Tests that are missing: unpinning, the limit of four recent tools shown and twelve kept, a layer pin scrolling to the wheel on a phone.
 
 2026-12-27 EST, the PR #206 lows, taken with TASK-68: 1, 3, 4, 5, 7, 8, 9, 10 done. 2: findIndex() 0.56 ms of a 7.8 ms render (220 entries, desktop, not measured during a slider drag), no kept index needed. 6: no duplicate ids in the index; the bare timing: entries are the only ones that open a whole group, so both sources stay.
+
+2026-12-27, low notes from the second review of PR #208, open: (1) PLACE_LISTS (src/app/places.js) has no row for synastry#Soul, Karaka, synastry#Exact Cross-Aspects, positions#True or mean node, positions#Zodiac and houses, and no test compares the # part; (2) jyotish:sbc and jyotish:kota are listed in both Chart and Timing: a comment that this is on purpose; (3) keyOr uses Object.hasOwn, the rest of the page Object.prototype.hasOwnProperty.call.
 <!-- SECTION:NOTES:END -->

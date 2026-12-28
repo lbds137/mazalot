@@ -254,7 +254,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .jyguess > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer}
 .jyguess > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .jyguess[open] > summary::before{content:'▾'; content:'▾' / ''}
-.jyguess div div{margin:0 0 8px} .jyguess .jyh{display:block}
+.jyguess div div{margin:0 0 8px} .jyguess .jyh{display:block} .jyguess .tiny div{margin-bottom:3px}
 .youhere{background:color-mix(in srgb, var(--gold) 8%, var(--panel)); border:1px solid var(--gold2); border-radius:10px; padding:8px 11px}
 .sattl{margin:8px 0} .satlane{display:flex; align-items:center; gap:8px; margin:5px 0} .satlab{flex:0 0 96px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 .satbar{position:relative; flex:1; height:22px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden} .satseg{position:absolute; top:0; bottom:0}
@@ -446,3 +446,4 @@ header.top .findbar{margin:0; width:260px}
   .places > .quarters button{flex:1; min-height:52px; border-bottom:0; border-top:3px solid transparent}
   .places > .quarters button.on{border-top-color:var(--gold)}
 }
+.dial90{list-style:none; padding:0; column-width:8em; line-height:1.9}

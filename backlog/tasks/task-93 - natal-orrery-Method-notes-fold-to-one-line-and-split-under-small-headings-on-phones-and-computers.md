@@ -3,9 +3,10 @@ id: TASK-93
 title: >-
   natal-orrery: Method notes fold to one line and split under small headings, on
   phones and computers
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T22:57:10Z'
+updated_date: '2026-12-28T00:34:05Z'
 labels: []
 dependencies: []
 priority: high
@@ -23,9 +24,15 @@ Other long blocks, to judge: pro aspects run (31 lines, a list or table reads be
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each Method note is a details/summary, closed at first, at least 44 px high, reachable by keyboard, and stays open when the page redraws
-- [ ] #2 Printing or saving the page still holds the text
-- [ ] #3 The AI reading send still removes the notes, summary line included (src/panels/ai-reading.js)
-- [ ] #4 A layout test fails when an unbroken block gets too long, with the limit taken from what is left after the change
-- [ ] #5 The page stays under 2 MB, and no wording, rule, number or source changes
+- [x] #1 Each Method note is a details/summary, closed at first, at least 44 px high, reachable by keyboard, and stays open when the page redraws
+- [x] #2 Printing or saving the page still holds the text
+- [x] #3 The AI reading send still removes the notes, summary line included (src/panels/ai-reading.js)
+- [x] #4 A layout test fails when an unbroken block gets too long, with the limit taken from what is left after the change
+- [x] #5 The page stays under 2 MB, and no wording, rule, number or source changes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27: notes fold to one closed line with their source kinds; 77 notes split under headings, proved by a source diff that ignores only the heading markers. Judged blocks: the 90-degree list is a list, the Alfonsine hits one to a line, the Valens, Manazil and AI-send paragraphs split (the AI-send one stays in sight). The ayurdaya block Deck counted is not a Method note from outside GUESS that we could find; no block there is over the limit. Limit in browser/notes.spec.mjs: 450 characters. Print handling checked by dispatching beforeprint in Chromium only; Firefox and Safari not run.
+<!-- SECTION:NOTES:END -->
