@@ -4,7 +4,7 @@ title: 'natal-orrery layout step 5: one tool per row'
 status: In Progress
 assignee: []
 created_date: '2026-12-27T14:13:18Z'
-updated_date: '2026-12-28T01:18:47Z'
+updated_date: '2026-12-28T01:26:07Z'
 labels: []
 dependencies: []
 priority: medium
@@ -21,6 +21,7 @@ A step of the approved four-place layout (Chart, Timing, Together, Library). Not
 <!-- AC:BEGIN -->
 - [x] #1 Each tool of Moon & hours and Synastry has its own row
 - [x] #2 The table of all dashas opens a dasha and leads back
+- [ ] #3 The Vimshottari table opens as the approved design says, or Lila rules it stays as it is
 <!-- AC:END -->
 
 ## Implementation Notes
