@@ -567,11 +567,10 @@ test('More dashas: the minute before sunrise is dawn, a short winter day still e
   expect(got.spring).toBe('night dawn day dusk night'); expect(got.winter).toBe('night dawn dusk night'); expect(got.shakta).toContain('Kamala'); expect(got.classical).toContain('Lakshmi');
 });
 
-test('Western and Prashna: every panel and choice draws, with and without a birth time, near the pole and before the birth', async ({ page }) => {
-  test.setTimeout(120000);
-  await openInside(page);
-  const bad = []; let seen = 0;
-  for (const [who, rec] of [['timed', ANN], ['untimed', { ...ANN, time: null }], ['polar', { ...ANN, lat: 74 }], ['polar south', { ...ANN, lat: -78 }], ['equator', { ...ANN, lat: 0 }]]) {
+// one test for each chart: all five in one test ran past its time limit when the machine was busy
+for (const [who, rec] of [['timed', ANN], ['untimed', { ...ANN, time: null }], ['polar', { ...ANN, lat: 74 }], ['polar south', { ...ANN, lat: -78 }], ['equator', { ...ANN, lat: 0 }]]) {
+  test(`Western and Prashna: every panel and choice draws, before the birth too: ${who} chart`, async ({ page }) => {
+    await openInside(page);
     await load(page, [rec, ZEB]);
     const got = await page.evaluate(() => {
       const V0 = { ...T.V5 }, out = [], L = T.layer(), now = T.S.date, look = (k, html) => { const x = html.replace(/<[^>]+>/g, ' '); out.push([k, (x.match(/NaN|undefined|Invalid|Something went wrong|null|Infinity/) || [''])[0], x.length]); };
@@ -582,10 +581,9 @@ test('Western and Prashna: every panel and choice draws, with and without a birt
       Object.assign(T.V5, V0); T.S.date = new Date(Date.UTC(1950, 1, 1)); for (const [k] of T.WX_SUBS) { T.V5.wxSub = k; look(k + ' before birth', T.westernPane(L)); }
       Object.assign(T.V5, V0); T.S.date = now; return out;
     });
-    seen += got.length; got.filter(x => x[1] || x[2] < 200).forEach(x => bad.push(who + ': ' + x.join(' ')));
-  }
-  expect(bad).toEqual([]); expect(seen).toBeGreaterThan(300);
-});
+    expect(got.filter(x => x[1] || x[2] < 200)).toEqual([]); expect(got.length).toBeGreaterThan(60);
+  });
+}
 
 test('Western: without a birth time no panel reads a house, an angle or the horizon of the birth', async ({ page }) => {
   await openInside(page); await load(page, [{ ...ANN, time: null }]);
