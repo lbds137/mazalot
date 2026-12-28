@@ -92,8 +92,10 @@ function saveFailHTML() {
     : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
   const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`)
     : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${OWED.some(o => o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : ''}`;
-  const alert = what !== SAVE_SAID; SAVE_SAID = what;
-  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone && !owed ?`<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
+  // the lines above name only what is held; a change made by hand and refused is not, so it gets its own sentence
+  const hand = (n || owed) && store.lost ? ' A setting you changed was not kept either: make that change again once there is room.' : '';
+  const alert = what + hand !== SAVE_SAID; SAVE_SAID = what + hand;
+  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}${hand}<div class="row">${CUR && !gone && !owed ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
 }
 // A chart saved before the page knew the old clocks (src/data/old-zones.json) opens at another moment than it used to. This says so, once.
 // A shift smaller than the birth time's own precision, a minute or a second, is left out.

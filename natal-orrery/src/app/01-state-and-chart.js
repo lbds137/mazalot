@@ -292,7 +292,7 @@ function chartsSave(change, kind, name, also) {
 let OWED = [];
 // Runs each entry's `also` and returns those refused again. They are not marked in store.lost, which is for settings changed by
 // hand: those are not held.
-function settle(list, owed) { const lost = store.lost; const left = owed.filter(p => !p.also(list)); store.lost = lost; return left; }
+function settle(list, owed) { const lost = store.lost; store.lost = null; const left = owed.filter(p => !p.also(list)); store.lost = lost; return left; }
 // The list just read becomes this tab's own. The open chart follows its stored record, and is worked out again when its birth data
 // are no longer the same. If another tab removed it, the first chart opens in its place, or the birth form when none is left.
 function chartsTake(list) {

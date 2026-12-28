@@ -272,6 +272,24 @@ test('"put it back" says nothing of settings lost when the chart still has them'
   await expect(page.locator('.msgbar')).toHaveText('Saved notes and sealed commentary. Another tab had removed this chart, and saving here put it back.');
 });
 
+test('an import and a removal that write a waiting put-back say so too', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second')); await pick(page, EX);
+  const waiting = async () => { await openNotes(page); await page.locator('#nt-overview').fill('A made-up note ' + Math.random()); await elsewhere(page, list => list.filter(c => c.name !== 'Example (made-up data)')); await refuse(page, /charts$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible(); await refuse(page, null); };
+  await waiting(); await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up third')));
+  await expect(page.locator('.msgbar')).toHaveText(`Imported "Made-up third". ${PUT}`);
+  await pick(page, EX); await waiting(); await pick(page, 'Made-up third'); await remove(page);
+  await expect(page.locator('.msgbar')).toHaveText(`Chart removed. ${PUT}`);
+});
+
+test('a file\'s settings still waiting when their chart is removed are written for no one', async ({ page }, ti) => {
+  once(ti); await openChart(page); await refuse(page, /chakramap$/);
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up second', { chakramap: { saturn: 3 } }))); await expect(fail(page)).toBeVisible();
+  // a change by hand refused meanwhile is named too: the line about the file does not cover it
+  await page.evaluate(() => { const s = document.createElement('select'); s.dataset.chakramap = 'saturn'; s.add(new Option('2', '2')); document.getElementById('app').appendChild(s); s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(fail(page)).toContainText('A setting you changed was not kept either'); await expect(fail(page)).toHaveAttribute('role', 'alert');
+  await remove(page); await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); expect(await chakras(page)).toEqual({});
+});
+
 test('a setting changed by hand and refused is said to be lost, not saved', async ({ page }, ti) => {
   once(ti); await openChart(page); await refuse(page, /chakramap$/);
   // the page's own change listener, reached without walking to the chakra panel
@@ -301,7 +319,7 @@ test('an edit that puts a removed chart back says so, with no stray space, and k
   await expect.poll(() => page.locator('.msgbar').textContent()).toBe('Another tab had removed this chart, and saving here put it back, without any devata, chakra or BaZi settings it had.');
 });
 
-test('"Try saving again" tries the setting that failed, and leaves a setting it cannot read alone', async ({ page }, ti) => {
+test('"Try saving again" writes the settings a file brought, and leaves a setting it cannot read alone', async ({ page }, ti) => {
   once(ti); await knownVisitor(page); await page.goto(PAGE); await refuse(page, /chakramap$/);
   await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up first', { chakramap: { saturn: 3 } }))); await expect(fail(page)).toContainText('The settings from the file for "Made-up first" were NOT saved');
   await expect(fail(page)).toContainText('Keep the file you imported');
