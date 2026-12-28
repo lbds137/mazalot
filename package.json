@@ -3,7 +3,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "backlog.md": "2.0.4"
   },
   "scripts": {
