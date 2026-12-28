@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T02:42:46Z'
+updated_date: '2026-12-28T03:33:13Z'
 labels:
   - review-lows
   - natal-orrery
@@ -94,4 +94,6 @@ From TASK-69: positions#True or mean node and positions#Zodiac and houses are '#
 From the #210 review, open: (a) almanac and Transit dates: with no birth time the Moon's noon place can still be marked 'on the birth Moon' to the arcminute; (b) the almanac's calendar file gives a tithi's beginning and not its end; (c) western/transit-dates.js: the group headings are plain cells, the almanac now uses th with scope=rowgroup. Ruled out: a month starting late where the clock skips midnight on the 1st (no event lost or doubled); moving the date keeps the almanac's offset, as the month of the Moon does.
 
 From the review of PR #213, all low: an almOff saved in years under #210 is now read as months; a calendar UID can still differ between a month and a year for an event near 00:00 UT; two same-day events with the same text could share a UID; the 6.5-hour worst case in the note was measured with Swiss Ephemeris 2.10.03 over 2020 to 2029 by a comparison script that is not in the repo; missing spaces in v5Chips, put and the almanac's tr call.
+
+PR #217 review lows (Tree of Life): treeShut's 'it' would name Malkuth if a layout had several unlit Malkuth paths (none does now); the noon-Moon sentence should name the neighbouring sign and not promise another path lights; the more/shut list comment no longer describes the Moon sentence; TREE_PATHS_OPEN is a third copy of the keep-details-open listener (app/footer.js, jyotish/jyotish-tab.js); missing space after 'mb < 3,' in check/static.js, and a soft note above 2 MB would keep the aim visible.
 <!-- SECTION:NOTES:END -->
