@@ -22,7 +22,7 @@ function muhurtaPane() {
     const mid = new Date((ph.sunset.getTime() + ph.nextSunrise.getTime()) / 2), a = muAt(mid), s0 = muMoon(ph.sunset), s1 = muMoon(ph.nextSunrise);
     const star = s0.nak.i === s1.nak.i ? a.m.nak.name : `${s0.nak.name} → ${s1.nak.name}`;
     const both = a.tara[2] === 'good' && a.chQ.startsWith('good');
-    return tr([`<button type="button" class="chip ${sel === ph ? 'on' : ''}" data-tmset="muSel:${i}">${fdate(ph.sunset, tz)}</button>`, `${ph.ruler}'s day; first night hour ${ph.hours[12].ruler}`, `${star}`, `${a.cnt} · ${a.tara[0]} (${a.tara[1]}) ${muTag(a.tara[2])}`, `${ORD(a.ch)} from the birth Moon ${muTag(a.chQ)}`, muTithi(a.ph), both ? '<span class="teal">both strengths good</span>' : ''], sel === ph ? 'class="cur"' : '');
+    return tr([`<button type="button" class="chip ${sel === ph ? 'on' : ''}" data-tmset="muSel:${i}">${fdate(ph.sunset, tz)}</button>${S.redact ? "" : `<br>${dayBtn(ph.sunset, tz)}`}`, `${ph.ruler}'s day; first night hour ${ph.hours[12].ruler}`, `${star}`, `${a.cnt} · ${a.tara[0]} (${a.tara[1]}) ${muTag(a.tara[2])}`, `${ORD(a.ch)} from the birth Moon ${muTag(a.chQ)}`, muTithi(a.ph), both ? '<span class="teal">both strengths good</span>' : ''], sel === ph ? 'class="cur"' : '');
   });
   h += table(['Night of', 'Weekday', 'Moon\'s star (sunset → sunrise)', 'Tara bala (midnight)', 'Chandrabala (midnight)', 'Tithi (midnight)', ''], rows);
   if (sel) {

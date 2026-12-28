@@ -4,7 +4,7 @@ title: 'natal-orrery layout step 6: Together holds the pair'
 status: To Do
 assignee: []
 created_date: '2026-12-27T14:13:18Z'
-updated_date: '2026-12-27T21:39:20Z'
+updated_date: '2026-12-28T04:42:35Z'
 labels: []
 dependencies: []
 priority: medium
@@ -27,4 +27,6 @@ A step of the approved four-place layout (Chart, Timing, Together, Library). Not
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-27 EST: the approved design for this step. The partner is picked above the wheel and again in the Synastry panel now, and the Synastry layer and the Synastry tab do not follow each other. The place Together has the only picker and draws both people on the wheel; comparing two people is then one press. Elsewhere the wheel never changes by itself: a panel with a matching drawing offers buttons after the words "On the wheel" (Now, for example: Transits, Progressions, Solar arc), and a dated row has "Show this day on the wheel". The date control holds one date and place, shared by the wheel and every Timing tool.
+
+2026-12-27: the wheel buttons are in: On the wheel on Now (transits, progressions, solar arc), Progressed Moon, Returns and Synastry (synastry, composite, Davison); Show on wheel on transit dates, eclipses, muhurta nights (not when redacted) and electional moments (app/show-wheel.js). Open: the one partner picker (AC 1, waits for PR #216 to merge) and Show on wheel on the period tables (dasha, firdaria and the like).
 <!-- SECTION:NOTES:END -->

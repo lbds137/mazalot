@@ -312,3 +312,20 @@ test('the Vimshottari panel shows all periods on request, each unfolding', async
   await expect(each.first().locator('tbody tr, tr:has(td)')).toHaveCount(9);
   expect((await all.boundingBox()).height).toBeGreaterThanOrEqual(24);
 });
+
+test('a button on a panel and on a dated row puts it on the wheel', async ({ page }) => {
+  await openInside(page);
+  await page.locator('#impfile').setInputFiles(EXAMPLE);
+  const kept = k => page.evaluate(k => JSON.parse(localStorage.getItem('natal-orrery.' + k) || 'null'), k);
+  const wheelDate = () => page.evaluate(() => +window.T.S.date);
+  await place(page, 'timing');
+  await page.locator('.pane [data-wheel=progressed]').click();
+  expect(await kept('layer')).toBe('progressed');
+  await expect(page.locator('.wheelwrap #layercap')).toBeVisible(); // on a phone the folded wheel opens
+  await expect(page.locator('.pane [data-wheel=progressed]')).toHaveAttribute('aria-pressed', 'true');
+  await openRowOf(page, 'timing', 'western:wxdates');
+  const day = page.locator('.pane [data-when]').first(), when = +await day.getAttribute('data-when');
+  await day.click();
+  expect(await kept('layer')).toBe('transits');
+  expect(await wheelDate()).toBe(when);
+});

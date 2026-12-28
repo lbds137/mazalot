@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-+b8WVWNdjcGx1rDfUCld/SnLqxJoC4PqUKm70fR/AZ8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-0uPHwTTua+vkVNAt7UQzVBVJGYSCreW3SsLpi0jPT08='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -4281,6 +4281,17 @@ document.addEventListener('click', ev => {
   else { const g = t.parentElement; FOLDS = { ...FOLDS, [g.dataset.qgroup]: !g.open }; store.set('quarterFolds', FOLDS); }
 });
 const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const wheelBtns = (...layers) => `<p class="controls"><span class="tiny">On the wheel</span>${layers.filter(k => !TU_OFF(k)).map(k => `<button type="button" class="chip${S.layer === k ? ' on' : ''}" data-wheel="${k}" aria-pressed="${S.layer === k}">${LAYERS[k].label}</button>`).join('')}</p>`;
+const dayBtn = (t, tz) => `<button type="button" class="chip" data-wheel="transits" data-when="${Math.round(t)}" aria-label="Show on wheel: ${esc(fdate(new Date(Math.round(t)), tz))}">Show on wheel</button>`;
+function showOnWheel(t) {
+  S.layer = t.dataset.wheel; S.sel = null; S.msg = '';
+  if (t.dataset.when) { S.date = new Date(+t.dataset.when); CACHE = {}; }
+  WHEEL_OPEN = true; persist();
+  REFOCUS = t.dataset.when ? `[data-when="${t.dataset.when}"]` : `[data-wheel="${t.dataset.wheel}"]:not([data-when])`;
+  render();
+  const w = document.querySelector('.wheelwrap'); if (w) w.scrollIntoView({ block: 'nearest' });
+}
+document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wheel]'); if (t) showOnWheel(t); });
 const sumTxt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
 const sumKV = (r, lab) => { for (const d of r.querySelectorAll('.kv > div')) { const b = sumTxt(d.querySelector('b')); if (lab instanceof RegExp ? lab.test(b) : b === lab) return [b, sumTxt(d.querySelector('span'))]; } return null; };
 const sumRow = (r, lab) => { for (const tr of r.querySelectorAll('tr')) { const c = tr.querySelectorAll('td'); if (c.length > 1 && sumTxt(c[0]) === lab) return [lab, sumTxt(c[1])]; } return null; };
@@ -4778,7 +4789,7 @@ function timingPane(L) {
   if (on('now') || on('moon')) {
   const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng, { fast: true }), mn = tch.pts.Moon;
   const ph24 = E.planetaryHours(now, p.lat, p.lng, tzOf()) || { hours: [], ruler: '—', sunrise: null, sunset: null, none: true }, cur = ph24.hours.find(x => now >= x.start && now < x.end);
-  if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${S.redact ? 'hidden in public mode' : ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
+  if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `${wheelBtns('transits', 'progressed', 'solararc')}<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${S.redact ? 'hidden in public mode' : ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
   if (on('moon') && wants('timing:moon', 'Planetary hours')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', ...(S.redact ? [] : ['From', 'To'])], ph24.hours.map(x => tr([x.n, x.ruler, ...(S.redact ? [] : [ftime(x.start), ftime(x.end)])], x === cur ? 'class="cur"' : '')))}<p class="tiny">${S.redact ? SUN_HIDDEN + ' ' : ''}Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
   }
   if (on('moon') && wants('timing:moon', 'A month of the Moon')) h += moonCalendarBox();
@@ -5088,7 +5099,7 @@ function synastryPane(L) {
   const PB = partnerBundle(); if (!PB) return '';
   const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
   const f = S.synSid ? 'sid' : 'trop';
-  const toolbar = `<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div><button type="button" class="chip ${S.layer === 'synastry' ? 'on' : ''}" data-layer="synastry">Bi-wheel</button><button type="button" class="chip ${S.layer === 'composite' ? 'on' : ''}" data-layer="composite">Composite wheel</button></div>`;
+  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div><button type="button" class="chip ${S.layer === 'synastry' ? 'on' : ''}" data-layer="synastry">Bi-wheel</button><button type="button" class="chip ${S.layer === 'composite' ? 'on' : ''}" data-layer="composite">Composite wheel</button></div>`;
 
   const karakas = nat => karakaRank(+V5.karakas, nat);
   const kA = karakas(NAT), kB = karakas(PB.nat);
@@ -6207,9 +6218,9 @@ function returnsPane() {
   h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.name), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() + 0 >= now - 30 * 864e5 ? 'class="cur"' : '')));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
   h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.label), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5 ? 'class="cur"' : '')));
-  h += `<p class="tiny">Both returns have a chart of their own: choose Solar return or Lunar return in the Timing layers. The lunar one follows the date in the controls.</p>`;
+  h += `<p class="tiny">Both returns have a chart of their own, from the buttons at the top. The lunar one follows the date in the controls.</p>`;
   h += GUESS_S('returns', `Returns are found to the minute on the apparent geocentric longitude${sid ? ' minus the Lahiri ayanamsa of the moment (sidereal returns drift about 20 minutes later per year against tropical ones)' : ''}. ¶Passes and charts¶Passes within a few months of each other count as one return. The return chart's angles are cast for the place in the controls.`);
-  return box('Returns', h);
+  return box('Returns', wheelBtns('return', 'lunar') + h);
 }
 
 function mundane(ha, dec, phi) {
@@ -6960,7 +6971,7 @@ function muhurtaPane() {
     const mid = new Date((ph.sunset.getTime() + ph.nextSunrise.getTime()) / 2), a = muAt(mid), s0 = muMoon(ph.sunset), s1 = muMoon(ph.nextSunrise);
     const star = s0.nak.i === s1.nak.i ? a.m.nak.name : `${s0.nak.name} → ${s1.nak.name}`;
     const both = a.tara[2] === 'good' && a.chQ.startsWith('good');
-    return tr([`<button type="button" class="chip ${sel === ph ? 'on' : ''}" data-tmset="muSel:${i}">${fdate(ph.sunset, tz)}</button>`, `${ph.ruler}'s day; first night hour ${ph.hours[12].ruler}`, `${star}`, `${a.cnt} · ${a.tara[0]} (${a.tara[1]}) ${muTag(a.tara[2])}`, `${ORD(a.ch)} from the birth Moon ${muTag(a.chQ)}`, muTithi(a.ph), both ? '<span class="teal">both strengths good</span>' : ''], sel === ph ? 'class="cur"' : '');
+    return tr([`<button type="button" class="chip ${sel === ph ? 'on' : ''}" data-tmset="muSel:${i}">${fdate(ph.sunset, tz)}</button>${S.redact ? "" : `<br>${dayBtn(ph.sunset, tz)}`}`, `${ph.ruler}'s day; first night hour ${ph.hours[12].ruler}`, `${star}`, `${a.cnt} · ${a.tara[0]} (${a.tara[1]}) ${muTag(a.tara[2])}`, `${ORD(a.ch)} from the birth Moon ${muTag(a.chQ)}`, muTithi(a.ph), both ? '<span class="teal">both strengths good</span>' : ''], sel === ph ? 'class="cur"' : '');
   });
   h += table(['Night of', 'Weekday', 'Moon\'s star (sunset → sunrise)', 'Tara bala (midnight)', 'Chandrabala (midnight)', 'Tithi (midnight)', ''], rows);
   if (sel) {
@@ -6997,7 +7008,7 @@ function eclipsePane() {
     const hits = T.map(t => ({ t, d: E.sep(t.zod === 's' ? x.sid : x.lon, t.lon) })).filter(h => h.d <= orb).sort((a, b) => a.d - b.d);
     if (hits.length) nHit++;
     if (!hits.length && !TM.ecAll) continue;
-    rows.push(tr([fdate(x.date, tz), `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'}`, `${posShort(x.lon)}<br><span class="tiny muted">${sidLabel(x.sid)}</span>`, hits.length ? hits.map(h => `<strong>${esc(h.t.label)}</strong> (${dms(h.d)})`).join('<br>') + (sarosReturns(x) ? '<br><span class="pill s">returning prenatal series</span>' : '') : '<span class="muted">none</span>', sarosCell(x, tz, false, list)], hits.length ? 'class="cur"' : ''));
+    rows.push(tr([`${fdate(x.date, tz)}<br>${dayBtn(x.date, tz)}`, `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'}`, `${posShort(x.lon)}<br><span class="tiny muted">${sidLabel(x.sid)}</span>`, hits.length ? hits.map(h => `<strong>${esc(h.t.label)}</strong> (${dms(h.d)})`).join('<br>') + (sarosReturns(x) ? '<br><span class="pill s">returning prenatal series</span>' : '') : '<span class="muted">none</span>', sarosCell(x, tz, false, list)], hits.length ? 'class="cur"' : ''));
   }
   const yNow = new Date().getUTCFullYear();
   let h = `<p class="lead">Eclipses from ${y0} to ${y0 + years - 1} that fall within ${orb}° of the birth nodes${tu() ? '' : ', angles'}, Black Moons or the three gandanta knots${TM.ecPlanets ? ', or a birth planet' : ''}: ${nHit} of ${list.length}.${tu() ? ' The birth time is unknown, so the angles are left out.' : ''}</p>`;
@@ -9010,7 +9021,7 @@ wxAdd('wxdates', 'Transit dates', () => {
   let h = `<p class="lead">When each planet comes to an exact angle with a place in this birth chart, from the date in the controls onward. Change the date to look at another stretch of time.</p>` + v5Chips('wxSpan', [['1', '1 month'], ['3', '3 months'], ['12', '1 year'], ['36', '3 years'], ['120', '10 years']], 'Look ahead') + v5Chips('wxHow', [['all', 'All three'], ['transit', 'Transits'], ['prog', 'Progressions'], ['arc', 'Solar arcs']], 'Method') + v5Chips('wxWho', [['slow', 'Jupiter to Pluto'], ['all', 'All planets']], 'Transiting planets') + v5Chips('wxAsp', [['major', 'All major aspects'], ['hard', 'Conjunction, square, opposition']], 'Aspects') + v5Chips('wxSky', [[true, 'Shown'], [false, 'Hidden']], 'Sign changes and stations') + wxZod();
   const now = wxNowOrb().filter(x => V5.wxHow === 'all' || x.kind === V5.wxHow).slice(0, 24);
   h += `<h4>Within one degree on ${fdate(S.date, tz)}</h4>` + (now.length ? table(['Contact', 'Off by'], now.map(x => tr([wxtWhat(x), dm(x.o)]))) : '<p class="muted small">No slow contact is within one degree on this date.</p>');
-  let last = ''; const rows = R.out.slice(0, MAX).map(x => { const m = M(x.t), head = m !== last ? `<tr><td colspan="2"><strong class="gold">${m}</strong></td></tr>` : ''; last = m; return head + tr([`<span class="mono">${fdt(new Date(x.t), tz)}</span>`, wxtWhat(x) + (x.back && !x.txt && x.kind === 'transit' ? ' <span class="tiny">℞ going back</span>' : '') + (x.pass ? ` <span class="tiny muted">pass ${x.pass}</span>` : '')]); });
+  let last = ''; const rows = R.out.slice(0, MAX).map(x => { const m = M(x.t), head = m !== last ? `<tr><td colspan="2"><strong class="gold">${m}</strong></td></tr>` : ''; last = m; return head + tr([`<span class="mono">${fdt(new Date(x.t), tz)}</span><br>${dayBtn(x.t, tz)}`, wxtWhat(x) + (x.back && !x.txt && x.kind === 'transit' ? ' <span class="tiny">℞ going back</span>' : '') + (x.pass ? ` <span class="tiny muted">pass ${x.pass}</span>` : '')]); });
   h += `<h4>Exact dates, ${fdate(new Date(R.t0), tz)} to ${fdate(new Date(R.t1), tz)}</h4>` + (rows.length ? table(['When', 'What'], rows) : '<p class="muted small">Nothing comes exact in this stretch with these choices.</p>') + (R.out.length > MAX ? `<p class="note" role="note">The first ${MAX} of ${R.out.length} are shown. Choose a shorter time or fewer planets to see the rest.</p>` : '');
   h += GUESS_S('wxdates', `Each date is found on the apparent geocentric longitude, stations included, so a planet that turns back over a degree is listed each time; for the slowest planets a second of arc is some minutes to hours. ¶Progressions and arcs¶Progressions count a day after birth for a year of life; the progressed Midheaven moves with the Sun's arc and the Ascendant follows from it. Solar arcs carry every birth place forward by the progressed Sun's motion. ¶Accuracy and Moon¶A progressed date moves by about a day for every four minutes of birth time when the Ascendant is involved, and the progressed Moon's by a few days for every hour. The transiting Moon is listed for a one-month stretch only.`);
   return box('Transit dates', h);
@@ -9118,7 +9129,7 @@ wxAdd('wxmoon', 'Progressed Moon', () => {
   h += `<h4>Her sign, near the date</h4>` + table(['Enters', 'When', 'Age'], near(J.sg, x => `<strong>${SIGNS[x.s]}</strong>`)); if (!tu()) h += `<h4>Her house, near the date</h4>` + table(['Enters', 'When', 'Age'], near(J.ho, x => `<strong>${ord(x.h)} house</strong>`));
   h += `<h4>Turning points of the other progressed planets</h4>` + (J.turns.length ? table(['What', 'When', 'Age'], J.turns.map(x => tr([`<strong>${wxName(x.b)}</strong> ${esc(x.txt)}`, fdate(new Date(x.t), tz), ag(x.t)]))) : '<p class="muted small">None in ninety-two years.</p>');
   h += GUESS_S('wxmoon', `Secondary progressions: each day after birth stands for a year of life. The eight phases begin every 45° of the Moon's distance from the Sun. ¶Time and houses¶${tu() ? 'Without a birth time these dates can be off by up to half a year.' : 'An hour of error in the birth time moves these dates by about two weeks.'} Houses are the natal ones in the system chosen under Positions.`);
-  return box('Progressed Moon', h);
+  return box('Progressed Moon', wheelBtns('progressed') + h);
 });
 const WX_PROG = { secondary: ['Secondary', 'a day after birth for a year of life', 1 / E.YEAR], tertiary: ['Tertiary', 'a day after birth for a month of the Moon', 1 / 27.321582], minor: ['Minor', 'a month of the Moon after birth for a year of life', 27.321582 / E.YEAR] };
 wxAdd('wxprog', 'Tertiary & minor', () => {
@@ -9234,7 +9245,7 @@ function wxElect(h0, t0, pl) {
 wxAdd('wxelect', 'Choosing a moment', () => {
   const pl = place(), tz = tzOf(), h0 = Math.min(12, Math.max(1, +V5.wxQ || 7)), t0 = Math.ceil(S.date.getTime() / 18e5) * 18e5, R = jyMemo('wxelect', [t0, pl.lat, pl.lng, h0].join('|'), () => wxElect(h0, t0, pl)), why = x => x.why.map(([n, w]) => `<span class="mono tiny">${n > 0 ? '+' : '−'}${Math.abs(n)}</span> ${esc(w)}`).join('<br>');
   let h = `<p class="lead">The question turned round: when is a good moment to begin? Every half hour of the two weeks after the chosen date is weighed by the old rules of election.</p>` + wxCtl() + `${wxTopicSel('wxtopic')}`;
-  h += `<h4>The eight best moments, at least three hours apart</h4>` + table(['When', 'Why'], R.pick.map(x => tr([`<strong>${fdt(new Date(x.t), tz)}</strong><br><span class="tiny">${posShort(x.asc)} rises<br>${x.s > 0 ? '+' : ''}${x.s} in all</span>`, why(x)]))) + `<p class="small">For comparison, the first half hour of the stretch has ${R.now.s > 0 ? '+' : ''}${R.now.s}${R.now.why.length ? ': ' + R.now.why.map(x => esc(x[1])).join('; ') : ''}.</p>`;
+  h += `<h4>The eight best moments, at least three hours apart</h4>` + table(['When', 'Why'], R.pick.map(x => tr([`<strong>${fdt(new Date(x.t), tz)}</strong><br><span class="tiny">${posShort(x.asc)} rises<br>${x.s > 0 ? '+' : ''}${x.s} in all</span><br>${dayBtn(x.t, tz)}`, why(x)]))) + `<p class="small">For comparison, the first half hour of the stretch has ${R.now.s > 0 ? '+' : ''}${R.now.s}${R.now.why.length ? ': ' + R.now.why.map(x => esc(x[1])).join('; ') : ''}.</p>`;
   h += GUESS_S('wxelect', 'What counts comes from Dorotheus and the later election books: a Moon who is not void, burned or hidden and who goes to a benefic; lords of the Ascendant and of the matter direct, clear of the Sun, dignified and angular; Venus or Jupiter on an angle, and Mars and Saturn off them. ¶Points and limits¶The points for each are this tool\'s own. Houses are whole signs, angles count within 6°, and the birth chart is not consulted: a moment that is good in the sky can still sit badly with a person\'s own chart, so set it beside the Transits layer.');
   return box('Choosing a moment', h);
 });

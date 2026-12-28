@@ -19,7 +19,7 @@ wxAdd('wxmoon', 'Progressed Moon', () => {
   h += `<h4>Her sign, near the date</h4>` + table(['Enters', 'When', 'Age'], near(J.sg, x => `<strong>${SIGNS[x.s]}</strong>`)); if (!tu()) h += `<h4>Her house, near the date</h4>` + table(['Enters', 'When', 'Age'], near(J.ho, x => `<strong>${ord(x.h)} house</strong>`));
   h += `<h4>Turning points of the other progressed planets</h4>` + (J.turns.length ? table(['What', 'When', 'Age'], J.turns.map(x => tr([`<strong>${wxName(x.b)}</strong> ${esc(x.txt)}`, fdate(new Date(x.t), tz), ag(x.t)]))) : '<p class="muted small">None in ninety-two years.</p>');
   h += GUESS_S('wxmoon', `Secondary progressions: each day after birth stands for a year of life. The eight phases begin every 45° of the Moon's distance from the Sun. ¶Time and houses¶${tu() ? 'Without a birth time these dates can be off by up to half a year.' : 'An hour of error in the birth time moves these dates by about two weeks.'} Houses are the natal ones in the system chosen under Positions.`);
-  return box('Progressed Moon', h);
+  return box('Progressed Moon', wheelBtns('progressed') + h);
 });
 const WX_PROG = { secondary: ['Secondary', 'a day after birth for a year of life', 1 / E.YEAR], tertiary: ['Tertiary', 'a day after birth for a month of the Moon', 1 / 27.321582], minor: ['Minor', 'a month of the Moon after birth for a year of life', 27.321582 / E.YEAR] };
 wxAdd('wxprog', 'Tertiary & minor', () => {
