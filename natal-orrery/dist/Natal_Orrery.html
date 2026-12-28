@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-o1h3G+W8ZjtZOxFix+mOM6bQdql7Wt52d/w8jSfyR7c='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-RvGqGARVZKG/AnsBALrpcgGl0uQeFWhqY/yqzOpWD2E='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -313,6 +313,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .devmaprow{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:6px} .devmap{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center} .devmap input{width:130px; font-size:12px; padding:3px 7px}
 .flagbar{border:1px solid color-mix(in srgb, var(--rose) 60%, var(--line)); background:color-mix(in srgb, var(--rose) 8%, var(--panel2)); border-radius:10px; padding:6px 12px; margin:0 0 10px; font-size:13px}
 .flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .flagbar .linkbtn + .linkbtn{margin-left:14px} .h.click{min-height:24px}
+.flagbar:not(.big){display:flex; align-items:center; gap:8px; white-space:nowrap} .flagbar:not(.big) .linkbtn{flex:none} .flagwords{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
 .harmspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0 10px}.harmspec .chip{display:flex;align-items:center;gap:6px;justify-content:flex-start}.harmspec .hbar{display:inline-block;height:7px;min-width:2px;background:var(--gold);border-radius:4px}
 /* phone pass (v4.43): every tab reachable without sideways scrolling, view switch fits, long chips wrap, nothing under 12px */
 @media (max-width:640px){
@@ -6014,7 +6015,7 @@ const flagMark = () => '<span class="flagmark" role="img" aria-label="transit fl
 function flagBanner() {
   if (flagSeen()) return '';
   if (!sysOn('yours', 'adv')) return '';
-  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span> ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}. <button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
+  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords">${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();
@@ -10521,9 +10522,10 @@ function saveOnLeave(e) {
   e.addEventListener('blur', () => setTimeout(say)); // later, because a redraw takes the field away with the focus in it
 }
 const EXPORT_HOLDS = { full: 'The file holds everything saved with the chart, including any name, birthplace and notes, so keep it private.', pub: 'The file has no name, place or notes, and rounded coordinates. It still holds the birth date, and the time if there is one.' };
+const SETTINGS = [['positions#Zodiac and houses', 'House system and ayanamsa…'], ['positions#True or mean node', 'True or mean node…'], ['aspects#Orbs', 'Orbs…']];
 function menuHTML(places) {
   const mob = MOB(), full = mob || places, mi = (act, label, title) => `<button type="button" class="menuitem" data-act="${act}"${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
-  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
+  return `<div class="menuwrap"><button type="button" id="menubtn" class="chip menubtn" aria-label="Menu: chart actions and colour theme" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">⋯</span></button><div id="menu" class="menu" role="group" aria-label="Chart actions and colour theme" hidden>${full ? mi('new', 'New') : ''}${full && CUR ? mi('edit', 'Edit birth data') : ''}${CUR && !S.redact ? mi('notes', 'Notes & Sealed…') : ''}${full && CUR && !S.redact ? mi('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && (full || !S.redact) ? mi('export-public', 'Export Public', EXPORT_HOLDS.pub) : ''}${full ? mi('import', 'Import file') : ''}${mi('paste', 'Paste JSON')}${CUR ? mi('redact', S.redact ? 'Exit Public mode' : 'Public mode (seal PII)') : ''}${mob && !places ? `<div class="menulab" aria-hidden="true">View</div>${advSwitch()}` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Layout</div>${navSwitch()}` : ''}${CUR ? `<div class="menulab" aria-hidden="true">Settings</div>${SETTINGS.map(([id, label]) => `<button type="button" class="menuitem" data-setting="${id}">${label}</button>`).join('')}` : ''}<div class="menulab" aria-hidden="true">Colour theme</div>${themeSwitch()}${CUR ? `<div class="menusep">${mi('delete', 'Delete chart…')}</div>` : ''}</div></div>`;
 }
 function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
@@ -10574,6 +10576,8 @@ function setMenu(open, focusBtn) {
 document.addEventListener('click', ev => {
   const t = ev.target; if (!t || !t.closest) return;
   if (t.closest('#menubtn')) { setMenu(!menuOpen(), true); return; }
+  const set = t.closest('[data-setting]');
+  if (set) { setMenu(false, false); if (inPlaces()) openFromList(set.dataset.setting, !ev.detail); else findGo(findIndex().find(x => x.id === set.dataset.setting)); return; }
   if (menuOpen() && !t.closest('#menu')) { setMenu(false, false); if (document.activeElement === document.body || !document.activeElement) { const b = document.getElementById('menubtn'); if (b) b.focus(); } }
 });
 document.addEventListener('keydown', ev => {

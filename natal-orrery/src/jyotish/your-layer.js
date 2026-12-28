@@ -178,7 +178,7 @@ const flagMark = () => '<span class="flagmark" role="img" aria-label="transit fl
 function flagBanner() {
   if (flagSeen()) return '';
   if (!sysOn('yours', 'adv')) return '';
-  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span> ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}. <button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
+  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords">${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();

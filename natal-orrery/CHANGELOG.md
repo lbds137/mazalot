@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- The menu has a Settings section that opens the house system and ayanamsa, the node choice and the orbs, and the transit flag is one line with a count under the wheel (See transit flags, or See all on a phone, gives it in full). On a phone, Save and open stays at the foot of the birth form.
+
 ## 1.19.0
 
 - Ayanamsa comparator, fixed: True Chitra takes Spica where its light appears to come from (with aberration), as Swiss Ephemeris does and as the planets on the page already were. The value moves by up to about 21″.
@@ -11,7 +15,6 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - On a panel that has a drawing on the wheel, "On the wheel" buttons put it there (Now: transits, progressions, solar arc; returns; synastry, composite, Davison), and transit dates, eclipses, muhurta nights and electional moments have "Show on wheel".
 - Privacy: the AI reading asks a provider for its model list only when you press "Load model list", never just because the Reading panel is open. The browser now runs only the scripts built into the page. So a `Natal_Orrery-asteroids.js` lying beside a downloaded copy is no longer picked up by itself: load it once with "Load asteroid file" in Chiron & asteroids.
 - Almanac, fixed: "Sun, Moon and eclipses" holds the equinoxes, solstices and the Sun's other sign changes, which leave "Planets". Changing between a month and a year keeps the period. Saving a month and then a year no longer gives a calendar the same event twice (events imported from an earlier file may show twice once). Sign changes and the halfway points are marked on your chart, a marked aspect says which planet is on the point, and a tithi already running as the month begins is listed. The note says how far off the slowest planets' times can be.
-
 - On a computer the list of tools stands at the left of the wheel, no longer between the wheel and the panel, and a button folds it to a narrow strip marked Tools. The page remembers which you chose. A tool chosen with the keyboard takes the focus to its panel.
 - Each panel has a button, Hide the wheel, that gives it the whole width. One line with the layer and the date stays in the wheel's place and brings it back. So do Find, a pinned layer and every button of a panel that draws on the wheel. Beside no wheel, running text keeps a readable width.
 - Under Showing, the switches no longer cover the names next to them.

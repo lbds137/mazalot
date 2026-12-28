@@ -283,6 +283,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .devmaprow{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:6px} .devmap{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center} .devmap input{width:130px; font-size:12px; padding:3px 7px}
 .flagbar{border:1px solid color-mix(in srgb, var(--rose) 60%, var(--line)); background:color-mix(in srgb, var(--rose) 8%, var(--panel2)); border-radius:10px; padding:6px 12px; margin:0 0 10px; font-size:13px}
 .flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .flagbar .linkbtn + .linkbtn{margin-left:14px} .h.click{min-height:24px}
+.flagbar:not(.big){display:flex; align-items:center; gap:8px; white-space:nowrap} .flagbar:not(.big) .linkbtn{flex:none} .flagwords{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
 .harmspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0 10px}.harmspec .chip{display:flex;align-items:center;gap:6px;justify-content:flex-start}.harmspec .hbar{display:inline-block;height:7px;min-width:2px;background:var(--gold);border-radius:4px}
 /* phone pass (v4.43): every tab reachable without sideways scrolling, view switch fits, long chips wrap, nothing under 12px */
 @media (max-width:640px){
