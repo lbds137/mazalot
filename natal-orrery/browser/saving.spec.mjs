@@ -1,5 +1,5 @@
 // Saved charts: nothing is lost quietly. Every chart here is made up.
-import { test, expect, openChart, otherTab } from './helpers.mjs';
+import { test, expect, openChart, otherTab, knownVisitor, PAGE, faults, lowContrast } from './helpers.mjs';
 const once = ti => test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
 const EX = 'Example (made-up data)';
 const madeUp = (name, more) => ({ format: 'orrery-chart', version: 2, name, birth: { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 }, ...more });
@@ -56,4 +56,47 @@ test('a second tab shows what the first saves, without throwing away a note or a
   await b.locator('[data-act=notes-save]').click(); await expect(b.locator('.msgbar')).toContainText('saving here put it back');
   expect(await notesOf(b, EX)).toMatchObject({ overview: 'A half-typed made-up note', sealed: 'A made-up line typed during the removal', sun: /point id/ });
   await expect(options(page), 'the first tab, at its empty form, opens the chart').toHaveCount(1); expect(b.errs, 'uncaught script errors in the second tab').toEqual([]);
+});
+
+// The browser refuses every write to a key that `keys` matches, as it does when its storage is full or blocked. null: it takes them all again.
+const refuse = (page, keys) => page.evaluate(src => {
+  if (!window.realSet) { window.realSet = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.refused && window.refused.test(k)) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); return window.realSet.call(this, k, v); }; }
+  window.refused = src && new RegExp(src);
+}, keys && keys.source);
+const fail = page => page.locator('.savefail');
+const bothThemes = async (page, scope) => { for (const theme of ['light', 'dark']) { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); expect(await lowContrast(page, scope), theme).toEqual([]); } };
+
+test('a save the browser refuses says so in words, and goes on saying so until a save works', async ({ page }) => {
+  await openChart(page); await refuse(page, /charts$/);
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note the browser will not take'); await page.locator('[data-act=notes-save]').click();
+  await expect(fail(page)).toContainText(`Your notes on "${EX}" were NOT saved in this browser.`); await expect(fail(page)).toContainText('Export the chart now'); await expect(fail(page)).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.msgbar'), 'no "Saved" after a refused save').toHaveCount(0); expect((await notesOf(page, EX)).overview).not.toContain('will not take');
+  expect(await faults(page)).toEqual([]); await bothThemes(page, '.savefail, .savefail b, .savefail button');
+  await page.locator('.tabs [data-tab=positions]').click(); await expect(fail(page), 'it stays through other clicks').toBeVisible(); await expect(fail(page), 'and is not read out again').toHaveAttribute('role', 'group');
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up refused'))); await expect(fail(page)).toContainText('Your last 2 changes were NOT saved in this browser.'); await expect(fail(page)).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.msgbar'), 'no "Imported" after a refused save').toHaveCount(0); await expect(options(page), 'the chart stays on screen, to be exported').toHaveCount(2); expect(await names(page)).toEqual([EX]);
+  const [file] = await Promise.all([page.waitForEvent('download'), fail(page).locator('[data-act=export-full]').click()]); expect(file.suggestedFilename()).toBe('made-up-refused.orrery.json'); await expect(fail(page)).toBeVisible();
+  await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page), 'a second refusal is read out again').toHaveAttribute('role', 'alert'); await expect(page.locator('#saveagain')).toBeFocused();
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); await expect(page.locator('.msgbar')).toContainText('Saved. Everything you see here is now kept in this browser.');
+  expect(await names(page)).toEqual([EX, 'Made-up refused']); expect((await notesOf(page, EX)).overview).toBe('A made-up note the browser will not take');
+  await page.reload(); await expect(options(page)).toHaveCount(2);
+});
+
+test('pasted JSON over 1 MB is refused, as a file of that size is', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE);
+  const big = madeUp('Made-up and far too long', { notes: Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['note' + i, 'x'.repeat(20000)])) });
+  await page.locator('#chartform [data-act=paste]').click(); await page.locator('#pastetxt').fill(JSON.stringify(big)); await page.locator('[data-act=paste-go]').click();
+  await expect(page.locator('.msgbar')).toContainText('Import failed: the text is larger than 1 MB'); expect(await names(page)).toEqual([]);
+});
+
+test('a new visitor\'s refused chart, a refused setting from a file and a refused removal each say so', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); await refuse(page, /./);
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up first', { chakramap: { saturn: 3 } })));
+  await expect(fail(page)).toContainText('The chart "Made-up first" was NOT saved in this browser.'); await expect(page.locator('.msgbar')).toHaveCount(0); await expect(options(page)).toHaveCount(1);
+  await refuse(page, /chakramap$/); await fail(page).locator('[data-act=save-again]').click();
+  await expect(fail(page)).toContainText('A setting of this chart was NOT saved in this browser.'); await expect(page.locator('.msgbar')).toHaveCount(0); expect(await names(page)).toEqual(['Made-up first']);
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
+  await refuse(page, /charts$/); await remove(page);
+  await expect(fail(page)).toContainText('The removal of "Made-up first" was NOT saved in this browser. The browser\'s storage for this page is full or blocked. The chart will be back when the page reloads.'); await expect(page.locator('#chartform')).toBeVisible();
+  await page.reload(); await expect(options(page)).toHaveCount(1);
 });

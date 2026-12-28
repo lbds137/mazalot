@@ -42,6 +42,17 @@ function pasteHTML() {
 function delAskHTML() {
   return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
 }
+// The storage refused a save. This stays, through every redraw, until a save works; it is read out when it appears or changes.
+let SAVE_SAID = '';
+function saveFailHTML() {
+  const n = PENDING.length, p = PENDING[n - 1], said = n + '/' + !!store.lost, alert = said !== SAVE_SAID;
+  if (!n && !store.lost) { SAVE_SAID = ''; return ''; }
+  SAVE_SAID = said;
+  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone';
+  const what = !n ? 'A setting of this chart was' : n > 1 ? `Your last ${n} changes were` : gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`;
+  const then = !n ? 'The change was not kept: make it again once there is room.' : gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`;
+  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
+}
 // A chart saved before the page knew the old clocks (src/data/old-zones.json) opens at another moment than it used to. This says so, once.
 // A shift smaller than the birth time's own precision, a minute or a second, is left out.
 function clockNoteHTML() {
@@ -79,7 +90,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.18.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -199,10 +210,12 @@ function utcPreview(form) {
 function submitForm(form) {
   const r = readForm(form);
   if (r.error) { S.form = Object.assign(S.form || {}, formValues(form), { err: r.error }); return false; }
-  let rec = r.rec; const id = S.form && S.form.id;
+  const rec = r.rec, id = S.form && S.form.id;
+  if (!id) { chartIn({ rec, form: true }); return true; }
   // an edit writes the form's fields onto the stored record and keeps its notes, which another tab may have changed since
-  if (id) { const mine = CHARTS.find(c => c.id === id); rec.id = id; rec.clockOk = true; CUR = null; chartsSave(chartEdit(id, c => { const n = c.notes; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; }, mine)); rec = CHARTS.find(c => c.id === id) || rec; } else { CUR = null; addChart(rec); }
-  S.form = null; S.msg = backNote(); loadChart(rec); return true;
+  rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
+  savedMsg(chartsSave(chartEdit(id, c => { const n = c.notes; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; }, mine), 'chart', rec.name), '');
+  S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
 function formValues(form) {
   const o = {}; for (const n of ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q']) if (form.elements[n]) o[n] = form.elements[n].value;
@@ -364,8 +377,8 @@ function actOn(act) {
   else if (act === 'notes-save' && CUR) {
     // only a box that was typed in is written, as its own note, so a note saved in another tab while this editor was open stays
     const typed = [['nt-overview', 'overview'], ['nt-layer'], ['nt-pt'], ['nt-sealed', 'sealed']].map(([id, k]) => { const e = document.getElementById(id); return e && e.value !== e.defaultValue && [k || e.dataset.nkey, e.value.trim()]; }).filter(x => x && x[0]);
-    chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR));
-    S.notesOpen = false; CACHE = {}; S.msg = 'Saved notes and sealed commentary.' + backNote();
+    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR.name), 'Saved notes and sealed commentary.');
+    S.notesOpen = false; CACHE = {};
   }
   else if (act === 'export' || act === 'export-public') { const pub = act === 'export-public' || S.redact; exportCurrent(pub); S.msg = pub ? 'Exported Public. ' + EXPORT_HOLDS.pub : 'Exported Full. ' + EXPORT_HOLDS.full; }
   else if (act === 'export-full') { const prev = S.redact; S.redact = false; exportCurrent(false); S.redact = prev; S.msg = 'Exported Full. ' + EXPORT_HOLDS.full; }
@@ -388,13 +401,17 @@ function actOn(act) {
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
-  else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; })); REFOCUS = '#menubtn'; }
+  else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; }), 'chart', CUR.name); REFOCUS = '#menubtn'; }
+  else if (act === 'save-again') { // a refused setting is tried with one of the three keys, written back as it is
+    const lost = store.lost; store.lost = false; SAVE_SAID = ''; REFOCUS = '#saveagain';
+    if (chartsSave() && store.set('devmap', store.get('devmap', {})) && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; } else if (lost) store.lost = true;
+  }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';
-    const id = CUR.id; CUR = null; chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); });
+    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name);
     const next = CHARTS[0] || null;
-    if (next) { loadChart(next); S.msg = 'Chart removed.'; } else { natalChart = null; S.msg = ''; }
+    if (next) { loadChart(next); S.msg = ok ? 'Chart removed.' : ''; } else { natalChart = null; S.msg = ''; }
   }
 }
 function readFileTextFallback(file) {
@@ -409,7 +426,7 @@ function readFileTextFallback(file) {
 async function readChartFile(file, inputEl) {
   if (!file) return;
   // the result message sits in the header; Import may have been pressed at the foot of a long form, so bring it on screen
-  const shown = () => { render(); const m = document.querySelector('.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
+  const shown = () => { render(); const m = document.querySelector('.savefail,.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
   try {
     if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; shown(); return; }
     let text;
@@ -448,7 +465,7 @@ window.addEventListener('storage', ev => {
 });
 function render() {
   const app = document.getElementById('app');
-  if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsStored()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
+  if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
   if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }

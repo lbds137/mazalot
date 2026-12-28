@@ -1,5 +1,7 @@
 // ---------- storage ----------
-const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); } catch (e) { } } };
+const store = { get(k, d) { try { const v = localStorage.getItem('natal-orrery.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('natal-orrery.' + k, JSON.stringify(v)); return true; } catch (e) { if (/^(devmap|chakramap|bzsex)$/.test(k)) store.lost = true; return false; } } };
+// store.set says whether the value was written (a full or blocked storage refuses it). store.lost: a chart's own setting, kept under
+// one of the three keys above, was refused; saveFailHTML shows that until "Try saving again" finds the storage working.
 // A new visitor starts in Simple. A browser that already holds anything saved by this page keeps Advanced, which was the default
 // before; the answer is stored on the first visit, so it only changes when the reader presses the switch.
 const ADV_START = (() => {
@@ -206,10 +208,10 @@ function commitRectSec() {
   const p = parts(eff, zoneOf(CUR));
   const date = CUR.date = `${p.year}-${p.month}-${p.day}`, time = CUR.time = `${p.hour}:${p.minute}:${p.second}`;
   S.rectSec = 0;
-  chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR));
+  const ok = chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR), 'chart', CUR.name);
   RAW_BIRTH_UTC = utcOf(CUR);
   buildChartStateFromDate(CUR, RAW_BIRTH_UTC, true);
-  S.msg = `Committed rectified birth time: ${CUR.date} ${CUR.time}.` + backNote();
+  savedMsg(ok, `Committed rectified birth time: ${CUR.date} ${CUR.time}.`);
 }
 function loadChart(rec) {
   CUR = rec; S.rectSec = 0; S.paranMin = 0; store.set('last', rec.id);
@@ -258,7 +260,17 @@ const birthLine = () => S.redact
 // edited or removed since this tab last looked stays as it is. A change is a function that edits the list it is given.
 const chartOk = c => c && typeof c === 'object' && typeof c.id === 'string' && validDate(c.date) && (c.time === null || validTime(c.time)) && typeof c.tz === 'string' && validZone(c.tz) && typeof c.lat === 'number' && typeof c.lng === 'number' && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180;
 function chartsStored() { const v = store.get('charts', []); return Array.isArray(v) ? v.filter(chartOk) : []; }
-function chartsSave(change) { const list = chartsStored(); change(list); store.set('charts', list); chartsTake(list); }
+// A change the storage refused waits in PENDING, is made again to every list read after it, and goes in with the next save that works.
+// So this tab keeps showing what it could not save, and saveFailHTML says so until it is saved. kind: 'chart', 'notes' or 'gone' (a removal).
+// also: what else belongs to the change (a file's own settings for its chart), written once the list is.
+let PENDING = [];
+function chartsFresh() { const list = chartsStored(); PENDING.forEach(p => p.change(list)); return list; }
+function chartsSave(change, kind, name, also) {
+  if (change) PENDING.push({ change, kind, name, also });
+  const list = chartsFresh(), ok = store.set('charts', list);
+  if (ok) PENDING.splice(0).forEach(p => p.also && p.also());
+  chartsTake(list); return ok;
+}
 // The list just read becomes this tab's own. The open chart follows its stored record, and is worked out again when its birth data
 // are no longer the same. If another tab removed it, the first chart opens in its place, or the birth form when none is left.
 function chartsTake(list) {
@@ -275,6 +287,8 @@ function chartsTake(list) {
 let PUT_BACK = false;
 const chartEdit = (id, edit, back) => list => { let c = list.find(x => x.id === id); if (!c && back) { PUT_BACK = true; list.push(c = back); } if (c) edit(c); };
 const backNote = () => { const b = PUT_BACK; PUT_BACK = false; return b ? ' Another tab had removed this chart, and saving here put it back.' : ''; };
+// the message after a save: none when the storage refused it, because then saveFailHTML speaks
+const savedMsg = (ok, text) => { const back = backNote(); S.msg = ok ? text + back : ''; };
 function validZone(tz) { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } }
 function validDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1800 && y <= 2100; }
 function validTime(s) { const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s); return !!m && +m[1] < 24 && +m[2] < 60 && (m[3] == null || +m[3] < 60); }
@@ -345,26 +359,26 @@ function chartToFile(rec, forcePublic) {
   return JSON.stringify(o, null, 2) + '\n';
 }
 // clockOk: the reader has seen which moment the page takes for this birth (clockNoteHTML)
-function addChart(rec) {
-  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); let same = false;
-  chartsSave(list => { const i = rec.name ? list.findIndex(c => c.name === rec.name) : -1; same = i >= 0; if (same) { rec.id = list[i].id; list[i] = rec; } else list.push(rec); });
-  return same;
+// Puts a new chart into the list and opens it. r.rec is the chart, from the birth form (r.form) or from a file, which can bring the
+// chart's own settings (r.devmap, r.chakramap). It says "Imported" only when everything was written.
+function chartIn(r) {
+  const rec = r.rec, name = rec.name || 'Unnamed', partner = r.asPartner && CUR; let same = false;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = null; S.pasteOpen = false; S.msg = '';
+  if (!partner) CUR = null;
+  const own = () => { for (const k of ['devmap', 'chakramap']) if (r[k] && Object.keys(r[k]).length) { const all = store.get(k, {}), m = all && typeof all === 'object' ? all : {}; m[rec.id] = r[k]; store.set(k, m); } };
+  const ok = chartsSave(list => { const i = rec.name ? list.findIndex(c => c.name === rec.name) : -1; same = i >= 0; if (same) { rec.id = list[i].id; list[i] = rec; } else list.push(rec); }, 'chart', rec.name, own) && !store.lost;
+  if (partner && rec.id !== CUR.id) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
+  if (rec.redact) { S.redact = true; store.set('redact', true); }
+  loadChart(rec);
+  // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
+  const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
+  if (ok && !r.form) S.msg = (same ? 'Replaced the chart named "' : 'Imported "') + name + '".' + oldPublic;
 }
 function importText(text, asPartner) {
+  if (String(text).length > 1024 * 1024) { S.msg = 'Import failed: the text is larger than 1 MB, so it is not an Orrery chart file.'; return false; }
   const r = parseChartFile(text);
   if (r.error) { S.msg = 'Import failed: ' + r.error; return false; }
-  const replaced = addChart(r.rec); S.form = null; S.pasteOpen = false;
-  if (r.devmap && Object.keys(r.devmap).length) { const all = store.get('devmap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.devmap; store.set('devmap', m); }
-  if (r.chakramap && Object.keys(r.chakramap).length) { const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.chakramap; store.set('chakramap', m); }
-  if (asPartner && CUR && r.rec.id !== CUR.id) {
-    S.partnerId = r.rec.id; CACHE = {};
-    S.msg = `Imported partner chart "${r.rec.name || 'Unnamed'}" for synastry.`; return true;
-  }
-  if (r.rec.redact) { S.redact = true; store.set('redact', true); }
-  loadChart(r.rec);
-  // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
-  const oldPublic = r.rec.redact && r.rec.time == null && r.rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  S.msg = (replaced ? 'Replaced the chart named "' : 'Imported "') + (r.rec.name || 'Unnamed') + '".' + oldPublic; return true;
+  r.asPartner = asPartner; chartIn(r); return true;
 }
 function exportCurrent(forcePublic) {
   if (!CUR) return;

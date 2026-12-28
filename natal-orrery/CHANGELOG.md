@@ -50,6 +50,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 - Fixed: with the page open in two tabs, a save in one could undo what the other had saved: a new chart, a note or a removal. Each save now reads the saved list again and makes only its own change to it, and picking a chart no longer writes the list at all. The notes editor saves only the boxes you typed in.
 - A tab shows at once what another tab saves, unless you are typing in it: then a form or a note being typed is left alone, and the list catches up afterwards. If the chart open in one tab is removed in another, the tab says so and opens the next chart; if you were typing a note on it, saving the note puts the chart back and says so.
+- Fixed: when the browser refused a save (its storage full or blocked), the page still said "Saved" or "Imported" and the work was gone at the next reload. Now a message says what was NOT saved in this browser and stays until a save works, with "Export Full" and "Try saving again" beside it. What could not be saved stays on screen to be exported.
+- Pasted JSON has the same 1 MB limit as an imported file.
 
 ## 1.18.0
 
