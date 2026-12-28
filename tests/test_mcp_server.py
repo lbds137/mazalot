@@ -347,6 +347,39 @@ def test_missing_ephe_text_names_no_path(monkeypatch):
             assert part not in text, part
 
 
+def assert_refused_without_path(response):
+    assert response["result"]["isError"] is True, response
+    assert message_of(response) == E.EPHE_PUBLIC
+    for part in Path(E.EPHE_PATH).parts:
+        if part != "/":
+            assert part not in json.dumps(response), part
+
+
+def swiss_error(*_args):
+    raise swe.Error(f"SwissEph file 'se00000s.se1' not found in PATH '{E.EPHE_PATH}/'")
+
+
+@pytest.mark.parametrize("calc_ut", [swiss_error, lambda jd, body, flags=0: ((23.4,) * 6, swe.FLG_MOSEPH)],
+                         ids=["swiss-error", "moshier-fallback"])
+def test_ephemeris_failure_text_names_no_path(monkeypatch, calc_ut):
+    monkeypatch.setattr(M.E, "ephe_ready", lambda: True)   # the protocol tier has no files
+    monkeypatch.setattr(E.swe, "calc_ut", calc_ut)
+    assert_refused_without_path(call("mazalot_natal", EXAMPLE))
+
+
+@needs_ephe
+@pytest.mark.parametrize("name, extra", [
+    ("mazalot_natal", {"datetime_utc": "1500-03-03T12:00"}),
+    ("mazalot_natal", {"datetime_utc": "9999-03-03T12:00"}),
+    ("mazalot_transits", {"start": "2399-12-01", "days": 60}),     # only the far end is outside
+    ("mazalot_eclipses", {"start": "1500-01-01", "days": 60}),     # no eclipse in the window
+    ("mazalot_eclipses", {"start": "2399-12-01", "days": 60}),
+    ("mazalot_year", {"year": 2500}),
+])
+def test_dates_outside_the_files_are_refused_without_a_path(name, extra):
+    assert_refused_without_path(call(name, {**EXAMPLE, **extra}))
+
+
 def test_unsupported_protocol_version():
     stated = {VERSION_KEY: "2025-06-18"}
     for method, params in (("tools/call", {"name": "mazalot_natal", "arguments": EXAMPLE}),

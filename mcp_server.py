@@ -495,7 +495,7 @@ def _call(rid, params) -> dict:
     try:
         data = json.dumps(_TOOLS[name](arguments))
     except E.ChartError as e:
-        return _result(rid, _text(str(e), True))
+        return _result(rid, _text(e.public or str(e), True))
     except Exception as e:
         # a bug, not bad input. The frames and the type go to stderr; the exception's
         # own text is left out, as it may quote an argument.

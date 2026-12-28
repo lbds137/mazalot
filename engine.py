@@ -35,7 +35,19 @@ class ChartError(ValueError):
     """A chart or calculation failure a user can act on: a bad chart field, or Swiss
     Ephemeris refusing a request (a house system that cannot work at that latitude, a
     missing data file). Callers catch this one type; anything else escaping the engine
-    is a bug in mazalot, not bad input."""
+    is a bug in mazalot, not bad input.
+
+    `public` is the text for a caller who must not see this machine's paths (the MCP
+    server). It is None when the message itself is safe to pass on."""
+
+    def __init__(self, message, public=None):
+        super().__init__(message)
+        self.public = public
+
+
+# Swiss Ephemeris names its data directory in its own error text, so none of that text is public.
+EPHE_PUBLIC = ("Swiss Ephemeris could not answer: the date is outside the range of the data "
+               "files (about 1800 to 2399, shorter for some bodies), or a data file is missing.")
 
 
 class CircumpolarError(ChartError):
@@ -51,7 +63,7 @@ def _swe(what, fn, *args):
     try:
         return fn(*args)
     except swe.Error as e:
-        raise ChartError(f"{what} failed: {e}") from e
+        raise ChartError(f"{what} failed: {e}", public=EPHE_PUBLIC) from e
 
 
 # The clock changes before 1970 that the tz database leaves out by default, so that ZoneInfo gives Stockholm the
@@ -503,9 +515,10 @@ def _position_full(jd, body):
     if not retflag & swe.FLG_SWIEPH:
         raise ChartError(
             f"{what}: the positions come from Swiss Ephemeris's built-in Moshier "
-            f"ephemeris — the data files in {EPHE_PATH} are missing or incomplete. "
-            f"./transits downloads them (transits.py alone does not); or point MAZALOT_EPHE_PATH "
-            f"at a complete set."
+            f"ephemeris — the data files in {EPHE_PATH} are missing or incomplete, or do not "
+            f"reach this date. ./transits downloads them (transits.py alone does not); or point "
+            f"MAZALOT_EPHE_PATH at a complete set.",
+            public=EPHE_PUBLIC,
         )
     return res
 
@@ -1006,10 +1019,14 @@ def eclipses(jd0, days, geo=None) -> list:
     each event's `local` is the view from that place, or None when the search finds
     no observable phase of the eclipse there — its criterion is stricter than
     above-the-horizon at maximum, so trust it rather than an altitude recomputation.
-    The window rules of check_scan_window apply; searches past the ephemeris files'
-    covered range raise ChartError through _swe like any other engine call."""
+    The window rules of check_scan_window apply. A window reaching past the ephemeris
+    files raises ChartError: the eclipse searches themselves fall back to Moshier without
+    saying so, so both ends are asked for as positions first."""
     check_scan_window(days)
     end = jd0 + days
+    for edge in (jd0, end):
+        for body in (swe.SUN, swe.MOON):
+            position(edge, body)
     bound = int(days / 29) + 3
     found = []
     jd = jd0
