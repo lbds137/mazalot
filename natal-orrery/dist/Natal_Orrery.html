@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-9VkJUWSxWWuiW8zH4KwQd11r+39gQjXY0CpvNU3OxM0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-lvJr7ARhlAGTMyPltq2PAGJisqCyWGFOzkTHc9p0dRE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2074,7 +2074,7 @@ function chartsSave(change, kind, name, also) {
   chartsTake(list); return ok;
 }
 let OWED = [];
-function settle(list, owed) { const lost = store.lost; const left = owed.filter(p => !p.also(list)); store.lost = lost; return left; }
+function settle(list, owed) { const lost = store.lost; store.lost = null; const left = owed.filter(p => !p.also(list)); store.lost = lost; return left; }
 function chartsTake(list) {
   CHARTS.splice(0, Infinity, ...list);
   const was = CUR, mine = was && list.find(c => c.id === was.id);
@@ -10430,8 +10430,9 @@ function saveFailHTML() {
     : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
   const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`)
     : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${OWED.some(o => o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : ''}`;
-  const alert = what !== SAVE_SAID; SAVE_SAID = what;
-  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}<div class="row">${CUR && !gone && !owed ?`<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
+  const hand = (n || owed) && store.lost ? ' A setting you changed was not kept either: make that change again once there is room.' : '';
+  const alert = what + hand !== SAVE_SAID; SAVE_SAID = what + hand;
+  return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}${hand}<div class="row">${CUR && !gone && !owed ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
 }
 function clockNoteHTML() {
   if (!CUR || CUR.clockOk || S.redact || S.form) return '';
