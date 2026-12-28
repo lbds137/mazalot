@@ -8,7 +8,7 @@ function wxProgLon(id, t, sid) {
   return sid ? E.norm(l - E.lahiri(E.time(wxProgDate(t)))) : l;
 }
 function wxDates() {
-  const m = +V5.wxSpan, sid = !!V5.wxSid, t0 = Math.floor(S.date.getTime() / 36e5) * 36e5, end = new Date(t0); end.setUTCMonth(end.getUTCMonth() + m); const t1 = +end, f = wxF();
+  const m = +V5.wxSpan, sid = !!V5.wxSid, t0 = Math.floor(listDate().getTime() / 36e5) * 36e5, end = new Date(t0); end.setUTCMonth(end.getUTCMonth() + m); const t1 = +end, f = wxF();
   return jyMemo('wxdates', [t0, m, sid, V5.wxWho, V5.wxAsp, V5.wxHow, V5.wxSky, S.ay, NAT.node_true.trop].join('|'), () => {
     const angs = WC.ASP.filter(a => V5.wxAsp === 'major' || [0, 90, 180, 270].includes(a[0])), ids = wxtTargets(), aim = skip => ids.filter(id => id !== skip).flatMap(id => angs.map(([a, n, g]) => ({ lon: E.norm(NAT[id][f] + a), id, n, g }))), out = [], want = k => V5.wxHow === 'all' || V5.wxHow === k, DAY = 864e5;
     const put = (kind, mv, xs) => xs.forEach(x => out.push({ t: x.t, kind, mv, id: x.T.id, n: x.T.n, g: x.T.g, back: !x.up }));

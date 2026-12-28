@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-0uPHwTTua+vkVNAt7UQzVBVJGYSCreW3SsLpi0jPT08='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-TjKfr1337RYBhyT7PQv1xjuTLFs4UKSNGF2eU4SPUw8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -4281,15 +4281,23 @@ document.addEventListener('click', ev => {
   else { const g = t.parentElement; FOLDS = { ...FOLDS, [g.dataset.qgroup]: !g.open }; store.set('quarterFolds', FOLDS); }
 });
 const navSwitch = () => `<div class="seg themeseg" role="group" aria-label="Layout">${[['places', 'Four places'], ['tabs', 'Old tabs']].map(([v, l]) => `<button type="button" data-nav="${v}" aria-pressed="${NAV === v}" class="${NAV === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-const wheelBtns = (...layers) => `<p class="controls"><span class="tiny">On the wheel</span>${layers.filter(k => !TU_OFF(k)).map(k => `<button type="button" class="chip${S.layer === k ? ' on' : ''}" data-wheel="${k}" aria-pressed="${S.layer === k}">${LAYERS[k].label}</button>`).join('')}</p>`;
+const wheelBtns = (...layers) => {
+  const on = layers.filter(k => !TU_OFF(k)); // with no birth time there may be none
+  return on.length ? `<p class="controls"><span class="tiny">On the wheel</span>${on.map(k => `<button type="button" class="chip${S.layer === k ? ' on' : ''}" data-wheel="${k}" data-from="${on[0]}" aria-pressed="${S.layer === k}">${LAYERS[k].label}</button>`).join('')}</p>` : '';
+};
 const dayBtn = (t, tz) => `<button type="button" class="chip" data-wheel="transits" data-when="${Math.round(t)}" aria-label="Show on wheel: ${esc(fdate(new Date(Math.round(t)), tz))}">Show on wheel</button>`;
+let LIST_HOLD = null; // { from, shown }
+const listDate = () => LIST_HOLD && LIST_HOLD.shown === +S.date ? LIST_HOLD.from : S.date;
 function showOnWheel(t) {
-  S.layer = t.dataset.wheel; S.sel = null; S.msg = '';
-  if (t.dataset.when) { S.date = new Date(+t.dataset.when); CACHE = {}; }
+  const { wheel, when, from } = t.dataset;
+  if (TU_OFF(wheel)) return;
+  S.layer = wheel; S.sel = null; S.msg = '';
+  if (when) { const start = listDate(); S.date = new Date(+when); LIST_HOLD = { from: start, shown: +S.date }; CACHE = {}; }
   WHEEL_OPEN = true; persist();
-  REFOCUS = t.dataset.when ? `[data-when="${t.dataset.when}"]` : `[data-wheel="${t.dataset.wheel}"]:not([data-when])`;
+  REFOCUS = when ? `[data-when="${when}"]` : `[data-wheel="${wheel}"][data-from="${from}"]`;
   render();
-  const w = document.querySelector('.wheelwrap'); if (w) w.scrollIntoView({ block: 'nearest' });
+  const w = document.querySelector('.wheelwrap'), r = w && w.getBoundingClientRect();
+  if (r && (r.bottom <= 0 || r.top >= innerHeight)) { w.tabIndex = -1; w.focus({ preventScroll: true }); w.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-wheel]'); if (t) showOnWheel(t); });
 const sumTxt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -5099,7 +5107,7 @@ function synastryPane(L) {
   const PB = partnerBundle(); if (!PB) return '';
   const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
   const f = S.synSid ? 'sid' : 'trop';
-  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div><button type="button" class="chip ${S.layer === 'synastry' ? 'on' : ''}" data-layer="synastry">Bi-wheel</button><button type="button" class="chip ${S.layer === 'composite' ? 'on' : ''}" data-layer="composite">Composite wheel</button></div>`;
+  const toolbar = `${wheelBtns('synastry', 'composite', 'davison')}<div class="controls" style="margin-bottom:8px"><label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${c.id === PB.rec.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label><div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`;
 
   const karakas = nat => karakaRank(+V5.karakas, nat);
   const kA = karakas(NAT), kB = karakas(PB.nat);
@@ -6218,7 +6226,7 @@ function returnsPane() {
   h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.name), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() + 0 >= now - 30 * 864e5 ? 'class="cur"' : '')));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
   h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.label), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5 ? 'class="cur"' : '')));
-  h += `<p class="tiny">Both returns have a chart of their own, from the buttons at the top. The lunar one follows the date in the controls.</p>`;
+  h += `<p class="tiny">Both returns have a chart of their own${tu() ? ", which needs the birth time. " : ", from the buttons at the top. "}The lunar one follows the date in the controls.</p>`;
   h += GUESS_S('returns', `Returns are found to the minute on the apparent geocentric longitude${sid ? ' minus the Lahiri ayanamsa of the moment (sidereal returns drift about 20 minutes later per year against tropical ones)' : ''}. ¶Passes and charts¶Passes within a few months of each other count as one return. The return chart's angles are cast for the place in the controls.`);
   return box('Returns', wheelBtns('return', 'lunar') + h);
 }
@@ -6960,7 +6968,7 @@ function muAt(d) {
 const muTithi = ph => `${ph.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((ph.tithi - 1) % 15) + 1}${ph.tithi === 15 ? ' (Purnima)' : ph.tithi === 30 ? ' (Amavasya)' : ''}`;
 const muTag = q => `<span class="${q === 'good' || q.startsWith('good') ? 'teal' : q === 'bad' || q === 'weak' ? 'rose' : 'gold'}">${q}</span>`;
 function muhurtaPane() {
-  const p = place(), tz = tzOf(), base = E.planetaryHours(S.date, p.lat, p.lng, tz);
+  const p = place(), tz = tzOf(), base = E.planetaryHours(listDate(), p.lat, p.lng, tz);
   if (!base) return box('7 · Muhurta: choosing a night', '<p class="muted">The Sun does not rise or set at this place on this date, so the night cannot be divided into hours.</p>');
   const n = TM.muNights === 30 ? 30 : 14, nights = [];
   for (let k = 0; k < n; k++) { const ph = k === 0 ? base : E.planetaryHours(new Date(base.sunrise.getTime() + k * 864e5 + 3600e3), p.lat, p.lng, tz); if (ph) nights.push(ph); }
@@ -8993,7 +9001,7 @@ function wxProgLon(id, t, sid) {
   return sid ? E.norm(l - E.lahiri(E.time(wxProgDate(t)))) : l;
 }
 function wxDates() {
-  const m = +V5.wxSpan, sid = !!V5.wxSid, t0 = Math.floor(S.date.getTime() / 36e5) * 36e5, end = new Date(t0); end.setUTCMonth(end.getUTCMonth() + m); const t1 = +end, f = wxF();
+  const m = +V5.wxSpan, sid = !!V5.wxSid, t0 = Math.floor(listDate().getTime() / 36e5) * 36e5, end = new Date(t0); end.setUTCMonth(end.getUTCMonth() + m); const t1 = +end, f = wxF();
   return jyMemo('wxdates', [t0, m, sid, V5.wxWho, V5.wxAsp, V5.wxHow, V5.wxSky, S.ay, NAT.node_true.trop].join('|'), () => {
     const angs = WC.ASP.filter(a => V5.wxAsp === 'major' || [0, 90, 180, 270].includes(a[0])), ids = wxtTargets(), aim = skip => ids.filter(id => id !== skip).flatMap(id => angs.map(([a, n, g]) => ({ lon: E.norm(NAT[id][f] + a), id, n, g }))), out = [], want = k => V5.wxHow === 'all' || V5.wxHow === k, DAY = 864e5;
     const put = (kind, mv, xs) => xs.forEach(x => out.push({ t: x.t, kind, mv, id: x.T.id, n: x.T.n, g: x.T.g, back: !x.up }));
@@ -9243,7 +9251,7 @@ function wxElect(h0, t0, pl) {
   const pick = []; out.slice().sort((a, b) => b.s - a.s || a.t - b.t).forEach(x => { if (pick.length < 8 && pick.every(p => Math.abs(p.t - x.t) >= 3 * 36e5)) pick.push(x); }); return { pick, now: out[0] };
 }
 wxAdd('wxelect', 'Choosing a moment', () => {
-  const pl = place(), tz = tzOf(), h0 = Math.min(12, Math.max(1, +V5.wxQ || 7)), t0 = Math.ceil(S.date.getTime() / 18e5) * 18e5, R = jyMemo('wxelect', [t0, pl.lat, pl.lng, h0].join('|'), () => wxElect(h0, t0, pl)), why = x => x.why.map(([n, w]) => `<span class="mono tiny">${n > 0 ? '+' : '−'}${Math.abs(n)}</span> ${esc(w)}`).join('<br>');
+  const pl = place(), tz = tzOf(), h0 = Math.min(12, Math.max(1, +V5.wxQ || 7)), t0 = Math.ceil(listDate().getTime() / 18e5) * 18e5, R = jyMemo('wxelect', [t0, pl.lat, pl.lng, h0].join('|'), () => wxElect(h0, t0, pl)), why = x => x.why.map(([n, w]) => `<span class="mono tiny">${n > 0 ? '+' : '−'}${Math.abs(n)}</span> ${esc(w)}`).join('<br>');
   let h = `<p class="lead">The question turned round: when is a good moment to begin? Every half hour of the two weeks after the chosen date is weighed by the old rules of election.</p>` + wxCtl() + `${wxTopicSel('wxtopic')}`;
   h += `<h4>The eight best moments, at least three hours apart</h4>` + table(['When', 'Why'], R.pick.map(x => tr([`<strong>${fdt(new Date(x.t), tz)}</strong><br><span class="tiny">${posShort(x.asc)} rises<br>${x.s > 0 ? '+' : ''}${x.s} in all</span><br>${dayBtn(x.t, tz)}`, why(x)]))) + `<p class="small">For comparison, the first half hour of the stretch has ${R.now.s > 0 ? '+' : ''}${R.now.s}${R.now.why.length ? ': ' + R.now.why.map(x => esc(x[1])).join('; ') : ''}.</p>`;
   h += GUESS_S('wxelect', 'What counts comes from Dorotheus and the later election books: a Moon who is not void, burned or hidden and who goes to a benefic; lords of the Ascendant and of the matter direct, clear of the Sun, dignified and angular; Venus or Jupiter on an angle, and Mars and Saturn off them. ¶Points and limits¶The points for each are this tool\'s own. Houses are whole signs, angles count within 6°, and the birth chart is not consulted: a moment that is good in the sky can still sit badly with a person\'s own chart, so set it beside the Transits layer.');

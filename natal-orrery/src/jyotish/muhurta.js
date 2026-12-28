@@ -11,7 +11,7 @@ function muAt(d) {
 const muTithi = ph => `${ph.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((ph.tithi - 1) % 15) + 1}${ph.tithi === 15 ? ' (Purnima)' : ph.tithi === 30 ? ' (Amavasya)' : ''}`;
 const muTag = q => `<span class="${q === 'good' || q.startsWith('good') ? 'teal' : q === 'bad' || q === 'weak' ? 'rose' : 'gold'}">${q}</span>`;
 function muhurtaPane() {
-  const p = place(), tz = tzOf(), base = E.planetaryHours(S.date, p.lat, p.lng, tz);
+  const p = place(), tz = tzOf(), base = E.planetaryHours(listDate(), p.lat, p.lng, tz);
   if (!base) return box('7 · Muhurta: choosing a night', '<p class="muted">The Sun does not rise or set at this place on this date, so the night cannot be divided into hours.</p>');
   const n = TM.muNights === 30 ? 30 : 14, nights = [];
   for (let k = 0; k < n; k++) { const ph = k === 0 ? base : E.planetaryHours(new Date(base.sunrise.getTime() + k * 864e5 + 3600e3), p.lat, p.lng, tz); if (ph) nights.push(ph); }

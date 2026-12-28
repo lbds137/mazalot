@@ -329,3 +329,19 @@ test('a button on a panel and on a dated row puts it on the wheel', async ({ pag
   expect(await kept('layer')).toBe('transits');
   expect(await wheelDate()).toBe(when);
 });
+
+test('a press on a dated row leaves its list in place, and a redacted muhurta has no such button', async ({ page }) => {
+  await openInside(page);
+  await page.locator('#impfile').setInputFiles(EXAMPLE);
+  const times = () => page.locator('.pane [data-when]').evaluateAll(bs => bs.map(b => b.dataset.when));
+  for (const id of ['western:wxdates', 'timing:moon#Muhurta']) {
+    await openRowOf(page, 'timing', id);
+    const before = await times();
+    expect(before.length).toBeGreaterThan(2);
+    await page.locator('.pane [data-when]').nth(2).click();
+    expect(await times()).toEqual(before);
+  }
+  await page.evaluate(() => { window.T.S.redact = true; window.T.render(); });
+  await expect(page.locator('.pane [data-tmset^=muSel]').first()).toBeVisible();
+  await expect(page.locator('.pane [data-when]')).toHaveCount(0);
+});
