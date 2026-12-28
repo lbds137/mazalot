@@ -10,7 +10,7 @@ test('a Method note is closed at first, opens from the keyboard and stays open w
   expect((await sum.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await sum.focus(); await page.keyboard.press('Enter'); await expect(body).toBeVisible();
   expect(await faults(page)).toEqual([]);
-  for (const theme of ['light', 'dark']) { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); expect(await lowContrast(page, '.jyguess summary, .jyguess div'), theme).toEqual([]); }
+  for (const theme of ['light', 'dark']) { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); expect(await lowContrast(page, '.jyguess summary, .jyguess summary span, .jyguess div, .jyguess div i'), theme).toEqual([]); }
   await tab(page, 'positions'); await tab(page, 'jyotish'); await expect(body).toBeVisible();
   await sum.click(); await expect(body).toBeHidden(); await tab(page, 'positions'); await tab(page, 'jyotish'); await expect(body).toBeHidden();
 });
@@ -21,9 +21,10 @@ test('printing opens the Method notes, and closes them again after', async ({ pa
   await notes.first().locator('summary').click(); const was = await open(); expect(was).toContain(true);
   await page.evaluate(() => dispatchEvent(new Event('beforeprint'))); expect(await open()).not.toContain(false);
   await page.evaluate(() => dispatchEvent(new Event('afterprint'))); expect(await open()).toEqual(was);
+  await tab(page, 'positions'); await tab(page, 'jyotish'); expect(await open()).toEqual(was); // the printout is not remembered as opening them
 });
 
-// Characters in one block of text with no break in it, in a Method note or anywhere else in a panel. The longest left set this.
+// Characters in one paragraph or list item with no break in it, in a Method note or elsewhere in a panel. The longest left had 447.
 const BLOCK_LIMIT = 450;
 
 test('no block of text on any panel or dasha is a wall', async ({ page }, ti) => {
@@ -36,6 +37,7 @@ test('no block of text on any panel or dasha is a wall', async ({ page }, ti) =>
       for (const b of document.querySelectorAll('.pane p, .pane li, .pane .jyguess [role=note] div')) {
         const note = b.closest('.jyguess');
         if (b.closest('svg,table,pre,select,summary') || b.querySelector('div,p,ul,ol,li,table,select')) continue;
+        const h = b.querySelector('.jyh'); if (h && (!h.textContent.trim() || h.textContent.length > 40 || !b.textContent.slice(h.textContent.length).trim())) long.add(`heading ${e.id}: ${h.textContent.slice(0, 60)}`);
         if (note) seen++; const n = b.textContent.length; if (n > limit) long.add(`${n} ${e.id}${note ? ' ' + note.dataset.method : ''}: ${b.textContent.slice(0, 60)}`);
       }
     }
