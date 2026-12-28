@@ -208,6 +208,9 @@ test('each tool of a shared panel has a row, and opens alone', async ({ page }) 
     expect(titles, id).toHaveLength(1); expect(titles[0], id).toMatch(title);
     await expect(page.locator('.pane .plainline'), id).toHaveCount(1);
   }
+  await openRowOf(page, 'together', 'synastry#Kuta matching'); // the table's inputs are named above it
+  await expect(page.locator('.pane .lead')).toContainText(/Moon is in .+, pada \d, \w+; .+ is in .+, pada \d, \w+\./);
+  await openRowOf(page, 'together', 'synastry#Yoni koota');
   await page.reload(); // the last one stays
   await expect(page.locator('.pane h3')).toHaveText(/^Yoni koota /);
   // the old tabs keep the panel whole
