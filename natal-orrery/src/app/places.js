@@ -37,6 +37,8 @@ const savedObject = k => { const v = store.get(k, {}); return v && typeof v === 
 // The long panels whose rows each open one tool, by the name of that tool's heading; the first is what the bare id opens.
 // The old tabs show the whole panel.
 const SPLIT = {
+  'timing:periods': ['Vimshottari', 'Yogini', 'Jaimini Chara'],
+  'timing:wperiods': ['Annual', 'Zodiacal Releasing', 'Persian Firdaria', 'Hyleg'],
   'timing:moon': ['Planetary hours', 'A month of the Moon', 'Almanac', 'Muhurta'],
   'timing:slow': ['Graphical ephemeris'],
   synastry: ['Exact Cross-Aspects', 'Soul, Karaka', 'Black Moon', 'Kuta matching', 'Kuja', 'Yoni koota']
@@ -46,6 +48,7 @@ const partOf = key => !inPlaces() || !SPLIT[key] ? '' : SPLIT[key].includes(PART
 const setPart = (key, part) => { if (SPLIT[key]) { PARTS = { ...PARTS, [key]: part }; store.set('parts', PARTS); } };
 const wants = (key, name) => !partOf(key) || partOf(key) === name;
 const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, at the top of the list.</p>');
+const vedicAdvBox = name => box(name, '<p class="muted">This belongs to Advanced Vedic astrology. Set Vedic to Advanced under Showing, at the top of the list.</p>');
 let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast');
 // Every heading of a list that fits the screen is open. In a longer one only the heading that holds the open tool is, and pressing another
 // closes the rest. OPENED: the headings as the reader left them, until another place is opened (null: not touched yet).

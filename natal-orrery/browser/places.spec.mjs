@@ -363,14 +363,16 @@ const openRowOf = async (page, q, id) => {
   await row.click();
 };
 // the row of each tool that shares a long panel, and the titles the panel then holds
-const ALONE = [['timing', 'timing:moon#Planetary hours', /^Planetary hours · /], ['timing', 'timing:moon#A month of the Moon', /^A month of the Moon$/], ['timing', 'timing:moon#Almanac', /^Almanac$/], ['timing', 'timing:moon#Muhurta', /^Muhurta: choosing a night$/],
+const ALONE = [['timing', 'timing:periods#Vimshottari', /^Vimshottari dasha \(/], ['timing', 'timing:periods#Yogini', /^Yogini dasha /], ['timing', 'timing:periods#Jaimini Chara', /^Jaimini Chara dasha$/],
+  ['timing', 'timing:wperiods#Annual', /^Annual & Monthly Profections$/], ['timing', 'timing:wperiods#Zodiacal Releasing', /^Zodiacal Releasing$/], ['timing', 'timing:wperiods#Persian Firdaria', /^Persian Firdaria \(/], ['timing', 'timing:wperiods#Hyleg', /^Hyleg & kadkhuda/],
+  ['timing', 'timing:moon#Planetary hours',/^Planetary hours · /], ['timing', 'timing:moon#A month of the Moon', /^A month of the Moon$/], ['timing', 'timing:moon#Almanac', /^Almanac$/], ['timing', 'timing:moon#Muhurta', /^Muhurta: choosing a night$/],
   ['timing', 'timing:slow#Graphical ephemeris', /^Graphical ephemeris/], ['together', 'synastry#Soul, Karaka', /^Soul, Karaka & Gana /], ['together', 'synastry#Black Moon', /^Black Moon Lilith /],
   ['together', 'synastry#Exact Cross-Aspects', /^Exact Cross-Aspects /], ['together', 'synastry#Kuta matching', /^Kuta matching$/], ['together', 'synastry#Kuja', /^Kuja \(Manglik\)$/], ['together', 'synastry#Yoni koota', /^Yoni koota /]];
 
 test('each tool of a shared panel has a row, and opens alone', async ({ page }) => {
   await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await addSecond(page);
   const without = await page.evaluate(() => { const T = window.T, rows = new Set(['chart', 'timing', 'together'].flatMap(q => T.quarterRows(q).map(r => r.id)));
-    return T.toolList().map(e => e.id).filter(id => /^(timing:moon|synastry)#/.test(id) && !rows.has(id)); });
+    return T.toolList().map(e => e.id).filter(id => /^(timing:(periods|wperiods|moon)|synastry)#/.test(id) && !rows.has(id)); });
   expect(without).toEqual([]);
   for (const [q, id, title] of ALONE) {
     await openRowOf(page, q, id);
@@ -391,7 +393,7 @@ test('each tool of a shared panel has a row, and opens alone', async ({ page }) 
 
 test('a pin or a saved place from before the split still opens a tool', async ({ page }) => {
   await openChart(page, { controls: false });
-  for (const [tab, group, title] of [['timing', 'moon', /^Planetary hours · /], ['synastry', '', /./]]) {
+  for (const [tab, group, title] of [['timing', 'periods', /^Vimshottari dasha /], ['timing', 'wperiods', /^Annual & Monthly Profections$/], ['timing', 'moon', /^Planetary hours · /], ['synastry', '', /./]]) {
     await page.evaluate(([tab, group]) => { localStorage.removeItem('natal-orrery.parts'); localStorage.setItem('natal-orrery.tab', JSON.stringify(tab));
       if (group) localStorage.setItem('natal-orrery.v5', JSON.stringify({ ...JSON.parse(localStorage.getItem('natal-orrery.v5') || '{}'), tgroup: group })); }, [tab, group]);
     await page.reload();
@@ -460,6 +462,23 @@ test('with Vedic off, or nothing to lock, a tool of its own says so', async ({ p
   await page.reload();
   await expect(page.locator('.pane h3')).toHaveText('Kuja (Manglik)');
   await expect(page.locator('.pane')).toContainText('belongs to Vedic astrology, which is off');
+});
+
+test('below Advanced Vedic, or with no birth time, a period system of its own says so', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await openRowOf(page, 'timing', 'timing:periods#Yogini');
+  await page.evaluate(() => localStorage.setItem('natal-orrery.systems', JSON.stringify({ vedic: 'simple' })));
+  await page.reload();
+  await expect(page.locator('.pane h3')).toHaveText('Yogini dasha');
+  await expect(page.locator('.pane')).toContainText('Set Vedic to Advanced');
+  const chart = JSON.parse(await readFile(EXAMPLE, 'utf8'));
+  chart.birth.time = null;
+  await page.locator('#impfile').setInputFiles({ name: 'untimed.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...chart, name: 'Untimed (made-up)' })) });
+  for (const [id, title] of [['timing:wperiods#Annual', 'Annual & Monthly Profections'], ['timing:wperiods#Persian Firdaria', 'Persian Firdaria']]) {
+    await openRowOf(page, 'timing', id);
+    await expect(page.locator('.pane h3'), id).toHaveText(title);
+    await expect(page.locator('.pane'), id).toContainText('needs the birth time');
+  }
 });
 
 test('the progressed Moon panel gives the places the older box gave, and a reload keeps the catalog on this chart', async ({ page }) => {

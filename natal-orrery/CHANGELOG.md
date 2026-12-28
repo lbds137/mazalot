@@ -21,7 +21,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Fixed: a long name among the pins and recent tools at the head of a list was cut off at the edge and made the list scroll sideways. It now goes on to a second line.
 - Fixed: turning a tablet or a phone, or resizing the window, no longer wipes what is being typed, in the paste box, the notes, the birth form, Find or any other field, and the focus stays where it was.
 - Fixed: in a window 1000 to 1300 pixels wide the name and birth line were squeezed into a column a few letters wide, and pushed the wheel down.
-- In the four places, each tool of Moon & hours and of Synastry has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
+- In the four places, each tool of Moon & hours and of Synastry, and each of the Vedic and Western period systems, has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
 - All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
 - The Alfonsine stars and constellations and the manazil tables open on the rows of your chart, with a filter and a way to see all.
 - Tree of Life: paths can be lit by signs as well as by aspects (a planet of the tree in the sign of the path's letter), and the letters can stand in the Golden Dawn layout, the Lurianic one or the Vilna Gaon's, which also moves some spheres. A new part says in words which spheres the lit paths join and how far they lead up from Malkuth, and a table lists the 22 paths with their letters. The tree starts as before, lit by aspects.
