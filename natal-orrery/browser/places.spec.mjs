@@ -329,6 +329,13 @@ test('on a phone Save and open stays at the foot of the birth form and covers no
   await page.evaluate(() => { const e = document.getElementById('f-lat'), s = document.querySelector('#chartform [type=submit]'); scrollBy(0, e.getBoundingClientRect().top - s.getBoundingClientRect().top); });
   await page.locator('#f-lat').evaluate(e => e.focus()); expect(await clear('f-lat')).toBe(true);
   await page.locator('#f-place').focus(); expect(await clear('f-place')).toBe(true);
+  // so are the checkbox, the time zone button and each place result reached with the arrow keys
+  for (const sel of ['#f-tu', '#tzchange']) {
+    await page.evaluate(sel => { const e = document.querySelector(sel), s = document.querySelector('#chartform [type=submit]'); document.activeElement.blur(); scrollBy(0, e.getBoundingClientRect().top - s.getBoundingClientRect().top); }, sel);
+    await page.locator(sel).evaluate(e => e.focus()); expect(await clear(sel.slice(1))).toBe(true);
+  }
+  await page.locator('#f-q').focus(); await page.keyboard.type('Par'); await expect(page.locator('#res .opt').first()).toBeVisible();
+  for (let i = 0; i < 8; i++) { await page.keyboard.press('ArrowDown'); expect(await clear(await page.locator('#res .opt.act').getAttribute('id'))).toBe(true); }
   await expect(save).toBeInViewport({ ratio: 1 });
 });
 
