@@ -4,6 +4,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Almanac, fixed: "Sun, Moon and eclipses" holds the equinoxes, solstices and the Sun's other sign changes, which leave "Planets". Changing between a month and a year keeps the period. Saving a month and then a year no longer gives a calendar the same event twice (events imported from an earlier file may show twice once). Sign changes and the halfway points are marked on your chart, a marked aspect says which planet is on the point, and a tithi already running as the month begins is listed. The note says how far off the slowest planets' times can be.
+
 - In the four places, each tool of Moon & hours and of Synastry has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
 - All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
 - The Alfonsine stars and constellations and the manazil tables open on the rows of your chart, with a filter and a way to see all.

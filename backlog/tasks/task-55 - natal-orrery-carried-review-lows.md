@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T01:18:47Z'
+updated_date: '2026-12-28T02:25:05Z'
 labels:
   - review-lows
   - natal-orrery
@@ -88,4 +88,8 @@ From PR #209's review, all in src/jyotish/jyotish-tab.js unless named:
 Walls of text left after TASK-93 (measured at 412 px over the 130 Library tools; 7 to 9 lines each; cut into two paragraphs or a short list, cut no content; no PR of their own): manazil (4 paragraphs), positions (2, the nodes), and one each in threads, jyotish:trident, jyotish:varsha (the Harsha points), dasha:moola, world:babylon, yours:chakras, yours:gates. The gates and chakra introductions are stories: leave them if they read well.
 
 From TASK-69: positions#True or mean node and positions#Zodiac and houses are '#' ids with no row in the four places.
+
+2026-12-27, low notes from the second review of PR #211, open: (1) world/sky-panels.js: the cut filter still reads HTML strings (&#xFE0E; not decoded, cutTools regex on tr() output); (2) jyotish/dashas.js: closed conditional rows bypass dxRow; (3) western/more-timing.js: E.progressed is not memoised; (4) styles/app.css: .vimall sits among list rules; (5) withPlainTab rebuilds toolList() each render; (6) the Kuja note lost 'under Jyotish' for the old tabs; (7) no test for a mansion jump into a hidden row or a query with ' or &.
+
+From the #210 review, open: (a) almanac and Transit dates: with no birth time the Moon's noon place can still be marked 'on the birth Moon' to the arcminute; (b) the almanac's calendar file gives a tithi's beginning and not its end; (c) western/transit-dates.js: the group headings are plain cells, the almanac now uses th with scope=rowgroup. Ruled out: a month starting late where the clock skips midnight on the 1st (no event lost or doubled); moving the date keeps the almanac's offset, as the month of the Moon does.
 <!-- SECTION:NOTES:END -->
