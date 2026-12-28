@@ -444,6 +444,7 @@ header.top .findbar{margin:0; width:260px}
 .qlist .pinrow .chip{white-space:normal; text-align:left}
 .qlist ul{list-style:none; margin:0; padding:0}
 .qlist h4{margin:10px 0 2px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint)}
+.vimall summary{min-height:44px; padding:10px 0; cursor:pointer; color:var(--gold)} .vimall .vimall{margin-left:14px}
 .qgroup > summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer}
 .qgroup > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .qgroup[open] > summary::before{content:'▾'; content:'▾' / ''}
@@ -4728,7 +4729,7 @@ function timingPane(L) {
   const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fdate(pr.start), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
   if ((sysOn('vedic', 'adv') || sysOn('west', 'adv')) && on('now')) h += timeLordsBox();
-  if (on('periods')) h += box(`1 · Vimshottari dasha (${sysOn('vedic', 'adv') ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${fdate(md.start)} to ${fdate(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${sysOn('vedic', 'adv') && pd ? vimDeepHTML(md, ad, pd, now) : ''}`);
+  if (on('periods')) h += box(`1 · Vimshottari dasha (${sysOn('vedic', 'adv') ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${fdate(md.start)} to ${fdate(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${sysOn('vedic', 'adv') && pd ? vimDeepHTML(md, ad, pd, now) : ''}${vimAllHTML(md, ad)}`);
   if (sysOn('vedic', 'adv') && on('periods') && YOGINI.length) h += yoginiBox(yg);
   if (S.advanced && on('slow') && wants('timing:slow', 'Graphical ephemeris')) h += ephPane();
   if (sysOn('vedic', 'adv') && on('periods')) h += charaPane();
@@ -8421,6 +8422,7 @@ function vimDeepHTML(md, ad, pd, now) {
   h += GUESS_S('vimdeep', 'Each level divides the one above into nine, starting from that period\'s own lord, in proportion to the Vimshottari years (Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, of 120). ¶Years and accuracy¶Years of 365.2422 days, as in the levels above. At these depths a few minutes\' error in the birth time moves the boundaries by hours.');
   return h;
 }
+const vimAllHTML = (md, ad) => `<details class="vimall"><summary>Show all periods</summary>${DASHA.map(m => `<details class="vimall"><summary>${m.lord}, ${fdate(m.start)} to ${fdate(m.end)}${m === md ? ' (now)' : ''}</summary>${table(['Antardasha', 'From', 'To'], m.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')))}</details>`).join('')}</details>`;
 const BODY_CHAKRAS = [
   { n: 'Muladhara', sk: 'root', el: 'earth', bija: 'Lam', petals: 4, yogini: 'Dakini', ida: 10, ping: 9 },
   { n: 'Svadhishthana', sk: 'own seat', el: 'water', bija: 'Vam', petals: 6, yogini: 'Rakini', ida: 11, ping: 8 },

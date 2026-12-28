@@ -296,3 +296,16 @@ test('the progressed Moon panel gives the places the older box gave, and a reloa
   await page.reload();
   await expect(page.locator('[data-alfzone=mine]')).toHaveAttribute('aria-current', 'true');
 });
+
+test('the Vimshottari panel shows all periods on request, each unfolding', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await openRowOf(page, 'timing', 'timing:periods#Vimshottari');
+  const all = page.locator('.pane summary', { hasText: 'Show all periods' });
+  await all.click();
+  const each = all.locator('xpath=..').locator(':scope > details');
+  expect(await each.count()).toBeGreaterThan(8);
+  await expect(each.filter({ hasText: '(now)' })).toHaveCount(1);
+  await each.first().locator('summary').click();
+  await expect(each.first().locator('tbody tr, tr:has(td)')).toHaveCount(9);
+  expect((await all.boundingBox()).height).toBeGreaterThanOrEqual(24);
+});

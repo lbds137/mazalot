@@ -415,6 +415,7 @@ header.top .findbar{margin:0; width:260px}
 .qlist .pinrow .chip{white-space:normal; text-align:left}
 .qlist ul{list-style:none; margin:0; padding:0}
 .qlist h4{margin:10px 0 2px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint)}
+.vimall summary{min-height:44px; padding:10px 0; cursor:pointer; color:var(--gold)} .vimall .vimall{margin-left:14px}
 .qgroup > summary{min-height:44px; display:flex; align-items:center; gap:6px; cursor:pointer}
 .qgroup > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .qgroup[open] > summary::before{content:'▾'; content:'▾' / ''}

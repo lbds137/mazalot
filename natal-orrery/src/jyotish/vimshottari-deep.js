@@ -13,3 +13,5 @@ function vimDeepHTML(md, ad, pd, now) {
   h += GUESS_S('vimdeep', 'Each level divides the one above into nine, starting from that period\'s own lord, in proportion to the Vimshottari years (Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17, of 120). ¶Years and accuracy¶Years of 365.2422 days, as in the levels above. At these depths a few minutes\' error in the birth time moves the boundaries by hours.');
   return h;
 }
+// every period, folded: the tables above follow only the current branch
+const vimAllHTML = (md, ad) => `<details class="vimall"><summary>Show all periods</summary>${DASHA.map(m => `<details class="vimall"><summary>${m.lord}, ${fdate(m.start)} to ${fdate(m.end)}${m === md ? ' (now)' : ''}</summary>${table(['Antardasha', 'From', 'To'], m.antar.map(a => tr([a.lord, fdate(a.start), fdate(a.end)], a === ad ? 'class="cur"' : '')))}</details>`).join('')}</details>`;
