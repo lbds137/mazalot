@@ -1,15 +1,19 @@
 // ---------- Alfonsine Tables stars & 48 classical constellations ----------
+// which rows the catalogs open on: in the four places, the ones near a point of this chart; a name typed searches them all
+const alfZone = () => S.alfZone || (inPlaces() ? 'mine' : 'all');
+const ALF_NONE = 'Nothing here is near a point of this chart. Press All to see the whole catalog.';
 function alfStarRowsHTML(zone, q) {
   const ql = (q || '').trim().toLowerCase();
   const hitMap = new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
   const list = ALF_NOW.filter(st => {
     const con = ALF_CONST[st.c];
+    if (zone === 'mine' && !ql && !hitMap.has(st.idx)) return false;
     if (zone === 'beh' && !st.bh) return false;
     if (['N', 'Z', 'S'].includes(zone) && con[2] !== zone) return false;
     if (!ql) return true;
     return (st.n + ' ' + st.a + ' ' + st.by + ' ' + con[0] + ' ' + con[1] + ' ' + st.p + ' ' + st.nt).toLowerCase().includes(ql);
   }).sort((a, b) => a.lon - b.lon);
-  if (!list.length) return '<tr><td colspan="5" class="muted">No matching stars.</td></tr>';
+  if (!list.length) return `<tr><td colspan="5" class="muted">${zone === 'mine' && !ql ? ALF_NONE : 'No matching stars.'}</td></tr>`;
   return list.map((st, i) => {
     const nh = hitMap.get(st.idx), con = ALF_CONST[st.c];
     return tr([
@@ -25,12 +29,13 @@ function alfConstRowsHTML(zone, q) {
   const ql = (q || '').trim().toLowerCase();
   const hitMap = new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
   const list = ALF_CONST_NOW.filter(c => {
+    if (zone === 'mine' && !ql && !ALF_NOW.some(st => st.c === c.idx && hitMap.has(st.idx))) return false;
     if (['N', 'Z', 'S'].includes(zone) && c.z !== zone) return false;
     if (!ql) return true;
     const starNames = ALF_NOW.filter(st => st.c === c.idx).map(st => st.n + ' ' + st.a).join(' ');
     return (c.n + ' ' + c.a + ' ' + c.nt + ' ' + c.d + ' ' + starNames).toLowerCase().includes(ql);
   });
-  if (!list.length) return '<tr><td colspan="5" class="muted">No matching constellations.</td></tr>';
+  if (!list.length) return `<tr><td colspan="5" class="muted">${zone === 'mine' && !ql ? ALF_NONE : 'No matching constellations.'}</td></tr>`;
   return list.map((c, i) => {
     const stars = ALF_NOW.filter(st => st.c === c.idx);
     const hits = stars.filter(st => hitMap.has(st.idx));
@@ -92,11 +97,11 @@ function alfonsinePane(L) {
   const zones = sub === 'stars'
     ? [['all', 'All'], ['beh', 'Behenian (15)'], ['N', 'Northern'], ['Z', 'Zodiacal'], ['S', 'Southern']]
     : [['all', 'All (48)'], ['N', 'Northern (21)'], ['Z', 'Zodiacal (12)'], ['S', 'Southern (15)']];
-  const fbar = `<div class="controls" style="margin:0 0 8px"><input type="search" id="alfq" placeholder="${sub === 'stars' ? 'Filter stars, Alfonsine names, parts, nature…' : 'Filter constellations, stars, nature…'}" value="${esc(S.alfQ || '')}" style="flex:1;min-width:180px">${zones.map(([k, l]) => `<button type="button" class="chip ${S.alfZone === k ? 'on' : ''}" data-alfzone="${k}">${l}</button>`).join('')}</div>`;
+  const fbar = `<div class="controls" style="margin:0 0 8px"><input type="search" id="alfq" placeholder="${sub === 'stars' ? 'Filter stars, Alfonsine names, parts, nature…' : 'Filter constellations, stars, nature…'}" value="${esc(S.alfQ || '')}" style="flex:1;min-width:180px">${(inPlaces() ? [['mine', 'This chart'], ...zones] : zones).map(([k, l]) => `<button type="button" class="chip ${alfZone() === k ? 'on' : ''}" aria-current="${alfZone() === k}" data-alfzone="${k}">${l}</button>`).join('')}</div>`;
   if (sub === 'stars') {
-    return nav + box('Alfonsine fixed star catalog', `<p class="small muted">${ALF_NOW.length} classical fixed stars spanning all 48 Ptolemaic constellations, precessed to the birth epoch.</p>${fbar}<div class="tw"><table><thead><tr><th>Star</th><th>Constellation & part</th><th>Position</th><th>Nature</th><th>Chart</th></tr></thead><tbody id="alftbody">${alfStarRowsHTML(S.alfZone, S.alfQ)}</tbody></table></div>`);
+    return nav + box('Alfonsine fixed star catalog', `<p class="small muted">${ALF_NOW.length} classical fixed stars spanning all 48 Ptolemaic constellations, precessed to the birth epoch.</p>${fbar}<div class="tw"><table><thead><tr><th>Star</th><th>Constellation & part</th><th>Position</th><th>Nature</th><th>Chart</th></tr></thead><tbody id="alftbody">${alfStarRowsHTML(alfZone(), S.alfQ)}</tbody></table></div>`);
   }
-  return nav + box('The 48 classical Alfonsine / Ptolemaic constellations', `<p class="small muted">The pre-IAU canon of 21 Northern, 12 Zodiacal, and 15 Southern figures (with Argo Navis kept whole), as transmitted in the Almagest and Tabulae Alfonsinae.</p>${fbar}<div class="tw"><table><thead><tr><th>Constellation</th><th>Zone</th><th>Span (birth)</th><th>Nature</th><th>Stars</th></tr></thead><tbody id="alftbody">${alfConstRowsHTML(S.alfZone, S.alfQ)}</tbody></table></div>`);
+  return nav + box('The 48 classical Alfonsine / Ptolemaic constellations', `<p class="small muted">The pre-IAU canon of 21 Northern, 12 Zodiacal, and 15 Southern figures (with Argo Navis kept whole), as transmitted in the Almagest and Tabulae Alfonsinae.</p>${fbar}<div class="tw"><table><thead><tr><th>Constellation</th><th>Zone</th><th>Span (birth)</th><th>Nature</th><th>Stars</th></tr></thead><tbody id="alftbody">${alfConstRowsHTML(alfZone(), S.alfQ)}</tbody></table></div>`);
 }
 function synastryPane(L) {
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
@@ -153,7 +158,7 @@ function synastryPane(L) {
     .map(x => `<strong>${Bname} ${esc(nm(x.aid))}</strong> ${x.glyph} ${x.type.toLowerCase()} <strong>${Aname} ${esc(nm(x.b))}</strong> <span class="mono tiny">(${x.orbStr})</span>`);
 
   let h = toolbar;
-  h += box(`Soul, Karaka & Gana Architecture · ${Aname} × ${Bname}`, `<div class="kv">
+  if (wants('synastry', 'Soul, Karaka')) h += box(`Soul, Karaka & Gana Architecture · ${Aname} × ${Bname}`, `<div class="kv">
     <div><b>${Aname} AK / DK</b><span>AK ${nm(akA)} (${posShort(NAT[akA].sid)})<br>DK ${nm(dkA)} (${posShort(NAT[dkA].sid)})</span></div>
     <div><b>${Bname} AK / DK</b><span>AK ${nm(akB)} (${posShort(PB.nat[akB].sid)})<br>DK ${nm(dkB)} (${posShort(PB.nat[dkB].sid)})</span></div>
     <div><b>Moon & Lagna Gana</b><span>${Aname}: ☽ ${moonGA} · AC ${lagGA}<br>${Bname}: ☽ ${moonGB} · AC ${lagGB}</span></div>
@@ -166,11 +171,14 @@ function synastryPane(L) {
     d20Locks.length ? `<strong>Vimshamsha (D20) shared goddesses:</strong> ${d20Locks.join('; ')}.` : '',
     sharedStars.length ? `<strong>Shared Alfonsine stars:</strong> ${sharedStars.join('; ')}.` : ''
   ]));
-  if (abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));
+  if (wants('synastry', 'Black Moon') && abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));
+  else if (partOf('synastry') === 'Black Moon') h += box('Black Moon Lilith & Nodal Spine Locks', '<p class="muted">No point of one chart is at an angle to Lilith or a node of the other within the orbs.</p>');
   const cRows = cross.map(x => tr([`${x.glyph} ${x.type}`, `${Bname} ${esc(nm(x.aid))}`, `${Aname} ${esc(nm(x.b))}`, `<span class="mono">${x.orbStr}</span>`]));
-  if (sysOn('vedic')) h += kutaBox(Aname, Bname, PB);
-  h += box(`Exact Cross-Aspects (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'})`, cRows.length ? table(['Aspect', Bname, Aname, 'Orb'], cRows.slice(0, 45)) + (cRows.length > 45 ? `<details><summary class="small">${cRows.length - 45} more, with wider orbs</summary>${table(['Aspect', Bname, Aname, 'Orb'], cRows.slice(45))}</details>` : '') : '<p class="muted">No cross-aspects within orb.</p>');
-  if (sysOn('vedic')) h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
+  if (sysOn('vedic') && wants('synastry', 'Kuta matching')) h += kutaBox(Aname, Bname, PB);
+  if (partOf('synastry') === 'Kuja') h += sysOn('vedic') ? kujaBox(Aname, Bname, PB) : vedicOffBox('Kuja (Manglik)');
+  if (!sysOn('vedic') && ['Kuta matching', 'Yoni koota'].includes(partOf('synastry'))) h += vedicOffBox(partOf('synastry'));
+  if (wants('synastry', 'Exact Cross-Aspects')) h += box(`Exact Cross-Aspects (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'})`, cRows.length ? table(['Aspect', Bname, Aname, 'Orb'], cRows.slice(0, 45)) + (cRows.length > 45 ? `<details><summary class="small">${cRows.length - 45} more, with wider orbs</summary>${table(['Aspect', Bname, Aname, 'Orb'], cRows.slice(45))}</details>` : '') : '<p class="muted">No cross-aspects within orb.</p>');
+  if (sysOn('vedic') && wants('synastry', 'Yoni koota')) h += yoniKootaBox(Aname, Bname, NAT.moon.sid, PB.nat.moon.sid);
   return h;
 }
 function notesEditorHTML() {

@@ -107,7 +107,7 @@ document.addEventListener('click', ev => {
   else if (t.dataset.dsky) { dsToggle(t.dataset.dsky); }
   else if (t.id === 'apobtn') { S.apsides = !S.apsides; CACHE = {}; REFOCUS ='#apobtn'; }
   else if (t.id === 'alfbtn') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; REFOCUS ='#alfbtn'; }
-  else if (t.dataset.alfsub) { S.alfSub = t.dataset.alfsub; S.alfZone = 'all'; S.alfQ = ''; }
+  else if (t.dataset.alfsub) { S.alfSub = t.dataset.alfsub; S.alfZone = ''; S.alfQ = ''; }
   else if (t.dataset.alfzone) { S.alfZone = t.dataset.alfzone; }
   else if (t.dataset.tstep) {
     const v = t.dataset.tstep;

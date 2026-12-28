@@ -68,10 +68,12 @@ function findPart(name) {
   window.scrollTo({ top: at.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   h.tabIndex = -1; h.focus({ preventScroll: true }); at.classList.add('findhit'); setTimeout(() => at.classList.remove('findhit'), 2400); return true;
 }
-// the pin id that a tool's steps lead to: 'tab', 'tab:panel' or 'dasha:key'
+// the pin id that a tool's steps lead to: 'tab', 'tab:panel', 'dasha:key', or a tool of a split panel, 'tab:panel#name'
 function goPin(steps) {
-  const dasha = steps.find(s => s[0] === 'dasha'), sub = steps.slice(1).find(s => s[0] !== 'part');
-  return dasha ? 'dasha:' + dasha[1] : steps[0][1] + (sub ? ':' + sub[1].split(':').pop() : '');
+  const dasha = steps.find(s => s[0] === 'dasha'), sub = steps.slice(1).find(s => s[0] !== 'part'), part = steps.find(s => s[0] === 'part');
+  if (dasha) return 'dasha:' + dasha[1];
+  const id = steps[0][1] + (sub ? ':' + sub[1].split(':').pop() : '');
+  return SPLIT[id] && part ? `${id}#${part[1]}` : id;
 }
 // a panel is opened by setting what the page shows, not by pressing its buttons, which are not on every screen
 function findGo(e) {
@@ -95,7 +97,7 @@ function findGo(e) {
     return;
   }
   const last = steps[steps.length - 1];
-  if (last[0] === 'part' && findPart(last[1])) return;
+  if (last[0] === 'part' && !partOf((pinHere() || '').split('#')[0]) && findPart(last[1])) return; // a tool shown alone needs no scroll
   const target = document.querySelector(first === 'layer' ? '.wheelwrap' : '.pane'); if (target) findMark(target, 'start');
 }
 // brings the element into view and lights it for a moment

@@ -33,7 +33,8 @@ test('every row of every place opens its panel, named at its head, with no layou
       await row.click();
       const here = await page.evaluate(() => window.T.pinHere() || '');
       const base = id.split('#')[0];
-      if (!(here === base || (base === 'jyotish:dashas' && here.startsWith('dasha:')))) bad.push(`${q} ${id}: opened ${here}`);
+      // a tool of a split panel is opened by its own id, any other row by its panel
+      if (!(here === id || here === base || (base === 'jyotish:dashas' && here.startsWith('dasha:')))) bad.push(`${q} ${id}: opened ${here}`);
       await expect(page.locator(`[data-quarter=${q}][aria-current=page]`)).toBeVisible();
       const name = await page.locator('.panelhead h2').textContent();
       if (!name) bad.push(`${q} ${id}: no name at the head`);
@@ -132,13 +133,17 @@ for (const theme of ['dark', 'light']) test(`the controls of the four places mee
   const look = async where => {
     await page.mouse.move(0, 0);
     low.push(...(await lowText(page)).low.map(x => `${where}: ${x}`));
-    small.push(...await page.evaluate(w => [...document.querySelectorAll('.quarters button, .qlist button, .qlist summary, .panelhead button, .wheelline button, [data-findfold], [data-listfold]')]
+    small.push(...await page.evaluate(w => [...document.querySelectorAll('.quarters button, .qlist button, .qlist summary, .panelhead button, .wheelline button, [data-findfold], [data-listfold], .pane .jumpbar button, #dxq, .pane [data-v5="dxSel:now"], .pane [data-cutall], .pane [data-cutq], .pane [data-alfzone]')]
       .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && (r.width < 24 || r.height < 24); }).map(e => `${w}: ${e.textContent.trim() || e.className}`), where));
   };
   for (const q of ['chart', 'timing', 'together', 'library']) {
     await place(page, q); await look(q);
     await openList(page); await page.evaluate(() => document.querySelectorAll('.qgroup').forEach(d => { d.open = true; })); await look(`${q}, list open`);
   }
+  await openRowOf(page, 'timing', 'jyotish:dashas'); await look('all dashas');
+  await page.locator('[data-v5="dxSel:shoola"]').click(); await look('one dasha');
+  await openRowOf(page, 'chart', 'world:manazil'); await look('manazil');
+  await openRowOf(page, 'chart', 'alfonsine:stars'); await look('stars');
   expect(low).toEqual([]); expect(small).toEqual([]);
 });
 
@@ -173,4 +178,100 @@ test('choosing the old tabs from Together hands the wheel back', async ({ page }
   await place(page, 'together'); expect(await kept('layer')).toBe('synastry');
   await page.locator('#menubtn').click(); await page.locator('[data-nav=tabs]').click();
   expect(await kept('layer')).not.toBe('synastry'); expect(await kept('wheelBefore')).toBe(null);
+});
+
+const addSecond = async page => {
+  const second = JSON.parse(await readFile(EXAMPLE, 'utf8'));
+  Object.assign(second.chart ?? second, { id: 'made-up-second', name: 'Second made-up chart', date: '1999-03-02' });
+  await page.locator('#impfile').setInputFiles({ name: 'second.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(second)) });
+};
+const openRowOf = async (page, q, id) => {
+  await place(page, q); await openList(page);
+  const row = page.locator(`[data-row="${id}"]`);
+  if (!await row.isVisible()) await page.locator('details.qgroup', { has: row }).locator('summary').click();
+  await row.click();
+};
+// the row of each tool that shares a long panel, and the titles the panel then holds
+const ALONE = [['timing', 'timing:moon#Planetary hours', /^Planetary hours · /], ['timing', 'timing:moon#A month of the Moon', /^A month of the Moon$/], ['timing', 'timing:moon#Muhurta', /^Muhurta: choosing a night$/],
+  ['timing', 'timing:slow#Graphical ephemeris', /^Graphical ephemeris/], ['together', 'synastry#Soul, Karaka', /^Soul, Karaka & Gana /], ['together', 'synastry#Black Moon', /^Black Moon Lilith /],
+  ['together', 'synastry#Exact Cross-Aspects', /^Exact Cross-Aspects /], ['together', 'synastry#Kuta matching', /^Kuta matching$/], ['together', 'synastry#Kuja', /^Kuja \(Manglik\)$/], ['together', 'synastry#Yoni koota', /^Yoni koota /]];
+
+test('each tool of a shared panel has a row, and opens alone', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await addSecond(page);
+  const without = await page.evaluate(() => { const T = window.T, rows = new Set(['chart', 'timing', 'together'].flatMap(q => T.quarterRows(q).map(r => r.id)));
+    return T.toolList().map(e => e.id).filter(id => /^(timing:moon|synastry)#/.test(id) && !rows.has(id)); });
+  expect(without).toEqual([]);
+  for (const [q, id, title] of ALONE) {
+    await openRowOf(page, q, id);
+    await expect(page.locator(`[data-row="${id}"]`), id).toHaveAttribute('aria-current', 'page');
+    const titles = await page.locator('.pane h3').allTextContents();
+    expect(titles, id).toHaveLength(1); expect(titles[0], id).toMatch(title);
+    await expect(page.locator('.pane .plainline'), id).toHaveCount(1);
+  }
+  await page.reload(); // the last one stays
+  await expect(page.locator('.pane h3')).toHaveText(/^Yoni koota /);
+  // the old tabs keep the panel whole
+  await page.locator('#menubtn').click(); await page.locator('[data-nav=tabs]').click();
+  expect(await page.locator('.pane h3').count()).toBeGreaterThan(3);
+});
+
+test('a pin or a saved place from before the split still opens a tool', async ({ page }) => {
+  await openChart(page, { controls: false });
+  for (const [tab, group, title] of [['timing', 'moon', /^Planetary hours · /], ['synastry', '', /./]]) {
+    await page.evaluate(([tab, group]) => { localStorage.removeItem('natal-orrery.parts'); localStorage.setItem('natal-orrery.tab', JSON.stringify(tab));
+      if (group) localStorage.setItem('natal-orrery.v5', JSON.stringify({ ...JSON.parse(localStorage.getItem('natal-orrery.v5') || '{}'), tgroup: group })); }, [tab, group]);
+    await page.reload();
+    await expect(page.locator('.pane h3')).toHaveCount(1);
+    await expect(page.locator('.pane h3')).toHaveText(title);
+    await expect(page.locator('.pane')).not.toContainText('Something went wrong');
+  }
+});
+
+test('All dashas is filtered by name, opens a dasha in place, and leads back', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await openRowOf(page, 'timing', 'jyotish:dashas');
+  await expect(page.locator('.pane [data-dxsec]')).toHaveCount(5);
+  await expect(page.locator('#dxsel')).toHaveCount(0);
+  await page.locator('#dxq').fill('shool');
+  await expect(page.locator('.pane [data-dxn]:visible')).toHaveCount(2);
+  await expect(page.locator('.pane [data-dxsec]:visible')).toHaveCount(1);
+  await expect(page.locator('#dxq')).toBeFocused();
+  await page.locator('[data-v5="dxSel:shoola"]').click();
+  await expect(page.locator('.panelhead h2')).toHaveText('Shoola dasha');
+  await expect(page.locator('#dxhead')).toBeFocused();
+  await page.locator('[data-v5="dxSel:now"]').click();
+  await expect(page.locator('[data-v5="dxSel:shoola"]')).toBeFocused();
+  await expect(page.locator('#dxq')).toHaveValue('shool');
+  await page.locator('#dxq').fill('zzz');
+  await expect(page.locator('#dxnone')).toBeVisible();
+  await page.locator('#dxq').fill('');
+  await expect(page.locator('#dxnone')).toBeHidden();
+  await page.locator('.pane [data-tjump=dxs4]').click();
+  await expect(page.locator('#dxs4')).toBeFocused();
+  await expect(page.locator('#dxs4 h4')).toBeInViewport();
+});
+
+test('the long tables open on the rows of this chart, filter every row, and show all', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await openRowOf(page, 'chart', 'world:manazil');
+  const rows = page.locator('.pane [data-cut=mans]'), shown = page.locator('.pane [data-cut=mans]:visible');
+  await expect(rows).toHaveCount(28);
+  const mine = await shown.count();
+  expect(mine).toBeGreaterThan(0); expect(mine).toBeLessThan(28);
+  await page.locator('#cut-mans').fill('Dabar');
+  await expect(shown).toHaveCount(1);
+  await page.locator('#cut-mans').fill('');
+  await page.locator('[data-cutall=mans]').click();
+  await expect(shown).toHaveCount(28);
+  await expect(page.locator('[data-cutall=mans]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.pane [data-tjump=starstations]').click();
+  await expect(page.locator('#starstations')).toBeFocused();
+  for (const [id, all] of [['alfonsine:stars', 127], ['alfonsine:consts', 48]]) {
+    await openRowOf(page, 'chart', id);
+    const body = page.locator('#alftbody tr');
+    await expect(page.locator('[data-alfzone=mine]')).toHaveAttribute('aria-current', 'true');
+    expect(await body.count(), id).toBeLessThan(all);
+    await page.locator('[data-alfzone=all]').click();
+    await expect(body, id).toHaveCount(all);
+  }
 });

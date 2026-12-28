@@ -1,4 +1,6 @@
 // ---------- more timing: the progressed Moon's phases, slower and faster progressions, the bounds, and decennials ----------
+// what each of the eight phases is read for; the slow sky of the old tabs says it too
+const WX_PH_MEANS = ['a new 30-year cycle seeded', 'pushing the new against the old', 'crisis in action, building', 'refining and perfecting', 'fulfillment, seeing clearly', 'sharing what was learned', 'crisis in consciousness, reorienting', 'release, surrender and seeding: endings that prepare a new start'];
 const WX_PH = ['New Moon', 'Crescent', 'First quarter', 'Gibbous', 'Full Moon', 'Disseminating', 'Last quarter', 'Balsamic'], WXY = E.YEAR * 864e5, wxAt = y => new Date(BIRTH.date.getTime() + y * WXY), wxNow = () => (S.date - BIRTH.date) / WXY;
 wxAdd('wxmoon', 'Progressed Moon', () => {
   const tz = tzOf(), now = wxNow(), J = jyMemo('wxmoon', NAT_CUSPS.map(c => c.toFixed(3)).join(), () => {
@@ -9,7 +11,7 @@ wxAdd('wxmoon', 'Progressed Moon', () => {
   });
   const cur = L => { let k = -1; L.forEach((x, i) => { if (x.t <= +S.date) k = i; }); return k; }, ag = t => ((t - BIRTH.date) / WXY).toFixed(1), k = cur(J.ph), p = J.ph[k], q = J.ph[k + 1];
   let h = `<p class="lead">Counting a day for a year, the Moon goes through all her phases once in about thirty years of life. A new Moon seeds a chapter, the full Moon shows what it is, and the dark before the next one clears the ground.</p>`;
-  if (p && now >= 0) h += `<p>Now: <strong>${WX_PH[p.i]}</strong>${p.birth ? ', the phase of birth' : ` since ${fdate(new Date(p.t), tz)}`}${q ? `, until <strong>${WX_PH[q.i]}</strong> on ${fdate(new Date(q.t), tz)}` : ''}.</p>`;
+  if (p && now >= 0) h += `<p>Now: <strong>${WX_PH[p.i]}</strong>${p.birth ? ', the phase of birth' : ` since ${fdate(new Date(p.t), tz)}`}${q ? `, until <strong>${WX_PH[q.i]}</strong> on ${fdate(new Date(q.t), tz)}` : ''}. This phase is read as ${WX_PH_MEANS[p.i]}.</p>`;
   h += table(['Phase', 'Begins', 'Age'], J.ph.map((x, i) => tr([`${x.i % 4 === 0 ? `<strong>${WX_PH[x.i]}</strong>` : WX_PH[x.i]}${x.birth ? ' <span class="tiny">at birth</span>' : ''}`, fdate(new Date(x.t), tz), ag(x.t)], i === k ? 'class="cur"' : '')));
   const near = (L, f) => { const c = cur(L), a = Math.max(0, c - 1); return L.slice(a, a + 7).map((x, i) => tr([f(x), fdate(new Date(x.t), tz), ag(x.t)], a + i === c ? 'class="cur"' : '')); };
   h += `<h4>Her sign, near the date</h4>` + table(['Enters', 'When', 'Age'], near(J.sg, x => `<strong>${SIGNS[x.s]}</strong>`)); if (!tu()) h += `<h4>Her house, near the date</h4>` + table(['Enters', 'When', 'Age'], near(J.ho, x => `<strong>${ord(x.h)} house</strong>`));

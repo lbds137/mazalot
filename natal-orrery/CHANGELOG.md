@@ -4,6 +4,10 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- In the four places, each tool of Moon & hours and of Synastry has its own row and opens alone, and Muhurta, Kuja and the rest say so when Vedic astrology is off.
+- All dashas is the side-by-side table: filter it by name, jump to a kind, press a name to open that dasha, and go back.
+- The Alfonsine stars and constellations and the manazil tables open on the rows of your chart, with a filter and a way to see all.
+
 - Each Method note is now one line, "Method and sources", that opens with a tap and names the kinds of source it rests on. Long notes are split into short paragraphs under small headings, and a few other long blocks into shorter paragraphs or lists. The wording is unchanged.
 
 - Four places, Chart, Timing, Together and Library, take the place of the row of tabs. Each has a list of its tools beside the panel (on a narrow screen it folds into a button), with the choice of systems and your pins at its head. On a phone the places are a bar at the foot, and outside Chart the wheel folds to one line. The old tabs can still be chosen under Layout in the ⋯ menu, for one release. New, Edit, Import and Export are in that menu too.

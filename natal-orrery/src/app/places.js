@@ -19,9 +19,10 @@ const PLACE_LISTS = {
     ['Years and returns', [['', ['pro:returns', 'jyotish:varsha', 'jyotish:tithipravesha', 'jyotish:tripataki']]]],
     ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon']]]],
     ['Choose or ask', [['', ['timing:moon#Muhurta', 'western:wxelect', 'western:wxhor', 'jyotish:prashna']]]],
+    // on purpose under Chart too: the same grid is read for the birth and for today
     ['Read today\'s planets', [['', ['jyotish:sbc', 'jyotish:kota']]]]],
   together: [
-    ['The pair', [['', ['synastry', 'synastry#Black Moon']]]],
+    ['The pair', [['', ['synastry#Soul, Karaka', 'synastry#Black Moon', 'synastry#Exact Cross-Aspects']]]],
     ['Vedic matching', [['', ['synastry#Kuta matching', 'synastry#Kuja', 'synastry#Yoni koota']]]],
     ['Across all charts', [['', ['reading:all']]]]],
   library: []
@@ -31,13 +32,27 @@ const rowParts = r => { const [id, name] = r.split('='); return { id, base: id.s
 const quarterRows = q => PLACE_LISTS[q].flatMap(([, L]) => L.flatMap(([, rows]) => rows.map(rowParts)));
 let NAV = store.get('nav', 'places') === 'tabs' ? 'tabs' : 'places';
 const inPlaces = () => NAV === 'places';
-const keyOr = (v, o, d) => Object.hasOwn(o, v) ? v : d;
+const keyOr = (v, o, d) => Object.prototype.hasOwnProperty.call(o, v) ? v : d;
 const savedObject = k => { const v = store.get(k, {}); return v && typeof v === 'object' ? v : {}; };
+// The long panels whose rows each open one tool, by the name of that tool's heading; the first is what the bare id opens.
+// The old tabs show the whole panel.
+const SPLIT = {
+  'timing:moon': ['Planetary hours', 'A month of the Moon', 'Muhurta'],
+  'timing:slow': ['Graphical ephemeris'],
+  synastry: ['Exact Cross-Aspects', 'Soul, Karaka', 'Black Moon', 'Kuta matching', 'Kuja', 'Yoni koota']
+};
+let PARTS = savedObject('parts');
+const partOf = key => !inPlaces() || !SPLIT[key] ? '' : SPLIT[key].includes(PARTS[key]) ? PARTS[key] : SPLIT[key][0];
+const setPart = (key, part) => { if (SPLIT[key]) { PARTS = { ...PARTS, [key]: part }; store.set('parts', PARTS); } };
+const wants = (key, name) => !partOf(key) || partOf(key) === name;
+const vedicOffBox = name => box(name, '<p class="muted">This belongs to Vedic astrology, which is off. Turn it on under Showing, at the top of the list.</p>');
 let QUARTER = keyOr(store.get('quarter', 'chart'), PLACE_LISTS, 'chart'), LAST = savedObject('quarterLast'), FOLDS = savedObject('quarterFolds');
 let ROW = '', LIST_OPEN = false, WHEEL_OPEN = false, FIND_OPEN = false, SHOW_HIDDEN = false, WHEEL_BEFORE = store.get('wheelBefore', null);
 // the pin id of what is open, with the panels that no list holds standing for the row that leads to them
 const listedAs = here => here && here.startsWith('dasha:') ? 'jyotish:dashas' : here || S.tab;
-const quarterHolds = (q, here) => q === 'library' ? here === 'library' : quarterRows(q).some(r => r.base === here);
+// a tool of a split panel is one row; any other panel is every row that leads into it
+const rowIs = (r, here) => r.id === here || r.base === here;
+const quarterHolds = (q, here) => q === 'library' ? here === 'library' : quarterRows(q).some(r => rowIs(r, here));
 // keeps the place in step with what is open (Find, a pin or a press on the wheel may open a tool of another place)
 function placeSync() {
   const here = listedAs(pinHere()), was = QUARTER;
@@ -67,7 +82,7 @@ function goQuarter(q) {
 }
 const quarterNav = () => `<nav class="quarters" aria-label="Places">${QUARTERS.map(([k, v]) => `<button type="button" data-quarter="${k}"${QUARTER === k ? ' aria-current="page" class="on"' : ''}>${v}</button>`).join('')}</nav>`;
 // the row that is marked as open: the one last pressed if it still fits, else the first that leads to the open panel
-const openRow = here => { const rows = quarterRows(QUARTER).filter(r => r.base === here); return (rows.find(r => r.id === ROW) || rows[0] || {}).id; };
+const openRow = here => { const rows = quarterRows(QUARTER).filter(r => rowIs(r, here)); return (rows.find(r => r.id === ROW) || rows[0] || {}).id; };
 const rowName = (r, e) => r.id === 'jyotish:dashas' ? `${r.name} (${dashaList().length})` : r.name || e.label;
 function quarterList(index) {
   const open = openRow(listedAs(pinHere())), byId = new Map(index.map(e => [e.id, e])); let hidden = 0;
@@ -122,7 +137,7 @@ function overviewTop() {
 function openFromList(id) {
   const e = findIndex().find(x => x.id === id); if (!e) return;
   ROW = id; LIST_OPEN = false;
-  if (id.includes('#')) { findGo(e); return; }
+  if (id.includes('#') && !SPLIT[id.split('#')[0]]) { findGo(e); return; }
   if (e.adv && !S.advanced) setAdvanced(true);
   if (e.sys && !sysOn(...e.sys)) sysNeed(...e.sys);
   S.msg = ''; pinOpen(id); persist(); REFOCUS = `[data-row="${CSS.escape(id)}"]`; render();
