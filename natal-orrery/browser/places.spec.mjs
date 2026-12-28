@@ -275,3 +275,24 @@ test('the long tables open on the rows of this chart, filter every row, and show
     await expect(body, id).toHaveCount(all);
   }
 });
+
+test('with Vedic off, or nothing to lock, a tool of its own says so', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await addSecond(page);
+  await openRowOf(page, 'together', 'synastry#Black Moon');
+  await expect(page.locator('.pane h3')).toHaveText(/^Black Moon /);
+  await openRowOf(page, 'together', 'synastry#Kuja');
+  await page.evaluate(() => localStorage.setItem('natal-orrery.systems', JSON.stringify({ vedic: 'off' })));
+  await page.reload();
+  await expect(page.locator('.pane h3')).toHaveText('Kuja (Manglik)');
+  await expect(page.locator('.pane')).toContainText('belongs to Vedic astrology, which is off');
+});
+
+test('the progressed Moon panel gives the places the older box gave, and a reload keeps the catalog on this chart', async ({ page }) => {
+  await openChart(page, { controls: false });
+  await openRowOf(page, 'timing', 'western:wxmoon');
+  await expect(page.locator('.pane')).toContainText(/Progressed Moon at .+; progressed Sun at /);
+  await openRowOf(page, 'chart', 'alfonsine:stars');
+  await page.reload();
+  await expect(page.locator('[data-alfzone=mine]')).toHaveAttribute('aria-current', 'true');
+});
