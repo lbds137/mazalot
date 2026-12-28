@@ -284,10 +284,10 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .devmaprow{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:6px} .devmap{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center} .devmap input{width:130px; font-size:12px; padding:3px 7px}
 .flagbar{border:1px solid color-mix(in srgb, var(--rose) 60%, var(--line)); background:color-mix(in srgb, var(--rose) 8%, var(--panel2)); border-radius:10px; padding:6px 12px; margin:0 0 10px; font-size:13px}
 .flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .flagbar .linkbtn + .linkbtn{margin-left:14px} .h.click{min-height:24px}
-.flagbar:not(.big){display:flex; align-items:center; gap:8px; white-space:nowrap} .flagbar:not(.big) .linkbtn{flex:none} .flagwords{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.wheelwrap > .flagbar{display:flex; align-items:center; gap:8px; white-space:nowrap} .wheelwrap > .flagbar .linkbtn{flex:none} .wheelwrap > .flagbar .flagwords{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
 .wheelwrap > .flagbar{margin:8px 0}
 @media (max-width:640px){
-  .flagbar:not(.big){gap:4px; padding-left:8px; padding-right:8px} .flagbar:not(.big) .linkbtn + .linkbtn{margin-left:2px}
+  .wheelwrap > .flagbar{gap:4px; padding-left:8px; padding-right:8px} .wheelwrap > .flagbar .linkbtn + .linkbtn{margin-left:2px}
   /* Save and open stands at the foot of the screen while the form is longer than it */
   .formcard .row{display:contents} .formcard .row .chip{margin:10px 10px 0 0}
   .formcard .row .chip[type=submit]{position:sticky; bottom:8px; z-index:2; display:block; width:100%; box-shadow:0 0 0 8px var(--panel)}

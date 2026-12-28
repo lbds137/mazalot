@@ -15,7 +15,7 @@ If the row can be written, it has answered everything:
 - The tradition is the switch that hides it. In Chart it is also the heading it sits under; in Timing and Together the headings are topics.
 - It displaces nothing. It takes one row in a list.
 - It starts in Advanced. If it belongs in Simple, name the Simple row it swaps with, so the Simple lists stay short. (The Simple lists are `SYS_SIMPLE` in `src/app/systems.js`, `WX_SIMPLE` in `src/western/western-tab.js` and, for Timing, the `needs` of its row or `TIMING_NEED`.)
-- If it draws on the wheel, the drawing is a switch inside Layer or Display (two of the buttons over the wheel), and the tool carries buttons after the words "On the wheel" (`wheelBtns` in `src/app/show-wheel.js`); a dated row carries "Show on wheel" (`dayBtn`).
+- If it draws on the wheel, the drawing is a switch inside Layer or Display (two of the buttons over the wheel), and the tool carries buttons after the words "On the wheel" (`wheelBtns` in `src/app/show-wheel.js`); a dated row carries "Show on wheel" (`dayBtn`, or `fromCell` for the start of a period).
 
 If the row is hard to write, the feature is probably two things. Write two rows.
 

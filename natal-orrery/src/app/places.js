@@ -94,7 +94,7 @@ function wheelBack() {
 // the wheel stays as it is from place to place, except that Together shows both people, and hands the wheel back on the way out
 function wheelForPlace(was, picked) {
   if (QUARTER === was) return;
-  if (QUARTER === 'together' && S.layer !== 'synastry' && CHARTS.some(c => CUR && c.id !== CUR.id)) { WHEEL_BEFORE = S.layer; S.layer = 'synastry'; S.sel = null; }
+  if (QUARTER === 'together' && !REL_LAYERS.includes(S.layer) && CHARTS.some(c => CUR && c.id !== CUR.id)) { WHEEL_BEFORE = S.layer; S.layer = 'synastry'; S.sel = null; }
   else if (was === 'together' && WHEEL_BEFORE) { if (S.layer === 'synastry' && !picked) { S.layer = WHEEL_BEFORE; S.sel = null; } WHEEL_BEFORE = null; }
   else return;
   store.set('wheelBefore', WHEEL_BEFORE); store.set('layer', S.layer);

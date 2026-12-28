@@ -4,6 +4,9 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- The partner is picked in one place, at the top of the panels in Together. Elsewhere the wheel names the partner and Change partner leads there; Composite and Davison stay on the wheel when Together is opened.
+- Show on wheel on the rows of the dasha and time lord tables, the sade sati and other Saturn periods, the flag entries and the progressed Moon: it puts that date into the date control. A period already running at birth has no button, and a page in Public mode has none in these tables.
+- Fixed: the menu offers no Settings while the birth form is open, and only the flag line under the wheel is cut to one line.
 - New in Timing, for transits and progressions: Lunar arc, Converse progressions, The turning angles (the daily angles of the progressed chart) and Kakshya, the weeks in which Saturn or Jupiter gives.
 - New in Timing, for periods and returns: Balbillus, the Age point of the Hubers, The Moon meets herself (kinetic lunar returns), Rounds of Venus and the Black Moon clock.
 - New in Chart, under Western: Degree by degree (twelfth-parts, lords of the degrees, Sabian numbers), Portrait of a point, From the Sun, Lords of the light, After death: the Greek places, and Local space.
