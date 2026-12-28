@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-only",
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "backlog.md": "1.57.4"
+    "backlog.md": "2.0.4"
   },
   "scripts": {
     "backlog": "backlog",
