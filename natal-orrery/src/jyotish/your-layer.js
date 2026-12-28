@@ -170,7 +170,7 @@ function flagScan() {
     return out.sort((a, b) => a.date - b.date);
   });
 }
-// the line above the wheel is put away once it was read: the flag then marks Timing and its row there, and the line comes back when a flag changes
+// the line by the wheel is put away once it was read: the flag then marks Timing and its row there, and the line comes back when a flag changes
 const flagKey = () => { try { return sysOn('yours', 'adv') ? currentFlags().map(x => x.name + ' ' + x.nak).join('|') : ''; } catch (e) { console.error(e); return ''; } };
 const flagSeen = () => { const k = flagKey(); return !!k && inPlaces() && savedObject('flagSeen')[CUR.id] === k; };
 const flagSet = () => store.set('flagSeen', { ...savedObject('flagSeen'), [CUR.id]: flagKey() });
@@ -178,7 +178,7 @@ const flagMark = () => '<span class="flagmark" role="img" aria-label="transit fl
 function flagBanner() {
   if (flagSeen()) return '';
   if (!sysOn('yours', 'adv')) return '';
-  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords">${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags">See transit flags</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
+  try { const f = currentFlags(); if (!f.length) return ''; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords">${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags"${MOB() ? ' aria-label="See all transit flags">See all' : '>See transit flags'}</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();
@@ -186,7 +186,7 @@ function flagsPane() {
   h += cur.length ? `<div class="flagbar big"><span class="g">⚑</span> On ${fdate(S.date)}: ${cur.map(x => `<strong>${x.name}</strong> in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ')}.</div>` : `<p class="youhere">No flag on ${fdate(S.date)}: Saturn, Rahu and Ketu are outside your sensitive stars.</p>`;
   h += `<h4>Your sensitive stars</h4>` + table(['Star', lensHead('nak'), 'Why'], Object.keys(sens).sort((a, b) => a - b).map(i => tr([esc(E.NAK[i]), esc(lensDeity('nak', E.NAK[i])), esc(sens[i].join('; '))])));
   h += `<h4>Entries, a year back to twelve years ahead</h4>` + (all.length ? table(['Date', 'Planet', 'Enters', 'Why it matters'], all.map(x => tr([fdate(x.date), `${x.name}${x.retro && x.id === 'saturn' ? ' ℞' : ''}`, esc(x.nak), esc(x.why.join('; '))], x.date.getTime() <= now && (all.find(y => y.id === x.id && y.date > x.date) || { date: new Date(8.64e15) }).date.getTime() > now ? 'class="cur"' : ''))) : '<p class="muted small">No entries in this window.</p>');
-  h += `<p class="tiny">℞: Saturn backing into the star while retrograde. ${S.node === 'mean' ? 'The mean node only moves backward, so Rahu and Ketu enter each star once.' : 'The true node wobbles, so Rahu and Ketu can step in and out of a star more than once near a boundary.'} The flag also shows above the wheel, wherever you are on the page, while it is up.</p>`;
+  h += `<p class="tiny">℞: Saturn backing into the star while retrograde. ${S.node === 'mean' ? 'The mean node only moves backward, so Rahu and Ketu enter each star once.' : 'The true node wobbles, so Rahu and Ketu can step in and out of a star more than once near a boundary.'} The flag also shows under the wheel, or above the page when the wheel is put away, while it is up.</p>`;
   h += GUESS_S('flags', 'Sensitive stars are the birth star, the six Sarvatobhadra special stars (Vainasika taken as the 23rd star from the Moon\'s star, as in the Sarvatobhadra list; other teachings use the 22nd star, or the star holding the 88th pada from the Moon\'s pada), the lagna\'s star, the soul planet\'s star and any star holding a birth point in gandanta. ¶Nodes¶Rahu and Ketu use the ' + nodeWord() + ' node, as the rest of the page does.');
   return box('Transit flags', h);
 }
