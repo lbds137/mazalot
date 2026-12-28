@@ -4,6 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Ayanamsa comparator, fixed: True Chitra takes Spica where its light appears to come from (with aberration), as Swiss Ephemeris does and as the planets on the page already were. The value moves by up to about 21″.
 - Saving, fixed: a chart with a very long note, or very many notes, exports to a file that imports again. A chart file may now be up to 20 MB.
 - Saved charts: the question about a name already in use has a Cancel button, and Escape now cancels instead of keeping both. Removing a chart removes its settings too. Editing a chart from a public file keeps it marked as one. "Try saving again" tries the setting that failed. A first chart being typed is no longer replaced by one another tab saves, and "put it back" is said only of the chart that was. A full export of a chart from a public file brings its devata and chakra settings back.
 - On a panel that has a drawing on the wheel, "On the wheel" buttons put it there (Now: transits, progressions, solar arc; returns; synastry, composite, Davison), and transit dates, eclipses, muhurta nights and electional moments have "Show on wheel".

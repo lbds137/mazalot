@@ -1,10 +1,12 @@
 ---
 id: TASK-64
 title: >-
-  natal-orrery: True Chitra ayanamsa, count the aberration of Spica as the planets do
-status: To Do
+  natal-orrery: True Chitra ayanamsa, count the aberration of Spica as the
+  planets do
+status: Done
 assignee: []
 created_date: '2026-12-27T13:48:10Z'
+updated_date: '2026-12-28T10:58:30Z'
 labels:
   - accuracy
 dependencies: []
@@ -20,5 +22,11 @@ True Chitra is up to 20.7 arcseconds from Swiss Ephemeris (102 dates, 1800 to 21
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 True Chitra is within 5 arcseconds of Swiss Ephemeris in check/sidereal.js, in place of the row that only guards against adding nutation twice
+- [x] #1 True Chitra is within 5 arcseconds of Swiss Ephemeris in check/sidereal.js, in place of the row that only guards against adding nutation twice
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+ayTrueChitra adds the Earth's velocity over c to Spica's direction. Sun, chitra row in check/sidereal.js: 21.13" before, 1.25" after (limit 5"). Ayanamsa alone against Swiss, 102 dates 1800 to 2098: worst 0.210".
+<!-- SECTION:FINAL_SUMMARY:END -->
