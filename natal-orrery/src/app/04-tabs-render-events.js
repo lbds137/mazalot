@@ -195,7 +195,7 @@ document.addEventListener('change', ev => {
   if (t.id === 'speed3d') { S.speed3d = { ...S.speed3d, [t.dataset.kind]: +t.value }; persist(); return; } // a running motion reads it on its next frame
   if (t.dataset && t.dataset.devmap != null && CUR) { const all = store.get('devmap', {}), m = all && typeof all === 'object' ? all : {}; m[CUR.id] = Object.assign({}, m[CUR.id] || {}, { [t.dataset.devmap]: t.value.trim().slice(0, 60) }); store.set('devmap', m); REFOCUS = '[data-devmap="' + t.dataset.devmap + '"]'; render(); return; }
   if (t.id === 'layersel' || t.id === 'varsel') { if (LAYERS[t.value] && !TU_OFF(t.value)) { S.layer = t.value; S.sel = null; persist(); REFOCUS = KEEP = '#' + t.id; render(); } return; }
-  if (t.id === 'chartsel') { const c = CHARTS.find(x => x.id === t.value); if (c) { S.msg = ''; loadChart(c); saveCharts(); render(); } return; }
+  if (t.id === 'chartsel') { const c = CHARTS.find(x => x.id === t.value); if (c) { S.msg = ''; loadChart(c); render(); } return; }
   if (t.id === 'impfile') { const f = t.files && t.files[0]; readChartFile(f, t); return; }
   if (t.id === 'dt' && t.value) { const [d, hm] = t.value.split('T'); const [y, mo, da] = d.split('-').map(Number), [hh, mi] = hm.split(':').map(Number); S.date = zonedToUtc(y, mo, da, hh, mi, tzOf()); CACHE = {}; render(); }
   else if (t.id === 'place') { S.place = t.value; CACHE = {}; if (S.place === 'here' && !S.here && navigator.geolocation) { navigator.geolocation.getCurrentPosition(g => { S.here = { name: 'My location', lat: g.coords.latitude, lng: g.coords.longitude, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; CACHE = {}; render(); }, () => { S.place = 'birth'; render(); }); } persist(); render(); }

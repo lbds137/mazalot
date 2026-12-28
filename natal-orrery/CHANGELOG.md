@@ -48,6 +48,9 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Star risings: the dates no longer lean to one side. First sights were about half a day late and last sights about as much early, against Swiss Ephemeris.
 - New page for contributors: where a new tool goes (`WHERE-THINGS-GO.md`).
 
+- Fixed: with the page open in two tabs, a save in one could undo what the other had saved: a new chart, a note or a removal. Each save now reads the saved list again and makes only its own change to it, and picking a chart no longer writes the list at all. The notes editor saves only the boxes you typed in.
+- A tab shows at once what another tab saves, unless you are typing in it: then a form or a note being typed is left alone, and the list catches up afterwards. If the chart open in one tab is removed in another, the tab says so and opens the next chart; if you were typing a note on it, saving the note puts the chart back and says so.
+
 ## 1.18.0
 
 - Sidereal places are free of nutation, the small nodding of the Earth's axis. They were up to 33″ off, so the Vedic year chart started 5 minutes off in the middle case and up to 14, and about one year chart in twenty had the wrong rising sign; the example chart's 2026 year now has Aries rising, not Pisces. Vimshottari dates can move by up to a few days. The mean node, mean Lilith and the fixed stars now include nutation in the tropical zodiac, as the planets already did.

@@ -204,16 +204,15 @@ function commitRectSec() {
   if (!CUR || tu() || !S.rectSec) return;
   const eff = new Date(RAW_BIRTH_UTC.getTime() + S.rectSec * 1000);
   const p = parts(eff, zoneOf(CUR));
-  CUR.date = `${p.year}-${p.month}-${p.day}`;
-  CUR.time = `${p.hour}:${p.minute}:${p.second}`;
+  const date = CUR.date = `${p.year}-${p.month}-${p.day}`, time = CUR.time = `${p.hour}:${p.minute}:${p.second}`;
   S.rectSec = 0;
+  chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR));
   RAW_BIRTH_UTC = utcOf(CUR);
   buildChartStateFromDate(CUR, RAW_BIRTH_UTC, true);
-  saveCharts();
-  S.msg = `Committed rectified birth time: ${CUR.date} ${CUR.time}.`;
+  S.msg = `Committed rectified birth time: ${CUR.date} ${CUR.time}.` + backNote();
 }
 function loadChart(rec) {
-  CUR = rec; S.rectSec = 0; S.paranMin = 0;
+  CUR = rec; S.rectSec = 0; S.paranMin = 0; store.set('last', rec.id);
   RAW_BIRTH_UTC = utcOf(rec);
   buildChartStateFromDate(rec, RAW_BIRTH_UTC, true);
   S.date = new Date(); S.sel = null; S.station = null;
@@ -255,7 +254,27 @@ const birthLine = () => S.redact
   ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`
   : `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} ${esc(CUR.tz)} · ${CUR.lat.toFixed(4)}°, ${CUR.lng.toFixed(4)}°${CUR.place ? ' · ' + esc(CUR.place) : ''}`;
 // ---------- saving, import and export ----------
-function saveCharts() { store.set('charts', CHARTS); if (CUR) store.set('last', CUR.id); }
+// A save reads the stored list again, makes this tab's one change to it and writes it back, so what another open tab has added,
+// edited or removed since this tab last looked stays as it is. A change is a function that edits the list it is given.
+const chartOk = c => c && typeof c === 'object' && typeof c.id === 'string' && validDate(c.date) && (c.time === null || validTime(c.time)) && typeof c.tz === 'string' && validZone(c.tz) && typeof c.lat === 'number' && typeof c.lng === 'number' && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180;
+function chartsStored() { const v = store.get('charts', []); return Array.isArray(v) ? v.filter(chartOk) : []; }
+function chartsSave(change) { const list = chartsStored(); change(list); store.set('charts', list); chartsTake(list); }
+// The list just read becomes this tab's own. The open chart follows its stored record, and is worked out again when its birth data
+// are no longer the same. If another tab removed it, the first chart opens in its place, or the birth form when none is left.
+function chartsTake(list) {
+  CHARTS.splice(0, Infinity, ...list);
+  const was = CUR, mine = was && list.find(c => c.id === was.id);
+  if (!was || mine === was) return;
+  CUR = mine || null; CACHE = {};
+  if (mine) { if (['date', 'time', 'tz', 'lat', 'lng'].some(k => mine[k] !== was[k])) loadChart(mine); return; }
+  S.notesOpen = S.delAsk = false; if (list[0]) loadChart(list[0]); else natalChart = null;
+  S.msg = 'The chart that was open here was removed in another tab.';
+}
+// A change to one chart, made to its stored record. If another tab removed the chart while it was being edited here, this tab's
+// copy (back) goes into the list again, and the message says so.
+let PUT_BACK = false;
+const chartEdit = (id, edit, back) => list => { let c = list.find(x => x.id === id); if (!c && back) { PUT_BACK = true; list.push(c = back); } if (c) edit(c); };
+const backNote = () => { const b = PUT_BACK; PUT_BACK = false; return b ? ' Another tab had removed this chart, and saving here put it back.' : ''; };
 function validZone(tz) { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } }
 function validDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d && y >= 1800 && y <= 2100; }
 function validTime(s) { const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s); return !!m && +m[1] < 24 && +m[2] < 60 && (m[3] == null || +m[3] < 60); }
@@ -327,10 +346,9 @@ function chartToFile(rec, forcePublic) {
 }
 // clockOk: the reader has seen which moment the page takes for this birth (clockNoteHTML)
 function addChart(rec) {
-  rec.clockOk = true;
-  const same = rec.name ? CHARTS.find(c => c.name === rec.name) : null;
-  if (same) { rec.id = same.id; CHARTS[CHARTS.indexOf(same)] = rec; } else { rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); CHARTS.push(rec); }
-  return !!same;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); let same = false;
+  chartsSave(list => { const i = rec.name ? list.findIndex(c => c.name === rec.name) : -1; same = i >= 0; if (same) { rec.id = list[i].id; list[i] = rec; } else list.push(rec); });
+  return same;
 }
 function importText(text, asPartner) {
   const r = parseChartFile(text);
@@ -339,11 +357,11 @@ function importText(text, asPartner) {
   if (r.devmap && Object.keys(r.devmap).length) { const all = store.get('devmap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.devmap; store.set('devmap', m); }
   if (r.chakramap && Object.keys(r.chakramap).length) { const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[r.rec.id] = r.chakramap; store.set('chakramap', m); }
   if (asPartner && CUR && r.rec.id !== CUR.id) {
-    S.partnerId = r.rec.id; saveCharts(); CACHE = {};
+    S.partnerId = r.rec.id; CACHE = {};
     S.msg = `Imported partner chart "${r.rec.name || 'Unnamed'}" for synastry.`; return true;
   }
   if (r.rec.redact) { S.redact = true; store.set('redact', true); }
-  loadChart(r.rec); saveCharts();
+  loadChart(r.rec);
   // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
   const oldPublic = r.rec.redact && r.rec.time == null && r.rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
   S.msg = (replaced ? 'Replaced the chart named "' : 'Imported "') + (r.rec.name || 'Unnamed') + '".' + oldPublic; return true;

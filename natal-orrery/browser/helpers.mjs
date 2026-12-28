@@ -12,6 +12,11 @@ export { expect };
 // every test also fails on an uncaught script error and has no network: any web request but the page's own is refused
 // navMode: the four places or the old row of tabs. The specs written for the tabs keep them; places.spec takes the places.
 export const test = base.extend({ navMode: ['tabs', { option: true }], page: async ({ page, navMode }, use) => { const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.addInitScript(mode => { if (localStorage.getItem('natal-orrery.nav') === null) localStorage.setItem('natal-orrery.nav', JSON.stringify(mode)); }, navMode); await page.route(/^https?:/, r => r.abort()); await serve(page, await readFile(FILE, 'utf8')); await use(page); expect(errs, 'uncaught script errors').toEqual([]); } });
+// A second tab of the same browser, open on the page: it shares the first tab's saved charts. Its uncaught script errors are in tab.errs.
+export async function otherTab(page) {
+  const tab = await page.context().newPage(); tab.errs = []; tab.on('pageerror', e => tab.errs.push(e.message));
+  await tab.route(/^https?:/, r => r.abort()); await serve(tab, await readFile(FILE, 'utf8')); await tab.goto(PAGE); return tab;
+}
 // a browser that has used the page before (any saved natal-orrery.* key) starts in Advanced
 export const knownVisitor = page => page.addInitScript(() => { if (localStorage.getItem('natal-orrery.theme') === null) localStorage.setItem('natal-orrery.theme', '"dark"'); });
 // controls: one of the three buttons over the wheel has its panel open. The tests start with Display open; a new visitor finds all three closed.
