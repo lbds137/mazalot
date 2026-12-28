@@ -291,7 +291,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
   /* Save and open stands at the foot of the screen while the form is longer than it */
   .formcard .row{display:contents} .formcard .row .chip{margin:10px 10px 0 0}
   .formcard .row .chip[type=submit]{position:sticky; bottom:8px; z-index:2; display:block; width:100%; box-shadow:0 0 0 8px var(--panel)}
-  .formcard :is(input:not([type=checkbox]), summary){scroll-margin-bottom:72px}
+  .formcard :is(input, summary, button:not([type=submit]), .opt){scroll-margin-bottom:72px}
 }
 .harmspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin:6px 0 10px}.harmspec .chip{display:flex;align-items:center;gap:6px;justify-content:flex-start}.harmspec .hbar{display:inline-block;height:7px;min-width:2px;background:var(--gold);border-radius:4px}
 /* phone pass (v4.43): every tab reachable without sideways scrolling, view switch fits, long chips wrap, nothing under 12px */
