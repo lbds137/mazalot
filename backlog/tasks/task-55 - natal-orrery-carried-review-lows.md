@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T02:25:05Z'
+updated_date: '2026-12-28T02:42:46Z'
 labels:
   - review-lows
   - natal-orrery
@@ -92,4 +92,6 @@ From TASK-69: positions#True or mean node and positions#Zodiac and houses are '#
 2026-12-27, low notes from the second review of PR #211, open: (1) world/sky-panels.js: the cut filter still reads HTML strings (&#xFE0E; not decoded, cutTools regex on tr() output); (2) jyotish/dashas.js: closed conditional rows bypass dxRow; (3) western/more-timing.js: E.progressed is not memoised; (4) styles/app.css: .vimall sits among list rules; (5) withPlainTab rebuilds toolList() each render; (6) the Kuja note lost 'under Jyotish' for the old tabs; (7) no test for a mansion jump into a hidden row or a query with ' or &.
 
 From the #210 review, open: (a) almanac and Transit dates: with no birth time the Moon's noon place can still be marked 'on the birth Moon' to the arcminute; (b) the almanac's calendar file gives a tithi's beginning and not its end; (c) western/transit-dates.js: the group headings are plain cells, the almanac now uses th with scope=rowgroup. Ruled out: a month starting late where the clock skips midnight on the 1st (no event lost or doubled); moving the date keeps the almanac's offset, as the month of the Moon does.
+
+From the review of PR #213, all low: an almOff saved in years under #210 is now read as months; a calendar UID can still differ between a month and a year for an event near 00:00 UT; two same-day events with the same text could share a UID; the 6.5-hour worst case in the note was measured with Swiss Ephemeris 2.10.03 over 2020 to 2029 by a comparison script that is not in the repo; missing spaces in v5Chips, put and the almanac's tr call.
 <!-- SECTION:NOTES:END -->
