@@ -287,6 +287,28 @@ test('on a phone the places are a bar at the foot, and the wheel folds to a line
   await expect(page.locator('#findq')).toBeFocused();
 });
 
+test('the menu reaches every setting, and a long flag takes one line on a phone', async ({ page }) => {
+  await openChart(page, { controls: false });
+  const menu = async sel => { await page.locator('#menubtn').click(); await page.locator(sel).click(); };
+  for (const [id, control] of [['positions#Zodiac and houses', '[data-frame="houses:koch"]'], ['positions#True or mean node', '[data-node="mean"]'], ['aspects#Orbs', '[data-orb="lum:+"]']]) {
+    await menu('#menu [data-setting="' + id + '"]'); await expect(page.locator(control)).toBeVisible();
+  }
+  await page.locator('#menubtn').click(); await expect(page.locator('#menu [data-theme-set]')).toHaveCount(3); await page.locator('[data-nav=tabs]').click();
+  await menu('#menu [data-setting="aspects#Orbs"]'); await expect(page.locator('[data-orb="lum:+"]')).toBeVisible();
+  await menu('[data-nav=places]');
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await place(page, 'chart');
+  await page.evaluate(() => { const T = window.T; for (let i = 0; i < 400 && !T.currentFlags().length; i++) { T.S.date = new Date(+T.S.date + 30 * 864e5); T.clearCache(); } T.render(); });
+  const line = page.locator('.flagbar:not(.big)'), words = line.locator('.flagwords');
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 780 });
+    await expect(line).toBeVisible(); expect((await line.boundingBox()).height).toBeLessThanOrEqual(60);
+    expect(await words.evaluate(e => e.scrollWidth > e.clientWidth && e.offsetHeight < 30)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  const full = (await words.textContent()).split(' is in ')[1].split(',')[0];
+  await line.locator('[data-ysubgo=flags]').click(); await expect(page.locator('.flagbar.big')).toContainText(full);
+});
+
 test('the old tabs can be chosen in the menu, and the choice stays', async ({ page }) => {
   await openChart(page, { controls: false });
   await page.locator('#menubtn').click(); await page.locator('[data-nav=tabs]').click();
