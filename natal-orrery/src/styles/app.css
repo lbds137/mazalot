@@ -251,6 +251,10 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .jytwo{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px}
 .avown{text-decoration:underline; text-decoration-thickness:2px; text-decoration-color:var(--gold); font-weight:600}
 .jyguess{border-left-color:var(--violet); background:color-mix(in srgb, var(--violet) 6%, transparent)}
+.jyguess > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer}
+.jyguess > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
+.jyguess[open] > summary::before{content:'▾'; content:'▾' / ''}
+.jyguess div div{margin:0 0 8px} .jyguess .jyh{display:block}
 .youhere{background:color-mix(in srgb, var(--gold) 8%, var(--panel)); border:1px solid var(--gold2); border-radius:10px; padding:8px 11px}
 .sattl{margin:8px 0} .satlane{display:flex; align-items:center; gap:8px; margin:5px 0} .satlab{flex:0 0 96px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 .satbar{position:relative; flex:1; height:22px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden} .satseg{position:absolute; top:0; bottom:0}

@@ -280,6 +280,10 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .jytwo{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px}
 .avown{text-decoration:underline; text-decoration-thickness:2px; text-decoration-color:var(--gold); font-weight:600}
 .jyguess{border-left-color:var(--violet); background:color-mix(in srgb, var(--violet) 6%, transparent)}
+.jyguess > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer}
+.jyguess > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
+.jyguess[open] > summary::before{content:'▾'; content:'▾' / ''}
+.jyguess div div{margin:0 0 8px} .jyguess .jyh{display:block}
 .youhere{background:color-mix(in srgb, var(--gold) 8%, var(--panel)); border:1px solid var(--gold2); border-radius:10px; padding:8px 11px}
 .sattl{margin:8px 0} .satlane{display:flex; align-items:center; gap:8px; margin:5px 0} .satlab{flex:0 0 96px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 .satbar{position:relative; flex:1; height:22px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden} .satseg{position:absolute; top:0; bottom:0}
@@ -5172,8 +5176,14 @@ function nak28(sid) { sid = E.norm(sid); const a0 = 276 + 2 / 3, a1 = 280 + 8 / 
 const NAK_SHORT = n => ({ 'Purva Phalguni': 'P.Phal', 'Uttara Phalguni': 'U.Phal', 'Purva Ashadha': 'P.Ash', 'Uttara Ashadha': 'U.Ash', 'Purva Bhadrapada': 'P.Bha', 'Uttara Bhadrapada': 'U.Bha', Mrigashira: 'Mriga', Punarvasu: 'Punar', Shatabhisha: 'Shata', Dhanishta: 'Dhani', Shravana: 'Shrav', Vishakha: 'Visha', Anuradha: 'Anur', Jyeshtha: 'Jyesh', Ashlesha: 'Ashle', Krittika: 'Kritt', Ashwini: 'Ashwi', Bharani: 'Bhara', Rohini: 'Rohi', Abhijit: 'Abhi' }[n] || n);
 const jyGlyph = (id, cls) => `<tspan class="${cls || ''}">${JY_SHORT[id] || id}</tspan>`;
 const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
-const GUESS = (t, srcs) => frameText(`<p class="note jyguess" role="note"><b>Method:</b> ${t}${srcs ? `<br><span class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</span>` : ''}</p>`);
-const GUESS_S = (k, t) => GUESS(t, METHOD_SRC[k]);
+const METHOD_OPEN = new Set(); // every redraw rebuilds the page, so opened notes are remembered here
+const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><b class="jyh">${p[i]}</b>${p[i + 1]}</div>`; return h; };
+const GUESS = (k, t, srcs) => frameText(`<details class="note jyguess" data-method="${k}"${METHOD_OPEN.has(k) ? ' open' : ''}><summary><b>${srcs ? 'Method and sources' : 'Method'}</b>${srcs ? ` <span class="tiny">${[...new Set(srcs.map(s => s[0]))].join(', ')}</span>` : ''}</summary><div role="note">${methodParas(t)}${srcs ? `<div class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</div>` : ''}</div></details>`);
+const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
+document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
+let PRINT_OPENED = [];
+window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
+window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
 function jyNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the rising sign). Press Edit and add it to see it.</p>'); }
 
 const HCLASS = h => [1, 4, 7, 10].includes(h) ? 'kendra' : [5, 9].includes(h) ? 'trikona' : [6, 8, 12].includes(h) ? 'dusthana' : [3, 11].includes(h) ? 'upachaya' : 'dhana';

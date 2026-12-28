@@ -39,9 +39,18 @@ function nak28(sid) { sid = E.norm(sid); const a0 = 276 + 2 / 3, a1 = 280 + 8 / 
 const NAK_SHORT = n => ({ 'Purva Phalguni': 'P.Phal', 'Uttara Phalguni': 'U.Phal', 'Purva Ashadha': 'P.Ash', 'Uttara Ashadha': 'U.Ash', 'Purva Bhadrapada': 'P.Bha', 'Uttara Bhadrapada': 'U.Bha', Mrigashira: 'Mriga', Punarvasu: 'Punar', Shatabhisha: 'Shata', Dhanishta: 'Dhani', Shravana: 'Shrav', Vishakha: 'Visha', Anuradha: 'Anur', Jyeshtha: 'Jyesh', Ashlesha: 'Ashle', Krittika: 'Kritt', Ashwini: 'Ashwi', Bharani: 'Bhara', Rohini: 'Rohi', Abhijit: 'Abhi' }[n] || n);
 const jyGlyph = (id, cls) => `<tspan class="${cls || ''}">${JY_SHORT[id] || id}</tspan>`;
 const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
-const GUESS = (t, srcs) => frameText(`<p class="note jyguess" role="note"><b>Method:</b> ${t}${srcs ? `<br><span class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</span>` : ''}</p>`);
+// A Method note is one closed line that opens on a tap, with the kinds of its sources in sight. Inside a note's text,
+// ¶Heading¶ starts a new short paragraph under that heading.
+const METHOD_OPEN = new Set(); // every redraw rebuilds the page, so opened notes are remembered here
+const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><b class="jyh">${p[i]}</b>${p[i + 1]}</div>`; return h; };
+const GUESS = (k, t, srcs) => frameText(`<details class="note jyguess" data-method="${k}"${METHOD_OPEN.has(k) ? ' open' : ''}><summary><b>${srcs ? 'Method and sources' : 'Method'}</b>${srcs ? ` <span class="tiny">${[...new Set(srcs.map(s => s[0]))].join(', ')}</span>` : ''}</summary><div role="note">${methodParas(t)}${srcs ? `<div class="tiny"><b>Source:</b> ${srcs.map(([g, x]) => `${esc(x)} <i class="muted">(${g})</i>`).join('; ')}.</div>` : ''}</div></details>`);
 // provenance of each Method note: [tag, source]; tags are classical text, modern author, software convention, this tool's interpretation
-const GUESS_S = (k, t) => GUESS(t, METHOD_SRC[k]);
+const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
+document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
+// closed notes do not print: open them for the printout, and close again the ones that were closed
+let PRINT_OPENED = [];
+window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
+window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
 function jyNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the rising sign). Press Edit and add it to see it.</p>'); }
 
 // ----- 1. Sudarsana chakra -----
