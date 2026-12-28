@@ -1,6 +1,6 @@
 // Saved charts: nothing is lost quietly. Every chart here is made up.
 import { readFile } from 'node:fs/promises';
-import { test, expect, openChart, otherTab, knownVisitor, PAGE, faults, lowContrast, isPhone } from './helpers.mjs';
+import { test, expect, openChart, openCtl, otherTab, knownVisitor, PAGE, faults, lowContrast, isPhone, EXAMPLE } from './helpers.mjs';
 const once = ti => test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
 const EX = 'Example (made-up data)';
 const madeUp = (name, more) => ({ format: 'orrery-chart', version: 2, name, birth: { date: '1999-09-09', time: '09:09', tz: 'UTC', lat: 10, lng: 10 }, ...more });
@@ -83,11 +83,22 @@ test('a save the browser refuses says so in words, and goes on saying so until a
   await page.reload(); await expect(options(page)).toHaveCount(2);
 });
 
-test('pasted JSON over 1 MB is refused, as a file of that size is', async ({ page }, ti) => {
+test('a chart with long notes and many notes comes back from its own export', async ({ page }, ti) => {
+  once(ti); await openChart(page);
+  // past the old limits: a note over 20,000 characters, over 500 notes, and over 1 MB of file, in letters of more than one byte
+  await elsewhere(page, list => { const n = { overview: 'אבג '.repeat(8000) }; for (let i = 0; i < 600; i++) n['madeup' + i] = 'אבג '.repeat(300); list[0].notes = n; });
+  await page.reload(); const was = await notesOf(page, EX);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Full', exact: true }).click()]);
+  const buffer = await readFile(await dl.path()); expect(buffer.length).toBeGreaterThan(1024 * 1024);
+  await remove(page); await page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer });
+  await expect(page.locator('.msgbar')).toContainText('Imported'); expect(await notesOf(page, EX)).toEqual(was);
+});
+
+test('pasted JSON over 20 MB is refused, as a file of that size is', async ({ page }, ti) => {
   once(ti); await knownVisitor(page); await page.goto(PAGE);
-  const big = madeUp('Made-up and far too long', { notes: Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['note' + i, 'x'.repeat(20000)])) });
+  const big = madeUp('Made-up and far too long', { notes: { overview: 'x'.repeat(20 * 1024 * 1024) } });
   await page.locator('#chartform [data-act=paste]').click(); await page.locator('#pastetxt').fill(JSON.stringify(big)); await page.locator('[data-act=paste-go]').click();
-  await expect(page.locator('.msgbar')).toContainText('Import failed: the text is larger than 1 MB'); expect(await names(page)).toEqual([]);
+  await expect(page.locator('.msgbar')).toContainText('Import failed: the text is larger than 20 MB'); expect(await names(page)).toEqual([]);
 });
 
 test('a new visitor\'s refused chart, a refused setting from a file and a refused removal each say so', async ({ page }, ti) => {
@@ -109,10 +120,10 @@ test('a new chart with a saved chart\'s name asks first: both are kept unless yo
   const first = (await stored(page))[0];
   await page.locator('#impfile').setInputFiles(fileOf(twin()));
   await expect(ask(page)).toContainText(`A saved chart is already named "${EX}".`); await expect(ask(page)).toContainText('Replacing removes the old chart, its notes and its settings from this browser');
-  await expect(ask(page)).toHaveAttribute('role', 'alertdialog'); await expect(page.locator('#nameboth'), 'keeping both is the default').toBeFocused(); await expect(ask(page).locator('button')).toHaveText(['Keep both', 'Replace the old chart']);
+  await expect(ask(page)).toHaveAttribute('role', 'alertdialog'); await expect(page.locator('#nameboth'), 'keeping both is the default').toBeFocused(); await expect(ask(page).locator('button')).toHaveText(['Keep both', 'Replace the old chart', 'Cancel import']);
   expect(await stored(page), 'nothing is changed before the answer').toEqual([first]); await expect(page.locator('.msgbar')).toHaveCount(0);
   expect(await faults(page)).toEqual([]); await bothThemes(page, '.nameask, .nameask b, .nameask span, .nameask button');
-  await page.keyboard.press('Escape'); await expect(ask(page)).toHaveCount(0); await expect(page.locator('.msgbar')).toContainText(`Kept both: two charts are now named "${EX}".`);
+  await page.locator('#nameboth').click(); await expect(ask(page)).toHaveCount(0); await expect(page.locator('.msgbar')).toContainText(`Kept both: two charts are now named "${EX}".`);
   let list = await stored(page); expect(list.map(c => c.name)).toEqual([EX, EX]); expect(list[0], 'the old chart is as it was').toEqual(first); expect(list[1].notes).toBeUndefined(); expect(list[1].id).not.toBe(first.id);
   await remove(page); await expect(options(page)).toHaveCount(1);
   // the birth form asks too, and keeps what was typed while it asks
@@ -184,4 +195,77 @@ test('when the browser refuses to set a record aside, a save leaves it where it 
   expect(await fileItems(page, rej(page).locator('[data-act=rejects-get]'))).toEqual([BROKEN]);
   await rej(page).locator('[data-act=rejects-ask]').click(); await rej(page).locator('[data-act=rejects-remove]').click(); await expect(rej(page)).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.charts')))).toEqual([{ ...WHOLE, notes: { overview: 'A made-up note' } }]);
+});
+
+const settings = page => page.evaluate(() => Object.fromEntries(['devmap', 'chakramap', 'bzsex'].map(k => [k, Object.keys(JSON.parse(localStorage.getItem('natal-orrery.' + k) || '{}')).length])));
+const editAndSave = async (page, field, value) => { await page.getByRole('button', { name: 'Edit', exact: true }).click(); await page.locator(field).fill(value); await page.locator('#chartform [type=submit]').click(); await expect(page.locator('#chartform')).toHaveCount(0); };
+
+test('removing a chart removes its own settings, and a removal the browser refuses keeps them', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up with settings', { devmap: { sun: 'Surya' }, chakramap: { saturn: 3 } }));
+  await page.evaluate(() => localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ [JSON.parse(localStorage.getItem('natal-orrery.charts'))[1].id]: { g: 'other' } })));
+  const all = await settings(page);
+  await refuse(page, /charts$/); await remove(page); await expect(fail(page)).toBeVisible(); expect(await settings(page)).toEqual(all);
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
+  expect(await settings(page)).toEqual({ ...all, devmap: all.devmap - 1, chakramap: all.chakramap - 1, bzsex: 0 });
+});
+
+test('editing a chart that came from a public file keeps it marked as one', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up public', { redact: true })));
+  await expect(page.locator('.msgbar')).toContainText('Imported'); await page.getByRole('button', { name: 'Exit Public mode' }).first().click();
+  await editAndSave(page, '#f-name', 'Made-up renamed');
+  expect((await stored(page))[0]).toMatchObject({ name: 'Made-up renamed', redact: true });
+});
+
+test('two charts kept under one name read differently in the picker', async ({ page }, ti) => {
+  once(ti); await openChart(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await page.locator('#nameboth').click(); await expect(options(page)).toHaveCount(2);
+  const read = await options(page).allTextContents(); expect(new Set(read).size, read.join(' | ')).toBe(2);
+});
+
+test('the name question can be cancelled, by its button and by Escape, and nothing is saved', async ({ page }, ti) => {
+  once(ti); await openChart(page); const was = await stored(page), ask = page.locator('.nameask');
+  await page.locator('#impfile').setInputFiles(EXAMPLE); await ask.getByRole('button', { name: 'Cancel import' }).click();
+  await expect(ask).toHaveCount(0); await expect(page.locator('#menubtn')).toBeFocused(); expect(await stored(page)).toEqual(was);
+  await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('#nameboth')).toBeFocused(); await page.keyboard.press('Escape');
+  await expect(ask).toHaveCount(0); expect(await stored(page)).toEqual(was); await expect(page.locator('.msgbar')).toHaveCount(0);
+});
+
+test('"put it back" is said of the chart that was put back and of no other save', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second')); await pick(page, EX);
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note');
+  await elsewhere(page, list => list.slice(1)); await refuse(page, /charts$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible();
+  await refuse(page, null); await pick(page, 'Made-up second'); await openNotes(page); await page.locator('#nt-overview').fill('Another made-up note'); await saveNotes(page);
+  await expect(page.locator('.msgbar')).toHaveText('Saved notes and sealed commentary.');
+});
+
+test('an edit that puts a removed chart back says so, with no stray space, and keeps notes another tab saved', async ({ page }, ti) => {
+  once(ti); await openChart(page);
+  await elsewhere(page, list => { list[0].notes = { overview: 'Made-up note from the other tab' }; });
+  await editAndSave(page, '#f-name', 'Made-up renamed'); expect(await notesOf(page, 'Made-up renamed')).toEqual({ overview: 'Made-up note from the other tab' });
+  await page.getByRole('button', { name: 'Edit', exact: true }).click(); await elsewhere(page, list => []);
+  await page.locator('#chartform [type=submit]').click();
+  expect(await page.locator('.msgbar').textContent()).toBe('Another tab had removed this chart, and saving here put it back.');
+});
+
+test('"Try saving again" tries the setting that failed, and leaves a setting it cannot read alone', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); await refuse(page, /chakramap$/);
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up first', { chakramap: { saturn: 3 } }))); await expect(fail(page)).toContainText('A setting of this chart was NOT saved');
+  await page.evaluate(() => window.realSet.call(localStorage, 'natal-orrery.devmap', '{unreadable'));
+  await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page), 'the failed key is still refused').toBeVisible();
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0);
+  expect(await page.evaluate(() => [localStorage.getItem('natal-orrery.devmap'), localStorage.getItem('natal-orrery.chakramap')])).toEqual(['{unreadable', null]);
+});
+
+test('a first chart being typed stays when another tab saves one', async ({ page }, ti) => {
+  once(ti); await knownVisitor(page); await page.goto(PAGE); const b = await otherTab(page);
+  await b.locator('#f-name').fill('Made-up typed name');
+  await importChart(page, madeUp('Made-up from the first tab')); await expect.poll(() => names(b)).toHaveLength(1);
+  await b.locator('#chartform [data-act=paste]').click(); await expect(b.locator('#pastetxt')).toBeVisible();
+  await expect(b.locator('#f-name')).toHaveValue('Made-up typed name'); expect(b.errs).toEqual([]);
+});
+
+test('a rectified birth time is written to the chart', async ({ page }, ti) => {
+  once(ti); await openChart(page); const was = (await stored(page))[0].time;
+  await openCtl(page, 'layer'); await page.locator('[data-layer=sidereal]').first().click(); await page.locator('#rectrng').fill('90'); await page.locator('#rectrng').dispatchEvent('change');
+  await page.locator('[data-act=rect-commit]').click(); await expect(page.locator('.msgbar')).toContainText('Committed rectified birth time');
+  expect((await stored(page))[0].time).not.toBe(was);
 });

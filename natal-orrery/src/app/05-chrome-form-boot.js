@@ -42,11 +42,11 @@ function pasteHTML() {
 function delAskHTML() {
   return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
 }
-// A new chart has the name of a saved one (chartIn). "Keep both" is the first button and has the focus, and Escape pressed in the ask means it too.
+// A new chart has the name of a saved one (chartIn). "Keep both" is the first button and has the focus. The last one saves nothing, and Escape pressed in the ask means it too.
 // The ask of a birth form goes when that form is left or sent again.
 function nameAskHTML() {
   const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
-  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart is already named "${esc(a.rec.name)}".</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button></div></div>`;
+  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart is already named "${esc(a.rec.name)}".</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
 }
 // Saved records the page could not read as charts (chartsStored set them aside): how many, and the two ways out, a file or a
 // removal that asks first. It stays until they are removed, and is read out when it appears or the count changes.
@@ -95,7 +95,7 @@ document.addEventListener('keydown', ev => {
   if (menuOpen()) { ev.preventDefault(); setMenu(false, true); }
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
   else if (S.rejAsk) { ev.preventDefault(); S.rejAsk = false; REFOCUS = '#rejget'; render(); }
-  else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-both'); render(); }
+  else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-cancel'); render(); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -229,9 +229,10 @@ function submitForm(form) {
   if (r.error) { S.form = Object.assign(S.form || {}, formValues(form), { err: r.error }); return false; }
   const rec = r.rec, id = S.form && S.form.id;
   if (!id) { S.form = Object.assign(S.form || {}, formValues(form), { err: '' }); chartIn({ rec, form: S.form }); return true; } // the form keeps what was typed while nameAskHTML asks
-  // an edit writes the form's fields onto the stored record and keeps its notes, which another tab may have changed since
+  // an edit writes the form's fields onto the stored record and keeps its notes, which another tab may have changed since, and its
+  // mark of having come from a public file
   rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
-  savedMsg(chartsSave(chartEdit(id, c => { const n = c.notes; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; }, mine), 'chart', rec.name), '');
+  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec.name), '', id);
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
 function formValues(form) {
@@ -394,7 +395,7 @@ function actOn(act) {
   else if (act === 'notes-save' && CUR) {
     // only a box that was typed in is written, as its own note, so a note saved in another tab while this editor was open stays
     const typed = [['nt-overview', 'overview'], ['nt-layer'], ['nt-pt'], ['nt-sealed', 'sealed']].map(([id, k]) => { const e = document.getElementById(id); return e && e.value !== e.defaultValue && [k || e.dataset.nkey, e.value.trim()]; }).filter(x => x && x[0]);
-    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR.name), 'Saved notes and sealed commentary.');
+    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR.name), 'Saved notes and sealed commentary.', CUR.id);
     S.notesOpen = false; CACHE = {};
   }
   else if (act === 'export' || act === 'export-public') { const pub = act === 'export-public' || S.redact; exportCurrent(pub); S.msg = pub ? 'Exported Public. ' + EXPORT_HOLDS.pub : 'Exported Full. ' + EXPORT_HOLDS.full; }
@@ -420,6 +421,7 @@ function actOn(act) {
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
   else if (act === 'clock-ok' && CUR) { chartsSave(chartEdit(CUR.id, c => { c.clockOk = true; }), 'chart', CUR.name); REFOCUS = '#menubtn'; }
   else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
+  else if (act === 'name-cancel' && S.nameAsk) { REFOCUS = S.nameAsk.form ? '#f-name' : '#menubtn'; S.nameAsk = null; }
   else if (act === 'rejects-get') { REFOCUS = '#rejget'; expDownload(new Blob([JSON.stringify({ format: 'orrery-unreadable-charts', about: 'Saved records that the Orrery could not read as charts.', items: rejects().map(s => { try { return JSON.parse(s); } catch (e) { return s; } }) }, null, 1)], { type: 'application/json' }), 'orrery-unreadable-charts.json'); }
   else if (act === 'rejects-ask') { S.rejAsk = true; REFOCUS = '#rejno'; }
   else if (act === 'rejects-keep') { S.rejAsk = false; REFOCUS = '#rejget'; }
@@ -429,14 +431,15 @@ function actOn(act) {
     if (ok) { try { localStorage.removeItem('natal-orrery.charts-unread'); } catch (e) { } } else chartsStored();
     S.msg = ok && !rejects().length ? 'The unreadable records were removed from this browser.' : 'The unreadable records could not be removed: the browser refused the change.';
   }
-  else if (act === 'save-again') { // a refused setting is tried with one of the three keys, written back as it is
-    const lost = store.lost; store.lost = false; SAVE_SAID = ''; REFOCUS = '#saveagain';
-    if (chartsSave() && store.set('devmap', store.get('devmap', {})) && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; } else if (lost) store.lost = true;
+  else if (act === 'save-again') { // the settings keys that refused are tried too, each as it is
+    const lost = store.lost || []; store.lost = null; SAVE_SAID = ''; REFOCUS = '#saveagain';
+    const ok = chartsSave(); lost.forEach(store.again);
+    if (ok && !store.lost) { S.msg = 'Saved. Everything you see here is now kept in this browser.'; REFOCUS = '#menubtn'; }
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';
-    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name);
+    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, () => chartSettings(id, null, {}));
     const next = CHARTS[0] || null;
     if (next) { loadChart(next); S.msg = ok ? 'Chart removed.' : ''; } else { natalChart = null; S.msg = ''; }
   }
@@ -455,7 +458,7 @@ async function readChartFile(file, inputEl) {
   // the result message sits in the header; Import may have been pressed at the foot of a long form, so bring it on screen
   const shown = () => { render(); const m = document.querySelector('.nameask,.savefail,.msgbar'); if (m) m.scrollIntoView({ block: 'nearest' }); };
   try {
-    if (file.size > 1024 * 1024) { S.msg = 'Import failed: the file is larger than 1 MB, so it is not an Orrery chart file.'; shown(); return; }
+    if (file.size > IMPORT_MAX) { S.msg = 'Import failed: the file is larger than 20 MB, so it is not an Orrery chart file.'; shown(); return; }
     let text;
     try { text = await readFileTextFallback(file); } catch (e) { S.msg = 'Import failed: the file could not be read.'; shown(); return; }
     importText(text); shown();
@@ -491,7 +494,8 @@ window.addEventListener('storage', ev => {
   if (!typing()) { if (a && a.id) REFOCUS = '#' + CSS.escape(a.id); render(); }
 });
 function render() {
-  const app = document.getElementById('app');
+  const app = document.getElementById('app'), first = !CUR && !S.form && document.getElementById('chartform');
+  if (first && typing()) S.form = formValues(first); // a first chart being typed is kept, and another tab's chart does not take its place
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
