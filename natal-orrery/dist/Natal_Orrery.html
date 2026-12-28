@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-0D5WzCklE5Vc1z7DrFrNtkSHdJriSD4lW8Y6XUyL7Kk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-TJGSNbPH5az6elzq9CDat0TZpiQhUF9MhmfpHgg/JX4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -9477,10 +9477,10 @@ wxAdd('wxtrip', 'Lords of the light', () => {
 wxAdd('wxdoors', 'After death: the Greek places', () => {
   if (tu()) return proNeedTime('After death: the Greek places');
   const a = Math.floor(NAT.asc.trop / 30), ids = mcPts(), inS = s => ids.filter(id => Math.floor(NAT[id].trop / 30) === s), nm2 = L => L.length ? L.map(wxName).join(', ') : '<span class="muted">nobody</span>';
-  let h = `<p class="lead">The Greek astrologers tied four places of the chart to the end of life or to what follows it, and the philosophers gave the soul two doors in the zodiac: one to come in by and one to leave by.</p>`;
+  let h = `<p class="lead">The Greek astrologers tied four places of the chart to the end of life or to what follows it, and the philosophers gave the soul two doors in the zodiac: one to come in by and one to leave by. None of this says when anyone dies, or where a soul goes.</p>`;
   h += `<h4>The places</h4>` + table(['Place', 'Name', 'Holds', 'Lord'], [[2, 'the Gate of Hades', 'livelihood; the way under the earth'], [4, 'the place under the earth', 'what comes after death, and hidden things'], [7, 'the setting place', 'marriage and travel abroad; some lists add death'], [8, 'the idle place', 'death']].map(([n, name, what]) => { const s = (a + n - 1) % 12, g = RULER[s]; return tr([`<strong>${ord(n)}</strong><br><span class="tiny">${SIGNS[s]}</span>`, `${name}<br><span class="tiny">${what}</span>`, nm2(inS(s)), `${wxName(g)}<br><span class="tiny">in the ${ord(NAT[g].wsH)}</span>`]); }));
   h += `<h4>The two doors</h4>` + table(['Door', 'What passes', 'Place in this chart', 'Who stands in it'], [[3, 'Cancer', 'souls coming down into birth'], [9, 'Capricorn', 'souls going up again']].map(([s, n, w]) => tr([`<strong>${n}</strong>`, w, ord((s - a + 12) % 12 + 1), nm2(inS(s))])));
-  h += GUESS_S('wxdoors', 'The names of the places are those in Vettius Valens. Places are whole signs from the rising one. The doors are in Porphyry, On the Cave of the Nymphs, after Numenius. He writes of all souls and not of birth charts, so reading them from one is this page\'s own step. None of this says when anyone dies, or where a soul goes.');
+  h += GUESS_S('wxdoors', 'The names of the places are those in Vettius Valens. Places are whole signs from the rising one. The doors are in Porphyry, On the Cave of the Nymphs, after Numenius. He writes of all souls and not of birth charts, so reading them from one is this page\'s own step.');
   return box('After death: the Greek places', h);
 });
 wxAdd('wxpoint', 'Vertex & East Point', () => {
