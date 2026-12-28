@@ -103,3 +103,10 @@ test.describe('in the four places', () => {
     expect(bad).toEqual([]);
   });
 });
+
+test('what a reader must not miss stands outside the closed note', async ({ page }) => {
+  await openInside(page); const open = async (time, keys) => { await load(page, { ...ANN, time }); return page.evaluate(keys => keys.map(k => { const el = document.createElement('div'); el.innerHTML = T.WX_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); return el.textContent; }), keys); };
+  const [deg, port] = await open(null, ['wxdeg', 'wxport']); expect(deg).toContain('Without a birth time'); expect(port).toContain('Without a birth time');
+  const [deg2, port2, doors, sun] = await open('05:07', ['wxdeg', 'wxport', 'wxdoors', 'wxhelio']); expect(deg2 + port2).not.toContain('Without a birth time');
+  expect(doors).toContain('None of this says when anyone dies'); expect(sun).toContain('Aspects within 3°'); expect(sun).not.toContain('Angles');
+});
