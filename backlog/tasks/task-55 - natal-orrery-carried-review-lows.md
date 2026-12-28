@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T04:30:04Z'
+updated_date: '2026-12-28T05:07:59Z'
 labels:
   - review-lows
   - natal-orrery
@@ -98,4 +98,6 @@ From the review of PR #213, all low: an almOff saved in years under #210 is now 
 PR #217 review lows (Tree of Life): treeShut's 'it' would name Malkuth if a layout had several unlit Malkuth paths (none does now); the noon-Moon sentence should name the neighbouring sign and not promise another path lights; the more/shut list comment no longer describes the Moon sentence; TREE_PATHS_OPEN is a third copy of the keep-details-open listener (app/footer.js, jyotish/jyotish-tab.js); missing space after 'mb < 3,' in check/static.js, and a soft note above 2 MB would keep the aim visible.
 
 2026-12-27, low notes from the review of PR #218, open: (1) check/static.js: fail on any script tag with attributes, anywhere in the page, since build.mjs hashes bare tags only; (2) astLoadText (panels/asteroids.js): a failed localStorage save is silent and AST_SRC still says stored; report it (user-visible); AST_SRC could then go for !!AST_DATA; (3) behaviour.spec.mjs: say why the 300 ms wait before 'nothing was asked' is enough.
+
+2026-12-28, low notes from the second review of PR #219, open: (1) ephOpen (panels/graphical-ephemeris.js) does the job of showOnWheel without opening the folded wheel: share it; (2) Transit dates and Choosing a moment: say the list keeps its start after a press on a row, as their lead lines still say it starts at the date in the controls; (3) comment that LIST_HOLD is not kept across a reload, on purpose; (4) no test for the Synastry, Returns, Eclipses and electional buttons, focus after a press, or no birth time.
 <!-- SECTION:NOTES:END -->
