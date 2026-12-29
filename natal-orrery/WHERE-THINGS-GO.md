@@ -23,13 +23,13 @@ If the row is hard to write, the feature is probably two things. Write two rows.
 - *Muhurta.* "Muhurta: choosing a night · compares the coming nights with this chart's birth star and Moon sign · Vedic · when · Simple." So it lives in Timing under Choose or ask, next to the Western way of choosing a moment. (In the old tabs it is still inside Moon & hours.)
 - *Lots.* Two rows. The table: "Lots · turns three places in the chart into one point for a matter such as fortune or love · Western · this chart · Advanced", in Chart under Western. The marks on the wheel: a switch in Display under Points. The table should offer a "Show on the wheel" button, so nobody needs to know these are two things; it has none yet.
 
-- What it does in Public mode. Public mode hides only what names or places a person: the chart's name (a chart reads "Chart n", through `chartName`), the birthplace, home, coordinates, time zone, private notes, and any value that gives the latitude or the zone back (sunrise and sunset times, rising times, distance from the birth latitude). Nothing is hidden for its subject.
 **What every new panel carries.**
 - One plain line at the top, in everyday words.
 - Its source at the foot: which text or author the method follows.
 - A label when it could not be checked against a second source, or when it is this tool's own reading, in words, as the panels do now.
 - A row in `src/app/tools.js`, under its place and heading: its name, its plain line and the words a person would type for it. Find and the Library both read that row, and a test fails if a panel has none.
 - Its tradition and its level, so the switches and the lists handle it without extra work.
+- What it does in Public mode. Public mode hides only what names or places a person: the chart's name (a chart reads "Chart n", through `chartName`), the birthplace, home, coordinates, time zone, private notes, and any value that gives the latitude or the zone back (sunrise and sunset times, rising times, distance from the birth latitude). Nothing is hidden for its subject.
 
 **Things we agree not to add.** A new button in the top bar. A new control above the wheel. A second way to pick the same thing (one control for the second person, one for the date). A tool that can only be reached by scrolling past another tool.
 
