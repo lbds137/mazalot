@@ -101,7 +101,7 @@ function treeRoadHTML(paths, name, more) {
 }
 // what lights a path, in words
 const treeWhy = p => [p.asp ? `${esc(nm(p.a))} ${p.asp.type.toLowerCase()} ${esc(nm(p.b))}` : '', p.held.length ? `${esc(treeAnd(p.held.map(nm)))} in ${SIGNS[TREE_LETTERS[p.n][3]]}` : ''].filter(Boolean).join('; ');
-const treePairHTML = svg => `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${[[svg, CUR.name || 'This chart'], [partnerTreeSVG(), partnerPick().name || 'Partner']].map(([x, n]) => `<figure style="flex:1 1 260px;margin:0;max-width:420px">${x}<figcaption class="small" style="text-align:center">${esc(n)}</figcaption></figure>`).join('')}</div>`;
+const treePairHTML = svg => `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${[[svg, chartName(CUR, 'This chart')], [partnerTreeSVG(), chartName(partnerPick(), 'Partner')]].map(([x, n]) => `<figure style="flex:1 1 260px;margin:0;max-width:420px">${x}<figcaption class="small" style="text-align:center">${esc(n)}</figcaption></figure>`).join('')}</div>`;
 function qliphPane() {
   const qm = TM.tree === 'qliph', heb = treeHeb(), lab = (q, i) => treeName(i, qm);
   const halo = w => `stroke="var(--panel2)" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke"`; // keeps a name readable where a line runs behind it; wider for the Hebrew, where a line under a yud would read as a vav

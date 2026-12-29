@@ -23,6 +23,7 @@ If the row is hard to write, the feature is probably two things. Write two rows.
 - *Muhurta.* "Muhurta: choosing a night · compares the coming nights with this chart's birth star and Moon sign · Vedic · when · Simple." So it lives in Timing under Choose or ask, next to the Western way of choosing a moment. (In the old tabs it is still inside Moon & hours.)
 - *Lots.* Two rows. The table: "Lots · turns three places in the chart into one point for a matter such as fortune or love · Western · this chart · Advanced", in Chart under Western. The marks on the wheel: a switch in Display under Points. The table should offer a "Show on the wheel" button, so nobody needs to know these are two things; it has none yet.
 
+- What it does in Public mode. Public mode hides only what names or places a person: the chart's name (a chart reads "Chart n", through `chartName`), the birthplace, home, coordinates, time zone, private notes, and any value that gives the latitude or the zone back (sunrise and sunset times, rising times, distance from the birth latitude). Nothing is hidden for its subject.
 **What every new panel carries.**
 - One plain line at the top, in everyday words.
 - Its source at the foot: which text or author the method follows.

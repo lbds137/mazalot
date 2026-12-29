@@ -106,10 +106,10 @@ function alfonsinePane(L) {
 function synastryPane(L) {
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   if (!others.length) {
-    return box('Multi-Chart Synastry & Composite Engine', `<p>Only one chart (<strong>${esc(CUR.name || 'Unnamed')}</strong>) is currently stored in this browser. Add or import a second chart to compute bi-wheel synastry, composite midpoints, Chara Karaka locks, Gana resonance, and shared stars.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
+    return box('Multi-Chart Synastry & Composite Engine', `<p>Only one chart (<strong>${esc(chartName(CUR, 'Unnamed'))}</strong>) is currently stored in this browser. Add or import a second chart to compute bi-wheel synastry, composite midpoints, Chara Karaka locks, Gana resonance, and shared stars.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
   }
   const PB = partnerBundle(); if (!PB) return '';
-  const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
+  const Aname = esc(chartName(CUR, 'Chart A')), Bname = esc(chartName(PB.rec, 'Chart B'));
   const f = S.synSid ? 'sid' : 'trop';
   const toolbar = `${wheelBtns(...REL_LAYERS)}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`; // else relWho() in 04-tabs-render-events.js draws it over the wheel: keep the two in step
 

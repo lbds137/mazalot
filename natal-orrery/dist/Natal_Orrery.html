@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-b3AJ3FW9eaveMZxJCgaP33d2lGgHuHM1edDDPWsvio0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-e6ssIO5gTfUxUCFMnQhPCdcitcUY7G63dwjBYWa91uY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2081,8 +2081,11 @@ const effTimeText = () => {
   const p = parts(BIRTH.date, zoneOf(CUR));
   return `${p.hour}:${p.minute}:${p.second} (Δt ${S.rectSec > 0 ? '+' : ''}${S.rectSec}s)`;
 };
-const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
+const chartNo = c => { const i = CHARTS.findIndex(x => x.id === c.id); return i < 0 ? 'This chart' : `Chart ${i + 1}`; };
+const chartName = (c, or) => S.redact && c ? chartNo(c) : (c && c.name) || or; // every name on screen goes through this
+const chartLabel = c => `${chartName(c, 'Unnamed')} · ${c.date}`;
 const chartLabels = (charts, room) => {
+  if (S.redact) return charts.map(chartLabel); // "Chart n" is short, and no two are alike
   const cut = (c, max, tail) => {
     const n = [...(c.name || '')]; if (n.length <= max) return c.name;
     return n.slice(0, max - 1 - tail).join('').trim() + '…' + (tail ? n.slice(-tail).join('').trim() : '');
@@ -2098,7 +2101,7 @@ const chartLabels = (charts, room) => {
   });
 };
 const birthLine = () => S.redact
-  ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`
+  ? `${chartNo(CUR)} · ${esc(CUR.date)} ${esc(effTimeText())} · public mode (name, location & notes hidden)`
   : `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} ${esc(CUR.tz)} · ${CUR.lat.toFixed(4)}°, ${CUR.lng.toFixed(4)}°${CUR.place ? ' · ' + esc(CUR.place) : ''}`;
 const chartOk = c => c && typeof c === 'object' && typeof c.id === 'string' && validDate(c.date) && (c.time === null || validTime(c.time)) && typeof c.tz === 'string' && validZone(c.tz) && typeof c.lat === 'number' && typeof c.lng === 'number' && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180;
 let HELD = null, UNMOVED = [], DROP = false;
@@ -2136,7 +2139,7 @@ function putBack(own) {
   return [...PUT_BACK].map(id => {
     const c = CHARTS.find(x => x.id === id); if (!c) return '';
     const kept = ['devmap', 'chakramap', 'bzsex'].some(k => (store.get(k, {}) || {})[id]);
-    return `Another tab had removed ${id === own ? 'this chart' : `"${c.name || 'Unnamed'}"`}, and saving here put it back${kept ? '' : ', without any devata, chakra or BaZi settings it had'}.`;
+    return `Another tab had removed ${id === own ? 'this chart' : `"${chartName(c, 'Unnamed')}"`}, and saving here put it back${kept ? '' : ', without any devata, chakra or BaZi settings it had'}.`;
   }).filter(Boolean).join(' ');
 }
 const withPutBack = (text, own) => [text, putBack(own)].filter(Boolean).join(' ');
@@ -2213,7 +2216,7 @@ function chartSettings(gone, id, r, list) {
   return ok;
 }
 function chartIn(r) {
-  const rec = r.rec, name = rec.name || 'Unnamed', old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
+  const rec = r.rec, old =rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
@@ -2224,11 +2227,12 @@ function chartIn(r) {
   own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
   const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
   if (saved && !ok) S.msg = putBack(rec.id);
-  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
+  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${chartName(rec, 'Unnamed')}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  if (ok) S.msg = withPutBack((gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
+  const name = chartName(rec, 'Unnamed');
+  if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) +(r.form ? '' : oldPublic), rec.id);
 }
 const IMPORT_MAX = 20 * 1024 * 1024;
 function importText(text, asPartner) {
@@ -2503,10 +2507,10 @@ function layer() {
     natalJointFallback(out, out.sid);
     if (PB) {
       const pIds = natalIds().filter(id => PB.nat[id] && !(PB.tu && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
-      out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${PB.rec.name || 'Partner'} ${nm(id)}` }));
+      out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${chartName(PB.rec, 'Partner')} ${nm(id)}` }));
       out.aspects = synastryCrossAspects(out.outer, out.inner, S.synSid);
       out.partner = PB;
-      out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
+      out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${chartName(CUR, 'Chart A')} (inner) & ${chartName(PB.rec, 'Chart B')} (outer)`;
     } else {
       out.caption = 'Synastry · add or import a second chart to compare';
     }
@@ -2523,7 +2527,7 @@ function layer() {
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
       out.partner = PB;
-      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Davison · add or import a second chart to build it';
@@ -2561,7 +2565,7 @@ function layer() {
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
       out.partner = PB;
-      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Composite · add or import a second chart to build midpoints';
@@ -3838,7 +3842,7 @@ document.addEventListener('click', ev => {
 applyNode();
 const LOCK_ORB = 3;
 function lockNames(L) {
-  if (L.name === 'synastry') { const pb = L.partner; return [`${(pb && pb.rec && pb.rec.name) || 'Chart B'}'s`, `${(CUR && CUR.name) || 'Chart A'}'s`]; }
+  if (L.name === 'synastry') { const pb = L.partner; return [`${chartName(pb && pb.rec, 'Chart B')}'s`, `${chartName(CUR, 'Chart A')}'s`]; }
   return ({ transits: ['Transiting', 'natal'], progressed: ['Progressed', 'natal'], solararc: ['Solar arc', 'natal'], return: ['Natal', 'return'], draconic: ['Natal', 'draconic'] })[L.name] || ['Outer', 'inner'];
 }
 function angleLocks(L) {
@@ -3947,7 +3951,7 @@ function legendHTML() {
     ['Chart style', 'Wheel, the North Indian Diamond, the South and East Indian charts, and the Zenith 3D and Orrery 3D views; SVG and PNG save the drawing.', 'the 3D views are Advanced'],
     ['Simple / Advanced', 'Simple keeps the core chart, the Start here guide and a few panels of each system; Advanced adds the overlays and the 3D views and sets every system to Advanced, except one you turned off.', ''],
     ['Systems', `${inPlaces() ? 'Showing, at the top of each list.' : 'The line above the tabs that starts with Showing.'} Western, Vedic, World and Your layer can each be Off, Simple or Advanced. Off takes away that system\'s ${inPlaces() ? 'rows' : 'tabs'} and its boxes under Timing; the wheel, Positions, Aspects and Find are shared and stay.`, ''],
-    ['Public mode', 'In the ⋯ menu at the top. Hides the birthplace, private notes and personal panels for sharing; exports made in it leave out the place and round the coordinates.', '']
+    ['Public mode', 'In the ⋯ menu at the top. Hides chart names, the birthplace and private notes, for sharing; exports made in it leave out the name and place and round the coordinates.', '']
   ].map(c => row(...c)).join('');
   return `<div id="legendpanel" class="card legend" role="region" aria-label="Legend"><h3>Legend</h3><h4>Threads</h4><div class="tw"><table><tbody>${thr}</tbody></table></div><h4>Wheel toggles</h4><div class="tw"><table><tbody>${chips}</tbody></table></div>${GUESS_S('lens', 'The Shakta lens maps each Vedic name to a Devi form through this page\'s Shakta tables. The Classical lens shows the names as the texts give them; the ishta tally counts whichever names the lens shows, by the same rules.')}</div>`;
 }
@@ -4671,7 +4675,7 @@ function inspectSel(sel, L) {
   return (isComposite(L) ? '' : elementCard(sel, L)) + pointCard(sel, L); // the reading's element text takes its houses from the active chart
 }
 const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite', jointNoun = L => L.name === 'davison' ? 'Davison chart' : 'composite', jointDateWord = L => L.name === 'davison' ? 'Davison' : 'midpoint';
-const compositeNames = L => [CUR.name || 'Chart A', L.partner.rec.name || 'Chart B'];
+const compositeNames = L => [chartName(CUR, 'Chart A'), chartName(L.partner.rec, 'Chart B')];
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
   const [a, b] = compositeNames(L), asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
@@ -4744,7 +4748,7 @@ function pointCard(sel, L) {
     const p = (L.outer || []).find(x => x.key === sel.key);
     if (p) {
       const asp = (L.aspects || []).filter(a => a.a === sel.key).map(a => tr([`${a.glyph} ${a.type}`, nm(a.b), a.orbStr || orbFmt(a.orb)]));
-      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid)}</span></div><div><b>In ${esc(CUR.name || 'Chart A')} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(CUR.name || 'Chart A')}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
+      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid)}</span></div><div><b>In ${esc(chartName(CUR, 'Chart A'))} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(chartName(CUR, 'Chart A'))}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
     }
   } else if (sel.key && !sel.key.startsWith('n:') && !sel.key.startsWith('o:') && L.chart) {
     const p = (L.outer || []).concat(L.inner).find(x => x.key === sel.key);
@@ -5034,7 +5038,7 @@ function interactions(L, els) {
     h += ul((L.aspects || []).map(a => `<strong>Draconic ${esc(nm(a.a))} ${ASPN[a.type] || a.type} natal ${esc(nm(a.b))}</strong> <span class="mono tiny">${a.orbStr}</span><br><span class="small">${R(a.desc)} The soul\'s ${PL(a.a)[1]} and the person\'s ${PL(a.b)[1]} ${(M.asp || {})[a.type] || ''}.</span>`));
     if (extra.length) h += `<h4>Wider crossings (to 2°30′)</h4>` + ul(extra.sort((x, y) => x.orb - y.orb).map(a => `Draconic ${esc(nm(a.a))} ${ASPN[a.type]} natal ${esc(nm(a.b))} (${orbFmt(a.orb)}): the soul\'s ${PL(a.a)[1]} and the person\'s ${PL(a.b)[1]} ${(M.asp || {})[a.type]}.`));
   } else {
-    const kind = { transits: 'Transiting', progressed: 'Progressed', solararc: 'Solar arc', return: 'Return', composite: 'Composite', davison: 'Davison', synastry: (() => { const pb = partnerBundle(); return pb && pb.rec && pb.rec.name ? esc(pb.rec.name) + '\'s' : 'Partner\'s'; })() }[name] || cap(name);
+    const kind = { transits: 'Transiting', progressed: 'Progressed', solararc: 'Solar arc', return: 'Return', composite: 'Composite', davison: 'Davison', synastry: (() => { const pb = partnerBundle(); return pb && pb.rec && (S.redact || pb.rec.name) ? esc(chartName(pb.rec)) + '\'s' : 'Partner\'s'; })() }[name] || cap(name);
     const joint = ['composite', 'davison'].includes(name);
     const cross = (L.aspects || []).map(a => { const aid = a.aid || a.a, nh = NAT[a.b] && NAT[a.b].placH; return `<a href="#" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'><strong>${kind} ${esc(nm(aid))} ${ASPN[a.type]} ${joint ? kind.toLowerCase().replace('davison', 'Davison') : 'natal'} ${esc(nm(a.b))}</strong></a> <span class="mono tiny">${orbFmt(a.orb)}</span><br><span class="small">${cap(PL(aid)[1])} ${(M.tasp || {})[a.type] || ''} ${PL(a.b)[1]}${nh && !joint ? ` in the natal ${ORD(nh)} house (${houseMean('tropical', nh)})` : ''}.</span>`; });
     h += cross.length ? ul(cross) : '<p class="muted">No contacts to the natal chart within orb at this moment.</p>';
@@ -5227,10 +5231,10 @@ function alfonsinePane(L) {
 function synastryPane(L) {
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   if (!others.length) {
-    return box('Multi-Chart Synastry & Composite Engine', `<p>Only one chart (<strong>${esc(CUR.name || 'Unnamed')}</strong>) is currently stored in this browser. Add or import a second chart to compute bi-wheel synastry, composite midpoints, Chara Karaka locks, Gana resonance, and shared stars.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
+    return box('Multi-Chart Synastry & Composite Engine', `<p>Only one chart (<strong>${esc(chartName(CUR, 'Unnamed'))}</strong>) is currently stored in this browser. Add or import a second chart to compute bi-wheel synastry, composite midpoints, Chara Karaka locks, Gana resonance, and shared stars.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
   }
   const PB = partnerBundle(); if (!PB) return '';
-  const Aname = esc(CUR.name || 'Chart A'), Bname = esc(PB.rec.name || 'Chart B');
+  const Aname = esc(chartName(CUR, 'Chart A')), Bname = esc(chartName(PB.rec, 'Chart B'));
   const f = S.synSid ? 'sid' : 'trop';
   const toolbar = `${wheelBtns(...REL_LAYERS)}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`; // else relWho() in 04-tabs-render-events.js draws it over the wheel: keep the two in step
 
@@ -7063,7 +7067,6 @@ function hylegCalc() {
   });
 }
 function hylegPane() {
-  if (S.redact) return box('7 · Hyleg & kadkhuda (length of life)', v5Need('Hyleg is hidden in public mode.'));
   if (tu()) return box('7 · Hyleg & kadkhuda (length of life)', v5Need('The hyleg needs the birth time.'));
   const C = hylegCalc(), isDo = V5.hylegVar === 'dorotheus';
   const rows = isDo ? C.drows : C.rows, pick = isDo ? C.doPick : C.ptPick, kadh = isDo ? C.doKadh : C.ptKadh, V = isDo ? C.vDo : C.vPt;
@@ -7073,12 +7076,12 @@ function hylegPane() {
   const aphLon = pick.kind === 'planet' ? NAT[pick.id].trop : pick.lon;
   h += `<h4>The hyleg</h4><p class="lead">${pick.kind === 'planet' ? `<strong>${esc(nm(pick.id))}</strong> at ${posShort(aphLon)}, in ${esc(pick.place.name)}.` : `<strong>${esc(pick.name)}</strong> at ${posShort(aphLon)}, in ${esc(pick.place.name)}.`} ${esc(pick.note)}.</p>`;
   h += kadh ? `<h4>The kadkhuda</h4><p class="lead"><strong>${esc(nm(kadh.g))}</strong>: ${esc(kadh.why)}.</p>` + (kadh.skipped && kadh.skipped.length ? `<p class="tiny">Passed over: ${esc(kadh.skipped.join('; '))}.</p>` : '') : `<p class="note" role="note">No kadkhuda could be named under this author’s rules.</p>`;
-  h += `<h4>The years, as the texts’ arithmetic</h4><p class="small">Valens makes the apheta’s span from rising times: the apheta is treated as if it stood on the mid-heaven, and the vital sector runs to the degree that is then the ascendent, a degree of rising time being a year (III.3).</p><p class="small">The houseruler — the lord of the apheta’s term — allots its maximum years, less a twelfth of that span for each temporal hour of its distance from the nearest angle; but standing in the descendant, or turned away from the apheta and in neither the ascendent nor the mid-heaven, it is set aside and the sector governs alone (III.1). The lesser of the two governs.${Math.abs(BIRTH.lat) > 65 ? ' At this latitude some degrees never rise or set, so these rising-time figures are not trustworthy near the clamped degrees.' : ''}</p>`;
+  h += `<h4>The years, as the texts’ arithmetic</h4><p class="small">Valens makes the apheta’s span from rising times: the apheta is treated as if it stood on the mid-heaven, and the vital sector runs to the degree that is then the ascendent, a degree of rising time being a year (III.3).</p><p class="small">The houseruler — the lord of the apheta’s term — allots its maximum years, less a twelfth of that span for each temporal hour of its distance from the nearest angle; but standing in the descendant, or turned away from the apheta and in neither the ascendent nor the mid-heaven, it is set aside and the sector governs alone (III.1). The lesser of the two governs.${!S.redact && Math.abs(BIRTH.lat) > 65 ? ' At this latitude some degrees never rise or set, so these rising-time figures are not trustworthy near the clamped degrees.' : ''}</p>`;
   const hrHouse = NAT[V.hr].placH, hrPlaceName = hrHouse === 1 ? 'the ascendent' : hrHouse === 10 ? 'the mid-heaven' : `house ${hrHouse}`;
   const spanCell = V.noHr ? hrHouse === 7 ? `standing in the descendant (house 7), so by III.1 it does not govern — the nativity <strong>lacks a houseruler</strong>, its span not allotted` : `standing in ${hrPlaceName}, turned away from the apheta and in neither favored place, nor configured with it — the nativity <strong>lacks a houseruler</strong> (III.1), so its span is not allotted` : V.hrFavorable ? `${HY_MAX[V.hr]}y, undiminished — well placed in ${esc(hrPlaceName)}${V.configured ? ', and configured with the apheta' : ', though turned away from it'}, so no deduction is taken (III.3)` : `${HY_MAX[V.hr]}y − (${HY_MAX[V.hr]} ÷ 12 = ${hyYr(HY_MAX[V.hr] / 12)} per hour) × ${V.hours.toFixed(2)} h from ${esc(V.angName)} = ${HY_MAX[V.hr]}y − ${hyYr(V.ded)} = <strong>${hyYr(V.span)}</strong>`;
-  h += `<div class="kv"><div><b>Houseruler</b><span>${esc(nm(V.hr))}, ${hrHouse === 7 ? `in the descendant (house 7), so by III.1 it does not govern` : V.hrFavorable ? `${V.configured ? 'configured with the apheta and' : 'turned away from the apheta but'} well placed in ${hrPlaceName}, so it allots its full span (III.3)` : V.configured ? `configured with the apheta (house ${hrHouse})` : `turned away from the apheta (house ${hrHouse})`}</span></div><div><b>Its span</b><span>${spanCell}</span></div><div><b>Vital sector</b><span>${posShort(aphLon)} → ${posShort(V.secEnd)} = <strong>${hyYr(V.sector)}</strong></span></div><div><b>The lesser governs</b><span>${V.noHr ? `<strong>${hyYr(V.sector)}</strong> — the apheta’s sector alone, the houseruler being set aside` : `<strong>${hyYr(V.lesser)}</strong> — ${V.byHr ? 'the houseruler’s span is shorter' : 'the apheta’s sector is shorter'}`}</span></div></div>`;
-  h += table(['Rising-time line (III.3)', 'Years'], V.lines.map(l => tr([esc(l.txt), l.yrs.toFixed(2)])));
-  h += `<p class="small">Valens’s first scheme (III.14) takes a star’s minimum, its sign’s rising time and its houseruler’s minimum:</p>` + table(['Line (III.14)', 'Years'], V.minLines.map(l => tr([esc(l[0]), l[1] == null ? '—' : Number.isInteger(l[1]) ? l[1] : l[1].toFixed(2)]))) + `<p class="tiny">Total ${V.minTotal.toFixed(2)} years. His sect-fellow rule — that members of the same sect in conjunction, aspect or their own signs add to the allotment — is real, but the texts fix no amount for it, so it is not counted here.</p>`;
+  h += `<div class="kv"><div><b>Houseruler</b><span>${esc(nm(V.hr))}, ${hrHouse === 7 ? `in the descendant (house 7), so by III.1 it does not govern` : V.hrFavorable ? `${V.configured ? 'configured with the apheta and' : 'turned away from the apheta but'} well placed in ${hrPlaceName}, so it allots its full span (III.3)` : V.configured ? `configured with the apheta (house ${hrHouse})` : `turned away from the apheta (house ${hrHouse})`}</span></div><div><b>Its span</b><span>${spanCell}</span></div>${S.redact ? '' : `<div><b>Vital sector</b><span>${posShort(aphLon)} → ${posShort(V.secEnd)} = <strong>${hyYr(V.sector)}</strong></span></div><div><b>The lesser governs</b><span>${V.noHr ? `<strong>${hyYr(V.sector)}</strong> — the apheta’s sector alone, the houseruler being set aside` : `<strong>${hyYr(V.lesser)}</strong> — ${V.byHr ? 'the houseruler’s span is shorter' : 'the apheta’s sector is shorter'}`}</span></div>`}</div>`;
+  h += S.redact ? '<p class="tiny">The vital sector, the rising times and what follows from them are hidden in public mode, because rising times tell the latitude of the birthplace.</p>' : table(['Rising-time line (III.3)', 'Years'], V.lines.map(l => tr([esc(l.txt), l.yrs.toFixed(2)])));
+  h += `<p class="small">Valens’s first scheme (III.14) takes a star’s minimum, its sign’s rising time and its houseruler’s minimum:</p>` + table(['Line (III.14)', 'Years'], V.minLines.map((l, i) => tr([esc(l[0]), S.redact && i === 1 ? 'hidden' : l[1] == null ? '—' : Number.isInteger(l[1]) ? l[1] : l[1].toFixed(2)]))) + `<p class="tiny">${S.redact ? '' : `Total ${V.minTotal.toFixed(2)} years. `}His sect-fellow rule — that members of the same sect in conjunction, aspect or their own signs add to the allotment — is real, but the texts fix no amount for it, so it is not counted here.</p>`;
   const g = kadh ? kadh.g : V.hr;
   h += `<h4>The year tables for ${esc(nm(g))}</h4>` + table(['Table', 'Least / minimum', 'Mean', 'Greater / maximum', 'Greatest'], [
     ['Valens III.14, III.15, IV.6', HY_MIN[g], HY_MEAN[g], HY_MAX[g], '—'],
@@ -7437,7 +7440,7 @@ function treeRoadHTML(paths, name, more) {
   return `<div id="treeroad"><h4>The way through the lit paths</h4>${ul(L.concat(more))}</div>`;
 }
 const treeWhy = p => [p.asp ? `${esc(nm(p.a))} ${p.asp.type.toLowerCase()} ${esc(nm(p.b))}` : '', p.held.length ? `${esc(treeAnd(p.held.map(nm)))} in ${SIGNS[TREE_LETTERS[p.n][3]]}` : ''].filter(Boolean).join('; ');
-const treePairHTML = svg => `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${[[svg, CUR.name || 'This chart'], [partnerTreeSVG(), partnerPick().name || 'Partner']].map(([x, n]) => `<figure style="flex:1 1 260px;margin:0;max-width:420px">${x}<figcaption class="small" style="text-align:center">${esc(n)}</figcaption></figure>`).join('')}</div>`;
+const treePairHTML = svg => `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${[[svg, chartName(CUR, 'This chart')], [partnerTreeSVG(), chartName(partnerPick(), 'Partner')]].map(([x, n]) => `<figure style="flex:1 1 260px;margin:0;max-width:420px">${x}<figcaption class="small" style="text-align:center">${esc(n)}</figcaption></figure>`).join('')}</div>`;
 function qliphPane() {
   const qm = TM.tree === 'qliph', heb = treeHeb(), lab = (q, i) => treeName(i, qm);
   const halo = w => `stroke="var(--panel2)" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke"`; // keeps a name readable where a line runs behind it; wider for the Hebrew, where a line under a yud would read as a vav
@@ -7498,7 +7501,7 @@ function guidePane(L) {
   h += step(4, 'Change the layer', `<p>Press <b>Layer</b> above the wheel and pick one. The layers switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
   h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on under <b>Display</b>, above the wheel; the ${go('threads', 'Threads')} ${inPlaces() ? 'panel' : 'tab'} gives the full account.</p>`);
   h += step(6, inPlaces() ? 'Look through the four places' : 'Look through the tabs', `<p>${go('positions', 'Positions')} lists every point with sign, house and nakshatra (lunar mansion). ${go('aspects', 'Aspects')} lists the angles. ${go('timing', 'Timing')} shows the periods running now (dashas, profections, transits); set the date above to look at another day. ${go('reading', 'Reading')} puts the chart into plain sentences. ${go('library', 'Library')} lists every tool, with a line on what it does.${inPlaces() ? ' Chart, Timing, Together and Library each have their own list; the star pins a tool to the top of it.' : ''}</p>`);
-  h += step(7, 'Keep and share', `<p><b>Export Full</b> saves the whole chart as a file, name, birthplace and notes included; <b>Export Public</b>, in the <b>⋯</b> menu, saves a copy without them, for sharing. <b>Import</b> opens either. <b>Public mode</b>, in the same menu, hides the birthplace, private notes and personal panels on screen, for screenshots.</p>`);
+  h += step(7, 'Keep and share', `<p><b>Export Full</b> saves the whole chart as a file, name, birthplace and notes included; <b>Export Public</b>, in the <b>⋯</b> menu, saves a copy without them, for sharing. <b>Import</b> opens either. <b>Public mode</b>, in the same menu, hides chart names, the birthplace and private notes on screen, for screenshots.</p>`);
   h += step(8, 'More tools', `<p><b>Advanced</b> (${inPlaces() ? 'under Showing' : 'top right; in the <b>⋯</b> menu on phones'}) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
   return box('Start here', h);
 }
@@ -8507,7 +8510,6 @@ function dxRareX() {
   return x;
 }
 function dxRunRare(k) {
-  if (k === 'ayu' && S.redact) return { why: 'The Ayu dasha is hidden in public mode, as Ayurdaya is.' };
   const yearly = !!DX_YEAR[k], V = yearly ? varshaData() : null;
   return jyMemo('dx-' + k, [V5.karakas, V5.dxUttara, V ? [V.Y, place().lat, place().lng].join() : ''].join(), () => {
     const x = yearly ? { muntha: V.mun } : dxRareX(), P = yearly ? Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(V.C[g].sid)])) : dxP();
@@ -8636,7 +8638,6 @@ function ayurdaya() {
 }
 function ayurdayaPane() {
   if (tu()) return jyNeedTime('Ayurdaya');
-  if (S.redact) return box('Ayurdaya (classical arithmetic)', v5Need('Ayurdaya is hidden in public mode.'));
   const A = ayurdaya(), f = x => x.toFixed(2);
   let h = `<p class="note" role="note"><b>A traditional calculation, not a prediction.</b> Ayurdaya is the classical arithmetic by which the texts assign "years" to each graha. It is shown here as arithmetic and history only. It says nothing about any real lifespan.</p>`;
   h += `<p class="lead">Parashara gives three ways to add up the years: Pindayu (from the Sun's scheme), Nisargayu (the Moon's) and Amsayu (the lagna's, by navamshas). The text uses the one belonging to the strongest of lagna, Sun and Moon. Each graha's share is cut by the reductions (haranas) listed beside it.</p>`;
@@ -10517,7 +10518,6 @@ mjSet('joined', 'Joined planets', () => {
 const MJ_LOKA = { jupiter: ['Devaloka', 'the world of the gods'], moon: ['Pitriloka', 'the world of the ancestors'], venus: ['Pitriloka', 'the world of the ancestors'], sun: ['Tiryagloka', 'the world of the animals'], mars: ['Tiryagloka', 'the world of the animals'], mercury: ['Naraka', 'the world of pain'], saturn: ['Naraka', 'the world of pain'] };
 const MJ_ABODE = { sun: ['Kailasa', 'the mountain of Shiva'], moon: ['Kailasa', 'the mountain of Shiva'], venus: ['Svarga', 'heaven'], mars: ['the Earth again'], mercury: ['Vaikuntha', 'the home of Vishnu'], saturn: ['the world of Yama', 'the judge of the dead'], jupiter: ['Brahmaloka', 'the world of Brahma'], node_true: ['other islands'], snode_true: ['Naraka', 'a world of pain, for a time'] };
 mjSet('loka', 'Where the soul goes', () => {
-  if (S.redact) return box('Where the soul goes', v5Need('This panel is hidden in public mode.'));
   if (tu()) return jyNeedTime('Where the soul goes');
   const O = shadbala().out, best = L => L.slice().sort((a, b) => O[b].total - O[a].total)[0], d3 = sid => RULER[E.varga(sid, 3).sign], lag = NAT.asc.sid, lt = best(['sun', 'moon']), past = d3(NAT[lt].sid);
   const occ = GRAHA.filter(id => [6, 7, 8].includes(v5H(id))), next = occ.length ? best(occ) : best([d3(lag + 150), d3(lag + 210)]), t12 = E.norm(lag + 330), s12 = signOfSid(t12), l12 = RULER[s12], ls = v5Sgn(l12), ben = ['jupiter', 'venus', 'mercury', 'moon'], d9L = RULER[E.varga(NAT[l12].sid, 9).sign], rel = l12 === RULER[ls] ? 2 : SB_NAT[l12][RULER[ls]] || 0, mates = JY_PL.filter(id => id !== l12 && v5Sgn(id) === ls);
@@ -10609,7 +10609,7 @@ function chartRender(app) {
   app.classList.toggle('places', places);
   app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
   ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
-  <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(L.partner.rec.name || 'partner') : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
+  <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(chartName(L.partner.rec, 'partner')) : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
@@ -10807,11 +10807,11 @@ function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
 }
 function delAskHTML() {
-  return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
+  return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(chartName(CUR, 'this chart'))}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
 }
 function nameAskHTML() {
   const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
-  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart is already named "${esc(a.rec.name)}".</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
+  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart ${S.redact ? 'already has this name' : `is already named "${esc(a.rec.name)}"`}.</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
 }
 let REJ_SAID = 0;
 function rejectsHTML() {
@@ -10824,7 +10824,7 @@ let SAVE_SAID = '';
 function saveFailHTML() {
   const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
   if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
-  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
+  const name = p && (S.redact ? '(name hidden)' : `"${esc(p.name || 'Unnamed')}"`), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
   const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
     : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
   const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
@@ -10872,7 +10872,7 @@ function headerHTML(places) {
   const names = chartLabels(CHARTS, room);
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
-  const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
+  const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
   return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.19.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -11156,7 +11156,7 @@ function actOn(act) {
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
-  else if (act === 'redact') { S.redact = !S.redact; CACHE = {}; }
+  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; } // a message written before may hold a name
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
   else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
   else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }

@@ -179,10 +179,10 @@ function layer() {
     natalJointFallback(out, out.sid);
     if (PB) {
       const pIds = natalIds().filter(id => PB.nat[id] && !(PB.tu && (['asc', 'mc'].includes(id) || LOTS_IDS.includes(id))));
-      out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${PB.rec.name || 'Partner'} ${nm(id)}` }));
+      out.outer = pIds.map(id => ({ id, key: 'b:' + id, lon: PB.nat[id][f], sid: PB.nat[id].sid, retro: PB.nat[id].retro, house: tu() ? null : (S.synSid ? ((Math.floor(PB.nat[id].sid / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : E.houseOf(PB.nat[id].trop, NAT_CUSPS)), name: `${chartName(PB.rec, 'Partner')} ${nm(id)}` }));
       out.aspects = synastryCrossAspects(out.outer, out.inner, S.synSid);
       out.partner = PB;
-      out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} (inner) & ${PB.rec.name || 'Chart B'} (outer)`;
+      out.caption = `Synastry (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${chartName(CUR, 'Chart A')} (inner) & ${chartName(PB.rec, 'Chart B')} (outer)`;
     } else {
       out.caption = 'Synastry · add or import a second chart to compare';
     }
@@ -199,7 +199,7 @@ function layer() {
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
       out.partner = PB;
-      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.caption = `Davison (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical ' + houseWord()}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${both || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Davison · add or import a second chart to build it';
@@ -237,7 +237,7 @@ function layer() {
       } else { out.asc = null; out.cusps = null; out.whole = false; }
       out.aspects = internalAspects(out.inner).map(x => ({ a: x.aid, b: x.bid, type: x.type, glyph: x.glyph, orb: x.orb, orbStr: orbSec(x.orb) }));
       out.partner = PB;
-      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${CUR.name || 'Chart A'} + ${PB.rec.name || 'Chart B'}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
+      out.caption = `Composite midpoint (${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}) · ${chartName(CUR, 'Chart A')} + ${chartName(PB.rec, 'Chart B')}${bothTime || tu() ? '' : ' · no lagna: one of the two charts has no birth time'}`;
     } else {
       natalJointFallback(out, out.sid);
       out.caption = 'Composite · add or import a second chart to build midpoints';
