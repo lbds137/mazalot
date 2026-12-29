@@ -44,6 +44,14 @@ test.describe('in the four places', () => {
       expect(await page.evaluate(() => [T.S.layer, +T.S.date]), id).toEqual(['transits', +when]);
       expect(await pressed.evaluate(e => e.closest('tr').className), id).toContain('cur');
     }
+    // Next changes lists what is still to come: the list is held, so the pressed row does not drop out of it
+    await open(page, 'timing:now#Time lords');
+    const next = page.locator('.pane [data-k^="tl-"]'), rows = () => next.evaluateAll(l => l.map(e => `${e.dataset.k} ${e.dataset.when}`)), before = await rows(), first = next.first();
+    const [k, w] = [await first.getAttribute('data-k'), await first.getAttribute('data-when')];
+    await first.click();
+    const held = page.locator(`.pane [data-k="${k}"][data-when="${w}"]`);
+    await expect.poll(() => held.evaluate(e => document.activeElement === e || document.activeElement.classList.contains('wheelwrap'))).toBe(true);
+    expect(await rows()).toEqual(before);
     // a period running at birth has no button, and a redacted page has none at all
     await open(page, 'timing:periods#Vimshottari');
     expect(await page.evaluate(() => [...document.querySelectorAll('.pane [data-k]')].every(e => +e.dataset.when > +T.BIRTH.date))).toBe(true);
