@@ -96,6 +96,7 @@ function saveFailHTML() {
   const charts = owed && new Set(OWED.map(o => o.id)).size; // one chart can have two writes waiting
   const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : !S.redact ? `The chart ${name} was` : no ? `${name} was` : 'A chart was')
     : !owed ? 'A setting of this chart was' : charts > 1 ? `The settings of ${charts} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
+  // (a settings removal in OWED goes unmentioned while a change waits, and comes back into view once that is saved)
   // an imported file's own settings wait in either list, and an export does not hold them yet
   const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
   const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
@@ -274,8 +275,9 @@ function submitForm(form) {
   savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec), '', id);
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
+const FORM_FIELDS = ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'];
 function formValues(form) {
-  const o = {}; for (const n of ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q']) if (form.elements[n]) o[n] = form.elements[n].value;
+  const o = {}; for (const n of FORM_FIELDS) if (form.elements[n]) o[n] = form.elements[n].value;
   o.tu = !!(form.elements.tu && form.elements.tu.checked); o.openFallback = !!(document.getElementById('fallback') && document.getElementById('fallback').open); return o;
 }
 // ---------- form behaviour (all in the page, no re-render while typing) ----------
@@ -528,7 +530,7 @@ function phoneDiagrams(root) {
 // (an open form or notes editor with something typed, pasted text, or the cursor in a field); then the list waits for the next draw.
 // The first form of a browser with no chart is judged by what it holds, so one emptied again is not being typed.
 let STALE = false;
-const blankForm = f => { const v = formValues(f); return !v.tu && !['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'].some(k => v[k]) && ![...f.elements].some(e => e.validity && e.validity.badInput); };
+const blankForm = f => { const v = formValues(f); return !v.tu && !FORM_FIELDS.some(k => v[k]) && ![...f.elements].some(e => e.validity && e.validity.badInput); };
 const typing = () => {
   const a = document.activeElement; if (a && a.matches('input,textarea,select')) return true;
   const first = !CUR && document.getElementById('chartform'); if (first && !blankForm(first)) return true;

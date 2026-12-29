@@ -54,7 +54,10 @@ test.describe('in the four places', () => {
     expect(await rows()).toEqual(before);
     // the last column counts from the date in the controls, which a press on a later row puts past the earlier ones
     const away = page.locator('.pane tr:has([data-k^="tl-"]) td:last-child');
-    await expect(away.first()).toHaveText('the same day');
+    // the count is the one between the dates printed in the first column
+    const begins = async i => Date.parse((await away.nth(i).locator('xpath=../td[1]').innerText()).split('\n')[0]);
+    const count = d => `${d} day${d === 1 ? '' : 's'}`, last = await away.count() - 1;
+    await expect(away.first()).toHaveText('the same day'); await expect(away.last()).toHaveText(`${count(Math.round((await begins(last) - await begins(0)) / 864e5))} after`);
     await next.last().click();
     await expect(away.first()).toHaveText(/^\d+ days? before$/);
     await expect(away.last()).toHaveText('the same day');

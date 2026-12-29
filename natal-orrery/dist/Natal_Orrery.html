@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-wGSRrHU4wBxbBEZyXFz5HHQcRVrHbM4RIzwQaG9F4xk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-zlH12McHsJ6IuW8585vNhDncVUtu/8i/AIBMd06DD3k='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -9008,10 +9008,11 @@ function timeLordsBox() {
   keys.forEach(([k, lab], i) => { const y = top + i * H; s += `<text x="${/^its/.test(lab) ? 12 : 0}" y="${y + 14}" font-size="${/^its/.test(lab) ? 9.5 : 11}" fill="var(--${/^its/.test(lab) ? 'muted' : 'text'})">${lab}</text>`;
     R[k].forEach((p, j) => { const a = X(p.start), b = X(p.end), w = b - a, cur = S.date >= p.start && S.date < p.end, n = Math.floor((w - 6) / 6.1); s += `<g><title>${esc(`${lab === TL_SYS.find(q => q[0] === k)[1] && /^its/.test(lab) ? 'Sub-period' : lab}: ${p.t}${p.id ? ', ' + nm(p.id) : ''}, ${fdate(p.start)} to ${fdate(p.end)}${p.peak ? ', a peak period' : ''}${p.lb ? ', loosing of the bond' : ''}`)}</title><rect x="${a.toFixed(1)}" y="${y}" width="${Math.max(.8, w - 1).toFixed(1)}" height="${H - 5}" rx="2" fill="color-mix(in srgb, ${TL_COL[k]} ${cur ? 42 : p.peak ? 24 : j % 2 ? 9 : 15}%, transparent)" stroke="${p.lb ? 'var(--rose)' : cur ? TL_COL[k] : 'none'}"${p.lb ? ' stroke-width="1.6" stroke-dasharray="4 2"' : ''}/>${p.peak ? `<path d="M${(b - 9).toFixed(1)},${y + 1.5} h7 l-3.5,5z" fill="var(--text)"/>` : ''}${n > 2 ? `<text x="${(a + 3).toFixed(1)}" y="${y + 13}" font-size="9.5" fill="var(--text)" pointer-events="none">${esc(p.t.length > n ? p.t.slice(0, n) : p.t)}</text>` : ''}</g>`; }); });
   const nx = X(S.date); s += `<line x1="${nx}" y1="${top - 6}" x2="${nx}" y2="${top + keys.length * H}" stroke="var(--text)" stroke-width="1.4"/></svg>`;
+  const daysFrom = t => { const d = Math.round((Date.parse(fdate(t)) - Date.parse(fdate(S.date))) / 864e5), n = Math.abs(d); return d ? `${n} day${n === 1 ? '' : 's'} ${d < 0 ? 'before' : 'after'}` : 'the same day'; };
   const held = listDate(), N = timeLordRows(held, new Date(+held + 10 * yr)); // its own rows: a press moves the chart's window, not this list
   const next = keys.flatMap(([k, lab], i) => (N[k] || []).filter(p => p.start > held).slice(0, 2).map(p => ({ k, lab: /^its/.test(lab) ? keys[i - 1][1] + ', sub-period' : lab, p }))).sort((a, b) => a.p.start - b.p.start).slice(0, 8), cl = currentLords(), top3 = Object.entries(cl).map(([id, l]) => [id, l.length]).sort((a, b) => b[1] - a[1]);
   let h = `<p class="lead">${tlOn('vim') && tlOn('zr') ? 'Every' : tlOn('vim') ? 'Every Vedic' : 'Every Western'} period system on one line, so you can see where they turn together. ${top3.length && top3[0][1] > 1 ? `Now <strong>${esc(nm(top3[0][0]))}</strong>${lensTag(top3[0][0])} rules in ${top3[0][1]} of these ${keys.length} rows.` : ''}</p>` + `<div class="tw">${s}</div>` + `<div class="subnav"><button type="button" class="chip ${V5.tlHalo ? 'on' : ''}" id="tlhalo" data-v5="tlHalo:${V5.tlHalo ? 0 : 1}" aria-pressed="${!!V5.tlHalo}">Ring the current lords on the wheel</button></div>` + (V5.tlHalo ? `<ul class="small">${Object.entries(cl).map(([id, l]) => `<li><strong>${esc(nm(id))}</strong>${lensTag(id)}: ${l.map((k, i) => `${i < 3 ? `<svg width="26" height="8" aria-hidden="true"><path d="M0,4 h26" stroke="${TL_COL[k]}" stroke-width="2" stroke-dasharray="${TL_DASH[k]}"/></svg> ` : ''}${tlName(k)}`).join(', ')}</li>`).join('')}</ul><p class="tiny">A ring is drawn for the first three systems of each lord, from the inside out.</p>` : '');
-  h += `<h4>Next changes</h4>` + table(['Date', 'System', 'Begins', 'From the date'], next.map(x => tr([fromCell(x.p.start, 'tl-' + x.k), x.lab, `${esc(x.p.t)}${x.p.id && !x.p.t.includes(nm(x.p.id)) && nm(x.p.id) !== x.p.t ? ` <span class="tiny">(${esc(nm(x.p.id))})</span>` : ''}${lensTag(x.p.id)}${x.p.peak ? ' ' + tag('peak', 's') : ''}${x.p.lb ? ' ' + tag('loosing of the bond', 'vs') : ''}`, ((d, days = `${Math.abs(d)} day${Math.abs(d) === 1 ? '' : 's'}`) => d < 0 ? `${days} before` : d ? `${days} after` : 'the same day')(Math.ceil((x.p.start - S.date) / 864e5) || 0)])));
+  h += `<h4>Next changes</h4>` + table(['Date', 'System', 'Begins', 'From the date'], next.map(x => tr([fromCell(x.p.start, 'tl-' + x.k), x.lab, `${esc(x.p.t)}${x.p.id && !x.p.t.includes(nm(x.p.id)) && nm(x.p.id) !== x.p.t ? ` <span class="tiny">(${esc(nm(x.p.id))})</span>` : ''}${lensTag(x.p.id)}${x.p.peak ? ' ' + tag('peak', 's') : ''}${x.p.lb ? ' ' + tag('loosing of the bond', 'vs') : ''}`, daysFrom(x.p.start)])));
   h += '<p class="tiny">The upright line is the date in the controls. Sign periods are given to the sign\'s classical ruler.' + (tlOn('zr') ? ' In Zodiacal Releasing a small triangle and a deeper colour mark a peak period, an angle from Fortune\'s sign, and a dashed rose outline the loosing of the bond. It follows the lot chosen in its own box.' : '') + '</p>';
   return box('Time lords on one line', h);
 }
@@ -9273,7 +9274,7 @@ function almSpan() {
 }
 function almEvents(t0, t1, year) {
   const DAY = 864e5, kept = {}, lon = id => t => { const K = kept[id] ??= new Map(); if (!K.has(t)) K.set(t, id === 'lilith_mean' ? E.meanLilith(E.time(new Date(t))) : wxLon(id, t)); return K.get(t); }, diff = (a, b) => t => E.norm(lon(a)(t) - lon(b)(t)), out = [];
-  const put = (t, kind, id, txt, lons = [], end = 0, who) => { if (t < t1 && (t >= t0 || end > t0)) out.push({ t, kind, id, txt, lons, end, who }); },at = l => `at ${posShort(E.norm(l))}`, hit = (f, step, lons) => WC.crossings(f, WC.track(f, t0 - 2 * DAY, t1 + 2 * DAY, step * DAY), lons.map(x => ({ lon: x })));
+  const put = (t, kind, id, txt, lons = [], end = 0, who) => { if (t < t1 && (t >= t0 || end > t0)) out.push({ t, kind, id, txt, lons, end, who }); }, at = l => `at ${posShort(E.norm(l))}`, hit = (f, step, lons) => WC.crossings(f, WC.track(f, t0 - 2 * DAY, t1 + 2 * DAY, step * DAY), lons.map(x => ({ lon: x })));
   const y0 = new Date(t0).getUTCFullYear(), EC = ecList(y0, new Date(t1).getUTCFullYear() - y0 + 1), moon = diff('moon', 'sun');
   hit(moon, 0.5, [0, 90, 180, 270]).forEach(x => { const g = x.T.lon, l = lon('moon')(x.t), ec = g % 180 ? null : EC.find(e => e.sol === !g && Math.abs(+e.date - x.t) < DAY); put(x.t, ec ? 'eclipse' : 'phase', 'moon', `${ALM_PHASE[g]} ${at(l)}` + (ec ? `, with ${/^a/.test(ec.kind) ? 'an' : 'a'} ${ec.kind} ${ec.sol ? 'solar' : 'lunar'} eclipse` : ''), [l]); });
   hit(lon('sun'), 2, [45, 135, 225, 315]).forEach(x => put(x.t, 'sun', 'sun', `Sun halfway from ${ALM_SUN[x.T.lon - 45]} to ${ALM_SUN[(x.T.lon + 45) % 360]}`, [x.T.lon]));
@@ -9303,7 +9304,7 @@ function almanacBox() {
   let last = ''; const rows = R.L.map(x => {
     const d = new Date(x.t), day = R.year ? localInput(d, tz).slice(0, 7) : fdate(d, tz), [z, timeZone] = inZone(d, tz), head = day === last ? '' : `</tbody><tbody><tr><th colspan="2" scope="rowgroup">${z.toLocaleDateString('en-US', R.year ? { timeZone, month: 'long' } : { timeZone, weekday: 'long', month: 'long', day: 'numeric' })}</th></tr>`; last = day;
     const T = almTouch(x).map(q => `${q.who ? q.who + ' ' : ''}${q.w} the birth ${wxName(q.id)} (${dm(q.o)})`).join(', '), big = ['phase', 'eclipse', 'sun', 'station'].includes(x.kind), when = R.year ? fdt(d, tz).replace(/, \d{4}/, '') : ftime(d, tz);
-    return head + tr([`<button type="button" class="linkbtn small" style="white-space:nowrap" data-almt="${x.t}" aria-label="Go to ${esc(R.year ? when : fdt(d, tz))}">${when}</button>`,`<span class="g">${GLYPH[x.id] || ''}&#xFE0E;</span> ${big ? `<strong>${esc(x.txt)}</strong>` : esc(x.txt)}${x.t < R.t0 ? ' <span class="tiny muted">(under way as the month begins)</span>' : ''}${x.end ? ` <span class="tiny muted">until ${fdt(new Date(x.end), tz)}</span>` : ''}${T ? `<br><span class="small gold">${T}</span>` : ''}`]);
+    return head + tr([`<button type="button" class="linkbtn small" style="white-space:nowrap" data-almt="${x.t}" aria-label="Go to ${esc(R.year ? when : fdt(d, tz))}">${when}</button>`, `<span class="g">${GLYPH[x.id] || ''}&#xFE0E;</span> ${big ? `<strong>${esc(x.txt)}</strong>` : esc(x.txt)}${x.t < R.t0 ? ' <span class="tiny muted">(under way as the month begins)</span>' : ''}${x.end ? ` <span class="tiny muted">until ${fdt(new Date(x.end), tz)}</span>` : ''}${T ? `<br><span class="small gold">${T}</span>` : ''}`]);
   });
   h += rows.length ? table(['When', 'What'], rows) : `<p class="muted small">Nothing of this kind happens in this ${unit}.</p>`;
   h += `<p class="tiny">Press a time to move the date there. The calendar file holds the events listed here, and nothing about the chart.</p>`;
@@ -11163,8 +11164,9 @@ function submitForm(form) {
   savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec), '', id);
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
+const FORM_FIELDS = ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'];
 function formValues(form) {
-  const o = {}; for (const n of ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q']) if (form.elements[n]) o[n] = form.elements[n].value;
+  const o = {}; for (const n of FORM_FIELDS) if (form.elements[n]) o[n] = form.elements[n].value;
   o.tu = !!(form.elements.tu && form.elements.tu.checked); o.openFallback = !!(document.getElementById('fallback') && document.getElementById('fallback').open); return o;
 }
 let SR = [], SA = -1;
@@ -11404,7 +11406,7 @@ function phoneDiagrams(root) {
   });
 }
 let STALE = false;
-const blankForm = f => { const v = formValues(f); return !v.tu && !['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'].some(k => v[k]) && ![...f.elements].some(e => e.validity && e.validity.badInput); };
+const blankForm = f => { const v = formValues(f); return !v.tu && !FORM_FIELDS.some(k => v[k]) && ![...f.elements].some(e => e.validity && e.validity.badInput); };
 const typing = () => {
   const a = document.activeElement; if (a && a.matches('input,textarea,select')) return true;
   const first = !CUR && document.getElementById('chartform'); if (first && !blankForm(first)) return true;

@@ -388,6 +388,7 @@ test('an import says so while another chart\'s settings still wait, or a change 
   await importChart(page, madeUp('Made-up plain')); await expect(fail(page), 'the first one still waits').toContainText('"Made-up waiting"');
   await page.evaluate(() => { const s = document.createElement('select'); s.dataset.chakramap = 'saturn'; s.add(new Option('3', '3')); document.getElementById('app').appendChild(s); s.dispatchEvent(new Event('change', { bubbles: true })); });
   await importChart(page, madeUp('Made-up after a hand change'));
+  await expect(fail(page), 'the hand change is still spoken of').toContainText('A setting you changed was not kept either');
 });
 
 test('a file\'s settings that wait are spoken of while a change to the charts waits too', async ({ page }, ti) => {
