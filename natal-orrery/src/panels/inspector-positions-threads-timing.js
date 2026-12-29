@@ -84,8 +84,8 @@ function selBar() {
 }
 function inspector(L) {
   const sel = S.sel;
-  if (!sel) { S.back = null; return cautionHTML(L.name) + overview(L); }
-  return selBar() + cautionHTML(L.name) + inspectSel(sel, L);
+  if (!sel) { S.back = null; return overview(L); }
+  return selBar() + inspectSel(sel, L);
 }
 function inspectSel(sel, L) {
   if (sel.kind === 'house') return houseCard(sel.n, L);

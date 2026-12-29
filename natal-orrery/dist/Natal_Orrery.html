@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-hKYP74vD/mBvIbUKbRFM/3gTTaGgPLPdkVwVR0O+T38='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-VDEt8Lpk2kV3D4/scr0w/6ehUOgc2PzmqukaJetdTEY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -3854,7 +3854,7 @@ function nodeBox(L) {
   h += `<p class="small">The nodes are the two points where the Moon's tilted path crosses the ecliptic. That crossing slides backward through the zodiac in about 18.6 years, and it wobbles as it goes. The <b>mean node</b> is the smooth average. The <b>true node</b> includes the wobble. They can be up to about 2° apart, and both are in ordinary use.</p>`;
   h += table(['', 'Rahu, sidereal', 'Nakshatra'], [tr(['True node', posShort(t.sid), nk(t)]), tr(['Mean node', posShort(m.sid), nk(m)]), tr(['Apart', orbSec(gap), ''])]);
   if (LAYERS[L.name].n) h += `<p class="small">${nodeNowLine(L)}</p>`;
-  h += `<p class="small">A gap that small rarely moves Rahu or Ketu to another sign in the birth chart. A divisional chart cuts each sign into parts, and the narrower the parts, the more often a gap this size lands in another one: a D9 part is 3°20′ wide, a D108 part only 0°17′. In this chart the choice changes the sign of Rahu or Ketu in ${mv.length ? `<b>${mv.join(', ')}</b>` : 'none of the divisional charts shown'}. D32, made for this page, is left out of this list.</p>`;
+  h += `<p class="small">A gap that small rarely moves Rahu or Ketu to another sign in the birth chart. A divisional chart cuts each sign into parts, and the narrower the parts, the more often a gap this size lands in another one: a D9 part is 3°20′ wide, a D108 part only 0°17′. In this chart the choice changes the sign of Rahu or Ketu in ${mv.length ? `<b>${mv.join(', ')}</b>` : 'none of the divisional charts shown'}.${sysOn('vedic', 'adv') && !TU_OFF('D32') ? ' D32, made for this page, is left out of this list.' : ''}</p>`;
   return box('True or mean node', h + GUESS_S('nodes', 'The choice holds for the whole page: natal, sidereal, draconic and divisional layers, transits, timing panels and a partner chart. It is saved in this browser and is not part of a chart file. "All points" shows the other version beside the one chosen.'));
 }
 document.addEventListener('click', ev => {
@@ -4807,8 +4807,8 @@ function selBar() {
 }
 function inspector(L) {
   const sel = S.sel;
-  if (!sel) { S.back = null; return cautionHTML(L.name) + overview(L); }
-  return selBar() + cautionHTML(L.name) + inspectSel(sel, L);
+  if (!sel) { S.back = null; return overview(L); }
+  return selBar() + inspectSel(sel, L);
 }
 function inspectSel(sel, L) {
   if (sel.kind === 'house') return houseCard(sel.n, L);
@@ -10852,7 +10852,7 @@ function chartRender(app) {
   });
   let pane = '';
   try {
-    pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
+    pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? cautionHTML(L.name) + inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
     pane = withPlainTab(pane, S.tab);
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
     if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}</div>` + pane;
