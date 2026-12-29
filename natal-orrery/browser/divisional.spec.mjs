@@ -28,3 +28,21 @@ test('D32 is cast by its rules, and the co-occupancy counts leave it out', async
   await openInside(page); const html = await page.evaluate(() => window.T.JY_EXTRA.cooc());
   expect(html).toMatch(/of 24<\/b> vargas/); expect(html).toContain('<td>D30</td>'); expect(html).not.toContain('<td>D32</td>'); expect(html).toContain('D32 is left out of the count');
 });
+
+test('the caution follows a chart into the panels, the AI text and the arrows', async ({ page }) => {
+  test.setTimeout(90000); await openChart(page); await pick(page, 'D32');
+  const tab = k => page.locator(`.tabs [data-tab=${k}]`).click(), caution = page.locator('.pane .vargacaution');
+  await tab('inspect'); await expect(caution).toHaveCount(1); await expect(caution).toContainText('made for this page');
+  await tab('positions'); await expect(page.locator('.pane')).toContainText('In this chart the choice changes the sign');
+  expect(await page.locator('.pane').innerText()).not.toMatch(/changes the sign of Rahu or Ketu in [^.]*D32/);
+  await expect(page.locator('.pane')).toContainText('D32, made for this page, is left out of this list');
+  await page.locator('.pane tr.click[data-id=moon]').click(); await tab('inspect'); await expect(caution).toHaveCount(1);
+  await tab('reading'); await expect(page.locator('pre.aisrc')).toContainText('made for this page');
+  await pick(page, 'D5'); await expect(page.locator('pre.aisrc')).toContainText('not one of the sixteen');
+  await openCtl(page, 'layer'); const sel = page.locator(isPhone(page) ? '#layersel' : '#varsel');
+  await page.locator('#findq').fill('D32'); await expect(page.locator('#findres [role=option]').first()).toContainText('Layer · Divisional: made for this page'); await page.locator('#findq').fill('');
+  if (isPhone(page)) { // the arrows are the phone's
+    await pick(page, 'D4'); await page.locator('[data-layerstep="1"]').click(); await expect(sel).toHaveValue('D7');
+    await pick(page, 'D60'); await page.locator('[data-layerstep="1"]').click(); await expect(sel).toHaveValue('D5');
+  }
+});

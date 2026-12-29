@@ -40,7 +40,7 @@ function ptLensTip(p) {
   const out = [];
   if (p.sid != null && isFinite(p.sid)) { const nk = E.nak(p.sid); out.push(`${nk.name}: ${lensDeity('nak', nk.name)}`); }
   const n = LAYERS[S.layer] && LAYERS[S.layer].n;
-  if (n && p.varga && p.varga.deity) out.push(`D${n} portion: ${lensDeity('varga', p.varga.deity, n)}`);
+  if (n && p.varga && p.varga.deity) out.push(`D${n} portion${LAYERS[S.layer].from === 'own' ? ' (made for this page)' : ''}: ${lensDeity('varga', p.varga.deity, n)}`);
   const g = lensDeity('graha', p.id); if (g) out.push(`${lensHead('graha')}: ${g}`);
   return out.length ? '\n' + out.join('\n') + '\n(' + lensName() + ')' : '';
 }
