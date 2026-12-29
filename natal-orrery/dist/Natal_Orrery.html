@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-VDEt8Lpk2kV3D4/scr0w/6ehUOgc2PzmqukaJetdTEY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-WSBzEwEeuxW1EfU7OadUuekRFePmPddQ+JmcFzLtLE4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2436,7 +2436,7 @@ function synastryCrossAspects(outerRing, innerRing, useSid) {
   }
   return res.sort((x, y) => x.orb - y.orb);
 }
-function vargaLon(sid, n) { const v = E.varga(sid, n); return v.sign * 30 + ((E.norm(sid) % 30) * n) % 30; }
+function vargaLon(sid, n) { const v = E.varga(sid, n), f = ((E.norm(sid) % 30) * n) % 30; return v.sign * 30 + (n === 32 && Math.floor(E.norm(sid) / 30) % 2 ? Math.min(30 - f, 29.9999) : f); }
 function natalIds() {
   let out = S.all ? BASE.concat(EXTRA) : BASE.slice();
   if (S.lots && !tu()) out = out.concat(LOTS_IDS);
@@ -7479,6 +7479,12 @@ function exportSVGText(withFonts) {
   clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
+  if ((LAYERS[S.layer] || {}).from === 'own') {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
+    t.textContent = S.layer + ': a chart made for this page, not from a classical text';
+    for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);
+    vb[3] += 28; clone.setAttribute('viewBox', vb.join(' ')); clone.setAttribute('height', vb[3]); clone.appendChild(t);
+  }
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   bg.setAttribute('x', vb[0]); bg.setAttribute('y', vb[1]); bg.setAttribute('width', vb[2]); bg.setAttribute('height', vb[3]); bg.setAttribute('fill', getComputedStyle(document.body).backgroundColor || '#10111b');
   clone.insertBefore(bg, clone.firstChild);

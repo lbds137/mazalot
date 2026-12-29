@@ -91,7 +91,8 @@ function synastryCrossAspects(outerRing, innerRing, useSid) {
   }
   return res.sort((x, y) => x.orb - y.orb);
 }
-function vargaLon(sid, n) { const v = E.varga(sid, n); return v.sign * 30 + ((E.norm(sid) % 30) * n) % 30; }
+// D32 counts an even sign backwards, so the degree inside its sign runs backwards there too
+function vargaLon(sid, n) { const v = E.varga(sid, n), f = ((E.norm(sid) % 30) * n) % 30; return v.sign * 30 + (n === 32 && Math.floor(E.norm(sid) / 30) % 2 ? Math.min(30 - f, 29.9999) : f); }
 function natalIds() {
   let out = S.all ? BASE.concat(EXTRA) : BASE.slice();
   if (S.lots && !tu()) out = out.concat(LOTS_IDS);

@@ -1,4 +1,5 @@
 // The divisional charts that are not among Parashara's sixteen, and D32, which this page made. Made-up charts only.
+import { readFile } from 'node:fs/promises';
 import { test, expect, openChart, openInside, openCtl, isPhone, faults, lowContrast } from './helpers.mjs';
 const pick = async (page, k) => { await openCtl(page, 'layer'); await page.locator(isPhone(page) ? '#layersel' : '#varsel').selectOption(k); };
 const LATER = ['D5', 'D6', 'D8', 'D11', 'D81', 'D108', 'D144', 'D150'];
@@ -45,4 +46,18 @@ test('the caution follows a chart into the panels, the AI text and the arrows', 
     await pick(page, 'D4'); await page.locator('[data-layerstep="1"]').click(); await expect(sel).toHaveValue('D7');
     await pick(page, 'D60'); await page.locator('[data-layerstep="1"]').click(); await expect(sel).toHaveValue('D5');
   }
+});
+
+test('D32 degrees move smoothly from part to part in an even sign', async ({ page }) => {
+  await openInside(page);
+  const jumps = await page.evaluate(() => Array.from({ length: 31 }, (_, i) => { const b = 30 + 30 * (i + 1) / 32, d = Math.abs(window.T.vargaLon(b - 0.001, 32) - window.T.vargaLon(b + 0.001, 32)); return Math.min(d, 360 - d); }).filter(d => d > 0.1));
+  expect(jumps).toEqual([]);
+});
+
+test('an exported D32 picture says who made it', async ({ page }) => {
+  await openChart(page);
+  const save = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]); return { name: d.suggestedFilename(), svg: await readFile(await d.path(), 'utf8') }; };
+  await pick(page, 'D32'); const own = await save();
+  expect(own.svg).toContain('D32: a chart made for this page, not from a classical text'); expect(own.name).toContain('made-for-this-page');
+  await pick(page, 'D20'); expect((await save()).svg).not.toContain('made for this page');
 });

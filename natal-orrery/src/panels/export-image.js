@@ -12,6 +12,13 @@ function exportSVGText(withFonts) {
   clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
+  // a picture travels without its page and its file name, so a chart made here says so on itself
+  if ((LAYERS[S.layer] || {}).from === 'own') {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
+    t.textContent = S.layer + ': a chart made for this page, not from a classical text';
+    for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);
+    vb[3] += 28; clone.setAttribute('viewBox', vb.join(' ')); clone.setAttribute('height', vb[3]); clone.appendChild(t);
+  }
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   bg.setAttribute('x', vb[0]); bg.setAttribute('y', vb[1]); bg.setAttribute('width', vb[2]); bg.setAttribute('height', vb[3]); bg.setAttribute('fill', getComputedStyle(document.body).backgroundColor || '#10111b');
   clone.insertBefore(bg, clone.firstChild);
