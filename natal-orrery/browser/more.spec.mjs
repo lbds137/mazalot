@@ -214,6 +214,12 @@ test('public mode shows no chart name, in any tab, two-chart view, question or m
   expect((await sweep()).length, 'the sweep finds names when they show').toBeGreaterThan(0);
   await page.evaluate(() => { T.S.layer = 'natal'; T.clearCache(); T.render(); }); await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
   expect(await sweep()).toEqual([]);
+  expect(await page.evaluate(() => ({ ayurdaya: /hidden in public mode/.test(T.JY_EXTRA.ayurdaya()), dasha: T.dxRun('ayu').why || '' }))).toEqual({ ayurdaya: false, dasha: '' });
+  // states a tab does not open by itself: the partner's point in the inspector, and the two trees side by side
+  await page.evaluate(() => { T.S.layer = 'synastry'; T.S.tab = 'inspect'; T.clearCache(); T.render(); });
+  await page.locator('.pt[data-key="b:venus"]').first().dispatchEvent('click'); expect(await shown()).not.toMatch(NAMES);
+  await page.evaluate(() => { T.S.tab = 'yours'; T.S.ysub = 'qliph'; T.render(); });
+  await page.locator('#treepair').click(); await expect(page.locator('.pane figure')).toHaveCount(2); expect(await shown()).not.toMatch(NAMES);
   await expect(page.locator('#chartsel')).toContainText('Chart 2');
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click();
   await expect(page.getByRole('alertdialog')).toContainText(/Remove "Chart [12]"/); expect(await shown()).not.toMatch(NAMES);
@@ -222,4 +228,6 @@ test('public mode shows no chart name, in any tab, two-chart view, question or m
   await expect(page.getByRole('alertdialog')).toContainText('already has this name'); expect(await shown()).not.toMatch(NAMES);
   await page.locator('#nameboth').click();
   await expect(page.locator('.msgbar')).toContainText('Kept both charts'); expect(await shown()).not.toMatch(NAMES);
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click(); await page.locator('[data-act=delete-yes]').click();
+  await expect(page.locator('.msgbar')).toContainText('Chart removed'); expect(await shown()).not.toMatch(NAMES);
 });
