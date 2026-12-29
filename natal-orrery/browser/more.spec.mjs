@@ -15,7 +15,7 @@ test('the newer panels draw, with and without a birth time, near the poles, on t
       all(''); const now = T.S.date;
       for (const id of T.mpIds()) { T.V5.wxPort = id; look('wxport ' + id, T.WX_PANE.wxport); } T.V5.wxPort = 'moon'; T.V5.wxBalb = 'full'; look('wxbalb full', T.WX_PANE.wxbalb); T.V5.wxBalb = 'cut'; T.V5.kakG = 'jupiter'; look('kakshya jupiter', T.JY_EXTRA.kakshya); T.V5.kakG = 'saturn';
       T.S.date = new Date(Date.UTC(1950, 1, 1)); all(' before birth'); T.S.date = now;
-      T.S.redact = true; T.clearCache(); WX.forEach(k => { const x = T.WX_PANE[k](); if (/Testville|Mockton|174\.8/.test(x)) out.push(k + ': the birthplace in public mode'); }); if (T.CUR.time != null && !/hidden in public mode/.test(T.WX_PANE.wxlocal())) out.push('wxlocal shows in public mode'); if (!/hidden in public mode/.test(T.JY_EXTRA.loka())) out.push('loka shows in public mode'); T.S.redact = false; T.clearCache();
+      T.S.redact = true; T.clearCache(); WX.forEach(k => { const x = T.WX_PANE[k](); if (/Testville|Mockton|174\.8/.test(x)) out.push(k + ': the birthplace in public mode'); }); if (T.CUR.time != null && !/hidden in public mode/.test(T.WX_PANE.wxlocal())) out.push('wxlocal shows in public mode'); if (/hidden in public mode/.test(T.JY_EXTRA.loka())) out.push('loka is hidden in public mode, though nothing in it places anyone'); T.S.redact = false; T.clearCache();
       return out;
     }, [WX, JY, WS])).map(x => `${who} ${x}`));
   }
@@ -196,4 +196,30 @@ test('in public mode the World panels of Chart show, without minutes from the hi
   expect(await page.evaluate(() => { T.S.redact = false; T.clearCache(); return T.WS_PANE.ziqpu(); })).toMatch(/\d+ min/);
   await load(page, { ...ANN, lat: 74 });
   expect(await page.evaluate(() => { T.S.redact = true; T.clearCache(); return T.WS_PANE.mandaean(); })).toContain('cannot be counted for this birth');
+});
+
+test('public mode shows no chart name, in any tab, two-chart view, question or message', async ({ page }) => {
+  test.setTimeout(180000); await openInside(page);
+  const NAMES = /Quillana|Zebulon/, send = (name, date) => page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'orrery-chart', version: 2, name, birth: { date, time: '10:00', tz: 'UTC', lat: 40, lng: 20 } })) });
+  await send('Zebulon', '1985-06-20'); await expect(page.locator('.msgbar')).toContainText('Imported'); await send('Quillana', '1991-01-01'); await expect(page.locator('#chartsel option')).toHaveCount(2); await page.evaluate(() => { T.S.advanced = true; T.render(); });
+  const shown = () => page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script, style').forEach(e => e.remove()); return document.title + b.outerHTML; });
+  const sweep = async () => {
+    const seen = [], tabs = await page.locator('.tabs [data-tab]').evaluateAll(all => all.map(e => e.dataset.tab));
+    for (const layer of ['natal', 'synastry', 'composite', 'davison']) for (const tab of tabs) {
+      await page.evaluate(([layer, tab]) => { T.S.layer = layer; T.S.sel = null; T.S.tab = tab; T.clearCache(); T.render(); }, [layer, tab]);
+      if (NAMES.test(await shown())) seen.push(`${layer} ${tab}`);
+    }
+    return seen;
+  };
+  expect((await sweep()).length, 'the sweep finds names when they show').toBeGreaterThan(0);
+  await page.evaluate(() => { T.S.layer = 'natal'; T.clearCache(); T.render(); }); await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+  expect(await sweep()).toEqual([]);
+  await expect(page.locator('#chartsel')).toContainText('Chart 2');
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click();
+  await expect(page.getByRole('alertdialog')).toContainText(/Remove "Chart [12]"/); expect(await shown()).not.toMatch(NAMES);
+  await page.locator('#delno').click();
+  await send('Zebulon', '1990-02-02');
+  await expect(page.getByRole('alertdialog')).toContainText('already has this name'); expect(await shown()).not.toMatch(NAMES);
+  await page.locator('#nameboth').click();
+  await expect(page.locator('.msgbar')).toContainText('Kept both charts'); expect(await shown()).not.toMatch(NAMES);
 });

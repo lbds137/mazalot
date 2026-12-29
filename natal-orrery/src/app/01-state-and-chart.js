@@ -103,8 +103,11 @@ const NOTE_ALIAS = { lilith_mean: 'lilith', lilith_interp: 'interp_lilith', asc:
 const noteOf = key => { const n = CUR && CUR.notes; const v = n && Object.prototype.hasOwnProperty.call(n, key) ? n[key] : ''; return typeof v === 'string' ? v : ''; };
 const pointNote = id => noteOf(id) || (NOTE_ALIAS[id] ? noteOf(NOTE_ALIAS[id]) : '');
 const noteHTML = t => t && !S.redact ? `<p class="note" style="white-space:pre-line">${esc(t)}</p>` : '';
-// Public mode shows no sunrise, sunset or planetary-hour times: two of them give the latitude of a place, and with the time zone its
-// longitude. A point counted from sunrise gives the same time back, so riseLabel names only its sign.
+// WHAT PUBLIC MODE HIDES, the rule for every panel: only what names or places the person of a chart, or lets a reader work out
+// where they were born or live (name, birthplace, home, coordinates, zone, private notes). A subject is never a reason to hide: a
+// panel about length of life or about what follows death shows in public mode too, and only such a value inside it is left out.
+// So no sunrise, sunset or planetary-hour times: two of them give the latitude of a place, and with the time zone its longitude.
+// A point counted from sunrise gives the same time back, so riseLabel names only its sign. Rising times give the latitude too.
 const SUN_HIDDEN = 'Sunrise, sunset and the times that follow from them are hidden in public mode.';
 const riseLabel = sid => S.redact ? SIGNS[signOfSid(sid)] : sidLabel(sid);
 const birthdayIn = y => new Date(Date.UTC(y, +CUR.date.slice(5, 7) - 1, +CUR.date.slice(8, 10), 12)); // noon of the birthday, as typed
@@ -236,11 +239,15 @@ const effTimeText = () => {
   const p = parts(BIRTH.date, zoneOf(CUR));
   return `${p.hour}:${p.minute}:${p.second} (Δt ${S.rectSec > 0 ? '+' : ''}${S.rectSec}s)`;
 };
-const chartLabel = c => `${c.name || 'Unnamed'} · ${c.date}`;
+// Public mode shows no chart's name: a chart reads "Chart n" by its place in the saved list, so it reads the same in every view.
+const chartNo = c => { const i = CHARTS.findIndex(x => x.id === c.id); return i < 0 ? 'This chart' : `Chart ${i + 1}`; };
+const chartName = (c, or) => S.redact && c ? chartNo(c) : (c && c.name) || or; // every name on screen goes through this
+const chartLabel = c => `${chartName(c, 'Unnamed')} · ${c.date}`;
 // Names for a list of charts, each cut to `room` characters so that the date after it shows. Charts that would read the same
 // keep the end of the name as well as its start; if that does not tell them apart either, they are numbered, past any number
 // that would give another chart's own name.
 const chartLabels = (charts, room) => {
+  if (S.redact) return charts.map(chartLabel); // "Chart n" is short, and no two are alike
   const cut = (c, max, tail) => {
     const n = [...(c.name || '')]; if (n.length <= max) return c.name;
     return n.slice(0, max - 1 - tail).join('').trim() + '…' + (tail ? n.slice(-tail).join('').trim() : '');
@@ -256,7 +263,7 @@ const chartLabels = (charts, room) => {
   });
 };
 const birthLine = () => S.redact
-  ? `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} · public mode (location & notes hidden)`
+  ? `${chartNo(CUR)} · ${esc(CUR.date)} ${esc(effTimeText())} · public mode (name, location & notes hidden)`
   : `${CUR.name ? esc(CUR.name) + ' · ' : ''}${esc(CUR.date)} ${esc(effTimeText())} ${esc(CUR.tz)} · ${CUR.lat.toFixed(4)}°, ${CUR.lng.toFixed(4)}°${CUR.place ? ' · ' + esc(CUR.place) : ''}`;
 // ---------- saving, import and export ----------
 // A save reads the stored list again, makes this tab's one change to it and writes it back, so what another open tab has added,
@@ -314,7 +321,7 @@ function putBack(own) {
   return [...PUT_BACK].map(id => {
     const c = CHARTS.find(x => x.id === id); if (!c) return '';
     const kept = ['devmap', 'chakramap', 'bzsex'].some(k => (store.get(k, {}) || {})[id]);
-    return `Another tab had removed ${id === own ? 'this chart' : `"${c.name || 'Unnamed'}"`}, and saving here put it back${kept ? '' : ', without any devata, chakra or BaZi settings it had'}.`;
+    return `Another tab had removed ${id === own ? 'this chart' : `"${chartName(c, 'Unnamed')}"`}, and saving here put it back${kept ? '' : ', without any devata, chakra or BaZi settings it had'}.`;
   }).filter(Boolean).join(' ');
 }
 const withPutBack = (text, own) => [text, putBack(own)].filter(Boolean).join(' ');
@@ -408,7 +415,7 @@ function chartSettings(gone, id, r, list) {
 // A saved chart with the same name is never replaced unasked: the chart waits in S.nameAsk for nameAskHTML's answer, r.pick ('both' or
 // 'replace'). A replacement is a new chart in the old one's place: it takes nothing over, and the old chart's notes and settings go.
 function chartIn(r) {
-  const rec = r.rec, name = rec.name || 'Unnamed', old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
+  const rec = r.rec, old =rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
@@ -419,12 +426,13 @@ function chartIn(r) {
   own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
   const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
   if (saved && !ok) S.msg = putBack(rec.id);
-  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${name}" for synastry.`; return; }
+  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${chartName(rec, 'Unnamed')}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
-  if (ok) S.msg = withPutBack((gone ? `Replaced the chart named "${name}". The old chart, its notes and its settings are gone.` : r.pick ? `Kept both: two charts are now named "${name}".` : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
+  const name = chartName(rec, 'Unnamed');
+  if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) +(r.form ? '' : oldPublic), rec.id);
 }
 // Above anything the page can save and so export: browsers give a page a few million characters of storage, at up to 3 bytes each in a file.
 // (A control character is stored escaped, so the storage limit counts its six characters too.) A file is measured in bytes, pasted

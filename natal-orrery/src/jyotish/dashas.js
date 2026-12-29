@@ -102,7 +102,6 @@ function dxRareX() {
 }
 // the planet, rare and yearly dashas, in the shape dxRun gives
 function dxRunRare(k) {
-  if (k === 'ayu' && S.redact) return { why: 'The Ayu dasha is hidden in public mode, as Ayurdaya is.' };
   const yearly = !!DX_YEAR[k], V = yearly ? varshaData() : null;
   return jyMemo('dx-' + k, [V5.karakas, V5.dxUttara, V ? [V.Y, place().lat, place().lng].join() : ''].join(), () => {
     const x = yearly ? { muntha: V.mun } : dxRareX(), P = yearly ? Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(V.C[g].sid)])) : dxP();

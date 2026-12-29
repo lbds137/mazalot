@@ -96,7 +96,7 @@ function inspectSel(sel, L) {
 // A composite has points of its own and no birth moment, so its cards read the layer's midpoints (L.inner) and never the active chart's birth data.
 // The Davison layer is read the same way. It does have a moment and a place of its own, midway between the two births, and those are not the active chart's either.
 const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partner, jointWord = L => L.name === 'davison' ? 'Davison' : 'composite', jointCap = L => L.name === 'davison' ? 'Davison' : 'Composite', jointNoun = L => L.name === 'davison' ? 'Davison chart' : 'composite', jointDateWord = L => L.name === 'davison' ? 'Davison' : 'midpoint';
-const compositeNames = L => [CUR.name || 'Chart A', L.partner.rec.name || 'Chart B'];
+const compositeNames = L => [chartName(CUR, 'Chart A'), chartName(L.partner.rec, 'Chart B')];
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
   const [a, b] = compositeNames(L), asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
@@ -169,7 +169,7 @@ function pointCard(sel, L) {
     const p = (L.outer || []).find(x => x.key === sel.key);
     if (p) {
       const asp = (L.aspects || []).filter(a => a.a === sel.key).map(a => tr([`${a.glyph} ${a.type}`, nm(a.b), a.orbStr || orbFmt(a.orb)]));
-      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid)}</span></div><div><b>In ${esc(CUR.name || 'Chart A')} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(CUR.name || 'Chart A')}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
+      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid)}</span></div><div><b>In ${esc(chartName(CUR, 'Chart A'))} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(chartName(CUR, 'Chart A'))}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
     }
   } else if (sel.key && !sel.key.startsWith('n:') && !sel.key.startsWith('o:') && L.chart) {
     const p = (L.outer || []).concat(L.inner).find(x => x.key === sel.key);

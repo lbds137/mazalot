@@ -67,13 +67,13 @@ function pasteHTML() {
   return `<div class="card pastecard" role="region" aria-label="Paste chart JSON"><h3>Import chart from JSON text</h3><p class="small muted">Paste the contents of an <code>.orrery.json</code> file below (useful when a mobile browser blocks file pickers).</p><textarea id="pastetxt" spellcheck="false" placeholder='{"format":"orrery-chart","version":1,...}'></textarea><div class="row"><button type="button" class="chip on" data-act="paste-go">Import pasted JSON</button><button type="button" class="chip" data-act="paste-cancel">Cancel</button></div></div>`;
 }
 function delAskHTML() {
-  return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(CUR.name || 'this chart')}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
+  return `<div class="note asknote" role="alertdialog" aria-labelledby="delq" aria-describedby="deld"><b id="delq">Remove "${esc(chartName(CUR, 'this chart'))}" from this browser?</b> <span id="deld">Export it first if you want to keep it.</span><div class="row"><button type="button" class="chip" id="delno" data-act="delete-no">Keep it</button><button type="button" class="chip" data-act="delete-yes">Remove chart</button></div></div>`;
 }
 // A new chart has the name of a saved one (chartIn). "Keep both" is the first button and has the focus. The last one saves nothing, and Escape pressed in the ask means it too.
 // The ask of a birth form goes when that form is left or sent again.
 function nameAskHTML() {
   const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
-  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart is already named "${esc(a.rec.name)}".</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
+  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart ${S.redact ? 'already has this name' : `is already named "${esc(a.rec.name)}"`}.</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
 }
 // Saved records the page could not read as charts (chartsStored set them aside): how many, and the two ways out, a file or a
 // removal that asks first. It stays until they are removed, and is read out when it appears or the count changes.
@@ -89,7 +89,7 @@ let SAVE_SAID = '';
 function saveFailHTML() {
   const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
   if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
-  const name = p && `"${esc(p.name || 'Unnamed')}"`, gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
+  const name = p && (S.redact ? '(name hidden)' : `"${esc(p.name || 'Unnamed')}"`), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
   const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
     : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
   // an imported file's own settings wait in either list, and an export does not hold them yet
@@ -141,7 +141,7 @@ function headerHTML(places) {
   const names = chartLabels(CHARTS, room);
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
-  const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
+  const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
   return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.19.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
@@ -439,7 +439,7 @@ function actOn(act) {
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
-  else if (act === 'redact') { S.redact = !S.redact; CACHE = {}; }
+  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; } // a message written before may hold a name
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
   else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
   else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }

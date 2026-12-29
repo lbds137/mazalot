@@ -1,7 +1,7 @@
 // ---------- angle-lock badges (ported from v6.13): an outer-chart angle within 3° of an inner angle or planet ----------
 const LOCK_ORB = 3;
 function lockNames(L) {
-  if (L.name === 'synastry') { const pb = L.partner; return [`${(pb && pb.rec && pb.rec.name) || 'Chart B'}'s`, `${(CUR && CUR.name) || 'Chart A'}'s`]; }
+  if (L.name === 'synastry') { const pb = L.partner; return [`${chartName(pb && pb.rec, 'Chart B')}'s`, `${chartName(CUR, 'Chart A')}'s`]; }
   return ({ transits: ['Transiting', 'natal'], progressed: ['Progressed', 'natal'], solararc: ['Solar arc', 'natal'], return: ['Natal', 'return'], draconic: ['Natal', 'draconic'] })[L.name] || ['Outer', 'inner'];
 }
 function angleLocks(L) {

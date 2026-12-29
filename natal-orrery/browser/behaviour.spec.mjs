@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
 const advancedOn = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.advanced')));
 const madeUp = (name, birth) => ({ format: 'orrery-chart', version: 2, name, birth });
-const importChart = async (page, chart) => {
+const importChart = async (page, chart, shown = chart.name || 'Unnamed') => { // in public mode a chart reads "Chart n"
   await page.locator('#impfile').setInputFiles({ name: 'made-up.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(chart)) });
-  await expect(page.locator('.msgbar')).toContainText(`Imported "${chart.name || 'Unnamed'}"`);
+  await expect(page.locator('.msgbar')).toContainText(`Imported "${shown}"`);
 };
 
 // phones pick the layer from a list, wider screens with buttons
@@ -127,7 +127,7 @@ for (const [tz, lat, lng] of [['Pacific/Auckland', -36.9, 174.8], ['America/Los_
   const file = await publicFile(page); expect(file.birth).toEqual({ date: '2001-07-15', time: null, tz, lat: Math.round(lat * 2) / 2, lng: Math.round(lng * 2) / 2 });
   expect(file.name).toBe(''); expect(file.redact).toBe(true); expect(JSON.stringify(file)).not.toContain('Made-up');
   // opening a public file switches Public mode on, so this also shows that the positions read the same in it
-  await importChart(page, file); await expect(page.locator('#chartsel option')).toHaveCount(2); expect(await page.evaluate(() => localStorage.getItem('natal-orrery.redact'))).toBe('true'); expect(await table()).toBe(before);
+  await importChart(page, file, 'Chart 2'); await expect(page.locator('#chartsel option')).toHaveCount(2); expect(await page.evaluate(() => localStorage.getItem('natal-orrery.redact'))).toBe('true'); expect(await table()).toBe(before);
 });
 
 test('a public export with a birth time is written in UTC, to the second where a legal time needs it, to the minute where the seconds would tell the longitude', async ({ page }) => {
@@ -209,7 +209,7 @@ test('in public mode the Sudarsana chart shows points counted from sunrise in th
   await open('points'); await expect(pane).toContainText(NOTE);
   // no sunrise on the birth day, or no birth time: nothing is counted from sunrise, and nothing is said of it
   for (const [name, birth] of [['Made-up no sunrise', { date: '1985-12-20', time: '12:30', tz: 'UTC', lat: 75, lng: 20 }], ['Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }]]) {
-    await importChart(page, madeUp(name, birth)); await open('points'); await expect(pane, name).toContainText('Upagrahas'); await expect(pane, name).not.toContainText(NOTE);
+    await importChart(page, madeUp(name, birth), name === 'Made-up no sunrise' ? 'Chart 2' : 'Chart 3'); await open('points'); await expect(pane, name).toContainText('Upagrahas'); await expect(pane, name).not.toContainText(NOTE);
   }
 });
 
@@ -281,8 +281,8 @@ test.describe('at "My location"', () => {
 test('an untimed public file in UTC says it may need exporting again', async ({ page }) => {
   await knownVisitor(page); await page.goto(PAGE); const msg = page.locator('.msgbar'), birth = { date: '2001-07-15', time: null, tz: 'UTC', lat: 34, lng: -118 };
   await importChart(page, madeUp('Made-up private', birth)); await expect(msg).not.toContainText('zone');
-  await importChart(page, { ...madeUp('', { ...birth, tz: 'America/Los_Angeles' }), redact: true }); await expect(msg).not.toContainText('zone');
-  await importChart(page, { ...madeUp('', birth), redact: true }); await expect(msg).toContainText('gives its zone as UTC');
+  await importChart(page, { ...madeUp('', { ...birth, tz: 'America/Los_Angeles' }), redact: true }, 'Chart 2'); await expect(msg).not.toContainText('zone');
+  await importChart(page, { ...madeUp('', birth), redact: true }, 'Chart 3'); await expect(msg).toContainText('gives its zone as UTC');
 });
 
 test('the sealed commentary heading says it is not in the AI reading', async ({ page }) => {
@@ -890,13 +890,13 @@ test('the hyleg box tests its candidates in order, names a kadkhuda, switches au
   await expect(pane).toContainText('The lesser governs');
 });
 
-test('the hyleg box asks for a birth time and hides in public mode', async ({ page }) => {
+test('the hyleg box asks for a birth time, in public mode too', async ({ page }) => {
   await openChart(page); await importChart(page, madeUp('Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }));
   await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click();
   const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))');
   await expect(pane).toContainText('needs the birth time');
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
-  await expect(pane).toContainText('hidden in public mode');
+  await expect(pane).toContainText('needs the birth time');
 });
 
 test('the Whose you are panel asks its six questions, shows the made-up-chart rates and adds nothing up', async ({ page }) => {
@@ -1152,4 +1152,14 @@ test('the page runs no script and sends nothing that its policy does not allow',
   expect(await tab.evaluate(() => fetch('http://example.com/').then(() => 'sent', () => 'refused'))).toBe('refused');
   // the browser logs both refusals, one of them in two lines
   await expect.poll(() => [/inline script/i, /example\.com/].map(re => tab.errs.some(m => re.test(m)))).toEqual([true, true]);
+});
+
+test('in public mode Hyleg, Ayurdaya and Where the soul goes show, and Hyleg leaves out what is made from a rising time', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click();
+  const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))'), RISING = ['Rising-time line', 'Vital sector', 'The lesser governs', /Total \d/];
+  for (const text of RISING) await expect(pane).toContainText(text);
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+  await expect(pane).toContainText('The candidates'); await expect(pane).toContainText('tell the latitude of the birthplace');
+  for (const text of RISING) await expect(pane).not.toContainText(text);
+  await expect(pane.locator('tr', { hasText: 'at this latitude' })).toContainText('hidden');
 });

@@ -15,6 +15,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Each of them starts in Advanced, and says at its foot what its method rests on and what is this page's own reading.
 - Fixed: "Show on wheel" in a table stays on one line. On a phone it was squeezed into two or three.
 - The menu has a Settings section that opens the house system and ayanamsa, the node choice and the orbs, and the transit flag is one line with a count under the wheel (See transit flags, or See all on a phone, gives it in full). On a phone, Save and open stays at the foot of the birth form.
+- Public mode now hides only what names or places a person. It hides chart names as well, and a chart reads "Chart 1", "Chart 2" and so on; Ayurdaya, the Ayu dasha, Hyleg and Where the soul goes show in it, and Hyleg leaves out the figures made from rising times, which give the latitude of the birthplace.
 
 ## 1.19.0
 

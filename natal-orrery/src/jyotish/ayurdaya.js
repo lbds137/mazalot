@@ -34,7 +34,6 @@ function ayurdaya() {
 }
 function ayurdayaPane() {
   if (tu()) return jyNeedTime('Ayurdaya');
-  if (S.redact) return box('Ayurdaya (classical arithmetic)', v5Need('Ayurdaya is hidden in public mode.'));
   const A = ayurdaya(), f = x => x.toFixed(2);
   let h = `<p class="note" role="note"><b>A traditional calculation, not a prediction.</b> Ayurdaya is the classical arithmetic by which the texts assign "years" to each graha. It is shown here as arithmetic and history only. It says nothing about any real lifespan.</p>`;
   h += `<p class="lead">Parashara gives three ways to add up the years: Pindayu (from the Sun's scheme), Nisargayu (the Moon's) and Amsayu (the lagna's, by navamshas). The text uses the one belonging to the strongest of lagna, Sun and Moon. Each graha's share is cut by the reductions (haranas) listed beside it.</p>`;
