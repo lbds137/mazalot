@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-IbXIPY0T5VgaD3nFskCCjEe5/NFIvPHOF7xkp3/quug='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-NMC9Z2qgR6jNRN+mFDFbNt+JskpPngVPODQ+k07st3Q='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -4559,9 +4559,21 @@ const outAngle = () => {
   if (!near.length) return null; const x = near[0], more = near.slice(1);
   return { head: `${nm(x.id)} on the ${x.name}, ${orbFmt(x.orb)} away`, says: `A planet this close to an angle is read as strong and easy to see. Here ${PL(x.id)[0]} meets ${x.says}.${more.length ? ` Also within 1°: ${andList(more.map(y => `${nm(y.id)} on the ${y.name}`))}.` : ''}` };
 };
+const OUT_DEG = { Conjunction: 0, Sextile: 60, Square: 90, Trine: 120, Opposition: 180 };
+const outPair = (p, q) => !(tu() && (p === 'moon' || q === 'moon')) && !(OUT_SLOW.includes(p) && OUT_SLOW.includes(q));
+function outAllDay(a) {
+  const [from, to] = outDay().map(Number), ids = OUT_TEN.filter(id => id !== 'moon');
+  for (let t = from; t <= to; t += 36e5) {
+    const L = Object.fromEntries(ids.map(id => [id, lonAt(cap(id), new Date(t))])), own = Math.abs(E.sep(L[a.p1], L[a.p2]) - OUT_DEG[a.type]);
+    const beats = (p, q) => outPair(p, q) && !([p, q].includes(a.p1) && [p, q].includes(a.p2)) && Object.values(OUT_DEG).some(d => Math.abs(E.sep(L[p], L[q]) - d) < own);
+    if (ids.some((p, i) => ids.slice(i + 1).some(q => beats(p, q)))) return false;
+  }
+  return true;
+}
 const outAspect = () => {
-  const a = NATAL_ASPECTS.find(x => OUT_ASP.includes(x.type) && [x.p1, x.p2].every(id => OUT_TEN.includes(id) && !(tu() && id === 'moon')) && ![x.p1, x.p2].every(id => OUT_SLOW.includes(id)));
-  return a ? { head: `${nm(a.p1)} ${ASPN[a.type]} ${nm(a.p2)}, ${orbFmt(a.orbVal)} from exact`, says: `The closer an aspect is to exact, the more plainly it is read. ${cap(PL(a.p1)[1])} and ${PL(a.p2)[1]} ${aspSays(a.type)}.` } : null;
+  const a = NATAL_ASPECTS.find(x => OUT_ASP.includes(x.type) && OUT_TEN.includes(x.p1) && OUT_TEN.includes(x.p2) && outPair(x.p1, x.p2));
+  if (!a || (tu() && !outAllDay(a))) return null;
+  return { head: `${nm(a.p1)} ${ASPN[a.type]} ${nm(a.p2)}${tu() ? '' : `, ${orbFmt(a.orbVal)} from exact`}`, says: `The closer an aspect is to exact, the more plainly it is read. ${cap(PL(a.p1)[1])} and ${PL(a.p2)[1]} ${aspSays(a.type)}.` };
 };
 const outDignities = f => {
   const vedic = f === 'sid', by = {}; if (!sysOn('west') && !vedic) return null;
@@ -4596,7 +4608,7 @@ const standsOut = (f = outFrame()) => OUT_RULES.map(r => { const x = r.find(f); 
 function standsOutBox() {
   const f = outFrame(), L = standsOut(f), sid = f === 'sid', moved = tu() ? OUT_TEN.filter(id => !outSignSure(id, f)).map(nm) : [];
   const rule = ['a planet within 1° of an angle, which needs a birth time', 'the closest of the five major aspects between two planets, leaving out those among Uranus, Neptune and Pluto, which everyone born in the same years has', sid ? 'a planet in its own sign, exalted or debilitated' : 'a planet in its own sign, exalted, in detriment or in fall', 'three or more planets in one sign, one of them Mars or quicker', 'the long period running on the date of the wheel: Vimshottari with Vedic on, otherwise the firdaria with Western at Advanced'];
-  return box('What stands out', `<p class="lead">A place to start: up to five things about this chart, picked by fixed rules. <span class="interptag">this tool's selection</span></p>${tu() ? `<p class="note" role="note">Without a birth time there are no angles, the Moon is left out of the closest aspect, ${moved.length ? `${andList(moved)} changed sign that day and ${moved.length > 1 ? 'are' : 'is'} left out of the signs, ` : ''}and the period shows only if every hour of the day gives the same one, with no end date.</p>` : ''}<ul class="sumlist outlist">${L.map(x => `<li class="sumline" data-outrule="${x.k}"><span class="sumpanel">${esc(x.label)}</span><strong>${esc(x.head)}</strong><br>${esc(x.says)} <button type="button" class="linkbtn" data-outgo="${x.k}" aria-label="${esc(`${x.label}: open ${x.to}`)}">Open ${esc(x.to)}</button></li>`).join('') || '<li class="empty">None of the rules finds anything in this chart. That says nothing against it.</li>'}</ul><details class="outrules"><summary>The rules</summary><ul class="clean">${rule.map(t => `<li>${cap(t)}.</li>`).join('')}</ul><p class="tiny muted">The choice of rules is this page's own, and other astrologers would choose others. Their order is fixed: it does not say which matters most. Signs are ${sid ? 'sidereal, because Western is off' : 'tropical'}.</p></details>`, 'outbox');
+  return box('What stands out', `<p class="lead">A place to start: up to five things about this chart, picked by fixed rules. <span class="interptag">this tool's selection</span></p>${tu() ? `<p class="note" role="note">Without a birth time there are no angles, the closest aspect shows only if one pair stays closest all day (the Moon left out), with no distance,${moved.length ? `${andList(moved)} changed sign that day and ${moved.length > 1 ? 'are' : 'is'} left out of the signs, ` : ''}and the period shows only if every hour of the day gives the same one, with no end date.</p>` : ''}<ul class="sumlist outlist">${L.map(x => `<li class="sumline" data-outrule="${x.k}"><span class="sumpanel">${esc(x.label)}</span><strong>${esc(x.head)}</strong><br>${esc(x.says)} <button type="button" class="linkbtn" data-outgo="${x.k}" aria-label="${esc(`${x.label}: open ${x.to}`)}">Open ${esc(x.to)}</button></li>`).join('') || '<li class="empty">None of the rules finds anything in this chart. That says nothing against it.</li>'}</ul><details class="outrules"><summary>The rules</summary><ul class="clean">${rule.map(t => `<li>${cap(t)}.</li>`).join('')}</ul><p class="tiny muted">The choice of rules is this page's own, and other astrologers would choose others. Their order is fixed: it does not say which matters most. Signs are ${sid ? 'sidereal, because Western is off' : 'tropical'}.</p></details>`, 'outbox');
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-outgo]'), x = b && standsOut().find(r => r.k === b.dataset.outgo); if (x) findGo({ go: x.go }); });
 const PROF_FRAME = { tropical: 'trop', transits: 'trop', progressed: 'trop', solararc: 'trop', sidereal: 'sid' };

@@ -62,3 +62,17 @@ test('without a birth time the box leaves out what would change with the hour, a
   const sun = await page.evaluate(() => { const T = window.T; T.loadChart({ id: 'y', name: 'Made-up', date: '1960-02-19', time: null, tz: 'UTC', lat: 0, lng: 0 }); return { signs: T.standsOut('trop').filter(x => ['dignity', 'gathered'].includes(x.k)).map(x => x.head).join(), box: T.standsOutBox() }; });
   expect(sun.signs, 'the Sun left Aquarius that day').not.toMatch(/\bSun\b/); expect(sun.box).toMatch(/Sun[^.]*changed sign that day/);
 });
+
+test('without a birth time the closest aspect shows only when one pair holds it all day, with no distance', async ({ page }) => {
+  await openInside(page);
+  const got = await page.evaluate(() => { const T = window.T, heads = [], ids = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], deg = [0, 60, 90, 120, 180];
+    const sep = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    for (let d = 1; d < 29; d++) { T.loadChart({ id: 'w' + d, name: 'Made-up', date: `1991-01-${String(d).padStart(2, '0')}`, time: null, tz: 'UTC', lat: 0, lng: 0 });
+      const x = T.standsOut('trop').find(r => r.k === 'aspect'), closest = new Set();
+      for (let h = 0; h <= 24; h += 3) { const L = ids.map(n => T.lonAt(n, new Date(Date.UTC(1991, 0, d, h)))); let best = [99];
+        ids.forEach((p, i) => ids.forEach((q, j) => { if (j > i && !(i > 5 && j > 5)) deg.forEach(a => { const o = Math.abs(sep(L[i], L[j]) - a); if (o < best[0]) best = [o, p + ' ' + q]; }); })); closest.add(best[1]); }
+      heads.push({ head: x && x.head, pairs: [...closest] }); }
+    return heads; });
+  for (const g of got) if (g.head) { expect(g.head).not.toContain('exact'); expect(g.pairs, g.head).toHaveLength(1); for (const n of g.pairs[0].split(' ')) expect(g.head).toContain(n); }
+  expect(new Set(got.map(g => !!g.head)).size, 'some days have a sure pair and some do not').toBe(2);
+});
