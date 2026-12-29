@@ -9,6 +9,9 @@ for (const theme of ['dark', 'light']) test(`all text meets AA contrast in the $
   const press = sel => page.evaluate(s => document.querySelector(s).click(), sel);
   const all = (sel, attr) => page.locator(sel).evaluateAll((l, a) => [...new Set(l.map(e => a ? e.getAttribute(a) : e.value))], attr);
   await look('start'); const tabs = await all('.tabs [data-tab]', 'data-tab'); expect(tabs.length).toBeGreaterThan(8);
+  await openCtl(page, 'display'); await press('[data-thread="stars"]'); await expect(page.locator('details.starlist')).toHaveCount(1); await press('details.starlist tr[data-ring="star:2"]');
+  await page.locator('.wheelwrap [data-house="1"]').focus(); await page.keyboard.press('ArrowRight'); await expect(page.locator('.ringhint')).toBeVisible(); await look('the star list with a star open, and the ring hint');
+  await press('[data-thread="stars"]');
   for (const t of tabs) {
     await press(`.tabs [data-tab="${t}"]`); await look(t);
     const groups = page.locator('.pane [data-jgroup]'); // Jyotish: open each group in turn

@@ -46,7 +46,7 @@ check('row templates (class="click") reference kb-hint', rows > 0 && rowNoHint =
 check('other class~click targets carry role="button" and tabindex', otherNoRole === 0 && otherNoTab === 0, (clickCount - rows) + ' checked, ' + otherNoRole + ' without role, ' + otherNoTab + ' without tabindex');
 
 // (b) every SVG g, polygon or path that the click delegate routes (data-key, data-house, data-ring) is
-// a tabbable button, named by its <title> child or an aria-label
+// a button with a tabindex (wheel-keys.js then leaves one Tab stop per ring), named by its <title> child or an aria-label
 const svgRe = /<(g|polygon|path)\b/g;
 let svgCount = 0, svgNoRole = 0, svgNoName = 0;
 while ((m = svgRe.exec(page))) {

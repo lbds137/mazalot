@@ -31,7 +31,7 @@ If the row is hard to write, the feature is probably two things. Write two rows.
 - Its tradition and its level, so the switches and the lists handle it without extra work.
 - What it does in Public mode. Public mode hides only what names or places a person: the chart's name (a chart reads "Chart n", through `chartName`), the birthplace, home, coordinates, time zone, private notes, and any value that gives the latitude or the zone back (sunrise and sunset times, rising times, distance from the birth latitude). Nothing is hidden for its subject.
 
-**Things we agree not to add.** A new button in the top bar. A new control above the wheel. A second way to pick the same thing (one control for the second person, one for the date). A tool that can only be reached by scrolling past another tool.
+**Things we agree not to add.** A new button in the top bar. A new control above the wheel. A second way to pick the same thing (one control for the second person, one for the date). A tool that can only be reached by scrolling past another tool. A list that gives the marks on the wheel full-size rows, as under the wheel for the bright stars, is a way in for people who cannot hit the marks, not a second way to pick.
 
 **When something does not fit.** If a feature answers none of the three questions, that is worth a conversation before building, because it may mean a fifth place. That should be rare and decided together.
 

@@ -346,6 +346,16 @@ test('the arrow keys, Home and End move inside a ring, the Tab stop goes with th
   await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement.dataset.house), 'Tab leaves the ring').toBe(false);
 });
 
+test('the Alfonsine stars are one ring, taken in order round the wheel, and the bright star list goes with the bright stars', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  const set = alf => page.evaluate(a => { window.T.S.threads.stars = true; window.T.S.alfonsine = a; window.T.render(); }, alf), list = page.locator('details.starlist');
+  await set(false); await expect(list).toHaveCount(1); await page.locator('[data-view=diamond]').click(); await expect(list, 'the diamond draws no stars').toHaveCount(0); await page.locator('[data-view=wheel]').click();
+  await set(true); await expect(list).toHaveCount(0);
+  const marks = page.locator('.wheelwrap .wzoom svg [data-ring^="alf:"]'), stop = page.locator('.wheelwrap .wzoom svg [data-ring^="alf:"][tabindex="0"]'); await expect(stop).toHaveCount(1);
+  const round = await marks.evaluateAll(l => l.map(e => [+e.dataset.at, e.dataset.ring]).sort((a, b) => a[0] - b[0]).map(x => x[1])); expect(round.length).toBeGreaterThan(10);
+  await stop.focus(); await page.keyboard.press('Home'); await expect(stop).toHaveAttribute('data-ring', round[0]); await page.keyboard.press('ArrowRight'); await expect(stop).toHaveAttribute('data-ring', round[1]);
+});
+
 test('the bright stars on the wheel have a list of rows that open the same cards', async ({ page }) => {
   await openChart(page); const list = page.locator('details.starlist'); await expect(list).toHaveCount(0);
   await page.locator('[data-thread=stars]').first().evaluate(e => e.click()); await expect(list).toHaveCount(1); await expect(list).not.toHaveAttribute('open', '');
@@ -355,6 +365,7 @@ test('the bright stars on the wheel have a list of rows that open the same cards
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const row = rows.nth(3), ring = await row.getAttribute('data-ring'), name = (await row.locator('td').first().textContent()).replace('✶ ', '');
   await row.focus(); await page.keyboard.press('Enter');
+  expect(await list.locator(`tr[data-ring="${ring}"] td`).first().evaluate(e => getComputedStyle(e).boxShadow), 'the open star has a bar, not a tint alone').toContain('inset');
   await expect(page.locator('.pane h3').filter({ hasText: name })).toHaveCount(1); await expect(list, 'the list stays open').toHaveAttribute('open', '');
   await expect(list.locator(`tr[data-ring="${ring}"]`)).toHaveAttribute('aria-current', 'true'); await expect(list.locator(`tr[data-ring="${ring}"]`)).toBeFocused();
 });

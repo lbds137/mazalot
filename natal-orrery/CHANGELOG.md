@@ -2,11 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.20.0
 
 - The wheel and the diamond charts take far fewer Tab presses: each ring is one stop, and the arrow keys, Home and End move around it.
 - The bright stars on the wheel are also a list under it, with full-size rows that open the same card.
-
 - Easier to read without colour or a mouse: the current row of a table has a gold bar at its left edge, the headings inside a Method note, the months of Transit dates and the groups of Yogas are real headings, and on a computer a flag line that is cut shows all its words on hover.
 - Fixed: an asteroid file the browser cannot save now says so when it is loaded.
 - The partner is picked in one place, at the top of the panels in Together. Elsewhere the wheel names the partner and Change partner leads there; Composite and Davison stay on the wheel when Together is opened.
