@@ -23,10 +23,12 @@ test('each line of What stands out opens its panel', async ({ page }) => {
 
 test('the box shows in Simple mode, and a system that is off takes its line with it', async ({ page }) => {
   await openChart(page, { advanced: false });
-  if (await page.locator('.tabs [data-tab=summary]').count()) await open(page); await expect(page.locator('.outbox')).toBeVisible(); expect(await kinds(page)).toContain('period');
-  await page.evaluate(() => 0); await page.locator('[data-sysopen]').first().click(); await page.locator('[data-sys="vedic:off"]').first().click();
-  expect(await kinds(page)).not.toContain('period');
-  await page.locator('[data-sys="west:off"]').first().click(); expect(await kinds(page)).not.toContain('dignity');
+  if (await page.locator('.tabs [data-tab=summary]').count()) { await open(page); }
+  await expect(page.locator('.outbox')).toBeVisible(); await expect.poll(() => kinds(page)).toContain('period');
+  await page.locator('[data-sysopen]').first().click(); await page.locator('[data-sys="vedic:off"]').first().click();
+  await expect.poll(() => kinds(page)).not.toContain('period');
+  await page.locator('[data-sys="west:off"]').first().click(); await expect.poll(() => kinds(page)).not.toContain('dignity');
+  await expect.poll(() => kinds(page), 'the degree aspect is Western, also with Vedic off').not.toContain('aspect'); await expect(page.locator('.outrules')).toContainText('No closest aspect while Western is off');
 });
 
 test('the five rules, each against a chart set by hand', async ({ page }) => {
