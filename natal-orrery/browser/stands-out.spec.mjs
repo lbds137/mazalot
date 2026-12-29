@@ -1,0 +1,61 @@
+// The What stands out box at the top of Summary. Made-up charts only.
+import { test, expect, openChart, openInside, faults, lowContrast } from './helpers.mjs';
+const lines = page => page.locator('.outlist [data-outrule]'), kinds = page => lines(page).evaluateAll(l => l.map(x => x.dataset.outrule));
+const open = page => page.locator('.tabs [data-tab=summary]').click();
+
+test('What stands out is the first box of Summary, holds at most five lines and prints its rules', async ({ page }) => {
+  await openChart(page); await open(page);
+  await expect(page.locator('.pane .box').first()).toHaveClass(/outbox/); await expect(page.locator('.pane .box').first()).toContainText("this tool's selection");
+  const k = await kinds(page); expect(k.length).toBeGreaterThan(0); expect(k.length).toBeLessThanOrEqual(5); expect(k).toEqual(['angle', 'aspect', 'dignity', 'gathered', 'period'].filter(x => k.includes(x)));
+  const rules = page.locator('.outrules'); await expect(rules.locator('ul')).toBeHidden(); await rules.locator('summary').click(); await expect(rules.locator('li')).toHaveCount(5); await expect(rules).toContainText('it does not say which matters most');
+  await expect(page.locator('.pane .box', { hasText: 'One line from each of a few panels' })).toContainText('not counted, weighed or ranked');
+  expect(await faults(page)).toEqual([]); expect(await lowContrast(page, '.outbox button,.outbox summary,.outbox li,.outbox p')).toEqual([]);
+});
+
+test('each line of What stands out opens its panel', async ({ page }) => {
+  await openChart(page); await open(page);
+  for (const k of await kinds(page)) {
+    await open(page); await page.locator(`[data-outgo=${k}]`).click();
+    const [tab, head] = { angle: ['positions', /Position/], aspect: ['aspects', /Aspect/], dignity: ['western', /Dignities/], gathered: ['positions', /Position/], period: ['timing', /dasha/i] }[k];
+    await expect(page.locator(`.tabs [data-tab=${tab}]`)).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('.pane')).toContainText(head);
+  }
+});
+
+test('the box shows in Simple mode, and a system that is off takes its line with it', async ({ page }) => {
+  await openChart(page, { advanced: false });
+  if (await page.locator('.tabs [data-tab=summary]').count()) await open(page); await expect(page.locator('.outbox')).toBeVisible(); expect(await kinds(page)).toContain('period');
+  await page.evaluate(() => 0); await page.locator('[data-sysopen]').first().click(); await page.locator('[data-sys="vedic:off"]').first().click();
+  expect(await kinds(page)).not.toContain('period');
+  await page.locator('[data-sys="west:off"]').first().click(); expect(await kinds(page)).not.toContain('dignity');
+});
+
+test('the five rules, each against a chart set by hand', async ({ page }) => {
+  await openInside(page);
+  const got = await page.evaluate(() => {
+    const T = window.T; T.loadChart({ id: 'z', name: 'Made-up', date: '1991-01-01', time: '05:07', tz: 'UTC', lat: 0, lng: 0 });
+    const by = f => Object.fromEntries(T.standsOut(f).map(x => [x.k, x])), N = T.NAT, put = (id, l) => { N[id].trop = l; N[id].sid = (l + 336) % 360; };
+    const set = v => { Object.entries(v).forEach(([id, l]) => put(id, l)); T.setNatal(T.buildAspects()); };
+    const base = { sun: 125, moon: 33.5, mercury: 171, venus: 183, mars: 95, jupiter: 215, saturn: 5, uranus: 260, neptune: 274, pluto: 214.5, asc: 71.3, mc: 340.2 }, out = {};
+    ['west', 'vedic'].forEach(k => T.sysSet(k, 'adv')); set(base); out.none = by('trop');
+    set({ ...base, venus: 340.9, mars: 72 }); out.angle = by('trop').angle; set({ ...base, venus: 251 }); out.desc = by('trop').angle; set({ ...base, venus: 72.4 }); out.off = by('trop').angle;
+    set({ ...base, neptune: 260.01, uranus: 260, sun: 125, saturn: 5.5 }); out.slow = by('trop').aspect;
+    set({ ...base, sun: 212, mercury: 214 }); out.four = by('trop').gathered; set({ ...base, uranus: 270.5, neptune: 274, saturn: 290 }); out.age = by('trop').gathered;
+    set(base); out.sid = by('sid').dignity; return out;
+  });
+  expect(got.none.angle).toBeUndefined(); expect(got.none.dignity.head).toBe('Sun in Leo, Mercury in Virgo and Venus in Libra, each in its own sign; Moon in Taurus, exalted; Mars in Cancer and Saturn in Aries, each in fall');
+  expect(got.angle.head).toMatch(/^Venus on the Midheaven, 0°42/); expect(got.angle.says).toContain('Mars on the Ascendant'); expect(got.desc.head).toMatch(/^Venus on the Descendant/); expect(got.off).toBeUndefined();
+  expect(got.slow.head).not.toMatch(/Uranus.*Neptune|Neptune.*Uranus/);
+  expect(got.four.head).toBe('Sun, Mercury, Jupiter and Pluto in Scorpio'); expect(got.age, 'three slow planets alone are an age group').toBeUndefined();
+  expect(got.sid.head).not.toContain('detriment');
+});
+
+test('without a birth time the box leaves out what would change with the hour, and says so', async ({ page }) => {
+  await openInside(page);
+  const got = await page.evaluate(() => { const T = window.T, out = [];
+    for (let d = 1; d < 29; d++) { const c = { id: 'z' + d, name: 'Made-up', date: `1991-01-${String(d).padStart(2, '0')}`, time: null, tz: 'UTC', lat: 0, lng: 0 }; T.loadChart(c); T.S.tab = 'summary';
+      const L = T.standsOut('trop'), ends = [0, 24].map(h => T.lonAt('Moon', new Date(Date.UTC(1991, 0, d, h)))), sure = Math.floor(ends[0] / 30) === Math.floor(ends[1] / 30);
+      out.push({ kinds: L.map(x => x.k), moonAspect: /Moon/.test((L.find(x => x.k === 'aspect') || {}).head), moonSign: /Moon/.test(L.filter(x => ['dignity', 'gathered'].includes(x.k)).map(x => x.head).join()), sure, note: /changed sign/.test(T.standsOutBox()) }); }
+    return out; });
+  for (const g of got) { expect(g.kinds).not.toContain('angle'); expect(g.moonAspect).toBe(false); if (!g.sure) expect(g.moonSign).toBe(false); expect(g.note).toBe(!g.sure); }
+  expect(new Set(got.map(g => g.sure)).size, 'both kinds of day are in the month').toBe(2); expect(new Set(got.map(g => g.kinds.includes('period'))).size, 'so are days with and without a sure period').toBe(2);
+});

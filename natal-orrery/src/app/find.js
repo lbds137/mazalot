@@ -1,7 +1,7 @@
 // ---------- v6.25 Find: search every tab, sub-panel, layer and wheel toggle by name or topic ----------
 // Topic words per tab and sub-panel (what a reader might type), so a search finds a panel by what it holds.
 const FIND_TOPICS = {
-  summary: 'summary overview headlines what matters at a glance',
+  summary: 'summary overview headlines what stands out strongest what matters at a glance',
   inspect: 'overview birth data born atmakaraka chart lord dasha now nitya tithi birth star point card house card yoni animal',
   positions: 'true node mean node rahu ketu nodes planets degrees signs houses nakshatra pada star deity star devi mahavidya graha deity retrograde gandanta antiscia declination out of bounds decans list galactic center anticenter planetary nodes lunar perigee priapus syzygy prenatal eclipse saros',
   aspects: 'aspects orbs conjunction opposition trine square sextile quincunx',

@@ -8,6 +8,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - Time lords, Next changes: the last column reads "3 days before", "the same day" or "5 days after" the date in the controls.
 - The Tree of Life notes on a chart without a birth time name the neighbouring sign the Moon may be in.
 - An asteroid file that cannot be saved over an older one now says that the older one comes back on reload.
+- New at the top of Summary, in Simple too: What stands out, a place to start. It names up to five things about a chart by five fixed rules, which the box prints: a planet within 1° of an angle, the closest major aspect, planets in their own sign, exalted, in detriment or in fall, three or more planets in one sign, and the long period running now. Each line says what the tradition makes of it and opens its panel. A rule that finds nothing adds no line, a system that is off takes its line with it, and without a birth time whatever would change with the hour is left out. The rest of Summary is as it was.
 
 ## 1.20.0
 
