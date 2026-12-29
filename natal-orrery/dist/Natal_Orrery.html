@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-9lVjcdz1wT5cK8sVwwOzds9TZpnln7fv2IAIPUEzTjk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-wGSRrHU4wBxbBEZyXFz5HHQcRVrHbM4RIzwQaG9F4xk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2065,7 +2065,7 @@ function commitRectSec() {
   const p = parts(eff, zoneOf(CUR));
   const date = CUR.date = `${p.year}-${p.month}-${p.day}`, time = CUR.time = `${p.hour}:${p.minute}:${p.second}`;
   S.rectSec = 0;
-  const ok = chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR), 'chart', CUR.name);
+  const ok = chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR), 'chart', CUR);
   RAW_BIRTH_UTC = utcOf(CUR);
   buildChartStateFromDate(CUR, RAW_BIRTH_UTC, true);
   savedMsg(ok, `Committed rectified birth time: ${CUR.date} ${CUR.time}.`, CUR.id);
@@ -2126,8 +2126,8 @@ function chartsStored() {
 }
 let PENDING = [];
 function chartsFresh() { const list = chartsStored(); PUT_BACK.clear(); PENDING.forEach(p => p.change(list)); return list; }
-function chartsSave(change, kind, name, also) {
-  if (change) PENDING.push({ change, kind, name, also });
+function chartsSave(change, kind, who, also) {
+  if (change) PENDING.push({ change, kind, id: who.id, name: who.name, also });
   const list = chartsFresh(), ok = HELD !== false && store.set('charts', HELD ? list.concat(HELD) : list);
   if (ok) OWED.push(...settle(list, PENDING.splice(0).filter(p => p.also)));
   chartsTake(list); return ok;
@@ -2229,15 +2229,13 @@ function chartIn(r) {
   const rec = r.rec, old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
-  const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
-  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
-  if (!partner) CUR = null;
+  const gone = r.pick === 'replace' && r.old;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false; CUR = null;
   const file = { devmap: r.devmap, chakramap: r.chakramap, bzsex: r.bzsex }; // not all of r: a refused `own` waits with what it holds
   const own = list => chartSettings(gone, rec.id, file, list);
   own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
-  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
+  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
   if (saved && !ok) S.msg = putBack(rec.id);
-  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${chartName(rec, 'Unnamed')}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
@@ -2245,11 +2243,11 @@ function chartIn(r) {
   if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
 }
 const IMPORT_MAX = 20 * 1024 * 1024;
-function importText(text, asPartner) {
+function importText(text) {
   if (String(text).length > IMPORT_MAX) { S.msg = 'Import failed: the text is larger than 20 MB, so it is not an Orrery chart file.'; return false; }
   const r = parseChartFile(text);
   if (r.error) { S.msg = 'Import failed: ' + r.error; return false; }
-  r.asPartner = asPartner; chartIn(r); return true;
+  chartIn(r); return true;
 }
 function exportCurrent(forcePublic) {
   if (!CUR) return;
@@ -3820,7 +3818,7 @@ function setNode(v) {
 }
 function frameReset() {
   PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
-  Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]);
+  jyForget();
   recomputeRectified();
 }
 const nodeSid = ver => (ver === S.node ? NAT.node_true : NAT.node_mean).sid;
@@ -5415,6 +5413,7 @@ const jySid = (id, d) => {
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
 const JY_CACHE = {}; // holds node places and sentences: setNode and the public-mode switch empty it
+const jyForget = () => Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]);
 function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 function jyTransit() {
   const p = place(), d = S.date;
@@ -6675,7 +6674,7 @@ function astPane() {
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.matches || !t.matches('input[data-astfile]')) return;
   const f = t.files && t.files[0]; if (!f) return;
-  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it, so a reload will not bring it back: load it again then.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
+  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : `Asteroid file loaded, but this browser could not save it, so a reload will ${AST_SRC === 'stored' ? 'bring back the file stored before' : 'not bring it back'}: load it again then.`; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
@@ -7475,11 +7474,11 @@ function treeReach(lit, from = 10) {
 }
 function treeShut(paths, name, byAsp, bySign) {
   return [10, 0].flatMap(t => {
-    const own = paths.filter(p => p.i === t || p.j === t), signed = p => TREE_LETTERS[p.n][2] === 'simple', far = t ? 'it' : 'a path to it';
+    const own = paths.filter(p => p.i === t || p.j === t), signed = p => TREE_LETTERS[p.n][2] === 'simple', far = t ? 'a path out of it' : 'a path to it';
     if (own.some(p => (bySign && signed(p)) || (byAsp && p.a && p.b))) return [];
     const at = esc(name(t)), letters = own.map(p => TREE_LETTERS[p.n][1]), L = [];
-    if (bySign && !own.some(signed)) L.push(`In this layout ${at}'s ${own.length === 1 ? `only path is ${letters[0]}, which has no sign` : `paths are ${treeAnd(letters)}, none with a sign`}, so signs alone never light ${far}.`);
-    if (byAsp && !qlOn(QLIPH[t])) L.push(`Nothing stands in ${at} ${t ? 'without a birth time' : 'while the outer planets are left out'}, so aspects cannot light ${t ? 'a path out of it' : far}.`);
+    if (bySign && !own.some(signed)) L.push(`In this layout ${at}'s ${own.length === 1 ? `only path is ${letters[0]}, which has no sign` : `paths are ${treeAnd(letters)}, none with a sign`}, so signs alone never light ${t && own.length === 1 ? 'it' : far}.`); // "it" after a single path is that path
+    if (byAsp && !qlOn(QLIPH[t])) L.push(`Nothing stands in ${at} ${t ? 'without a birth time' : 'while the outer planets are left out'}, so aspects cannot light ${far}.`);
     return L;
   });
 }
@@ -7527,9 +7526,9 @@ function qliphPane() {
   svg += '</svg>';
   let h = `<div class="subnav" role="group" aria-label="Tree">${tmChips('tree', [['seph', heb ? 'Sefirot' : 'Sephiroth'], ['qliph', heb ? 'Qelipot' : 'Qliphoth']])}<span style="width:12px"></span><span class="tiny" style="align-self:center">Names:</span>${tmChips('treeNames', [['common', 'Common'], ['hebrew', 'Hebrew']])}<span style="width:12px"></span><button type="button" class="chip ${S.yOuter ? 'on' : ''}" data-ytog="outer" aria-pressed="${!!S.yOuter}">Include outer planets</button><button type="button" class="chip ${S.yLilith ? 'on' : ''}" data-ytog="lilith" aria-pressed="${!!S.yLilith}">Include Black Moon</button>${partnerPick() ? `<button type="button" id="treepair" class="chip ${TM.treePair ? 'on' : ''}" data-tmset="treePair:${TM.treePair ? 0 : 1}" aria-pressed="${!!TM.treePair}">Beside the partner's tree</button>` : ''}${S.yLilith ? `<span class="tiny" style="align-self:center;margin-left:8px">Black Moon in:</span>${tmChips('bmSphere', [9, 10].map(i => [i === 9 ? 'yesod' : 'malkuth', treeName(i, qm) + (heb && qm ? ` (${treeName(i, false)})` : '')]))}` : ''}</div>`;
   h += `<div class="subnav" role="group" aria-label="Paths"><span class="tiny" style="align-self:center">Light paths by:</span>${tmChips('treeLight', [['aspect', 'Aspects'], ['sign', 'Signs'], ['both', 'Both']])}<span style="width:12px"></span><span class="tiny" style="align-self:center">Letters:</span>${tmChips('treeLayout', [['golden', 'Golden Dawn'], ['lurianic', 'Lurianic'], ['gaon', 'Vilna Gaon']])}<button type="button" id="treeletters" class="chip ${TM.treeLetters ? 'on' : ''}" data-tmset="treeLetters:${TM.treeLetters ? 0 : 1}" aria-pressed="${!!TM.treeLetters}">Show on the paths</button></div>`;
-  const shut = treeShut(paths, i => treeName(i, qm), byAsp, bySign), deg = bySign && tu() && on.includes('moon') ? NAT.moon.trop % 30 : 15;
-  if (deg < 7.7 || deg > 22.3) shut.push(`Without a birth time the Moon's sign is not certain: at noon it is near the edge of ${SIGNS[Math.floor(NAT.moon.trop / 30)]}. In the sign beside it, it would light another path.`);
-  h += `<p class="lead">${qm ?`The ten averse spheres (${heb ? 'qelipot) behind the sefirot' : 'qliphoth) behind the sephiroth'}` : `The ten ${heb ? 'sefirot and Daʿat' : 'sephiroth and Daath'} on the Tree of Life`}, with each birth planet in the sphere of its planet. ${byAsp ? 'Coloured paths join spheres whose planets are in aspect; dashed lines join aspected spheres that no path connects.' : ''}${bySign ? ` A double line is lit by sign: a planet of the tree, or the Ascendant, stands in the sign of its letter.${byAsp ? ' It is violet where there is no aspect.' : ''}` : ''}</p>` + (TREE_BARE ? svg : TM.treePair && partnerPick() ? treePairHTML(svg) : svg) + treeKey(byAsp, bySign) + treeRoadHTML(paths, i => treeName(i, qm), shut);
+  const notes = treeShut(paths, i => treeName(i, qm), byAsp, bySign), deg = bySign && tu() && on.includes('moon') ? NAT.moon.trop % 30 : 15;
+  if (deg < 7.7 || deg > 22.3) { const s = Math.floor(NAT.moon.trop / 30); notes.push(`Without a birth time the Moon's sign is not certain: at noon it is near the edge of ${SIGNS[s]}. If it was in ${SIGNS[(s + (deg < 7.7 ? 11 : 1)) % 12]}, the paths lit by sign may differ.`); }
+  h += `<p class="lead">${qm ?`The ten averse spheres (${heb ? 'qelipot) behind the sefirot' : 'qliphoth) behind the sephiroth'}` : `The ten ${heb ? 'sefirot and Daʿat' : 'sephiroth and Daath'} on the Tree of Life`}, with each birth planet in the sphere of its planet. ${byAsp ? 'Coloured paths join spheres whose planets are in aspect; dashed lines join aspected spheres that no path connects.' : ''}${bySign ? ` A double line is lit by sign: a planet of the tree, or the Ascendant, stands in the sign of its letter.${byAsp ? ' It is violet where there is no aspect.' : ''}` : ''}</p>` + (TREE_BARE ? svg : TM.treePair && partnerPick() ? treePairHTML(svg) : svg) + treeKey(byAsp, bySign) + treeRoadHTML(paths, i => treeName(i, qm), notes);
   h += table(['Sphere', qm ? (heb ? 'Qelipah' : 'Qlipha') : 'Meaning', 'Planet', 'Placement', 'Condition'], QLIPH.map((q, i) => { const id = on[i]; return tr([treeCell(i, false), qm ? treeCell(i, true) : esc(SEPH_MEAN[i]), id ? glyphHTML(id) + ' ' + esc(id === 'asc' ? 'Ascendant (for the Earth)' : nm(id)) : `<span class="muted">${esc(q[3])}${QL_OUTER.includes(q[2]) && !S.yOuter ? '; outer planet hidden' : ''}${q[2] === 'asc' && tu() ? '; needs the birth time' : ''}</span>`, id ? `${posShort(NAT[id].trop)}${tu() ? '' : `, house ${NAT[id].placH}`}` : '', id ? esc(qlCond(id)) : '']); }));
   if (bmOn) {
     const L3 = [['mean', 'lilith_mean'], ['interpolated', 'lilith_interp'], ['true', 'lilith_true']].filter(([, id]) => NAT[id]).map(([n, id]) => `${n} ${posShort(NAT[id].trop)}`);
@@ -7573,7 +7572,7 @@ document.addEventListener('click', ev => {
   if (k === 'karakas') computeThreads(); // the soul planet leads the Mind and Time thread
   v5Save(); REFOCUS = KEEP = `${t.closest('.pane') ? '.pane ' : ''}${t.dataset.focus || t.id ? t.dataset.focus || '#' + t.id : `[data-v5="${t.dataset.v5}"]`}`; render(); // a button whose value changes when pressed has an id
 });
-const v5Chips = (k, opts, label, cur = V5[k]) =>`<div class="subnav" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${label ? `<span class="tiny muted">${esc(label)}</span>` : ''}${opts.map(([v, lab]) => { const on = String(cur) === String(typeof V5[k] === 'boolean' ? (v ? true : false) : v); return `<button type="button" class="chip ${on ? 'on' : ''}" data-v5="${k}:${typeof v === 'boolean' ? (v ? 1 : 0) : v}" aria-pressed="${on}">${lab}</button>`; }).join('')}</div>`;
+const v5Chips = (k, opts, label, cur = V5[k]) => `<div class="subnav" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${label ? `<span class="tiny muted">${esc(label)}</span>` : ''}${opts.map(([v, lab]) => { const on = String(cur) === String(typeof V5[k] === 'boolean' ? (v ? true : false) : v); return `<button type="button" class="chip ${on ? 'on' : ''}" data-v5="${k}:${typeof v === 'boolean' ? (v ? 1 : 0) : v}" aria-pressed="${on}">${lab}</button>`; }).join('')}</div>`;
 const v5Sgn = id => signOfSid(NAT[id].sid);
 const v5Lag = () => tu() ? v5Sgn('moon') : v5Sgn('asc');
 const v5H = (id, ref) => (v5Sgn(id) - (ref == null ? v5Lag() : ref) + 12) % 12 + 1;
@@ -9012,7 +9011,7 @@ function timeLordsBox() {
   const held = listDate(), N = timeLordRows(held, new Date(+held + 10 * yr)); // its own rows: a press moves the chart's window, not this list
   const next = keys.flatMap(([k, lab], i) => (N[k] || []).filter(p => p.start > held).slice(0, 2).map(p => ({ k, lab: /^its/.test(lab) ? keys[i - 1][1] + ', sub-period' : lab, p }))).sort((a, b) => a.p.start - b.p.start).slice(0, 8), cl = currentLords(), top3 = Object.entries(cl).map(([id, l]) => [id, l.length]).sort((a, b) => b[1] - a[1]);
   let h = `<p class="lead">${tlOn('vim') && tlOn('zr') ? 'Every' : tlOn('vim') ? 'Every Vedic' : 'Every Western'} period system on one line, so you can see where they turn together. ${top3.length && top3[0][1] > 1 ? `Now <strong>${esc(nm(top3[0][0]))}</strong>${lensTag(top3[0][0])} rules in ${top3[0][1]} of these ${keys.length} rows.` : ''}</p>` + `<div class="tw">${s}</div>` + `<div class="subnav"><button type="button" class="chip ${V5.tlHalo ? 'on' : ''}" id="tlhalo" data-v5="tlHalo:${V5.tlHalo ? 0 : 1}" aria-pressed="${!!V5.tlHalo}">Ring the current lords on the wheel</button></div>` + (V5.tlHalo ? `<ul class="small">${Object.entries(cl).map(([id, l]) => `<li><strong>${esc(nm(id))}</strong>${lensTag(id)}: ${l.map((k, i) => `${i < 3 ? `<svg width="26" height="8" aria-hidden="true"><path d="M0,4 h26" stroke="${TL_COL[k]}" stroke-width="2" stroke-dasharray="${TL_DASH[k]}"/></svg> ` : ''}${tlName(k)}`).join(', ')}</li>`).join('')}</ul><p class="tiny">A ring is drawn for the first three systems of each lord, from the inside out.</p>` : '');
-  h += `<h4>Next changes</h4>` + table(['Date', 'System', 'Begins', 'Days away'], next.map(x => tr([fromCell(x.p.start, 'tl-' + x.k), x.lab, `${esc(x.p.t)}${x.p.id && !x.p.t.includes(nm(x.p.id)) && nm(x.p.id) !== x.p.t ? ` <span class="tiny">(${esc(nm(x.p.id))})</span>` : ''}${lensTag(x.p.id)}${x.p.peak ? ' ' + tag('peak', 's') : ''}${x.p.lb ? ' ' + tag('loosing of the bond', 'vs') : ''}`, ((d) => d < 0 ? `${-d} ago` : d)(Math.ceil((x.p.start - S.date) / 864e5) || 0)])));
+  h += `<h4>Next changes</h4>` + table(['Date', 'System', 'Begins', 'From the date'], next.map(x => tr([fromCell(x.p.start, 'tl-' + x.k), x.lab, `${esc(x.p.t)}${x.p.id && !x.p.t.includes(nm(x.p.id)) && nm(x.p.id) !== x.p.t ? ` <span class="tiny">(${esc(nm(x.p.id))})</span>` : ''}${lensTag(x.p.id)}${x.p.peak ? ' ' + tag('peak', 's') : ''}${x.p.lb ? ' ' + tag('loosing of the bond', 'vs') : ''}`, ((d, days = `${Math.abs(d)} day${Math.abs(d) === 1 ? '' : 's'}`) => d < 0 ? `${days} before` : d ? `${days} after` : 'the same day')(Math.ceil((x.p.start - S.date) / 864e5) || 0)])));
   h += '<p class="tiny">The upright line is the date in the controls. Sign periods are given to the sign\'s classical ruler.' + (tlOn('zr') ? ' In Zodiacal Releasing a small triangle and a deeper colour mark a peak period, an angle from Fortune\'s sign, and a dashed rose outline the loosing of the bond. It follows the lot chosen in its own box.' : '') + '</p>';
   return box('Time lords on one line', h);
 }
@@ -10977,7 +10976,7 @@ function delAskHTML() {
 }
 function nameAskHTML() {
   const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
-  const twin = CHARTS.find(c => c.name === a.rec.name);
+  const twin = CHARTS.find(c => c.id === a.old); // the one "Replace" would remove
   return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">${S.redact ? `${twin ? chartNo(twin) : 'A saved chart'} already has this name` : `A saved chart is already named "${esc(a.rec.name)}"`}.</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
 }
 let REJ_SAID = 0;
@@ -10991,9 +10990,11 @@ let SAVE_SAID = '';
 function saveFailHTML() {
   const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
   if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
-  const name = p && (S.redact ? '(name hidden)' : `"${esc(p.name || 'Unnamed')}"`), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
-  const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
-    : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
+  const no = p && S.redact ? CHARTS.findIndex(c => c.id === p.id) + 1 : 0;
+  const name = p && (!S.redact ? `"${esc(p.name || 'Unnamed')}"` : no ? `Chart ${no}` : 'a chart'), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
+  const charts = owed && new Set(OWED.map(o => o.id)).size; // one chart can have two writes waiting
+  const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : !S.redact ? `The chart ${name} was` : no ? `${name} was` : 'A chart was')
+    : !owed ? 'A setting of this chart was' : charts > 1 ? `The settings of ${charts} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
   const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
   const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
     : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${held}`;
@@ -11159,7 +11160,7 @@ function submitForm(form) {
   const rec = r.rec, id = S.form && S.form.id;
   if (!id) { S.form = Object.assign(S.form || {}, formValues(form), { err: '' }); chartIn({ rec, form: S.form }); return true; } // the form keeps what was typed while nameAskHTML asks
   rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
-  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec.name), '', id);
+  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec), '', id);
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
 function formValues(form) {
@@ -11314,7 +11315,7 @@ function actOn(act) {
   else if (act === 'notes-close') { S.notesOpen = false; }
   else if (act === 'notes-save' && CUR) {
     const typed = [['nt-overview', 'overview'], ['nt-layer'], ['nt-pt'], ['nt-sealed', 'sealed']].map(([id, k]) => { const e = document.getElementById(id); return e && e.value !== e.defaultValue && [k || e.dataset.nkey, e.value.trim()]; }).filter(x => x && x[0]);
-    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR.name), 'Saved notes and sealed commentary.', CUR.id);
+    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR), 'Saved notes and sealed commentary.', CUR.id);
     S.notesOpen = false; CACHE = {};
   }
   else if (act === 'export' || act === 'export-public') { const pub = act === 'export-public' || S.redact; exportCurrent(pub); S.msg = pub ? 'Exported Public. ' + EXPORT_HOLDS.pub : 'Exported Full. ' + EXPORT_HOLDS.full; }
@@ -11323,7 +11324,7 @@ function actOn(act) {
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
-  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]); } // a message written before may hold a name, a kept sentence the latitude
+  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; jyForget(); } // a message written before may hold a name, a kept sentence the latitude
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
   else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
   else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }
@@ -11338,7 +11339,7 @@ function actOn(act) {
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
-  else if (act === 'clock-ok' && CUR) { const id = CUR.id; if (chartsSave(chartEdit(id, c => { c.clockOk = true; }), 'chart', CUR.name)) S.msg = putBack(id) || S.msg; REFOCUS = '#menubtn'; }
+  else if (act === 'clock-ok' && CUR) { const id = CUR.id; if (chartsSave(chartEdit(id, c => { c.clockOk = true; }), 'chart', CUR)) S.msg = putBack(id) || S.msg; REFOCUS = '#menubtn'; }
   else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
   else if (act === 'name-cancel' && S.nameAsk) { REFOCUS = S.nameAsk.form ? '#f-name' : '#menubtn'; S.nameAsk = null; }
   else if (act === 'rejects-get') { REFOCUS = '#rejget'; expDownload(new Blob([JSON.stringify({ format: 'orrery-unreadable-charts', about: 'Saved records that the Orrery could not read as charts.', items: rejects().map(s => { try { return JSON.parse(s); } catch (e) { return s; } }) }, null, 1)], { type: 'application/json' }), 'orrery-unreadable-charts.json'); }
@@ -11359,7 +11360,7 @@ function actOn(act) {
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';
-    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, list => chartSettings(id, null, {}, list));
+    const was = CUR, id = was.id; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', was, list => chartSettings(id, null, {}, list));
     const next = CHARTS[0] || null;
     if (next) { loadChart(next); S.msg = ok ? withPutBack('Chart removed.') : ''; } else { natalChart = null; S.msg = ''; }
   }

@@ -156,4 +156,9 @@ SHIPPED after the ledger: #218 (2), the #240 latitude sentences, the #241 commen
 2026-12-29: PR #243 shipped the first FIX NEXT batch. Lows from its second review, open: a failed asteroid save with an older file stored leaves the older one to come back on reload, which the message does not say (panels/asteroids.js astLoadText); the JY_CACHE emptying line is written twice (node-choice.js, 05-chrome-form-boot.js): a jyForget() beside jyMemo.
 
 2026-12-29: shipped with TASK-107 part 1: #209 (3) and (5).
+
+2026-12-29, second FIX NEXT PR (worktree-lows55). The rest of FIX NEXT shipped: #229 (waiting settings counted by chart), #236 (the last column of Next changes), #240 (chart number in saveFailHTML, nameAskHTML twin, clash line pinned), #217 wording, the v5Chips space, both #243 lows, and TASK-101 asPartner (removed). #178 spreadLine comment had shipped before.
+RULED OUT: #213 calendar UIDs (measured 2020 to 2029, 5,269 events: no UID repeated within a file, no month and year files disagreeing on a date, no unmatched event, largest time gap 7 ms); #209 (4) (the 450 in notes.spec is an independent pin: read from the page, the test could not fail when the limit moves); #217 third listener and #236 third set of time-lord rows (one-line listeners; the reuse was optional and would add a window branch).
+#229 sub-items checked in the code: all done but one test, a settings removal refused during Replace (open, next saving change).
+Still waiting although this PR edits their files, because each needs its own design or measurement: #194 (1) cache (measure first), (3), (5); #209 (1) (2) (notes on redraw and print).
 <!-- SECTION:NOTES:END -->

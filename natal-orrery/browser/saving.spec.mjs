@@ -290,6 +290,22 @@ test('a file\'s settings still waiting when their chart is removed are written f
   await remove(page); await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); expect(await chakras(page)).toEqual({});
 });
 
+test('two writes that wait for one chart are counted as that one chart', async ({ page }, ti) => {
+  once(ti); await openChart(page); await refuse(page, /chakramap$/);
+  // the devata names are stored, the chakra notes are not; then the drop of the names is refused too
+  await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up second', { devmap: { sun: 'Surya' }, chakramap: { saturn: 3 } }))); await expect(fail(page)).toBeVisible();
+  await refuse(page, /(devmap|chakramap)$/); await remove(page);
+  await expect(fail(page)).toContainText('The removal of the old settings of "Made-up second" was NOT saved');
+  await refuse(page, null); await fail(page).locator('[data-act=save-again]').click(); await expect(fail(page)).toHaveCount(0); expect(await chakras(page)).toEqual({});
+});
+
+test('in public mode a save that was refused names the chart by its number', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second'));
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+  await refuse(page, /charts$/); await page.locator('#impfile').setInputFiles(fileOf(madeUp('Made-up third')));
+  await expect(fail(page)).toContainText('Chart 3 was NOT saved'); await expect(fail(page)).not.toContainText('Made-up');
+});
+
 test('a setting changed by hand and refused is said to be lost, not saved', async ({ page }, ti) => {
   once(ti); await openChart(page); await refuse(page, /chakramap$/);
   // the page's own change listener, reached without walking to the chakra panel

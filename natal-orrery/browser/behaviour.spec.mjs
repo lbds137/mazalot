@@ -887,7 +887,7 @@ test('the Tree of Life says what a layout or a chart cannot light, marks a path 
   // without a birth time nothing stands in Malkuth, and a noon Moon at the edge of a sign may be in the next one
   const day = d => importChart(page, madeUp('Made-up untimed ' + d, { date: d, time: null, tz: 'UTC', lat: 40, lng: 20 })), tree = async () => { await page.locator('.tabs [data-tab=yours]').click(); await page.locator('[data-ysub=qliph]').click(); };
   await day('1985-06-06'); await tree(); await expect(road).toContainText('Nothing stands in Malkuth without a birth time, so aspects cannot light a path out of it.'); await expect(road).not.toContainText("Moon's sign");
-  await press('treeLight:sign'); await expect(road).toContainText("Without a birth time the Moon's sign is not certain: at noon it is near the edge of Aquarius."); await expect(road).not.toContainText('Nothing stands');
+  await press('treeLight:sign'); await expect(road).toContainText("Without a birth time the Moon's sign is not certain: at noon it is near the edge of Aquarius. If it was in Capricorn, the paths lit by sign may differ."); await expect(road).not.toContainText('Nothing stands');
   await day('1985-06-05'); await tree(); await expect(road).toBeVisible(); await expect(road).not.toContainText("Moon's sign");
 });
 
@@ -1214,6 +1214,23 @@ test('an asteroid file the browser cannot save is loaded, and the page says it w
   await expect(page.locator('body')).toContainText('this browser could not save it');
   await expect(page.locator('.pane')).toContainText('1181 Lilith');
   await expect(page.locator('[data-astforget]')).toHaveCount(0);
+});
+
+test('an asteroid file that cannot be saved over a stored one says the stored one comes back', async ({ page }) => {
+  await openChart(page);
+  await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:ast"]').click();
+  await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS);
+  await expect(page.locator('body')).toContainText('Asteroid file loaded.');
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; });
+  await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS);
+  await expect(page.locator('body')).toContainText('a reload will bring back the file stored before');
+});
+
+test('the Tree of Life sentence for several unlit Malkuth paths cannot be read as naming Malkuth', async ({ page }) => {
+  await openInside(page);
+  // no layout has two paths out of Malkuth without a sign, so the paths here are made up
+  const said = await page.evaluate(() => T.treeShut([{ i: 10, j: 6, n: 0 }, { i: 10, j: 7, n: 1 }], () => 'Malkuth', false, true));
+  expect(said.slice(0, 1)).toEqual(["In this layout Malkuth's paths are Aleph and Beth, none with a sign, so signs alone never light a path out of it."]);
 });
 
 test('the model list is asked for on a click, never by drawing the Reading panel', async ({ page }) => {

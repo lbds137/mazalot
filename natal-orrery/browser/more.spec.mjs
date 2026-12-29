@@ -243,7 +243,7 @@ test('public mode shows no chart name, in any tab, two-chart view, question or m
   await expect(page.getByRole('alertdialog')).toContainText(/Remove "Chart [12]"/); expect(await shown()).not.toMatch(NAMES);
   await page.locator('#delno').click();
   await send('Zebulon', '1990-02-02');
-  await expect(page.getByRole('alertdialog')).toContainText('already has this name'); expect(await shown()).not.toMatch(NAMES);
+  await expect(page.getByRole('alertdialog')).toContainText('Chart 1 already has this name'); expect(await shown()).not.toMatch(NAMES);
   await page.locator('#nameboth').click();
   await expect(page.locator('.msgbar')).toContainText('Kept both charts'); expect(await shown()).not.toMatch(NAMES);
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click(); await page.locator('[data-act=delete-yes]').click();

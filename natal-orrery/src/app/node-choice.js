@@ -21,7 +21,7 @@ function setNode(v) {
 function frameReset() {
   // a new cache that holds node, sidereal or house places belongs here too
   PARTNER_CACHE = { key: '', val: null }; EPH_CACHE = { key: '', val: null }; SUM_CACHE = { key: '', rows: [] }; EC_CACHE.clear();
-  Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]);
+  jyForget();
   recomputeRectified();
 }
 const nodeSid = ver => (ver === S.node ? NAT.node_true : NAT.node_mean).sid;

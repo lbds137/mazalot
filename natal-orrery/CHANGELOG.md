@@ -2,6 +2,13 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Clearer wording when a save is refused: public mode names the chart by its number, and several waiting settings are counted by chart.
+- Time lords, Next changes: the last column reads "3 days before", "the same day" or "5 days after" the date in the controls.
+- The Tree of Life notes on a chart without a birth time name the neighbouring sign the Moon may be in.
+- An asteroid file that cannot be saved over an older one now says that the older one comes back on reload.
+
 ## 1.20.0
 
 - The wheel and the diamond charts take far fewer Tab presses: each ring is one stop, and the arrow keys, Home and End move around it.

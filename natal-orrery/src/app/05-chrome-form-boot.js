@@ -73,7 +73,7 @@ function delAskHTML() {
 // The ask of a birth form goes when that form is left or sent again.
 function nameAskHTML() {
   const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
-  const twin = CHARTS.find(c => c.name === a.rec.name);
+  const twin = CHARTS.find(c => c.id === a.old); // the one "Replace" would remove
   return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">${S.redact ? `${twin ? chartNo(twin) : 'A saved chart'} already has this name` : `A saved chart is already named "${esc(a.rec.name)}"`}.</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
 }
 // Saved records the page could not read as charts (chartsStored set them aside): how many, and the two ways out, a file or a
@@ -90,9 +90,12 @@ let SAVE_SAID = '';
 function saveFailHTML() {
   const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
   if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
-  const name = p && (S.redact ? '(name hidden)' : `"${esc(p.name || 'Unnamed')}"`), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
-  const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : `The chart ${name} was`)
-    : !owed ? 'A setting of this chart was' : owed > 1 ? `The settings of ${owed} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
+  // public mode has no names: a chart still in the list goes by its number there, as everywhere else
+  const no = p && S.redact ? CHARTS.findIndex(c => c.id === p.id) + 1 : 0;
+  const name = p && (!S.redact ? `"${esc(p.name || 'Unnamed')}"` : no ? `Chart ${no}` : 'a chart'), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
+  const charts = owed && new Set(OWED.map(o => o.id)).size; // one chart can have two writes waiting
+  const what = n > 1 ? `Your last ${n} changes were` : n ? (gone ? `The removal of ${name} was` : p.kind === 'notes' ? `Your notes on ${name} were` : !S.redact ? `The chart ${name} was` : no ? `${name} was` : 'A chart was')
+    : !owed ? 'A setting of this chart was' : charts > 1 ? `The settings of ${charts} charts were` : removal ? `The removal of the old settings of ${name} was` : `The settings from the file for ${name} were`;
   // an imported file's own settings wait in either list, and an export does not hold them yet
   const held = [...PENDING, ...OWED].some(o => o.also && o.also.file) ? ' Keep the file you imported: until then its settings are lost if the page closes or reloads.' : '';
   const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
@@ -268,7 +271,7 @@ function submitForm(form) {
   // an edit writes the form's fields onto the stored record and keeps its notes, which another tab may have changed since, and its
   // mark of having come from a public file
   rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
-  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec.name), '', id);
+  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec), '', id);
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
 function formValues(form) {
@@ -431,7 +434,7 @@ function actOn(act) {
   else if (act === 'notes-save' && CUR) {
     // only a box that was typed in is written, as its own note, so a note saved in another tab while this editor was open stays
     const typed = [['nt-overview', 'overview'], ['nt-layer'], ['nt-pt'], ['nt-sealed', 'sealed']].map(([id, k]) => { const e = document.getElementById(id); return e && e.value !== e.defaultValue && [k || e.dataset.nkey, e.value.trim()]; }).filter(x => x && x[0]);
-    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR.name), 'Saved notes and sealed commentary.', CUR.id);
+    savedMsg(chartsSave(chartEdit(CUR.id, c => { c.notes = Object.assign({}, c.notes); for (const [k, s] of typed) { if (s) c.notes[k] = s; else delete c.notes[k]; if (NOTE_ALIAS[k]) delete c.notes[NOTE_ALIAS[k]]; } }, CUR), 'notes', CUR), 'Saved notes and sealed commentary.', CUR.id);
     S.notesOpen = false; CACHE = {};
   }
   else if (act === 'export' || act === 'export-public') { const pub = act === 'export-public' || S.redact; exportCurrent(pub); S.msg = pub ? 'Exported Public. ' + EXPORT_HOLDS.pub : 'Exported Full. ' + EXPORT_HOLDS.full; }
@@ -440,7 +443,7 @@ function actOn(act) {
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
-  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]); } // a message written before may hold a name, a kept sentence the latitude
+  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; jyForget(); } // a message written before may hold a name, a kept sentence the latitude
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
   else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
   else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }
@@ -455,7 +458,7 @@ function actOn(act) {
   else if (act === 'paran-zero') { S.paranMin = 0; S.play3d = false; }
   else if (act === 'cam-reset') { S.camAz = -32; S.camEl = 26; S.camZoom = 1; }
   else if (act === 'delete' && CUR) { S.delAsk = true; REFOCUS = '#delno'; } // confirmed in the page, not with a native dialog
-  else if (act === 'clock-ok' && CUR) { const id = CUR.id; if (chartsSave(chartEdit(id, c => { c.clockOk = true; }), 'chart', CUR.name)) S.msg = putBack(id) || S.msg; REFOCUS = '#menubtn'; }
+  else if (act === 'clock-ok' && CUR) { const id = CUR.id; if (chartsSave(chartEdit(id, c => { c.clockOk = true; }), 'chart', CUR)) S.msg = putBack(id) || S.msg; REFOCUS = '#menubtn'; }
   else if ((act === 'name-both' || act === 'name-replace') && S.nameAsk) { REFOCUS = '#menubtn'; S.nameAsk.pick = act.slice(5); chartIn(S.nameAsk); }
   else if (act === 'name-cancel' && S.nameAsk) { REFOCUS = S.nameAsk.form ? '#f-name' : '#menubtn'; S.nameAsk = null; }
   else if (act === 'rejects-get') { REFOCUS = '#rejget'; expDownload(new Blob([JSON.stringify({ format: 'orrery-unreadable-charts', about: 'Saved records that the Orrery could not read as charts.', items: rejects().map(s => { try { return JSON.parse(s); } catch (e) { return s; } }) }, null, 1)], { type: 'application/json' }), 'orrery-unreadable-charts.json'); }
@@ -476,7 +479,7 @@ function actOn(act) {
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
     S.delAsk = false; REFOCUS = '#menubtn';
-    const id = CUR.id, name = CUR.name; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', name, list => chartSettings(id, null, {}, list));
+    const was = CUR, id = was.id; CUR = null; const ok = chartsSave(list => { const i = list.findIndex(c => c.id === id); if (i >= 0) list.splice(i, 1); }, 'gone', was, list => chartSettings(id, null, {}, list));
     const next = CHARTS[0] || null;
     if (next) { loadChart(next); S.msg = ok ? withPutBack('Chart removed.') : ''; } else { natalChart = null; S.msg = ''; }
   }

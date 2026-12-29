@@ -52,6 +52,12 @@ test.describe('in the four places', () => {
     const held = page.locator(`.pane [data-k="${k}"][data-when="${w}"]`);
     await expect.poll(() => held.evaluate(e => document.activeElement === e || document.activeElement.classList.contains('wheelwrap'))).toBe(true);
     expect(await rows()).toEqual(before);
+    // the last column counts from the date in the controls, which a press on a later row puts past the earlier ones
+    const away = page.locator('.pane tr:has([data-k^="tl-"]) td:last-child');
+    await expect(away.first()).toHaveText('the same day');
+    await next.last().click();
+    await expect(away.first()).toHaveText(/^\d+ days? before$/);
+    await expect(away.last()).toHaveText('the same day');
     // a period running at birth has no button, and a redacted page has none at all
     await open(page, 'timing:periods#Vimshottari');
     expect(await page.evaluate(() => [...document.querySelectorAll('.pane [data-k]')].every(e => +e.dataset.when > +T.BIRTH.date))).toBe(true);

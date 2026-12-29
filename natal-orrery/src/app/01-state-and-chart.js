@@ -214,7 +214,7 @@ function commitRectSec() {
   const p = parts(eff, zoneOf(CUR));
   const date = CUR.date = `${p.year}-${p.month}-${p.day}`, time = CUR.time = `${p.hour}:${p.minute}:${p.second}`;
   S.rectSec = 0;
-  const ok = chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR), 'chart', CUR.name);
+  const ok = chartsSave(chartEdit(CUR.id, c => { c.date = date; c.time = time; }, CUR), 'chart', CUR);
   RAW_BIRTH_UTC = utcOf(CUR);
   buildChartStateFromDate(CUR, RAW_BIRTH_UTC, true);
   savedMsg(ok, `Committed rectified birth time: ${CUR.date} ${CUR.time}.`, CUR.id);
@@ -288,11 +288,11 @@ function chartsStored() {
 }
 // A change the storage refused waits in PENDING, is made again to every list read after it, and goes in with the next save that works.
 // So this tab keeps showing what it could not save, and saveFailHTML says so until it is saved. kind: 'chart', 'notes' or 'gone' (a removal).
-// also: what else belongs to the change (a file's own settings for its chart), written once the list is.
+// who: the chart the change is to. also: what else belongs to the change (a file's own settings for its chart), written once the list is.
 let PENDING = [];
 function chartsFresh() { const list = chartsStored(); PUT_BACK.clear(); PENDING.forEach(p => p.change(list)); return list; }
-function chartsSave(change, kind, name, also) {
-  if (change) PENDING.push({ change, kind, name, also });
+function chartsSave(change, kind, who, also) {
+  if (change) PENDING.push({ change, kind, id: who.id, name: who.name, also });
   const list = chartsFresh(), ok = HELD !== false && store.set('charts', HELD ? list.concat(HELD) : list);
   if (ok) OWED.push(...settle(list, PENDING.splice(0).filter(p => p.also)));
   chartsTake(list); return ok;
@@ -420,15 +420,13 @@ function chartIn(r) {
   const rec = r.rec, old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
-  const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
-  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false;
-  if (!partner) CUR = null;
+  const gone = r.pick === 'replace' && r.old;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false; CUR = null;
   const file = { devmap: r.devmap, chakramap: r.chakramap, bzsex: r.bzsex }; // not all of r: a refused `own` waits with what it holds
   const own = list => chartSettings(gone, rec.id, file, list);
   own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
-  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec.name, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
+  const saved = chartsSave(list => { const i = gone ? list.findIndex(c => c.id === gone) : -1; if (i >= 0) list[i] = rec; else list.push(rec); }, 'chart', rec, own), ok = saved && !OWED.some(o => o.also === own); // another chart's waiting settings are saveFailHTML's to say
   if (saved && !ok) S.msg = putBack(rec.id);
-  if (partner) { S.partnerId = rec.id; CACHE = {}; if (ok) S.msg = `Imported partner chart "${chartName(rec, 'Unnamed')}" for synastry.`; return; }
   if (rec.redact) { S.redact = true; store.set('redact', true); }
   loadChart(rec);
   // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
@@ -440,11 +438,11 @@ function chartIn(r) {
 // (A control character is stored escaped, so the storage limit counts its six characters too.) A file is measured in bytes, pasted
 // text in characters, so a paste in letters of more than one byte gets more through than a file does.
 const IMPORT_MAX = 20 * 1024 * 1024;
-function importText(text, asPartner) {
+function importText(text) {
   if (String(text).length > IMPORT_MAX) { S.msg = 'Import failed: the text is larger than 20 MB, so it is not an Orrery chart file.'; return false; }
   const r = parseChartFile(text);
   if (r.error) { S.msg = 'Import failed: ' + r.error; return false; }
-  r.asPartner = asPartner; chartIn(r); return true;
+  chartIn(r); return true;
 }
 function exportCurrent(forcePublic) {
   if (!CUR) return;
