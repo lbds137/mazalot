@@ -42,7 +42,7 @@ document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.
 const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, ${ayWord()} sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}<p><button type="button" class="linkbtn" data-starstations>The stars of the stations, and how the sidereal sky is kept${inAdvanced()}</button></p></div>` : '';
 // hover / focus link between the two mansion rings
 function mansLink(i) {
-  mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role]'); if (!svg) return;
+  mansUnlink(); const svg = document.querySelector('.wheelwrap .wzoom svg'); if (!svg) return;
   const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; // a slice with no counterpart is still marked, so that focus shows
   const draw = (cls, d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); svg.appendChild(p); };
   els.forEach(e => { e.classList.add('mhl'); draw('mhlo under', e.getAttribute('d')); draw('mhlo', e.getAttribute('d')); }); // light on dark (or dark on light), so it shows on a slice of any colour

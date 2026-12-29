@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-cwaH+v0GVvWReuxDS1qsuxHce1lsfl0w3Hn0VEmeORg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-LRkQ9wRDlIuc74T48xG6PsUCaZKbBawWDhBKKLQEJ7w='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2034,8 +2034,8 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
   deepSkyNatal(ch, put);
   NAT_CUSPS = ch.cusps.slice(); DRAC_CUSPS = ch.cusps.map(c => E.norm(c - nodeT));
   SID_ASC = NAT.asc.sid;
-  DASHA = E.vimshottari(effDate, NAT.moon.sid);
-  YOGINI = E.yoginiDasha(effDate, NAT.moon.sid);
+  DASHA = tu() ? [] : E.vimshottari(effDate, NAT.moon.sid);
+  YOGINI = tu() ? [] : E.yoginiDasha(effDate, NAT.moon.sid);
   FIRDARIA = tu() ? [] : E.firdaria(effDate, NAT.asc.trop, NAT.sun.trop, ch.mcBelow);
   NATAL_ASPECTS = buildAspects(); DRAC_CROSS = buildCrossings(); computeStars();
   if (fullReload) {
@@ -2996,8 +2996,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'prof') return profCard(L);
   if (sel.kind === 'cr') return cringCard(sel.i, L);
   const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? jointNoun(L) : 'birth chart';
-  const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id]).map(id => Object.assign({ id }, NAT[id]));
-  const timedPts = comp ? pts : pts.filter(p => !(tu() && ['asc', 'mc'].includes(p.id)));
+  const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => Object.assign({ id }, NAT[id]));
   const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
   const ptsLab = comp ? `${cap} points here` : 'Points here';
   if (sel.kind === 'nak') {
@@ -3898,7 +3897,7 @@ function hlPair(el) {
 }
 function hlClear() { document.querySelectorAll('.hl-on').forEach(s => s.classList.remove('hl-on')); document.querySelectorAll('.wheelwrap .hl').forEach(e => e.classList.remove('hl')); }
 function hlApply(el) {
-  const svg = document.querySelector('.wheelwrap svg[role]'), pr = hlPair(el); if (!svg || !pr) return;
+  const svg = document.querySelector('.wheelwrap .wzoom svg'), pr = hlPair(el); if (!svg || !pr) return;
   hlClear();
   const [a, b, type] = pr, keys = new Set();
   [a, b].forEach(x => { if (String(x).includes(':')) keys.add(x); else ['n:', 'o:'].forEach(p => keys.add(p + x)); });
@@ -4029,7 +4028,7 @@ const ringName = e => e.dataset.key || e.dataset.ring || e.dataset.house || e.ge
 function ringStop(list, to) { list.forEach(e => e.setAttribute('tabindex', e === to ? '0' : '-1')); }
 const ringList = (svg, ring) => [...svg.querySelectorAll('[tabindex]')].filter(e => ringOf(e) === ring).sort((a, b) => (a.dataset.at || 0) - (b.dataset.at || 0));
 function ringTabs() {
-  const sel = JSON.stringify(S.sel || null), opened = sel !== RING_SEL; RING_SEL = sel;
+  const sel = JSON.stringify(S.sel || null), opened = sel !== RING_SEL; if (document.querySelector('.wheelwrap .wzoom svg')) RING_SEL = sel; // a card opened with the wheel put away waits for it
   document.querySelectorAll('.wheelwrap .wzoom svg').forEach(svg => {
     new Set([...svg.querySelectorAll('[tabindex]')].map(ringOf)).forEach(ring => {
       const list = ringList(svg, ring);
@@ -4581,6 +4580,8 @@ function outAllDay(a) {
   for (let h = from; h < to + 36e5; h += 36e5) {
     const t = Math.min(h, to), degs = Object.entries(OUT_DEG).filter(([n]) => ORBS[n].on).map(([, d]) => d);
     const L = Object.fromEntries(ids.map(id => [id, lonAt(cap(id), new Date(t))])), own = Math.abs(E.sep(L[a.p1], L[a.p2]) - OUT_DEG[a.type]);
+    const lum = [a.p1, a.p2].includes('sun') && ASP_MAJOR.includes(a.type) ? ORBS.lum : 0; // the Moon is never in a pair here
+    if (own > ORBS[a.type].orb + lum) return false; // and it has to be an aspect at all at that hour
     const beats = (p, q) => outPair(p, q) && !([p, q].includes(a.p1) && [p, q].includes(a.p2)) && degs.some(d => Math.abs(E.sep(L[p], L[q]) - d) < own);
     if (ids.some((p, i) => ids.slice(i + 1).some(q => beats(p, q)))) return false;
   }
@@ -4605,9 +4606,13 @@ const outGathered = f => {
 };
 const outPeriod = () => {
   if (sysOn('vedic')) {
-    const md = currentDasha(S.date).md; if (!md) return null;
-    const id = { Rahu: 'node_true', Ketu: 'snode_true' }[md.lord] || md.lord.toLowerCase(), lords = tu() ? outDay().map(d => (E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => S.date >= m.start && S.date < m.end) || {}).lord) : [];
-    if (lords.some(l => l !== md.lord)) return null; // without a birth time, another hour of the day would name another planet
+    let md = currentDasha(S.date).md;
+    if (tu()) { // a planet only where both ends of the day name it: a later Moon only moves on through the sequence, so the hours between agree
+      const [a, b] = outDay().map(d => E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => S.date >= m.start && S.date < m.end));
+      md = a && b && a.lord === b.lord ? a : null;
+    }
+    if (!md) return null;
+    const id = { Rahu: 'node_true', Ketu: 'snode_true' }[md.lord] || md.lord.toLowerCase();
     return { head: `${md.lord} mahadasha (main period)${tu() ? '' : `, until ${fdate(md.end)}`}`, says: `The Vimshottari count divides a life among nine rulers, and this one sets the theme of these years: ${PL(id)[0]}.`, go: [['data-tab', 'timing'], ['data-tgroup', 'periods']] };
   }
   if (!sysOn('west', 'adv') || tu()) return null;
@@ -4776,8 +4781,8 @@ function temporalScrubberHTML() {
       ${MOB() ? `<button type="button" class="chip fold" data-stepsmore aria-expanded="${STEPS_OPEN}">${STEPS_OPEN ? 'Fewer steps ▴' : 'More steps ▾'}</button>` : ''}
     </div>
     <div class="clockgrid" id="clockgrid">
-      ${sysOn('vedic') ? `<div class="citem"><b><span>1 · Vimshottari</span><span>to ${pd ? fdate(pd.end) : ad ? fdate(ad.end) : '—'}</span></b><div class="cval">${md ? `${md.lord} · ${ad ? ad.lord : ''}${pd ? ' · ' + pd.lord : ''}` : 'Before birth'}</div><div class="csub">${md && ad ? `MD ${fdate(md.start)} to ${fdate(md.end)} · AD to ${fdate(ad.end)}` : '—'}</div><div class="cbar2"><span style="width:${ad ? pctSpan(now, ad.start, ad.end).toFixed(1) : 0}%"></span></div></div>` : ''}
-      ${sysOn('vedic') ? `<div class="citem"><b><span>2 · ${S.shakta ? 'Shakta Yogini' : 'Yogini'}</span><span>to ${yg.ad ? fdate(yg.ad.end) : '—'}</span></b><div class="cval">${yg.md ? `${yg.md.name} (${yg.md.ruler}) · ${yg.ad ? yg.ad.name : ''}` : 'Before birth'}</div><div class="csub">${yg.md ? `36y cycle · ${yg.ad ? yg.ad.ruler + ' sub' : ''}` : '—'}</div><div class="cbar2"><span style="width:${yg.ad ? pctSpan(now, yg.ad.start, yg.ad.end).toFixed(1) : 0}%;background:var(--violet)"></span></div></div>` : ''}
+      ${sysOn('vedic') ? `<div class="citem"><b><span>1 · Vimshottari</span><span>to ${pd ? fdate(pd.end) : ad ? fdate(ad.end) : '—'}</span></b><div class="cval">${md ? `${md.lord} · ${ad ? ad.lord : ''}${pd ? ' · ' + pd.lord : ''}` : tu() ? 'Needs birth time' : 'Before birth'}</div><div class="csub">${md && ad ? `MD ${fdate(md.start)} to ${fdate(md.end)} · AD to ${fdate(ad.end)}` : '—'}</div><div class="cbar2"><span style="width:${ad ? pctSpan(now, ad.start, ad.end).toFixed(1) : 0}%"></span></div></div>` : ''}
+      ${sysOn('vedic') ? `<div class="citem"><b><span>2 · ${S.shakta ? 'Shakta Yogini' : 'Yogini'}</span><span>to ${yg.ad ? fdate(yg.ad.end) : '—'}</span></b><div class="cval">${yg.md ? `${yg.md.name} (${yg.md.ruler}) · ${yg.ad ? yg.ad.name : ''}` : tu() ? 'Needs birth time' : 'Before birth'}</div><div class="csub">${yg.md ? `36y cycle · ${yg.ad ? yg.ad.ruler + ' sub' : ''}` : '—'}</div><div class="cbar2"><span style="width:${yg.ad ? pctSpan(now, yg.ad.start, yg.ad.end).toFixed(1) : 0}%;background:var(--violet)"></span></div></div>` : ''}
       ${sysOn('west') ? `<div class="citem"><b><span>3 · Persian Firdaria</span><span>${fd.md ? (fd.md.isDay ? 'Diurnal' : 'Nocturnal') : ''}</span></b><div class="cval">${tu() ? 'Needs birth time' : fd.md ? `${fd.md.lord} · ${fd.sd ? fd.sd.lord : ''}` : 'Before birth'}</div><div class="csub">${fd.sd ? `Sub to ${fdate(fd.sd.end)} · Major to ${fdate(fd.md.end)}` : '—'}</div><div class="cbar2"><span style="width:${fd.sd ? pctSpan(now, fd.sd.start, fd.sd.end).toFixed(1) : 0}%;background:var(--teal)"></span></div></div>` : ''}
       ${sysOn('west') ? `<div class="citem"><b><span>4 · Profections</span><span>${pf ? 'Age ' + pf.age : ''}</span></b><div class="cval">${pf ? `${ORD(pf.house)} House · ${SIGNS[pf.tropSign]} (${pf.lord})` : 'Needs birth time'}</div><div class="csub">${pf ? `Sid: ${SIGNS[pf.sidSign]} (${pf.sidLord}) · Mo: ${SIGNS[pf.monthSign].slice(0, 3)} (${pf.monthLord})` : '—'}</div><div class="cbar2"><span style="width:${pf ? pctSpan(now, pf.start, pf.end).toFixed(1) : 0}%;background:var(--blue)"></span></div></div>` : ''}
       ${sysOn('west') ? `<div class="citem"><b><span>5 · Solar Arc</span><span>${orbFmt(sa.arc)}</span></b><div class="cval">${topSA ? `${nm(topSA.aid)} ${topSA.glyph} ${nm(topSA.b)} (${orbFmt(topSA.orb)})` : `Arc ${sa.arc.toFixed(2)}°`}</div><div class="csub">${saHits.length} exact contact${saHits.length === 1 ? '' : 's'} ≤ 1°00′</div><div class="cbar2"><span style="width:${((sa.arc % 30) / 30 * 100).toFixed(1)}%;background:var(--rose)"></span></div></div>` : ''}
@@ -4858,7 +4863,7 @@ function overview(L) {
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
       ${sysOn('vedic') ? `<div><b>Atmakaraka</b><span>${nm(ak)}, ${pos(NAT[ak].sid)}${lensDeity('graha', ak) ? ` · ${lensHead('graha')} ${esc(lensDeity('graha', ak))}` : ''}</span></div>
       <div><b>Yoni</b><span>☽ ${yoniLine(NAT.moon.sid)}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
-      <div><b>Dasha now</b><span>${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}</span></div>` : ''}
+      <div><b>Dasha now</b><span>${tu() ? 'needs the birth time' : `${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}`}</span></div>` : ''}
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
       ${sysOn('vedic') ? `<div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', bp.tithi))}, under Lalita as the sixteenth` : ''}`; })()}</span></div>
       <div><b>Birth star</b><span>${esc(E.nak(NAT.moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(NAT.moon.sid).name))}</span></div>` : ''}
@@ -4882,7 +4887,7 @@ function allSystems(id) {
   const cell = (b, v) => `<div><b>${b}</b><span>${v}</span></div>`;
   const v = k => { const x = E.varga(n.sid, k); return SIGNS[x.sign] + (x.deity ? ' · ' + esc(fmtDeity(x.deity, k)) : ''); };
   const nk = E.nak(n.sid), mv = lensDeity('graha', id);
-  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH ? ` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)}) · ${esc(lensDeity('nak', nk.name))}`)}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
+  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH && !tu() ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH && !tu() ?` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)}) · ${esc(lensDeity('nak', nk.name))}`)}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
 }
 function pointCard(sel, L) {
   const id = sel.id, n = NAT[id];
@@ -4991,7 +4996,7 @@ function threadsPane(L) {
   ]);
   const ll = layerLine(THREADS.lilith.ids.slice(0, 4), () => tl ? [`${L.name === 'return' ? 'Return' : L.name === 'progressed' ? 'Progressed' : L.name === 'solararc' ? 'Solar arc' : 'Transiting'} Lilith at ${pos(tl.lon)}, ${L.name === 'return' ? 'return' : 'natal'} house ${tl.house || E.houseOf(tl.lon, L.cusps || NAT_CUSPS)}${(L.aspects || []).filter(a => a.aid === 'lilith_mean').slice(0, 4).map(a => `; ${a.type.toLowerCase()} natal ${nm(a.b)} (${orbFmt(a.orb)})`).join('')}.`] : []);
   if (ll.length) lil += `<h4>In this layer</h4>` + ul(ll);
-  lil += `<h4>Lilith cycle (mean Lilith, about 8.85 years)</h4>` + table(['Date', 'Lilith', 'Dasha'], lc.map(c => tr([fdate(c.date), angName[c.angle], chapterOf(c.date)])));
+  lil += `<h4>Lilith cycle (mean Lilith, about 8.85 years)</h4>` + table(['Date', 'Lilith'].concat(tu() ? [] : ['Dasha']), lc.map(c => tr([fdate(c.date), angName[c.angle]].concat(tu() ? [] : [chapterOf(c.date)]))));
   const knots = VEDIC.filter(id => NAT[id] && E.gandanta(NAT[id].sid)).map(id => `${nm(id)} (${sidLabel(NAT[id].sid)})`);
   const rahuStars = Object.keys(NAT).filter(id => !EXTRA.includes(id) && ['Rahu', 'Ketu'].includes(E.nak(NAT[id].sid).lord) && !id.includes('node')).map(id => `${nm(id)} (${E.nak(NAT[id].sid).name}, ${E.nak(NAT[id].sid).lord})`);
   const nkOf = id => `${E.nak(NAT[id].sid).name} ${E.nak(NAT[id].sid).pada}`;
@@ -5054,8 +5059,8 @@ function timingPane(L) {
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
   if ((sysOn('vedic', 'adv') || sysOn('west', 'adv')) && on('now')) h += timeLordsBox();
   const lone = !!partOf(`timing:${g}`); // a tool shown alone says why it is empty, where the whole panel leaves its box out
-  if (on('periods') && wants('timing:periods', 'Vimshottari')) h += box(`1 · Vimshottari dasha (${sysOn('vedic', 'adv') ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${fdate(md.start)} to ${fdate(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${sysOn('vedic', 'adv') && pd ? vimDeepHTML(md, ad, pd, now) : ''}${vimAllHTML(md, ad)}`);
-  if (on('periods') && wants('timing:periods', 'Yogini') && YOGINI.length) h += sysOn('vedic', 'adv') ? yoginiBox(yg) : lone ? vedicAdvBox('Yogini dasha') : '';
+  if (on('periods') && wants('timing:periods', 'Vimshottari')) h += tu() ? dashaNeedTime('1 · Vimshottari dasha') : box(`1 · Vimshottari dasha (${sysOn('vedic', 'adv') ? '5-level MD / AD / PD / SD / PrD' : '3-level MD / AD / PD'})`, `<p class="lead">${md ? `<strong>${md.lord}</strong> mahadasha (${fdate(md.start)} to ${fdate(md.end)}), <strong>${ad ? ad.lord : ''}</strong> antardasha until ${ad ? fdate(ad.end) : ''}${pd ? `, <strong>${pd.lord}</strong> pratyantardasha until ${fdate(pd.end)}` : ''}.` : 'Selected date precedes birth.'}</p>${bar}${dashaNowHTML(md, ad, pd, now)}<h4>Antardashas of ${md ? md.lord : ''}</h4>${table(['Antardasha', 'From', 'To'], adRows)}${pdRows.length ? `<h4>Pratyantardashas of ${md.lord}–${ad.lord}</h4>` + table(['Pratyantar', 'From', 'To'], pdRows) : ''}${sysOn('vedic', 'adv') && pd ? vimDeepHTML(md, ad, pd, now) : ''}${vimAllHTML(md, ad)}`);
+  if (on('periods') && wants('timing:periods', 'Yogini')) h += !sysOn('vedic', 'adv') ? (lone ? vedicAdvBox('Yogini dasha') : '') : tu() ? dashaNeedTime('2 · Yogini dasha (36-year cycle)') : YOGINI.length ? yoginiBox(yg) : '';
   if (S.advanced && on('slow') && wants('timing:slow', 'Graphical ephemeris')) h += ephPane();
   if (on('periods') && wants('timing:periods', 'Jaimini Chara')) h += sysOn('vedic', 'adv') ? charaPane() : lone ? vedicAdvBox('Jaimini Chara dasha') : '';
   if (on('wperiods') && wants('timing:wperiods', 'Zodiacal Releasing')) h += zrPane();
@@ -5537,7 +5542,9 @@ if (typeof document !== 'undefined') document.addEventListener('toggle', ev => {
 let PRINT_OPENED = [];
 if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
 if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
-function jyNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the rising sign). Press Edit and add it to see it.</p>'); }
+function needTimeBox(what, why) { return box(what, `<p class="note" role="note">This needs the birth time (${why}). Press Edit and add it to see it.</p>`); }
+function jyNeedTime(what) { return needTimeBox(what, 'it is built on the rising sign'); }
+function dashaNeedTime(what) { return needTimeBox(what, 'the periods are counted from the Moon’s exact place, and from a guessed time their dates can be years out'); }
 
 const HCLASS = h => [1, 4, 7, 10].includes(h) ? 'kendra' : [5, 9].includes(h) ? 'trikona' : [6, 8, 12].includes(h) ? 'dusthana' : [3, 11].includes(h) ? 'upachaya' : 'dhana';
 const HCLASS_TXT = { kendra: 'angle (kendra)', trikona: 'trine (trikona)', dusthana: 'hard house (dusthana)', upachaya: 'growing house (upachaya)', dhana: 'house of holding (2nd)' };
@@ -6508,9 +6515,9 @@ function returnsPane() {
   }
   const pass = g => g.map(x => `${fdate(x.date, tz)}${x.retro ? ' ℞' : ''}`).join(', ');
   const ageAt = d => ((d - birth) / Y).toFixed(1);
-  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.name), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() + 0 >= now - 30 * 864e5 ? NOW_ROW : '')));
+  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.name), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() + 0 >= now - 30 * 864e5 ? 'class="cur"' : '')));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
-  h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.label), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5 ? NOW_ROW : '')));
+  h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.label), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5 ? 'class="cur"' : '')));
   h += `<p class="tiny">Both returns have a chart of their own${tu() ? ", which needs the birth time. " : ", from the buttons at the top. "}The lunar one follows the date in the controls.</p>`;
   h += GUESS_S('returns', `Returns are found to the minute on the apparent geocentric longitude${sid ? ' minus the Lahiri ayanamsa of the moment (sidereal returns drift about 20 minutes later per year against tropical ones)' : ''}. ¶Passes and charts¶Passes within a few months of each other count as one return. The return chart's angles are cast for the place in the controls.`);
   return box('Returns', wheelBtns('return', 'lunar') + h);
@@ -8349,6 +8356,7 @@ function kalachakraData() {
   });
 }
 function kalachakraPane() {
+  if (tu()) return dashaNeedTime('Kalachakra');
   const K = kalachakraData(), now = S.date, ymd = d => fdate(d);
   const deha = K.savya ? K.row[0] : K.row[8], jeeva = K.savya ? K.row[8] : K.row[0];
   let h = `<p class="lead">The Kalachakra (wheel of time) maps every nakshatra pada onto a row of nine signs. Savya (clockwise) and apasavya (counter-clockwise) stars run the wheel in opposite directions; the Moon's pada at birth sets the row that life begins in, with a body sign (deha) and a life sign (jeeva) at its ends.</p>`;
@@ -9099,6 +9107,7 @@ const tlName = k => { const i = TL_SYS.findIndex(x => x[0] === k), lab = TL_SYS[
 const TL_OF = { vim: 'vedic', vimad: 'vedic', yog: 'vedic', chara: 'vedic' }, tlOn = k => sysOn(TL_OF[k] || 'west', 'adv'); // which rows the reader's systems show
 function currentLords() { const R = timeLordRows(new Date(+S.date - 1), new Date(+S.date + 1)), o = {}; for (const k in R) if (tlOn(k)) R[k].forEach(p => { if (S.date >= p.start && S.date < p.end) (o[p.id] = o[p.id] || []).push(k); }); return o; }
 function timeLordsBox() {
+  if (tu()) return needTimeBox('Time lords on one line', 'every period system here is counted from it');
   const yr = 365.2425 * 864e5, from = new Date(Math.max(+BIRTH.date, +S.date - 4 * yr)), to = new Date(+from + 14 * yr), R = timeLordRows(from, to), keys = TL_SYS.filter(([k]) => tlOn(k) && R[k] && R[k].length), W = 720, x0 = 128, H = 24, top = 22, X = t => x0 + (Math.min(Math.max(t, from), to) - from) / (to - from) * (W - x0 - 4);
   let s = `<svg viewBox="0 0 ${W} ${top + keys.length * H + 6}" class="jysvg" style="max-width:none;width:100%;min-width:640px" role="img" aria-label="Time lords from ${from.getFullYear()} to ${to.getFullYear()}">`;
   for (let y = from.getUTCFullYear() + 1; y <= to.getUTCFullYear(); y++) { const x = X(new Date(Date.UTC(y, 0, 1))); s += `<line x1="${x}" y1="${top - 4}" x2="${x}" y2="${top + keys.length * H}" stroke="var(--line2)" stroke-width=".6"/><text x="${x + 2}" y="12" font-size="9" font-family="var(--mono)" fill="var(--muted)">${y}</text>`; }
@@ -9626,7 +9635,7 @@ wxAdd('wxhuber', 'Age point', () => {
 wxAdd('wxvenus', 'Rounds of Venus', () => {
   const tz = tzOf(), now = wxNow(), L = [...Array(12)].map((_, i) => { const t = +BIRTH.date + (i + 1) * 8 * WXY; return { n: i + 1, t, l: mcLon('venus', t) }; }), c = L.findIndex(x => x.t > +S.date);
   let h = `<p class="lead">Every eight years Venus comes back to nearly the same degree on nearly the same day. The scribes of Babylon knew this round of Ishtar's star and used it to foretell her risings. These are the rounds of this chart.</p>`;
-  h += table(['Round', 'Completed', 'Venus then', 'From her birth place'], L.map((x, i) => tr([`<strong>${x.n}</strong> <span class="tiny">age ${x.n * 8}</span>`, `${fdate(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, `<span class="mono">${posShort(x.l)}</span>`, `${WC.wrap(x.l - NAT.venus.trop) < 0 ? '−' : '+'}${dm(WC.wrap(x.l - NAT.venus.trop))}`], i === c ? 'class="cur"' : '')));
+  h += table(['Round', 'Completed', 'Venus then', 'From her birth place'], L.map((x, i) => tr([`<strong>${x.n}</strong> <span class="tiny">age ${x.n * 8}</span>`, `${fdate(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, `<span class="mono">${posShort(x.l)}</span>`, `${WC.wrap(x.l - NAT.venus.trop) < 0 ? '−' : '+'}${dm(WC.wrap(x.l - NAT.venus.trop))}`], i === c ? NOW_ROW : '')));
   h += GUESS_S('wxvenus', 'Eight years hold five rounds of Venus from the Sun, less about two and a half days, so she falls a little short or goes a little past each time. Reading the rounds as chapters of one life is this page\'s own step; the tablets used them for the star.');
   return box('The eight-year rounds of Venus', h);
 });
@@ -10058,8 +10067,10 @@ function tallyTechniques() {
     add('ruler', 'Chart ruler (tropical and Vedic)', [RULER[Math.floor(NAT.asc.trop / 30)], RULER[signOfSid(NAT.asc.sid)]]);
   }
   const { md, ad } = currentDasha(S.date), yg = currentYogini(S.date);
-  add('vim', 'Vimshottari lords now (MD, AD)', [md && lordId(md.lord), ad && lordId(ad.lord)], `at ${fdate(S.date)}`);
-  add('yog', 'Yogini lords now (MD, AD)', [yg.md && lordId(yg.md.ruler), yg.ad && lordId(yg.ad.ruler)], `at ${fdate(S.date)}`);
+  if (timed) { // without a birth time there are no periods, and "none" would read as a finding
+    add('vim', 'Vimshottari lords now (MD, AD)', [md && lordId(md.lord), ad && lordId(ad.lord)], `at ${fdate(S.date)}`);
+    add('yog', 'Yogini lords now (MD, AD)', [yg.md && lordId(yg.md.ruler), yg.ad && lordId(yg.ad.ruler)], `at ${fdate(S.date)}`);
+  }
   const s28 = nak28(NAT.sun.sid), kOf = id => (nak28(NAT[id].sid) - s28 + 28) % 28 + 1;
   add('kalanala', 'Kalanala named points (counts 1, 2, 28, 9, 21 from the Sun\'s star)', JY_PL.filter(id => id !== 'sun' && [1, 2, 28, 9, 21].includes(kOf(id))), 'the Sun is the base star and is not counted');
   add('gandanta', 'Gandanta', TALLY_PTS.filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'mc' || id === 'moon')) && E.gandanta(NAT[id].sid)));
@@ -10083,7 +10094,7 @@ function tallyPane() {
   let h = `<p class="lead">For each planet and point, the techniques on this page that name it. <span class="interptag">this tool's interpretation</span></p><p class="small">The count is how many of the ${T.length} techniques listed below name it. It is a tally, not a weighting and not evidence: the list of techniques was chosen for this tool, and techniques picked after looking at a chart can always be made to agree.</p>`;
   h += table(['Point', 'Named by', 'Count'], rows);
   h += `<h4>Techniques</h4>` + ul(T.map(t => `<strong>${esc(t.label)}</strong>: ${t.ids.length ? andList(t.ids.map(id => esc(nm(id)))) : 'none'}${t.note ? ` <span class="tiny muted">(${esc(t.note)})</span>` : ''}`));
-  if (!timed) h += `<p class="small">The birth time is unknown, so the 5th house, the chart ruler and the angles are left out.</p>`;
+  if (!timed) h += `<p class="small">The birth time is unknown, so the 5th house, the chart ruler, the angles and the dasha lords are left out.</p>`;
   h += GUESS_S('tally', `Each technique is computed as elsewhere on this page: the atmakaraka from ${V5.karakas === '8' ? 'eight grahas with Rahu' : 'the seven planets'}; the ishta seat 12th from the karakamsha in the navamsha (occupant, or its lord by the co-lord setting) and the grahas aspecting it by rasi drishti; ¶Houses and lords¶the 5th house from the sidereal Lagna; the chart ruler as the lord of the rising sign in both zodiacs; Vimshottari and Yogini lords at the date in the controls; ¶Stars and joins¶Kalanala counted in 28 stars from the birth Sun's star, taking the three tips (1, 2, 28) and the side-prong tips (9, 21), with the Sun itself left out as the base; gandanta at the water-fire joins; ¶Centres and contacts¶the chakra centres lit by the Moon's and Lagna's syllables, through the planet map on the Chakras sub; angles within ${TALLY_ANGLE_ORB}° (tropical); members of aspect figures on the tropical wheel; and natal points conjunct a galactic point. ¶How counting works¶Each technique counts once per point, and counts whether or not its layer is switched on in the display (the Super-Galactic Center only when it is on). The list of techniques is a choice made for this tool.`);
   return box('Across systems: which techniques name each point', h);
 }
@@ -10124,7 +10135,7 @@ const mansRingBtn = () => { const on = !!S.threads.stars; return `<p><button typ
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-mansring]'))) return; S.threads.stars = !S.threads.stars; persist(); REFOCUS = KEEP = '[data-mansring]'; render(); });
 const mansNoteHTML = L => S.threads.stars && starsFrame(L) ? `<div class="mansnote"><p class="tiny muted">Inner ring: the 27 Vedic nakshatras (equal 13°20′, ${ayWord()} sidereal; Abhijit has no slice). Outer ring: the 28 lunar mansions, with their Arabic and Latin names (equal 12°51′26″). Where the wheel is small the slices show numbers: zoom in with + to read the names. Hover or focus a slice to link it to its counterpart; Escape clears.</p><p class="tiny muted">The letter on each nakshatra is its gana (host): <b>D</b> Deva, the gods; <b>M</b> Manushya, humankind; <b>R</b> Rakshasa, the demon clan.</p>${mansFrameChips()}<p><button type="button" class="linkbtn" data-starstations>The stars of the stations, and how the sidereal sky is kept${inAdvanced()}</button></p></div>` : '';
 function mansLink(i) {
-  mansUnlink(); const svg = document.querySelector('.wheelwrap svg[role]'); if (!svg) return;
+  mansUnlink(); const svg = document.querySelector('.wheelwrap .wzoom svg'); if (!svg) return;
   const els = [...svg.querySelectorAll(`[data-mansidx="${i}"]`)]; // a slice with no counterpart is still marked, so that focus shows
   const draw = (cls, d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); svg.appendChild(p); };
   els.forEach(e => { e.classList.add('mhl'); draw('mhlo under', e.getAttribute('d')); draw('mhlo', e.getAttribute('d')); }); // light on dark (or dark on light), so it shows on a slice of any colour
@@ -10870,7 +10881,7 @@ function chartRender(app) {
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
   app.classList.toggle('places', places);
   app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
-  ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, and the fast divisional charts are unreliable without it, so the angles and houses are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
+  ${tu() ? '<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon\'s exact degree and nakshatra pada, the dasha periods and the fast divisional charts are unreliable without it, so the angles, houses and dasha dates are hidden and those charts are switched off. Press Edit to add the time.</div>' : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
   <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}${vargaCaution(S.layer) ? ' ' + vargaCaution(S.layer) : ''}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(chartName(L.partner.rec, 'partner')) : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;

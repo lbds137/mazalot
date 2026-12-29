@@ -69,7 +69,7 @@ wxAdd('wxhuber', 'Age point', () => {
 wxAdd('wxvenus', 'Rounds of Venus', () => {
   const tz = tzOf(), now = wxNow(), L = [...Array(12)].map((_, i) => { const t = +BIRTH.date + (i + 1) * 8 * WXY; return { n: i + 1, t, l: mcLon('venus', t) }; }), c = L.findIndex(x => x.t > +S.date);
   let h = `<p class="lead">Every eight years Venus comes back to nearly the same degree on nearly the same day. The scribes of Babylon knew this round of Ishtar's star and used it to foretell her risings. These are the rounds of this chart.</p>`;
-  h += table(['Round', 'Completed', 'Venus then', 'From her birth place'], L.map((x, i) => tr([`<strong>${x.n}</strong> <span class="tiny">age ${x.n * 8}</span>`, `${fdate(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, `<span class="mono">${posShort(x.l)}</span>`, `${WC.wrap(x.l - NAT.venus.trop) < 0 ? '−' : '+'}${dm(WC.wrap(x.l - NAT.venus.trop))}`], i === c ? 'class="cur"' : '')));
+  h += table(['Round', 'Completed', 'Venus then', 'From her birth place'], L.map((x, i) => tr([`<strong>${x.n}</strong> <span class="tiny">age ${x.n * 8}</span>`, `${fdate(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, `<span class="mono">${posShort(x.l)}</span>`, `${WC.wrap(x.l - NAT.venus.trop) < 0 ? '−' : '+'}${dm(WC.wrap(x.l - NAT.venus.trop))}`], i === c ? NOW_ROW : '')));
   h += GUESS_S('wxvenus', 'Eight years hold five rounds of Venus from the Sun, less about two and a half days, so she falls a little short or goes a little past each time. Reading the rounds as chapters of one life is this page\'s own step; the tablets used them for the star.');
   return box('The eight-year rounds of Venus', h);
 });

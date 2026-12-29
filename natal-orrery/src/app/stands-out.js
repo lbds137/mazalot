@@ -28,6 +28,8 @@ function outAllDay(a) {
   for (let h = from; h < to + 36e5; h += 36e5) {
     const t = Math.min(h, to), degs = Object.entries(OUT_DEG).filter(([n]) => ORBS[n].on).map(([, d]) => d);
     const L = Object.fromEntries(ids.map(id => [id, lonAt(cap(id), new Date(t))])), own = Math.abs(E.sep(L[a.p1], L[a.p2]) - OUT_DEG[a.type]);
+    const lum = [a.p1, a.p2].includes('sun') && ASP_MAJOR.includes(a.type) ? ORBS.lum : 0; // the Moon is never in a pair here
+    if (own > ORBS[a.type].orb + lum) return false; // and it has to be an aspect at all at that hour
     const beats = (p, q) => outPair(p, q) && !([p, q].includes(a.p1) && [p, q].includes(a.p2)) && degs.some(d => Math.abs(E.sep(L[p], L[q]) - d) < own);
     if (ids.some((p, i) => ids.slice(i + 1).some(q => beats(p, q)))) return false;
   }
@@ -53,9 +55,13 @@ const outGathered = f => {
 };
 const outPeriod = () => {
   if (sysOn('vedic')) {
-    const md = currentDasha(S.date).md; if (!md) return null;
-    const id = { Rahu: 'node_true', Ketu: 'snode_true' }[md.lord] || md.lord.toLowerCase(), lords = tu() ? outDay().map(d => (E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => S.date >= m.start && S.date < m.end) || {}).lord) : [];
-    if (lords.some(l => l !== md.lord)) return null; // without a birth time, another hour of the day would name another planet
+    let md = currentDasha(S.date).md;
+    if (tu()) { // a planet only where both ends of the day name it: a later Moon only moves on through the sequence, so the hours between agree
+      const [a, b] = outDay().map(d => E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => S.date >= m.start && S.date < m.end));
+      md = a && b && a.lord === b.lord ? a : null;
+    }
+    if (!md) return null;
+    const id = { Rahu: 'node_true', Ketu: 'snode_true' }[md.lord] || md.lord.toLowerCase();
     return { head: `${md.lord} mahadasha (main period)${tu() ? '' : `, until ${fdate(md.end)}`}`, says: `The Vimshottari count divides a life among nine rulers, and this one sets the theme of these years: ${PL(id)[0]}.`, go: [['data-tab', 'timing'], ['data-tgroup', 'periods']] };
   }
   if (!sysOn('west', 'adv') || tu()) return null;

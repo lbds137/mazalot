@@ -96,20 +96,18 @@ for (const q of ['chart', 'timing', 'together']) test(`in ${q}, a press on a too
   await page.evaluate(() => localStorage.setItem('natal-orrery.recent', JSON.stringify(['synastry#Black Moon', 'positions', 'aspects', 'synastry#Soul, Karaka']))); await page.reload();
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll that runs on into the next press
   const moved = [];
-  {
-    await place(page, q); const chips =() => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1); let was = order;
-    const kept = async id => { const now = await chips(), old = was.filter(x => now.includes(x)); expect(now, id).toEqual(was.includes(id) ? was : [...old, ...now.filter(x => !was.includes(x))]); expect(was.length - old.length, id).toBeLessThan(2); expect(now.length).toBeLessThan(5); was = now; };
-    // the page is not scrolled past the head: its foot pushes the list up, and a longer panel then lets it down again
-    const press = async (sel, id) => {
-      const e = page.locator(sel); await page.evaluate(() => window.scrollTo(0, Math.min(scrollY, document.querySelector('.places .grid').getBoundingClientRect().top + scrollY))); await e.scrollIntoViewIfNeeded(); const y = (await e.boundingBox()).y; await e.click(); await expect(e).toHaveAttribute('aria-current', /.+/);
-      await kept(id); if (/^(reading:chart|timing:w?periods|positions)#/.test(id)) return; // a box further down a longer panel: the page scrolls to it
-      const by = Math.round((await e.boundingBox()).y - y); if (Math.abs(by) > 4) moved.push(`${q} ${id}: ${by}px`);
-    };
-    for (const id of await page.evaluate(q => window.T.quarterRows(q).map(r => r.id), q)) {
-      const sel = `.qrow[data-row="${id}"]`; if (!await page.locator(sel).isVisible()) await page.locator('details.qgroup', { has: page.locator(sel) }).locator('summary').click(); await press(sel, id);
-    }
-    for (const id of await chips()) if (await page.locator(`.qlist .pinrow [data-pin="${id}"]`).count() && await page.evaluate(([q, id]) => window.T.quarterRows(q).some(r => r.id === id), [q, id])) { await page.locator(`.qlist .pinrow [data-pin="${id}"]`).click(); expect(await chips(), id).toEqual(was); }
+  await place(page, q); const chips = () => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1); let was = order;
+  const kept = async id => { const now = await chips(), old = was.filter(x => now.includes(x)); expect(now, id).toEqual(was.includes(id) ? was : [...old, ...now.filter(x => !was.includes(x))]); expect(was.length - old.length, id).toBeLessThan(2); expect(now.length).toBeLessThan(5); was = now; };
+  // the page is not scrolled past the head: its foot pushes the list up, and a longer panel then lets it down again
+  const press = async (sel, id) => {
+    const e = page.locator(sel); await page.evaluate(() => window.scrollTo(0, Math.min(scrollY, document.querySelector('.places .grid').getBoundingClientRect().top + scrollY))); await e.scrollIntoViewIfNeeded(); const y = (await e.boundingBox()).y; await e.click(); await expect(e).toHaveAttribute('aria-current', /.+/);
+    await kept(id); if (/^(reading:chart|timing:w?periods|positions)#/.test(id)) return; // a box further down a longer panel: the page scrolls to it
+    const by = Math.round((await e.boundingBox()).y - y); if (Math.abs(by) > 4) moved.push(`${q} ${id}: ${by}px`);
+  };
+  for (const id of await page.evaluate(q => window.T.quarterRows(q).map(r => r.id), q)) {
+    const sel = `.qrow[data-row="${id}"]`; if (!await page.locator(sel).isVisible()) await page.locator('details.qgroup', { has: page.locator(sel) }).locator('summary').click(); await press(sel, id);
   }
+  for (const id of await chips()) if (await page.locator(`.qlist .pinrow [data-pin="${id}"]`).count() && await page.evaluate(([q, id]) => window.T.quarterRows(q).some(r => r.id === id), [q, id])) { await page.locator(`.qlist .pinrow [data-pin="${id}"]`).click(); expect(await chips(), id).toEqual(was); }
   expect(moved).toEqual([]);
 });
 

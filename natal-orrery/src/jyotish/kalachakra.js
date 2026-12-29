@@ -22,6 +22,7 @@ function kalachakraData() {
   });
 }
 function kalachakraPane() {
+  if (tu()) return dashaNeedTime('Kalachakra');
   const K = kalachakraData(), now = S.date, ymd = d => fdate(d);
   const deha = K.savya ? K.row[0] : K.row[8], jeeva = K.savya ? K.row[8] : K.row[0];
   let h = `<p class="lead">The Kalachakra (wheel of time) maps every nakshatra pada onto a row of nine signs. Savya (clockwise) and apasavya (counter-clockwise) stars run the wheel in opposite directions; the Moon's pada at birth sets the row that life begins in, with a body sign (deha) and a life sign (jeeva) at its ends.</p>`;

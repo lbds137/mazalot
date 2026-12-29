@@ -11,7 +11,7 @@ function ringStop(list, to) { list.forEach(e => e.setAttribute('tabindex', e ===
 const ringList = (svg, ring) => [...svg.querySelectorAll('[tabindex]')].filter(e => ringOf(e) === ring).sort((a, b) => (a.dataset.at || 0) - (b.dataset.at || 0));
 function ringTabs() {
   // a card just opened takes its ring's Tab stop, from wherever it was opened
-  const sel = JSON.stringify(S.sel || null), opened = sel !== RING_SEL; RING_SEL = sel;
+  const sel = JSON.stringify(S.sel || null), opened = sel !== RING_SEL; if (document.querySelector('.wheelwrap .wzoom svg')) RING_SEL = sel; // a card opened with the wheel put away waits for it
   document.querySelectorAll('.wheelwrap .wzoom svg').forEach(svg => {
     new Set([...svg.querySelectorAll('[tabindex]')].map(ringOf)).forEach(ring => {
       const list = ringList(svg, ring);

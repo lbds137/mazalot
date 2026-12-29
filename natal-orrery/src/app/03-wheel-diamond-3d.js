@@ -249,8 +249,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'prof') return profCard(L);
   if (sel.kind === 'cr') return cringCard(sel.i, L);
   const comp = L && isComposite(L), cap = comp ? jointCap(L) : '', who = comp ? jointNoun(L) : 'birth chart';
-  const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id]).map(id => Object.assign({ id }, NAT[id]));
-  const timedPts = comp ? pts : pts.filter(p => !(tu() && ['asc', 'mc'].includes(p.id)));
+  const pts = comp ? L.inner.filter(p => STAR_IDS.includes(p.id)) : STAR_IDS.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => Object.assign({ id }, NAT[id]));
   const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
   const ptsLab = comp ? `${cap} points here` : 'Points here';
   if (sel.kind === 'nak') {

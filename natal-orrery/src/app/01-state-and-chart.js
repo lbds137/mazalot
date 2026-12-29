@@ -177,8 +177,9 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
   deepSkyNatal(ch, put);
   NAT_CUSPS = ch.cusps.slice(); DRAC_CUSPS = ch.cusps.map(c => E.norm(c - nodeT));
   SID_ASC = NAT.asc.sid;
-  DASHA = E.vimshottari(effDate, NAT.moon.sid);
-  YOGINI = E.yoginiDasha(effDate, NAT.moon.sid);
+  // counted from the Moon's exact place: from a noon guess a period can end years away, so there are none without a birth time
+  DASHA = tu() ? [] : E.vimshottari(effDate, NAT.moon.sid);
+  YOGINI = tu() ? [] : E.yoginiDasha(effDate, NAT.moon.sid);
   FIRDARIA = tu() ? [] : E.firdaria(effDate, NAT.asc.trop, NAT.sun.trop, ch.mcBelow);
   NATAL_ASPECTS = buildAspects(); DRAC_CROSS = buildCrossings(); computeStars();
   if (fullReload) {

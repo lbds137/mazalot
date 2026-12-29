@@ -54,7 +54,9 @@ if (typeof document !== 'undefined') document.addEventListener('toggle', ev => {
 let PRINT_OPENED = [];
 if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
 if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
-function jyNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the rising sign). Press Edit and add it to see it.</p>'); }
+function needTimeBox(what, why) { return box(what, `<p class="note" role="note">This needs the birth time (${why}). Press Edit and add it to see it.</p>`); }
+function jyNeedTime(what) { return needTimeBox(what, 'it is built on the rising sign'); }
+function dashaNeedTime(what) { return needTimeBox(what, 'the periods are counted from the Moon’s exact place, and from a guessed time their dates can be years out'); }
 
 // ----- 1. Sudarsana chakra -----
 const HCLASS = h => [1, 4, 7, 10].includes(h) ? 'kendra' : [5, 9].includes(h) ? 'trikona' : [6, 8, 12].includes(h) ? 'dusthana' : [3, 11].includes(h) ? 'upachaya' : 'dhana';

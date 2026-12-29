@@ -20,6 +20,7 @@ const tlName = k => { const i = TL_SYS.findIndex(x => x[0] === k), lab = TL_SYS[
 const TL_OF = { vim: 'vedic', vimad: 'vedic', yog: 'vedic', chara: 'vedic' }, tlOn = k => sysOn(TL_OF[k] || 'west', 'adv'); // which rows the reader's systems show
 function currentLords() { const R = timeLordRows(new Date(+S.date - 1), new Date(+S.date + 1)), o = {}; for (const k in R) if (tlOn(k)) R[k].forEach(p => { if (S.date >= p.start && S.date < p.end) (o[p.id] = o[p.id] || []).push(k); }); return o; }
 function timeLordsBox() {
+  if (tu()) return needTimeBox('Time lords on one line', 'every period system here is counted from it');
   const yr = 365.2425 * 864e5, from = new Date(Math.max(+BIRTH.date, +S.date - 4 * yr)), to = new Date(+from + 14 * yr), R = timeLordRows(from, to), keys = TL_SYS.filter(([k]) => tlOn(k) && R[k] && R[k].length), W = 720, x0 = 128, H = 24, top = 22, X = t => x0 + (Math.min(Math.max(t, from), to) - from) / (to - from) * (W - x0 - 4);
   let s = `<svg viewBox="0 0 ${W} ${top + keys.length * H + 6}" class="jysvg" style="max-width:none;width:100%;min-width:640px" role="img" aria-label="Time lords from ${from.getFullYear()} to ${to.getFullYear()}">`;
   for (let y = from.getUTCFullYear() + 1; y <= to.getUTCFullYear(); y++) { const x = X(new Date(Date.UTC(y, 0, 1))); s += `<line x1="${x}" y1="${top - 4}" x2="${x}" y2="${top + keys.length * H}" stroke="var(--line2)" stroke-width=".6"/><text x="${x + 2}" y="12" font-size="9" font-family="var(--mono)" fill="var(--muted)">${y}</text>`; }

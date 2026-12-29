@@ -1280,3 +1280,33 @@ test('in public mode Hyleg shows, and leaves out what is made from a rising time
   for (const text of RISING) await expect(pane).not.toContainText(text);
   await expect(pane.locator('tr', { hasText: 'at this latitude' })).toContainText('hidden');
 });
+
+// From a noon guess a dasha can end years out, and there are no houses or angles to name
+test('without a birth time no panel prints a dasha date, a house or an angle', async ({ page }) => {
+  await openInside(page); await importChart(page, madeUp('Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  const pane = page.locator('.pane'), box = title => pane.locator('section.box', { has: page.locator('h3', { hasText: title }) }), needs = 'needs the birth time';
+  await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=periods]').click();
+  for (const title of ['Vimshottari dasha', 'Yogini dasha']) { await expect(box(title)).toContainText(needs); await expect(box(title).locator('table')).toHaveCount(0); }
+  await page.locator('[data-tgroup=now]').click();
+  await expect(box('Time lords on one line')).toContainText(needs);
+  await expect(pane.locator('.citem', { hasText: 'Vimshottari' })).toContainText('Needs birth time');
+  await expect(pane.locator('.citem', { hasText: 'Yogini' })).toContainText('Needs birth time');
+  await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'kalachakra');
+  await expect(box('Kalachakra')).toContainText(needs);
+  await page.locator('.tabs [data-tab=summary]').click();
+  await expect(pane).not.toContainText(/(mahadasha|antardasha)[^.]*until/);
+  await page.locator('.tabs [data-tab=inspect]').click();
+  await page.evaluate(() => { window.T.S.sel = null; window.T.render(); });
+  await expect(pane).toContainText(/Dasha now\s*needs the birth time/i);
+  await page.evaluate(() => { window.T.S.sel = { kind: 'point', id: 'sun', key: 'n:sun' }; window.T.render(); });
+  await expect(pane).toContainText('Sidereal'); await expect(pane).not.toContainText(/· (Vedic )?H\d/);
+  for (let i = 0; i < 27; i++) { // the Ascendant and the Midheaven stand in two of these stars
+    await page.evaluate(n => { window.T.S.sel = { kind: 'nak', i: n }; window.T.render(); }, i);
+    await expect(pane).not.toContainText(/Ascendant \(pada|Midheaven \(pada/);
+  }
+});
+
+test('the period that holds the date on show is said as current', async ({ page }) => {
+  await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=periods]').click();
+  await expect(page.locator('section.box:has(h3:has-text("Vimshottari dasha")) tr[aria-current=time]').first()).toBeVisible();
+});

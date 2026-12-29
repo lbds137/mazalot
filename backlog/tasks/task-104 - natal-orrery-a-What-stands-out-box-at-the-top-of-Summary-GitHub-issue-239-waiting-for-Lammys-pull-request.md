@@ -22,7 +22,7 @@ GitHub issue #239 (Lammy). Lila wants it; decided 2026-12-28, per the Deck sessi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Lammy's pull request for #239 is merged, or Lila says to build it here
+- [x] #1 Lammy's pull request for #239 is merged, or Lila says to build it here
 <!-- AC:END -->
 
 ## Implementation Notes
