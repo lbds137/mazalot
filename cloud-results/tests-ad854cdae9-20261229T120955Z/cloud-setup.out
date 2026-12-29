@@ -1,0 +1,31 @@
+== host
+vm
+4
+Ubuntu 24.04.5 LTS
+python3: /usr/local/bin/python3
+git: /usr/bin/git
+uv: /root/.local/bin/uv
+curl: /usr/local/bin/curl
+== venv
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Downloading cpython-3.11.15-linux-x86_64-gnu (download) (29.5MiB)
+ Downloaded cpython-3.11.15-linux-x86_64-gnu (download)
+Using CPython 3.11.15
+Creating virtual environment with seed packages at: .venv
+ + packaging==26.4
+ + pip==26.3.1
+ + setuptools==84.2.1
+ + wheel==0.48.0
+Activate with: source .venv/bin/activate
+Python 3.11.15
+== ephemeris
+ephe: fetched sepl_18.se1 (sha256 ok)
+ephe: fetched semo_18.se1 (sha256 ok)
+ephe: fetched seas_18.se1 (sha256 ok)
+ephe: fetched sefstars.txt (sha256 ok)
+ephe: fetched ast1/se01181s.se1 from origin branch ephe-ast1 (sha256 ok)
+== engine
+engine import: ok
+ephe: ok
+setup: ok
+setup_rc=0
