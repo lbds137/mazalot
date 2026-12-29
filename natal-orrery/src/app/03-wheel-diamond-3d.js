@@ -380,7 +380,7 @@ function wheelSVG(L) {
   const asc = L.asc == null ? 0 : L.asc;
   const ang = lon => (180 + (lon - asc)) * Math.PI / 180;
   const X = (lon, r) => cx + r * Math.cos(ang(lon)), Y = (lon, r) => cy - r * Math.sin(ang(lon));
-  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); const CRG = cringGeom(L, STW); const vbH = Math.max(STW ? starRadii(S.alfonsine).H : 360, CRG ? CRG.H : 0); let s = `<svg viewBox="${f1(360 - vbH)} ${f1(360 - vbH)} ${f1(2 * vbH)} ${f1(2 * vbH)}" role="img" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
+  const FA = figActive(L); let T = threadIds(); if (FA) T = { any: true, set: new Set(FA.ids), on: [] }; const STW = S.threads.stars && starsFrame(L); const CRG = cringGeom(L, STW); const vbH = Math.max(STW ? starRadii(S.alfonsine).H : 360, CRG ? CRG.H : 0); let s = `<svg viewBox="${f1(360 - vbH)} ${f1(360 - vbH)} ${f1(2 * vbH)} ${f1(2 * vbH)}" role="group" aria-label="${esc(L.caption)}" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">`;
   s += SERP_DEFS;
   s += `<g pointer-events="none"><circle cx="${cx}" cy="${cy}" r="${rZo}" fill="var(--panel2)" stroke="var(--line2)"/><circle cx="${cx}" cy="${cy}" r="${rZi}" fill="var(--panel)" stroke="var(--line2)"/>`;
   for (let i = 0; i < 12; i++) {
@@ -449,7 +449,7 @@ function diamondSVG(L) {
   if (lagSign == null) { const [l1, t] = noLagnaText(L); return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart: ${t} Use the wheel." xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)"><text x="${W / 2}" y="${W / 2 - 10}" text-anchor="middle" font-size="16" fill="var(--text)">${l1}</text><text x="${W / 2}" y="${W / 2 + 14}" text-anchor="middle" font-size="16" fill="var(--text)">Use the wheel.</text></svg>`; }
   const T = threadIds();
   const st = S.threads.serpent && S.station ? (C.SERPENT_STATIONS || []).find(x => x.num === S.station) : null;
-  let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="North Indian chart" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">${SERP_DEFS}<g transform="translate(${o} ${o})">`;
+  let s = `<svg viewBox="0 0 ${W} ${W}" role="group" aria-label="North Indian chart" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--glyph)">${SERP_DEFS}<g transform="translate(${o} ${o})">`;
   s += `<rect x="0" y="0" width="${Sz}" height="${Sz}" fill="var(--panel)" stroke="var(--gold2)" stroke-width="1.5"/>`;
   H.forEach((hh, i) => {
     const verts = hh.slice(0, hh.length === 5 ? 4 : 3).map(k => P[k]), inner = P[hh[hh.length - 1]];

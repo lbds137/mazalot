@@ -2,6 +2,8 @@
 const box = (title, inner, cls) => `<section class="box ${cls || ''}">${title ? `<h3>${title}</h3>` : ''}${inner}</section>`;
 const table = (heads, rows, opts = {}) => `<div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 const tr = (cells, attrs) => `<tr ${attrs || ''}>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+// the row that holds the date on show: marked for the eye and said to a screen reader
+const NOW_ROW = 'class="cur" aria-current="time"';
 const ul = items => `<ul class="list">${items.filter(Boolean).map(i => `<li>${i}</li>`).join('')}</ul>`;
 const ol = items => `<ol class="list">${items.filter(Boolean).map(i => `<li>${i}</li>`).join('')}</ol>`;
 const P = t => `<p>${t}</p>`;
@@ -310,8 +312,8 @@ function yoginiBox(yg) {
   const first = YOGINI[0], bal = first.end.getTime() - BIRTH.date.getTime(), balY = bal / (E.YEAR * 864e5);
   const nk = E.nak(NAT.moon.sid), left = 1 - (E.norm(NAT.moon.sid) % (40 / 3)) / (40 / 3);
   const lastY = BIRTH.date.getUTCFullYear() + 108;
-  const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fromCell(m.start < BIRTH.date ? BIRTH.date : m.start, 'ygm'), fdate(m.end)], m === yg.md ? 'class="cur"' : ''));
-  const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fromCell(a.start, 'yga'), fdate(a.end)], a === yg.ad ? 'class="cur"' : '')) : [];
+  const mdRows = YOGINI.filter(m => m.end > BIRTH.date && m.start.getUTCFullYear() <= lastY).map(m => tr([...ygCells(m), m.yrs + 'y', fromCell(m.start < BIRTH.date ? BIRTH.date : m.start, 'ygm'), fdate(m.end)], m === yg.md ? NOW_ROW : ''));
+  const adRows = yg.md ? yg.md.antar.map(a => tr([...ygCells(a), fromCell(a.start, 'yga'), fdate(a.end)], a === yg.ad ? NOW_ROW : '')) : [];
   let h = `<p class="lead">${yg.md ? `Now: <strong>${esc(yg.md.name)}</strong> mahadasha (${esc(yg.md.ruler)}, ${esc(lensDeity('graha', YOGINI_ID[yg.md.ruler]))})${yg.ad ? `, <strong>${esc(yg.ad.name)}</strong> antardasha (${esc(yg.ad.ruler)}, ${esc(lensDeity('graha', YOGINI_ID[yg.ad.ruler]))}) until ${fdate(yg.ad.end)}` : ''}.` : 'The selected date precedes birth.'}</p>`;
   h += `<p class="small">Birth star ${esc(nk.name)} (number ${nk.i + 1}): (${nk.i + 1} + 3) mod 8 = ${(nk.i + 4) % 8}, so the first yogini is <strong>${esc(first.name)}</strong>. The Moon has ${(left * 100).toFixed(1)}% of the nakshatra left, which leaves ${balY.toFixed(2)} of ${first.yrs} years of ${esc(first.name)} at birth.</p>`;
   h += `<h4>Mahadashas</h4>` + table(['Yogini', 'Planet', lensHead('graha'), 'Years', 'From', 'To'], mdRows);
@@ -334,8 +336,8 @@ function timingPane(L) {
   const now = S.date, { md, ad, pd } = currentDasha(now), yg = currentYogini(now), fd = currentFirdar(now), p = place();
   const by0 = BIRTH.date.getUTCFullYear(), span0 = Date.UTC(by0, 0, 1), span1 = Date.UTC(by0 + 81, 0, 1), pct = t => ((t - span0) / (span1 - span0) * 100);
   let bar = `<div class="bar">${DASHA.filter(m => m.end.getTime() > span0 && m.start.getTime() < span1).map(m => `<div style="width:${pct(Math.min(m.end, span1)) - pct(Math.max(m.start, span0))}%;background:${LORD_COLOR[m.lord]}" title="${m.lord} ${fdate(m.start)} to ${fdate(m.end)}"><span class="lordn${m.lord.length > 4 ? ' long' : ''}">${m.lord}</span><abbr title="${m.lord}">${m.lord.slice(0, 2)}</abbr></div>`).join('')}<span class="now" style="left:${Math.max(0, Math.min(100, pct(now.getTime())))}%"></span></div><p class="tiny">Mahadashas from birth to ${by0 + 80}; the line marks the scrubbed date.</p>`;
-  const adRows = md ? md.antar.map(a => tr([a.lord, fromCell(a.start, 'vad'), fdate(a.end)], a === ad ? 'class="cur"' : '')) : [];
-  const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fromCell(pr.start, 'vpd'), fdate(pr.end)], pr === pd ? 'class="cur"' : '')) : [];
+  const adRows = md ? md.antar.map(a => tr([a.lord, fromCell(a.start, 'vad'), fdate(a.end)], a === ad ? NOW_ROW : '')) : [];
+  const pdRows = ad && ad.praty ? ad.praty.map(pr => tr([pr.lord, fromCell(pr.start, 'vpd'), fdate(pr.end)], pr === pd ? NOW_ROW : '')) : [];
   const g = timingGroup(), on = k => g === k; let h = on('now') || on('slow') ? temporalScrubberHTML() : '';
   if ((sysOn('vedic', 'adv') || sysOn('west', 'adv')) && on('now')) h += timeLordsBox();
   const lone = !!partOf(`timing:${g}`); // a tool shown alone says why it is empty, where the whole panel leaves its box out
@@ -346,7 +348,7 @@ function timingPane(L) {
   if (on('wperiods') && wants('timing:wperiods', 'Zodiacal Releasing')) h += zrPane();
   const firdaria = on('wperiods') && wants('timing:wperiods', 'Persian Firdaria'), profections = on('wperiods') && wants('timing:wperiods', 'Annual');
   if (firdaria && !tu() && fd.md) {
-    const fdRows = fd.md.subs.map(s => tr([s.lord, fromCell(s.start, 'fir'), fdate(s.end)], s === fd.sd ? 'class="cur"' : ''));
+    const fdRows = fd.md.subs.map(s => tr([s.lord, fromCell(s.start, 'fir'), fdate(s.end)], s === fd.sd ? NOW_ROW : ''));
     h += box(`5 · Persian Firdaria (${fd.md.isDay ? 'Diurnal' : 'Nocturnal'} 75-year sequence)`, `<p class="lead"><strong>${fd.md.lord}</strong> major firdar (${fd.md.yrs}y: ${fdate(fd.md.start)} to ${fdate(fd.md.end)})${fd.sd ? `, <strong>${fd.sd.lord}</strong> sub-period until ${fdate(fd.sd.end)}` : ''}.</p>` + table(['Sub-ruler', 'From', 'To'], fdRows));
   } else if (firdaria && lone) h += box('Persian Firdaria', `<p class="muted">${tu() ? 'Firdaria starts differently for a birth by day and by night, which needs the birth time.' : 'No firdar covers the selected date.'}</p>`);
   if (profections && !tu()) {
@@ -359,7 +361,7 @@ function timingPane(L) {
   const ph = E.moonPhase(now), tch = E.chart(now, p.lat, p.lng, { fast: true }), mn = tch.pts.Moon;
   const ph24 = E.planetaryHours(now, p.lat, p.lng, tzOf()) || { hours: [], ruler: '—', sunrise: null, sunset: null, none: true }, cur = ph24.hours.find(x => now >= x.start && now < x.end);
   if (on('now')) h += box(`The sky · ${fdt(now)} · ${esc(p.name)}`, `${wheelBtns('transits', 'progressed', 'solararc')}<div class="kv"><div><b>Moon</b><span>${pos(mn.lon)}<br>${E.nak(mn.sid).name} ${E.nak(mn.sid).pada}</span></div><div><b>Phase</b><span>${ph.phase}, tithi ${ph.tithi} (${ph.waxing ? 'waxing' : 'waning'})</span></div><div><b>Day ruler</b><span>${ph24.ruler}</span></div><div><b>Hour</b><span>${cur ? `${cur.n} · ${cur.ruler}` : 'outside the day computed'}</span></div><div><b>Sunrise · sunset</b><span>${S.redact ? 'hidden in public mode' : ph24.none ? 'the Sun does not rise or set' : ftime(ph24.sunrise) + ' · ' + ftime(ph24.sunset)}</span></div><div><b>Lilith now</b><span>${pos(tch.pts.Lilith.lon)}</span></div></div>`);
-  if (on('moon') && wants('timing:moon', 'Planetary hours')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', ...(S.redact ? [] : ['From', 'To'])], ph24.hours.map(x => tr([x.n, x.ruler, ...(S.redact ? [] : [ftime(x.start), ftime(x.end)])], x === cur ? 'class="cur"' : '')))}<p class="tiny">${S.redact ? SUN_HIDDEN + ' ' : ''}Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
+  if (on('moon') && wants('timing:moon', 'Planetary hours')) h += box(`Planetary hours · ${fdate(now)} · ${esc(p.name)}`, `${ph24.none ? '<p class="muted small">The Sun does not rise or set at this place on this day, so there are no planetary hours.</p>' : table(['Hour', 'Ruler', ...(S.redact ? [] : ['From', 'To'])], ph24.hours.map(x => tr([x.n, x.ruler, ...(S.redact ? [] : [ftime(x.start), ftime(x.end)])], x === cur ? NOW_ROW : '')))}<p class="tiny">${S.redact ? SUN_HIDDEN + ' ' : ''}Chaldean order from sunrise; day hours are a twelfth of sunrise to sunset, night hours a twelfth of sunset to the next sunrise.</p>`);
   }
   if (on('moon') && wants('timing:moon', 'A month of the Moon')) h += moonCalendarBox();
   if (on('moon') && wants('timing:moon', 'Almanac')) h += almanacBox();

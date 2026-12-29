@@ -62,7 +62,7 @@ td{padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top} tr.
 tr.cur td, tr[aria-current="true"] td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
 tr.cur > td:first-child, tr[aria-current="true"] > td:first-child{box-shadow:inset 3px 0 var(--gold)} /* the tint is colour alone */
 @media (forced-colors:active){ tr.cur > td:first-child, tr[aria-current="true"] > td:first-child{border-left:4px solid Highlight} }
-.ringhint{display:none; margin:0; padding:2px 8px} .wheelwrap:has(.wzoom :focus-visible) .ringhint{display:block}
+.ringhint{display:none; margin:0; padding:2px 8px} .wheelwrap:has(.wzoom [data-many]:focus-visible) .ringhint{display:block}
 .starlist{padding:0 8px; font-size:13px} .starlist summary{cursor:pointer; min-height:32px; line-height:32px} .starlist td{height:28px}
 .tw{overflow-x:auto}
 .mono{font-family:var(--mono)} .gold{color:var(--gold)} .rose{color:var(--rose)} .teal{color:var(--teal)} .violet{color:var(--violet)}

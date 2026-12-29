@@ -4,6 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Keyboard and screen reader: table rows for the period that holds the date on show are said as current, the wheel is a group so the controls inside it can be reached, a wheel ring with one mark no longer offers the arrow keys, and a card opened from a list or a button moves its ring's Tab stop to it.
 - Clearer wording when a save is refused: public mode names the chart by its number, and several waiting settings are counted by chart.
 - Time lords, Next changes: the last column reads "3 days before", "the same day" or "5 days after" the date in the controls.
 - The Tree of Life notes on a chart without a birth time name the neighbouring sign the Moon may be in.

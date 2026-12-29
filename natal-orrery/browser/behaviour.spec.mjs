@@ -346,6 +346,19 @@ test('the arrow keys, Home and End move inside a ring, the Tab stop goes with th
   await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement.dataset.house), 'Tab leaves the ring').toBe(false);
 });
 
+test('a ring of one mark names no arrow keys, in words read out or on the screen', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); await page.evaluate(() => { window.T.S.profRing = true; window.T.render(); });
+  const mark = page.locator('.wheelwrap .wzoom svg [data-ring^="prof:"]'); await expect(mark).toHaveCount(1);
+  await mark.focus(); await expect(mark).toHaveAccessibleDescription('Press Enter or Space to select'); await expect(page.locator('.ringhint')).toBeHidden();
+  await page.locator('.wheelwrap .wzoom svg [data-house][tabindex="0"]').focus(); await expect(page.locator('.ringhint')).toBeVisible();
+});
+
+test('a card opened from elsewhere takes its ring\'s Tab stop from the mark last focused', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); const stop = page.locator('.wheelwrap .wzoom svg [data-house][tabindex="0"]');
+  await page.locator('.wheelwrap .wzoom svg [data-house="2"]').focus(); await expect(stop).toHaveAttribute('data-house', '2');
+  await page.evaluate(() => { window.T.S.sel = { kind: 'house', n: 5 }; window.T.render(); }); await expect(stop).toHaveAttribute('data-house', '5');
+});
+
 test('the Alfonsine stars are one ring, taken in order round the wheel, and the bright star list goes with the bright stars', async ({ page }) => {
   await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
   const set = alf => page.evaluate(a => { window.T.S.threads.stars = true; window.T.S.alfonsine = a; window.T.render(); }, alf), list = page.locator('details.starlist');

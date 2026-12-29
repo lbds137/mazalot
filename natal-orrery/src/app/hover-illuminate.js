@@ -5,7 +5,7 @@ function hlPair(el) {
 }
 function hlClear() { document.querySelectorAll('.hl-on').forEach(s => s.classList.remove('hl-on')); document.querySelectorAll('.wheelwrap .hl').forEach(e => e.classList.remove('hl')); }
 function hlApply(el) {
-  const svg = document.querySelector('.wheelwrap svg[role="img"]'), pr = hlPair(el); if (!svg || !pr) return;
+  const svg = document.querySelector('.wheelwrap svg[role]'), pr = hlPair(el); if (!svg || !pr) return;
   hlClear();
   const [a, b, type] = pr, keys = new Set();
   [a, b].forEach(x => { if (String(x).includes(':')) keys.add(x); else ['n:', 'o:'].forEach(p => keys.add(p + x)); });

@@ -47,7 +47,7 @@ wxAdd('wxkin', 'The Moon meets herself', () => {
 });
 wxAdd('wxbalb', 'Balbillus', () => {
   if (tu()) return proNeedTime('The years of Balbillus');
-  const tz = tzOf(), full = V5.wxBalb === 'full', first = wxDay() ? 'sun' : 'moon', now = wxNow(), R = XC.balbillus(wxP(), first, full, E.YEAR), at = L => L.find(x => now >= x.from && now < x.to), m = at(R), s = m && at(m.sub), row = (x, on) => tr([`<strong>${wxName(x.g)}</strong>`, `${fdate(wxAt(x.from), tz)}<br><span class="tiny">age ${x.from.toFixed(1)}</span>`, fdate(wxAt(x.to), tz)], on ? 'class="cur"' : '');
+  const tz = tzOf(), full = V5.wxBalb === 'full', first = wxDay() ? 'sun' : 'moon', now = wxNow(), R = XC.balbillus(wxP(), first, full, E.YEAR), at = L => L.find(x => now >= x.from && now < x.to), m = at(R), s = m && at(m.sub), row = (x, on) => tr([`<strong>${wxName(x.g)}</strong>`, `${fdate(wxAt(x.from), tz)}<br><span class="tiny">age ${x.from.toFixed(1)}</span>`, fdate(wxAt(x.to), tz)], on ? NOW_ROW : '');
   let h = `<p class="lead">The seven planets share life by their least years, 129 in all. Balbillus, astrologer to Nero, is said to have shortened each share: the farther a planet stood from its exaltation at birth, the more years it lost.</p>` + v5Chips('wxBalb', [['cut', 'Shortened, after Balbillus'], ['full', 'Full years (129)']], 'Years');
   h += m ? `<p>Now: <strong>${wxName(m.g)}</strong> until ${fdate(wxAt(m.to), tz)}, with <strong>${wxName(s.g)}</strong> until ${fdate(wxAt(s.to), tz)}.</p>` : '<p class="muted">The chosen date is outside the years shown.</p>';
   h += table(['Lord', 'From', 'To'], R.map(x => row(x, x === m))); if (m) h += `<h4>Within ${wxName(m.g)}</h4>` + table(['Lord', 'From', 'To'], m.sub.map(x => row(x, x === s)));

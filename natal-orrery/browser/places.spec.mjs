@@ -89,14 +89,15 @@ test('the pins and recent tools at the head of a list wrap inside it, however lo
   }
 });
 
-test('a press on a tool lights it where it stands: a new one joins the recent tools at the end and the others keep their order, no row moves and the list keeps its scroll', async ({ page }) => {
+// one test for each place: all three in one outran its time limit on a busy machine, and the report showed only the row it had reached
+for (const q of ['chart', 'timing', 'together']) test(`in ${q}, a press on a tool lights it where it stands: a new one joins the recent tools at the end and the others keep their order, no row moves and the list keeps its scroll`, async ({ page }) => {
   test.setTimeout(120000); if (isPhone(page) || page.viewportSize().width < 1000) await page.setViewportSize({ width: 1000, height: 800 });
   await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
   await page.evaluate(() => localStorage.setItem('natal-orrery.recent', JSON.stringify(['synastry#Black Moon', 'positions', 'aspects', 'synastry#Soul, Karaka']))); await page.reload();
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no smooth scroll that runs on into the next press
   const moved = [];
-  for (const q of ['chart', 'timing', 'together']) {
-    await place(page, q); const chips = () => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1); let was = order;
+  {
+    await place(page, q); const chips =() => page.locator('.qlist .pinrow [data-pin]').evaluateAll(l => l.map(e => e.dataset.pin)), order = await chips(); expect(order.length, q).toBeGreaterThan(1); let was = order;
     const kept = async id => { const now = await chips(), old = was.filter(x => now.includes(x)); expect(now, id).toEqual(was.includes(id) ? was : [...old, ...now.filter(x => !was.includes(x))]); expect(was.length - old.length, id).toBeLessThan(2); expect(now.length).toBeLessThan(5); was = now; };
     // the page is not scrolled past the head: its foot pushes the list up, and a longer panel then lets it down again
     const press = async (sel, id) => {
@@ -127,7 +128,7 @@ test('the wheel can be put away: one line stays in its place, in every place and
   if (ti.project.name === 'desktop') expect(await wide()).toBeGreaterThan(w0 * 1.6);
   for (const q of ['timing', 'together', 'library', 'chart']) { await place(page, q); await expect(line, q).toBeVisible(); expect(await faults(page), q).toEqual([]); }
   await page.reload(); await expect(wheel).toHaveCount(0); await place(page, 'library'); await line.click(); await expect(wheel).toBeVisible(); await expect(page.locator('[data-ctltoggle=layer]')).toBeFocused();
-  await place(page, 'chart'); await hide.click(); await page.locator('#findq').fill('draconic'); await page.locator('.findopt', { hasText: 'Draconic' }).first().click(); await expect(page.locator('.wheelwrap svg[role=img]')).toBeVisible();
+  await place(page, 'chart'); await hide.click(); await page.locator('#findq').fill('draconic'); await page.locator('.findopt', { hasText: 'Draconic' }).first().click(); await expect(page.locator('.wheelwrap svg[role=group]')).toBeVisible();
 });
 
 test('every button of a panel that draws on the wheel brings back one that was put away, and text beside no wheel keeps a readable width', async ({ page }) => {
