@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-uIFqbLXeafdudBZj+/YezH2L9H9uM35AiHU97nrFlJs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-A6lPJKvgxjCCKjN2FjWw7rk3X7nECoRwQucb/rhhGpo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -446,7 +446,7 @@ svg .shklit,svg text.shklit{animation:none;fill:var(--gold)!important;font-weigh
 /* the three buttons over the wheel. An open panel can make the column taller than the screen, so then it scrolls with the page */
 .ctlbar .chip{text-align:left} .ctlbar b{font-weight:600; color:var(--gold)} .wheelwrap.ctlon{position:static}
 @media (min-width:981px){ .brand{flex:1 1 340px; min-width:0} } /* a long birth line wraps, so the buttons beside it keep to the same row while there is room for both */
-/* wider than a phone, the whole drawing fits on the first screen; below 420px it would be too small to read. 280px is what stands above it with a flag line and closed panels (278 at 1440 wide). At 1440x900 this leaves 620px, the least at which the mansion rings show names (@container above) */
+/* wider than a phone, the whole drawing fits on the first screen; below 420px it would be too small to read. 280px is what stands above it with a flag line and closed panels (278 at 1440 wide). At 1440x900 this leaves 620px, where the mansion rings show names; sharp screens keep them on a smaller wheel (@container above) */
 @media (min-width:641px){ .wscroll{max-width:max(420px,calc(100vh - 280px)); margin-inline:auto} .c3dwrap{max-width:max(360px,calc(100vh - 380px)); margin-inline:auto} } /* the 3D views have rows of buttons of their own above the drawing */
 @media (max-width:640px){ .ctlbar{gap:6px} .ctlbar .chip{padding-inline:9px} #ctlpanel .lab{font-size:12px} }
 @media (max-width:380px){ .ctlbar .chip{font-size:13px; padding-inline:7px} } /* a 360px phone keeps the Date and Display buttons on one row */
@@ -2088,6 +2088,7 @@ const effTimeText = () => {
   return `${p.hour}:${p.minute}:${p.second} (Δt ${S.rectSec > 0 ? '+' : ''}${S.rectSec}s)`;
 };
 const chartNo = c => { const i = CHARTS.findIndex(x => x.id === c.id); return i < 0 ? 'This chart' : `Chart ${i + 1}`; };
+const atLat = () => S.redact ? '' : ' at this latitude';
 const chartName = (c, or) => S.redact && c ? chartNo(c) : (c && c.name) || or; // every name on screen goes through this
 const chartLabel = c => `${chartName(c, 'Unnamed')} · ${c.date}`;
 const chartLabels = (charts, room) => {
@@ -5668,7 +5669,7 @@ function specialLagnas() {
     out.push({ rise: true, n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
     out.push({ rise: true, n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
     out.push({ rise: true, n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
-  } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day', sense: '' });
+  } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day' + atLat(), sense: '' });
   return out.map(x => Object.assign(x, { sign: x.lon != null ? signOfSid(x.lon) : x.sign }));
 }
 function arudha12(N = NAT) {
@@ -6512,8 +6513,9 @@ function astInit() {
 function astLoadText(text) {
   const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   const o = JSON.parse(s.slice(a, b + 1)), d = astParse(o);
-  try { localStorage.setItem(AST_KEY, JSON.stringify(o)); } catch (e) { }
-  AST_DATA = d; AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
+  let saved = true; try { localStorage.setItem(AST_KEY, JSON.stringify(o)); } catch (e) { saved = false; }
+  AST_DATA = d; if (saved) AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
+  return saved;
 }
 function astLon(k, date) {
   const b = AST_DATA && AST_DATA.bodies[k]; if (!b) return null;
@@ -6624,7 +6626,7 @@ function astPane() {
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.matches || !t.matches('input[data-astfile]')) return;
   const f = t.files && t.files[0]; if (!f) return;
-  f.text().then(txt => { try { astLoadText(txt); S.msg = 'Asteroid file loaded.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
+  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it: load it again after a reload.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
@@ -8520,7 +8522,7 @@ function dxRunRare(k) {
   const yearly = !!DX_YEAR[k], V = yearly ? varshaData() : null;
   return jyMemo('dx-' + k, [V5.karakas, V5.dxUttara, V ? [V.Y, place().lat, place().lng].join() : ''].join(), () => {
     const x = yearly ? { muntha: V.mun } : dxRareX(), P = yearly ? Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(V.C[g].sid)])) : dxP();
-    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day, so the hour of birth has no part of the day to begin from.' };
+    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day' + atLat() + ', so the hour of birth has no part of the day to begin from.' };
     if (k === 'ayu') { const A = ayurdaya(), m = (A.pick || ['amsa'])[0]; x.ayu = { by: { amsa: 'asc', pinda: 'sun', nis: 'moon' }[m], y: Object.fromEntries(A.rows.map(r => [r.g, r[m]]).concat([['asc', m === 'amsa' ? A.lagAmsa : A.lagYrs]])) }; }
     const R = DR.RUN[k](P, x); if (R.why || !R.md.length) return { why: R.why || 'No period of this dasha has any years in this chart.' };
     const YR = R.repeat ? DX_YS : DX_YR, t0 = (yearly ? V.rd : BIRTH.date).getTime(), stop = yearly ? t0 + DX_YR - 6e4 : R.repeat ? t0 + 120 * DX_YS : Infinity, out = []; let t = t0 - (R.gone || 0) * R.md[0].y * YR;
@@ -8553,7 +8555,7 @@ function dxRun(k) {
       }
       return { md: out };
     }
-    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day, so there is no hora lagna to begin from.' };
+    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day' + atLat() + ', so there is no hora lagna to begin from.' };
     const R = DX.SIGN[k](dxP(), x); if (!R) return { why: 'No planet qualifies as Brahma in this chart, so this dasha has nowhere to begin.' };
     let t = t0 - (R.gone ? R.gone * R.md[0].y * DX_YR : 0);
     R.md.forEach(q => { const len = q.y * DX_YR, st = t; out.push({ sign: q.s, y: q.y, cyc: q.cyc || 0, start: new Date(t), end: new Date(t + len), sub: R.sub(q.s).map((s, j) => ({ sign: s, start: new Date(st + j * len / 12), end: new Date(st + (j + 1) * len / 12) })) }); t += len; });
@@ -9719,7 +9721,7 @@ function pointsPane() {
   if (tu()) h += v5Need('Gulika, Mandi and the others that divide the day need the birth time.');
   else {
     const v = varnadaSign(), p = pranapada();
-    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', riseLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
+    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day' + atLat() + '.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', riseLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
   }
   const k7 = charaKarakas(7), k8 = charaKarakas(8);
   h += `<h4>Chara karakas, seven and eight</h4>${v5Chips('karakas', [['7', 'Seven'], ['8', 'Eight, with Rahu']], 'The whole page uses')}<p class="small">The grahas ranked by how far each has gone through its sign. The eight-karaka list adds Rahu, counted from the end of the sign because he moves backwards, and gives the father a karaka of his own.</p>` + table(['Karaka', 'Carries', 'With seven', 'With eight'], k8.map(x => { const y = k7.find(q => q.k[0] === x.k[0]); return tr([`<strong>${x.k[0]}</strong>`, `<span class="tiny">${x.k[1]}</span>`, y ? `${esc(nm(y.id))}${lensTag(y.id)} <span class="tiny mono">${y.deg.toFixed(1)}°</span>` : '<span class="muted">with the mother</span>', `${esc(nm(x.id))}${lensTag(x.id)} <span class="tiny mono">${x.deg.toFixed(1)}°</span>`], y && y.id !== x.id ? 'class="cur"' : ''); })) + '<p class="tiny">Highlighted: the two lists give a different graha. The choice above sets the soul planet, and with it the karakamsha, the ishta seat, the release markers and the synastry locks.</p>';

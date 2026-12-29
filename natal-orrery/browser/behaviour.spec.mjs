@@ -1138,6 +1138,16 @@ test('the asteroid file is loaded with its button, and kept for the next visit',
   await page.reload(); await open(); await expect(page.locator('.pane table').first()).toContainText('Chiron');
 });
 
+test('an asteroid file the browser cannot save is loaded, and the page says it was not saved', async ({ page }) => {
+  await page.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.includes('ast')) throw new Error('full'); return set.call(this, k, v); }; });
+  await openChart(page);
+  await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:ast"]').click();
+  await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS);
+  await expect(page.locator('body')).toContainText('this browser could not save it');
+  await expect(page.locator('.pane')).toContainText('1181 Lilith');
+  await expect(page.locator('[data-astforget]')).toHaveCount(0);
+});
+
 test('the model list is asked for on a click, never by drawing the Reading panel', async ({ page }) => {
   const asked = [];
   await page.addInitScript(() => { localStorage.setItem('natal-orrery.aiprov', '"groq"'); localStorage.setItem('natal-orrery.aikey_groq', '"made-up-key"'); });

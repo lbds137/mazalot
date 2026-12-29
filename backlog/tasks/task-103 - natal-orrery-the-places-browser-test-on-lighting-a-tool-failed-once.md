@@ -4,7 +4,8 @@ title: 'natal-orrery: the places browser test on lighting a tool failed once'
 status: To Do
 assignee: []
 created_date: '2026-12-29T01:46:54Z'
-labels: []
+labels:
+  - natal-orrery
 dependencies: []
 priority: low
 ordinal: 103000

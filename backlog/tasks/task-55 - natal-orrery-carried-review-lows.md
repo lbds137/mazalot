@@ -23,9 +23,7 @@ Open review-lows card for natal-orrery. New review lows for this area land here 
 From PR #178, for the next PR that touches these files:
 - `spreadLine` in `natal-orrery/src/jyotish/your-layer.js`: say in its comment that it assumes the names fit between `lo` and `hi` (true up to 22 names; the Gandanta lines have about 15 points at most).
 
-Two items depend on how the wheel is laid out, so they wait for the layout decision (design review, 2026-12-27):
-- Wheel tab stops: each glyph on the SVG wheel is its own Tab stop (merged clusters count as one, pinned by "each glyph on the wheel is one Tab stop" in `natal-orrery/browser/behaviour.spec.mjs`). Consider one Tab stop for the wheel, with the arrow keys moving inside it.
-- Star-name click targets (`starLabels` and `starsRing` in `03-wheel-diamond-3d.js`): measured with the example chart, most round targets are 16 px wide at 1440 px and 8 px at 390 px, and the nearest two names (Spica, Arcturus) are 12 and 6 px apart. 24 px targets do not fit without moving the names, so more padding alone does not solve it.
+The wheel tab stops and the star-name click targets are on TASK-107.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -149,7 +147,9 @@ WAITS for the next PR that edits the file (trigger):
 
 NOT CHECKED against the code (verify when the file is next touched): the #235 panel wording list, the other #238 World items (Zi Wei direction, Wood 3, repeats, decan names, Chinese names on a phone, subnav wrap, list order), the #237 test and month-precision lines, the other #229 sub-items, #233 (3), #210 (a), #211 (6), #213 script note and spacing, #219 (2).
 
-RULED OUT: #185 optional syncDateUi() helper (optional, no defect). #235 reading.js RULER comparison (no RULER in reading.js any more: the table is in app/01-state-and-chart.js:196, which the core tables are not compared with; not doing, one constant table).
+RULED OUT: #185 optional syncDateUi() helper (optional, no defect).
 
-Correction: the #235 reading.js RULER comparison is not ruled out; it WAITS for the next change to the core tables or reading.js.
+WAITS: #235 the RULER table in panels/reading.js is not compared with the core tables (next change to either); #233 (2) the .formcard .row rule is broad; TASK-101 same-named partners read the same in the header list.
+
+SHIPPED after the ledger: #218 (2), the #240 latitude sentences, the #241 comment and the #178 comment. The rest of FIX NEXT is still open.
 <!-- SECTION:NOTES:END -->

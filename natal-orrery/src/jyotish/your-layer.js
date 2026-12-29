@@ -20,7 +20,7 @@ function ganaPane() {
 const KNOTS = [0, 120, 240];
 const knotOff = sid => { let best = null; KNOTS.forEach((j, i) => { const off = ((E.norm(sid) - j + 540) % 360) - 180; if (Math.abs(off) <= 10 / 3 && (!best || Math.abs(off) < Math.abs(best.off))) best = { i, off }; }); return best; };
 const knotDepth = off => Math.abs(off) <= 0.8 ? 'core of the knot' : Math.abs(off) <= 5 / 3 ? 'deep in the knot' : 'at the knot\'s edge';
-// Where the names of dots at xs go on a line from lo to hi: at least gap apart, in the order of the dots, each crowd centred on its own dots.
+// Where the names of dots at xs go on a line from lo to hi: at least gap apart, in the order of the dots, each crowd centred on its own dots. It assumes the names fit between lo and hi (up to 22 names).
 function spreadLine(xs, gap, lo, hi) {
   const order = xs.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), runs = [], out = [];
   order.forEach(([x], k) => { runs.push({ at: x - k * gap, n: 1 }); while (runs.length > 1 && runs.at(-2).at > runs.at(-1).at) { const b = runs.pop(), a = runs.at(-1); a.at = (a.at * a.n + b.at * b.n) / (a.n + b.n); a.n += b.n; } });

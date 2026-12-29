@@ -7,7 +7,8 @@ status: Done
 assignee: []
 created_date: '2026-12-29T04:32:13Z'
 updated_date: '2026-12-29T05:04:14Z'
-labels: []
+labels:
+  - natal-orrery
 dependencies: []
 priority: medium
 ordinal: 105000

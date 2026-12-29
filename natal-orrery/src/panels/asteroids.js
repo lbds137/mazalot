@@ -36,8 +36,9 @@ function astInit() {
 function astLoadText(text) {
   const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   const o = JSON.parse(s.slice(a, b + 1)), d = astParse(o);
-  try { localStorage.setItem(AST_KEY, JSON.stringify(o)); } catch (e) { }
-  AST_DATA = d; AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
+  let saved = true; try { localStorage.setItem(AST_KEY, JSON.stringify(o)); } catch (e) { saved = false; }
+  AST_DATA = d; if (saved) AST_SRC = 'stored'; AST_ERR = ''; AST_CACHE = {}; AST_ORB = {};
+  return saved;
 }
 // apparent geocentric tropical longitude and daily speed, by 4-point Lagrange interpolation
 function astLon(k, date) {
@@ -152,7 +153,7 @@ function astPane() {
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.matches || !t.matches('input[data-astfile]')) return;
   const f = t.files && t.files[0]; if (!f) return;
-  f.text().then(txt => { try { astLoadText(txt); S.msg = 'Asteroid file loaded.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
+  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it: load it again after a reload.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;

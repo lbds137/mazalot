@@ -4,6 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Fixed: an asteroid file the browser cannot save now says so when it is loaded.
 - The partner is picked in one place, at the top of the panels in Together. Elsewhere the wheel names the partner and Change partner leads there; Composite and Davison stay on the wheel when Together is opened.
 - Show on wheel on the rows of the dasha and time lord tables, the sade sati and other Saturn periods, the flag entries and the progressed Moon: it puts that date into the date control. A period already running at birth has no button, and a page in Public mode has none in these tables.
 - Fixed: the menu offers no Settings while the birth form is open, and only the flag line under the wheel is cut to one line.

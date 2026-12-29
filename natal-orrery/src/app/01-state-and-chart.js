@@ -241,6 +241,8 @@ const effTimeText = () => {
 };
 // Public mode shows no chart's name: a chart reads "Chart n" by its place in the saved list, so it reads the same in every view.
 const chartNo = c => { const i = CHARTS.findIndex(x => x.id === c.id); return i < 0 ? 'This chart' : `Chart ${i + 1}`; };
+// Where the Sun did not rise, the latitude is why; public mode leaves it out, as it narrows down the birthplace.
+const atLat = () => S.redact ? '' : ' at this latitude';
 const chartName = (c, or) => S.redact && c ? chartNo(c) : (c && c.name) || or; // every name on screen goes through this
 const chartLabel = c => `${chartName(c, 'Unnamed')} · ${c.date}`;
 // Names for a list of charts, each cut to `room` characters so that the date after it shows. Charts that would read the same
