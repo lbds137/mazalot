@@ -54,11 +54,11 @@ const outPeriod = () => {
     const md = currentDasha(S.date).md; if (!md) return null;
     const id = { Rahu: 'node_true', Ketu: 'snode_true' }[md.lord] || md.lord.toLowerCase(), lords = tu() ? outDay().map(d => (E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => S.date >= m.start && S.date < m.end) || {}).lord) : [];
     if (lords.some(l => l !== md.lord)) return null; // without a birth time, another hour of the day would name another planet
-    return { head: `${md.lord} mahadasha${tu() ? '' : `, until ${fdate(md.end)}`}`, says: `The Vimshottari count divides a life among nine rulers, and this one sets the theme of these years: ${PL(id)[0]}.`, go: [['data-tab', 'timing'], ['data-tgroup', 'periods']] };
+    return { head: `${md.lord} mahadasha (main period)${tu() ? '' : `, until ${fdate(md.end)}`}`, says: `The Vimshottari count divides a life among nine rulers, and this one sets the theme of these years: ${PL(id)[0]}.`, go: [['data-tab', 'timing'], ['data-tgroup', 'periods']] };
   }
   if (!sysOn('west', 'adv') || tu()) return null;
   const md = currentFirdar(S.date).md; if (!md) return null; const lord = String(md.lord), id = /north|rahu/i.test(lord) ? 'node_true' : /south|ketu/i.test(lord) ? 'snode_true' : lord.toLowerCase();
-  return { head: `Firdar of ${lord}, until ${fdate(md.end)}`, says: `The Persian firdaria divide a life among the planets, and this one sets the theme of these years: ${PL(id)[0]}.`, go: [['data-tab', 'timing'], ['data-tgroup', 'wperiods']] };
+  return { head: `Firdar of ${lord} (main period), until ${fdate(md.end)}`, says: `The Persian firdaria divide a life among the planets, and this one sets the theme of these years: ${PL(id)[0]}.`, go: [['data-tab', 'timing'], ['data-tgroup', 'wperiods']] };
 };
 const OUT_RULES = [
   { k: 'angle', label: 'On an angle', to: 'Positions', find: outAngle, go: [['data-tab', 'positions']] },
