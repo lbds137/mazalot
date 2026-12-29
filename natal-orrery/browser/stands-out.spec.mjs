@@ -84,3 +84,18 @@ test('with only Vedic on, the box keeps to the seven planets, names no aspect an
   await page.locator('[data-outgo=dignity]').click();
   await expect(page.locator('.tabs [data-tab=positions]')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('.pane')).toContainText('Sidereal positions'); await expect(page.locator('.pane')).not.toContainText('Tropical positions');
 });
+
+test('each line opens the table in its own zodiac, whatever was open before', async ({ page }) => {
+  await openChart(page); await open(page);
+  await page.locator('[data-sysopen]').first().click(); await page.locator('[data-sys="west:off"]').first().click(); await open(page);
+  await expect(page.locator('.outlist')).toContainText('(sidereal signs)'); await expect(page.locator('.outlist')).toContainText('(main period)');
+  await page.locator('[data-outgo=dignity]').click(); await expect(page.locator('.pane')).toContainText('Sidereal positions');
+  await open(page); const adv = page.locator('[data-sys="west:adv"]').first(); if (!await adv.isVisible()) await page.locator('[data-sysopen]').first().click(); await adv.click(); await open(page);
+  await page.locator('[data-outgo=gathered]').click(); await expect(page.locator('.pane')).toContainText('Tropical positions');
+});
+
+test('an untimed day runs from midnight to midnight, also when the clocks change', async ({ page }) => {
+  await openInside(page);
+  const hours = await page.evaluate(() => ['2024-11-03', '2024-03-10', '2024-06-10'].map(date => { const T = window.T; T.loadChart({ id: date, name: 'Made-up', date, time: null, tz: 'America/New_York', lat: 40, lng: -74 }); const [a, b] = T.outDay(); return (b - a) / 36e5; }));
+  expect(hours).toEqual([25, 23, 24]);
+});
