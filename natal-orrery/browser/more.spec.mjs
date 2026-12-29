@@ -70,6 +70,8 @@ test('what a table says by colour or weight it also says by shape and markup', a
   await page.evaluate(() => { T.pinOpen('western:wxdates'); T.render(); });
   expect(await page.locator('.pane .jyguess h4.jyh').count(), 'the headings inside a Method note are headings').toBeGreaterThan(0);
   await expect(page.locator('.pane .jyguess [role=note]').first()).not.toContainText('undefined');
+  await page.evaluate(() => { T.V5.yAll = true; T.pinOpen('jyotish:yogas'); T.render(); });
+  expect(await page.locator('.pane th[scope=rowgroup]').count(), 'each group of yogas has a heading of its own').toBeGreaterThan(1);
 });
 
 test('a portrait is the first time after birth that the Sun reaches the point, for every point and birth', async ({ page }) => {
