@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-28T23:22:47Z'
+updated_date: '2026-12-29T00:04:44Z'
 labels:
   - review-lows
   - natal-orrery
@@ -116,4 +116,6 @@ From TASK-101: importText and chartIn still take asPartner, but nothing in the a
 Low notes from the review of PR #233, open: (1) a truncated flag line on a computer has no title with the full words; (2) .formcard .row{display:contents} is broad; (3) the newer phone rules could join the existing 640px block in app.css. The other two shipped with TASK-70.
 
 From the #235 reviews (six Western panels), all low or nice to have. Portrait of a point without a birth time still gives aspects to the birth Moon to the minute. No test for the horizon wording, the missing wheel button on From the Sun, or the portrait's not-found message. reading.js RULER is not compared with the core tables. Local space: the quarter-degree sentence is loose near the equator, and '10° below it' can have nothing to refer to. After death: show 'None of this says when anyone dies' in the lead, not only in the fold. Without a birth time, show the caveats of Degree by degree and Portrait above the table. From the Sun: 'Angles within 3°' means aspects; rename heading and column. Degree by degree: say what 'on Mercury' means; a Sabian number is no use without the symbol. Portrait: the Sun-Moon conjunction row is true by construction. Lords of the light: say which houses are strong. Panel titles differ from the menu names (From the Sun, Lords of the light). Phone: shorten wrapping cells.
+
+Done in #236: After death's line in the lead, the 'Aspects within 3°' heading, and the warnings without a birth time above Degree by degree and Portrait. From #236's review, both low: no test presses Show on wheel in Kalachakra, More dashas, Mudda, Sudarsana, Saturn, flags, progressed Moon, bounds or decennials; one shared predicate for 'picker over the wheel' between relWho() and synastryPane.
 <!-- SECTION:NOTES:END -->
