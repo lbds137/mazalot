@@ -76,3 +76,11 @@ test('without a birth time the closest aspect shows only when one pair holds it 
   for (const g of got) if (g.head) { expect(g.head).not.toContain('exact'); expect(g.pairs, g.head).toHaveLength(1); for (const n of g.pairs[0].split(' ')) expect(g.head).toContain(n); }
   expect(new Set(got.map(g => !!g.head)).size, 'some days have a sure pair and some do not').toBe(2);
 });
+
+test('with only Vedic on, the box keeps to the seven planets, names no aspect and opens sidereal positions', async ({ page }) => {
+  await openChart(page); await open(page);
+  await page.locator('[data-sysopen]').first().click(); await page.locator('[data-sys="west:off"]').first().click(); await open(page);
+  expect(await kinds(page)).not.toContain('aspect'); await expect(page.locator('.outlist')).not.toContainText(/Uranus|Neptune|Pluto/);
+  await page.locator('[data-outgo=dignity]').click();
+  await expect(page.locator('.tabs [data-tab=positions]')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('.pane')).toContainText('Sidereal positions'); await expect(page.locator('.pane')).not.toContainText('Tropical positions');
+});

@@ -13,9 +13,10 @@ function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and 
   if (!(id in EXALT)) return ''; if (EXALT[id] === sign && RULER[sign] === id) return 'own'; // Mercury in Virgo is both, and one word is enough
   if (EXALT[id] === sign) return 'exalted'; if (RULER[sign] === id) return 'own'; if ((EXALT[id] + 6) % 12 === sign) return 'fall'; return !vedic && RULER[(sign + 6) % 12] === id ? 'detriment' : '';
 }
-const outAngle = () => {
+const outIds = f => (f === 'sid' ? OUT_TEN.filter(id => GRAHA.includes(id)) : OUT_TEN); // with only Vedic on, the seven planets Jyotish counts
+const outAngle = f => {
   if (tu()) return null;
-  const near = OUT_TEN.flatMap(id => OUT_ANGLES.map(([a, add, name, says]) => ({ id, name, says, orb: E.sep(NAT[id].trop, E.norm(NAT[a].trop + add)) }))).filter(x => x.orb <= 1).sort((a, b) => a.orb - b.orb);
+  const near = outIds(f).flatMap(id => OUT_ANGLES.map(([a, add, name, says]) => ({ id, name, says, orb: E.sep(NAT[id].trop, E.norm(NAT[a].trop + add)) }))).filter(x => x.orb <= 1).sort((a, b) => a.orb - b.orb);
   if (!near.length) return null; const x = near[0], more = near.slice(1);
   return { head: `${nm(x.id)} on the ${x.name}, ${orbFmt(x.orb)} away`, says: `A planet this close to an angle is read as strong and easy to see. Here ${PL(x.id)[0]} meets ${x.says}.${more.length ? ` Also within 1°: ${andList(more.map(y => `${nm(y.id)} on the ${y.name}`))}.` : ''}` };
 };
@@ -31,7 +32,8 @@ function outAllDay(a) {
   }
   return true;
 }
-const outAspect = () => {
+const outAspect = f => {
+  if (f === 'sid') return null; // a degree-orb aspect is Western technique
   const a = NATAL_ASPECTS.find(x => OUT_ASP.includes(x.type) && OUT_TEN.includes(x.p1) && OUT_TEN.includes(x.p2) && outPair(x.p1, x.p2));
   if (!a || (tu() && !outAllDay(a))) return null;
   return { head: `${nm(a.p1)} ${ASPN[a.type]} ${nm(a.p2)}${tu() ? '' : `, ${orbFmt(a.orbVal)} from exact`}`, says: `The closer an aspect is to exact, the more plainly it is read. ${cap(PL(a.p1)[1])} and ${PL(a.p2)[1]} ${aspSays(a.type)}.` };
@@ -43,7 +45,7 @@ const outDignities = f => {
   return has.length ? { head: has.map(k => `${andList(by[k])}, ${word(k)}`).join('; '), says: has.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
 };
 const outGathered = f => {
-  const by = {}; OUT_TEN.filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]); (by[s] = by[s] || []).push(id); });
+  const by = {}; outIds(f).filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]); (by[s] = by[s] || []).push(id); });
   const L = Object.entries(by).filter(([, ids]) => ids.length > 2 && ids.some(id => OUT_QUICK.includes(id))).sort((a, b) => b[1].length - a[1].length || a[0] - b[0]);
   return L.length ? { head: L.map(([s, ids]) => `${andList(ids.map(nm))} in ${SIGNS[s]}`).join('; '), says: `Planets gathered in one sign give that sign more weight in the chart. ${L.map(([s]) => `${SIGNS[s]} works ${(MN().sign || [])[s] || ''}.`).join(' ')}` } : null;
 };
@@ -65,10 +67,10 @@ const OUT_RULES = [
   { k: 'gathered', label: 'Gathered in one sign', to: 'Positions', find: outGathered, go: [['data-tab', 'positions']] },
   { k: 'period', label: 'Running now', to: 'Timing', find: outPeriod, go: [['data-tab', 'timing'], ['data-tgroup', 'periods']] }
 ];
-const standsOut = (f = outFrame()) => OUT_RULES.map(r => { const x = r.find(f); return x && { ...r, ...x, ...(r.k === 'dignity' && f === 'sid' ? { to: 'Positions', go: [['data-tab', 'positions']] } : {}) }; }).filter(Boolean);
+const standsOut = (f = outFrame()) => OUT_RULES.map(r => { const x = r.find(f); if (!x) return x; const to = r.k === 'dignity' && f === 'sid' ? { to: 'Positions', go: [['data-tab', 'positions']] } : {}; return { ...r, ...x, ...to, sid: f === 'sid' && (to.to || r.to) === 'Positions' }; }).filter(Boolean);
 function standsOutBox() {
-  const f = outFrame(), L = standsOut(f), sid = f === 'sid', moved = tu() ? OUT_TEN.filter(id => !outSignSure(id, f)).map(nm) : [];
-  const rule = ['a planet within 1° of an angle, which needs a birth time', 'the closest of the five major aspects between two planets, leaving out those among Uranus, Neptune and Pluto, which everyone born in the same years has', sid ? 'a planet in its own sign, exalted or debilitated' : 'a planet in its own sign, exalted, in detriment or in fall', 'three or more planets in one sign, one of them Mars or quicker', 'the long period running on the date of the wheel: Vimshottari with Vedic on, otherwise the firdaria with Western at Advanced'];
-  return box('What stands out', `<p class="lead">A place to start: up to five things about this chart, picked by fixed rules. <span class="interptag">this tool's selection</span></p>${tu() ? `<p class="note" role="note">Without a birth time there are no angles, the closest aspect shows only if one pair stays closest all day (the Moon left out), with no distance,${moved.length ? `${andList(moved)} changed sign that day and ${moved.length > 1 ? 'are' : 'is'} left out of the signs, ` : ''}and the period shows only if every hour of the day gives the same one, with no end date.</p>` : ''}<ul class="sumlist outlist">${L.map(x => `<li class="sumline" data-outrule="${x.k}"><span class="sumpanel">${esc(x.label)}</span><strong>${esc(x.head)}</strong><br>${esc(x.says)} <button type="button" class="linkbtn" data-outgo="${x.k}" aria-label="${esc(`${x.label}: open ${x.to}`)}">Open ${esc(x.to)}</button></li>`).join('') || '<li class="empty">None of the rules finds anything in this chart. That says nothing against it.</li>'}</ul><details class="outrules"><summary>The rules</summary><ul class="clean">${rule.map(t => `<li>${cap(t)}.</li>`).join('')}</ul><p class="tiny muted">The choice of rules is this page's own, and other astrologers would choose others. Their order is fixed: it does not say which matters most. Signs are ${sid ? 'sidereal, because Western is off' : 'tropical'}.</p></details>`, 'outbox');
+  const f = outFrame(), L = standsOut(f), sid = f === 'sid', moved = tu() ? outIds(f).filter(id => !outSignSure(id, f)).map(nm) : [];
+  const rule = [sid ? 'one of the seven visible planets within 1° of an angle, which needs a birth time' : 'a planet within 1° of an angle, which needs a birth time', sid ? 'no closest aspect while only Vedic is on: Jyotish does not read aspects by degrees from exact' : 'the closest of the five major aspects between two planets, leaving out those among Uranus, Neptune and Pluto, which everyone born in the same years has', sid ? 'a planet in its own sign, exalted or debilitated' : 'a planet in its own sign, exalted, in detriment or in fall', sid ? 'three or more of the seven visible planets in one sign, one of them Mars or quicker' : 'three or more planets in one sign, one of them Mars or quicker', 'the long period running on the date of the wheel: Vimshottari with Vedic on, otherwise the firdaria with Western at Advanced'];
+  return box('What stands out', `<p class="lead">A place to start: up to five things about this chart, picked by fixed rules. <span class="interptag">this tool's selection</span></p>${tu() ? `<p class="note" role="note">Without a birth time there are no angles, ${sid ? '' : 'the closest aspect shows only if one pair stays closest all day (the Moon left out), with no distance, '}${moved.length ? `${andList(moved)} changed sign that day and ${moved.length > 1 ? 'are' : 'is'} left out of the signs, ` : ''}and the period shows only if every hour of the day gives the same one, with no end date.</p>` : ''}<ul class="sumlist outlist">${L.map(x => `<li class="sumline" data-outrule="${x.k}"><span class="sumpanel">${esc(x.label)}</span><strong>${esc(x.head)}</strong><br>${esc(x.says)} <button type="button" class="linkbtn" data-outgo="${x.k}" aria-label="${esc(`${x.label}: open ${x.to}`)}">Open ${esc(x.to)}</button></li>`).join('') || '<li class="empty">None of the rules finds anything in this chart. That says nothing against it.</li>'}</ul><details class="outrules"><summary>The rules</summary><ul class="clean">${rule.map(t => `<li>${cap(t)}.</li>`).join('')}</ul><p class="tiny muted">The choice of rules is this page's own, and other astrologers would choose others. Their order is fixed: it does not say which matters most. Signs are ${sid ? 'sidereal, because Western is off' : 'tropical'}.</p></details>`, 'outbox');
 }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-outgo]'), x = b && standsOut().find(r => r.k === b.dataset.outgo); if (x) findGo({ go: x.go }); });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-outgo]'), x = b && standsOut().find(r => r.k === b.dataset.outgo); if (!x) return; if (x.sid) { S.layer = 'sidereal'; S.sel = null; } findGo({ go: x.go }); }); // the Positions table has to be the sidereal one
