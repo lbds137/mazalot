@@ -617,3 +617,10 @@ test('no label is cut at the side of the tridents and the Tripataki diagram, on 
     return [n > 500, ...cut];
   })).toEqual([true]);
 });
+
+test('without a birth time the overview names nothing as running now', async ({ page }) => {
+  await openInside(page);
+  await page.evaluate(() => { const T = window.T; T.loadChart({ id: 'u', name: 'Made-up', date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }); T.S.tab = 'summary'; T.render(); });
+  await expect(page.locator('.pane')).toContainText('Which astrology do you use?');
+  await expect(page.locator('.pane')).not.toContainText(/Running now|antardasha|house profection/);
+});

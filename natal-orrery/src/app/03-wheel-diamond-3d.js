@@ -278,7 +278,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'alf') {
     const st = ALF_NOW[sel.i]; if (!st) return '';
     const con = ALF_CONST_NOW[st.c];
-    const near = timedPts.filter(p => E.sep(st.lon, p.trop) <= 5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1]);
+    const near = pts.filter(p => E.sep(st.lon, p.trop) <= 5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1]);
     const tight = near.filter(x => x[1] <= 1.5);
     const active = alfLayerHits(L).find(h => h.st.idx === st.idx);
     const bInf = st.bh ? (STAR_INFO[st.n] || null) : null;
@@ -299,9 +299,9 @@ function ringCard(sel, L) {
   if (sel.kind === 'const') {
     const con = ALF_CONST_NOW[sel.i]; if (!con) return '';
     const stars = ALF_NOW.filter(st => st.c === con.idx).sort((a, b) => a.lon - b.lon);
-    const inLon = timedPts.filter(p => inSpan(p.trop, con.s0, con.s1)).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
+    const inLon = pts.filter(p => inSpan(p.trop, con.s0, con.s1)).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
     const hitMap = comp
-      ? new Map(stars.map(st => [st.idx, timedPts.filter(p => E.sep(st.lon, p.trop) <= 1.5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1])]).filter(([, h]) => h.length))
+      ? new Map(stars.map(st => [st.idx, pts.filter(p => E.sep(st.lon, p.trop) <= 1.5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1])]).filter(([, h]) => h.length))
       : new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
     const rows = [
       ['Alfonsine title', esc(con.a)],

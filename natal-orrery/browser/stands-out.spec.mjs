@@ -101,3 +101,18 @@ test('an untimed day runs from midnight to midnight, also when the clocks change
   const hours = await page.evaluate(() => ['2024-11-03', '2024-03-10', '2024-06-10'].map(date => { const T = window.T; T.loadChart({ id: date, name: 'Made-up', date, time: null, tz: 'America/New_York', lat: 40, lng: -74 }); const [a, b] = T.outDay(); return (b - a) / 36e5; }));
   expect(hours).toEqual([25, 23, 24]);
 });
+
+test('without a birth time the closest aspect is within its orb all day', async ({ page }) => {
+  const orbs = { lum: 0 }; for (const n of ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition']) orbs[n] = { on: true, orb: 0.5 };
+  await page.addInitScript(o => localStorage.setItem('natal-orrery.orbs', o), JSON.stringify(orbs));
+  await openInside(page);
+  const got = await page.evaluate(() => { const T = window.T, out = [], sep = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    for (let n = 0; n < 336; n++) { const m = Math.floor(n / 28), d = n % 28 + 1; T.loadChart({ id: 'o' + n, name: 'Made-up', date: `1991-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, time: null, tz: 'UTC', lat: 0, lng: 0 });
+      const x = T.standsOut('trop').find(r => r.k === 'aspect'); if (!x) continue;
+      const pair = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].filter(p => new RegExp('\\b' + p + '\\b').test(x.head)); let worst = 0;
+      for (let h = 0; h <= 24; h++) { const [a, b] = pair.map(p => T.lonAt(p, new Date(Date.UTC(1991, m, d, h)))); worst = Math.max(worst, Math.min(...[0, 60, 90, 120, 180].map(g => Math.abs(sep(a, b) - g)))); }
+      out.push({ head: x.head, pair: pair.length, worst }); }
+    return out; });
+  expect(got.length, 'some days still have one').toBeGreaterThan(0);
+  for (const g of got) { expect(g.pair, g.head).toBe(2); expect(g.worst, g.head).toBeLessThanOrEqual(0.5); }
+});

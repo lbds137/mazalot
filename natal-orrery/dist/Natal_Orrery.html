@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-LRkQ9wRDlIuc74T48xG6PsUCaZKbBawWDhBKKLQEJ7w='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-8pQDoEQ4VgrMEJJT+EapND9/mmc14B56Uxm+5gN+Ihc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -3025,7 +3025,7 @@ function ringCard(sel, L) {
   if (sel.kind === 'alf') {
     const st = ALF_NOW[sel.i]; if (!st) return '';
     const con = ALF_CONST_NOW[st.c];
-    const near = timedPts.filter(p => E.sep(st.lon, p.trop) <= 5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1]);
+    const near = pts.filter(p => E.sep(st.lon, p.trop) <= 5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1]);
     const tight = near.filter(x => x[1] <= 1.5);
     const active = alfLayerHits(L).find(h => h.st.idx === st.idx);
     const bInf = st.bh ? (STAR_INFO[st.n] || null) : null;
@@ -3046,9 +3046,9 @@ function ringCard(sel, L) {
   if (sel.kind === 'const') {
     const con = ALF_CONST_NOW[sel.i]; if (!con) return '';
     const stars = ALF_NOW.filter(st => st.c === con.idx).sort((a, b) => a.lon - b.lon);
-    const inLon = timedPts.filter(p => inSpan(p.trop, con.s0, con.s1)).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
+    const inLon = pts.filter(p => inSpan(p.trop, con.s0, con.s1)).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
     const hitMap = comp
-      ? new Map(stars.map(st => [st.idx, timedPts.filter(p => E.sep(st.lon, p.trop) <= 1.5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1])]).filter(([, h]) => h.length))
+      ? new Map(stars.map(st => [st.idx, pts.filter(p => E.sep(st.lon, p.trop) <= 1.5).map(p => [p.id, E.sep(st.lon, p.trop)]).sort((a, b) => a[1] - b[1])]).filter(([, h]) => h.length))
       : new Map(ALF_HITS.map(h => [h.st.idx, h.hits]));
     const rows = [
       ['Alfonsine title', esc(con.a)],
@@ -5214,7 +5214,7 @@ function timingExtras(L) {
     h += box('The period', md ? `<p>Vimshottari: <strong>${md.lord}–${ad.lord}</strong>, until ${fdate(ad.end)}. The chapter is set by ${PL(lordId(md.lord))[0]}; the sub-period is coloured by ${PL(lordId(ad.lord))[1]}.</p>` : '');
     const GOOD = { sun: [3, 6, 10, 11], moon: [1, 3, 6, 7, 10, 11], mars: [3, 6, 11], mercury: [2, 4, 6, 8, 10, 11], jupiter: [2, 5, 7, 9, 11], venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], saturn: [3, 6, 11], node_true: [3, 6, 11], snode_true: [3, 6, 11] };
     const moonS = Math.floor(NAT.moon.sid / 30), lagS = Math.floor(SID_ASC / 30);
-    const rows = L.outer.filter(p => GOOD[p.id]).map(p => { const s = Math.floor(E.norm(p.sid) / 30), fm = (s - moonS + 12) % 12 + 1, fl = (s - lagS + 12) % 12 + 1, good = GOOD[p.id].includes(fm); return tr([`${glyphHTML(p.id)} ${esc(nm(p.id))}`, SIGNS[s], ORD(fm), ORD(fl), `<span class="pill ${good ? 's' : 'm'}">${good ? 'supportive' : 'testing'}</span>`]); });
+    const rows = L.outer.filter(p => GOOD[p.id]).map(p => { const s = Math.floor(E.norm(p.sid) / 30), fm = (s - moonS + 12) % 12 + 1, fl = (s - lagS + 12) % 12 + 1, good = GOOD[p.id].includes(fm); return tr([`${glyphHTML(p.id)} ${esc(nm(p.id))}`, SIGNS[s], ORD(fm), ORD(fl),`<span class="pill ${good ? 's' : 'm'}">${good ? 'supportive' : 'testing'}</span>`]); });
     const satS = Math.floor(E.norm(L.outer.find(p => p.id === 'saturn').sid) / 30), sade = [(moonS + 11) % 12, moonS, (moonS + 1) % 12].indexOf(satS);
     h += box('From the Moon (Vedic gochara)', `<p class="small">Transits counted in sidereal signs from the natal Moon in ${SIGNS[moonS]}, the classical way to read the season, with the house from the ${SIGNS[lagS]} lagna beside it.</p>${table(['Planet', 'Sidereal sign', 'From Moon', 'From lagna', ''], rows)}<p class="small">${sade >= 0 ? `Saturn is in the ${['rising', 'peak', 'setting'][sade]} phase of sade sati, his 7½-year passage over the Moon.` : 'Saturn is outside sade sati, his 7½-year passage over the Moon.'}</p>`);
     const shared = []; L.outer.filter(p => ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node_true', 'lilith_mean'].includes(p.id)).forEach(p => { const k = E.nak(p.sid).name; BASE.filter(id => NAT[id] && E.nak(NAT[id].sid).name === k).forEach(id => shared.push(`Transiting ${nm(p.id)} is in ${k}, natal ${nm(id)}\'s star: ${PL(p.id)[1]} walks through the ground of ${PL(id)[1]}.`)); });
