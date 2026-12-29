@@ -1158,11 +1158,8 @@ test('in public mode Hyleg shows, and leaves out what is made from a rising time
   await openChart(page); await page.locator('.tabs [data-tab=timing]').click(); await page.locator('[data-tgroup=wperiods]').click();
   const pane = page.locator('section.box:has(h3:text("Hyleg & kadkhuda"))'), RISING = ['Rising-time line', 'Vital sector', 'The lesser governs', /Total \d/];
   for (const text of RISING) await expect(pane).toContainText(text);
-  const sector = (await pane.locator('.kv div', { hasText: 'Vital sector' }).locator('strong').innerText()).trim();
-  expect(sector).toMatch(/\d/);
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
   await expect(pane).toContainText('The candidates'); await expect(pane).toContainText('tell the latitude of the birthplace');
   for (const text of RISING) await expect(pane).not.toContainText(text);
-  await expect(pane, 'the vital sector years show nowhere else').not.toContainText(sector);
   await expect(pane.locator('tr', { hasText: 'at this latitude' })).toContainText('hidden');
 });

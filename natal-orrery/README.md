@@ -25,7 +25,7 @@ A year or a partner that a layer needs stays beside the buttons. On a screen wid
 
 ### On a phone (640 px wide or narrower)
 
-The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export Full, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". Wide diagrams scroll sideways inside their own box; the page itself never does. Public mode hides only what names or places a person: chart names (a chart reads "Chart 1", "Chart 2" and so on), the birthplace, home, private notes and the values that give a place or time zone back, such as sunrise times. The birth date and time stay, and no panel is hidden for its subject.
+The header keeps the chart picker with a "⋯" menu button beside it. The menu holds the chart actions (New, Edit birth data, Notes, Export Full, Export Public, Import, Paste JSON, Public mode, Delete) and the View and Colour theme switches. The layer is one list, "Layer", with previous and next buttons, and the layers that need a birth time stay in it marked "(needs time)". Wide diagrams scroll sideways inside their own box; the page itself never does. Public mode hides only what names or places a person: chart names (a chart reads "Chart 1", "Chart 2" and so on, by its place in the saved list, so the number changes when a chart above it is removed), the birthplace, home, private notes and the values that give a place or time zone back, such as sunrise times. The birth date and time stay, and no panel is hidden for its subject.
 
 ### Simple and Advanced
 

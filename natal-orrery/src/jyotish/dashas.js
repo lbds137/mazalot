@@ -105,7 +105,7 @@ function dxRunRare(k) {
   const yearly = !!DX_YEAR[k], V = yearly ? varshaData() : null;
   return jyMemo('dx-' + k, [V5.karakas, V5.dxUttara, V ? [V.Y, place().lat, place().lng].join() : ''].join(), () => {
     const x = yearly ? { muntha: V.mun } : dxRareX(), P = yearly ? Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(V.C[g].sid)])) : dxP();
-    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day at this latitude, so the hour of birth has no part of the day to begin from.' };
+    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day, so the hour of birth has no part of the day to begin from.' };
     if (k === 'ayu') { const A = ayurdaya(), m = (A.pick || ['amsa'])[0]; x.ayu = { by: { amsa: 'asc', pinda: 'sun', nis: 'moon' }[m], y: Object.fromEntries(A.rows.map(r => [r.g, r[m]]).concat([['asc', m === 'amsa' ? A.lagAmsa : A.lagYrs]])) }; }
     const R = DR.RUN[k](P, x); if (R.why || !R.md.length) return { why: R.why || 'No period of this dasha has any years in this chart.' };
     const YR = R.repeat ? DX_YS : DX_YR, t0 = (yearly ? V.rd : BIRTH.date).getTime(), stop = yearly ? t0 + DX_YR - 6e4 : R.repeat ? t0 + 120 * DX_YS : Infinity, out = []; let t = t0 - (R.gone || 0) * R.md[0].y * YR;
@@ -140,7 +140,7 @@ function dxRun(k) {
       }
       return { md: out };
     }
-    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day at this latitude, so there is no hora lagna to begin from.' };
+    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day, so there is no hora lagna to begin from.' };
     const R = DX.SIGN[k](dxP(), x); if (!R) return { why: 'No planet qualifies as Brahma in this chart, so this dasha has nowhere to begin.' };
     let t = t0 - (R.gone ? R.gone * R.md[0].y * DX_YR : 0);
     R.md.forEach(q => { const len = q.y * DX_YR, st = t; out.push({ sign: q.s, y: q.y, cyc: q.cyc || 0, start: new Date(t), end: new Date(t + len), sub: R.sub(q.s).map((s, j) => ({ sign: s, start: new Date(st + j * len / 12), end: new Date(st + (j + 1) * len / 12) })) }); t += len; });

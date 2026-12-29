@@ -332,7 +332,7 @@ function specialLagnas() {
     out.push({ rise: true, n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
     out.push({ rise: true, n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
     out.push({ rise: true, n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
-  } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });
+  } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day', sense: '' });
   return out.map(x => Object.assign(x, { sign: x.lon != null ? signOfSid(x.lon) : x.sign }));
 }
 // the 12th sign from the arudha lagna: what stands there, and where the count without the exception would have put the AL

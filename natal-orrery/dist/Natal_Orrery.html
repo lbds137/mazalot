@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-l4tUvTCSoMTJIc98D1EtLjQC/VsiP6t5kxNcpyfVzzA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-uIFqbLXeafdudBZj+/YezH2L9H9uM35AiHU97nrFlJs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2220,7 +2220,7 @@ function chartSettings(gone, id, r, list) {
   return ok;
 }
 function chartIn(r) {
-  const rec = r.rec, old =rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
+  const rec = r.rec, old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
@@ -2236,7 +2236,7 @@ function chartIn(r) {
   loadChart(rec);
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
   const name = chartName(rec, 'Unnamed');
-  if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) +(r.form ? '' : oldPublic), rec.id);
+  if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
 }
 const IMPORT_MAX = 20 * 1024 * 1024;
 function importText(text, asPartner) {
@@ -5043,7 +5043,7 @@ function interactions(L, els) {
     h += ul((L.aspects || []).map(a => `<strong>Draconic ${esc(nm(a.a))} ${ASPN[a.type] || a.type} natal ${esc(nm(a.b))}</strong> <span class="mono tiny">${a.orbStr}</span><br><span class="small">${R(a.desc)} The soul\'s ${PL(a.a)[1]} and the person\'s ${PL(a.b)[1]} ${(M.asp || {})[a.type] || ''}.</span>`));
     if (extra.length) h += `<h4>Wider crossings (to 2°30′)</h4>` + ul(extra.sort((x, y) => x.orb - y.orb).map(a => `Draconic ${esc(nm(a.a))} ${ASPN[a.type]} natal ${esc(nm(a.b))} (${orbFmt(a.orb)}): the soul\'s ${PL(a.a)[1]} and the person\'s ${PL(a.b)[1]} ${(M.asp || {})[a.type]}.`));
   } else {
-    const kind = { transits: 'Transiting', progressed: 'Progressed', solararc: 'Solar arc', return: 'Return', composite: 'Composite', davison: 'Davison', synastry: (() => { const pb = partnerBundle(); return pb && pb.rec && (S.redact || pb.rec.name) ? esc(chartName(pb.rec)) + '\'s' : 'Partner\'s'; })() }[name] || cap(name);
+    const kind = { transits: 'Transiting', progressed: 'Progressed', solararc: 'Solar arc', return: 'Return', composite: 'Composite', davison: 'Davison', synastry: (() => { const pb = partnerBundle(); return esc(chartName(pb && pb.rec, 'Partner')) + '\'s'; })() }[name] || cap(name);
     const joint = ['composite', 'davison'].includes(name);
     const cross = (L.aspects || []).map(a => { const aid = a.aid || a.a, nh = NAT[a.b] && NAT[a.b].placH; return `<a href="#" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'><strong>${kind} ${esc(nm(aid))} ${ASPN[a.type]} ${joint ? kind.toLowerCase().replace('davison', 'Davison') : 'natal'} ${esc(nm(a.b))}</strong></a> <span class="mono tiny">${orbFmt(a.orb)}</span><br><span class="small">${cap(PL(aid)[1])} ${(M.tasp || {})[a.type] || ''} ${PL(a.b)[1]}${nh && !joint ? ` in the natal ${ORD(nh)} house (${houseMean('tropical', nh)})` : ''}.</span>`; });
     h += cross.length ? ul(cross) : '<p class="muted">No contacts to the natal chart within orb at this moment.</p>';
@@ -5666,7 +5666,7 @@ function specialLagnas() {
     out.push({ rise: true, n: 'Bhava lagna', lon: E.norm(sun0 + m * 0.25), why: `${S.redact ? '' : Math.round(m) + ' minutes after sunrise, '}one sign every 2 hours from the Sun at sunrise`, sense: 'the body and the self in time' });
     out.push({ rise: true, n: 'Hora lagna', lon: E.norm(sun0 + m * 0.5), why: 'one sign every hour from the Sun at sunrise', sense: 'wealth and sustenance' });
     out.push({ rise: true, n: 'Ghatika lagna', lon: E.norm(sun0 + m * 1.25), why: 'one sign every ghatika (24 minutes) from the Sun at sunrise', sense: 'power, rank and authority' });
-  } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day at this latitude', sense: '' });
+  } else out.push({ n: 'Bhava, hora and ghatika lagnas', lon: null, sign: null, why: 'the Sun did not rise on the birth day', sense: '' });
   return out.map(x => Object.assign(x, { sign: x.lon != null ? signOfSid(x.lon) : x.sign }));
 }
 function arudha12(N = NAT) {
@@ -8518,7 +8518,7 @@ function dxRunRare(k) {
   const yearly = !!DX_YEAR[k], V = yearly ? varshaData() : null;
   return jyMemo('dx-' + k, [V5.karakas, V5.dxUttara, V ? [V.Y, place().lat, place().lng].join() : ''].join(), () => {
     const x = yearly ? { muntha: V.mun } : dxRareX(), P = yearly ? Object.fromEntries(DX.G9.concat('asc').map(g => [g, E.norm(V.C[g].sid)])) : dxP();
-    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day at this latitude, so the hour of birth has no part of the day to begin from.' };
+    if (k === 'chakra' && !x.part) return { why: 'The Sun did not rise or set on the birth day, so the hour of birth has no part of the day to begin from.' };
     if (k === 'ayu') { const A = ayurdaya(), m = (A.pick || ['amsa'])[0]; x.ayu = { by: { amsa: 'asc', pinda: 'sun', nis: 'moon' }[m], y: Object.fromEntries(A.rows.map(r => [r.g, r[m]]).concat([['asc', m === 'amsa' ? A.lagAmsa : A.lagYrs]])) }; }
     const R = DR.RUN[k](P, x); if (R.why || !R.md.length) return { why: R.why || 'No period of this dasha has any years in this chart.' };
     const YR = R.repeat ? DX_YS : DX_YR, t0 = (yearly ? V.rd : BIRTH.date).getTime(), stop = yearly ? t0 + DX_YR - 6e4 : R.repeat ? t0 + 120 * DX_YS : Infinity, out = []; let t = t0 - (R.gone || 0) * R.md[0].y * YR;
@@ -8551,7 +8551,7 @@ function dxRun(k) {
       }
       return { md: out };
     }
-    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day at this latitude, so there is no hora lagna to begin from.' };
+    const x = dxExtra(); if (k === 'varnada' && (x.hora == null || x.varnada == null)) return { why: 'The Sun did not rise on the birth day, so there is no hora lagna to begin from.' };
     const R = DX.SIGN[k](dxP(), x); if (!R) return { why: 'No planet qualifies as Brahma in this chart, so this dasha has nowhere to begin.' };
     let t = t0 - (R.gone ? R.gone * R.md[0].y * DX_YR : 0);
     R.md.forEach(q => { const len = q.y * DX_YR, st = t; out.push({ sign: q.s, y: q.y, cyc: q.cyc || 0, start: new Date(t), end: new Date(t + len), sub: R.sub(q.s).map((s, j) => ({ sign: s, start: new Date(st + j * len / 12), end: new Date(st + (j + 1) * len / 12) })) }); t += len; });
@@ -9717,7 +9717,7 @@ function pointsPane() {
   if (tu()) h += v5Need('Gulika, Mandi and the others that divide the day need the birth time.');
   else {
     const v = varnadaSign(), p = pranapada();
-    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day at this latitude.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', riseLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
+    h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', riseLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
   }
   const k7 = charaKarakas(7), k8 = charaKarakas(8);
   h += `<h4>Chara karakas, seven and eight</h4>${v5Chips('karakas', [['7', 'Seven'], ['8', 'Eight, with Rahu']], 'The whole page uses')}<p class="small">The grahas ranked by how far each has gone through its sign. The eight-karaka list adds Rahu, counted from the end of the sign because he moves backwards, and gives the father a karaka of his own.</p>` + table(['Karaka', 'Carries', 'With seven', 'With eight'], k8.map(x => { const y = k7.find(q => q.k[0] === x.k[0]); return tr([`<strong>${x.k[0]}</strong>`, `<span class="tiny">${x.k[1]}</span>`, y ? `${esc(nm(y.id))}${lensTag(y.id)} <span class="tiny mono">${y.deg.toFixed(1)}°</span>` : '<span class="muted">with the mother</span>', `${esc(nm(x.id))}${lensTag(x.id)} <span class="tiny mono">${x.deg.toFixed(1)}°</span>`], y && y.id !== x.id ? 'class="cur"' : ''); })) + '<p class="tiny">Highlighted: the two lists give a different graha. The choice above sets the soul planet, and with it the karakamsha, the ishta seat, the release markers and the synastry locks.</p>';
@@ -10923,7 +10923,8 @@ function delAskHTML() {
 }
 function nameAskHTML() {
   const a = S.nameAsk; if (!a || (a.form && a.form !== S.form)) { S.nameAsk = null; return ''; }
-  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">A saved chart ${S.redact ? 'already has this name' : `is already named "${esc(a.rec.name)}"`}.</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
+  const twin = CHARTS.find(c => c.name === a.rec.name);
+  return `<div class="note asknote nameask" role="alertdialog" aria-labelledby="nameq" aria-describedby="named"><b id="nameq">${S.redact ? `${twin ? chartNo(twin) : 'A saved chart'} already has this name` : `A saved chart is already named "${esc(a.rec.name)}"`}.</b> <span id="named">Keep both charts, or replace the old one with the new one? Replacing removes the old chart, its notes and its settings from this browser: export it first if you want to keep them.</span><div class="row"><button type="button" class="chip" id="nameboth" data-act="name-both">Keep both</button><button type="button" class="chip" data-act="name-replace">Replace the old chart</button><button type="button" class="chip" data-act="name-cancel">${a.form ? 'Cancel' : 'Cancel import'}</button></div></div>`;
 }
 let REJ_SAID = 0;
 function rejectsHTML() {

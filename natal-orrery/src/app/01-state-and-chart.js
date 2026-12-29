@@ -415,7 +415,7 @@ function chartSettings(gone, id, r, list) {
 // A saved chart with the same name is never replaced unasked: the chart waits in S.nameAsk for nameAskHTML's answer, r.pick ('both' or
 // 'replace'). A replacement is a new chart in the old one's place: it takes nothing over, and the old chart's notes and settings go.
 function chartIn(r) {
-  const rec = r.rec, old =rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
+  const rec = r.rec, old = rec.name && !r.pick && chartsFresh().find(c => c.name === rec.name);
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
   const gone = r.pick === 'replace' && r.old, partner = r.asPartner && CUR && CUR.id !== gone;
@@ -432,7 +432,7 @@ function chartIn(r) {
   // public files written before the zone was kept say UTC here; a true UTC birth looks the same, so this is only a hint
   const oldPublic = rec.redact && rec.time == null && rec.tz === 'UTC' ? ' It has no birth time and gives its zone as UTC. If the birth was in another zone, export the original chart again: an older version of this page left the zone out, which moves the Moon.' : '';
   const name = chartName(rec, 'Unnamed');
-  if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) +(r.form ? '' : oldPublic), rec.id);
+  if (ok) S.msg = withPutBack((gone ? `Replaced ${S.redact ? 'a saved chart' : `the chart named "${name}"`}. The old chart, its notes and its settings are gone.` : r.pick ? (S.redact ? 'Kept both charts.' : `Kept both: two charts are now named "${name}".`) : r.form ? '' : `Imported "${name}".`) + (r.form ? '' : oldPublic), rec.id);
 }
 // Above anything the page can save and so export: browsers give a page a few million characters of storage, at up to 3 bytes each in a file.
 // (A control character is stored escaped, so the storage limit counts its six characters too.) A file is measured in bytes, pasted
