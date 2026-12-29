@@ -1035,6 +1035,18 @@ test('composite cards keep to the composite: untimed partners, houses, aspects, 
   expect(r.aspect).toContain('Midheaven (MC) Trine Sun'); expect(r.aspect).not.toContain('natal');
 });
 
+test('a dasha that needs a sunrise names the latitude, and not after public mode is turned on', async ({ page }) => {
+  await openInside(page); await importChart(page, madeUp('Made-up no sunrise', { date: '1985-12-20', time: '12:30', tz: 'UTC', lat: 75, lng: 20 }));
+  for (const sel of ['chakra', 'varnada']) {
+    await page.evaluate(s => { T.S.tab = 'jyotish'; T.S.jsub = 'dashas'; T.V5.dxSel = s; T.render(); }, sel);
+    await expect(page.locator('.pane'), sel).toContainText('on the birth day at this latitude');
+    await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+    await expect(page.locator('.pane'), sel).toContainText('on the birth day,');
+    await expect(page.locator('.pane'), sel).not.toContainText('at this latitude');
+    await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+  }
+});
+
 test('More dashas: opening one from the table leaves the keyboard on the list of dashas', async ({ page }) => {
   await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
   await page.evaluate(() => { T.S.tab = 'jyotish'; T.S.jsub = 'dashas'; T.V5.dxSel = 'now'; T.render(); });
@@ -1139,7 +1151,7 @@ test('the asteroid file is loaded with its button, and kept for the next visit',
 });
 
 test('an asteroid file the browser cannot save is loaded, and the page says it was not saved', async ({ page }) => {
-  await page.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.includes('ast')) throw new Error('full'); return set.call(this, k, v); }; });
+  await page.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'natal-orrery.astdata') throw new Error('full'); return set.call(this, k, v); }; });
   await openChart(page);
   await page.locator('.tabs [data-tab=pro]').click(); await page.locator('[data-pro="sub:ast"]').click();
   await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS);

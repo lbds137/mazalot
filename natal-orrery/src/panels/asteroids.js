@@ -153,7 +153,7 @@ function astPane() {
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.matches || !t.matches('input[data-astfile]')) return;
   const f = t.files && t.files[0]; if (!f) return;
-  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it: load it again after a reload.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
+  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it, so a reload will not bring it back: load it again then.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;

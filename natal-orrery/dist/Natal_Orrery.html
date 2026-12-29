@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-A6lPJKvgxjCCKjN2FjWw7rk3X7nECoRwQucb/rhhGpo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-iK/cr0HUUlS0h+bForvYvCWvFagSf8mePbZAIQPdhjE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -5365,7 +5365,7 @@ const jySid = (id, d) => {
   if (id === 'snode_true') return E.norm(E.nodeLon(t) + 180 - E.lahiri(t));
   return E.norm(E.bodyEcl(ID_NAME[id], d).lon - E.lahiri(t));
 };
-const JY_CACHE = {}; // holds node places: setNode empties it
+const JY_CACHE = {}; // holds node places and sentences: setNode and the public-mode switch empty it
 function jyMemo(name, keyParts, fn) { const k = name + '|' + (CUR ? CUR.id : '') + '|' + (BIRTH ? BIRTH.date.getTime() + '|' + BIRTH.lat + '|' + BIRTH.lng + '|' + (PLACES.birth ? PLACES.birth.tz : '') + '|' + tu() : '') + '|' + keyParts; if (!(k in JY_CACHE)) { const ks = Object.keys(JY_CACHE); if (ks.length > 60) ks.slice(0, 30).forEach(x => delete JY_CACHE[x]); JY_CACHE[k] = fn(); } return JY_CACHE[k]; }
 function jyTransit() {
   const p = place(), d = S.date;
@@ -6626,7 +6626,7 @@ function astPane() {
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.matches || !t.matches('input[data-astfile]')) return;
   const f = t.files && t.files[0]; if (!f) return;
-  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it: load it again after a reload.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
+  f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : 'Asteroid file loaded, but this browser could not save it, so a reload will not bring it back: load it again then.'; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
@@ -11273,7 +11273,7 @@ function actOn(act) {
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
-  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; } // a message written before may hold a name
+  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]); } // a message written before may hold a name, a kept sentence the latitude
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
   else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
   else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }

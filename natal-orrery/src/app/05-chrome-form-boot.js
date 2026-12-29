@@ -440,7 +440,7 @@ function actOn(act) {
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
   else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
-  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; } // a message written before may hold a name
+  else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; Object.keys(JY_CACHE).forEach(k => delete JY_CACHE[k]); } // a message written before may hold a name, a kept sentence the latitude
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
   else if (act === 'toggle-apo') { S.apsides = !S.apsides; CACHE = {}; }
   else if (act === 'toggle-vargaall') { S.vargaAll = !S.vargaAll; }
