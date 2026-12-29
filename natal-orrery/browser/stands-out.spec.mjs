@@ -54,9 +54,10 @@ test('without a birth time the box leaves out what would change with the hour, a
   const got = await page.evaluate(() => { const T = window.T, out = [];
     for (let d = 1; d < 29; d++) { const c = { id: 'z' + d, name: 'Made-up', date: `1991-01-${String(d).padStart(2, '0')}`, time: null, tz: 'UTC', lat: 0, lng: 0 }; T.loadChart(c); T.S.tab = 'summary';
       const L = T.standsOut('trop'), ends = [0, 24].map(h => T.lonAt('Moon', new Date(Date.UTC(1991, 0, d, h)))), sure = Math.floor(ends[0] / 30) === Math.floor(ends[1] / 30);
-      out.push({ kinds: L.map(x => x.k), moonAspect: /Moon/.test((L.find(x => x.k === 'aspect') || {}).head), moonSign: /Moon/.test(L.filter(x => ['dignity', 'gathered'].includes(x.k)).map(x => x.head).join()), sure, note: /changed sign/.test(T.standsOutBox()) }); }
+      out.push({ kinds: L.map(x => x.k), period: (L.find(x => x.k === 'period') || {}).head, moonAspect: /Moon/.test((L.find(x => x.k === 'aspect') || {}).head), moonSign: /Moon/.test(L.filter(x => ['dignity', 'gathered'].includes(x.k)).map(x => x.head).join()), sure, note: /changed sign/.test(T.standsOutBox()) }); }
     return out; });
   for (const g of got) { expect(g.kinds).not.toContain('angle'); expect(g.moonAspect).toBe(false); if (!g.sure) expect(g.moonSign).toBe(false); if (!g.sure) expect(g.note).toBe(true); }
+  for (const g of got) if (g.period) expect(g.period, 'the end date depends on the hour').not.toMatch(/until|\d{4}/);
   expect(new Set(got.map(g => g.sure)).size, 'both kinds of day are in the month').toBe(2); expect(new Set(got.map(g => g.kinds.includes('period'))).size, 'so are days with and without a sure period').toBe(2);
   const sun = await page.evaluate(() => { const T = window.T; T.loadChart({ id: 'y', name: 'Made-up', date: '1960-02-19', time: null, tz: 'UTC', lat: 0, lng: 0 }); return { signs: T.standsOut('trop').filter(x => ['dignity', 'gathered'].includes(x.k)).map(x => x.head).join(), box: T.standsOutBox() }; });
   expect(sun.signs, 'the Sun left Aquarius that day').not.toMatch(/\bSun\b/); expect(sun.box).toMatch(/Sun[^.]*changed sign that day/);
