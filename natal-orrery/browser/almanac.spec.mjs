@@ -20,17 +20,17 @@ const ics = async page => {
 test('August 2026 holds its two eclipses, and a year its four seasons', async ({ page }) => {
   await open(page, '2026-08-15T12:00');
   const b = box(page);
-  await expect(b.locator('h4:not(.jyh)')).toHaveText('The sky in August 2026');
+  await expect(b.locator('h4')).toHaveText('The sky in August 2026');
   await expect(b).toContainText('with a total solar eclipse');
   await expect(b).toContainText('with a partial lunar eclipse');
   await expect(b).toContainText('Sun enters Virgo');
   expect(await faults(page)).toEqual([]); expect((await lowText(page)).low).toEqual([]);
   await press(page, 'almSpan:y');
-  await expect(box(page).locator('h4:not(.jyh)')).toHaveText('The sky in 2026');
+  await expect(box(page).locator('h4')).toHaveText('The sky in 2026');
   for (const s of ['the March equinox', 'the June solstice', 'the September equinox', 'the December solstice', 'Saturn conjunction Neptune']) await expect(box(page)).toContainText(s);
   expect(await faults(page)).toEqual([]);
   await box(page).locator('#almnext').click();
-  await expect(box(page).locator('h4:not(.jyh)')).toHaveText('The sky in 2027');
+  await expect(box(page).locator('h4')).toHaveText('The sky in 2027');
 });
 
 test('the calendar file holds every event listed and nothing of the chart', async ({ page }) => {
@@ -71,10 +71,10 @@ test('a month file and a year file give one event one UID', async ({ page }) => 
 test('changing between a month and a year keeps the period', async ({ page }) => {
   await open(page, '2026-03-15T12:00');
   for (let i = 0; i < 3; i++) await box(page).locator('#almnext').click();
-  await press(page, 'almSpan:y'); await expect(box(page).locator('h4:not(.jyh)')).toHaveText('The sky in 2026');
-  await press(page, 'almSpan:m'); await expect(box(page).locator('h4:not(.jyh)')).toHaveText('The sky in June 2026');
-  await press(page, 'almSpan:y'); await box(page).locator('#almnext').click(); await expect(box(page).locator('h4:not(.jyh)')).toHaveText('The sky in 2027');
-  await box(page).locator('#almnow').click(); await expect(box(page).locator('h4:not(.jyh)')).toHaveText('The sky in 2026');
+  await press(page, 'almSpan:y'); await expect(box(page).locator('h4')).toHaveText('The sky in 2026');
+  await press(page, 'almSpan:m'); await expect(box(page).locator('h4')).toHaveText('The sky in June 2026');
+  await press(page, 'almSpan:y'); await box(page).locator('#almnext').click(); await expect(box(page).locator('h4')).toHaveText('The sky in 2027');
+  await box(page).locator('#almnow').click(); await expect(box(page).locator('h4')).toHaveText('The sky in 2026');
 });
 
 // made-up births at the moment the Sun stood at 0° Aries, and at 15° Leo

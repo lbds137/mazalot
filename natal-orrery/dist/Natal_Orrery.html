@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-xLFZ8YU/HEVhF1PjoWYuti0/ymrV0nymMe3ZTZ+Adyk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-MkxVD2K9ejRnNCU5TIIQeO309iD7/VUVCO0seABgo6c='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -89,8 +89,11 @@ ol.list{margin:6px 0; padding-left:20px} ol.list li{margin:5px 0}
 table{width:100%; border-collapse:collapse; font-size:12px} th{text-align:left; font-family:var(--mono); font-weight:500; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); padding:5px 6px; border-bottom:1px solid var(--line2)}
 th[scope=rowgroup]{font:inherit; font-weight:700; text-transform:none; letter-spacing:0; color:inherit}
 td{padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top} tr.click{cursor:pointer} tr.click:hover td{background:color-mix(in srgb, var(--gold) 6%, transparent)}
-tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
-tr.cur > td:first-child{box-shadow:inset 3px 0 var(--gold)} /* the tint is colour alone */
+tr.cur td, tr[aria-current="true"] td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
+tr.cur > td:first-child, tr[aria-current="true"] > td:first-child{box-shadow:inset 3px 0 var(--gold)} /* the tint is colour alone */
+@media (forced-colors:active){ tr.cur > td:first-child, tr[aria-current="true"] > td:first-child{border-left:4px solid Highlight} }
+.ringhint{display:none; margin:0; padding:2px 8px} .wheelwrap:has(.wzoom :focus-visible) .ringhint{display:block}
+.starlist{padding:0 8px; font-size:13px} .starlist summary{cursor:pointer; min-height:32px; line-height:32px} .starlist td{height:28px}
 .tw{overflow-x:auto}
 .mono{font-family:var(--mono)} .gold{color:var(--gold)} .rose{color:var(--rose)} .teal{color:var(--teal)} .violet{color:var(--violet)}
 .g{font-family:var(--glyph); font-variant-emoji:text}
@@ -296,7 +299,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .jyguess > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer}
 .jyguess > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .jyguess[open] > summary::before{content:'▾'; content:'▾' / ''}
-.jyguess div div{margin:0 0 8px} .jyguess h4.jyh{display:block; margin:0; font:inherit; font-weight:bolder; text-transform:none; letter-spacing:0; color:inherit} .jyguess .tiny div{margin-bottom:3px}
+.jyguess div div{margin:0 0 8px} .jyguess h5.jyh{display:block; margin:0; font:inherit; font-weight:bolder; text-transform:none; letter-spacing:0; color:inherit} .jyguess .tiny div{margin-bottom:3px}
 .youhere{background:color-mix(in srgb, var(--gold) 8%, var(--panel)); border:1px solid var(--gold2); border-radius:10px; padding:8px 11px}
 .sattl{margin:8px 0} .satlane{display:flex; align-items:center; gap:8px; margin:5px 0} .satlab{flex:0 0 96px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 .satbar{position:relative; flex:1; height:22px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden} .satseg{position:absolute; top:0; bottom:0}
@@ -2951,7 +2954,7 @@ function starsRing(L, X, Y) {
     dotsOnly.forEach(p => {
       const cn = ALF_CONST[p.st.c][0], sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
       const tip = `${p.st.n} (${p.st.a}) · ${cn} · ${p.st.p} · ${p.st.nt} · ${posShort(p.st.lon)}`;
-      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="6.5" fill="transparent"/>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${sel_ ? 3.8 : 2.3}" fill="var(--muted)" opacity="${sel_ ? 1 : .6}"/></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" data-at="${f1(p.a)}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="6.5" fill="transparent"/>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${sel_ ? 3.8 : 2.3}" fill="var(--muted)" opacity="${sel_ ? 1 : .6}"/></g>`;
     });
     labeled.sort((p, q) => p.a - q.a);
     const labs = starLabels(labeled.map(p => ({ a: p.a, t: `${p.st.bh ? '✶' : '✦'} ${p.st.n}`, fs: p.nh || p.th ? 10.5 : 9.5 })), X, Y, rDot, rLab);
@@ -2963,7 +2966,7 @@ function starsRing(L, X, Y) {
       if (p.nh) tip += ` · natal: ${p.nh.map(h => nm(h[0]) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       if (p.th) tip += ` · active: ${p.th.map(h => (h[0].name || nm(h[0].id)) + ' (' + orbFmt(h[1]) + ')').join(', ')}`;
       const sel_ = S.sel && S.sel.kind === 'alf' && S.sel.i === p.st.idx;
-      s += `<g data-ring="alf:${p.st.idx}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="${f1(Math.min(11, lab.free))}" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text text-rendering="geometricPrecision" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
+      s += `<g data-ring="alf:${p.st.idx}" data-at="${f1(p.a)}" role="button" tabindex="0" style="cursor:pointer"><title>${esc(tip)}</title>${sel_ ? `<circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="8" fill="none" stroke="var(--text)" stroke-width="1.6"/>` : ''}<circle cx="${f1(lab.x)}" cy="${f1(lab.y)}" r="${f1(Math.min(11, lab.free))}" fill="transparent"/><path d="${lab.d}" fill="none" stroke-linejoin="round" stroke="${col}" stroke-width="${p.nh || p.th ? .95 : .65}" opacity="${p.nh || p.th ? .95 : .7}"/><circle cx="${f1(X(p.a, rDot))}" cy="${f1(Y(p.a, rDot))}" r="${p.nh || p.th ? 3.8 : 3.0}" fill="${col}"/><text text-rendering="geometricPrecision" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${p.nh || p.th ? 10.5 : 9.5}" font-family="var(--sans)" font-weight="${p.nh || p.th ? 700 : 400}" fill="${col}" text-anchor="middle" dominant-baseline="central">${p.st.bh ? '✶' : '✦'} ${esc(p.st.n)}</text></g>`;
     });
   }
   return s + '</g>';
@@ -3249,7 +3252,7 @@ function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
   const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && (tu() || L.asc == null) ? `<p class="empty" role="note">${noLagnaText(L)[1]}${tu() ? ' Use the wheel, or add the time with Edit.' : ' Use the wheel.'}</p>` : flatChartSVG(L));
-  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><span class="zoomset"><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}</span>`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div>`}`;
+  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><span class="zoomset"><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}</span>`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div><p class="tiny muted ringhint" aria-hidden="true">Arrow keys, Home and End move around this ring; Tab goes on.</p>${v === 'wheel' ? starListHTML(L) : ''}`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;
@@ -4007,6 +4010,52 @@ function ptLensTip(p) {
 }
 const layerDesc = k => { const l = LAYERS[k] || {}; return (!S.shakta && l.descClassical) || l.desc || ''; };
 lensSave();
+const RING_AT = {}; // ring → the mark that holds its Tab stop, kept across draws
+const ringOf = e => e.dataset.key ? 'pt-' + e.dataset.key.split(':')[0] : e.dataset.ring ? e.dataset.ring.split(':')[0] : e.dataset.house ? 'house' : 'lock';
+const ringName = e => e.dataset.key || e.dataset.ring || e.dataset.house || e.getAttribute('aria-label');
+function ringStop(list, to) { list.forEach(e => e.setAttribute('tabindex', e === to ? '0' : '-1')); }
+const ringList = (svg, ring) => [...svg.querySelectorAll('[tabindex]')].filter(e => ringOf(e) === ring).sort((a, b) => (a.dataset.at || 0) - (b.dataset.at || 0));
+function ringTabs() {
+  document.querySelectorAll('.wheelwrap .wzoom svg').forEach(svg => {
+    new Set([...svg.querySelectorAll('[tabindex]')].map(ringOf)).forEach(ring => {
+      const list = ringList(svg, ring);
+      const chosen = S.sel && list.find(e => e.dataset.ring ? e.dataset.ring === `${S.sel.kind}:${S.sel.i}` : S.sel.key && e.dataset.key === S.sel.key);
+      ringStop(list, list.find(e => ringName(e) === RING_AT[ring]) || chosen || list[0]);
+      list.forEach(e => { if (e.getAttribute('role') === 'button') e.setAttribute('aria-describedby', 'kb-ring'); });
+    });
+  });
+}
+const ringMark = ev => { const e = ev.target; return e && e.matches && e.matches('.wheelwrap .wzoom svg [tabindex]') ? e : null; };
+document.addEventListener('focusin', ev => {
+  const e = ringMark(ev); if (!e) return;
+  const ring = ringOf(e); RING_AT[ring] = ringName(e); ringStop(ringList(e.ownerSVGElement, ring), e);
+});
+document.addEventListener('keydown', ev => {
+  const e = ringMark(ev); if (!e || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 0, End: 0 }[ev.key]; if (step === undefined) return;
+  const list = ringList(e.ownerSVGElement, ringOf(e)); if (list.length < 2) return;
+  ev.preventDefault();
+  list[ev.key === 'Home' ? 0 : ev.key === 'End' ? list.length - 1 : (list.indexOf(e) + step + list.length) % list.length].focus();
+});
+
+let STARLIST_OPEN = false;
+function starListHTML(L) {
+  const at = S.threads.stars && !S.alfonsine && starsFrame(L); if (!at) return '';
+  const rows = BEHEN_NOW.map(([n, l], i) => ({ n, l, i, a: E.norm(at(l)), hit: STAR_HITS.find(h => h[0] === n) })).sort((p, q) => p.a - q.a).map((p, k) => {
+    const open = !!(S.sel && S.sel.kind === 'star' && S.sel.i === p.i);
+    return tr([`✶ ${esc(p.n)}`, posShort(p.l), p.hit ? `<span class="rose">within 1.5° of ${p.hit[2].map(h => esc(nm(h[0])) + ' (' + orbFmt(h[1]) + ')').join(', ')}</span>` : ''], `class="click" ${open ? 'aria-current="true" ' : ''}tabindex="${k === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-ring="star:${p.i}"`);
+  });
+  return `<details class="starlist"${STARLIST_OPEN ? ' open' : ''}><summary>The bright stars on the wheel, as a list</summary><div class="tw">${table(['Star', 'At birth', 'Near'], rows)}</div></details>`;
+}
+document.addEventListener('toggle', ev => { if (ev.target.matches && ev.target.matches('details.starlist')) STARLIST_OPEN = ev.target.open; }, true);
+
+function flagTitle() {
+  document.querySelectorAll('.flagbar .flagwords').forEach(w => {
+    if (!MOB() && w.scrollWidth > w.clientWidth) w.title = w.textContent.split(/flags?: /)[1]; else w.removeAttribute('title');
+  });
+}
+window.addEventListener('resize', flagTitle);
+function afterDraw() { ringTabs(); flagTitle(); }
 const FIND_TOPICS = {
   summary: 'summary overview headlines what matters at a glance',
   inspect: 'overview birth data born atmakaraka chart lord dasha now nitya tithi birth star point card house card yoni animal',
@@ -4066,7 +4115,7 @@ function findShow(q) {
   box.hidden = false; inp.setAttribute('aria-expanded', 'true');
 }
 function findPart(name) {
-  const h = [...document.querySelectorAll('.pane h3,.pane h4:not(.jyh)')].find(x => x.textContent.trim().replace(/^\d+ · /, '').startsWith(name)); if (!h) return false;
+  const h = [...document.querySelectorAll(PANE_HEADS)].find(x => x.textContent.trim().replace(/^\d+ · /, '').startsWith(name)); if (!h) return false;
   const bar = document.querySelector('.pane .jumpbar'), at = h.tagName === 'H3' ? h.closest('.box') || h : h;
   window.scrollTo({ top: at.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   h.tabIndex = -1; h.focus({ preventScroll: true }); at.classList.add('findhit'); setTimeout(() => at.classList.remove('findhit'), 2400); return true;
@@ -5390,7 +5439,7 @@ const NAK_SHORT = n => ({ 'Purva Phalguni': 'P.Phal', 'Uttara Phalguni': 'U.Phal
 const jyGlyph = (id, cls) => `<tspan class="${cls || ''}">${JY_SHORT[id] || id}</tspan>`;
 const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
 const METHOD_OPEN = new Set(); // every redraw rebuilds the page, so opened notes are remembered here
-const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><h4 class="jyh">${p[i]}</h4>${p[i + 1] ?? ''}</div>`; return h; };
+const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><h5 class="jyh">${p[i]}</h5>${p[i + 1] ?? ''}</div>`; return h; };
 const methodSources = srcs => `<div class="tiny">${srcs.flatMap(([g, x], i) => (x.length > 450 ? x.split(/(?<=; )/) : [x]).map((s, j, all) => esc(s) + (j < all.length - 1 ? '' : ` <i class="muted">(${g})</i>${i < srcs.length - 1 ? '; ' : '.'}`))).map((s, i) => `<div>${i ? '' : '<b>Source:</b> '}${s}</div>`).join('')}</div>`;
 const GUESS = (k, t, srcs) =>frameText(`<details class="note jyguess" data-method="${k}"${METHOD_OPEN.has(k) ? ' open' : ''}><summary><b>${srcs ? 'Method and sources' : 'Method'}</b>${srcs ? ` <span class="tiny">${[...new Set(srcs.map(s => s[0]))].join(', ')}</span>` : ''}</summary><div role="note">${methodParas(t)}${srcs ? methodSources(srcs) : ''}</div></details>`);
 const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
@@ -6048,7 +6097,7 @@ const flagMark = () => '<span class="flagmark" role="img" aria-label="transit fl
 function flagBanner() {
   if (flagSeen()) return '';
   if (!sysOn('yours', 'adv')) return '';
-  try { const f = currentFlags(); if (!f.length) return ''; const said = MOB() && f.length > 1 ? f.map(x => `<strong>${x.name}</strong>`).join(', ') : f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ') + '.'; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords"${MOB() ? '' : ` title="${said.replace(/<\/?strong>/g, '')}"`}>${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${said}</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags"${MOB() ? ' aria-label="See all transit flags">See all' : '>See transit flags'}</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
+  try { const f = currentFlags(); if (!f.length) return ''; const said = MOB() && f.length > 1 ? f.map(x => `<strong>${x.name}</strong>`).join(', ') : f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ') + '.'; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords">${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${said}</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags"${MOB() ? ' aria-label="See all transit flags">See all' : '>See transit flags'}</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();
@@ -10812,6 +10861,7 @@ const keyTarget = ev => {
   const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
   return t && t.matches(ROW_ACTION) && !ev.target.closest('a,button,input,select,textarea') ? t : null; // links and controls keep their own keys
 };
+const PANE_HEADS = '.pane h3,.pane h4'; // the headings that name a part of the pane; the h5 inside a Method note names none
 const headOf = (el, heads) => { let last = ''; for (const h of heads) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
 function underHead(list, want, heads) {
   let i = 0, last = '';
@@ -10822,7 +10872,7 @@ function underHead(list, want, heads) {
 }
 function keyActivate(t) {
   const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4:not(.jyh)');
+  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll(PANE_HEADS);
   const h0 = headsNow(), head = headOf(t, h0), was = all(), nth = was.indexOf(t), nthUnder = underHead(was, head, h0).indexOf(t);
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
   const found = all(), to = underHead(found, head, headsNow())[nthUnder] || found[nth] || found[0];
@@ -11188,7 +11238,7 @@ document.addEventListener('input', ev => {
     if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     else {
       const wz = document.querySelector('.wzoom');
-      if (wz && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
+      if (wz && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); afterDraw(); }
     }
     return;
   }
@@ -11196,7 +11246,7 @@ document.addEventListener('input', ev => {
     S.rectSec = parseInt(ev.target.value, 10) || 0;
     recomputeRectified();
     const wz = document.querySelector('.wzoom');
-    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); afterDraw(); }
     else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     return;
   }
@@ -11381,6 +11431,7 @@ function render() {
   }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top
+  afterDraw();
   if (k0) keepPlace(ks, y0, x0);
   if (BACKY != null) { window.scrollTo(0, BACKY); BACKY = null; }
 }
@@ -11398,5 +11449,6 @@ document.addEventListener('drop', ev => { document.body.classList.remove('droppi
 })();
 </script>
 <span id="kb-hint" hidden>Press Enter or Space to select; the arrow keys, Home and End move between rows</span>
+<span id="kb-ring" hidden>Press Enter or Space to select; the arrow keys, Home and End move around this ring</span>
 </body>
 </html>

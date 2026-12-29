@@ -64,7 +64,7 @@ function findShow(q) {
 }
 // brings a tool inside a longer panel into view, under the row of links that stays at the top of Timing; false if this chart does not show it
 function findPart(name) {
-  const h = [...document.querySelectorAll('.pane h3,.pane h4:not(.jyh)')].find(x => x.textContent.trim().replace(/^\d+ · /, '').startsWith(name)); if (!h) return false;
+  const h = [...document.querySelectorAll(PANE_HEADS)].find(x => x.textContent.trim().replace(/^\d+ · /, '').startsWith(name)); if (!h) return false;
   const bar = document.querySelector('.pane .jumpbar'), at = h.tagName === 'H3' ? h.closest('.box') || h : h;
   window.scrollTo({ top: at.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   h.tabIndex = -1; h.focus({ preventScroll: true }); at.classList.add('findhit'); setTimeout(() => at.classList.remove('findhit'), 2400); return true;

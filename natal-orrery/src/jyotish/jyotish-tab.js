@@ -42,7 +42,7 @@ const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
 // A Method note is one closed line that opens on a tap, with the kinds of its sources in sight. Inside a note's text,
 // ¶Heading¶ starts a new short paragraph under that heading.
 const METHOD_OPEN = new Set(); // every redraw rebuilds the page, so opened notes are remembered here
-const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><h4 class="jyh">${p[i]}</h4>${p[i + 1] ?? ''}</div>`; return h; };
+const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><h5 class="jyh">${p[i]}</h5>${p[i + 1] ?? ''}</div>`; return h; };
 // one line per source; a very long entry also breaks after its semicolons
 const methodSources = srcs => `<div class="tiny">${srcs.flatMap(([g, x], i) => (x.length > 450 ? x.split(/(?<=; )/) : [x]).map((s, j, all) => esc(s) + (j < all.length - 1 ? '' : ` <i class="muted">(${g})</i>${i < srcs.length - 1 ? '; ' : '.'}`))).map((s, i) => `<div>${i ? '' : '<b>Source:</b> '}${s}</div>`).join('')}</div>`;
 const GUESS = (k, t, srcs) =>frameText(`<details class="note jyguess" data-method="${k}"${METHOD_OPEN.has(k) ? ' open' : ''}><summary><b>${srcs ? 'Method and sources' : 'Method'}</b>${srcs ? ` <span class="tiny">${[...new Set(srcs.map(s => s[0]))].join(', ')}</span>` : ''}</summary><div role="note">${methodParas(t)}${srcs ? methodSources(srcs) : ''}</div></details>`);

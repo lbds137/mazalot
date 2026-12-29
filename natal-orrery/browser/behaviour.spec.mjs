@@ -314,11 +314,56 @@ test('a chart file keeps only the chakra placements of points the page knows', a
   await page.locator('[data-act=export]:visible').click(); expect(JSON.parse(await page.evaluate(() => window.saved)).chakramap).toEqual({ saturn: 3 });
 });
 
-test('each glyph on the wheel is one Tab stop', async ({ page }) => {
+// Every ring of the chart: how many Tab stops it has and how many marks it holds.
+const rings = page => page.evaluate(() => {
+  const out = {};
+  for (const e of document.querySelectorAll('.wheelwrap .wzoom svg [tabindex]')) {
+    const d = e.dataset, k = d.key ? 'pt-' + d.key.split(':')[0] : d.ring ? d.ring.split(':')[0] : d.house ? 'house' : 'lock';
+    (out[k] = out[k] || [0, 0])[0] += e.getAttribute('tabindex') === '0' ? 1 : 0; out[k][1]++;
+  }
+  return out;
+});
+
+test('the chart has one Tab stop per ring, in every chart style', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('natal-orrery.all', 'true')); await openChart(page); await page.locator('[data-thread=stars]').first().evaluate(e => e.click());
+  for (const view of ['wheel', 'diamond', 'south', 'east']) {
+    await page.locator(`[data-view=${view}]`).click(); const got = await rings(page);
+    expect(Object.keys(got), view).toContain('pt-n'); if (view === 'wheel') expect(Object.keys(got)).toEqual(expect.arrayContaining(['house', 'nak', 'mans', 'star']));
+    for (const [ring, [stops, marks]] of Object.entries(got)) { expect(stops, `${view}: ${ring}`).toBe(1); expect(marks, `${view}: ${ring}`).toBeGreaterThan(0); }
+  }
+});
+
+test('the arrow keys, Home and End move inside a ring, the Tab stop goes with them, and it stays after a card is opened', async ({ page }) => {
+  await openChart(page); const marks = page.locator('.wheelwrap .wzoom svg [data-house]'), stop = page.locator('.wheelwrap .wzoom svg [data-house][tabindex="0"]');
+  await marks.first().focus(); await expect(marks.first()).toHaveAccessibleDescription(/arrow keys, Home and End move around this ring/); await expect(page.locator('.ringhint')).toBeVisible();
+  const at = await page.evaluate(() => scrollY);
+  await page.keyboard.press('ArrowRight'); await expect(stop).toHaveAttribute('data-house', '2'); await expect(stop).toBeFocused();
+  await page.keyboard.press('ArrowDown'); await expect(stop).toHaveAttribute('data-house', '3');
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await expect(stop, 'the arrows wrap').toHaveAttribute('data-house', '12');
+  await page.keyboard.press('Home'); await expect(stop).toHaveAttribute('data-house', '1'); await page.keyboard.press('End'); await expect(stop).toHaveAttribute('data-house', '12');
+  expect(await page.evaluate(() => scrollY), 'the arrows do not scroll the page').toBe(at);
+  await page.keyboard.press('Enter'); await expect(page.locator('.pane [data-selclose]')).toHaveCount(1); await expect(stop).toHaveAttribute('data-house', '12'); await expect(stop).toBeFocused();
+  await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement.dataset.house), 'Tab leaves the ring').toBe(false);
+});
+
+test('the bright stars on the wheel have a list of rows that open the same cards', async ({ page }) => {
+  await openChart(page); const list = page.locator('details.starlist'); await expect(list).toHaveCount(0);
+  await page.locator('[data-thread=stars]').first().evaluate(e => e.click()); await expect(list).toHaveCount(1); await expect(list).not.toHaveAttribute('open', '');
+  await list.locator('summary').click(); const rows = list.locator('tr[data-ring]'); await expect(rows).toHaveCount(15);
+  const ids = l => l.map(e => e.getAttribute('data-ring')).sort(); expect(await rows.evaluateAll(ids), 'the same stars as the wheel').toEqual(await page.locator('.wheelwrap .wzoom [data-ring^="star:"]').evaluateAll(ids));
+  expect(Math.min(...await rows.evaluateAll(l => l.map(e => e.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(24);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const row = rows.nth(3), ring = await row.getAttribute('data-ring'), name = (await row.locator('td').first().textContent()).replace('✶ ', '');
+  await row.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('.pane h3').filter({ hasText: name })).toHaveCount(1); await expect(list, 'the list stays open').toHaveAttribute('open', '');
+  await expect(list.locator(`tr[data-ring="${ring}"]`)).toHaveAttribute('aria-current', 'true'); await expect(list.locator(`tr[data-ring="${ring}"]`)).toBeFocused();
+});
+
+test('a merged glyph on the wheel is one button, and no mark holds another', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('natal-orrery.all', 'true')); await openChart(page); const merged = page.locator('.wheelwrap .convg').first(); await expect(merged).toBeAttached(); // all points on: the true and mean nodes always merge
-  await expect(page.locator('.wheelwrap [tabindex="0"] [tabindex="0"]')).toHaveCount(0); await expect(merged.locator('.convx')).toBeHidden();
-  await merged.locator('[tabindex="0"]').focus(); await expect(merged.locator('.convx')).toBeVisible();
-  expect(await merged.locator('[tabindex="0"]').getAttribute('aria-label'), 'the button names every point in it, and the deity lines its hover text has').toMatch(/2 points within 3 degrees: .+; .+\. \S+: \S+/);
+  await expect(page.locator('.wheelwrap [tabindex] [tabindex]')).toHaveCount(0); await expect(merged.locator('.convx')).toBeHidden();
+  await merged.locator('[role=button]').focus(); await expect(merged.locator('.convx')).toBeVisible();
+  expect(await merged.locator('[role=button]').getAttribute('aria-label'), 'the button names every point in it, and the deity lines its hover text has').toMatch(/2 points within 3 degrees: .+; .+\. \S+: \S+/);
 });
 
 test('the keyboard hint describes the table rows and stays out of the reading order', async ({ page }) => {

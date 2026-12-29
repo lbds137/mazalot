@@ -325,6 +325,7 @@ test('the menu reaches every setting, and a long flag takes one line on a phone'
   await expect(line.locator('[data-ysubgo=flags]')).toHaveText('See transit flags');
   expect(await words.getAttribute('title'), 'a cut line gives its full words to the pointer').toBe((await words.textContent()).split(/flags?: /)[1]);
   const full = (await words.textContent()).split(' is in ')[1].split(',')[0];
+  await words.evaluate(e => { e.textContent = '1 flag: short'; window.dispatchEvent(new Event('resize')); }); await expect(words, 'a line that fits has no title to read twice').not.toHaveAttribute('title', /./);
   await line.locator('[data-ysubgo=flags]').click(); await expect(page.locator('.flagbar.big')).toContainText(full);
 });
 

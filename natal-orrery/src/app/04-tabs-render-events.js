@@ -147,6 +147,7 @@ const keyTarget = ev => {
   const t = ev.target && ev.target.closest && ev.target.closest('.click,[role="button"][tabindex]');
   return t && t.matches(ROW_ACTION) && !ev.target.closest('a,button,input,select,textarea') ? t : null; // links and controls keep their own keys
 };
+const PANE_HEADS = '.pane h3,.pane h4'; // the headings that name a part of the pane; the h5 inside a Method note names none
 // the heading an element sits under in the pane, '' outside it
 const headOf = (el, heads) => { let last = ''; for (const h of heads) { if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break; last = h.textContent; } return last; };
 // matches (in document order) sitting under heading `want` in the pane, in a single pass over headings and matches
@@ -162,7 +163,7 @@ function keyActivate(t) {
   // The same star can head rows in several tables, so the target is found again by its position among its matches
   // under the same heading, and only then among all of them.
   const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4:not(.jyh)');
+  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll(PANE_HEADS);
   const h0 = headsNow(), head = headOf(t, h0), was = all(), nth = was.indexOf(t), nthUnder = underHead(was, head, h0).indexOf(t);
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
   const found = all(), to = underHead(found, head, headsNow())[nthUnder] || found[nth] || found[0];

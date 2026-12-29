@@ -354,7 +354,7 @@ document.addEventListener('input', ev => {
     else {
       const wz = document.querySelector('.wzoom');
       // With the time unknown, or on a layer with no rising sign, the diamond pane holds a note, not a chart — the same guard as chartView.
-      if (wz && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
+      if (wz && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); afterDraw(); }
     }
     return;
   }
@@ -362,7 +362,7 @@ document.addEventListener('input', ev => {
     S.rectSec = parseInt(ev.target.value, 10) || 0;
     recomputeRectified();
     const wz = document.querySelector('.wzoom');
-    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); }
+    if (wz && !['zenith3d', 'orrery3d'].includes(S.view) && !(S.view === 'diamond' && (tu() || layer().asc == null))) { const L = layer(); wz.innerHTML = flatChartSVG(L); afterDraw(); }
     else if (['zenith3d', 'orrery3d'].includes(S.view)) draw3DCanvas();
     return;
   }
@@ -553,6 +553,7 @@ function render() {
   }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top
+  afterDraw();
   if (k0) keepPlace(ks, y0, x0);
   if (BACKY != null) { window.scrollTo(0, BACKY); BACKY = null; }
 }

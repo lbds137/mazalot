@@ -66,12 +66,14 @@ test('what a table says by colour or weight it also says by shape and markup', a
   expect(await months.evaluateAll(l => l.every(h => h.closest('tbody').querySelector('tr') === h.parentElement)), 'each month heads its own group of rows').toBe(true);
   await page.evaluate(() => { T.pinOpen('jyotish:kakshya'); T.render(); });
   const now = page.locator('.pane tr.cur > td:first-child'); expect(await now.count()).toBeGreaterThan(0);
-  expect(await now.first().evaluate(e => getComputedStyle(e).boxShadow)).toContain('inset');
+  for (const theme of ['light', 'dark']) { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); expect(await now.first().evaluate(e => getComputedStyle(e).boxShadow), theme).toContain('inset'); }
+  await page.emulateMedia({ forcedColors: 'active' }); expect(await now.first().evaluate(e => getComputedStyle(e).borderLeftWidth), 'a border where shadows and tints are dropped').toBe('4px'); await page.emulateMedia({ forcedColors: 'none' });
   await page.evaluate(() => { T.pinOpen('western:wxdates'); T.render(); });
-  expect(await page.locator('.pane .jyguess h4.jyh').count(), 'the headings inside a Method note are headings').toBeGreaterThan(0);
+  expect(await page.locator('.pane .jyguess h5.jyh').count(), 'the headings inside a Method note are headings').toBeGreaterThan(0);
   await expect(page.locator('.pane .jyguess [role=note]').first()).not.toContainText('undefined');
   await page.evaluate(() => { T.V5.yAll = true; T.pinOpen('jyotish:yogas'); T.render(); });
   expect(await page.locator('.pane th[scope=rowgroup]').count(), 'each group of yogas has a heading of its own').toBeGreaterThan(1);
+  expect(await page.locator('.pane th[scope=rowgroup]').evaluateAll(l => l.every(h => h.closest('tbody').querySelector('tr') === h.parentElement)), 'each group of yogas is headed by its own row').toBe(true);
 });
 
 test('a portrait is the first time after birth that the Sun reaches the point, for every point and birth', async ({ page }) => {
