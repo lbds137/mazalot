@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-29T05:16:36Z'
+updated_date: '2026-12-29T07:00:43Z'
 labels:
   - review-lows
   - natal-orrery
@@ -80,7 +80,7 @@ From PR #209's review, all in src/jyotish/jyotish-tab.js unless named:
 - methodParas prints "undefined" on an odd number of the paragraph mark.
 - The 450 limit is written twice: methodSources and BLOCK_LIMIT in browser/notes.spec.mjs.
 - The document toggle listener has no environment guard; the two window listeners do.
-- .jyh headings are <b>, so screen readers announce none, and many repeat the paragraph's first words.
+- Many Method note headings repeat the paragraph's first words.
 - Printing was checked in Chromium only; Firefox and Safari need a manual print check before release.
 
 Walls of text left after TASK-93 (measured at 412 px over the 130 Library tools; 7 to 9 lines each; cut into two paragraphs or a short list, cut no content; no PR of their own): manazil (4 paragraphs), positions (2, the nodes), and one each in threads, jyotish:trident, jyotish:varsha (the Harsha points), dasha:moola, world:babylon, yours:chakras, yours:gates. The gates and chakra introductions are stories: leave them if they read well.
@@ -152,4 +152,8 @@ RULED OUT: #185 optional syncDateUi() helper (optional, no defect).
 WAITS: #235 the RULER table in panels/reading.js is not compared with the core tables (next change to either); #233 (2) the .formcard .row rule is broad; TASK-101 same-named partners read the same in the header list.
 
 SHIPPED after the ledger: #218 (2), the #240 latitude sentences, the #241 comment and the #178 comment. The rest of FIX NEXT is still open.
+
+2026-12-29: PR #243 shipped the first FIX NEXT batch. Lows from its second review, open: a failed asteroid save with an older file stored leaves the older one to come back on reload, which the message does not say (panels/asteroids.js astLoadText); the JY_CACHE emptying line is written twice (node-choice.js, 05-chrome-form-boot.js): a jyForget() beside jyMemo.
+
+2026-12-29: shipped with TASK-107 part 1: #209 (3) and (5).
 <!-- SECTION:NOTES:END -->

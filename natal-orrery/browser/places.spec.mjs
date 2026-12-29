@@ -323,6 +323,7 @@ test('the menu reaches every setting, and a long flag takes one line on a phone'
   await place(page, 'timing'); await expect(line).toBeVisible(); expect(await line.evaluate(e => !e.closest('.wheelwrap'))).toBe(true);
   await page.setViewportSize({ width: 1200, height: 800 }); await place(page, 'chart');
   await expect(line.locator('[data-ysubgo=flags]')).toHaveText('See transit flags');
+  expect(await words.getAttribute('title'), 'a cut line gives its full words to the pointer').toBe((await words.textContent()).split(/flags?: /)[1]);
   const full = (await words.textContent()).split(' is in ')[1].split(',')[0];
   await line.locator('[data-ysubgo=flags]').click(); await expect(page.locator('.flagbar.big')).toContainText(full);
 });

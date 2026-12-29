@@ -4,6 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- Easier to read without colour or a mouse: the current row of a table has a gold bar at its left edge, the headings inside a Method note and the months of Transit dates are real headings, and on a computer a flag line that is cut shows all its words on hover.
 - Fixed: an asteroid file the browser cannot save now says so when it is loaded.
 - The partner is picked in one place, at the top of the panels in Together. Elsewhere the wheel names the partner and Change partner leads there; Composite and Davison stay on the wheel when Together is opened.
 - Show on wheel on the rows of the dasha and time lord tables, the sade sati and other Saturn periods, the flag entries and the progressed Moon: it puts that date into the date control. A period already running at birth has no button, and a page in Public mode has none in these tables.

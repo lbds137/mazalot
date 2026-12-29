@@ -10,7 +10,7 @@ test('a Method note is closed at first, opens from the keyboard and stays open w
   expect((await sum.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await sum.focus(); await page.keyboard.press('Enter'); await expect(body).toBeVisible();
   expect(await faults(page)).toEqual([]);
-  for (const theme of ['light', 'dark']) { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); expect(await lowContrast(page, '.jyguess summary, .jyguess summary span, .jyguess div, .jyguess div i'), theme).toEqual([]); }
+  for (const theme of ['light', 'dark']) { await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme); expect(await lowContrast(page, '.jyguess summary, .jyguess summary span, .jyguess div, .jyguess div h4, .jyguess div i'), theme).toEqual([]); }
   await tab(page, 'positions'); await tab(page, 'jyotish'); await expect(body).toBeVisible();
   await sum.click(); await expect(body).toBeHidden(); await tab(page, 'positions'); await tab(page, 'jyotish'); await expect(body).toBeHidden();
 });

@@ -162,7 +162,7 @@ function keyActivate(t) {
   // The same star can head rows in several tables, so the target is found again by its position among its matches
   // under the same heading, and only then among all of them.
   const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4');
+  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4:not(.jyh)');
   const h0 = headsNow(), head = headOf(t, h0), was = all(), nth = was.indexOf(t), nthUnder = underHead(was, head, h0).indexOf(t);
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
   const found = all(), to = underHead(found, head, headsNow())[nthUnder] || found[nth] || found[0];

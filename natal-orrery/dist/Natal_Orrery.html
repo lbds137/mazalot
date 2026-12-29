@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-iK/cr0HUUlS0h+bForvYvCWvFagSf8mePbZAIQPdhjE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-ursO0giExETI5NiJrsPxTS5Qj1QAJdfG2URCvuTkmXY=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-by1Sau1b541dNGr+vzR3QUru3+MynAJvH9wzGZ5kFOE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -90,6 +90,7 @@ table{width:100%; border-collapse:collapse; font-size:12px} th{text-align:left; 
 th[scope=rowgroup]{font:inherit; font-weight:700; text-transform:none; letter-spacing:0; color:inherit}
 td{padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top} tr.click{cursor:pointer} tr.click:hover td{background:color-mix(in srgb, var(--gold) 6%, transparent)}
 tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
+tr.cur > td:first-child{box-shadow:inset 3px 0 var(--gold)} /* the tint is colour alone */
 .tw{overflow-x:auto}
 .mono{font-family:var(--mono)} .gold{color:var(--gold)} .rose{color:var(--rose)} .teal{color:var(--teal)} .violet{color:var(--violet)}
 .g{font-family:var(--glyph); font-variant-emoji:text}
@@ -295,7 +296,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .jyguess > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer}
 .jyguess > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .jyguess[open] > summary::before{content:'▾'; content:'▾' / ''}
-.jyguess div div{margin:0 0 8px} .jyguess .jyh{display:block} .jyguess .tiny div{margin-bottom:3px}
+.jyguess div div{margin:0 0 8px} .jyguess h4.jyh{display:block; margin:0; font:inherit; font-weight:bolder; text-transform:none; letter-spacing:0; color:inherit} .jyguess .tiny div{margin-bottom:3px}
 .youhere{background:color-mix(in srgb, var(--gold) 8%, var(--panel)); border:1px solid var(--gold2); border-radius:10px; padding:8px 11px}
 .sattl{margin:8px 0} .satlane{display:flex; align-items:center; gap:8px; margin:5px 0} .satlab{flex:0 0 96px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 .satbar{position:relative; flex:1; height:22px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden} .satseg{position:absolute; top:0; bottom:0}
@@ -346,8 +347,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 }
 .zoomwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; margin:6px -4px; padding:0 4px; border-radius:10px}
 .zoomhint{margin:2px 0 8px; text-align:center}
-.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px; height:24px} .palog tr.cur td:first-child{box-shadow:inset 3px 0 var(--gold)}
-.gstep{display:flex; gap:12px; margin:14px 0}.gstep h4{margin:2px 0 4px; font-size:15px}.gstep p{margin:4px 0}
+.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px; height:24px}.gstep{display:flex; gap:12px; margin:14px 0}.gstep h4{margin:2px 0 4px; font-size:15px}.gstep p{margin:4px 0}
 .gnum{flex:0 0 28px; height:28px; border-radius:50%; background:color-mix(in srgb, var(--gold) 20%, transparent); color:var(--gold); font:700 13px var(--mono); display:flex; align-items:center; justify-content:center}
 .glegs{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0}.gleg{display:inline-flex; align-items:center; gap:5px; font-size:13px}.gleg .g{font-family:var(--glyph); font-size:16px; color:var(--gold)}
 .gline{display:inline-block; width:22px; height:3px; border-radius:2px}
@@ -4066,7 +4066,7 @@ function findShow(q) {
   box.hidden = false; inp.setAttribute('aria-expanded', 'true');
 }
 function findPart(name) {
-  const h = [...document.querySelectorAll('.pane h3,.pane h4')].find(x => x.textContent.trim().replace(/^\d+ · /, '').startsWith(name)); if (!h) return false;
+  const h = [...document.querySelectorAll('.pane h3,.pane h4:not(.jyh)')].find(x => x.textContent.trim().replace(/^\d+ · /, '').startsWith(name)); if (!h) return false;
   const bar = document.querySelector('.pane .jumpbar'), at = h.tagName === 'H3' ? h.closest('.box') || h : h;
   window.scrollTo({ top: at.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   h.tabIndex = -1; h.focus({ preventScroll: true }); at.classList.add('findhit'); setTimeout(() => at.classList.remove('findhit'), 2400); return true;
@@ -5390,11 +5390,11 @@ const NAK_SHORT = n => ({ 'Purva Phalguni': 'P.Phal', 'Uttara Phalguni': 'U.Phal
 const jyGlyph = (id, cls) => `<tspan class="${cls || ''}">${JY_SHORT[id] || id}</tspan>`;
 const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
 const METHOD_OPEN = new Set(); // every redraw rebuilds the page, so opened notes are remembered here
-const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><b class="jyh">${p[i]}</b>${p[i + 1]}</div>`; return h; };
+const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><h4 class="jyh">${p[i]}</h4>${p[i + 1] ?? ''}</div>`; return h; };
 const methodSources = srcs => `<div class="tiny">${srcs.flatMap(([g, x], i) => (x.length > 450 ? x.split(/(?<=; )/) : [x]).map((s, j, all) => esc(s) + (j < all.length - 1 ? '' : ` <i class="muted">(${g})</i>${i < srcs.length - 1 ? '; ' : '.'}`))).map((s, i) => `<div>${i ? '' : '<b>Source:</b> '}${s}</div>`).join('')}</div>`;
 const GUESS = (k, t, srcs) =>frameText(`<details class="note jyguess" data-method="${k}"${METHOD_OPEN.has(k) ? ' open' : ''}><summary><b>${srcs ? 'Method and sources' : 'Method'}</b>${srcs ? ` <span class="tiny">${[...new Set(srcs.map(s => s[0]))].join(', ')}</span>` : ''}</summary><div role="note">${methodParas(t)}${srcs ? methodSources(srcs) : ''}</div></details>`);
 const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
-document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
+if (typeof document !== 'undefined') document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
 let PRINT_OPENED = [];
 if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
 if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
@@ -6048,7 +6048,7 @@ const flagMark = () => '<span class="flagmark" role="img" aria-label="transit fl
 function flagBanner() {
   if (flagSeen()) return '';
   if (!sysOn('yours', 'adv')) return '';
-  try { const f = currentFlags(); if (!f.length) return ''; const said = MOB() && f.length > 1 ? f.map(x => `<strong>${x.name}</strong>`).join(', ') : f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ') + '.'; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords">${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${said}</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags"${MOB() ? ' aria-label="See all transit flags">See all' : '>See transit flags'}</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
+  try { const f = currentFlags(); if (!f.length) return ''; const said = MOB() && f.length > 1 ? f.map(x => `<strong>${x.name}</strong>`).join(', ') : f.map(x => `<strong>${x.name}</strong> is in ${esc(x.nak)}, ${esc(x.why.join(' and '))}`).join('; ') + '.'; return `<div class="flagbar" role="status"><span class="g">⚑</span><span class="flagwords"${MOB() ? '' : ` title="${said.replace(/<\/?strong>/g, '')}"`}>${f.length} ${f.length === 1 ? 'flag' : 'flags'}: ${said}</span><button type="button" class="linkbtn small" data-tab="yours" data-ysubgo="flags"${MOB() ? ' aria-label="See all transit flags">See all' : '>See transit flags'}</button>${inPlaces() ? '<button type="button" class="linkbtn small" data-flagok>Got it</button>' : ''}</div>`; } catch (e) { console.error(e); return ''; }
 }
 function flagsPane() {
   const sens = sensitiveNaks(), cur = currentFlags(), all = flagScan(), now = S.date.getTime();
@@ -9211,7 +9211,7 @@ wxAdd('wxdates', 'Transit dates', () => {
   let h = `<p class="lead">When each planet comes to an exact angle with a place in this birth chart, from the date in the controls onward. Change the date to look at another stretch of time.</p>` + v5Chips('wxSpan', [['1', '1 month'], ['3', '3 months'], ['12', '1 year'], ['36', '3 years'], ['120', '10 years']], 'Look ahead') + v5Chips('wxHow', [['all', 'All three'], ['transit', 'Transits'], ['prog', 'Progressions'], ['arc', 'Solar arcs']], 'Method') + v5Chips('wxWho', [['slow', 'Jupiter to Pluto'], ['all', 'All planets']], 'Transiting planets') + v5Chips('wxAsp', [['major', 'All major aspects'], ['hard', 'Conjunction, square, opposition']], 'Aspects') + v5Chips('wxSky', [[true, 'Shown'], [false, 'Hidden']], 'Sign changes and stations') + wxZod();
   const now = wxNowOrb().filter(x => V5.wxHow === 'all' || x.kind === V5.wxHow).slice(0, 24);
   h += `<h4>Within one degree on ${fdate(S.date, tz)}</h4>` + (now.length ? table(['Contact', 'Off by'], now.map(x => tr([wxtWhat(x), dm(x.o)]))) : '<p class="muted small">No slow contact is within one degree on this date.</p>');
-  let last = ''; const rows = R.out.slice(0, MAX).map(x => { const m = M(x.t), head = m !== last ? `<tr><td colspan="2"><strong class="gold">${m}</strong></td></tr>` : ''; last = m; return head + tr([`<span class="mono">${fdt(new Date(x.t), tz)}</span><br>${dayBtn(x.t, tz)}`, wxtWhat(x) + (x.back && !x.txt && x.kind === 'transit' ? ' <span class="tiny">℞ going back</span>' : '') + (x.pass ? ` <span class="tiny muted">pass ${x.pass}</span>` : '')]); });
+  let last = ''; const rows = R.out.slice(0, MAX).map(x => { const m = M(x.t), head = m !== last ? `</tbody><tbody><tr><th colspan="2" scope="rowgroup"><span class="gold">${m}</span></th></tr>` : ''; last = m; return head + tr([`<span class="mono">${fdt(new Date(x.t), tz)}</span><br>${dayBtn(x.t, tz)}`, wxtWhat(x) + (x.back && !x.txt && x.kind === 'transit' ? ' <span class="tiny">℞ going back</span>' : '') + (x.pass ? ` <span class="tiny muted">pass ${x.pass}</span>` : '')]); });
   h += `<h4>Exact dates, ${fdate(new Date(R.t0), tz)} to ${fdate(new Date(R.t1), tz)}</h4>` + (rows.length ? table(['When', 'What'], rows) : '<p class="muted small">Nothing comes exact in this stretch with these choices.</p>') + (R.out.length > MAX ? `<p class="note" role="note">The first ${MAX} of ${R.out.length} are shown. Choose a shorter time or fewer planets to see the rest.</p>` : '');
   h += GUESS_S('wxdates', `Each date is found on the apparent geocentric longitude, stations included, so a planet that turns back over a degree is listed each time; for the slowest planets a second of arc is some minutes to hours. ¶Progressions and arcs¶Progressions count a day after birth for a year of life; the progressed Midheaven moves with the Sun's arc and the Ascendant follows from it. Solar arcs carry every birth place forward by the progressed Sun's motion. ¶Accuracy and Moon¶A progressed date moves by about a day for every four minutes of birth time when the Ascendant is involved, and the progressed Moon's by a few days for every hour. The transiting Moon is listed for a one-month stretch only.`);
   return box('Transit dates', h);
@@ -10822,7 +10822,7 @@ function underHead(list, want, heads) {
 }
 function keyActivate(t) {
   const attr = ROW_ATTRS.find(k => t.hasAttribute('data-' + k)), again = `${t.tagName.toLowerCase()}[data-${attr}="${CSS.escape(t.getAttribute('data-' + attr))}"]`;
-  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4');
+  const all = () => [...document.querySelectorAll(again)], headsNow = () => document.querySelectorAll('.pane h3,.pane h4:not(.jyh)');
   const h0 = headsNow(), head = headOf(t, h0), was = all(), nth = was.indexOf(t), nthUnder = underHead(was, head, h0).indexOf(t);
   t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); // SVG targets have no click method, so the event is dispatched
   const found = all(), to = underHead(found, head, headsNow())[nthUnder] || found[nth] || found[0];

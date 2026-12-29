@@ -58,6 +58,20 @@ test('"Show on wheel" in a table stays on one line in the old tabs too', async (
   for (const id of ['western:wxdates', 'western:wxarc', 'jyotish:kakshya', 'western:wxkin']) { await page.evaluate(id => { T.pinOpen(id); T.render(); }, id); const h = await page.locator('td .chip[data-when]').evaluateAll(l => Math.max(...l.map(e => e.offsetHeight))); expect(h, id).toBeGreaterThan(0); expect(h, id).toBeLessThan(48); }
 });
 
+test('what a table says by colour or weight it also says by shape and markup', async ({ page }) => {
+  await openInside(page); await load(page, ANN);
+  await page.evaluate(() => { T.pinOpen('western:wxdates'); T.render(); });
+  const months = page.locator('.pane th[scope=rowgroup]'); expect(await months.count()).toBeGreaterThan(0);
+  await expect(months.first()).toHaveText(/^[A-Z][a-z]+ \d{4}$/);
+  expect(await months.evaluateAll(l => l.every(h => h.closest('tbody').querySelector('tr') === h.parentElement)), 'each month heads its own group of rows').toBe(true);
+  await page.evaluate(() => { T.pinOpen('jyotish:kakshya'); T.render(); });
+  const now = page.locator('.pane tr.cur > td:first-child'); expect(await now.count()).toBeGreaterThan(0);
+  expect(await now.first().evaluate(e => getComputedStyle(e).boxShadow)).toContain('inset');
+  await page.evaluate(() => { T.pinOpen('western:wxdates'); T.render(); });
+  expect(await page.locator('.pane .jyguess h4.jyh').count(), 'the headings inside a Method note are headings').toBeGreaterThan(0);
+  await expect(page.locator('.pane .jyguess [role=note]').first()).not.toContainText('undefined');
+});
+
 test('a portrait is the first time after birth that the Sun reaches the point, for every point and birth', async ({ page }) => {
   await openInside(page); const bad = [];
   for (let i = 0; i < 24; i++) { const date = new Date(Date.UTC(1950 + Math.floor(i * 2.6), (i * 7) % 12, 1 + (i * 11) % 27)).toISOString().slice(0, 10); await load(page, { ...ANN, date, time: i % 4 ? '12:00' : null });

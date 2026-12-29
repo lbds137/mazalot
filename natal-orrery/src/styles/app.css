@@ -60,6 +60,7 @@ table{width:100%; border-collapse:collapse; font-size:12px} th{text-align:left; 
 th[scope=rowgroup]{font:inherit; font-weight:700; text-transform:none; letter-spacing:0; color:inherit}
 td{padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top} tr.click{cursor:pointer} tr.click:hover td{background:color-mix(in srgb, var(--gold) 6%, transparent)}
 tr.cur td{background:color-mix(in srgb, var(--gold) 9%, transparent)}
+tr.cur > td:first-child{box-shadow:inset 3px 0 var(--gold)} /* the tint is colour alone */
 .tw{overflow-x:auto}
 .mono{font-family:var(--mono)} .gold{color:var(--gold)} .rose{color:var(--rose)} .teal{color:var(--teal)} .violet{color:var(--violet)}
 .g{font-family:var(--glyph); font-variant-emoji:text}
@@ -265,7 +266,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .jyguess > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer}
 .jyguess > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
 .jyguess[open] > summary::before{content:'▾'; content:'▾' / ''}
-.jyguess div div{margin:0 0 8px} .jyguess .jyh{display:block} .jyguess .tiny div{margin-bottom:3px}
+.jyguess div div{margin:0 0 8px} .jyguess h4.jyh{display:block; margin:0; font:inherit; font-weight:bolder; text-transform:none; letter-spacing:0; color:inherit} .jyguess .tiny div{margin-bottom:3px}
 .youhere{background:color-mix(in srgb, var(--gold) 8%, var(--panel)); border:1px solid var(--gold2); border-radius:10px; padding:8px 11px}
 .sattl{margin:8px 0} .satlane{display:flex; align-items:center; gap:8px; margin:5px 0} .satlab{flex:0 0 96px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
 .satbar{position:relative; flex:1; height:22px; border:1px solid var(--line); border-radius:6px; background:var(--panel); overflow:hidden} .satseg{position:absolute; top:0; bottom:0}
@@ -316,8 +317,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 }
 .zoomwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; margin:6px -4px; padding:0 4px; border-radius:10px}
 .zoomhint{margin:2px 0 8px; text-align:center}
-.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px; height:24px} .palog tr.cur td:first-child{box-shadow:inset 3px 0 var(--gold)}
-.gstep{display:flex; gap:12px; margin:14px 0}.gstep h4{margin:2px 0 4px; font-size:15px}.gstep p{margin:4px 0}
+.c3dlog{padding:8px 10px}.c3dlog .palog td{padding:3px 8px; height:24px}.gstep{display:flex; gap:12px; margin:14px 0}.gstep h4{margin:2px 0 4px; font-size:15px}.gstep p{margin:4px 0}
 .gnum{flex:0 0 28px; height:28px; border-radius:50%; background:color-mix(in srgb, var(--gold) 20%, transparent); color:var(--gold); font:700 13px var(--mono); display:flex; align-items:center; justify-content:center}
 .glegs{display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0}.gleg{display:inline-flex; align-items:center; gap:5px; font-size:13px}.gleg .g{font-family:var(--glyph); font-size:16px; color:var(--gold)}
 .gline{display:inline-block; width:22px; height:3px; border-radius:2px}

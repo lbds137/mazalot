@@ -42,13 +42,13 @@ const tag = (txt, kind) => `<span class="pill ${kind || ''}">${txt}</span>`;
 // A Method note is one closed line that opens on a tap, with the kinds of its sources in sight. Inside a note's text,
 // ¶Heading¶ starts a new short paragraph under that heading.
 const METHOD_OPEN = new Set(); // every redraw rebuilds the page, so opened notes are remembered here
-const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><b class="jyh">${p[i]}</b>${p[i + 1]}</div>`; return h; };
+const methodParas = t => { const p = t.split('¶'); let h = `<div><b>Method:</b> ${p[0]}</div>`; for (let i = 1; i < p.length; i += 2) h += `<div><h4 class="jyh">${p[i]}</h4>${p[i + 1] ?? ''}</div>`; return h; };
 // one line per source; a very long entry also breaks after its semicolons
 const methodSources = srcs => `<div class="tiny">${srcs.flatMap(([g, x], i) => (x.length > 450 ? x.split(/(?<=; )/) : [x]).map((s, j, all) => esc(s) + (j < all.length - 1 ? '' : ` <i class="muted">(${g})</i>${i < srcs.length - 1 ? '; ' : '.'}`))).map((s, i) => `<div>${i ? '' : '<b>Source:</b> '}${s}</div>`).join('')}</div>`;
 const GUESS = (k, t, srcs) =>frameText(`<details class="note jyguess" data-method="${k}"${METHOD_OPEN.has(k) ? ' open' : ''}><summary><b>${srcs ? 'Method and sources' : 'Method'}</b>${srcs ? ` <span class="tiny">${[...new Set(srcs.map(s => s[0]))].join(', ')}</span>` : ''}</summary><div role="note">${methodParas(t)}${srcs ? methodSources(srcs) : ''}</div></details>`);
 // provenance of each Method note: [tag, source]; tags are classical text, modern author, software convention, this tool's interpretation
 const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
-document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
+if (typeof document !== 'undefined') document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
 // closed notes do not print: open them for the printout, and close again the ones that were closed
 let PRINT_OPENED = [];
 if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
