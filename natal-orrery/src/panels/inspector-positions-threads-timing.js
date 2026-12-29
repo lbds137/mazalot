@@ -159,7 +159,7 @@ function allSystems(id) {
   const cell = (b, v) => `<div><b>${b}</b><span>${v}</span></div>`;
   const v = k => { const x = E.varga(n.sid, k); return SIGNS[x.sign] + (x.deity ? ' · ' + esc(fmtDeity(x.deity, k)) : ''); };
   const nk = E.nak(n.sid), mv = lensDeity('graha', id);
-  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH && !tu() ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH && !tu() ?` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)}) · ${esc(lensDeity('nak', nk.name))}`)}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
+  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH && !tu() ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH && !tu() ? ` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)}) · ${esc(lensDeity('nak', nk.name))}`)}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
 }
 function pointCard(sel, L) {
   const id = sel.id, n = NAT[id];
