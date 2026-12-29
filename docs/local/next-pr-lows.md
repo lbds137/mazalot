@@ -110,3 +110,6 @@ natal-orrery lines (PR #148 `ishtaSeat`, PR #75(a) lazy `galactic`/`planetNodes`
 `interpPerigee`/`deepSkyNatal`, eclipse `ecList`, PR #115 `headOf`, PR #117 3D speed wait,
 PR #119 3D caption width, cross-family review `91283f5..8c9c79b`) — moved to backlog
 TASK-55 so natal-orrery lows live in one place.)
+
+The review lows of PR #236, #237, #240 and #241 moved to the TASK-55 ledger of 2026-12-29, which gives every open line
+there a fate.

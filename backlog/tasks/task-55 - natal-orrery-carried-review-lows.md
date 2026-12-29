@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-29T00:04:44Z'
+updated_date: '2026-12-29T05:16:36Z'
 labels:
   - review-lows
   - natal-orrery
@@ -118,4 +118,38 @@ Low notes from the review of PR #233, open: (1) a truncated flag line on a compu
 From the #235 reviews (six Western panels), all low or nice to have. Portrait of a point without a birth time still gives aspects to the birth Moon to the minute. No test for the horizon wording, the missing wheel button on From the Sun, or the portrait's not-found message. reading.js RULER is not compared with the core tables. Local space: the quarter-degree sentence is loose near the equator, and '10° below it' can have nothing to refer to. After death: show 'None of this says when anyone dies' in the lead, not only in the fold. Without a birth time, show the caveats of Degree by degree and Portrait above the table. From the Sun: 'Angles within 3°' means aspects; rename heading and column. Degree by degree: say what 'on Mercury' means; a Sabian number is no use without the symbol. Portrait: the Sun-Moon conjunction row is true by construction. Lords of the light: say which houses are strong. Panel titles differ from the menu names (From the Sun, Lords of the light). Phone: shorten wrapping cells.
 
 Done in #236: After death's line in the lead, the 'Aspects within 3°' heading, and the warnings without a birth time above Degree by degree and Portrait. From #236's review, both low: no test presses Show on wheel in Kalachakra, More dashas, Mudda, Sudarsana, Saturn, flags, progressed Moon, bounds or decennials; one shared predicate for 'picker over the wheel' between relWho() and synastryPane.
+
+PR #238 (Lammy, six World panels) review leftovers, not fixed there: F11 (Zi Wei check has no Zi-hour births or four marks, and no script makes ziwei.json); Zi Wei with 'Nonbinary or other' and no direction offers only the two other answers (BaZi shares the setting); Wood, 3 is unexplained; Goetia and Solomon repeat rows for points in one ten degrees; three names for decan; Chinese names split on a phone and 'choose above' twelve times; the tr.cur tint is colour alone outside .palog; .subnav wraps unevenly on a phone; tools.js and places.js list the World six in different orders.
+
+LEDGER 2026-12-29 (checked against 443859c). Every open line has one of these fates.
+
+FIX NEXT (one page rebuild, user-visible first):
+- #218 (2) astLoadText: a failed save is silent and reads as stored (panels/asteroids.js:40)
+- #229 'The settings of N charts' counts waiting entries (05-chrome-form-boot.js)
+- #236 'Days away' column can show 'N ago' (panels/time-lords.js:32)
+- #240 saveFailHTML says '(name hidden)' where the rest say Chart n; no-sunrise sentences should keep 'at this latitude' outside public mode; nameAskHTML should find the twin by a.old; the clash test should pin 'Chart n already has this name'
+- #241 comment at styles/app.css:419 still calls 620px the least width for ring names
+- #209 (3) methodParas prints 'undefined' on an odd number of marks; (5) toggle listener has no environment guard
+- #217 treeShut's 'it', and the noon-Moon and more/shut wording (panels/tree-of-life.js)
+- #213 calendar UIDs can collide or differ (panels/almanac.js:56); missing space in v5Chips (jyotish/v5-common.js:12)
+- #178 spreadLine comment (jyotish/your-layer.js:23)
+
+MOVED to the new accessibility card: wheel tab stops, star-name targets, tr.cur tint, .jyh headings, #210 (c) group headings, #233 (1) flag line.
+
+WAITS for the next PR that edits the file (trigger):
+- #184 (4) Kalachakra Revati check; #238 F11 Zi Wei check; #236 untested Show on wheel buttons; #219 (4), #211 (7), #208 '#' part tests; #209 (4) limit written twice
+- #194 (1) (2) caches, (3) cross-reference comments, (5) zone name on Overview
+- #209 (1) (2) method notes on redraw and print; (7) Firefox and Safari print check: trigger is the next release
+- #210 (b) tithi end in the calendar file; #213 a saved year value read as months
+- #211 (1) (2) (3) (5); (4) .vimall placement; filter-and-Show-all helper: trigger is a fourth long table
+- #217 third copy of the keep-open listener; #219 (1) (3); #225 shared check/ helper; #228 decimals comment and rewrap
+- #236 REL_LAYERS, the shared picker predicate, the third set of time-lord rows
+- TASK-93 walls of text (not re-measured); TASK-101 asPartner: no caller, remove it in the next import change
+- positions#True or mean node and positions#Zodiac and houses have no row in PLACE_LISTS
+
+NOT CHECKED against the code (verify when the file is next touched): the #235 panel wording list, the other #238 World items (Zi Wei direction, Wood 3, repeats, decan names, Chinese names on a phone, subnav wrap, list order), the #237 test and month-precision lines, the other #229 sub-items, #233 (3), #210 (a), #211 (6), #213 script note and spacing, #219 (2).
+
+RULED OUT: #185 optional syncDateUi() helper (optional, no defect). #235 reading.js RULER comparison (no RULER in reading.js any more: the table is in app/01-state-and-chart.js:196, which the core tables are not compared with; not doing, one constant table).
+
+Correction: the #235 reading.js RULER comparison is not ruled out; it WAITS for the next change to the core tables or reading.js.
 <!-- SECTION:NOTES:END -->
