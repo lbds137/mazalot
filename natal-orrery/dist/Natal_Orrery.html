@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-1LhjF4G/0/t1vLpCDLEts2HHCuByNgZcwg4adGxO8Yw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-fug1scRHbaDobZglENgDwwiAAnNvoNWo6FQRbZoZGRI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -1791,7 +1791,7 @@ const FOOT_METHOD = [
   ['Lilith', 'Mean Lilith is the mean lunar apogee projected onto the ecliptic. True Lilith is osculating (typically within 4′ of Swiss Ephemeris, up to 11′, limited by the Moon model).'],
   ['Nodes and zodiac', () => `True or mean nodes, chosen under Positions. ${ayWord()} ayanamsa.`],
   ['Houses', () => ['whole', 'equal', 'porphyry', 'alcabitius', 'morinus'].includes(S.houses) ? `${houseWord()}, chosen under Positions.` : `${houseWord()}, or whole sign beyond the polar circles, where ${houseWord()} can be undefined.`],
-  ['Varga deities', 'D12 and D20 deities from Brihat Parashara Hora Shastra. D32 and its eight Matrikas are this page\'s own.'],
+  ['Varga deities', 'D12 and D20 deities from Brihat Parashara Hora Shastra. D32, and which Matrika rules each of its parts, are this page\'s own.'],
   ['Alfonsine stars', 'Fixed-star names, anatomical placements, temperaments and the 48 classical constellations follow the Ptolemaic / Tabulae Alfonsinae canon, mapped to accurate J2000 coordinates precessed to the birth epoch.']
 ];
 let FOOT_OPEN = false; // every click redraws the page, so an opened fold is remembered here
@@ -2389,6 +2389,7 @@ const VARGA_FROM = {
   later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.'],
   own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.']
 };
+const vargaRank = l => Object.keys(VARGA_FROM).indexOf(l.from) + 1; // the sixteen, then the other sources, then this page's own
 const vargaCaution = k => ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || '';
 const cautionHTML = k => vargaCaution(k) ? `<p class="note small vargacaution" role="note">${vargaCaution(k)}</p>` : '';
 const vargaGroups = opt => [[undefined, 'Divisional']].concat(Object.entries(VARGA_FROM).map(([f, v]) => [f, v[0]])).map(([f, name]) => `<optgroup label="${name}">${Object.keys(LAYERS).filter(k => LAYERS[k].group === 'Divisional' && LAYERS[k].from === f).map(opt).join('')}</optgroup>`).join('');
@@ -3837,7 +3838,7 @@ function frameReset() {
 const nodeSid = ver => (ver === S.node ? NAT.node_true : NAT.node_mean).sid;
 function nodeMoves() {
   const a = nodeSid('true'), b = nodeSid('mean'), sg = (sid, n) => E.varga(sid, n).sign;
-  return Object.keys(LAYERS).filter(k => LAYERS[k].n && !TU_OFF(k)).filter(k => [0, 180].some(o => sg(a + o, LAYERS[k].n) !== sg(b + o, LAYERS[k].n)));
+  return Object.keys(LAYERS).filter(k => LAYERS[k].n && LAYERS[k].from !== 'own' && !TU_OFF(k)).filter(k => [0, 180].some(o => sg(a + o, LAYERS[k].n) !== sg(b + o, LAYERS[k].n)));
 }
 function nodeNowLine(L) {
   const n = LAYERS[L.name].n, x = L.name, at = (sid) => { const s = E.varga(sid, n).sign; return SIGNS[s] + (tu() ? '' : ` (house ${(s - L.vlag + 12) % 12 + 1})`); };
@@ -4015,7 +4016,7 @@ function ptLensTip(p) {
   const out = [];
   if (p.sid != null && isFinite(p.sid)) { const nk = E.nak(p.sid); out.push(`${nk.name}: ${lensDeity('nak', nk.name)}`); }
   const n = LAYERS[S.layer] && LAYERS[S.layer].n;
-  if (n && p.varga && p.varga.deity) out.push(`D${n} portion: ${lensDeity('varga', p.varga.deity, n)}`);
+  if (n && p.varga && p.varga.deity) out.push(`D${n} portion${LAYERS[S.layer].from === 'own' ? ' (made for this page)' : ''}: ${lensDeity('varga', p.varga.deity, n)}`);
   const g = lensDeity('graha', p.id); if (g) out.push(`${lensHead('graha')}: ${g}`);
   return out.length ? '\n' + out.join('\n') + '\n(' + lensName() + ')' : '';
 }
@@ -4108,7 +4109,7 @@ function findIndex() {
   const out = toolList().concat(dashaList()), add = (label, where, kw, go, adv, sys, id) => out.push({ id, label, where, kw, go, adv, sys });
   TABS.filter(t => !out.some(e => e.id === t[0])).forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], false, sysOfTab(k), pinSub(k) ? undefined : k)); // a tab of several panels is pinned panel by panel
   TIMING_GROUPS.forEach(([k, v]) => { const n = TIMING_NEED[k]; add(v, 'Timing', '', [['data-tab', 'timing'], ['data-tgroup', k]], n === 'adv', n === 'adv' ? null : n, 'timing:' + k); });
-  Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.from === 'own' ? 'Made for this page. ' : '') + (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null, 'layer:' + k); });
+  Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + (l.from ? VARGA_FROM[l.from][0] : l.group), (l.from === 'own' ? 'Made for this page. ' : '') + (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null, 'layer:' + k); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;
 }
@@ -4806,8 +4807,8 @@ function selBar() {
 }
 function inspector(L) {
   const sel = S.sel;
-  if (!sel) { S.back = null; return overview(L); }
-  return selBar() + inspectSel(sel, L);
+  if (!sel) { S.back = null; return cautionHTML(L.name) + overview(L); }
+  return selBar() + cautionHTML(L.name) + inspectSel(sel, L);
 }
 function inspectSel(sel, L) {
   if (sel.kind === 'house') return houseCard(sel.n, L);
@@ -6835,7 +6836,7 @@ function aiScrub(txt) {
 function aiSourceText(L) {
   const div = document.createElement('div');
   try { div.innerHTML = chartReading(L); } catch (e) { return ''; }
-  div.querySelectorAll('svg, button, input, select, script, style, .note, .jyguess, .sealedbox, .empty, .notes').forEach(n => n.remove());
+  div.querySelectorAll('svg, button, input, select, script, style, .note:not(.vargacaution), .jyguess, .sealedbox, .empty, .notes').forEach(n => n.remove());
   div.querySelectorAll('h1,h2,h3,h4,p,li,div,tr,section').forEach(n => n.insertAdjacentText('afterend', '\n'));
   div.querySelectorAll('*').forEach(n => { n.insertAdjacentText('beforebegin', '\u200b'); n.insertAdjacentText('afterend', '\u200b'); });
   return aiScrub(div.textContent.replace(/[ \t]+/g, ' '));
@@ -7485,7 +7486,7 @@ function exportSVGText(withFonts) {
   return { text: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), w: vb[2], h: vb[3] };
 }
 function expDownload(blob, name) { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
-function expName(ext) { return `orrery-${['diamond', 'south', 'east'].includes(S.view) ? S.view : 'wheel'}-${S.layer}.${ext}`; }
+function expName(ext) { return `orrery-${['diamond', 'south', 'east'].includes(S.view) ? S.view : 'wheel'}-${S.layer}${(LAYERS[S.layer] || {}).from === 'own' ? '-made-for-this-page' : ''}.${ext}`; }
 function exportWheel(kind) {
   const r = exportSVGText(kind === 'png'); if (!r) { S.msg = 'Open the wheel or diamond view to export it.'; render(); return; }
   if (kind === 'svg') { expDownload(new Blob([r.text], { type: 'image/svg+xml' }), expName('svg')); return; }
@@ -10809,7 +10810,7 @@ function overlaysPanel() {
 }
 const TABS = [['summary', 'Summary'], ['inspect', 'Inspector'], ['positions', 'Positions'], ['aspects', 'Aspects'], ['synastry', 'Synastry'], ['threads', 'Threads'], ['alfonsine', 'Alfonsine'], ['timing', 'Timing'], ['western', 'Western'], ['jyotish', 'Jyotish'], ['yours', 'Your layer'], ['pro', 'Pro math'], ['world', 'World'], ['reading', 'Reading'], ['library', 'Library']];
 const LAYER_GROUPS = ['Natal', 'Divisional', 'Timing', 'Relationship'];
-const layerOrder = () => LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => k));
+const layerOrder = () => LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).sort((a, b) => vargaRank(a[1]) - vargaRank(b[1])).map(([k]) => k)); // the arrows walk the list's own order
 const visibleTabs = () => (S.advanced ? [] : [['guide', 'Start here']]).concat(TABS.filter(t => tabShown(t[0])));
 function noteBack(sel0, tab0) { if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY }; }
 function stepLayer(d) { const en = layerOrder().filter(k => !TU_OFF(k)), i = en.indexOf(S.layer), n = en[i + d]; if (n) { S.layer = n; S.sel = null; } }

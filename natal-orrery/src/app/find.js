@@ -44,7 +44,7 @@ function findIndex() {
   const out = toolList().concat(dashaList()), add = (label, where, kw, go, adv, sys, id) => out.push({ id, label, where, kw, go, adv, sys });
   TABS.filter(t => !out.some(e => e.id === t[0])).forEach(([k, v]) => add(v, 'Tab', FIND_TOPICS[k], [['data-tab', k]], false, sysOfTab(k), pinSub(k) ? undefined : k)); // a tab of several panels is pinned panel by panel
   TIMING_GROUPS.forEach(([k, v]) => { const n = TIMING_NEED[k]; add(v, 'Timing', '', [['data-tab', 'timing'], ['data-tgroup', k]], n === 'adv', n === 'adv' ? null : n, 'timing:' + k); });
-  Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + l.group, (l.from === 'own' ? 'Made for this page. ' : '') + (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null, 'layer:' + k); });
+  Object.keys(LAYERS).forEach(k => { const l = LAYERS[k]; add(`${l.label} layer`, 'Layer · ' + (l.from ? VARGA_FROM[l.from][0] : l.group), (l.from === 'own' ? 'Made for this page. ' : '') + (l.desc || '').slice(0, 160), [['layer', k]], false, l.group === 'Divisional' ? ['vedic', 'adv'] : null, 'layer:' + k); });
   FIND_TOGGLES.forEach(([sel, label, kw, adv, has]) => { if (!has || has()) add(label, 'Wheel control', kw, [['sel', sel]], !!adv); });
   return out;
 }

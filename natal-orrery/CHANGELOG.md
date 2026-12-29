@@ -10,7 +10,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - An asteroid file that cannot be saved over an older one now says that the older one comes back on reload.
 - New at the top of Summary, in Simple too: What stands out, a place to start. It names up to five things about a chart by five fixed rules, which the box prints: a planet within 1° of an angle, the closest major aspect, planets in their own sign, exalted, in detriment or in fall, three or more planets in one sign, and the long period running now. Each line says what the tradition makes of it and opens its panel. A rule that finds nothing adds no line, a system that is off takes its line with it, and without a birth time whatever would change with the hour is left out. The rest of Summary is as it was.
 - New divisional chart, D32, the left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. It was made for this page and has no classical text behind it, and the page says so wherever the chart is described. The varga co-occupancy counts leave it out.
-- D5, D6, D8, D11, D81, D108, D144 and D150 now carry a caution: they are not among the sixteen charts of Brihat Parashara Hora Shastra. The Divisional list is in three parts, the sixteen, the charts from other sources, and the one made for this page.
+- D5, D6, D8, D11, D81, D108, D144 and D150 now carry a caution: they are not among the sixteen charts of Brihat Parashara Hora Shastra. The Divisional list is in three parts, Parashara's own, the charts from other sources, and the one made for this page.
 
 ## 1.20.0
 

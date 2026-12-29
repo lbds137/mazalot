@@ -28,7 +28,7 @@ const nodeSid = ver => (ver === S.node ? NAT.node_true : NAT.node_mean).sid;
 // the divisional charts in which Rahu or Ketu takes another sign when the other version is chosen
 function nodeMoves() {
   const a = nodeSid('true'), b = nodeSid('mean'), sg = (sid, n) => E.varga(sid, n).sign;
-  return Object.keys(LAYERS).filter(k => LAYERS[k].n && !TU_OFF(k)).filter(k => [0, 180].some(o => sg(a + o, LAYERS[k].n) !== sg(b + o, LAYERS[k].n)));
+  return Object.keys(LAYERS).filter(k => LAYERS[k].n && LAYERS[k].from !== 'own' && !TU_OFF(k)).filter(k => [0, 180].some(o => sg(a + o, LAYERS[k].n) !== sg(b + o, LAYERS[k].n)));
 }
 function nodeNowLine(L) {
   const n = LAYERS[L.name].n, x = L.name, at = (sid) => { const s = E.varga(sid, n).sign; return SIGNS[s] + (tu() ? '' : ` (house ${(s - L.vlag + 12) % 12 + 1})`); };

@@ -85,7 +85,7 @@ function aiScrub(txt) {
 function aiSourceText(L) {
   const div = document.createElement('div');
   try { div.innerHTML = chartReading(L); } catch (e) { return ''; }
-  div.querySelectorAll('svg, button, input, select, script, style, .note, .jyguess, .sealedbox, .empty, .notes').forEach(n => n.remove());
+  div.querySelectorAll('svg, button, input, select, script, style, .note:not(.vargacaution), .jyguess, .sealedbox, .empty, .notes').forEach(n => n.remove());
   div.querySelectorAll('h1,h2,h3,h4,p,li,div,tr,section').forEach(n => n.insertAdjacentText('afterend', '\n'));
   div.querySelectorAll('*').forEach(n => { n.insertAdjacentText('beforebegin', '\u200b'); n.insertAdjacentText('afterend', '\u200b'); });
   return aiScrub(div.textContent.replace(/[ \t]+/g, ' '));

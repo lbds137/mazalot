@@ -1,6 +1,6 @@
 const TABS = [['summary', 'Summary'], ['inspect', 'Inspector'], ['positions', 'Positions'], ['aspects', 'Aspects'], ['synastry', 'Synastry'], ['threads', 'Threads'], ['alfonsine', 'Alfonsine'], ['timing', 'Timing'], ['western', 'Western'], ['jyotish', 'Jyotish'], ['yours', 'Your layer'], ['pro', 'Pro math'], ['world', 'World'], ['reading', 'Reading'], ['library', 'Library']];
 const LAYER_GROUPS = ['Natal', 'Divisional', 'Timing', 'Relationship'];
-const layerOrder = () => LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).map(([k]) => k));
+const layerOrder = () => LAYER_GROUPS.filter(g => sysOn('vedic', 'adv') || g !== 'Divisional').flatMap(g => Object.entries(LAYERS).filter(([, v]) => v.group === g).sort((a, b) => vargaRank(a[1]) - vargaRank(b[1])).map(([k]) => k)); // the arrows walk the list's own order
 const visibleTabs = () => (S.advanced ? [] : [['guide', 'Start here']]).concat(TABS.filter(t => tabShown(t[0])));
 // A selection made from another tab remembers that tab and the page scroll, for the card's "Back to <tab>".
 function noteBack(sel0, tab0) { if (S.sel && S.sel !== sel0 && S.tab === 'inspect' && tab0 !== 'inspect') S.back = { tab: tab0, y: window.scrollY }; }

@@ -41,6 +41,7 @@ const VARGA_FROM = {
   later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.'],
   own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.']
 };
+const vargaRank = l => Object.keys(VARGA_FROM).indexOf(l.from) + 1; // the sixteen, then the other sources, then this page's own
 const vargaCaution = k => ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || '';
 const cautionHTML = k => vargaCaution(k) ? `<p class="note small vargacaution" role="note">${vargaCaution(k)}</p>` : '';
 const vargaGroups = opt => [[undefined, 'Divisional']].concat(Object.entries(VARGA_FROM).map(([f, v]) => [f, v[0]])).map(([f, name]) => `<optgroup label="${name}">${Object.keys(LAYERS).filter(k => LAYERS[k].group === 'Divisional' && LAYERS[k].from === f).map(opt).join('')}</optgroup>`).join('');
