@@ -5,7 +5,7 @@ const OUT_TEN = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn',
 const OUT_ASP = ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'];
 const OUT_ANGLES = [['asc', 0, 'Ascendant', 'the body, the self and how you begin'], ['mc', 0, 'Midheaven', 'career, reputation and the visible aim'], ['asc', 180, 'Descendant', 'partners and the open other'], ['mc', 180, 'IC, the lowest point', 'home, roots and the inner floor']];
 const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], exalted: ['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
-const outSign = l => Math.floor(E.norm(l) / 30), outFrame = () => (!sysOn('west') && sysOn('vedic') ? 'sid' : 'trop');
+const outZodiac = f => (f === 'sid' ? 'sidereal' : 'tropical'), outSign = l => Math.floor(E.norm(l) / 30), outFrame = () => (!sysOn('west') && sysOn('vedic') ? 'sid' : 'trop');
 // Without a birth time the planets can stand anywhere on the day's path (the Moon's is about 13 degrees long): the two ends of the civil day
 const outDay = () => { const h = parts(BIRTH.date, PLACES.birth.tz), from = BIRTH.date.getTime() - (+h.hour * 60 + +h.minute) * 6e4; return [from, from + 864e5].map(t => new Date(t)); };
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
@@ -42,12 +42,12 @@ const outDignities = f => {
   const vedic = f === 'sid', by = {}; if (!sysOn('west') && !vedic) return null;
   GRAHA.filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]), d = outDignity(id, s, vedic); if (d) (by[d] = by[d] || []).push(`${nm(id)} in ${SIGNS[s]}`); });
   const has = Object.keys(OUT_DIGN).filter(k => by[k]), word = k => (by[k].length > 1 ? 'each ' : '') + (vedic && k === 'fall' ? 'debilitated' : OUT_DIGN[k][0]);
-  return has.length ? { head: has.map(k => `${andList(by[k])}, ${word(k)}`).join('; '), says: has.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
+  return has.length ? { head: `${has.map(k => `${andList(by[k])}, ${word(k)}`).join('; ')} (${outZodiac(f)} signs)`, says: has.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
 };
 const outGathered = f => {
   const by = {}; outIds(f).filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]); (by[s] = by[s] || []).push(id); });
   const L = Object.entries(by).filter(([, ids]) => ids.length > 2 && ids.some(id => OUT_QUICK.includes(id))).sort((a, b) => b[1].length - a[1].length || a[0] - b[0]);
-  return L.length ? { head: L.map(([s, ids]) => `${andList(ids.map(nm))} in ${SIGNS[s]}`).join('; '), says: `Planets gathered in one sign give that sign more weight in the chart. ${L.map(([s]) => `${SIGNS[s]} works ${(MN().sign || [])[s] || ''}.`).join(' ')}` } : null;
+  return L.length ? { head: `${L.map(([s, ids]) => `${andList(ids.map(nm))} in ${SIGNS[s]}`).join('; ')} (${outZodiac(f)} signs)`, says: `Planets gathered in one sign give that sign more weight in the chart. ${L.map(([s]) => `${SIGNS[s]} works ${(MN().sign || [])[s] || ''}.`).join(' ')}` } : null;
 };
 const outPeriod = () => {
   if (sysOn('vedic')) {

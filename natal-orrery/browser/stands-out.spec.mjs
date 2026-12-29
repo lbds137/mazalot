@@ -42,10 +42,10 @@ test('the five rules, each against a chart set by hand', async ({ page }) => {
     set({ ...base, sun: 212, mercury: 214 }); out.four = by('trop').gathered; set({ ...base, uranus: 270.5, neptune: 274, saturn: 290 }); out.age = by('trop').gathered;
     set(base); out.sid = by('sid').dignity; return out;
   });
-  expect(got.none.angle).toBeUndefined(); expect(got.none.dignity.head).toBe('Sun in Leo, Mercury in Virgo and Venus in Libra, each in its own sign; Moon in Taurus, exalted; Mars in Cancer and Saturn in Aries, each in fall');
+  expect(got.none.angle).toBeUndefined(); expect(got.none.dignity.head).toBe('Sun in Leo, Mercury in Virgo and Venus in Libra, each in its own sign; Moon in Taurus, exalted; Mars in Cancer and Saturn in Aries, each in fall (tropical signs)');
   expect(got.angle.head).toMatch(/^Venus on the Midheaven, 0°42/); expect(got.angle.says).toContain('Mars on the Ascendant'); expect(got.desc.head).toMatch(/^Venus on the Descendant/); expect(got.off).toBeUndefined();
   expect(got.slow.head).not.toMatch(/Uranus.*Neptune|Neptune.*Uranus/);
-  expect(got.four.head).toBe('Sun, Mercury, Jupiter and Pluto in Scorpio'); expect(got.age, 'three slow planets alone are an age group').toBeUndefined();
+  expect(got.four.head).toBe('Sun, Mercury, Jupiter and Pluto in Scorpio (tropical signs)'); expect(got.age, 'three slow planets alone are an age group').toBeUndefined();
   expect(got.sid.head).not.toContain('detriment');
 });
 
