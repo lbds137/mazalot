@@ -573,16 +573,17 @@
   function moonPhase(date) { const el = A.MoonPhase(time(date)); return { elong: el, tithi: Math.floor(el / 12) + 1, waxing: el < 180, phase: ['New','Crescent','First quarter','Gibbous','Full','Disseminating','Last quarter','Balsamic'][Math.floor(el / 45)] }; }
   const CHALDEAN = ['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
   const DAY_RULER = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+  // A chart's zone can be that of another place: a public file says UTC. Its clock (h, in hours) counts for this place only when it is within
+  // 4 hours of the Sun's time there, taken round the clock. engine.py has the same rule (_weekday_at).
+  const zoneFits = (h, date, lng) => Math.abs(((h - (date / 36e5) % 24 - lng / 15) % 24 + 36) % 24 - 12) <= 4;
   function planetaryHours(date, lat, lng, tz) {
     const obs = new A.Observer(lat, lng, 0), zone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const inZone = API.inZone || ((d, z) => [d, z]); // the page sets inZone (app/time.js): old zone history that browsers leave out
     let wall = d => inZone(d, zone);
     const fp = d => { const [t, timeZone] = wall(d), o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(t)) o[p.type] = p.value; return o; };
     let p0 = fp(date);
-    // The zone can be that of another place: a public file says UTC. Its clock gives the weekday only when it is within 4 hours of the Sun's
-    // time at the place, taken round the clock. Otherwise local mean time does. engine.py has the same rule (_weekday_at).
-    const gap = +p0.hour + p0.minute / 60 - (date / 36e5) % 24 - lng / 15;
-    if (Math.abs((gap % 24 + 36) % 24 - 12) > 4) { wall = d => [new Date(+d + lng * 24e4), 'UTC']; p0 = fp(date); }
+    // when the zone's clock does not fit the place, local mean time gives the weekday
+    if (!zoneFits(+p0.hour + p0.minute / 60, date, lng)) { wall = d => [new Date(+d + lng * 24e4), 'UTC']; p0 = fp(date); }
     let mid = new Date(date.getTime() - ((+p0.hour) * 3600 + (+p0.minute) * 60 + (+p0.second)) * 1000);
     let rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5);
     if (rise && date < rise.date) { mid = new Date(mid.getTime() - 864e5); rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5); }
@@ -642,6 +643,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A,nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

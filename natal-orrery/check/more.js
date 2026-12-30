@@ -58,7 +58,24 @@ check('Nine Star Ki: the centre star sits in the centre, and each year moves one
   check('curses: the last clause of 83.16 needs only Jupiter with Rahu', whole(C({ jupiter: 80 })).includes('serpent 16, its last clause') && !whole(C({})).includes('serpent 16, its last clause')); }
 { const f = t => (118 + t / 6e4 / 10) % 360, at = m => SX.junction(f, m * 6e4, 120, 48); // a tenth of a degree a minute: 120° at minute 20
   check('junctions: minutes before and after, over 0° too, and none far away', near(at(8).min, -12, 1e-3) && near(at(30).min, 10, 1e-3) && at(20).at === 120 && at(200) === null && near(SX.junction(t => (359 + t / 6e5) % 360, 15 * 6e4, 120, 48).min, 5, 1e-3)); }
+{ const f = t => { const m = t / 6e4; return 50 + (m < 0 ? m * 0.5 : m < 5 ? m * 14 : 70 + m - 5); }, x = SX.junction(f, 0, 120, 48); // the rising sign races past 120° five minutes on, though 0° is nearer in degrees
+  check('junctions: the knot nearest in time, not the one nearest in degrees', !!x && x.at === 120 && near(x.min, -5, 1e-3), JSON.stringify(x)); }
 check('birds: five bright and five dark groups of stars', eq([0, 4, 5, 10, 11, 15, 16, 20, 21, 26].map(s => SX.birdOf(s, false)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]) && eq([0, 26].map(s => SX.birdOf(s, true)), [4, 0]));
 check('birds: each does all five things in every day and night, and no two the same at once', [0, 1, 2, 3, 4, 5, 6].every(wd => [false, true].every(w => [false, true].every(n => { const D = [0, 1, 2, 3, 4].map(b => SX.birdDay(b, wd, w, n)); return D.every(d => new Set(d).size === 5) && [0, 1, 2, 3, 4].every(i => new Set(D.map(d => d[i])).size === 5); }))));
 check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3 is the 30th', SX.karmaChapter(0, 1) === 3 && SX.karmaChapter(0, 4) === 6 && SX.karmaChapter(1, 1) === 8 && SX.karmaChapter(26, 4) === 111 && SX.karmaChapter(6, 3) === 30);
+// The bird table cell by cell, and how often each rule is met over made-up charts from a fixed generator. states.json is a pin of what the code
+// gives, not a second source: `node natal-orrery/check/more.js --pin` rewrites it after a change that is meant.
+{ const birds = []; for (let b = 0; b < 5; b++) for (const w of [false, true]) for (const n of [false, true]) birds.push([0, 1, 2, 3, 4, 5, 6].map(wd => SX.birdDay(b, wd, w, n).join('')).join(' '));
+  let seed = 1; const rnd = x => (seed = (seed * 48271) % 2147483647) % x, G = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true'], rules = {}, states = {}, add = (o, k) => o[k] = (o[k] || 0) + 1; let any = 0, clause = 0;
+  for (let i = 0; i < 4000; i++) {
+    const L = Object.fromEntries(G.map(g => [g, rnd(36000) / 100])); L.snode_true = (L.node_true + 180) % 360;
+    const c = { L, lag: rnd(12), elong: rnd(360), ghati: 1 + rnd(60), good: g => ['jupiter', 'venus', 'moon'].includes(g) }, whole = SX.curses(c).filter(x => x.met === x.q.length);
+    if (whole.length) any++; for (const x of whole) { add(rules, `${x.who} ${x.v}`); if (x.v === '16, its last clause') clause++; }
+    for (const x of SX.states(c)) for (const k of [x.wake, ...x.mood, ...x.six, 'doing ' + x.doing]) add(states, `${x.g} ${k}`);
+  }
+  const sorted = o => Object.fromEntries(Object.entries(o).sort()), got = { birds, carriers: any, rules: sorted(rules), states: sorted(states) }, file = path.join(__dirname, 'states.json');
+  if (process.argv.includes('--pin')) fs.writeFileSync(file, JSON.stringify(got, null, 1) + '\n');
+  const want = JSON.parse(fs.readFileSync(file, 'utf8')), off = k => Object.keys({ ...got[k], ...want[k] }).filter(x => got[k][x] !== want[k][x]);
+  for (const [k, name] of [['birds', 'the bird table, cell by cell'], ['rules', 'how often each curse is whole'], ['states', 'how often each state of each planet comes up']]) check(`pinned: ${name}`, !off(k).length, off(k).slice(0, 5).join(', ') || undefined);
+  check('pinned: charts with a curse whole, about one in four, and the last clause of 83.16 in about one in thirteen', got.carriers === want.carriers && Math.abs(any / 4000 - 0.25) < 0.05 && Math.abs(4000 / clause - 13) < 2, `${any}, ${clause}`); }
 process.exit(failed ? 1 : 0);

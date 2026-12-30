@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Bjdcxfp+AZ+CVl03FQKWUgFo7I7y42PYvSm6uoHqAhA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-5/DyrjZ3hlQE/7aa5Y2H3nSRu22ANJGNK/zR/9eDQqo=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-hPlMGfpZNfCNDTQaGZ9krm/wDgLnK0b7y4eP+FhF/0E='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.22.1</title>
+<title>Mazalot Orrery · v1.22.2</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -1311,14 +1311,14 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   function moonPhase(date) { const el = A.MoonPhase(time(date)); return { elong: el, tithi: Math.floor(el / 12) + 1, waxing: el < 180, phase: ['New','Crescent','First quarter','Gibbous','Full','Disseminating','Last quarter','Balsamic'][Math.floor(el / 45)] }; }
   const CHALDEAN = ['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
   const DAY_RULER = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+  const zoneFits = (h, date, lng) => Math.abs(((h - (date / 36e5) % 24 - lng / 15) % 24 + 36) % 24 - 12) <= 4;
   function planetaryHours(date, lat, lng, tz) {
     const obs = new A.Observer(lat, lng, 0), zone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const inZone = API.inZone || ((d, z) => [d, z]); // the page sets inZone (app/time.js): old zone history that browsers leave out
     let wall = d => inZone(d, zone);
     const fp = d => { const [t, timeZone] = wall(d), o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(t)) o[p.type] = p.value; return o; };
     let p0 = fp(date);
-    const gap = +p0.hour + p0.minute / 60 - (date / 36e5) % 24 - lng / 15;
-    if (Math.abs((gap % 24 + 36) % 24 - 12) > 4) { wall = d => [new Date(+d + lng * 24e4), 'UTC']; p0 = fp(date); }
+    if (!zoneFits(+p0.hour + p0.minute / 60, date, lng)) { wall = d => [new Date(+d + lng * 24e4), 'UTC']; p0 = fp(date); }
     let mid = new Date(date.getTime() - ((+p0.hour) * 3600 + (+p0.minute) * 60 + (+p0.second)) * 1000);
     let rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5);
     if (rise && date < rise.date) { mid = new Date(mid.getTime() - 864e5); rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5); }
@@ -1373,7 +1373,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A,nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -10458,7 +10458,8 @@ function wsLocal(d, tz) {
   return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour + p.minute / 60 + p.second / 3600 };
 }
 function wsLMT(d, lng) { const t = new Date(d.getTime() + lng / 15 * 36e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 }; }
-const wsJDN = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
+function wsBirth(d = BIRTH.date) { return E.zoneFits(wsLocal(BIRTH.date, PLACES.birth.tz).h, BIRTH.date, BIRTH.lng) ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng); }
+const wsJDN =(y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
 const wsKV = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
 const BZ_STEM = [['甲', 'Jia', 'Wood', 'Yang'], ['乙', 'Yi', 'Wood', 'Yin'], ['丙', 'Bing', 'Fire', 'Yang'], ['丁', 'Ding', 'Fire', 'Yin'], ['戊', 'Wu', 'Earth', 'Yang'], ['己', 'Ji', 'Earth', 'Yin'], ['庚', 'Geng', 'Metal', 'Yang'], ['辛', 'Xin', 'Metal', 'Yin'], ['壬', 'Ren', 'Water', 'Yang'], ['癸', 'Gui', 'Water', 'Yin']];
 const BZ_BRANCH = [['子', 'Zi', 'Rat', 'Water'], ['丑', 'Chou', 'Ox', 'Earth'], ['寅', 'Yin', 'Tiger', 'Wood'], ['卯', 'Mao', 'Rabbit', 'Wood'], ['辰', 'Chen', 'Dragon', 'Earth'], ['巳', 'Si', 'Snake', 'Fire'], ['午', 'Wu', 'Horse', 'Fire'], ['未', 'Wei', 'Goat', 'Earth'], ['申', 'Shen', 'Monkey', 'Metal'], ['酉', 'You', 'Rooster', 'Metal'], ['戌', 'Xu', 'Dog', 'Earth'], ['亥', 'Hai', 'Pig', 'Water']];
@@ -10477,7 +10478,7 @@ function baziData() {
     const gy = d.getUTCFullYear(), lc = lichun(gy), Y = d < lc ? gy - 1 : gy;
     const yr = pillar(((Y - 4) % 60 + 60) % 60);
     const m = Math.floor(E.norm(sunLon - 315) / 30), mo = pillar(cycOf((yr.s % 5 * 2 + 2 + m) % 10, (2 + m) % 12));
-    const lt = V5.bzSolar ? wsLMT(d, BIRTH.lng) : wsLocal(d, PLACES.birth.tz);
+    const lt = V5.bzSolar ? wsLMT(d, BIRTH.lng) : wsBirth(d);
     let jdn = wsJDN(lt.y, lt.m, lt.d); const late = lt.h >= 23;
     if (late && V5.bzZi === 'split') jdn += 1;
     const dy = pillar(((jdn + 49) % 60 + 60) % 60);
@@ -10569,7 +10570,7 @@ function mayaDay(jdn, corr) {
   return { c, num, sign, haabDay: hb % 20, haabMonth: Math.floor(hb / 20), g, lc, trecena: mod(sign - (num - 1), 20), kin: mod(c + 159, 260) + 1 };
 }
 function mayaPane() {
-  const lt = wsLocal(BIRTH.date, PLACES.birth.tz), jdn = wsJDN(lt.y, lt.m, lt.d), M = mayaDay(jdn, V5.mayaCorr);
+  const lt = wsBirth(), jdn = wsJDN(lt.y, lt.m, lt.d), M = mayaDay(jdn, V5.mayaCorr);
   const sg = MAYA_SIGN[M.sign], alt = mayaDay(jdn, V5.mayaCorr === 584283 ? 584285 : 584283);
   let h = `<p class="lead" style="font-size:20px"><b>${M.num} ${esc(sg[0])}</b> <span class="muted">(K'iche' ${esc(sg[1])})</span></p>`;
   h += wsKV([['Day sign', `${esc(sg[0])}: ${esc(sg[2])}`], ['Number', `${M.num} of 13`], ['Day of the 260-day count', `${M.kin} of 260`], ['Trecena (13-day week) opens on', `1 ${esc(MAYA_SIGN[M.trecena][0])}`], ['Haab\'', `${M.haabDay} ${esc(MAYA_HAAB[M.haabMonth])}`], ['Long Count', M.lc.join('.')], ['Lord of the Night', `G${M.g}`], ['Civil date used', `${lt.y}-${String(lt.m).padStart(2, '0')}-${String(lt.d).padStart(2, '0')} at the birthplace`], [`With correlation ${V5.mayaCorr === 584283 ? 584285 : 584283}`, `${alt.num} ${esc(MAYA_SIGN[alt.sign][0])}`]]);
@@ -10685,7 +10686,7 @@ function hebMolad(y, i) { // the i-th month from Tishrei: weekday (from 18:00 th
   const p = (hebMonthsTo(y) + i) * 765433 + 31524, t = ((p % 181440) + 181440) % 181440, D = Math.floor(t / 25920), h = Math.floor(t % 25920 / 1080), c = t % 1080; return { day: D, h, c };
 }
 function hebrewBirth() {
-  const l = wsLocal(BIRTH.date, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;
+  const l = wsBirth(), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;
   const eve = !tu() && l.h < 12 ? E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(new Date(noon.getTime() - 864e5)), 1) : null, late = !!eve && BIRTH.date < eve.date;
   const after = !tu() && set && BIRTH.date >= set && l.h > 12, J = j + (after ? 1 : late ? -1 : 0); return { J, after, late, set, wd: (J + 1) % 7, H: hebFromJDN(J), alt: tu() ? hebFromJDN(j + 1) : null };
 }
@@ -10756,7 +10757,7 @@ function greatConj() { // Jupiter–Saturn conjunctions around the birth
   });
 }
 function persiaPane() {
-  const l = wsLocal(BIRTH.date, PLACES.birth.tz), sr = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), sl = sr ? wsLocal(sr, PLACES.birth.tz) : l, D = tu() ? zorDates(wsJDN(l.y, l.m, l.d)) : zorDates(wsJDN(sl.y, sl.m, sl.d)), z = D.shen, early = !tu() && (sl.d !== l.d);
+  const l = wsBirth(), sr = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), sl = sr ? wsBirth(sr) : l, D = tu() ? zorDates(wsJDN(l.y, l.m, l.d)) : zorDates(wsJDN(sl.y, sl.m, sl.d)), z = D.shen, early = !tu() && (sl.d !== l.d);
   let h = z.g != null ? `<p class="lead">Born on <strong>${zorTxt(z)}</strong>, one of the days outside the months that belong to Zarathushtra's hymns.</p>` : `<p class="lead">Born on the day of <strong>${ZOR_DAY[z.d][0]}</strong>, ${esc(ZOR_DAY[z.d][1])}, in the month of <strong>${ZOR_MON[z.m]}</strong>.${zorFeast(z) ? ' The day and the month carry one name, which makes it a feast.' : ''}</p>`;
   h += table(['Calendar', 'Date', 'The day belongs to'], [['Shahenshahi', D.shen, 'most Parsis'], ['Kadmi', D.kad, 'some Parsis; the older Iranian count'], ['Fasli', D.fas, 'fixed to the spring equinox; much used in Iran']].map(([n, d, w]) => tr([`<strong>${n}</strong><br><span class="tiny">${w}</span>`, zorTxt(d) + (zorFeast(d) ? ' ' + tag('feast', 'm') : ''), d.g != null ? 'the Gathas' : esc(ZOR_DAY[d.d][1])]))) + (early ? '<p class="tiny">Born before sunrise, so the day is the one that began the morning before.</p>' : '');
   if (tu()) h += v5Need('The victor of the chart needs the birth time.');
@@ -11050,9 +11051,13 @@ const SX = (() => {
     return R;
   }
   function junction(f, t, every, span) {
-    const k = Math.round(f(t) / every) * every, g = u => ((f(u) - k + 540) % 360 + 360) % 360 - 180; let a = t - span * 6e4, b = t + span * 6e4; if (g(a) * g(b) > 0) return null;
-    for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (g(a) * g(m) > 0) a = m; else b = m; }
-    return Math.abs(g(a)) > 1 ? null : { min: (t - a) / 6e4, at: k % 360 }; // near the poles the rising sign can jump over the place without passing it
+    const to = k => {
+      const g = u => ((f(u) - k + 540) % 360 + 360) % 360 - 180; let a = t - span * 6e4, b = t + span * 6e4; if (g(a) * g(b) > 0) return null;
+      for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (g(a) * g(m) > 0) a = m; else b = m; }
+      return Math.abs(g(a)) > 1 ? null : { min: (t - a) / 6e4, at: k }; // near the poles the rising sign can jump over the place without passing it
+    };
+    const found = []; for (let k = 0; k < 360; k += every) { const x = to(k); if (x) found.push(x); }
+    return found.sort((x, y) => Math.abs(x.min) - Math.abs(y.min))[0] || null;
   }
   const BIRD = ['Vulture', 'Owl', 'Crow', 'Cock', 'Peacock'], ACT = { R: 'ruling', E: 'eating', W: 'walking', S: 'sleeping', D: 'dying' }, SEQ = [['EWRSD', 'DWSER'], ['WEDSR', 'ESWDR']];
   const FIRST = [['EWRSD DEWRS EWRSD DEWRS SDEWR RSDEW WRSDE', 'DRESW WDRES DRESW WDRES SWDRE ESWDR RESWD'], ['WDRES SWDRE WDRES DRESW RESWD ESWDR SWDRE', 'ERDWS DWSER ERDWS SERDW WSERD RDWSE DWSER']];
@@ -11061,7 +11066,7 @@ const SX = (() => {
   const karmaChapter = (star, pada) => star ? 4 * (star + 1) + pada - 1 : pada + 2;
   return { AGE, DOING, doing, states, doText, CURSE, curses, junction, BIRD, ACT, birdOf, birdDay, karmaChapter };
 })();
-const sxChart = () => { const sr = jyMemo('sxrise', '', () => lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng)), el = natElong(); return { L: Object.fromEntries(JY_PL.map(id => [id, NAT[id].sid])), lag: v5Sgn('asc'), elong: el, good: id => jyIsBenefic(id, NAT, el), ghati: sr ? Math.max(1, Math.ceil((BIRTH.date - sr) / 144e4)) : null, rise: sr }; };
+const sxChart = () => { const sr = jyMemo('sxrise', '', () => lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng)), el = natElong(); return { L: Object.fromEntries(JY_PL.map(id => [id, NAT[id].sid])), lag: v5Sgn('asc'), elong: el, good: id => jyIsBenefic(id, NAT, el), ghati: sr && BIRTH.date - sr < 108e6 ? Math.max(1, Math.ceil((BIRTH.date - sr) / 144e4)) : null, rise: sr }; }; // near the poles the last sunrise can be days old; 30 hours, as in Mahabote
 mjSet('avastha', 'States of the planets', () => {
   if (tu()) return jyNeedTime('States of the planets');
   const C = sxChart(), R = SX.states(C), show = C.ghati != null, W = { awake: 'awake: gives in full', dreaming: 'dreaming: gives half', asleep: 'fast asleep: gives nothing' }, left = show ? C.ghati * 24 - (BIRTH.date - C.rise) / 6e4 : 0;
@@ -11069,8 +11074,8 @@ mjSet('avastha', 'States of the planets', () => {
   h += v5Need('<b>Read none of these alone.</b> The words for what each planet is doing are old and harsh, and they are given as they stand. They are not a forecast.');
   h += table(['Planet', 'Age and waking', 'Mood'].concat(show ? ['What it is doing'] : []), R.map(r => tr([`${grahaCell(r.g)}<br><span class="tiny">${SIGNS[v5Sgn(r.g)]}, ${ord(v5H(r.g))}</span>`, `<strong>${SX.AGE[r.age][0]}</strong>: ${SX.AGE[r.age][1]}${r.wake ? `<br>${W[r.wake]}` : ''}`, [r.mood.join('; '), r.six.length ? `<strong>${r.six.join(', ')}</strong>` : ''].filter(Boolean).join('<br>') || '<span class="muted">none</span>'].concat(show ? [`<strong>${SX.DOING[r.doing - 1]}</strong><br><span class="tiny">${esc(SX.doText(r.g, r.doing) || 'its effect is missing in the copy read')}</span>`] : []))));
   if (show) h += `<p class="small">What a planet is doing hangs on the birth time: all nine move on by one step with every ghati, which is 24 minutes counted from sunrise. This birth is in the ${ord(C.ghati)}${S.redact ? '' : `, with ${Math.floor(left)} minutes of it left`}.</p>`;
-  else h += `<p class="small">What each planet is doing is counted from sunrise, and none was found before this birth.</p>`;
-  h += GUESS_S('avastha', 'Ages: six degrees each, from infant to dead in odd signs and the other way in even ones. Awake is its own sign or exaltation, asleep is an enemy’s sign or its fall, dreaming is the rest. ¶Moods¶The moods by sign use natural and temporary friendship together. In bold are the six further states (ashamed, proud, hungry, thirsty, glad, shaken), of which a planet can have several or none. Where two English versions differ, the Sanskrit was followed. ¶Rahu and Ketu¶They get no waking, and no mood from their own dignity or friendships, because schools disagree on which signs they rule and where they are exalted. ¶Doings¶The number of the star times that of the planet times that of the ninth, plus the Moon’s star, the ghati and the rising sign, divided by twelve. How strongly each works also depends on the first sound of the name; the table for that could not be checked, so it is left out. The effects are shortened from an English translation.');
+  else h += `<p class="small">What each planet is doing is counted from sunrise, and there was none in the day before this birth.</p>`;
+  h += GUESS_S('avastha', 'Ages: six degrees each, from infant to dead in odd signs and the other way in even ones. Awake is its own sign or exaltation, asleep is an enemy’s sign (natural and temporary friendship together) or its fall, dreaming is the rest. ¶Moods¶The moods by sign use natural and temporary friendship together. In bold are the six further states (ashamed, proud, hungry, thirsty, glad, shaken), of which a planet can have several or none. Where two English versions differ, the Sanskrit was followed. ¶Rahu and Ketu¶They get no waking, and no mood from their own dignity or friendships, because schools disagree on which signs they rule and where they are exalted. ¶Doings¶The number of the star times that of the planet times that of the ninth, plus the Moon’s star, the ghati and the rising sign, divided by twelve. How strongly each works also depends on the first sound of the name; the table for that could not be checked, so it is left out. The effects are shortened from an English translation.');
   return box('States of the planets (avasthas)', h);
 });
 mjSet('curses', 'Curses of a past birth', () => {
@@ -11160,7 +11165,7 @@ WS_SUBS.push(['ziqpu', 'Stars overhead']); WS_PANE.ziqpu = () => {
 WS_SUBS.push(['mandaean', 'Mandaean']); WS_PANE.mandaean = () => {
   if (tu()) return box('The Mandaean birth sign', '<p class="lead">The Mandaeans of Iraq and Iran find a child\'s sign by counting: from the month of birth, on by the hour.</p>' + v5Need('This needs the birth time, because the count runs on the hour from dawn. Press Edit and add it to see it.'));
   const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng); if (!sr.rise || !sr.set || !sr.next) return box('The Mandaean birth sign', v5Need(S.redact ? 'The hours of the day cannot be counted for this birth.' : 'The Sun did not rise or set at this latitude, so the hours of the day cannot be counted.'));
-  const l = wsLocal(sr.rise, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), D = XC.mandaean(j), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), hour = day ? Math.floor((BIRTH.date - sr.rise) / (sr.set - sr.rise) * 12) + 1 : Math.floor((BIRTH.date - sr.set) / (sr.next - sr.set) * 12) + 13;
+  const l = wsBirth(sr.rise), j = wsJDN(l.y, l.m, l.d), D = XC.mandaean(j), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), hour = day ? Math.floor((BIRTH.date - sr.rise) / (sr.set - sr.rise) * 12) + 1 : Math.floor((BIRTH.date - sr.set) / (sr.next - sr.set) * 12) + 13;
   const dl = ['moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'sun'][j % 7], hl = XC.CHALD[(XC.CHALD.indexOf(dl) + hour - 1) % 7], z = (D.month + hour) % 12, pl = g => `${XC.MAND_PL[g]} <span class="tiny">(${wxName(g)})</span>`;
   let h = `<p class="lead">The Mandaeans of Iraq and Iran find a child's sign by counting: from the month of birth, on by the hour. The sign gives the number that the child's temple name and the mother's must add up to.</p>`;
   h += wsKV([['Day', D.extra ? `day ${D.extra} of Parwanaya, the five days outside the months, counted here with ${XC.MAND[D.month]}, which is this page’s own reading` : `${D.day} ${XC.MAND[D.month]}`], ['Lord of the day', pl(dl)], ['Hour', `the ${ord(hour)} from dawn, of ${pl(hl)}`], ['Sign', `<strong>${XC.MAND[z]}</strong> <span class="tiny">(${SIGNS[z]})</span>`], ['Number', `<strong>${z + 1}</strong>`]]);
@@ -11170,7 +11175,7 @@ WS_SUBS.push(['mandaean', 'Mandaean']); WS_PANE.mandaean = () => {
 };
 function zwData() {
   return jyMemo('ziwei', JSON.stringify(bzRec()), () => {
-    const r = bzRec(), direct = r.g === 'other' && r.dir, pol = bzPol(r), l = wsLocal(BIRTH.date, PLACES.birth.tz), hour = Math.floor(((l.h + 1) % 24) / 2), L = XC.lunarDate(E.A, wsJDN(l.y, l.m, l.d) + (l.h >= 23 ? 1 : 0)), ys = (((L.year - 4) % 10) + 10) % 10, yb = (((L.year - 4) % 12) + 12) % 12;
+    const r = bzRec(), direct = r.g === 'other' && r.dir, pol = bzPol(r), l = wsBirth(), hour = Math.floor(((l.h + 1) % 24) / 2), L = XC.lunarDate(E.A, wsJDN(l.y, l.m, l.d) + (l.h >= 23 ? 1 : 0)), ys = (((L.year - 4) % 10) + 10) % 10, yb = (((L.year - 4) % 12) + 12) % 12;
     return { L, ys, yb, pol, hour, Z: XC.ziwei({ ys, yb, month: L.month + (L.leap && L.day > 15 ? 1 : 0), day: L.day, hour, fwd: (direct ? r.dir === 'fwd' : pol ? (pol === 'yang') === (ys % 2 === 0) : true) }), dir: !!(direct || pol) };
   });
 }
@@ -11186,12 +11191,11 @@ WS_SUBS.push(['ziwei', 'Zi Wei Dou Shu']); WS_PANE.ziwei = () => {
   return box('Zi Wei Dou Shu: Purple Star', h);
 };
 WS_SUBS.push(['mahabote', 'Mahabote']); WS_PANE.mahabote = () => {
-  const zl = wsLocal(BIRTH.date, PLACES.birth.tz), lm = wsLMT(BIRTH.date, BIRTH.lng), fits = Math.abs(((zl.h - lm.h) % 24 + 36) % 24 - 12) <= 4, civil = d => fits ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng);
-  const l = fits ? zl : lm, M = XC.mahabote(wsJDN(l.y, l.m, l.d)), D = XC.MB_DAY[M.day], wed = M.day === 4, late = wed && !tu() && l.h >= 12, sign = wed && tu() ? 'elephant with tusks, or without if born after noon' : late ? 'elephant without tusks' : D[2];
+  const l = wsBirth(), M = XC.mahabote(wsJDN(l.y, l.m, l.d)), D = XC.MB_DAY[M.day], wed = M.day === 4, late = wed && !tu() && l.h >= 12, sign = wed && tu() ? 'elephant with tusks, or without if born after noon' : late ? 'elephant without tusks' : D[2];
   let h = `<p class="lead">Burmese astrology is read from the weekday of birth and the year. Each of the eight signs (Wednesday has two) has a planet, an animal and a direction, and the year sets the seven days on a board of seven houses.</p>`;
   h += wsKV([['Burmese year', M.year], ['Born on', `<strong>${D[0]}</strong>${late ? ', after noon' : ''}`], ['Planet', late ? wxName('node_true') : wed && tu() ? `${wxName('mercury')}, or ${wxName('node_true')} if born after noon` : wxName(D[1])], ['Animal', sign], ['Direction', late ? 'north-west' : wed && tu() ? 'south, or north-west if born after noon' : D[3]], ['Birth house', `<strong>${XC.MB_HOUSE[M.house][0]}</strong>: ${XC.MB_HOUSE[M.house][1]}`]]);
   h += '<h4>The board of the year</h4>' + table(['House', 'What it stands for', 'Held by'], XC.MB_HOUSE.map(([n, w], i) => tr([`<strong>${n}</strong>${i === M.house ? '<br><span class="tiny">this birth</span>' : ''}`, w, `${XC.MB_DAY[M.board[i]][0]}, ${wxName(XC.MB_DAY[M.board[i]][1])}`], i === M.house ? 'class="cur"' : '')));
-  const sr = tu() ? null : lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), up = sr && civil(sr);
+  const sr = tu() ? null : lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), up = sr && wsBirth(sr);
   const set = up && up.d !== l.d && BIRTH.date - sr < 108e6 && E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(sr), 1);
   if (set && set.date < BIRTH.date) h += `<p class="small">This birth came before sunrise. Those who count the day from sunrise take the day before: ${XC.MB_DAY[(M.day + 6) % 7][0]}, in the house ${XC.MB_HOUSE[(M.house + 1) % 7][0]}.</p>`;
   h += GUESS_S('mahabote', 'The day is the civil one, from midnight. The year turns in the middle of April, by the mean solar year of the Burmese calendar; writers who turn it at another point get another house for births near that time. ¶The house¶The year less the number of the day (Saturday 0, Friday 6), divided by seven, in the order of the table. ¶The board¶Planets and houses only: the readings built on them, and the periods of life, are not given.');
@@ -11559,7 +11563,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.22.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.22.2</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

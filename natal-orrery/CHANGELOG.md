@@ -2,6 +2,12 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.22.2
+
+- A chart file whose time zone is another place’s, as a public file’s UTC is, now takes the calendar day and hour from the birthplace in the Hebrew, Persian, Maya, Mandaean, BaZi and Zi Wei panels, as Mahabote already did.
+- Born on a junction picks the knot nearest in time. Near the poles it could say “far from any” for a birth a few minutes from one.
+- Near the poles, States of the planets no longer counts from a sunrise that is days old.
+
 ## 1.22.1
 
 - In public mode, Born on a junction no longer says whether the rising sign is on its knot, or gives the rite that follows from it: both hinted at the birthplace.

@@ -28,7 +28,7 @@ function hebMolad(y, i) { // the i-th month from Tishrei: weekday (from 18:00 th
   const p = (hebMonthsTo(y) + i) * 765433 + 31524, t = ((p % 181440) + 181440) % 181440, D = Math.floor(t / 25920), h = Math.floor(t % 25920 / 1080), c = t % 1080; return { day: D, h, c };
 }
 function hebrewBirth() {
-  const l = wsLocal(BIRTH.date, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;
+  const l = wsBirth(), j = wsJDN(l.y, l.m, l.d), sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng), noon = new Date(BIRTH.date.getTime() + (12 - l.h) * 36e5), sets = E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(noon), 1), set = sets ? sets.date : null;
   // near the poles in summer the Sun can set after midnight: born before that sunset, the day that began at the sunset before still runs
   const eve = !tu() && l.h < 12 ? E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(new Date(noon.getTime() - 864e5)), 1) : null, late = !!eve && BIRTH.date < eve.date;
   const after = !tu() && set && BIRTH.date >= set && l.h > 12, J = j + (after ? 1 : late ? -1 : 0); return { J, after, late, set, wd: (J + 1) % 7, H: hebFromJDN(J), alt: tu() ? hebFromJDN(j + 1) : null };
