@@ -268,7 +268,7 @@ function threadsPane(L) {
   if (tu()) return box('Threads', '<p class="note" role="note">These readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
   const now = S.date, lc = E.lilithCrossings(NAT.lilith_mean.trop, new Date(now.getTime() - 400 * 864e5), new Date(now.getTime() + 3650 * 864e5), [0, 90, 180, 270]);
   const angName = { 0: 'returns to its natal degree', 90: 'squares its natal degree (waxing)', 180: 'opposes its natal degree', 270: 'squares its natal degree (waning)' };
-  const layerLine = (ids, f) => { if (LAYERS[L.name].n) return ids.filter(id => NAT[id] && !(tu() && id === 'asc') && !vargaOpen(id, LAYERS[L.name].n)).map(id => { const v = E.varga(NAT[id].sid, LAYERS[L.name].n); return `${esc(nm(id))}: ${SIGNS[v.sign]}${tu() ? '' : `, house ${((v.sign - L.vlag + 12) % 12) + 1}`}${v.deity ? ', ' + esc(fmtDeity(v.deity, LAYERS[L.name].n)) : ''}`; }); return f ? f() : []; };
+  const layerLine = (ids, f) => { if (LAYERS[L.name].n) return ids.filter(id => NAT[id] && !vargaOpen(id, LAYERS[L.name].n)).map(id => { const v = E.varga(NAT[id].sid, LAYERS[L.name].n); return `${esc(nm(id))}: ${SIGNS[v.sign]}, house ${((v.sign - L.vlag + 12) % 12) + 1}${v.deity ? ', ' + esc(fmtDeity(v.deity, LAYERS[L.name].n)) : ''}`; }); return f ? f() : []; };
   const tl = L.chart ? (L.outer || L.inner).find(p => p.id === 'lilith_mean') : null;
   const where = id => `${nm(id)}: ${pos(NAT[id].trop)}, ${E.nak(NAT[id].sid).name} ${E.nak(NAT[id].sid).pada}, house ${NAT[id].placH}`;
   const asps = id => NATAL_ASPECTS.filter(a => (a.p1 === id || a.p2 === id)).slice(0, 5).map(a => `${a.glyph} ${a.type.toLowerCase()} ${esc(nm(a.p1 === id ? a.p2 : a.p1))} (${a.orb})`);

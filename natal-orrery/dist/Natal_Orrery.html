@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-0TKBTXjDfPsrOK3RC1dPpOk/+GlO5WO0VPZNsoD5wII='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-IZFBOIWPJjk4fPAzMCIewz+gVsX87pGNwjaomOQGXPg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2048,7 +2048,7 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
 function computeThreads() {
   const has = id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id));
   const uniq = a => [...new Set(a.filter(x => x && has(x)))];
-  const ak = atmaOf();
+  const ak = atmaUnsure() ? null : atmaOf(); // no thread for a soul planet that the unknown hour decides
   const ll = tu() ? null : RULER[Math.floor(E.norm(NAT.asc.sid) / 30)];
   THREADS.mother.ids = uniq(['moon', 'saturn', 'lilith_mean', ak, ll, 'asc']);
   const knot = id => { const s = E.norm(NAT[id].sid); return [0, 120, 240].some(j => Math.abs(E.norm(s - j + 180) - 180) < 10 / 3); };
@@ -4610,7 +4610,7 @@ const moonHalf = (date, tz) => { const v = noonVals(d => lonAt('Moon', d, false)
 function jointMoon(L, p) {
   const people = [{ tu: tu(), date: BIRTH.date, tz: PLACES.birth.tz, lon: NAT.moon.trop }, ...L.joint.map(b => ({ tu: b.tu, date: b.date, tz: b.rec.tz, lon: b.nat.moon.trop }))];
   const paths = people.map(x => (x.tu ? noonVals(d => lonAt('Moon', d, false), x.date, x.tz) : [x.lon]));
-  const mids = paths.reduce((all, path) => all.flatMap(h => path.map(l => [...h, l])), [[]]).map(c => circleMean(c).lon);
+  const mids = jyMemo('jointmoon', JSON.stringify(paths), () => paths.reduce((all, path) => all.flatMap(h => path.map(l => [...h, l])), [[]]).map(c => circleMean(c).lon));
   const off = mids.map(m => E.sep(m, p.trop));
   return { stars: [...new Set([p.trop, ...mids].map(m => E.nak(E.norm(m - L.ay)).i))].map(i => E.nak((i + 0.5) * 40 / 3)), half: Math.max(0, ...off.filter(o => o <= 90)), flips: off.some(o => o > 90) };
 }
@@ -5068,7 +5068,7 @@ function threadsPane(L) {
   if (tu()) return box('Threads', '<p class="note" role="note">These readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
   const now = S.date, lc = E.lilithCrossings(NAT.lilith_mean.trop, new Date(now.getTime() - 400 * 864e5), new Date(now.getTime() + 3650 * 864e5), [0, 90, 180, 270]);
   const angName = { 0: 'returns to its natal degree', 90: 'squares its natal degree (waxing)', 180: 'opposes its natal degree', 270: 'squares its natal degree (waning)' };
-  const layerLine = (ids, f) => { if (LAYERS[L.name].n) return ids.filter(id => NAT[id] && !(tu() && id === 'asc') && !vargaOpen(id, LAYERS[L.name].n)).map(id => { const v = E.varga(NAT[id].sid, LAYERS[L.name].n); return `${esc(nm(id))}: ${SIGNS[v.sign]}${tu() ? '' : `, house ${((v.sign - L.vlag + 12) % 12) + 1}`}${v.deity ? ', ' + esc(fmtDeity(v.deity, LAYERS[L.name].n)) : ''}`; }); return f ? f() : []; };
+  const layerLine = (ids, f) => { if (LAYERS[L.name].n) return ids.filter(id => NAT[id] && !vargaOpen(id, LAYERS[L.name].n)).map(id => { const v = E.varga(NAT[id].sid, LAYERS[L.name].n); return `${esc(nm(id))}: ${SIGNS[v.sign]}, house ${((v.sign - L.vlag + 12) % 12) + 1}${v.deity ? ', ' + esc(fmtDeity(v.deity, LAYERS[L.name].n)) : ''}`; }); return f ? f() : []; };
   const tl = L.chart ? (L.outer || L.inner).find(p => p.id === 'lilith_mean') : null;
   const where = id => `${nm(id)}: ${pos(NAT[id].trop)}, ${E.nak(NAT[id].sid).name} ${E.nak(NAT[id].sid).pada}, house ${NAT[id].placH}`;
   const asps = id => NATAL_ASPECTS.filter(a => (a.p1 === id || a.p2 === id)).slice(0, 5).map(a => `${a.glyph} ${a.type.toLowerCase()} ${esc(nm(a.p1 === id ? a.p2 : a.p1))} (${a.orb})`);
@@ -5694,10 +5694,10 @@ function sudarsanaPane() {
   h += `<p class="tiny">${D.refs.length < 2 ? `One ring: ${esc(D.refs[0][1])}` : `Inner ring: ${esc(D.refs[0][1])}; outer ring: ${esc(D.refs[D.refs.length - 1][1])}`}.${many ? ' <span class="ag-good-t">Gold</span>: angles and trines in every ring. <span class="ag-hard-t">Rose</span>: a hard house (6, 8, 12) in every ring. <span class="ag-same-t">Teal</span>: the same kind of house in every ring.' : ''} The shaded house is this year's Sudarsana year.</p>`;
   if (D.refs.length > 1) h += `<h4>Planets that agree across the rings</h4>` + (agreeRows.length ?ul(agreeRows.map(r => `${line(r)}: ${r.agree === 'good' ? 'strong in every ring' : r.agree === 'hard' ? 'pressed in every ring' : 'all ' + HCLASS_TXT[r.cls[0]] + 's'}.`)) : '<p class="muted small">No planet falls in the same kind of house in all the rings.</p>');
   h += `<h4>Every planet</h4>` + table(['Planet', ...D.refs.map(r => 'From ' + r[1])], D.rows.map(r => tr([`<span class="${r.agree ? 'ag-' + r.agree + '-t' : ''}">${esc(r.name)}</span>`, ...r.hs.map((x, i) => `${x} <span class="tiny">${r.cls[i]}</span>`)])));
-  h += `<h4>Sudarsana year (one house a year)</h4><p>Age ${age} on ${fdate(S.date)}: the <strong>${ORD(yh)}</strong> house is lit${many ? ' in every ring' : ''}:${D.refs.map(r => `${SIGNS[(r[2] + yh - 1) % 12]} from the ${r[1]}`).join(', ')}.</p>`;
+  h += `<h4>Sudarsana year (one house a year)</h4><p>Age ${age} on ${fdate(S.date)}: the <strong>${ORD(yh)}</strong> house is lit${many ? ' in every ring' : ''}: ${D.refs.map(r => `${SIGNS[(r[2] + yh - 1) % 12]} from the ${r[1]}`).join(', ')}.</p>`;
   h += sudarsanaDasha(D, age);
   const gone = JY_PL.filter(id => vargaOpen(id, vn));
-  if (tu()) h += `<p class="note" role="note">The lagna ring is hidden because the birth time is unknown.${gone.length ? ` Left out of this divisional chart for the same reason, as planets and as rings: ${andList(gone.map(id => esc(nm(id))))}.` : ''}</p>`;
+  if (tu()) h += `<p class="note" role="note">The lagna ring is hidden because the birth time is unknown.${gone.length ? ` Left out of this divisional chart for the same reason: ${andList(gone.map(id => esc(nm(id))))}.` : ''}${gone.some(id => id === 'moon' || id === 'sun') ? ` No ring is headed from ${andList(gone.filter(id => id === 'moon' || id === 'sun').map(id => esc(nm(id))))}.` : ''}</p>`;
   h += GUESS_S('sud', `${many ? '"Agree" means the planet sits in the same kind of house (angle, trine, hard house, growing house, the 2nd) counted from each ring. Gold is a stronger agreement: angles or trines in every ring, even if mixed. ' : ''}Signs are sidereal (Lahiri), whole sign.`);
   return box('Sudarsana chakra', h);
 }
@@ -6203,7 +6203,8 @@ function extendedReading(seat) {
   const map = devMap(), d9 = id => E.varga(PT(id).sid, 9).sign, nameOf = id => (/lilith/.test(id) ? 'the ' : '') + (SEAT_EXTRA_NAME[id] || nm(id)), gName = g => (g.key === 'blackmoon' ? 'the ' : '') + g.label;
   const occ = [], asp = [];
   const dev = g => map[g.key] ? esc(map[g.key]) : null;
-  groups.filter(dev).forEach(g => { const pts = g.ids.filter(id => PT(id) && !(AST_KEYS.includes(id) ? astOpen(PT(id), 9) : vargaOpen(id, 9)));const o = pts.filter(id => d9(id) === seat); if (o.length) occ.push({ g, pts: o }); else { const a = pts.filter(id => rasiAspects(d9(id), seat)); if (a.length) asp.push({ g, pts: a }); } });
+  groups.filter(dev).forEach(g => { const pts = g.ids.filter(id => PT(id) && !(AST_KEYS.includes(id) ? astOpen(PT(id), 9) : vargaOpen(id, 9)));
+    const o = pts.filter(id => d9(id) === seat); if (o.length) occ.push({ g, pts: o }); else { const a = pts.filter(id => rasiAspects(d9(id), seat)); if (a.length) asp.push({ g, pts: a }); } });
   const say = (x, verb, tail) => { const t = `${andList(x.pts.map(id => esc(nameOf(id))))} ${x.pts.length > 1 ? verb[1] : verb[0]} the seat${tail || ''}.`; return dev(x.g) ? `<strong>${dev(x.g)}</strong>: ${t}` : t.charAt(0).toUpperCase() + t.slice(1); };
   let body;
   if (occ.length) body = occ.map(x => `<p>${say(x, ['occupies', 'occupy'])}</p>`).join('') + `<p class="small muted">Counted as a graha, an occupant would take precedence over aspects and lords.</p>`;
@@ -6840,7 +6841,7 @@ function astAt(date) {
 }
 const astNatal = () => (BIRTH ? astAt(BIRTH.date) : {});
 const PT = id => NAT[id] || astNatal()[id];
-const astOpen = (P, n) => tu() && new Set([-0.5, 0, 0.5].map(d => E.varga(E.norm(P.sid + d * (P.speed || 0)), n).sign)).size > 1;
+const astOpen = (P, n) => tu() && new Set([...dayEnds(BIRTH.date, PLACES.birth.tz).map((t, i) => +t - i * 6e4), +BIRTH.date].map(t => E.varga(E.norm(P.sid + (t - BIRTH.date) / 864e5 * (P.speed || 0)), n).sign)).size > 1;
 function astCard(k) {
   const P = astNatal()[k]; if (!P) return '';
   const nk = E.nak(P.sid), dm = devMap()[k];
@@ -6859,7 +6860,7 @@ function astPane() {
     return box('Chiron and asteroids', h);
   }
   const T = astAt(S.date), N = astNatal();
-  const row = (k, P, birth) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${birth && astOpen(P, 9) ? '(pada unknown)' : E.nak(P.sid).pada}`, birth && astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign],`${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
+  const row = (k, P, birth) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${birth && astOpen(P, 9) ? '(pada unknown)' : E.nak(P.sid).pada}`, birth && astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign], `${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
   const head = ['Point', 'Tropical', frameText('Sidereal (Lahiri)'), 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
   h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, N[k], true))));
   h += `<h4>Sky on ${fdate(S.date)}</h4>` + (astOut(S.date) ? `<p class="muted" role="note">${esc(astOutTxt('this date'))}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, T[k]))));
@@ -9004,7 +9005,8 @@ function ayanamsaPane() {
   let h = `<p class="lead">The sidereal zodiac needs a starting point, and schools disagree on where it sits. This compares five ayanamsas at the birth moment and shows which signs, stars and divisional charts move when you change it.</p>`;
   h += table(['Ayanamsa', 'At birth', 'Against Lahiri', 'Definition'], R.map(r => tr([`<strong>${r.n}</strong>`, dms(r.ay), `${r.ay - R[0].ay >= 0 ? '+' : '−'}${dms(Math.abs(r.ay - R[0].ay))}`, `<span class="tiny">${esc(r.why)}</span>`], r === ref ? 'class="cur"' : '')));
   h += v5Chips('ayRef', R.map(r => [r.k, r.n.replace(' (this page)', '')]), 'Compare against') + v5Chips('ayDetail', [['lagna', 'Lagna by varga'], ['planets', 'Grahas'], ['stars', 'Stars and padas']], 'Show');
-  const open = (id, n) => tu() && n > 1 && (id === 'moon' || jyMemo('ayopen', id + '|' + n, () => R.some(r => new Set(daySky().map(N => E.varga(E.norm(N[id].sid + r.pos[id].sid - NAT[id].sid), n).sign)).size > 1)));
+  const opened = () => jyMemo('ayopen', '', () => { const sky = daySky(); return new Set(JY_PL.flatMap(id => AY_VARGAS.filter(n => n > 1 && R.some(r => new Set(sky.map(N => E.varga(E.norm(N[id].sid + r.pos[id].sid - NAT[id].sid), n).sign)).size > 1)).map(n => id + '|' + n))); });
+  const open = (id, n) => tu() && n > 1 && (id === 'moon' || opened().has(id + '|' + n));
   const cell = (r, id, j) => { const s = r.pos[id].v[j], diff = s !== ref.pos[id].v[j]; return diff ? `<strong class="gold">${SIGNS[s].slice(0, 3)}</strong>` : `<span class="muted">${SIGNS[s].slice(0, 3)}</span>`; };
   if (tu() && V5.ayDetail !== 'lagna') h += v5Need('The Moon is left out: without a birth time her pada and divisional charts are not known.');
   if (V5.ayDetail === 'lagna') {

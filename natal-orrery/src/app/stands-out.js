@@ -42,7 +42,8 @@ const moonHalf = (date, tz) => { const v = noonVals(d => lonAt('Moon', d, false)
 function jointMoon(L, p) {
   const people = [{ tu: tu(), date: BIRTH.date, tz: PLACES.birth.tz, lon: NAT.moon.trop }, ...L.joint.map(b => ({ tu: b.tu, date: b.date, tz: b.rec.tz, lon: b.nat.moon.trop }))];
   const paths = people.map(x => (x.tu ? noonVals(d => lonAt('Moon', d, false), x.date, x.tz) : [x.lon]));
-  const mids = paths.reduce((all, path) => all.flatMap(h => path.map(l => [...h, l])), [[]]).map(c => circleMean(c).lon);
+  // three samples a person is 3 to the power of the people, so the means are kept between renders
+  const mids = jyMemo('jointmoon', JSON.stringify(paths), () => paths.reduce((all, path) => all.flatMap(h => path.map(l => [...h, l])), [[]]).map(c => circleMean(c).lon));
   const off = mids.map(m => E.sep(m, p.trop));
   return { stars: [...new Set([p.trop, ...mids].map(m => E.nak(E.norm(m - L.ay)).i))].map(i => E.nak((i + 0.5) * 40 / 3)), half: Math.max(0, ...off.filter(o => o <= 90)), flips: off.some(o => o > 90) };
 }
@@ -52,6 +53,7 @@ function noonNote(who, date, tz) {
   // both zodiacs whatever systems are on: the Inspector and Positions show signs and stars of both
   // every render asks, so what was found is kept; names are put on afterwards, since the lens changes them
   const { moved, others } = jyMemo('noon', [+date, tz, S.ay].join('|'), () => {
+    // signs are named in both zodiacs from three samples; signOpen asks the sidereal divisions at every hour
     const of = f => noonVals(f, date, tz), moved = [], frames = [[false, 'tropical'], [true, 'sidereal']];
     for (const [sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
     const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`);

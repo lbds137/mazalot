@@ -1447,11 +1447,16 @@ test('without a birth time a karaka, an ishta seat, a ring and a yoga that the h
   // one ring has nothing to agree with; and a year counted from the Moon's sign (Cancer) has no lord sign to start from
   await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9');
   const pane = page.locator('.pane'); await expect.soft(pane.locator('svg.jysvg')).toHaveCount(1); await expect.soft(pane).not.toContainText('in every ring');
+  // count from the ring's sign to Cancer (index 3), the Moon's own sign, which has no other lord; + 24 keeps the date in adult years
   await page.evaluate(() => { const T = window.T, ring = T.sudarsanaData(9).refs[0][2], age = (3 - ring + 12) % 12 + 24; T.V5.sudFrom = 'lord'; T.S.date = new Date(T.BIRTH.date.getTime() + (age + 0.5) * 365.256 * 864e5); T.render(); });
   await expect.soft(pane.locator('tr', { hasText: 'unknown' })).toHaveCount(12);
   await page.evaluate(w => { window.T.V5.sudFrom = w.from; window.T.S.date = new Date(w.date); window.T.render(); }, was);
   await day('1993-01-14'); const three = await read();
   expect.soft(three.points).toContain('Saturn or Mercury or Moon'); expect.soft(three.ishta).toContain('soul planet may be Saturn or Mercury or Moon'); expect.soft(three.tally).toContain('atmakaraka line');
+  // the soul planet leads no thread while the hour decides which it is, and synastry names the candidates without a lock
+  expect.soft(await page.evaluate(() => window.T.THREADS.mother.ids.filter(id => ['sun', 'mercury', 'venus', 'mars', 'jupiter'].includes(id)))).toEqual([]);
+  await page.locator('.tabs [data-tab=synastry]').click(); await expect.soft(page.locator('.pane')).toContainText('AK Saturn or Mercury or Moon'); await expect.soft(page.locator('.pane')).not.toContainText('Atmakaraka lock');
+  await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'ayanamsa'); await page.evaluate(() => { window.T.V5.ayDetail = 'planets'; window.T.render(); }); await expect.soft(page.locator('.pane')).toContainText('Unknown without a birth time: D');
   await page.locator('.tabs [data-tab=inspect]').click(); await page.evaluate(() => { window.T.S.sel = null; window.T.render(); });
   await expect.soft(page.locator('.pane')).toContainText('The soul planet (atmakaraka) may be Saturn or Mercury or Moon'); await expect.soft(page.locator('.pane')).toContainText('(the birth time decides)');
   await day('1993-01-25'); expect.soft((await read()).ishta).toContain('Mercury may stand in it');
@@ -1460,6 +1465,9 @@ test('without a birth time a karaka, an ishta seat, a ring and a yoga that the h
   // the Sun changes navamsha on 15 February, so neither luminary can head a ring there
   await day('1993-02-15'); await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9');
   await expect.soft(pane).toContainText('No ring can be drawn in D9'); await expect.soft(pane.locator('svg.jysvg')).toHaveCount(0);
+  await importChart(page, madeUp('Made-up timed', { date: '1993-01-14', time: '12:00', tz: 'UTC', lat: 40, lng: 20 })); const timed = await read();
+  expect.soft(timed.points).not.toMatch(/(Saturn|Mercury|Moon) or (Saturn|Mercury|Moon)/); expect.soft(timed.ishta).not.toContain('soul planet may be');
+  await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9'); await expect.soft(pane).toContainText(/house is lit in every ring: \S/);
   expect(await faults(page)).toEqual([]);
 });
 

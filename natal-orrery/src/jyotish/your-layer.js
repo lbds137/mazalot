@@ -94,7 +94,8 @@ function extendedReading(seat) {
   const map = devMap(), d9 = id => E.varga(PT(id).sid, 9).sign, nameOf = id => (/lilith/.test(id) ? 'the ' : '') + (SEAT_EXTRA_NAME[id] || nm(id)), gName = g => (g.key === 'blackmoon' ? 'the ' : '') + g.label;
   const occ = [], asp = [];
   const dev = g => map[g.key] ? esc(map[g.key]) : null;
-  groups.filter(dev).forEach(g => { const pts = g.ids.filter(id => PT(id) && !(AST_KEYS.includes(id) ? astOpen(PT(id), 9) : vargaOpen(id, 9)));const o = pts.filter(id => d9(id) === seat); if (o.length) occ.push({ g, pts: o }); else { const a = pts.filter(id => rasiAspects(d9(id), seat)); if (a.length) asp.push({ g, pts: a }); } });
+  groups.filter(dev).forEach(g => { const pts = g.ids.filter(id => PT(id) && !(AST_KEYS.includes(id) ? astOpen(PT(id), 9) : vargaOpen(id, 9)));
+    const o = pts.filter(id => d9(id) === seat); if (o.length) occ.push({ g, pts: o }); else { const a = pts.filter(id => rasiAspects(d9(id), seat)); if (a.length) asp.push({ g, pts: a }); } });
   const say = (x, verb, tail) => { const t = `${andList(x.pts.map(id => esc(nameOf(id))))} ${x.pts.length > 1 ? verb[1] : verb[0]} the seat${tail || ''}.`; return dev(x.g) ? `<strong>${dev(x.g)}</strong>: ${t}` : t.charAt(0).toUpperCase() + t.slice(1); };
   let body;
   if (occ.length) body = occ.map(x => `<p>${say(x, ['occupies', 'occupy'])}</p>`).join('') + `<p class="small muted">Counted as a graha, an occupant would take precedence over aspects and lords.</p>`;

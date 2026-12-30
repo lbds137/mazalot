@@ -193,7 +193,7 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
 function computeThreads() {
   const has = id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id));
   const uniq = a => [...new Set(a.filter(x => x && has(x)))];
-  const ak = atmaOf();
+  const ak = atmaUnsure() ? null : atmaOf(); // no thread for a soul planet that the unknown hour decides
   const ll = tu() ? null : RULER[Math.floor(E.norm(NAT.asc.sid) / 30)];
   THREADS.mother.ids = uniq(['moon', 'saturn', 'lilith_mean', ak, ll, 'asc']);
   const knot = id => { const s = E.norm(NAT[id].sid); return [0, 120, 240].some(j => Math.abs(E.norm(s - j + 180) - 180) < 10 / 3); };

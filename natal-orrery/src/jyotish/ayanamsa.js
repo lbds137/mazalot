@@ -35,7 +35,9 @@ function ayanamsaPane() {
   h += table(['Ayanamsa', 'At birth', 'Against Lahiri', 'Definition'], R.map(r => tr([`<strong>${r.n}</strong>`, dms(r.ay), `${r.ay - R[0].ay >= 0 ? '+' : '−'}${dms(Math.abs(r.ay - R[0].ay))}`, `<span class="tiny">${esc(r.why)}</span>`], r === ref ? 'class="cur"' : '')));
   h += v5Chips('ayRef', R.map(r => [r.k, r.n.replace(' (this page)', '')]), 'Compare against') + v5Chips('ayDetail', [['lagna', 'Lagna by varga'], ['planets', 'Grahas'], ['stars', 'Stars and padas']], 'Show');
   // without a birth time: whether this graha's sign in the nth division changed during the day under any of the five
-  const open = (id, n) => tu() && n > 1 && (id === 'moon' || jyMemo('ayopen', id + '|' + n, () => R.some(r => new Set(daySky().map(N => E.varga(E.norm(N[id].sid + r.pos[id].sid - NAT[id].sid), n).sign)).size > 1)));
+  // one memo entry for them all: one per graha and division would push everything else out of the cache, the day's sky included
+  const opened = () => jyMemo('ayopen', '', () => { const sky = daySky(); return new Set(JY_PL.flatMap(id => AY_VARGAS.filter(n => n > 1 && R.some(r => new Set(sky.map(N => E.varga(E.norm(N[id].sid + r.pos[id].sid - NAT[id].sid), n).sign)).size > 1)).map(n => id + '|' + n))); });
+  const open = (id, n) => tu() && n > 1 && (id === 'moon' || opened().has(id + '|' + n));
   const cell = (r, id, j) => { const s = r.pos[id].v[j], diff = s !== ref.pos[id].v[j]; return diff ? `<strong class="gold">${SIGNS[s].slice(0, 3)}</strong>` : `<span class="muted">${SIGNS[s].slice(0, 3)}</span>`; };
   if (tu() && V5.ayDetail !== 'lagna') h += v5Need('The Moon is left out: without a birth time her pada and divisional charts are not known.');
   if (V5.ayDetail === 'lagna') {
