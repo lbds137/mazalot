@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Without a birth time, the divisional chart layers leave off the Moon and every other body whose sign there changed during the day, and name them beside the wheel. Positions still lists them as unknown, and True or mean node says in which divisional charts it cannot say.
+
 ## 1.21.0
 
 - Without a birth time, the chara karakas (atmakaraka and darakaraka with them) name every planet that could hold a place during the day, and no ishta seat, lock or line is read from an unsettled one. A divisional sign of any body that changed during the day is now shown as unknown, not the Moon’s alone; a cancelled fall that rests on such a sign says not determined, and Sudarsana drops a ring it cannot place. Synastry and composite Moon cards name both stars.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-oZl/doy0dfwnuP60r8l7eA/yaLuSwetn4T4WvwdEXFE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-m9TDpfkOc7uzBQlvdD6n3OEVkwF9bVrT7Au2wYEszV8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2521,7 +2521,8 @@ function layer() {
     out.caption = 'Draconic (inner) over natal tropical (outer)';
   } else if (LAYERS[L].n) {
     const n = LAYERS[L].n, ids = vedicIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
-    out.inner = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
+    out.all = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
+    out.inner = out.all.filter(p => !vargaOpen(p.id, n)); out.leftOff = out.all.filter(p => vargaOpen(p.id, n)).map(p => p.id);
     const lag = E.varga(SID_ASC, n).sign; out.asc = lag * 30 + 15; out.cusps = [...Array(12)].map((_, i) => ((lag + i) % 12) * 30); out.whole = true; out.vlag = lag;
     out.caption = `${L} · whole sign from ${SIGNS[lag]}`;
     out.aspects = signAspects(out.inner);
@@ -2620,9 +2621,11 @@ function layer() {
     out.cusps = null; out.whole = false; out.asc = 0; out.vlag = null;
     [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; }));
     out.caption = captionNoLagna(out.caption);
+    if (out.leftOff && out.leftOff.length) out.caption += ` · left off, sign unknown: ${andList(out.leftOff.map(nm))}`;
   }
   CACHE = { key, val: out }; return out;
 }
+const leftOffNote = L => L.leftOff && L.leftOff.length ? `<p class="note small leftoff" role="note">Left off this divisional chart, their sign there being unknown without a birth time: ${andList(L.leftOff.map(id => esc(nm(id))))}.</p>` : '';
 function signAspects(ring) {
   const T = { 1: ['Conjunction', '☌'], 3: ['Sextile', '⚹'], 11: ['Sextile', '⚹'], 4: ['Square', '□'], 10: ['Square', '□'], 5: ['Trine', '△'], 9: ['Trine', '△'], 7: ['Opposition', '☍'] }, rank = { Conjunction: 0, Opposition: 1, Square: 2, Trine: 3, Sextile: 4 }, res = [];
   const keep = ['asc', 'sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true', 'lilith_mean']; ring = ring.filter(p => keep.includes(p.id));
@@ -3286,7 +3289,7 @@ function chartView(L) {
   const z = S.zoom || 1, v = S.view || 'wheel';
   const is3D = v === 'zenith3d' || v === 'orrery3d';
   const body = is3D ? canvas3DHTML(L) : (v === 'diamond' && (tu() || L.asc == null) ? `<p class="empty" role="note">${noLagnaText(L)[1]}${tu() ? ' Use the wheel, or add the time with Edit.' : ' Use the wheel.'}</p>` : flatChartSVG(L));
-  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><span class="zoomset"><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}</span>`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div><p class="tiny muted ringhint" aria-hidden="true">Arrow keys, Home and End move around this ring; Tab goes on.</p>${v === 'wheel' ? starListHTML(L) : ''}`}`;
+  return `${v === 'wheel' ? figPillsHTML(L) + mansNoteHTML(L) : ''}${leftOffNote(L)}<div class="wtools"><div class="seg sm" role="group" aria-label="Chart style">${VIEWS.filter(w => S.advanced || !w.adv).map(w => `<button type="button" data-view="${w.id}" class="${v === w.id ? 'on' : ''}"${w.title ? ` title="${w.title}"` : ''}>${w.label}</button>`).join('')}</div><span style="flex:1"></span>${is3D ? '<span class="tiny muted mono">Drag to orbit · scroll to zoom · click star/planet</span>' : `<button type="button" class="chip" data-export="svg" title="Download this chart as an SVG image">SVG</button><button type="button" class="chip" data-export="png" title="Download this chart as a PNG image">PNG</button><span class="zoomset"><button type="button" class="chip" data-zoom="-1" aria-label="Zoom out">−</button><span class="mono tiny">${Math.round(z * 100)}%</span><button type="button" class="chip" data-zoom="1" aria-label="Zoom in">+</button>${z !== 1 ? '<button type="button" class="chip" data-zoom="0">Fit</button>' : ''}</span>`}</div>${is3D ? body : `<div class="wscroll"><div class="wzoom" style="width:${z * 100}%">${body}</div></div><p class="tiny muted ringhint" aria-hidden="true">Arrow keys, Home and End move around this ring; Tab goes on.</p>${v === 'wheel' ? starListHTML(L) : ''}`}`;
 }
 function project3D(x, y, z, cx, cy, scale) {
   const az = (S.camAz || 0) * Math.PI / 180, el = (S.camEl || 0) * Math.PI / 180;
@@ -3858,26 +3861,28 @@ function frameReset() {
   recomputeRectified();
 }
 const nodeSid = ver => (ver === S.node ? NAT.node_true : NAT.node_mean).sid;
+const nodeOpen = n => ['node_true', 'snode_true', 'node_mean', 'snode_mean'].some(id => vargaOpen(id, n));
 function nodeMoves() {
   const a = nodeSid('true'), b = nodeSid('mean'), sg = (sid, n) => E.varga(sid, n).sign;
-  return Object.keys(LAYERS).filter(k => LAYERS[k].n && LAYERS[k].from !== 'own' && !TU_OFF(k)).filter(k => [0, 180].some(o => sg(a + o, LAYERS[k].n) !== sg(b + o, LAYERS[k].n)));
+  const all = Object.keys(LAYERS).filter(k => LAYERS[k].n && LAYERS[k].from !== 'own' && !TU_OFF(k));
+  return { open: all.filter(k => nodeOpen(LAYERS[k].n)), moved: all.filter(k => !nodeOpen(LAYERS[k].n) && [0, 180].some(o => sg(a + o, LAYERS[k].n) !== sg(b + o, LAYERS[k].n))) };
 }
 function nodeNowLine(L) {
   const n = LAYERS[L.name].n, x = L.name, at = (sid) => { const s = E.varga(sid, n).sign; return SIGNS[s] + (tu() ? '' : ` (house ${(s - L.vlag + 12) % 12 + 1})`); };
   const here = at(NAT.node_true.sid) + '|' + at(NAT.snode_true.sid), ra = at(NAT.node_mean.sid), ke = at(NAT.snode_mean.sid);
-  if (['node_true', 'snode_true', 'node_mean', 'snode_mean'].some(id => vargaOpen(id, n))) return `Without a birth time the nodes' signs in the ${x} are unknown: they changed during the day.`;
+  if (nodeOpen(n)) return `Without a birth time the nodes' signs in the ${x} are unknown: they changed during the day.`;
   return here === ra + '|' + ke ? `Rahu and Ketu keep their signs in the ${x} with either version.`
     : `In the ${x}, the ${nodeWord()} node puts Rahu in ${at(NAT.node_true.sid)} and Ketu in ${at(NAT.snode_true.sid)}; the ${nodeOther()} node would put Rahu in ${ra} and Ketu in ${ke}.`;
 }
 function nodeBox(L) {
-  const t = NAT[S.node === 'true' ? 'node_true' : 'node_mean'], m = NAT[S.node === 'true' ? 'node_mean' : 'node_true'], gap = E.sep(t.trop, m.trop), mv = nodeMoves();
+  const t = NAT[S.node === 'true' ? 'node_true' : 'node_mean'], m = NAT[S.node === 'true' ? 'node_mean' : 'node_true'], gap = E.sep(t.trop, m.trop), { moved: mv, open } = nodeMoves();
   const nk = p => { const x = E.nak(p.sid); return `${x.name} ${x.pada}`; };
   const chip = (v, lab) => `<button type="button" class="chip ${S.node === v ? 'on' : ''}" data-node="${v}" aria-pressed="${S.node === v}">${lab}</button>`;
   let h = `<div class="subnav" role="group" aria-label="Lunar nodes"><span class="tiny muted rowlabel">Rahu and Ketu from the</span>${chip('true', 'True node')}${chip('mean', 'Mean node')}</div>`;
   h += `<p class="small">The nodes are the two points where the Moon's tilted path crosses the ecliptic. That crossing slides backward through the zodiac in about 18.6 years, and it wobbles as it goes. The <b>mean node</b> is the smooth average. The <b>true node</b> includes the wobble. They can be up to about 2° apart, and both are in ordinary use.</p>`;
   h += table(['', 'Rahu, sidereal', 'Nakshatra'], [tr(['True node', posShort(t.sid), nk(t)]), tr(['Mean node', posShort(m.sid), nk(m)]), tr(['Apart', orbSec(gap), ''])]);
   if (LAYERS[L.name].n) h += `<p class="small">${nodeNowLine(L)}</p>`;
-  h += `<p class="small">A gap that small rarely moves Rahu or Ketu to another sign in the birth chart. A divisional chart cuts each sign into parts, and the narrower the parts, the more often a gap this size lands in another one: a D9 part is 3°20′ wide, a D108 part only 0°17′. In this chart the choice changes the sign of Rahu or Ketu in ${mv.length ? `<b>${mv.join(', ')}</b>` : 'none of the divisional charts shown'}.${sysOn('vedic', 'adv') && !TU_OFF('D32') ? ' D32, made for this page, is left out of this list.' : ''}</p>`;
+  h += `<p class="small">A gap that small rarely moves Rahu or Ketu to another sign in the birth chart. A divisional chart cuts each sign into parts, and the narrower the parts, the more often a gap this size lands in another one: a D9 part is 3°20′ wide, a D108 part only 0°17′. In this chart the choice changes the sign of Rahu or Ketu in ${mv.length ? `<b>${mv.join(', ')}</b>` : open.length ? 'none of the others' : 'none of the divisional charts shown'}.${open.length ? ` Without a birth time it cannot be said for ${andList(open)}.` : ''}${sysOn('vedic', 'adv') && !TU_OFF('D32') ? ' D32, made for this page, is left out of this list.' : ''}</p>`;
   return box('True or mean node', h + GUESS_S('nodes', 'The choice holds for the whole page: natal, sidereal, draconic and divisional layers, transits, timing panels and a partner chart. It is saved in this browser and is not part of a chart file. "All points" shows the other version beside the one chosen.'));
 }
 document.addEventListener('click', ev => {
@@ -4954,7 +4959,7 @@ function overview(L) {
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
   const ALL_V = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144, 150];
-  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n)), sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
+  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)),sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
   const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
@@ -5031,7 +5036,7 @@ function positions(L) {
   const pts = L.outer && L.name !== 'draconic' && L.name !== 'return' ? L.outer : L.inner;
   if (LAYERS[L.name].n) {
     const n = LAYERS[L.name].n, hasDei = [3, 10, 12, 16, 20, 24, 30, 32, 40, 45, 60].includes(n);
-    for (const p of L.inner) {
+    for (const p of L.all) {
       const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1, noon = vargaOpen(p.id, n); // no division from a noon guess
       const cells = [glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), noon ? 'unknown' : SIGNS[v.sign], tu() ? '—' : h];
       if (hasDei) cells.push(v.deity && !noon ? esc(fmtDeity(v.deity, n)) : '');
@@ -5058,7 +5063,7 @@ function positions(L) {
   return box(`${layerLabel(L)} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + nodeBox(L) + frameBox() + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
 }
 function aspectsPane(L) {
-  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
+  if (LAYERS[L.name].n) return box('Aspects by sign', leftOffNote(L) + '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
   const rows = (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', (rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>') + (['tropical', 'sidereal'].includes(L.name) ? '<p class="tiny">Left out: the South Node, which always stands opposite the North Node and so repeats its aspects from the other side; two versions of one point, such as the true and the mean node; and ' + (tu() ? 'the Ascendant and the Midheaven, which need a birth time' : 'the angle between the Ascendant and the Midheaven') + '.</p>' : ''));
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));
@@ -5322,7 +5327,7 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ?noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
   h += span(timingExtras(L));
   h += span(galReadingBox(L));
@@ -7591,7 +7596,7 @@ function exportSVGText(withFonts) {
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
   const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = layerBundles(PB, S.layer);
-  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
+  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', tu() && LAYERS[S.layer].n ? 'Bodies whose sign here depends on the hour are left off' : '', others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
     t.textContent = line;
     for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);

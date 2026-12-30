@@ -151,7 +151,7 @@ function overview(L) {
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
   const ALL_V = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144, 150];
-  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n)), sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
+  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)),sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
   const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
@@ -229,7 +229,7 @@ function positions(L) {
   const pts = L.outer && L.name !== 'draconic' && L.name !== 'return' ? L.outer : L.inner;
   if (LAYERS[L.name].n) {
     const n = LAYERS[L.name].n, hasDei = [3, 10, 12, 16, 20, 24, 30, 32, 40, 45, 60].includes(n);
-    for (const p of L.inner) {
+    for (const p of L.all) {
       const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1, noon = vargaOpen(p.id, n); // no division from a noon guess
       const cells = [glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), noon ? 'unknown' : SIGNS[v.sign], tu() ? '—' : h];
       if (hasDei) cells.push(v.deity && !noon ? esc(fmtDeity(v.deity, n)) : '');
@@ -258,7 +258,7 @@ function positions(L) {
   return box(`${layerLabel(L)} positions`, table(['Point', L.name === 'sidereal' ? 'Sidereal' : 'Position', L.name === 'sidereal' ? 'Vedic house' : 'House', 'Nakshatra', 'Lord', lensHead('nak'), lensHead('graha'), ''], rows) + `<p class="tiny">${esc(L.caption)}</p>`) + extra + nodeBox(L) + frameBox() + (['tropical', 'sidereal', 'draconic'].includes(L.name) ? deepSkyPositionsBox() + prenatalBox() : '') + (S.decans ? decanBox() : '') + (S.antiscia && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? antisciaBox() : '');
 }
 function aspectsPane(L) {
-  if (LAYERS[L.name].n) return box('Aspects by sign', '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
+  if (LAYERS[L.name].n) return box('Aspects by sign', leftOffNote(L) + '<p class="muted small">Divisional charts are read by sign, so these are whole-sign aspects: the same sign, the 3rd or 11th (sextile), 4th or 10th (square), 5th or 9th (trine) and 7th (opposition). The degrees inside a division carry no weight.</p>' + table(['Aspect', 'Point', 'To', 'Signs'], (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, esc(nm(a.a)), esc(nm(a.b)), SIGNS[a.sa] + (a.sa === a.sb ? '' : ' – ' + SIGNS[a.sb])], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`))));
   const rows = (L.aspects || []).map((a, i) => tr([a.glyph + ' ' + a.type, L.outer && L.name !== 'draconic' ? `${{ 't:': 'transit ', 'p:': 'prog. ', 'd:': 'arc ', 'r:': 'return ' }[a.a.slice(0, 2)] || ''}${esc(nm(a.aid || a.a))}` : esc(nm(a.a)), (L.outer && L.name !== 'draconic' ? 'natal ' : '') + esc(nm(a.b)), a.orbStr || orbFmt(a.orb)], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-asp='${esc(JSON.stringify([a.a, a.b, a.type]))}'`));
   let h = box(L.name === 'return' ? 'Return to natal' : L.outer ? (L.name === 'draconic' ? 'Draconic to natal crossings' : 'To the natal chart') : 'Natal aspects', (rows.length ? table(['Aspect', 'Point', 'To', 'Orb'], rows) : '<p class="muted">No contacts within orb.</p>') + (['tropical', 'sidereal'].includes(L.name) ? '<p class="tiny">Left out: the South Node, which always stands opposite the North Node and so repeats its aspects from the other side; two versions of one point, such as the true and the mean node; and ' + (tu() ? 'the Ascendant and the Midheaven, which need a birth time' : 'the angle between the Ascendant and the Midheaven') + '.</p>' : ''));
   if (L.name === 'return') h += box('Within the return chart', table(['Aspect', 'Point', 'To', 'Orb'], (L.internal || []).map(a => tr([a.glyph + ' ' + a.type, nm(a.aid), nm(a.bid), orbFmt(a.orb)]))));

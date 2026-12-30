@@ -146,7 +146,7 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ?noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   // the generated text speaks of a year; a lunar return is about a month. Your own notes above stay as written.
   const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
   h += span(timingExtras(L));

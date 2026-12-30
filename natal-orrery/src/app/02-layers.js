@@ -186,7 +186,9 @@ function layer() {
     out.caption = 'Draconic (inner) over natal tropical (outer)';
   } else if (LAYERS[L].n) {
     const n = LAYERS[L].n, ids = vedicIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
-    out.inner = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
+    // Without a birth time a body whose sign here the hour decides is in no ring, cell, aspect or reading: out.all keeps it for Positions, out.leftOff names it
+    out.all = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
+    out.inner = out.all.filter(p => !vargaOpen(p.id, n)); out.leftOff = out.all.filter(p => vargaOpen(p.id, n)).map(p => p.id);
     const lag = E.varga(SID_ASC, n).sign; out.asc = lag * 30 + 15; out.cusps = [...Array(12)].map((_, i) => ((lag + i) % 12) * 30); out.whole = true; out.vlag = lag;
     out.caption = `${L} · whole sign from ${SIGNS[lag]}`;
     out.aspects = signAspects(out.inner);
@@ -288,9 +290,13 @@ function layer() {
     // Only points that carry a house get it cleared, so ring objects without one gain no house key.
     [out.inner, out.outer].forEach(r => (r || []).forEach(p => { if (p.house != null) p.house = null; }));
     out.caption = captionNoLagna(out.caption);
+    // after the rising sign is cut: that cut is anchored to the caption's end
+    if (out.leftOff && out.leftOff.length) out.caption += ` · left off, sign unknown: ${andList(out.leftOff.map(nm))}`;
   }
   CACHE = { key, val: out }; return out;
 }
+// the same words beside the wheel, the sign aspects and the reading
+const leftOffNote = L => L.leftOff && L.leftOff.length ? `<p class="note small leftoff" role="note">Left off this divisional chart, their sign there being unknown without a birth time: ${andList(L.leftOff.map(id => esc(nm(id))))}.</p>` : '';
 function signAspects(ring) {
   const T = { 1: ['Conjunction', '☌'], 3: ['Sextile', '⚹'], 11: ['Sextile', '⚹'], 4: ['Square', '□'], 10: ['Square', '□'], 5: ['Trine', '△'], 9: ['Trine', '△'], 7: ['Opposition', '☍'] }, rank = { Conjunction: 0, Opposition: 1, Square: 2, Trine: 3, Sextile: 4 }, res = [];
   const keep = ['asc', 'sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true', 'lilith_mean']; ring = ring.filter(p => keep.includes(p.id));

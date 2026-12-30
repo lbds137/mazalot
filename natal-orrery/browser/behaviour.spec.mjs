@@ -1503,3 +1503,43 @@ test('without a birth time progressed and luck-pillar dates are by month, and th
   }
   expect(await faults(page)).toEqual([]);
 });
+
+// Made-up date. Each absence has a positive control: the same date with a birth time draws the point.
+test('without a birth time a divisional wheel leaves out, and names, every body whose sign the hour decides', async ({ page }) => {
+  await openInside(page); const pane = page.locator('.pane');
+  const read = () => page.evaluate(() => {
+    const T = window.T; Object.assign(T.S, { layer: 'D9', tab: 'positions', sel: null, view: 'wheel' }); T.clearCache(); T.render();
+    const L = T.layer(), ids = l => l.map(p => p.id), aria = document.querySelector('.wheelwrap .wzoom svg').getAttribute('aria-label');
+    return { drawn: [...document.querySelectorAll('.wheelwrap .wzoom .pt[data-id]')].map(e => e.dataset.id), inner: ids(L.inner), aspected: L.aspects.flatMap(a => [a.a, a.b]), aria,
+      rows: [...document.querySelectorAll('.pane tr[data-id]')].map(r => r.dataset.id), open: ['moon', 'sun', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true'].filter(id => T.vargaOpen(id, 9)) };
+  });
+  await importChart(page, madeUp('Made-up timed', { date: '1993-02-15', time: '12:00', tz: 'UTC', lat: 40, lng: 20 })); const timed = await read();
+  expect(timed.drawn).toContain('moon'); expect(timed.inner).toContain('moon'); await expect(page.locator('.leftoff')).toHaveCount(0);
+  await importChart(page, madeUp('Made-up untimed', { date: '1993-02-15', time: null, tz: 'UTC', lat: 40, lng: 20 })); const got = await read();
+  // the Moon and at least one other body are in doubt that day, and at least one body is not
+  expect(got.open).toContain('moon'); expect(got.open.length).toBeGreaterThan(1); expect(got.inner.length).toBeGreaterThan(0);
+  for (const id of got.open) { expect.soft(got.drawn).not.toContain(id); expect.soft(got.inner).not.toContain(id); expect.soft(got.aspected).not.toContain(id); expect.soft(got.rows).toContain(id); }
+  expect.soft(got.rows).toEqual(timed.rows.filter(id => !['asc', 'mc'].includes(id)));
+  expect.soft(got.aria).toMatch(/left off[^.]*Moon/i);
+  await expect.soft(page.locator('.wheelwrap .leftoff')).toContainText(/Left off this divisional chart[^.]*Moon/);
+  await page.locator('.tabs [data-tab=aspects]').click(); await expect.soft(pane.locator('.leftoff')).toContainText('Moon');
+  // saved picture
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]);
+  expect.soft(await readFile(await d.path(), 'utf8')).toContain('left off');
+  // the node list says what it cannot say, on a day when a node changes divisional sign
+  await importChart(page, madeUp('Made-up untimed nodes', { date: '1988-10-12', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  await page.locator('.tabs [data-tab=positions]').click();
+  const nodes = await page.evaluate(() => {
+    const T = window.T, ids = ['node_true', 'snode_true', 'node_mean', 'snode_mean'], open = [], sure = [];
+    for (const k of Object.keys(T.LAYERS).filter(k => T.LAYERS[k].n && T.LAYERS[k].from !== 'own')) (ids.some(id => T.vargaOpen(id, T.LAYERS[k].n)) ? open : sure).push(k);
+    return { open, sure };
+  });
+  expect(nodes.open.length).toBeGreaterThan(0);
+  const box = pane.locator('section.box', { has: page.locator('h3:has-text("True or mean node")') });
+  await page.evaluate(k => { window.T.S.layer = k; window.T.render(); }, nodes.open[0]);
+  await expect.soft(box).toContainText(`the nodes' signs in the ${nodes.open[0]} are unknown`);
+  const text = await box.textContent(), changed = /changes the sign of Rahu or Ketu in (.*?)\./.exec(text)[1];
+  for (const k of nodes.open) expect.soft(changed).not.toMatch(new RegExp(`\\b${k}\\b`));
+  expect.soft(text).toMatch(new RegExp(`Without a birth time it cannot be said for [^.]*\\b${nodes.open[0]}\\b`));
+  expect(await faults(page)).toEqual([]);
+});
