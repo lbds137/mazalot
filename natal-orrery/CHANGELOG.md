@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.7
+
+- Without a birth time, Midpoints, the 90° dial and Harmonics leave out the natal Moon, as they already did the angles, and each says so.
+- Without a birth time, Portrait of a point no longer casts the Moon's portrait, which could be a week out: it asks for the time, and the panel opens on Mercury.
+
 ## 1.21.6
 
 - Without a birth time, no within-1° cell is read from a moving Moon (the converse Moon, the Moon of the Lunar arc, the progressed Moon, and the sky Moon in the Black Moon and portrait charts): it may be about 6° out. Its place is still shown.

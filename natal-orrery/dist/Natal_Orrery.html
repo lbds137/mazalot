@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-gS9eLHCS3cSYONnyl33MJ8yVJ/cepv4dErHqnxo1DVA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-PGRtqWTMkfPMq4B185nN2jKyOsVR0Tu4xChAlwJhfNc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.21.6</title>
+<title>Mazalot Orrery · v1.21.7</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -6350,7 +6350,7 @@ const PRO_BASE = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'
 const proName = id => id === 'ap' ? 'Aries point' : TNP[id] ? TNP[id][0] : nm(id);
 const proGl = id => id === 'ap' ? 'AP' : TNP[id] ? TNP[id][1] : (GLYPH[id] || id);
 function proPts() {
-  const out = PRO_BASE.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
+  const out = PRO_BASE.filter(id => NAT[id] && !(tu() && ['moon', 'asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
   if (PRO.tnp) {
     out.push({ id: 'ap', lon: 0 });
     const tn = jyMemo('tnp', '', () => { const o = {}; for (const k in TNP) o[k] = tnpLon(k, BIRTH.date); return o; });
@@ -6372,6 +6372,8 @@ const proChips = (key, opts, cur, label) => `<div class="subnav" role="group" ar
 const tnpChip = () => `<div class="subnav" role="group" aria-label="Uranian points"><button type="button" style="white-space:normal;text-align:left" class="chip ${PRO.tnp ? 'on' : ''}" data-pro="tnp:${PRO.tnp ? 0 : 1}" aria-pressed="${!!PRO.tnp}">Include Uranian points (Aries point and the eight Hamburg points)</button></div>`;
 function proNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the angles). Press Edit and add it to see it.</p>'); }
 
+const proUntimed = () => tu() ? '<p role="note"><strong>Without a birth time</strong> the Moon and the angles are left out.</p>' : '';
+
 function midPairs(P) { const o = []; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) o.push({ a: P[i], b: P[j], mp: E.midpoint(P[i].lon, P[j].lon) }); return o; }
 function midTrees(P, m, orb) {
   const pairs = midPairs(P);
@@ -6379,7 +6381,7 @@ function midTrees(P, m, orb) {
 }
 function midPane() {
   const P = proPts(), m = PRO.mod, orb = PRO.orb, trees = midTrees(P, m, orb);
-  let h = `<p class="lead">A midpoint is the halfway degree between two points. A third point standing on it, or in hard aspect to it, ties the three together. Each line reads "point = pair/pair", closest first.</p>`;
+  let h = `<p class="lead">A midpoint is the halfway degree between two points. A third point standing on it, or in hard aspect to it, ties the three together. Each line reads "point = pair/pair", closest first.</p>` + proUntimed();
   h += proChips('mod', [[180, 'Axis (0° and 180°)'], [90, '90° (hard aspects)'], [45, '45° (with the semisquares)']], m, 'Aspects to the midpoint');
   h += proChips('orb', [[1, '1°'], [1.5, '1½°'], [2, '2°']], orb, 'Orb');
   h += tnpChip();
@@ -6389,7 +6391,7 @@ function midPane() {
   const sorted = P.map(p => ({ k: mod(p.lon, 90), t: `<b>${esc(proGl(p.id))}</b>` })).concat(pairs.map(p => ({ k: mod(p.mp, 90), t: `${esc(proGl(p.a.id))}/${esc(proGl(p.b.id))}` }))).sort((a, b) => a.k - b.k);
   h += `<details><summary>Sorted 90° list (${sorted.length} entries)</summary><ul class="mono small dial90">${sorted.map(s => `<li>${dm(s.k)} ${s.t}</li>`).join('')}</ul></details>`;
   h += `<p class="tiny">Positions are tropical. On the 90° list, 0° to 30° holds the cardinal signs, 30° to 60° the fixed and 60° to 90° the mutable.</p>`;
-  h += GUESS_S('mid', `Short-arc midpoints (the halfway point on the nearer side); the far midpoint is its opposite and counts on the axis and 90° settings. ¶The node¶The node is the ${nodeWord()} node, as chosen under Positions (Hamburg-school practice often uses the mean node). ${tu() ? '¶Without birth time¶Without the birth time the angles and the Moon are left out or unreliable.' : ''}`);
+  h += GUESS_S('mid', `Short-arc midpoints (the halfway point on the nearer side); the far midpoint is its opposite and counts on the axis and 90° settings. ¶The node¶The node is the ${nodeWord()} node, as chosen under Positions (Hamburg-school practice often uses the mean node). ${tu() ? '¶Without birth time¶Without the birth time the angles and the Moon are left out.' : ''}`);
   return box('Midpoints', h);
 }
 
@@ -6429,7 +6431,7 @@ function ptrReadout(P) {
 }
 function dialPane() {
   const P = proPts(), D = P.find(p => p.id === PRO.focus) || P[0];
-  let h = `<p class="lead">The 90° dial folds the zodiac four times, so conjunctions, squares and oppositions all fall together and the 45° end of the pointer catches the semisquares and sesquisquares. Move the pointer, or jump it to a point.</p>`;
+  let h = `<p class="lead">The 90° dial folds the zodiac four times, so conjunctions, squares and oppositions all fall together and the 45° end of the pointer catches the semisquares and sesquisquares. Move the pointer, or jump it to a point.</p>` + proUntimed();
   h += tnpChip() + proChips('orb', [[1, '1°'], [1.5, '1½°'], [2, '2°']], PRO.orb, 'Orb');
   h += `<div class="subnav" role="group" aria-label="Jump the pointer">${P.map(p => `<button type="button" class="chip" data-pro="ptr:${mod(p.lon, 90).toFixed(2)}" title="${esc(proName(p.id))}">${esc(proGl(p.id))}</button>`).join('')}</div>`;
   h += dialSVG(P);
@@ -6459,7 +6461,7 @@ function harmSVG(P, n) {
 const HARM_NOTE = { 1: 'the natal chart itself', 2: 'oppositions: polarity and tension', 3: 'trines: ease and flow', 4: 'squares and oppositions: effort and building', 5: 'quintiles: style, skill and making', 7: 'septiles: inspiration and the uncanny', 8: 'semisquares: pressure and drive', 9: 'noviles: completion; the navamsha rests on this harmonic', 12: 'semisextiles', 16: 'the finer hard aspects' };
 function harmPane() {
   const P = proPts().filter(p => p.id !== 'ap'), n = Math.max(1, Math.min(180, Math.round(+PRO.harm || 1)));
-  let h = `<p class="lead">The n-th harmonic chart multiplies every longitude by n. Points that were 360°/n apart (or a multiple of it) fall together, so each harmonic shows one family of aspects as plain conjunctions.</p>`;
+  let h = `<p class="lead">The n-th harmonic chart multiplies every longitude by n. Points that were 360°/n apart (or a multiple of it) fall together, so each harmonic shows one family of aspects as plain conjunctions.</p>` + proUntimed();
   h += proChips('harm', [1, 2, 3, 4, 5, 7, 8, 9, 11, 12, 16].map(k => [k, 'H' + k]), n, 'Harmonic');
   h += `<div class="subnav"><label class="small">Any harmonic <input type="number" id="proharm" min="1" max="180" value="${n}" style="width:72px"></label></div>`;
   h += proChips('horb', [[4, '4°'], [6, '6°'], [8, '8°']], PRO.horb, 'Orb in the harmonic chart');
@@ -7774,8 +7776,9 @@ function guidePane(L) {
   h += step(8, 'More tools', `<p><b>Advanced</b> (${inPlaces() ? 'under Showing' : 'top right; in the <b>⋯</b> menu on phones'}) sets every system to Advanced and adds the overlays on the wheel and the 3D sky views. A system you turned off stays off. <b>Simple</b> brings this guide back.</p>`);
   return box('Start here', h);
 }
-const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, tgroup: 'now', argRef: 'h1', karakas: '7', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, almOff: 0, almSpan: 'm', almShow: 'all', coA: 'sun', coB: 'moon', dxSel: 'now', dxUttara: 'lagna', hylegVar: 'ptolemy', wxSub: 'wxdates', wxSid: false, wxSpan: '12', wxWho: 'slow', wxAsp: 'major', wxHow: 'all', wxSky: true, wxBounds: 'egyptian', wxTri: 'dorothean', wxProg: 'tertiary', wxSig: 'asc', wxKey: 'naibod', wxWin: 'near', wxDecFrom: 'sect', wxDecCal: '360', wxQ: 7, wxHorSys: 'regiomontanus', prMode: 'time', prNo: 1, kuSys: 'eight', wxBalb: 'cut', wxPort: 'moon', kakG: 'saturn' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
+const V5 = Object.assign({ yAll: false, pWhen: 'birth', sbView: 'graha', vyOff: 0, tpOff: 0, kcDasha: false, ayRef: 'lahiri', kotaPlan: 'jhora', shoolaBase: 'sun', vainasika: '23', ayDetail: 'lagna', chMap: 'rulers', chZod: 'sid', ringFrame: 'trop', mansFrame: 'trop', bzSolar: true, bzZi: 'split', wsDate: 'birth', gateOrder: 'descent', mayaCorr: 584283, tgroup: 'now', argRef: 'h1', karakas: '7', argBack: true, vtOpen: false, moonRule: 'half', sudV: 1, sudPts: 'grahas', sudFrom: 'sign', sbBase: 'moon', sbCount: '27', sbLetter: '', vpA: 1, vpB: 9, tlHalo: false, kcBase: 'sun', mcOff: 0, almOff: 0, almSpan: 'm', almShow: 'all', coA: 'sun', coB: 'moon', dxSel: 'now', dxUttara: 'lagna', hylegVar: 'ptolemy', wxSub: 'wxdates', wxSid: false, wxSpan: '12', wxWho: 'slow', wxAsp: 'major', wxHow: 'all', wxSky: true, wxBounds: 'egyptian', wxTri: 'dorothean', wxProg: 'tertiary', wxSig: 'asc', wxKey: 'naibod', wxWin: 'near', wxDecFrom: 'sect', wxDecCal: '360', wxQ: 7, wxHorSys: 'regiomontanus', prMode: 'time', prNo: 1, kuSys: 'eight', wxBalb: 'cut', wxPort: '', kakG: 'saturn' }, (() => { const v = store.get('v5', {}); return v && typeof v === 'object' ? v : {}; })());
 const v5Save = () => store.set('v5', V5);
+if (V5.wxPort === 'moon') V5.wxPort = '';
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-v5]'); if (!t) return;
   const i = t.dataset.v5.indexOf(':'), k = t.dataset.v5.slice(0, i), v = t.dataset.v5.slice(i + 1);
@@ -9811,13 +9814,14 @@ wxAdd('wxlocal', 'Local space', () => {
 const mpIds = () => mcPts().filter(id => id !== 'sun');
 const mpSun = l => { const b = +BIRTH.date, t = b + E.norm(l - NAT.sun.trop) / 360 * WXY; for (const from of [Math.max(b, t - 5 * 864e5), Math.max(b, t - 5 * 864e5) + 1]) { const r = E.A.SearchSunLongitude(l, E.A.MakeTime(new Date(from)), 12); if (r) return r.date; } return null; };
 wxAdd('wxport', 'Portrait of a point', () => {
-  const ids = mpIds(), id = ids.includes(V5.wxPort) ? V5.wxPort : 'moon', tz = tzOf(), aimed = wxContactIds(), d = mpSun(NAT[id].trop);
+  const ids = mpIds(), id = ids.includes(V5.wxPort) ? V5.wxPort : tu() ? 'mercury' : 'moon', tz = tzOf(), aimed = wxContactIds(), d = mpSun(NAT[id].trop);
   let h = `<p class="lead">In the year after birth the Sun passes the place of every point of the chart. The sky at that moment is read as a chart of the point itself: how it lives, inside the person who carries it.</p>` + v5Chips('wxPort', ids.map(k => [k, proName(k)]), 'Point', id);
+  if (tu() && id === 'moon') return box('Portrait of a point', h + v5Need('The portrait of the Moon needs the birth time: it is cast for the moment the Sun reaches her place, and without the time that can be a week earlier or later. Press Edit and add it to see it.'));
   if (!d) return box('Portrait of a point', h + v5Need('The moment of this portrait could not be found.'));
   const c = E.houseCusps(E.time(d), BIRTH.lat, BIRTH.lng, 'porphyry'), ang = tu() || S.redact ? [] : [['asc', c[0]], ['mc', c[9]]];
-  if (tu()) h += `<p role="note"><strong>Without a birth time</strong> this moment is only approximate. The Moon\'s can be off by up to eight days, and for a point close to the Sun it can be a whole year out. Contacts with the natal Moon are left out.</p>`;
+  if (tu()) h += `<p role="note"><strong>Without a birth time</strong> this moment is only approximate. For a point close to the Sun it can be a whole year out. Contacts with the natal Moon, and from the Moon of this sky, are left out.</p>`;
   h += `<p>The Sun reaches the place of <strong>${wxName(id)}</strong> on <strong>${S.redact || tu() ? fdate(d, tz) : fdt(d, tz)}</strong>.</p>` + table(['Point', 'Place', 'Within 1° of the birth chart'], ang.concat(MC_SKY.map(b => [b, mcLon(b, +d)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, aimed)])));
-  h += GUESS_S('wxport', `Known as persona charts, a method of Peter Orban and Ingrid Zinnel from the early 1990s, with no old source. They are cast for the planets, and by some for the angles; offering the Black Moon and the node is this page's own step. The chart is cast for the birthplace.${S.redact ? ' In public mode its hour and angles are not shown.' : ''} ¶How exact¶${tu() ? 'Without a birth time the Moon\'s moment can be off by up to eight days, Mercury\'s by a little over a day, and the others\' by less than a day. A point close to the Sun is the exception: the Sun may have passed it just before the birth or just after, and then its portrait moves by a whole year. The angles are left out.' : 'A minute of birth time moves the Moon\'s moment by about a quarter of an hour, and so the angles of her portrait by about 4°. For the Ascendant and the Midheaven it is about six hours, so the angles of those two portraits say nothing unless the birth time is exact to the second. The slower planets hardly move.'}`);
+  h += GUESS_S('wxport', `Known as persona charts, a method of Peter Orban and Ingrid Zinnel from the early 1990s, with no old source. They are cast for the planets, and by some for the angles; offering the Black Moon and the node is this page's own step. The chart is cast for the birthplace.${S.redact ? ' In public mode its hour and angles are not shown.' : ''} ¶How exact¶${tu() ? 'Without a birth time Mercury\'s moment can be off by a little over a day, and the others\' by less than a day. The Moon\'s could be a week out, so her portrait is not cast. A point close to the Sun is the exception: the Sun may have passed it just before the birth or just after, and then its portrait moves by a whole year. The angles are left out.' : 'A minute of birth time moves the Moon\'s moment by about a quarter of an hour, and so the angles of her portrait by about 4°. For the Ascendant and the Midheaven it is about six hours, so the angles of those two portraits say nothing unless the birth time is exact to the second. The slower planets hardly move.'}`);
   return box('Portrait of a point', h);
 });
 wxAdd('wxtrip', 'Lords of the light', () => {
@@ -11311,7 +11315,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.6</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.7</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

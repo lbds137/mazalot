@@ -1710,6 +1710,23 @@ test('without a birth time no clock, almanac line or one-degree row touches the 
   await born(null); const untimed = await count();
   for (const k of Object.keys(timed.n)) { expect.soft(timed.n[k], `${k} timed`).toBeGreaterThan(0); expect.soft(untimed.n[k], `${k} untimed`).toBe(0); }
   for (const k of Object.keys(timed.note)) expect.soft([k, timed.note[k], untimed.note[k]]).toEqual([k, false, true]);
+  // the sorted midpoint list, the dial's chips and the harmonic wheel list every point: the natal Moon is one only with a birth time
+  const pane = page.locator('.pane');
+  const inTools = async () => {
+    await page.locator('.tabs [data-tab=pro]').click(); const got = [];
+    for (const [sub, sel] of [['mid', '.dial90 li'], ['dial', '[data-pro^="ptr:"]'], ['harm', 'svg.jysvg title']]) {
+      await page.locator(`[data-pro="sub:${sub}"]`).click(); await expect(pane.locator(sel).first()).toBeAttached();
+      const points = await pane.locator(sel).evaluateAll(a => a.map(e => e.getAttribute('title') || e.textContent));
+      got.push([sub, points.some(t => /Moon|☽/.test(t)), (await pane.textContent()).includes('the Moon and the angles are left out')]);
+    }
+    return got;
+  };
+  expect.soft(await inTools(), 'untimed').toEqual([['mid', false, true], ['dial', false, true], ['harm', false, true]]);
+  // the portrait opens on Mercury, and the Moon's is not cast
+  const portrait = () => page.evaluate(() => [undefined, 'moon'].map(id => { window.T.V5.wxPort = id; const d = new DOMParser().parseFromString(window.T.WX_PANE.wxport(), 'text/html'); return [d.querySelector('[data-v5^="wxPort:"].on').dataset.v5, !!d.querySelector('table'), /Moon needs the birth time/.test(d.body.textContent)]; }));
+  expect.soft(await portrait(), 'untimed portrait').toEqual([['wxPort:mercury', true, false], ['wxPort:moon', false, true]]);
+  await born('12:01'); expect.soft(await inTools(), 'timed').toEqual([['mid', true, false], ['dial', true, false], ['harm', true, false]]);
+  expect.soft(await portrait(), 'timed portrait').toEqual([['wxPort:moon', true, false], ['wxPort:moon', true, false]]);
   expect(await faults(page)).toEqual([]);
 });
 

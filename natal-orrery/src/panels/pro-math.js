@@ -35,7 +35,7 @@ const PRO_BASE = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'
 const proName = id => id === 'ap' ? 'Aries point' : TNP[id] ? TNP[id][0] : nm(id);
 const proGl = id => id === 'ap' ? 'AP' : TNP[id] ? TNP[id][1] : (GLYPH[id] || id);
 function proPts() {
-  const out = PRO_BASE.filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
+  const out = PRO_BASE.filter(id => NAT[id] && !(tu() && ['moon', 'asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
   if (PRO.tnp) {
     out.push({ id: 'ap', lon: 0 });
     const tn = jyMemo('tnp', '', () => { const o = {}; for (const k in TNP) o[k] = tnpLon(k, BIRTH.date); return o; });
@@ -58,6 +58,8 @@ const proChips = (key, opts, cur, label) => `<div class="subnav" role="group" ar
 const tnpChip = () => `<div class="subnav" role="group" aria-label="Uranian points"><button type="button" style="white-space:normal;text-align:left" class="chip ${PRO.tnp ? 'on' : ''}" data-pro="tnp:${PRO.tnp ? 0 : 1}" aria-pressed="${!!PRO.tnp}">Include Uranian points (Aries point and the eight Hamburg points)</button></div>`;
 function proNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the angles). Press Edit and add it to see it.</p>'); }
 
+const proUntimed = () => tu() ? '<p role="note"><strong>Without a birth time</strong> the Moon and the angles are left out.</p>' : '';
+
 // ----- midpoints -----
 function midPairs(P) { const o = []; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) o.push({ a: P[i], b: P[j], mp: E.midpoint(P[i].lon, P[j].lon) }); return o; }
 function midTrees(P, m, orb) {
@@ -66,7 +68,7 @@ function midTrees(P, m, orb) {
 }
 function midPane() {
   const P = proPts(), m = PRO.mod, orb = PRO.orb, trees = midTrees(P, m, orb);
-  let h = `<p class="lead">A midpoint is the halfway degree between two points. A third point standing on it, or in hard aspect to it, ties the three together. Each line reads "point = pair/pair", closest first.</p>`;
+  let h = `<p class="lead">A midpoint is the halfway degree between two points. A third point standing on it, or in hard aspect to it, ties the three together. Each line reads "point = pair/pair", closest first.</p>` + proUntimed();
   h += proChips('mod', [[180, 'Axis (0° and 180°)'], [90, '90° (hard aspects)'], [45, '45° (with the semisquares)']], m, 'Aspects to the midpoint');
   h += proChips('orb', [[1, '1°'], [1.5, '1½°'], [2, '2°']], orb, 'Orb');
   h += tnpChip();
@@ -76,7 +78,7 @@ function midPane() {
   const sorted = P.map(p => ({ k: mod(p.lon, 90), t: `<b>${esc(proGl(p.id))}</b>` })).concat(pairs.map(p => ({ k: mod(p.mp, 90), t: `${esc(proGl(p.a.id))}/${esc(proGl(p.b.id))}` }))).sort((a, b) => a.k - b.k);
   h += `<details><summary>Sorted 90° list (${sorted.length} entries)</summary><ul class="mono small dial90">${sorted.map(s => `<li>${dm(s.k)} ${s.t}</li>`).join('')}</ul></details>`;
   h += `<p class="tiny">Positions are tropical. On the 90° list, 0° to 30° holds the cardinal signs, 30° to 60° the fixed and 60° to 90° the mutable.</p>`;
-  h += GUESS_S('mid', `Short-arc midpoints (the halfway point on the nearer side); the far midpoint is its opposite and counts on the axis and 90° settings. ¶The node¶The node is the ${nodeWord()} node, as chosen under Positions (Hamburg-school practice often uses the mean node). ${tu() ? '¶Without birth time¶Without the birth time the angles and the Moon are left out or unreliable.' : ''}`);
+  h += GUESS_S('mid', `Short-arc midpoints (the halfway point on the nearer side); the far midpoint is its opposite and counts on the axis and 90° settings. ¶The node¶The node is the ${nodeWord()} node, as chosen under Positions (Hamburg-school practice often uses the mean node). ${tu() ? '¶Without birth time¶Without the birth time the angles and the Moon are left out.' : ''}`);
   return box('Midpoints', h);
 }
 
@@ -118,7 +120,7 @@ function ptrReadout(P) {
 }
 function dialPane() {
   const P = proPts(), D = P.find(p => p.id === PRO.focus) || P[0];
-  let h = `<p class="lead">The 90° dial folds the zodiac four times, so conjunctions, squares and oppositions all fall together and the 45° end of the pointer catches the semisquares and sesquisquares. Move the pointer, or jump it to a point.</p>`;
+  let h = `<p class="lead">The 90° dial folds the zodiac four times, so conjunctions, squares and oppositions all fall together and the 45° end of the pointer catches the semisquares and sesquisquares. Move the pointer, or jump it to a point.</p>` + proUntimed();
   h += tnpChip() + proChips('orb', [[1, '1°'], [1.5, '1½°'], [2, '2°']], PRO.orb, 'Orb');
   h += `<div class="subnav" role="group" aria-label="Jump the pointer">${P.map(p => `<button type="button" class="chip" data-pro="ptr:${mod(p.lon, 90).toFixed(2)}" title="${esc(proName(p.id))}">${esc(proGl(p.id))}</button>`).join('')}</div>`;
   h += dialSVG(P);
@@ -149,7 +151,7 @@ function harmSVG(P, n) {
 const HARM_NOTE = { 1: 'the natal chart itself', 2: 'oppositions: polarity and tension', 3: 'trines: ease and flow', 4: 'squares and oppositions: effort and building', 5: 'quintiles: style, skill and making', 7: 'septiles: inspiration and the uncanny', 8: 'semisquares: pressure and drive', 9: 'noviles: completion; the navamsha rests on this harmonic', 12: 'semisextiles', 16: 'the finer hard aspects' };
 function harmPane() {
   const P = proPts().filter(p => p.id !== 'ap'), n = Math.max(1, Math.min(180, Math.round(+PRO.harm || 1)));
-  let h = `<p class="lead">The n-th harmonic chart multiplies every longitude by n. Points that were 360°/n apart (or a multiple of it) fall together, so each harmonic shows one family of aspects as plain conjunctions.</p>`;
+  let h = `<p class="lead">The n-th harmonic chart multiplies every longitude by n. Points that were 360°/n apart (or a multiple of it) fall together, so each harmonic shows one family of aspects as plain conjunctions.</p>` + proUntimed();
   h += proChips('harm', [1, 2, 3, 4, 5, 7, 8, 9, 11, 12, 16].map(k => [k, 'H' + k]), n, 'Harmonic');
   h += `<div class="subnav"><label class="small">Any harmonic <input type="number" id="proharm" min="1" max="180" value="${n}" style="width:72px"></label></div>`;
   h += proChips('horb', [[4, '4°'], [6, '6°'], [8, '8°']], PRO.horb, 'Orb in the harmonic chart');
