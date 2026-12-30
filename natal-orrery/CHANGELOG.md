@@ -8,6 +8,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 - New in Chart, under World: Mahabote, the Burmese weekday chart, and Nine Star Ki.
 - New in Timing, under Moon and hours: The five birds (Pancha Pakshi), with the hours in which the birth bird rules, eats, walks, sleeps and dies.
 - Each of them starts in Advanced, and says at its foot what its method rests on and what is this page's own reading.
+- Opening a dasha from Find or the Library now brings the dasha chooser into view, on small screens too.
 
 ## 1.21.11
 

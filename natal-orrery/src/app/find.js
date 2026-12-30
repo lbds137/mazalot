@@ -100,7 +100,9 @@ function findGo(e) {
   }
   const last = steps[steps.length - 1];
   if (last[0] === 'part' && !partOf((pinHere() || '').split('#')[0]) && findPart(last[1])) return; // a tool shown alone needs no scroll
-  const target = document.querySelector(first === 'layer' ? '.wheelwrap' : '.pane'); if (target) findMark(target, 'start');
+  // the list of panels above the dasha chooser can be taller than a small screen, so a dasha is shown at its chooser
+  const chooser = steps.some(s => s[0] === 'dasha') && document.querySelector('#dxsel');
+  const target = chooser || document.querySelector(first === 'layer' ? '.wheelwrap' : '.pane'); if (target) findMark(target, chooser ? 'center' : 'start');
 }
 // brings the element into view and lights it for a moment
 function findMark(el, block) { el.scrollIntoView({ block, behavior: 'smooth' }); el.classList.add('findhit'); setTimeout(() => el.classList.remove('findhit'), 2400); return el; }

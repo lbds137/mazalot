@@ -283,3 +283,9 @@ test('without a birth time: a Wednesday keeps both animals, and the birds and st
   expect((await at('1991-01-02', '15:00'))[0]).toMatch(/Wednesday , after noon.*without tusks.*north-west/); expect((await at('1991-02-04'))[1]).toContain('The stars changed on the birth day');
   const open = []; for (let d = 1; d <= 28; d++) open.push(/needs the birth time/.test((await at(`1991-01-${String(d).padStart(2, '0')}`))[2])); expect(open).toContain(true); expect(open).toContain(false);
 });
+
+test('Mahabote: a file written in UTC, as public files are, takes the day and hour from the place', async ({ page }) => {
+  await openInside(page); await load(page, { ...ANN, date: '1991-01-02', time: '01:00', tz: 'UTC' }); // 14:00 on Wednesday in Auckland
+  const got = await page.evaluate(() => T.WS_PANE.mahabote().replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  expect(got).toMatch(/Wednesday , after noon.*without tusks/); expect(got).not.toContain('came before sunrise');
+});
