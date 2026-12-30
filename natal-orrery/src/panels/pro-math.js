@@ -54,6 +54,8 @@ function spreadCirc(items, period, gap) {
   r.forEach((it, i) => { let k = it.k; while (k < base) k += period; it.d = i && k - r[i - 1].d < gap ? r[i - 1].d + gap : k; });
   return r;
 }
+// a row with the gold bar also says so in words: several can be current at once, so aria-current (one in a set) does not fit
+const curRow = (first, rest, on, word = 'current') => tr([on ? `${first} <span class="tiny muted">${word}</span>` : first, ...rest], on ? 'class="cur"' : '');
 const proChips = (key, opts, cur, label) => `<div class="subnav" role="group" aria-label="${esc(label)}"><span class="tiny muted" style="align-self:center">${esc(label)}</span>${opts.map(([v, l]) => `<button type="button" class="chip ${String(cur) === String(v) ? 'on' : ''}" data-pro="${key}:${v}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
 const tnpChip = () => `<div class="subnav" role="group" aria-label="Uranian points"><button type="button" style="white-space:normal;text-align:left" class="chip ${PRO.tnp ? 'on' : ''}" data-pro="tnp:${PRO.tnp ? 0 : 1}" aria-pressed="${!!PRO.tnp}">Include Uranian points (Aries point and the eight Hamburg points)</button></div>`;
 function proNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the angles). Press Edit and add it to see it.</p>'); }
@@ -317,9 +319,9 @@ function returnsPane() {
   }
   const pass = g => g.map(x => `${fdate(x.date, tz)}${x.retro ? ' ℞' : ''}`).join(', ');
   const ageAt = d => ((d - birth) / Y).toFixed(1);
-  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.name), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() + 0 >= now - 30 * 864e5 ? 'class="cur"' : '')));
+  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.name), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() >= now - 30 * 864e5)));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
-  h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => tr([esc(r.label), pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5 ? 'class="cur"' : '')));
+  h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.label), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5)));
   h += `<p class="tiny">Both returns have a chart of their own${tu() ? ", which needs the birth time. " : ", from the buttons at the top. "}The lunar one follows the date in the controls.</p>`;
   h += GUESS_S('returns', `Returns are found to the minute on the apparent geocentric longitude${sid ? ' minus the Lahiri ayanamsa of the moment (sidereal returns drift about 20 minutes later per year against tropical ones)' : ''}. ¶Passes and charts¶Passes within a few months of each other count as one return. The return chart's angles are cast for the place in the controls.`);
   return box('Returns', wheelBtns('return', 'lunar') + h);
@@ -380,7 +382,7 @@ function primaryPane() {
   const nxt = all.find(d => d.date > now);
   h += `<div class="youhere">You are here: age ${ageNow.toFixed(1)} on ${fdate(now, tz)}.${nxt ? ` Next: ${esc(proName(nxt.pid))} ${nxt.g} ${nxt.k ? (nxt.k > 0 ? 'sinister ' : 'dexter ') : ''}to ${esc(proName(nxt.sid))}${nxt.conv ? ' (converse)' : ''}, ${fdate(nxt.date, tz)}.` : ''}</div>`;
   let marked = false;
-  const rows = list.map(d => { let cls = ''; if (!marked && d.date > now) { marked = true; cls = 'class="cur"'; } return tr([fdate(d.date, tz), d.years.toFixed(2), dm(d.arc), `${esc(proGl(d.pid))} ${esc(proName(d.pid))} ${d.k === 0 ? '☌' : d.g + ' ' + (PRO.pdType === 'zod' ? (d.k > 0 ? 'sin.' : 'dex.') : (d.k > 0 ? 'sin.' : 'dex.'))}`, esc(proName(d.sid)), d.conv ? 'converse' : 'direct'], cls); });
+  const rows = list.map(d => { const next = !marked && d.date > now; if (next) marked = true; return curRow(fdate(d.date, tz), [d.years.toFixed(2), dm(d.arc), `${esc(proGl(d.pid))} ${esc(proName(d.pid))} ${d.k === 0 ? '☌' : d.g + ' ' + (PRO.pdType === 'zod' ? (d.k > 0 ? 'sin.' : 'dex.') : (d.k > 0 ? 'sin.' : 'dex.'))}`, esc(proName(d.sid)), d.conv ? 'converse' : 'direct'], next, 'next'); });
   h += rows.length ? table(['Date', 'Age', 'Arc', 'Promissor', 'Significator', 'Motion'], rows) : '<p class="muted small">No direction perfects in this window.</p>';
   h += `<p class="tiny">sin.: sinister aspect (cast forward in the zodiac); dex.: dexter (cast backward). Direct: the promissor is carried to the significator by the daily turning; converse: the significator is carried to the promissor. The gold row is the next direction after the date.</p>`;
   h += GUESS_S('primary', `Placidus semi-arc directions. Zodiacal: the promissor's aspect point is taken on the ecliptic without latitude (the conjunction keeps the planet's own latitude) and carried to the significator's place in mundo; the Sun and Moon as significators keep their latitude. ¶Mundane and key¶Mundane: the planet itself, with latitude, goes to the same proportional semi-arc place as the significator, aspects counted in thirds of the quadrants. Naibod key: 0°59′08″ of arc per year. ¶Left out¶Points that never rise or set at the birth latitude are skipped. No parallels, antiscia or rapt parallels.`);

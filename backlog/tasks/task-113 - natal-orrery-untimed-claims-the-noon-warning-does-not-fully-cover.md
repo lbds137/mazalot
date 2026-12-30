@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T07:05:29Z'
+updated_date: '2026-12-30T07:34:11Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -36,4 +36,8 @@ From TASK-114: a PAIR Davison with birthplaces near 180 degrees of longitude apa
 2026-12-30, the 1.21.1 PR: Chakras, Kota pala and Ganda Mula now have text assertions. Still open: Transit dates solar-arc rows and Show on wheel button labels (exact dates on an untimed chart); astOpen has no assertion (needs the asteroid file, natal-orrery/optional); the draconic Moon row's starsNow shift is dead code, since natalRing('drac') carries the natal sid, so remove the ternary; dashaLordCard's unknown branch is unreachable. Ganda Mula still gives its verdict from the noon Moon, as signs elsewhere do under the noon warning.
 
 2026-12-30, OPEN DEFECT, correcting the note above that likened it to the noon-sign convention: Ganda Mula (doshaList in jyotish/yogas-more.js) says present or not present from the noon Moon on an untimed chart, even when the day's possible stars differ on it. Fix: a not-determined status when starsNow() disagrees on membership in stars 0, 8, 9, 17, 18, 26; doshaPane's W map needs the new key; check every doshaList consumer.
+
+2026-12-30, the 1.21.2 PR: the Ganda Mula defect above is fixed.
+
+2026-12-30, the 1.21.2 PR, open (not ruled out): Kuja from the Moon and the other doshas, like the D1 yogas, read signs from the noon Moon, while Ganda Mula now says not determined.
 <!-- SECTION:NOTES:END -->

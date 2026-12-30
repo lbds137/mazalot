@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T07:03:00Z'
+updated_date: '2026-12-30T07:34:12Z'
 labels:
   - review-lows
   - natal-orrery
@@ -176,4 +176,6 @@ From the review of #252, low, open (the two that a reader can see are TASK-112):
 2026-12-29: the #255 lows shipped with the TASK-113 PR (1, 2, 3, 4).
 
 2026-12-30, review of #260, all low: export-image.js reads LAYERS[S.layer].n unguarded and its saved-picture line does not name the left-off bodies (build it from layer().leftOff); a Positions row left off a divisional chart still opens its card, with no word on why the in-this-chart part is missing; missing spaces at inspector-positions-threads-timing.js mandoccaCard (,sharedV) and reading.js chartReading (?noteHTML); behaviour.spec.mjs Kota pala check depends on two spans joining, and the '0 of 22' count needs a comment saying why 22. From #259: moonHalf measures from the middle of the local day, not the noon chart (comment or change); dayvarga entries press on jyMemo's 60 keys, so daysky can be evicted.
+
+2026-12-30, the 1.21.2 PR: the #251 lows (3) and (4) are partly met: the returns, life-cycle, Primary directions, Age point and Black Moon clock rows now say current or next in words.
 <!-- SECTION:NOTES:END -->

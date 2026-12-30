@@ -46,8 +46,13 @@ function doshaList() {
   const ra = NAT.node_true.sid, arc = GRAHA.map(g => E.norm(NAT[g].sid - ra) < 180), one = arc.every(v => v) || arc.every(v => !v), odd = GRAHA.filter((g, i) => arc[i] !== (arc.filter(Boolean).length > 3));
   add('Kala Sarpa', '', one ? 'formed' : 'absent', 'All seven grahas on one side of the line from Rahu to Ketu. The older texts do not name it.', one ? 'All seven are on one side.' : `${odd.map(nm).join(', ')} ${odd.length > 1 ? 'stand' : 'stands'} on the other side.`, []);
   // Ganda Mula
-  const n = E.nak(NAT.moon.sid), gm = [0, 8, 9, 17, 18, 26].includes(n.i);
-  add('Ganda Mula', '', gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', tu() ? `At noon the Moon is in ${n.name}.` : `The Moon is in ${n.name}, pada ${n.pada}.`, gm && v5Asp('jupiter', 'moon') ? ['Jupiter aspects the Moon'] : []);
+  // Without a birth time the Moon may stand in two or three stars, and Jupiter's aspect on her may hold for part of the day only
+  const n = E.nak(NAT.moon.sid), stars = tu() ? starsNow() : [n], six = stars.filter(x => [0, 8, 9, 17, 18, 26].includes(x.i));
+  const gm = six.length === stars.length, open = six.length > 0 && !gm;
+  const aspects = gm ? (tu() ? daySky().map(N => v5AspOff('jupiter').includes((signOfSid(N.moon.sid) - signOfSid(N.jupiter.sid) + 12) % 12 + 1)) : [v5Asp('jupiter', 'moon')]) : [];
+  const sure = gm && aspects.every(v => v), maybe = !sure && aspects.some(v => v);
+  const moonIn = !tu() ? `The Moon is in ${n.name}, pada ${n.pada}.` : stars.length === 1 ? `At noon the Moon is in ${n.name}.` : `Depending on the birth time, the Moon is in ${stars.map(x => x.name).join(' or ')}. Among the six: ${gm ? 'all of them' : six.map(x => x.name).join(' and ') || 'none'}.`;
+  add('Ganda Mula', '', open ? 'unsure' : gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', moonIn + (maybe ? ' Whether Jupiter aspects the Moon depends on the birth time.' : ''), sure ? ['Jupiter aspects the Moon'] : []);
   // Pitru
   const pw = ['node_true', 'snode_true', 'saturn'].filter(id => same(id, 'sun')), p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9), py = pw.length || p9.length;
   add('Pitru (the ancestors)', '', py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && (same('jupiter', 'sun') || v5Asp('jupiter', 'sun')) ? [`Jupiter ${same('jupiter', 'sun') ? 'is with' : 'aspects'} the Sun`] : []);
@@ -57,7 +62,7 @@ function doshaList() {
   return out.map(r => ({ ...r, st: r.st === 'formed' && r.ex.length ? 'cancelled' : r.st }));
 }
 function doshaPane() {
-  const L = doshaList(), W = { formed: ['present', 's'], cancelled: ['present, with an exception', 'm'], absent: ['not present', ''] };
+  const L = doshaList(), W = { formed: ['present', 's'], cancelled: ['present, with an exception', 'm'], absent: ['not present', ''], unsure: ['not determined', ''] };
   let h = `<p class="lead">A dosha is a strain the tradition watches for. Almost every one has exceptions that lift it, so each rule is shown with the reason and with any exception this chart meets.</p>`;
   h += table(['Dosha', 'Rule', 'In this chart', 'Exception met'], L.map(r => tr([`<strong>${esc(r.name)}</strong>${r.where ? ` <span class="tiny">${esc(r.where)}</span>` : ''}<br>${r.who.map(id => `<span class="tiny">${esc(nm(id).replace(/ \(.*/, ''))}</span>${lensTag(id)}`).join(', ')}<br>${tag(...W[r.st])}`, `<span class="tiny">${esc(r.rule)}</span>`, esc(r.why), r.ex.length ? esc(r.ex.join('; ')) + '.' : '<span class="muted">—</span>'])));
   h += GUESS_S('doshas', 'Whole signs, sidereal (Lahiri); aspects by sign. Kuja is counted from the lagna, the Moon and Venus on separate rows, because authors differ on which to use. ¶Exceptions¶Only the commonest exceptions are tested: Mars in its own or exaltation sign, and Jupiter with or aspecting the graha concerned. Regional lists hold many more, so a row without an exception here may still have one.');

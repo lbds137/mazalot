@@ -1,4 +1,4 @@
-import { test, expect, openChart, openInside, knownVisitor, isPhone, openCtl, setDate, PAGE, FILE, EXAMPLE, faults, otherTab } from './helpers.mjs';
+import { test, expect, openChart, openInside, knownVisitor, isPhone, openCtl, setDate, PAGE, FILE, EXAMPLE, faults, otherTab, lowText } from './helpers.mjs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const ASTEROIDS = fileURLToPath(new URL('../optional/Natal_Orrery-asteroids.js', import.meta.url));
@@ -1574,7 +1574,7 @@ test('without a birth time the joint Moons, the Mandocca count and the pada read
   await set({ tab: 'inspect', layer: 'tropical', sel: null }); await expect.soft(mandocca).toContainText('in 0 of 22 divisional vargas where both signs are known (none).');
   await jy('chakra'); await expect.soft(pane).toContainText("No syllable is matched: it goes by the star's pada, which needs the birth time."); await expect.soft(pane).not.toContainText(/Moon: [^,]+ pada [1-4], syllable/);
   await jy('kota'); await expect.soft(kv('Kota pala')).toHaveText("Kota pala, the guardnot known: it goes by the star's pada");
-  await jy('doshas'); await expect.soft(ganda).toContainText('At noon the Moon is in Ashwini.'); await expect.soft(ganda).not.toContainText(/pada [1-4]/);
+  await jy('doshas'); await expect.soft(ganda).toContainText('Depending on the birth time, the Moon is in Revati or Ashwini. Among the six: all of them.'); await expect.soft(ganda).not.toContainText(/pada [1-4]/);
 
   // noon Moons 175° apart or less, which the unknown hour can carry past opposition
   await born('Made-up untimed opposite', '1984-10-26', null);
@@ -1586,5 +1586,50 @@ test('without a birth time the joint Moons, the Mandocca count and the pada read
   await set({ layer: 'tropical' }); await expect(note).toContainText('No birth time.');
   await page.evaluate(() => { const T = window.T, was = T.V5.karakas; Object.defineProperty(T.V5, 'karakas', { configurable: true, enumerable: true, get() { throw new Error('made-up fault'); } }); try { T.render(); } finally { Object.defineProperty(T.V5, 'karakas', { configurable: true, enumerable: true, writable: true, value: was }); } });
   await expect.soft(note).toHaveText('The note about missing birth times could not be worked out.'); await expect.soft(moonRow).toBeVisible();
+  expect(await faults(page)).toEqual([]);
+});
+
+// Made-up dates, one for each thing an unknown birth time can do to the Ganda Mula row: the stars, and Jupiter's aspect over the day
+test('without a birth time Ganda Mula gives only the verdict that holds all day', async ({ page }) => {
+  await openInside(page); const row = page.locator('.pane tr', { hasText: 'Ganda Mula' }).first(), verdict = row.locator('td').first().locator('.pill').last(), why = row.locator('td').nth(2), met = row.locator('td').nth(3);
+  const open = async (name, date) => { await importChart(page, madeUp(name, { date, time: null, tz: 'UTC', lat: 40, lng: 20 })); await page.evaluate(() => { Object.assign(window.T.S, { tab: 'jyotish', sel: null, layer: 'tropical' }); window.T.render(); }); await openPanel(page, 'doshas'); };
+  const depends = 'Whether Jupiter aspects the Moon depends on the birth time.';
+
+  await open('Made-up one star among the six', '1984-01-12');
+  await expect.soft(verdict).toHaveText('not determined'); await expect.soft(why).toHaveText('Depending on the birth time, the Moon is in Ashwini or Bharani. Among the six: Ashwini.'); await expect.soft(met).toHaveText('—');
+
+  await open('Made-up junction, aspect for part of the day', '1984-01-11');
+  await expect.soft(verdict).toHaveText('present'); await expect.soft(why).toContainText('Among the six: all of them.'); await expect.soft(why).toContainText(depends); await expect.soft(met).toHaveText('—');
+
+  await open('Made-up junction, no aspect', '1984-01-01');
+  await expect.soft(verdict).toHaveText('present'); await expect.soft(why).not.toContainText(depends); await expect.soft(met).toHaveText('—');
+
+  await open('Made-up aspect all day', '1984-02-08');
+  await expect.soft(verdict).toHaveText('present, with an exception'); await expect.soft(why).toHaveText('At noon the Moon is in Ashwini.'); await expect.soft(met).toHaveText('Jupiter aspects the Moon.');
+
+  await open('Made-up neither star', '1984-01-03');
+  await expect.soft(verdict).toHaveText('not present'); await expect.soft(why).toContainText('Among the six: none.');
+  expect(await faults(page)).toEqual([]);
+});
+
+// Made-up date, with the date on show held still so that the same rows are current on every run
+test('gold rows say current or next in words, legibly in both themes, and an untimed mahadasha line has no link', async ({ page }) => {
+  await openInside(page); const showDate = day => page.evaluate(d => { window.T.S.date = new Date(d + 'T12:00:00Z'); window.T.render(); }, day); // held still, on any day this runs
+  await importChart(page, madeUp('Made-up rows', { date: '1985-06-13', time: '08:30', tz: 'UTC', lat: 40, lng: 20 })); await showDate('2014-06-01');
+  const bare = rows => rows.evaluateAll(all => all.filter(r => !/\b(current|next)\b/.test(r.cells[0].textContent)).map(r => r.textContent));
+  const rows = page.locator('.pane tr.cur:not([aria-current])'); // the lunar returns say it with aria-current
+  const look = async (word, where) => {
+    await expect(rows.first(), where).toContainText(word); expect(await bare(rows), where).toEqual([]);
+    for (const theme of ['dark', 'light']) { await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme); expect((await lowText(page)).low, `${where}, ${theme}`).toEqual([]); }
+  };
+  await page.locator('.tabs [data-tab=pro]').click();
+  for (const [sub, word] of [['returns', 'current'], ['primary', 'next']]) { await page.locator(`[data-pro="sub:${sub}"]`).click(); await look(word, sub); }
+  await page.evaluate(() => { Object.assign(window.T.S, { tab: 'western', sel: null }); window.T.V5.wxSub = 'wxhuber'; window.T.render(); }); await look('next', 'Age point');
+  await page.evaluate(() => { Object.assign(window.T.S, { tab: 'yours', ysub: 'bmclock' }); window.T.render(); }); await look('next', 'Black Moon clock');
+
+  await importChart(page, madeUp('Made-up rows untimed', { date: '1984-02-08', time: null, tz: 'UTC', lat: 40, lng: 20 })); await showDate('1998-06-01'); // Venus from either end of the day
+  await page.locator('.tabs [data-tab=summary]').click();
+  const line = page.locator('[data-outrule=period]'); await expect(line).toContainText('Venus mahadasha');
+  await expect(line).toContainText('The same lord holds all day; the period’s dates need the birth time.'); await expect(line.locator('button')).toHaveCount(0);
   expect(await faults(page)).toEqual([]);
 });

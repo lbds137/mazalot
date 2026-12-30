@@ -2,6 +2,12 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.2
+
+- Without a birth time, the Ganda Mula row in Doshas now says not determined when the Moon may or may not stand in one of the six stars that day, names the stars it may be in, and counts Jupiter’s aspect as an exception only when it holds all day.
+- Without a birth time, the mahadasha line in What stands out no longer links to a box that asks for the birth time.
+- The gold rows of the Returns tables, Primary directions, the Age point and the Black Moon clock now say current or next in words, so a screen reader hears it too.
+
 ## 1.21.1
 
 - Without a birth time, the divisional chart layers leave off the Moon and every other body whose sign there changed during the day, and name them beside the wheel. Positions still lists them as unknown, and True or mean node says in which divisional charts it cannot say.
