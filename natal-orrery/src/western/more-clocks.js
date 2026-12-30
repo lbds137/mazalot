@@ -7,23 +7,25 @@ const mcAsp = (l, ids, orb, all = WC.ASP) => ids.flatMap(id => all.map(([a, n, g
 const mcAspTxt = L => L.map(x => `${x.g} <span class="tiny">${x.n}</span> ${wxName(x.id)} <span class="tiny">${dm(x.o)}</span>`).join('<br>') || '<span class="muted">none</span>';
 const mcEarly = (name, h = '') => box(name, h + v5Need('The chosen date is before the birth.')), MC_HARD = WC.ASP.filter(a => [0, 90, 180, 270].includes(a[0])), MC_ARC = WC.ASP.filter(a => ![60, 300].includes(a[0]));
 wxAdd('wxarc', 'Lunar arc', () => {
-  const tz = tzOf(), ids = mcPts(), now = +listDate(), m0 = NAT.moon.trop, arc = t => E.norm(mcLon('moon', mcDay(t)) - m0);
+  const tz = tzOf(), ids = mcPts(), aimed = wxContactIds(), now = +listDate(), m0 = NAT.moon.trop, arc = t => E.norm(mcLon('moon', mcDay(t)) - m0);
   let h = `<p class="lead">Counting a day for a year, the Moon goes on from her birth place by about a degree a month. Lunar arc moves every point of the chart by that same distance, so the whole chart turns once in about 27 years.</p>`;
   if (S.date < BIRTH.date) return mcEarly('Lunar arc', h);
   const a = arc(+S.date), J = jyMemo('wxarc', [now, tu(), S.node].join(), () => {
     const f = t => mcLon('moon', mcDay(t)), t1 = now + WXY, tr = WC.track(f, now, t1, 20 * 864e5);
-    return WC.crossings(f, tr, ids.flatMap(i => ids.filter(k => k !== i).flatMap(k => MC_ARC.map(([an, n, g]) => ({ lon: m0 + NAT[k].trop + an - NAT[i].trop, i, k, n, g })))).concat([{ lon: m0 + 180, half: 1 }, { lon: m0, half: 2 }]));
+    return WC.crossings(f, tr, ids.flatMap(i => aimed.filter(k => k !== i).flatMap(k => MC_ARC.map(([an, n, g]) => ({ lon: m0 + NAT[k].trop + an - NAT[i].trop, i, k, n, g })))).concat([{ lon: m0 + 180, half: 1 }, { lon: m0, half: 2 }]));
   });
   h += `<p>The arc on ${fdate(S.date, tz)} is <strong>${dm(a)}</strong>. The Moon of the arc is the progressed Moon herself.</p>`;
-  h += table(['Point', 'At birth', 'By lunar arc', 'Within 1° of the birth chart'], ids.map(id => { const l = E.norm(NAT[id].trop + a); return tr([`<strong>${wxName(id)}</strong>`, `<span class="mono">${posShort(NAT[id].trop)}</span>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, ids.filter(k => k !== id), 1, MC_ARC))]); }));
+  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
+  h += table(['Point', 'At birth', 'By lunar arc', 'Within 1° of the birth chart'], ids.map(id => { const l = E.norm(NAT[id].trop + a); return tr([`<strong>${wxName(id)}</strong>`, `<span class="mono">${posShort(NAT[id].trop)}</span>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, aimed.filter(k => k !== id), 1, MC_ARC))]); }));
   h += `<h4>The next twelve months</h4>` + table(['When', 'What'], J.map(x => tr([`${softDate(new Date(x.t), tz)}<br>${dayBtn(x.t, tz, '', softDate)}`, x.T.half ? `<strong>${x.T.half === 1 ? 'Half a turn: every point stands opposite its own birth place' : 'A whole turn: every point is back at its birth place'}</strong>` : `<strong>${wxName(x.T.i)}</strong> ${x.T.g} <span class="tiny">${x.T.n}</span> ${wxName(x.T.k)}`])));
-  h += GUESS_S('wxarc', `The arc is the secondary progressed Moon less the birth Moon. Aspects by arc are taken at 0°, 90°, 120° and 180°. ¶How exact¶${tu() ? 'Without a birth time a date can be off by two months or a little more, and one that names the Moon by half a year. The angles are left out.' : 'An hour of error in the birth time moves the arc by up to 9′, and most dates by less than a week. A date that names the Moon moves by about half a month, because her own place moves by half a degree. The Ascendant and the Midheaven move by about 15°, so their dates need a birth time good to a few minutes: one minute moves them by about a week.'}`);
+  h += GUESS_S('wxarc', `The arc is the secondary progressed Moon less the birth Moon. Aspects by arc are taken at 0°, 90°, 120° and 180°. ¶How exact¶${tu() ? 'Without a birth time a date can be off by two months or a little more. The angles and contacts with the natal Moon are left out.' : 'An hour of error in the birth time moves the arc by up to 9′, and most dates by less than a week. A date that names the Moon moves by about half a month, because her own place moves by half a degree. The Ascendant and the Midheaven move by about 15°, so their dates need a birth time good to a few minutes: one minute moves them by about a week.'}`);
   return box('Lunar arc', h);
 });
 wxAdd('wxconv', 'Converse progressions', () => {
-  const tz = tzOf(), ids = mcPts(), d = new Date(BIRTH.date - (mcDay(+S.date) - BIRTH.date));
+  const tz = tzOf(), ids = wxContactIds(), d = new Date(BIRTH.date - (mcDay(+S.date) - BIRTH.date));
   let h = `<p class="lead">The same count as ordinary progressions, a day for a year, but run backward: the sky of the days before birth is read for the years after it.</p>`;
   if (S.date < BIRTH.date) return mcEarly('Converse progressions', h);
+  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
   h += `<p>${fdate(S.date, tz)} is read from the sky ${((BIRTH.date - d) / 864e5).toFixed(1)} days before birth.</p>` + table(['Planet', 'Converse place', 'Within 1° of the birth chart'], MC_SKY.map(b => { const l = mcLon(b, +d); return tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, ids, 1))]); }));
   h += GUESS_S('wxconv', 'Secondary progressions taken back from birth. The slow planets stay near their birth places for a whole life, so only an exact contact of theirs says something about one year. The converse angles are left out, because authors differ on how to move them.');
   return box('Converse progressions', h);
@@ -77,9 +79,10 @@ wxAdd('wxvenus', 'Rounds of Venus', () => {
 // ----- her own calendar -----
 YL_SUBS.push(['bmclock', 'Black Moon clock']);
 function bmClockPane() {
-  const tz = tzOf(), p = place(), ids = mcPts(), l0 = NAT.lilith_mean.trop, f = t => mcLon('lilith_mean', t), t0 = S.date - 5 * WXY, J = jyMemo('bmclock', +S.date, () => WC.crossings(f, WC.track(f, t0, t0 + 20 * WXY, 60 * 864e5), [{ lon: l0, w: 'returns to' }, { lon: l0 + 180, w: 'stands opposite' }])), nx = J.find(x => x.t > +S.date);
+  const tz = tzOf(), p = place(), ids = wxContactIds(), l0 = NAT.lilith_mean.trop, f = t => mcLon('lilith_mean', t), t0 = S.date - 5 * WXY, J = jyMemo('bmclock', +S.date, () => WC.crossings(f, WC.track(f, t0, t0 + 20 * WXY, 60 * 864e5), [{ lon: l0, w: 'returns to' }, { lon: l0 + 180, w: 'stands opposite' }])), nx = J.find(x => x.t > +S.date);
   let h = `<p class="lead">The Black Moon goes round the zodiac in about eight years and ten months. She comes back to her birth place once in that time, and halfway through she stands across from it.</p>`;
   h += table(['When', 'What', 'The Moon then'], J.map(x => curRow(`${fdt(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, [`She ${x.T.w} her birth place`, E.moonPhase(new Date(x.t)).phase], x === nx, 'next')));
+  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
   if (nx) { const c = E.houseCusps(E.time(new Date(nx.t)), p.lat, p.lng, 'porphyry'); h += `<h4>The next one, cast for ${esc(p.name)}</h4>` + table(['Point', 'Place', 'Within 1° of the birth chart'], (tu() ? [] : [['asc', c[0]], ['mc', c[9]]]).concat(MC_SKY.map(b => [b, mcLon(b, nx.t)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, ids, 1))]))); }
   h += GUESS_S('bmclock', `The mean Black Moon, at an even pace, and not the true one, which swings up to 30° to either side.${tu() ? ' Without a birth time a date can be off by half a day, so the angles are left out.' : ''}${tu() ? '' : ' A minute of birth time moves each of these by about a minute, which is a quarter of a degree of the Ascendant.'}`);
   return box('The Black Moon clock', h);

@@ -2,7 +2,8 @@
 const WXT_SLOW = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], WXT_FAST = ['sun', 'mercury', 'venus', 'mars'], WXT_STEP = { moon: 0.25, sun: 2, mercury: 1, venus: 1, mars: 2, jupiter: 4, saturn: 6, uranus: 10, neptune: 10, pluto: 10 }, WXT_PROG = ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc', 'mc'];
 const WXT_KIND = { transit: 'transit', prog: 'progressed', arc: 'solar arc', sky: 'sky' }, wxtTargets = () => PRO_BASE.concat('lilith_mean').filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
 // without a birth time the natal Moon may be about 6° from its place here: no contact with it is dated, and it is not directed by solar arc
-const wxdTargets = () => wxtTargets().filter(id => !(tu() && id === 'moon'));
+const wxContactIds = () => wxtTargets().filter(id => !(tu() && id === 'moon'));
+const WX_MOON_OUT = 'Contacts with the natal Moon are left out: without a birth time the Moon may be about 6° from its noon place.';
 const wxProgDate = t => new Date(BIRTH.date.getTime() + (t - BIRTH.date.getTime()) / E.YEAR); // a day for a year
 function wxProgLon(id, t, sid) {
   if (!['asc', 'mc'].includes(id)) return lonAt(ID_NAME[id], wxProgDate(t), sid);
@@ -12,7 +13,7 @@ function wxProgLon(id, t, sid) {
 function wxDates() {
   const m = +V5.wxSpan, sid = !!V5.wxSid, t0 = Math.floor(listDate().getTime() / 36e5) * 36e5, end = new Date(t0); end.setUTCMonth(end.getUTCMonth() + m); const t1 = +end, f = wxF();
   return jyMemo('wxdates', [t0, m, sid, V5.wxWho, V5.wxAsp, V5.wxHow, V5.wxSky, S.ay, NAT.node_true.trop].join('|'), () => {
-    const angs = WC.ASP.filter(a => V5.wxAsp === 'major' || [0, 90, 180, 270].includes(a[0])), ids = wxdTargets(), aim = skip => ids.filter(id => id !== skip).flatMap(id => angs.map(([a, n, g]) => ({ lon: E.norm(NAT[id][f] + a), id, n, g }))), out = [], want = k => V5.wxHow === 'all' || V5.wxHow === k, DAY = 864e5;
+    const angs = WC.ASP.filter(a => V5.wxAsp === 'major' || [0, 90, 180, 270].includes(a[0])), ids = wxContactIds(), aim = skip => ids.filter(id => id !== skip).flatMap(id => angs.map(([a, n, g]) => ({ lon: E.norm(NAT[id][f] + a), id, n, g }))), out = [], want = k => V5.wxHow === 'all' || V5.wxHow === k, DAY = 864e5;
     const put = (kind, mv, xs) => xs.forEach(x => out.push({ t: x.t, kind, mv, id: x.T.id, n: x.T.n, g: x.T.g, back: !x.up }));
     if (want('transit') || V5.wxSky) for (const b of (V5.wxWho === 'slow' ? [] : m <= 1 ? ['moon', ...WXT_FAST] : WXT_FAST).concat(WXT_SLOW)) {
       const fn = t => wxLon(b, t, sid), far = b === 'moon' ? 0 : (WXT_SLOW.includes(b) ? 800 : 260) * DAY, tr = WC.track(fn, t0 - far, t1 + far, WXT_STEP[b] * DAY); // the stretch is searched on both sides, so passes before and after it are counted
@@ -29,7 +30,7 @@ function wxDates() {
 }
 // slow contacts within a degree on the date itself
 function wxNowOrb() {
-  const f = wxF(), sid = !!V5.wxSid, t = +S.date, out = [], ids = wxdTargets(), test = (kind, mv, l) => ids.forEach(id => { if (kind === 'arc' && id === mv) return; WC.ASP.forEach(([a, n, g]) => { const o = Math.abs(WC.wrap(l - NAT[id][f] - a)); if (o <= 1) out.push({ kind, mv, id, n, g, o }); }); });
+  const f = wxF(), sid = !!V5.wxSid, t = +S.date, out = [], ids = wxContactIds(), test = (kind, mv, l) => ids.forEach(id => { if (kind === 'arc' && id === mv) return; WC.ASP.forEach(([a, n, g]) => { const o = Math.abs(WC.wrap(l - NAT[id][f] - a)); if (o <= 1) out.push({ kind, mv, id, n, g, o }); }); });
   WXT_SLOW.forEach(b => test('transit', b, wxLon(b, t, sid)));
   if (t > +BIRTH.date) { WXT_PROG.filter(id => !(tu() && ['asc', 'mc'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
   return out.sort((a, b) => a.o - b.o);

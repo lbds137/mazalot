@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.5
+
+- Without a birth time, the almanac, Lunar arc, Converse progressions, the Black Moon clock, Portrait of a point and the eclipse table no longer mark a contact with the natal Moon, and each says so. Tertiary & minor progressions, which already left it out, now says so too.
+- Without a birth time, a Kuja exception that holds all day for different reasons at different hours now says that which one applies depends on the birth time.
+
 ## 1.21.4
 
 - Without a birth time, Transit dates leaves out contacts with the natal Moon, and the Moon by solar arc: the Moon may be about 6° from its noon place, which by solar arc or progression is years.

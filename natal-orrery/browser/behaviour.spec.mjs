@@ -1683,3 +1683,46 @@ test('without a birth time solar arc and progressed contacts are dated by month,
   const timed = await read('arc'); expect.soft(timed.label[0]).toMatch(/^Show on wheel: [A-Z][a-z]{2} \d+, \d{4}$/); expect.soft(timed.heads).toContain('Exact dates');
   const all = await read('all'); expect.soft(all.moon).toBeGreaterThan(0); expect.soft(all.note).toBe(false); // with a birth time the Moon is back
 });
+
+// Made-up dates. The timed chart is the control: the same panels do find the natal Moon when the birth time is known.
+test('without a birth time no clock, almanac line or one-degree row touches the natal Moon', async ({ page }) => {
+  await openInside(page);
+  const born = time => importChart(page, madeUp(`Made-up clocks ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
+  const count = () => page.evaluate(() => {
+    const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = (d, i) => [...d.querySelectorAll('tbody tr')].map(r => r.cells[i] ? r.cells[i].textContent : ''), n = {}, note = {};
+    const add = (k, h, hits) => { const d = parse(h); n[k] = (n[k] || 0) + hits(d); note[k] = /Contacts with the natal Moon[^.]*left out/.test(d.body.textContent); };
+    for (let y = 2000; y < 2024; y++) {
+      T.S.date = new Date(Date.UTC(y, y % 12, 1, 12)); T.clearCache();
+      Object.assign(T.V5, { almSpan: 'y', almShow: 'all', almOff: 0, wxHow: 'all', wxSpan: '1', wxSky: false, wxPort: 'sun' });
+      add('almanac', T.almanacBox(), d => (d.body.textContent.match(/birth (the )?Moon/g) || []).length);
+      // the lunar arc's natal targets: the last name of each row of the next twelve months, and the contacts column
+      add('arc', T.WX_PANE.wxarc(), d => { const [points, year] = d.querySelectorAll('table'); return cells(points, 3).filter(t => /(?<!Black )Moon/.test(t)).length + [...year.querySelectorAll('tbody tr')].filter(r => { const s = r.cells[1].querySelectorAll('strong'); return s.length > 1 && /(?<!Black )Moon/.test(s[s.length - 1].textContent); }).length; });
+      add('converse', T.WX_PANE.wxconv(), d => cells(d, 2).filter(t => /(?<!Black )Moon/.test(t)).length);
+      add('tertiary', T.WX_PANE.wxprog(), d => cells(d, 2).filter(t => /(?<!Black )Moon/.test(t)).length);
+      add('blackMoon', T.bmClockPane(), d => cells(d.querySelectorAll('table')[1], 2).filter(t => /(?<!Black )Moon/.test(t)).length);
+      for (const id of ['venus', 'mars', 'jupiter', 'saturn']) { T.V5.wxPort = id; add('portrait', T.WX_PANE.wxport(), d => cells(d, 2).filter(t => /(?<!Black )Moon/.test(t)).length); }
+      Object.assign(T.TM, { ecFrom: y, ecYears: 10, ecOrb: 5, ecPlanets: 1, ecAll: 0 }); add('eclipses', T.eclipsePane(), d => cells(d, 3).filter(t => /(?<!Black )Moon/.test(t)).length);
+      const one = parse(T.WX_PANE.wxdates()).querySelector('h4').nextElementSibling; n.oneDegree = (n.oneDegree || 0) + (one.textContent.match(/natal (the )?Moon/g) || []).length;
+    }
+    return { n, note };
+  });
+  await born('12:00'); const timed = await count();
+  await born(null); const untimed = await count();
+  for (const k of Object.keys(timed.n)) { expect.soft(timed.n[k], `${k} timed`).toBeGreaterThan(0); expect.soft(untimed.n[k], `${k} untimed`).toBe(0); }
+  for (const k of Object.keys(timed.note)) expect.soft([k, timed.note[k], untimed.note[k]]).toEqual([k, false, true]);
+  expect(await faults(page)).toEqual([]);
+});
+
+// Made-up dates: an exception that holds all day, by one thing and by different things at different hours
+test('without a birth time a Kuja exception that holds all day says when its reason depends on the hour', async ({ page }) => {
+  await openInside(page);
+  const venusOrMoon = async (date, where) => {
+    await importChart(page, madeUp(`Made-up ${date} untimed`, { date, time: null, tz: 'UTC', lat: 40, lng: 20 }));
+    return page.evaluate(w => window.T.doshaList().find(x => x.name.startsWith('Kuja') && x.where === w), where);
+  };
+  const one = await venusOrMoon('1971-05-14', 'from Moon');
+  expect.soft(one.st).toBe('cancelled'); expect.soft(one.why).not.toContain('Which exception applies');
+  const varies = await venusOrMoon('1967-09-14', 'from Venus');
+  expect.soft(varies.st).toBe('cancelled'); expect.soft(varies.why).toContain('Which exception applies depends on the birth time.');
+  expect(await faults(page)).toEqual([]);
+});

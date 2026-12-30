@@ -13,7 +13,7 @@ function ecTargets() {
   if (!tu()) { add('asc', 'Ascendant', NAT.asc.trop, 't'); add('dsc', 'Descendant', NAT.asc.trop + 180, 't'); add('mc', 'Midheaven', NAT.mc.trop, 't'); add('ic', 'Imum Coeli', NAT.mc.trop + 180, 't'); }
   for (const id of ['lilith_mean', 'lilith_interp', 'lilith_true']) if (NAT[id]) add(id, nm(id), NAT[id].trop, 't');
   KNOT_INFO.forEach((k, j) => add('knot' + j, `Gandanta knot, ${k[0]}`, j * 120, 's'));
-  if (TM.ecPlanets) for (const id of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']) if (NAT[id]) add(id, nm(id), NAT[id].trop, 't');
+  if (TM.ecPlanets) for (const id of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']) if (NAT[id] && !(tu() && id === 'moon')) add(id, nm(id), NAT[id].trop, 't');
   return T;
 }
 const EC_KIND = { total: 'Total', annular: 'Annular', partial: 'Partial', hybrid: 'Hybrid', penumbral: 'Penumbral' };
@@ -28,7 +28,7 @@ function eclipsePane() {
     rows.push(tr([`${fdate(x.date, tz)}<br>${dayBtn(x.date, tz)}`, `${EC_KIND[x.kind] || x.kind} ${x.sol ? 'solar' : 'lunar'}`, `${posShort(x.lon)}<br><span class="tiny muted">${sidLabel(x.sid)}</span>`, hits.length ? hits.map(h => `<strong>${esc(h.t.label)}</strong> (${dms(h.d)})`).join('<br>') + (sarosReturns(x) ? '<br><span class="pill s">returning prenatal series</span>' : '') : '<span class="muted">none</span>', sarosCell(x, tz, false, list)], hits.length ? 'class="cur"' : ''));
   }
   const yNow = new Date().getUTCFullYear();
-  let h = `<p class="lead">Eclipses from ${y0} to ${y0 + years - 1} that fall within ${orb}° of the birth nodes${tu() ? '' : ', angles'}, Black Moons or the three gandanta knots${TM.ecPlanets ? ', or a birth planet' : ''}: ${nHit} of ${list.length}.${tu() ? ' The birth time is unknown, so the angles are left out.' : ''}</p>`;
+  let h = `<p class="lead">Eclipses from ${y0} to ${y0 + years - 1} that fall within ${orb}° of the birth nodes${tu() ? '' : ', angles'}, Black Moons or the three gandanta knots${TM.ecPlanets ? ', or a birth planet' : ''}: ${nHit} of ${list.length}.${tu() ? ` The birth time is unknown, so the angles are left out. ${TM.ecPlanets ? WX_MOON_OUT : ''}` : ''}</p>`;
   h += `<div class="subnav" role="group" aria-label="Years"><span class="tiny" style="align-self:center">From:</span>${tmChips('ecFrom', [[yNow - 10, yNow - 10], [yNow, yNow], [BIRTH.date.getUTCFullYear(), 'birth year']])}<span class="tiny" style="align-self:center;margin-left:8px">Span:</span>${tmChips('ecYears', [[10, '10 years'], [20, '20 years'], [50, '50 years']])}<span class="tiny" style="align-self:center;margin-left:8px">Orb:</span>${tmChips('ecOrb', [[1, '1°'], [3, '3°'], [5, '5°']])}</div>`;
   h += `<div class="subnav" role="group" aria-label="Show">${tmChips('ecPlanets', [[1, 'Include birth planets'], [0, 'Nodes, angles, Black Moons, knots']])}${tmChips('ecAll', [[1, 'List every eclipse'], [0, 'Only hits']])}</div>`;
   h += rows.length ? table(['Date', 'Eclipse', 'Where (tropical; sidereal)', 'Falls on', 'Saros series'], rows) : '<p class="muted">No eclipse in this span falls within the orb of these points.</p>';

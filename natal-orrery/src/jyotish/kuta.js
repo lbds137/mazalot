@@ -14,6 +14,8 @@ function kujaLists(A, B, PB) {
   return `<ul>${say(A, ma)}${say(B, mb)}</ul><p class="small">${open ? 'Whether a chart has it depends on the birth time.' : ma.length && mb.length ? 'Both charts have it, and tradition holds that the two then balance.' : ma.length || mb.length ? 'One chart has it and the other does not, which is the case the tradition warns about.' : 'Neither chart has it.'} What lifts it in one chart is under Doshas.</p>`;
 }
 const KUJA_HOUSES = [1, 2, 4, 7, 8, 12], kujaHouses = (sky, r) => [...new Set(sky.map(N => (signOfSid(N.mars.sid) - signOfSid(N[r].sid) + 12) % 12 + 1))];
+// what lifts Kuja in one sky: Mars strong by sign, or Jupiter with or aspecting it
+const kujaExceptions = N => { const m = signOfSid(N.mars.sid), j = signOfSid(N.jupiter.sid), dg = v5Dig('mars', m); return [dg === 'exalted' ? 'Mars is exalted' : dg === 'own sign' ? 'Mars is in its own sign' : '', j === m ? 'Jupiter is with Mars' : v5AspOff('jupiter').includes((m - j + 12) % 12 + 1) ? 'Jupiter aspects Mars' : ''].filter(Boolean); };
 const kujaBox = (A, B, PB) => box('Kuja (Manglik)', KUTA_CAVEAT + kujaLists(A, B, PB) + GUESS_S('kuta', 'Kuja counts the 1st, 2nd, 4th, 7th, 8th and 12th; some leave out the 2nd.'));
 function kutaBox(A, B, PB) {
   const a = KC.moon(NAT.moon.sid), b = KC.moon(PB.nat.moon.sid), sys = ['ten', 'moons'].includes(V5.kuSys) ? V5.kuSys : 'eight', ws = [kuMoons(BIRTH.date, PLACES.birth.tz, NAT.moon.sid, tu()), kuMoons(PB.date, PB.rec.tz, PB.nat.moon.sid, PB.tu)], pt = x => String(x).replace('.5', '½').replace(/^0½/, '½');
