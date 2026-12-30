@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-GlRSVcAGZ2PBb+Wu/QHJb4U8jiZIzYo9MJq4vx8tc0U='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-+1CmvgXOHtIt+BXZviLtquCSeqE7TsP6yYYDTlT0z+A='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.21.10</title>
+<title>Mazalot Orrery · v1.21.11</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -2310,7 +2310,7 @@ document.addEventListener('click', ev => {
 const CTLS = { layer: 'Layer', date: 'Date', display: 'Display' };
 let CTL_OPEN = (v => v === true ? 'display' : Object.hasOwn(CTLS, v) ? v : '')(store.get('controls', '')), STEPS_OPEN = false;
 function ctlSays(k) {
-  if (k === 'layer') return `${LAYERS[S.layer].group} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
+  if (k === 'layer') return `${layerGroup(S.layer)} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
   if (k === 'date') return `${Math.abs(S.date - new Date()) < 36e5 ? 'now' : fdate(S.date)} · ${S.place === 'here' ? 'my location' : 'birthplace'}`;
   const n = Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length;
   return n ? `${n} extra${n === 1 ? '' : 's'} on` : 'no extras';
@@ -2388,8 +2388,17 @@ const LAYERS = {
   davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people or a group: the sky at the average moment of the births, over the average of the birthplaces.' }
 };
 const VARGA_FROM = {
-  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.'],
-  own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.']
+  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
+    (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`],
+  own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.',
+    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`]
+};
+const VARGA_NS = Object.values(LAYERS).filter(l => l.n).map(l => l.n);
+const vargaFrom = n => (LAYERS['D' + n] || {}).from;
+const layerGroup = k => (VARGA_FROM[LAYERS[k].from] || [LAYERS[k].group])[0];
+const outsideNote = ns => {
+  const says = Object.entries(VARGA_FROM).map(([f, v]) => { const names = ns.filter(n => vargaFrom(n) === f).map(n => 'D' + n); return names.length ? v[2](andList(names), names.length === 1) : ''; }).filter(Boolean);
+  return says.length ? `<p class="note small vargacaution" role="note">Caution: ${says.join(' ')}</p>` : '';
 };
 const vargaRank = l => Object.keys(VARGA_FROM).indexOf(l.from) + 1; // the sixteen, then the other sources, then this page's own
 const vargaCaution = k => ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || '';
@@ -4891,7 +4900,7 @@ function rectBarHTML(L) {
     <button type="button" class="chip" data-rectstep="10">+10s</button>
     ${S.rectSec ? `<button type="button" class="chip on" data-act="rect-commit" title="Write this rectified time permanently to the chart">Apply Δt</button>` : ''}
     <span class="mono tiny muted">${L.name.toUpperCase()} Lagna <strong>${SIGNS[win.sign]}</strong> · flips −${fmtS(win.back.sec)} → ${SIGNS[win.back.sign]} | +${fmtS(win.fwd.sec)} → ${SIGNS[win.fwd.sign]}</span>
-  </div>` + vargaTimesHTML(n);
+  </div>` + cautionHTML(L.name) + vargaTimesHTML(n);
 }
 function chapterOf(date) { const { md, ad } = currentDasha(date); return md ? `${md.lord}–${ad ? ad.lord : ''}` : ''; }
 function sidLabel(sid, noon) { const n = E.nak(sid); return `${posShort(sid)} · ${Array.isArray(noon) ? noon.map(x => x.name).join(' or ') : n.name} ${noon ? '(pada unknown)' : n.pada}`; }
@@ -4919,7 +4928,7 @@ function compositeOverview(L) {
     + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : `needs ${group ? 'every birth time' : 'both birth times'}`)
     + (moon ? cell('Moon’s star', `${esc(E.nak(moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(moon.sid).name))}`) : '')
     + (near ? cell('Closest aspect', `${esc(nm(near.a))} ${near.type} ${esc(nm(near.b))}, orb ${near.orbStr}`) : '')
-    + cell('This layer', `${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}`)
+    + cell('This layer', `${esc(layerGroup(L.name))} ·${esc(layerLabel(L))}`)
     + `</div><p class="small">${L.name === 'davison' ? group ? 'A Davison chart for a group is the real sky of the average moment of the births, seen from the average of the birthplaces. Nobody was born then, so no birth tithi or dasha is given.' : 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open ${group ? 'each' : 'either'} person’s own chart.</p>${loose.length ? `<p class="small">Too spread out to average well: ${loose.map(p => esc(nm(p.id))).join(', ')}. In these the people stand far apart round the wheel, so the shared place says little. The Davison chart takes a real sky instead of averaging these places.</p>` : ''}${group ? '<p class="small">This chart describes the group as one. It does not say how any two of the people get on: for that, pick a pair.</p>' : ''}<p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
 }
 function compositeCard(p, L) {
@@ -4954,20 +4963,20 @@ function overview(L) {
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
       ${sysOn('vedic') ? `<div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${tithis.map(t => `tithi ${t} (${t <= 15 ? 'Shukla' : 'Krishna'} ${((t - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', t))}, under Lalita as the sixteenth` : ''}`).join(' or ')}</span></div>
       <div><b>Birth star</b><span>${stars.map(s => `${esc(s)} · ${lensHead('nak')} ${esc(lensDeity('nak', s))}`).join(' or ')}</span></div>` : ''}
-      <div><b>This layer</b><span>${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}</span></div>
+      <div><b>This layer</b><span>${esc(layerGroup(L.name))} ·${esc(layerLabel(L))}</span></div>
     </div>
     <p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
 }
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
-  const ALL_V = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81, 108, 144, 150];
+  const ALL_V = VARGA_NS.filter(n => vargaFrom(n) !== 'own'); // a chart made for this page is not counted
   const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)),sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
   const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
   });
   const lockSep = orbSec(E.sep(NAT.apo_sun.trop, NAT.lilith_mean.trop));
-  return box('Mandocca & Apsidal Gravity Skeleton', `<p class="small"><strong>Solar Apogee – Mean Black Moon Lilith lock:</strong> separated by <span class="mono gold">${lockSep}</span>; co-occupying the same sign in <strong>${sharedV.length} of ${knownV.length}</strong> divisional vargas${knownV.length < ALL_V.length ? ' where both signs are known' : ''} (${sharedV.map(n => 'D' + n).join(', ') || 'none'}).</p>` + table(['Apsis (Mandocca)', 'Tropical', 'Sidereal & star', 'Body dist.'], rows));
+  return box('Mandocca & Apsidal Gravity Skeleton', `<p class="small"><strong>Solar Apogee – Mean Black Moon Lilith lock:</strong> separated by <span class="mono gold">${lockSep}</span>; co-occupying the same sign in <strong>${sharedV.length} of ${knownV.length}</strong> divisional vargas${knownV.length < ALL_V.length ? ' where both signs are known' : ''} (${sharedV.map(n => 'D' + n).join(', ') || 'none'}).</p>` + outsideNote(knownV) + table(['Apsis (Mandocca)', 'Tropical', 'Sidereal & star', 'Body dist.'], rows));
 }
 function allSystems(id) {
   const n = NAT[id]; if (!n) return '';
@@ -5037,7 +5046,7 @@ function positions(L) {
   const rows = [];
   const pts = L.outer && L.name !== 'draconic' && L.name !== 'return' ? L.outer : L.inner;
   if (LAYERS[L.name].n) {
-    const n = LAYERS[L.name].n, hasDei = [3, 10, 12, 16, 20, 24, 30, 32, 40, 45, 60].includes(n);
+    const n = LAYERS[L.name].n, hasDei = !!E.varga(0, n).deity;
     for (const p of L.all) {
       const v = p.varga, h = ((v.sign - L.vlag + 12) % 12) + 1, noon = vargaOpen(p.id, n); // no division from a noon guess
       const cells = [glyphHTML(p.id) + ' ' + esc(nm(p.id)), posShort(p.sid), noon ? 'unknown' : SIGNS[v.sign], tu() ? '—' : h];
@@ -5343,11 +5352,11 @@ function synthesisReading() {
   let h = '';
   const baseIds = ['asc', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'lilith_true', 'uranus', 'neptune', 'pluto'];
   const ids = (S.apsides ? baseIds.concat(APO_IDS) : baseIds).filter(id => NAT[id]);
-  const vList = S.vargaAll ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 32, 40, 45, 60, 81, 108, 144, 150] : [9, 10, 12, 20, 24, 30, 60, 108, 150];
+  const vList = S.vargaAll ? VARGA_NS :[9, 10, 12, 20, 24, 30, 60, 108, 150];
   const sg = s => SIGNS[s].slice(0, 3), sidLag = Math.floor(SID_ASC / 30);
   const vs = (id, k) => {
     const v = E.varga(NAT[id].sid, k), l = E.varga(SID_ASC, k).sign, d1 = Math.floor(NAT[id].sid / 30);
-    const vargot = v.sign === d1 ? ' <span class="gold" title="Vargottama with D1">★</span>' : '';
+    const vargot = v.sign === d1 && vargaFrom(k) !== 'own' ?' <span class="gold" title="Vargottama with D1">★</span>' : '';
     const dei = v.deity ? `<br><span class="tiny muted">${esc(fmtDeity(v.deity, k).replace(' (the Serpent)', ''))}</span>` : '';
     return `${sg(v.sign)} ${(v.sign - l + 12) % 12 + 1}${vargot}${dei}`;
   };
@@ -5355,8 +5364,8 @@ function synthesisReading() {
     const n = NAT[id], ss = Math.floor(n.sid / 30);
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `${sg(Math.floor(n.trop / 30))} ${n.placH || ''}`, `${sg(ss)} ${(ss - sidLag + 12) % 12 + 1}`, `${sg(Math.floor(E.norm(n.drac) / 30))}`].concat(vList.map(k => vs(id, k))));
   });
-  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing all 24 vargas (D2–D150)' : 'Expand all 24 vargas (D2–D150)'}</button>`;
-  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + `<p class="small vargacaution">Not among the sixteen of Brihat Parashara Hora Shastra: ${vList.filter(k => LAYERS['D' + k].from === 'later').map(k => 'D' + k).join(', ')}, from other or later teaching${vList.includes(32) ? ', and D32, which was made for this page and has no tradition behind it' : ''}.</p>` + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
+  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing' : 'Expand'} all ${VARGA_NS.filter(n => vargaFrom(n) !== 'own').length} vargas and D32 (D2–D150)</button>`;
+  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) +table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
 function readingPane(L) {
@@ -6625,7 +6634,7 @@ function returnsPane() {
   const pass = g => g.map(x => `${fdate(x.date, tz)}${x.retro ? ' ℞' : ''}`).join(', ');
   const ageAt = d => ((d - birth) / Y).toFixed(1);
   if (tu()) h += v5Need('Without a birth time, the dates below can be a few days out. Where a planet turns close to the degree it is returning to, it may also cross more or fewer times than shown.');
-  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>`+ table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.name), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() >= now - 30 * 864e5)));
+  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.name), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() >= now - 30 * 864e5)));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
   h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.label), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5)));
   h += `<p class="tiny">Both returns have a chart of their own${tu() ? ", which needs the birth time. " : ", from the buttons at the top. "}The lunar one follows the date in the controls.</p>`;
@@ -7979,16 +7988,17 @@ function doshaList() {
   const apart = sky.map(N => { const side = GRAHA.map(g => E.norm(N[g].sid - N.node_true.sid) < 180), most = side.filter(Boolean).length > 3; return GRAHA.filter((g, i) => side[i] !== most); });
   const one = apart.every(a => !a.length), never = apart.every(a => a.length), odd = GRAHA.filter(g => apart.every(a => a.includes(g)));
   add('Kala Sarpa', '', one ? 'formed' : never ? 'absent' : 'unsure', 'All seven grahas on one side of the line from Rahu to Ketu. The older texts do not name it.', one ? 'All seven are on one side.' : !never ? 'Whether all seven are on one side depends on the birth time.' : odd.length ? `${odd.map(nm).join(', ')} ${odd.length > 1 ? 'stand' : 'stands'} on the other side.` : 'At no hour are all seven on one side.', []);
+  const from = (N, a, b) => (signOfSid(N[b].sid) - signOfSid(N[a].sid) + 12) % 12 + 1; // the sign of b counted from a's
   const n = E.nak(NAT.moon.sid), stars = tu() ? starsNow() : [n], six = stars.filter(x => [0, 8, 9, 17, 18, 26].includes(x.i));
   const gm = six.length === stars.length, open = six.length > 0 && !gm;
-  const aspects = gm ? (tu() ? daySky().map(N => v5AspOff('jupiter').includes((signOfSid(N.moon.sid) - signOfSid(N.jupiter.sid) + 12) % 12 + 1)) : [v5Asp('jupiter', 'moon')]) : [];
+  const aspects = gm ? (tu() ? daySky().map(N => v5AspOff('jupiter').includes(from(N, 'jupiter', 'moon'))) : [v5Asp('jupiter', 'moon')]) : [];
   const sure = gm && aspects.every(v => v), maybe = !sure && aspects.some(v => v);
   const moonIn = !tu() ? `The Moon is in ${n.name}, pada ${n.pada}.` : stars.length === 1 ? `At noon the Moon is in ${n.name}.` : `Depending on the birth time, the Moon is in ${stars.map(x => x.name).join(' or ')}. Among the six: ${gm ? 'all of them' : six.map(x => x.name).join(' and ') || 'none'}.`;
   add('Ganda Mula', '', open ? 'unsure' : gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', moonIn + (maybe ? ' Whether Jupiter aspects the Moon depends on the birth time.' : ''), sure ? ['Jupiter aspects the Moon'] : []);
-  const from = (N, a, b) => (signOfSid(N[b].sid) - signOfSid(N[a].sid) + 12) % 12 + 1, jupOn = id => sky.map(N => from(N, 'jupiter', id)).map(d => (d === 1 ? 'is with' : v5AspOff('jupiter').includes(d) ? 'aspects' : ''));
+  const jupOn = id => sky.map(N => from(N, 'jupiter', id)).map(d => (d === 1 ? 'is with' : v5AspOff('jupiter').includes(d) ? 'aspects' : ''));
   const withSun = sky.map(N => ['node_true', 'snode_true', 'saturn'].filter(id => from(N, 'sun', id) === 1)), pw = [...new Set(withSun.flat())], p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9);
   const py = withSun.every(h => h.length) || p9.length, pOpen = !py && pw.length, jSun = jupOn('sun'), allDay = pw.filter(id => withSun.every(h => h.includes(id))), shown = allDay.length ? allDay : pw, varies = ' Whether an exception applies depends on the birth time.';
-  add('Pitru (the ancestors)', '', pOpen ? 'unsure' : py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pOpen ? 'Whether the Sun is with one of the three depends on the birth time.' : !allDay.length && pw.length > 1 ? `Depending on the birth time, the Sun is with ${pw.map(nm).join(' or ')}.` : pw.length ? `The Sun is with ${shown.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}${py && jSun.some(Boolean) && !jSun.every(Boolean) ? varies : ''}`, py && jSun.every(Boolean) ? [`Jupiter ${jSun[0]} the Sun`] : []);
+  add('Pitru (the ancestors)', '', pOpen ? 'unsure' : py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pOpen ? 'Whether the Sun is with one of the three depends on the birth time.' : !allDay.length && pw.length > 1 ? `Depending on the birth time, the Sun is with ${pw.map(nm).join(' or ')}.` : pw.length ? `The Sun is with ${shown.map(nm).join(', ')}${pw.length > shown.length ? `, and depending on the birth time also with ${pw.filter(id => !shown.includes(id)).map(nm).join(' and ')}` : ''}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}${py && jSun.some(Boolean) && !jSun.every(Boolean) ? varies : ''}`, py && jSun.every(Boolean) ? [`Jupiter ${jSun[0]} the Sun`] : []);
   const shs = sky.map(N => from(N, 'saturn', 'node_true') === 1), sh = shs.every(v => v), shOpen = !sh && shs.some(v => v);
   const jSat = jupOn('saturn').map(x => x === 'aspects'), jAll = jSat.every(v => v); // only an aspect lifts this one, not Jupiter in the sign
   add('Shrapit', '', shOpen ? 'unsure' : sh ? 'formed' : 'absent', 'Saturn and Rahu in one sign. A modern name.', shOpen ? 'Whether Saturn and Rahu share a sign depends on the birth time.' : `Saturn is in ${SIGNS[v5Sgn('saturn')]}, Rahu in ${SIGNS[v5Sgn('node_true')]}.${sh && !jAll && jSat.some(v => v) ? varies : ''}`, sh && jAll ? ['Jupiter aspects them'] : []);
@@ -9183,7 +9193,7 @@ function recentShown(here, known) {
 function pinRow(index = findIndex(), star = true, part = '') {
   const here = pinHere(), all = index;
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
-  const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${off ? ' (needs time)' : ''}</button>`; };
+  const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here, from = l && LAYERS[l] && VARGA_FROM[LAYERS[l].from]; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${from ? ` (${from[0].split(': ')[1]})` : ''}${off ? ' (needs time)' : ''}</button>`; };
   const P = part === 'recent' ? [] : known(PINS), [at, ids] = recentShown(here, known), L = part === 'pins' ? [] : known(ids.filter(x => !PINS.includes(x)));
   if (part !== 'pins') queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
   const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
@@ -9953,7 +9963,7 @@ function coocPane() {
   h += table(['Varga', '', esc(nm(a)), esc(nm(b)), 'Shared'], vs.map(n => tr([`D${n}`, esc(coName(n)), sign(a, n), sign(b, n), sh.has(n) ? '<b>✓ same sign</b>' : ''], sh.has(n) ? 'class="cur"' : '')));
   const gi = ids.filter(id => CO_MAIN.includes(id)), mx = vs.length;
   h += `<h4 style="margin-top:16px">All pairs</h4><p class="tiny muted">Number of vargas in which each pair shares a sign. Click a cell to compare that pair.</p><div class="tw"><table class="cogrid"><thead><tr><th></th>${gi.map(id => `<th title="${esc(nm(id))}">${glyphHTML(id)}</th>`).join('')}</tr></thead><tbody>${gi.map(r => `<tr><th title="${esc(nm(r))}">${glyphHTML(r)}</th>${gi.map(c => { if (r === c) return '<td></td>'; const n = coShared(r, c).length, on = (r === a && c === b) || (r === b && c === a); return `<td><button type="button" class="cocell${on ? ' on' : ''}" data-copair="${r},${c}" style="background:color-mix(in srgb, var(--gold) ${Math.round(n / mx * 60)}%, transparent)" aria-label="${esc(nm(r))} and ${esc(nm(c))}: ${n}">${n}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
-  return box('Varga co-occupancy', h + GUESS_S('cooc', `Each point's sidereal (Lahiri) longitude is put through the same divisional schemes as the divisional layers of this page: the rasi chart and ${vs.length - 1} vargas${tu() ? ' (D10 and finer are left out without a birth time)' : ''}. ¶Co-occupancy¶Two points co-occupy a varga when they fall in the same sign there. Rahu and Ketu are always opposite in the rasi chart but can meet in vargas. D32 is left out of the count, because it was made for this page. Vargas follow the same conventions as the layers (for example D11 counted cyclically from Aries).`));
+  return box('Varga co-occupancy', h + outsideNote(vs) + GUESS_S('cooc', `Each point's sidereal (Lahiri) longitude is put through the same divisional schemes as the divisional layers of this page: the rasi chart and ${vs.length - 1} vargas${tu() ? ' (D10 and finer are left out without a birth time)' : ''}. ¶Co-occupancy¶Two points co-occupy a varga when they fall in the same sign there. Rahu and Ketu are always opposite in the rasi chart but can meet in vargas. D32 is left out of the count, because it was made for this page. Vargas follow the same conventions as the layers (for example D11 counted cyclically from Aries).`));
 }
 JY_SUBS.push(['cooc', 'Varga co-occupancy']); JY_EXTRA.cooc = coocPane;
 const VT_MAX = 600, VT_ROWS = 8;
@@ -11041,8 +11051,9 @@ function chartRender(app) {
   });
   let pane = '';
   try {
-    pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? cautionHTML(L.name) + inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
+    pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) :S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
     pane = withPlainTab(pane, S.tab);
+    if (['inspect', 'aspects', 'threads'].includes(S.tab)) pane = cautionHTML(L.name) + pane;
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
     if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}${groupSel(others)}</div>` + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
@@ -11321,7 +11332,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.10</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.11</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

@@ -1,6 +1,6 @@
 // The divisional charts that are not among Parashara's sixteen, and D32, which this page made. Made-up charts only.
 import { readFile } from 'node:fs/promises';
-import { test, expect, openChart, openInside, openCtl, isPhone, faults, lowContrast } from './helpers.mjs';
+import { test, expect, openChart, openInside, openCtl, isPhone, faults, lowContrast, EXAMPLE } from './helpers.mjs';
 const pick = async (page, k) => { await openCtl(page, 'layer'); await page.locator(isPhone(page) ? '#layersel' : '#varsel').selectOption(k); };
 const LATER = ['D5', 'D6', 'D8', 'D11', 'D81', 'D108', 'D144', 'D150'];
 
@@ -28,6 +28,7 @@ test('D32 is cast by its rules, and the co-occupancy counts leave it out', async
   expect(await page.evaluate(w => w.map(([x]) => { const v = Chart.varga(x, 32); return [x, v.sign, v.deity]; }), want)).toEqual(want);
   await openInside(page); const html = await page.evaluate(() => window.T.JY_EXTRA.cooc());
   expect(html).toMatch(/of 24<\/b> vargas/); expect(html).toContain('<td>D30</td>'); expect(html).not.toContain('<td>D32</td>'); expect(html).toContain('D32 is left out of the count');
+  expect(html).toContain('role="note">Caution: D5, D6, D8, D11, D81, D108, D144 and D150 are not among'); expect(html).not.toContain('D32 was made for this page');
 });
 
 test('the caution follows a chart into the panels, the AI text and the arrows', async ({ page }) => {
@@ -46,6 +47,34 @@ test('the caution follows a chart into the panels, the AI text and the arrows', 
     await pick(page, 'D4'); await page.locator('[data-layerstep="1"]').click(); await expect(sel).toHaveValue('D7');
     await pick(page, 'D60'); await page.locator('[data-layerstep="1"]').click(); await expect(sel).toHaveValue('D5');
   }
+});
+
+test('the Layer button, the pins, Aspects, Threads and the birth-time check name the source too', async ({ page }) => {
+  test.setTimeout(90000); await openChart(page); await pick(page, 'D32');
+  const tab = k => page.locator(`.tabs [data-tab=${k}]`).click(), caution = page.locator('.pane .vargacaution'), button = page.locator('[data-ctltoggle=layer]');
+  await expect(button).toContainText('Divisional: made for this page · D32');
+  await expect(page.locator('#ctlpanel .vargacaution')).toContainText('made for this page');
+  await page.locator('#ctlpanel .pinlayer [data-pinset]').click();
+  await expect(page.locator('[data-pin="layer:D32"]')).toContainText('D32 layer (made for this page)');
+  // the longer button and chip still fit, the small phone included
+  expect(await faults(page)).toEqual([]); expect(await lowContrast(page, '.vargacaution')).toEqual([]);
+  for (const k of ['aspects', 'threads']) { await tab(k); await expect(caution).toHaveCount(1); await expect(caution).toContainText('made for this page'); }
+  await pick(page, 'D5'); await expect(button).toContainText('Divisional: other sources · D5'); await expect(caution).toContainText('not one of the sixteen');
+  await pick(page, 'D9'); await expect(button).toContainText('Divisional · D9'); await expect(page.locator('.vargacaution')).toHaveCount(0);
+});
+
+test('a count over many charts says which of them are outside the sixteen, and D32 earns no star', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  const set = o => page.evaluate(o => { Object.assign(window.T.S, o); window.T.render(); }, o), note = page.locator('.pane .vargacaution');
+  await set({ tab: 'reading', rsub: 'all', advanced: true, vargaAll: true });
+  await expect(note).toContainText('D5, D6, D8, D11, D81, D108, D144 and D150 are not among the sixteen'); await expect(note).toContainText('D32 was made for this page');
+  await expect(note).toHaveAttribute('role', 'note');
+  await expect(page.locator('[data-act=toggle-vargaall]')).toHaveText('Showing all 23 vargas and D32 (D2–D150)');
+  // the D32 column, found by its heading
+  const d32 = await page.locator('.pane table').filter({ has: page.locator('th', { hasText: 'Draconic' }) }).evaluate(t => { const i = [...t.querySelectorAll('th')].findIndex(h => h.textContent === 'D32'); return [i > 0, [...t.querySelectorAll('tbody tr')].map(r => r.cells[i].querySelectorAll('.gold').length).reduce((a, b) => a + b, 0)]; });
+  expect(d32).toEqual([true, 0]);
+  await set({ tab: 'inspect', layer: 'tropical', sel: null, apsides: true });
+  await expect(note).toContainText('D144 and D150 are not among the sixteen'); await expect(note).not.toContainText('D32');
 });
 
 test('D32 degrees move smoothly from part to part in an even sign', async ({ page }) => {

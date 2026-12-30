@@ -161,11 +161,11 @@ function synthesisReading() {
   let h = '';
   const baseIds = ['asc', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'lilith_true', 'uranus', 'neptune', 'pluto'];
   const ids = (S.apsides ? baseIds.concat(APO_IDS) : baseIds).filter(id => NAT[id]);
-  const vList = S.vargaAll ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 32, 40, 45, 60, 81, 108, 144, 150] : [9, 10, 12, 20, 24, 30, 60, 108, 150];
+  const vList = S.vargaAll ? VARGA_NS :[9, 10, 12, 20, 24, 30, 60, 108, 150];
   const sg = s => SIGNS[s].slice(0, 3), sidLag = Math.floor(SID_ASC / 30);
   const vs = (id, k) => {
     const v = E.varga(NAT[id].sid, k), l = E.varga(SID_ASC, k).sign, d1 = Math.floor(NAT[id].sid / 30);
-    const vargot = v.sign === d1 ? ' <span class="gold" title="Vargottama with D1">★</span>' : '';
+    const vargot = v.sign === d1 && vargaFrom(k) !== 'own' ?' <span class="gold" title="Vargottama with D1">★</span>' : '';
     const dei = v.deity ? `<br><span class="tiny muted">${esc(fmtDeity(v.deity, k).replace(' (the Serpent)', ''))}</span>` : '';
     return `${sg(v.sign)} ${(v.sign - l + 12) % 12 + 1}${vargot}${dei}`;
   };
@@ -173,8 +173,8 @@ function synthesisReading() {
     const n = NAT[id], ss = Math.floor(n.sid / 30);
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `${sg(Math.floor(n.trop / 30))} ${n.placH || ''}`, `${sg(ss)} ${(ss - sidLag + 12) % 12 + 1}`, `${sg(Math.floor(E.norm(n.drac) / 30))}`].concat(vList.map(k => vs(id, k))));
   });
-  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing all 24 vargas (D2–D150)' : 'Expand all 24 vargas (D2–D150)'}</button>`;
-  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + `<p class="small vargacaution">Not among the sixteen of Brihat Parashara Hora Shastra: ${vList.filter(k => LAYERS['D' + k].from === 'later').map(k => 'D' + k).join(', ')}, from other or later teaching${vList.includes(32) ? ', and D32, which was made for this page and has no tradition behind it' : ''}.</p>` + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
+  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing' : 'Expand'} all ${VARGA_NS.filter(n => vargaFrom(n) !== 'own').length} vargas and D32 (D2–D150)</button>`;
+  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) +table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
 function readingPane(L) {

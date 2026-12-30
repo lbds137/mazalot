@@ -12,6 +12,10 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 Open `natal-orrery` review lows live on backlog **TASK-55**.
 
+- PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
+  node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
+  asteroids job is outside all.sh.
+
 - PR #225 (natal-orrery checks), optional: a shared source-cutting helper in `check/`.
 - PR #228 (natal-orrery checks): say why `check/static.js` prints the page size with 2 decimals in the check and 3 in the
   note; rewrap the Karaka sub-period comment in `check/dashas.js`. (Its TASK-5 card reformat is the backlog CLI's: fine.)
@@ -113,3 +117,7 @@ TASK-55 so natal-orrery lows live in one place.)
 
 The review lows of PR #236, #237, #240 and #241 moved to the TASK-55 ledger of 2026-12-29, which gives every open line
 there a fate.
+From #259: the `mandoccaCard` `apo_sun` check shipped in #260; `moonHalf` and the `dayvarga` eviction moved to TASK-55.
+From #268 and #269, folded into the TASK-110 PR: the `from()` helper in Ganda Mula, the part-day joiner in the untimed
+Pitru line, the `jSun[0]` comment, the space before `+` in `panels/pro-math.js` and the Mars note in
+`browser/more.spec.mjs`. Not doing #269's "about a week": "a few days" is Lila's ruled wording.

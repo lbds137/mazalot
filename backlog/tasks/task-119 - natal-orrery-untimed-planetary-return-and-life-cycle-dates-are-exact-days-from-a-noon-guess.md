@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-30T15:18:13Z'
-updated_date: '2026-12-30T17:24:30Z'
+updated_date: '2026-12-30T18:06:51Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -24,4 +24,6 @@ Measured 2026-12-30 on a made-up untimed date (1985-06-13, UTC), Pro > Returns, 
 
 <!-- SECTION:NOTES:BEGIN -->
 Lila ruled 2026-12-30: keep exact days, with a note on the Returns panel. Shipped in 1.21.10. Measured on 600 made-up dates (birth hour 00:00 and 23:59 against noon): where the pass count stayed the same, no date moved more than 5.9 days; 159 of the 600 dates had at least one return whose pass count changed (a planet turning near the degree), so the note says that too.
+
+Lila ruled 2026-12-30: keep the 1.21.10 Returns note wording as shipped, both sentences.
 <!-- SECTION:NOTES:END -->

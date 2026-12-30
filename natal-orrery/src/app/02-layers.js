@@ -38,8 +38,19 @@ const LAYERS = {
 };
 // Where a divisional chart comes from. The sixteen of Brihat Parashara Hora Shastra carry no caution; the rest say so wherever the chart is described.
 const VARGA_FROM = {
-  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.'],
-  own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.']
+  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
+    (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`],
+  own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.',
+    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`]
+};
+// the divisions this page draws, by number
+const VARGA_NS = Object.values(LAYERS).filter(l => l.n).map(l => l.n);
+const vargaFrom = n => (LAYERS['D' + n] || {}).from;
+const layerGroup = k => (VARGA_FROM[LAYERS[k].from] || [LAYERS[k].group])[0];
+// for a list or count that takes in several divisions at once: which of them carry a caution, and why
+const outsideNote = ns => {
+  const says = Object.entries(VARGA_FROM).map(([f, v]) => { const names = ns.filter(n => vargaFrom(n) === f).map(n => 'D' + n); return names.length ? v[2](andList(names), names.length === 1) : ''; }).filter(Boolean);
+  return says.length ? `<p class="note small vargacaution" role="note">Caution: ${says.join(' ')}</p>` : '';
 };
 const vargaRank = l => Object.keys(VARGA_FROM).indexOf(l.from) + 1; // the sixteen, then the other sources, then this page's own
 const vargaCaution = k => ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || '';

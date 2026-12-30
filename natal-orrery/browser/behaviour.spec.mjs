@@ -1609,6 +1609,10 @@ test('without a birth time Ganda Mula gives only the verdict that holds all day'
 
   await open('Made-up neither star', '1984-01-03');
   await expect.soft(verdict).toHaveText('not present'); await expect.soft(why).toContainText('Among the six: none.');
+
+  // the South Node is with the Sun all day here, and Saturn for part of it: both are said
+  await open('Made-up second joiner for part of the day', '1950-09-20');
+  await expect.soft(page.locator('.pane tr', { hasText: 'Pitru' }).first().locator('td').nth(2)).toContainText('The Sun is with South Node (True), and depending on the birth time also with Saturn.');
   expect(await faults(page)).toEqual([]);
 });
 
