@@ -1,10 +1,10 @@
 ---
 id: TASK-120
 title: 'natal-orrery: take in PR #271 (seven new Advanced panels)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T20:01:06Z'
-updated_date: '2026-12-30T20:50:05Z'
+updated_date: '2026-12-30T21:37:39Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -20,9 +20,9 @@ Lammy's PR #271: states of the planets, curses, junctions, past-life chapter, fi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Fresh-context review findings are fixed or filed
-- [ ] #2 Browser suite passes at all four sizes
-- [ ] #3 Lila has approved the merge
+- [x] #1 Fresh-context review findings are fixed or filed
+- [x] #2 Browser suite passes at all four sizes
+- [x] #3 Lila has approved the merge
 <!-- AC:END -->
 
 ## Implementation Notes

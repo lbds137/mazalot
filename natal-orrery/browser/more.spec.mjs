@@ -275,6 +275,10 @@ test('states, curses, junctions, chapter, birds, Mahabote and Nine Star Ki give 
   expect(a.ninestar.all).toContain('This chart is 1.7.8'); expect(a.ninestar.now).toEqual([expect.stringMatching(/^2026 ?1 White Water ?the centre$/)]); expect(z.ninestar.all).toContain('This chart is 3.5.3'); expect(z.ninestar.now).toEqual([expect.stringMatching(/the west, Lake$/)]);
   // public mode: the doings and the current part show, but no time and no minutes that would place the sunrise
   const p = await look(ANN, true); expect(row(p, 'avastha', 'Jupiter')[3]).toBe('in the assembly speech, jewels, learning'); expect(p.avastha.all).toContain('This birth is in the 58th.'); expect(p.avastha.all).not.toContain('minutes of it left'); expect(row(p, 'junction', 'The rising sign')[1]).toBe('near Scorpio and Sagittarius'); expect(p.pakshi.all).not.toMatch(/\d:\d\d/); expect(p.pakshi.now).toHaveLength(1); expect(p.pakshi.now[0]).toMatch(/^5th.*sleeping$/);
+  // the rising sign is on its knot at 05:07 and off it ten minutes later: public mode reads the same for both, and no other knot of this chart is on
+  const q = await look({ ...ANN, time: '05:17' }, true), own = await look({ ...ANN, time: '05:17' });
+  expect(row(own, 'junction', 'The rising sign')[3]).toBe('outside');
+  for (const o of [p, q]) { expect(row(o, 'junction', 'The rising sign').slice(1)).toEqual(['near Scorpio and Sagittarius', '12 minutes each side', 'hidden']); expect(o.junction.all).not.toMatch(/on the knot|given for it|bathed/); }
 });
 
 test('without a birth time: a Wednesday keeps both animals, and the birds and stars say when the day leaves them open', async ({ page }) => {
