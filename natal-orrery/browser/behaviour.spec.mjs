@@ -1651,6 +1651,15 @@ test('without a birth time Kuja and Kala Sarpa give only the verdict that holds 
 
   await open('1980-01-03', '12:00');
   await expect.soft(moonKuja.verdict).not.toHaveText('not determined'); await expect.soft(moonKuja.why).toHaveText(/^Mars is in the \d+(st|nd|rd|th)\.$/);
+  await expect.soft(kala.verdict).toHaveText('not present'); await expect.soft(kala.why).toHaveText(/ stands? on the other side\.$/);
+
+  // made-up dates: the Sun joins Saturn on the first, and Saturn and Rahu share a sign for part of the second
+  await open('1970-04-13'); await expect.soft(row('Pitru').verdict).toHaveText('not determined'); await expect.soft(row('Pitru').why).toHaveText('Whether the Sun is with one of the three depends on the birth time.');
+  await open('1978-12-01'); await expect.soft(row('Shrapit').verdict).toHaveText('not determined'); await expect.soft(row('Shrapit').why).toHaveText('Whether Saturn and Rahu share a sign depends on the birth time.');
+  await open('1970-04-13', '12:00'); await expect.soft(row('Pitru').verdict).not.toHaveText('not determined');
+
+  await open('1960-04-22'); // made-up date: the Moon crosses the line and the side most stand on changes, so no one graha is out all day
+  await expect.soft(kala.verdict).toHaveText('not present'); await expect.soft(kala.why).toHaveText('At no hour are all seven on one side.');
 
   // made-up date: Venus keeps Mars in a Kuja house all day, and the exception holds for part of it only
   await open('1976-08-14'); const venus = row('from Venus');
@@ -1784,6 +1793,7 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
   const read = () => page.evaluate(() => {
     const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = {};
     const moonRow = (k, t, i) => { for (const r of t.querySelectorAll('tbody tr')) if (r.cells[0].textContent.replace(/℞/, '').trim() === 'Moon') { const s = r.cells[i].textContent.trim(), out = /left out/.test(s); (cells[k] ??= new Set()).add(out); if (!out && s !== 'none' && i > 1) contacts++; } };
+    const under = (d, title) => [...d.querySelectorAll('h4')].find(h => h.textContent.startsWith(title)).nextElementSibling;
     let progressed = 0, contacts = 0;
     for (let y = 2000; y < 2024; y++) {
       T.S.date = new Date(Date.UTC(y, y % 12, 1, 12)); T.clearCache();
@@ -1791,7 +1801,6 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
       moonRow('arc', parse(T.WX_PANE.wxarc()).querySelector('table'), 3);
       moonRow('converse', parse(T.WX_PANE.wxconv()).querySelector('table'), 2);
       moonRow('tertiary', parse(T.WX_PANE.wxprog()).querySelector('table'), 2);
-      const under = (d, title) => [...d.querySelectorAll('h4')].find(h => h.textContent.startsWith(title)).nextElementSibling;
       moonRow('blackMoon', under(parse(T.bmClockPane()), 'The next one'), 2);
       moonRow('portrait', parse(T.WX_PANE.wxport()).querySelector('table'), 2);
       moonRow('portraitPlace', parse(T.WX_PANE.wxport()).querySelector('table'), 1);
@@ -1803,4 +1812,30 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
   await born('12:00'); const timed = await read(); expect.soft(timed.cells).toEqual(all(false)); expect.soft(timed.progressed).toBeGreaterThan(0); expect.soft(timed.contacts).toBeGreaterThan(0);
   await born(null); const untimed = await read(); expect.soft(untimed.cells).toEqual(all(true)); expect.soft(untimed.progressed).toBe(0);
   expect(await faults(page)).toEqual([]);
+});
+
+// Made-up date: Kaali is the one body of the file whose navamsha changes during that day
+test('without a birth time an asteroid near a navamsha edge names neither its pada nor its navamsha', async ({ page }) => {
+  await openInside(page);
+  const born = time => importChart(page, madeUp(`Made-up asteroid ${time || 'untimed'}`, { date: '2001-09-02', time, tz: 'UTC', lat: 40, lng: 20 }));
+  const show = state => page.evaluate(s => { Object.assign(window.T.S, { sel: null, ...s }); window.T.render(); }, state), pane = page.locator('.pane');
+  const table = async () => { await page.evaluate(() => { window.T.PRO.sub = 'ast'; }); await show({ tab: 'pro' }); };
+  const cells = name => pane.locator('table').first().locator('tbody tr', { hasText: name }).locator('td');
+  const card = name => pane.locator('.kv div', { has: page.locator('b', { hasText: name }) }).locator('span').first();
+  await born(null); await table(); await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS); await expect(pane).toContainText('1181 Lilith');
+  await expect.soft(cells('Kaali').nth(3)).toContainText('(pada unknown)'); await expect.soft(cells('Kaali').nth(4)).toHaveText('unknown');
+  await expect.soft(cells('Chiron').nth(3)).toHaveText(/ [1-4]$/); await expect.soft(cells('Chiron').nth(4)).not.toHaveText('unknown');
+  await show({ tab: 'inspect', sel: { kind: 'point', id: 'kaali', key: 'n:kaali' } }); await expect.soft(card('Nakshatra')).toContainText('(pada unknown)'); await expect.soft(card('Navamsha')).toHaveText('unknown');
+  await show({ tab: 'inspect', sel: { kind: 'point', id: 'chiron', key: 'n:chiron' } }); await expect.soft(card('Nakshatra')).toHaveText(/ [1-4]$/); await expect.soft(card('Navamsha')).not.toHaveText('unknown');
+  await born('12:00'); await table(); await expect.soft(cells('Kaali').nth(3)).toHaveText(/ [1-4]$/); await expect.soft(cells('Kaali').nth(4)).not.toHaveText('unknown');
+});
+
+test('a fault in the note about missing birth times leaves the panel up and says so', async ({ page }) => {
+  await openInside(page);
+  await importChart(page, madeUp('Made-up broken note', { date: '1985-06-13', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  await page.locator('.tabs [data-tab=positions]').click();
+  await expect(page.locator('.pane .noonnote')).toContainText('No birth time.');
+  await page.evaluate(() => { window.T.breakNoonNotes(); window.T.render(); });
+  await expect(page.locator('.pane .noonnote')).toHaveText('The note about missing birth times could not be worked out.');
+  await expect(page.locator('.pane table').first()).toContainText('Moon');
 });

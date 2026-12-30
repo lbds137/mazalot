@@ -34,7 +34,7 @@ function wxDates() {
 function wxNowOrb() {
   const f = wxF(), sid = !!V5.wxSid, t = +S.date, out = [], ids = wxContactIds(), test = (kind, mv, l) => ids.forEach(id => { if (kind === 'arc' && id === mv) return; WC.ASP.forEach(([a, n, g]) => { const o = Math.abs(WC.wrap(l - NAT[id][f] - a)); if (o <= 1) out.push({ kind, mv, id, n, g, o }); }); });
   WXT_SLOW.forEach(b => test('transit', b, wxLon(b, t, sid)));
-  if (t > +BIRTH.date) { WXT_PROG.filter(id => !(tu() && ['asc', 'mc', 'moon'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
+  if (t > +BIRTH.date) { WXT_PROG.filter(id => !moonOut(id) && !(tu() && ['asc', 'mc'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
   return out.sort((a, b) => a.o - b.o);
 }
 const wxtWhat = x => x.txt ? `<strong>${wxName(x.mv)}</strong> ${esc(x.txt)}` : `<strong>${x.kind === 'transit' ? '' : WXT_KIND[x.kind][0].toUpperCase() + WXT_KIND[x.kind].slice(1) + ' '}${wxName(x.mv)}</strong> ${x.g} <span class="tiny">${x.n}</span> natal <strong>${wxName(x.id)}</strong>`;

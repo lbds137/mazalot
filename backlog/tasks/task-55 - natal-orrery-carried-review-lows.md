@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T14:46:25Z'
+updated_date: '2026-12-30T15:15:05Z'
 labels:
   - review-lows
   - natal-orrery
@@ -186,4 +186,6 @@ From the review of #252, low, open (the two that a reader can see are TASK-112):
 2026-12-30: from the #235 line, the untimed portrait's aspects to the birth Moon (1.21.5) and the untimed caveats of Degree by degree and Portrait above their tables are done; the rest of that line stays open.
 
 2026-12-30, review of #267, all low: (1) western/transit-dates.js wxNowOrb keeps an inline untimed filter with 'moon' in it: use moonOut; (2) app/stands-out.js starsNow's shift parameter is unused and its comment names the draconic Moon: remove both; (3) browser/behaviour.spec.mjs defines under() twice, once inside the year loop: define it once.
+
+1.21.9: the three #267 lows are done (wxNowOrb and the Gandanta tally use moonOut; starsNow lost its shift; under() is defined once). From #259: moonHalf now has its comment; the dayvarga pressure on jyMemo is ruled out (a recompute of daysky costs 53 ms).
 <!-- SECTION:NOTES:END -->

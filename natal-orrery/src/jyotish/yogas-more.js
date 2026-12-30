@@ -36,7 +36,7 @@ function yogaMore(add) {
   add(R, 'Matru Sneha yoga (love between mother and child)', ll === l4 || nat || tmp || seen.length ? 'formed' : 'absent', 'The lords of the 1st and 4th are one graha, or friends by nature or by place, or are aspected by benefics.', why);
 }
 function doshaList() {
-  const out = [], add = (name, where, st, rule, why, ex, who) => out.push({ name, where, st, rule, why, ex, who: who || { Kuja: ['mars'], Kala: ['node_true', 'snode_true'], Ganda: ['moon'], Pitru: ['sun'], Shrapit: ['saturn', 'node_true'] }[name.split(' ')[0]] || [] }), same = (a, b) => v5Sgn(a) === v5Sgn(b);
+  const out = [], add = (name, where, st, rule, why, ex, who) => out.push({ name, where, st, rule, why, ex, who: who || { Kuja: ['mars'], Kala: ['node_true', 'snode_true'], Ganda: ['moon'], Pitru: ['sun'], Shrapit: ['saturn', 'node_true'] }[name.split(' ')[0]] || [] });
   // Kuja, counted separately from the lagna, the Moon and Venus
   // Without a birth time the Moon may change sign or cross the nodes' line that day, and Mars or Jupiter may move, so all are asked of every hour
   const sky = tu() ? daySky() : [NAT];
@@ -56,12 +56,14 @@ function doshaList() {
   const sure = gm && aspects.every(v => v), maybe = !sure && aspects.some(v => v);
   const moonIn = !tu() ? `The Moon is in ${n.name}, pada ${n.pada}.` : stars.length === 1 ? `At noon the Moon is in ${n.name}.` : `Depending on the birth time, the Moon is in ${stars.map(x => x.name).join(' or ')}. Among the six: ${gm ? 'all of them' : six.map(x => x.name).join(' and ') || 'none'}.`;
   add('Ganda Mula', '', open ? 'unsure' : gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', moonIn + (maybe ? ' Whether Jupiter aspects the Moon depends on the birth time.' : ''), sure ? ['Jupiter aspects the Moon'] : []);
-  // Pitru
-  const pw = ['node_true', 'snode_true', 'saturn'].filter(id => same(id, 'sun')), p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9), py = pw.length || p9.length;
-  add('Pitru (the ancestors)', '', py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && (same('jupiter', 'sun') || v5Asp('jupiter', 'sun')) ? [`Jupiter ${same('jupiter', 'sun') ? 'is with' : 'aspects'} the Sun`] : []);
+  // Pitru and Shrapit, asked of every hour too: the Sun or Saturn may change sign on the day
+  const from = (N, a, b) => (signOfSid(N[b].sid) - signOfSid(N[a].sid) + 12) % 12 + 1, jupOn = id => sky.map(N => from(N, 'jupiter', id)).map(d => (d === 1 ? 'is with' : v5AspOff('jupiter').includes(d) ? 'aspects' : ''));
+  const withSun = sky.map(N => ['node_true', 'snode_true', 'saturn'].filter(id => from(N, 'sun', id) === 1)), pw = [...new Set(withSun.flat())], p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9);
+  const py = withSun.every(h => h.length) || p9.length, pOpen = !py && pw.length, jSun = jupOn('sun');
+  add('Pitru (the ancestors)', '', pOpen ? 'unsure' : py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pOpen ? 'Whether the Sun is with one of the three depends on the birth time.' : pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && jSun.every(Boolean) ? [`Jupiter ${jSun.every(x => x === jSun[0]) ? jSun[0] : 'is with or aspects'} the Sun`] : []);
   // Shrapit
-  const sh = same('saturn', 'node_true');
-  add('Shrapit', '', sh ? 'formed' : 'absent', 'Saturn and Rahu in one sign. A modern name.', `Saturn is in ${SIGNS[v5Sgn('saturn')]}, Rahu in ${SIGNS[v5Sgn('node_true')]}.`, sh && v5Asp('jupiter', 'saturn') ? ['Jupiter aspects them'] : []);
+  const shs = sky.map(N => from(N, 'saturn', 'node_true') === 1), sh = shs.every(v => v), shOpen = !sh && shs.some(v => v);
+  add('Shrapit', '', shOpen ? 'unsure' : sh ? 'formed' : 'absent', 'Saturn and Rahu in one sign. A modern name.', shOpen ? 'Whether Saturn and Rahu share a sign depends on the birth time.' : `Saturn is in ${SIGNS[v5Sgn('saturn')]}, Rahu in ${SIGNS[v5Sgn('node_true')]}.`, sh && jupOn('saturn').every(Boolean) ? ['Jupiter aspects them'] : []);
   return out.map(r => ({ ...r, st: r.st === 'formed' && r.ex.length ? 'cancelled' : r.st }));
 }
 function doshaPane() {

@@ -178,7 +178,7 @@ function pointCard(sel, L) {
     const p = (L.outer || []).find(x => x.key === sel.key);
     if (p) {
       const asp = (L.aspects || []).filter(a => a.a === sel.key).map(a => tr([`${a.glyph} ${a.type}`, nm(a.b), a.orbStr || orbFmt(a.orb)]));
-      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid, p.id === 'moon' && noonMoon(L) && starsNow(0, L.partner.date, L.partner.rec.tz))}</span></div><div><b>In ${esc(chartName(CUR, 'Chart A'))} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(chartName(CUR, 'Chart A'))}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
+      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid, p.id === 'moon' && noonMoon(L) && starsNow(L.partner.date, L.partner.rec.tz))}</span></div><div><b>In ${esc(chartName(CUR, 'Chart A'))} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(chartName(CUR, 'Chart A'))}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
     }
   } else if (sel.key && !sel.key.startsWith('n:') && !sel.key.startsWith('o:') && L.chart) {
     const p = (L.outer || []).concat(L.inner).find(x => x.key === sel.key);
@@ -249,7 +249,7 @@ function positions(L) {
     const joint = noon && L.name === 'composite' ? jointMoon(L, p) : null, theirs = L.name === 'synastry' && L.partner;
     // a Davison Moon is a real one at the joint date: each untimed person moves that date by their share of half a day
     const wide = noon && L.name === 'davison' ? 6.6 * ((tu() ? 1 : 0) + L.joint.filter(b => b.tu).length) / (L.joint.length + 1) : 0;
-    const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(0, L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
+    const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
     const half = !noon ? 0 : joint || wide ? Math.max(1, Math.round(joint ? joint.half : wide)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
     const or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));

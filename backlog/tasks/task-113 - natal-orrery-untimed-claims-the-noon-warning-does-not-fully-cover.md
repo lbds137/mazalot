@@ -1,10 +1,10 @@
 ---
 id: TASK-113
 title: 'natal-orrery: untimed claims the noon warning does not fully cover'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T14:47:01Z'
+updated_date: '2026-12-30T15:15:05Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -66,4 +66,6 @@ Correction to the 1.21.8 note: the noonNotes fallback test is NOT ruled out, it 
 1.21.8 shipped (#267, tagged, live equals main 2026-12-30). Its review lows are on TASK-55.
 
 Lila ruled 2026-12-30: the untimed portrait keeps its sky Mercury and Venus within-1° cells. No change.
+
+1.21.9: astOpen and the noonNotes fallback are asserted (the fallback needs no src seam: the test hook reassigns noonNotes). Kala Sarpa wording is asserted both ways. Pitru and Shrapit now ask every hour, the same class as Ganda Mula. The asteroid card says pada unknown beside an unknown navamsha. The Pro subs were rendered for a made-up date at 00:00, 23:59 and untimed: the angle-built ones ask for the time, Midpoints, Dial and Harmonics leave the Moon out, planet places stand under the noon warning, return dates are within about a day. Ruled out: moving kujaHouses and daySky (one concatenated scope, each already sits with its callers); the jyMemo eviction of daysky (25 charts take 53 ms in the browser, and eviction only recomputes); fromCell passing only softDate (no defect). D1 yogas read noon signs under the noon warning and the Yogas lead, by design.
 <!-- SECTION:NOTES:END -->

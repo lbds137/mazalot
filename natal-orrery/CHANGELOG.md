@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.9
+
+- Without a birth time, Pitru and Shrapit now say "not determined" when the answer changes during the birth day.
+- Without a birth time, an asteroid's card no longer gives a pada when its navamsha is unknown.
+
 ## 1.21.8
 
 - Without a birth time, Portrait of a point no longer prints the place of the sky Moon, which could be most of a sign out.

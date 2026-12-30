@@ -25,7 +25,7 @@ function tallyTechniques() {
   // Kalanala: grahas whose star, counted from the birth Sun's star, sits on a named point of the trident (1, 2, 28 tips; 9, 21 side prongs)
   const s28 = nak28(NAT.sun.sid), kOf = id => (nak28(NAT[id].sid) - s28 + 28) % 28 + 1;
   add('kalanala', 'Kalanala named points (counts 1, 2, 28, 9, 21 from the Sun\'s star)', JY_PL.filter(id => id !== 'sun' && [1, 2, 28, 9, 21].includes(kOf(id))), 'the Sun is the base star and is not counted');
-  add('gandanta', 'Gandanta', TALLY_PTS.filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'mc' || id === 'moon')) && E.gandanta(NAT[id].sid)));
+  add('gandanta', 'Gandanta', TALLY_PTS.filter(id => NAT[id] && !moonOut(id) && !(tu() && (id === 'asc' || id === 'mc')) && E.gandanta(NAT[id].sid)));
   // chakra: points placed (planet layer map) in a centre the letter layer lights
   const lit = new Set(chakraLetterHits().map(h => h.petal.c)), map = chakraMap();
   add('chakra', 'Chakra lit by the letter layer', Object.keys(map).filter(id => lit.has(map[id])));

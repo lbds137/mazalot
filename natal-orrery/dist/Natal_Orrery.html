@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-dfPpGAJPZEN4FzHYLulc7/SGEXx4NbXYu0G/bezkV0o='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Rz+ULHao50+MsOzHUNCbKnVTA0zA/ClB3YjYnaHz59c='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.21.8</title>
+<title>Mazalot Orrery · v1.21.9</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -4595,7 +4595,7 @@ const outDay = () => dayEnds(BIRTH.date, PLACES.birth.tz);
 const noonVals = (f, date = BIRTH.date, tz = PLACES.birth.tz) => { const [a, b] = dayEnds(date, tz); return [...new Set([+a, (+a + +b) / 2, b - 6e4].map(t => f(new Date(t))))]; };
 const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
 const starAt = d => E.nak(lonAt('Moon', d, true)).name;
-const starsNow = (shift = 0, date, tz) => noonVals(d => E.nak(E.norm(lonAt('Moon', d, true) + shift)).i, date, tz).map(i => E.nak((i + 0.5) * 40 / 3));
+const starsNow = (date, tz) => noonVals(d => E.nak(lonAt('Moon', d, true)).i, date, tz).map(i => E.nak((i + 0.5) * 40 / 3));
 const daySky = (date = BIRTH.date, tz = PLACES.birth.tz) => jyMemo('daysky', [+date, tz, S.ay].join('|'), () => {
   const [a, b] = dayEnds(date, tz);
   return [...Array(25)].map((_, i) => {
@@ -4986,7 +4986,7 @@ function pointCard(sel, L) {
     const p = (L.outer || []).find(x => x.key === sel.key);
     if (p) {
       const asp = (L.aspects || []).filter(a => a.a === sel.key).map(a => tr([`${a.glyph} ${a.type}`, nm(a.b), a.orbStr || orbFmt(a.orb)]));
-      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid, p.id === 'moon' && noonMoon(L) && starsNow(0, L.partner.date, L.partner.rec.tz))}</span></div><div><b>In ${esc(chartName(CUR, 'Chart A'))} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(chartName(CUR, 'Chart A'))}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
+      ring = box(esc(p.name), `<div class="kv"><div><b>Position</b><span>${pos(p.lon)}${p.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${sidLabel(p.sid, p.id === 'moon' && noonMoon(L) && starsNow(L.partner.date, L.partner.rec.tz))}</span></div><div><b>In ${esc(chartName(CUR, 'Chart A'))} house</b><span>${p.house || '—'}</span></div></div>${asp.length ? `<h4>Cross-aspects to ${esc(chartName(CUR, 'Chart A'))}</h4>` + table(['Aspect', 'Point', 'Orb'], asp) : '<p class="muted small">No cross-aspect within orb.</p>'}`);
     }
   } else if (sel.key && !sel.key.startsWith('n:') && !sel.key.startsWith('o:') && L.chart) {
     const p = (L.outer || []).concat(L.inner).find(x => x.key === sel.key);
@@ -5054,7 +5054,7 @@ function positions(L) {
     const noon = p.id === 'moon' && noonMoon(L), own = ['tropical', 'sidereal', 'draconic'].includes(L.name);
     const joint = noon && L.name === 'composite' ? jointMoon(L, p) : null, theirs = L.name === 'synastry' && L.partner;
     const wide = noon && L.name === 'davison' ? 6.6 * ((tu() ? 1 : 0) + L.joint.filter(b => b.tu).length) / (L.joint.length + 1) : 0;
-    const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(0, L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
+    const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
     const half = !noon ? 0 : joint || wide ? Math.max(1, Math.round(joint ? joint.half : wide)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
     const or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
@@ -6855,7 +6855,7 @@ const astOpen = (P, n) => tu() && new Set([...dayEnds(BIRTH.date, PLACES.birth.t
 function astCard(k) {
   const P = astNatal()[k]; if (!P) return '';
   const nk = E.nak(P.sid), dm = devMap()[k];
-  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${nk.pada}</span></div><div><b>Navamsha</b><span>${astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
+  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${astOpen(P, 9) ? '(pada unknown)' : nk.pada}</span></div><div><b>Navamsha</b><span>${astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
 }
 const astLabel = k => (AST_DATA && AST_DATA.bodies[k] ? AST_DATA.bodies[k].label : k);
 const AST_LICENSE_TXT = 'The asteroid file is derived from the Swiss Ephemeris (Astrodienst AG) and is under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is a separate, optional file; this page does not include it.';
@@ -7969,7 +7969,7 @@ function yogaMore(add) {
   add(R, 'Matru Sneha yoga (love between mother and child)', ll === l4 || nat || tmp || seen.length ? 'formed' : 'absent', 'The lords of the 1st and 4th are one graha, or friends by nature or by place, or are aspected by benefics.', why);
 }
 function doshaList() {
-  const out = [], add = (name, where, st, rule, why, ex, who) => out.push({ name, where, st, rule, why, ex, who: who || { Kuja: ['mars'], Kala: ['node_true', 'snode_true'], Ganda: ['moon'], Pitru: ['sun'], Shrapit: ['saturn', 'node_true'] }[name.split(' ')[0]] || [] }), same = (a, b) => v5Sgn(a) === v5Sgn(b);
+  const out = [], add = (name, where, st, rule, why, ex, who) => out.push({ name, where, st, rule, why, ex, who: who || { Kuja: ['mars'], Kala: ['node_true', 'snode_true'], Ganda: ['moon'], Pitru: ['sun'], Shrapit: ['saturn', 'node_true'] }[name.split(' ')[0]] || [] });
   const sky = tu() ? daySky() : [NAT];
   const lifts = sky.map(kujaExceptions);
   const lifted = lifts.every(l => l.length), always = lifted ? lifts[0].filter(x => lifts.every(l => l.includes(x))) : [], KJsome = !lifted && lifts.some(l => l.length);
@@ -7984,10 +7984,12 @@ function doshaList() {
   const sure = gm && aspects.every(v => v), maybe = !sure && aspects.some(v => v);
   const moonIn = !tu() ? `The Moon is in ${n.name}, pada ${n.pada}.` : stars.length === 1 ? `At noon the Moon is in ${n.name}.` : `Depending on the birth time, the Moon is in ${stars.map(x => x.name).join(' or ')}. Among the six: ${gm ? 'all of them' : six.map(x => x.name).join(' and ') || 'none'}.`;
   add('Ganda Mula', '', open ? 'unsure' : gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', moonIn + (maybe ? ' Whether Jupiter aspects the Moon depends on the birth time.' : ''), sure ? ['Jupiter aspects the Moon'] : []);
-  const pw = ['node_true', 'snode_true', 'saturn'].filter(id => same(id, 'sun')), p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9), py = pw.length || p9.length;
-  add('Pitru (the ancestors)', '', py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && (same('jupiter', 'sun') || v5Asp('jupiter', 'sun')) ? [`Jupiter ${same('jupiter', 'sun') ? 'is with' : 'aspects'} the Sun`] : []);
-  const sh = same('saturn', 'node_true');
-  add('Shrapit', '', sh ? 'formed' : 'absent', 'Saturn and Rahu in one sign. A modern name.', `Saturn is in ${SIGNS[v5Sgn('saturn')]}, Rahu in ${SIGNS[v5Sgn('node_true')]}.`, sh && v5Asp('jupiter', 'saturn') ? ['Jupiter aspects them'] : []);
+  const from = (N, a, b) => (signOfSid(N[b].sid) - signOfSid(N[a].sid) + 12) % 12 + 1, jupOn = id => sky.map(N => from(N, 'jupiter', id)).map(d => (d === 1 ? 'is with' : v5AspOff('jupiter').includes(d) ? 'aspects' : ''));
+  const withSun = sky.map(N => ['node_true', 'snode_true', 'saturn'].filter(id => from(N, 'sun', id) === 1)), pw = [...new Set(withSun.flat())], p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9);
+  const py = withSun.every(h => h.length) || p9.length, pOpen = !py && pw.length, jSun = jupOn('sun');
+  add('Pitru (the ancestors)', '', pOpen ? 'unsure' : py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pOpen ? 'Whether the Sun is with one of the three depends on the birth time.' : pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && jSun.every(Boolean) ? [`Jupiter ${jSun.every(x => x === jSun[0]) ? jSun[0] : 'is with or aspects'} the Sun`] : []);
+  const shs = sky.map(N => from(N, 'saturn', 'node_true') === 1), sh = shs.every(v => v), shOpen = !sh && shs.some(v => v);
+  add('Shrapit', '', shOpen ? 'unsure' : sh ? 'formed' : 'absent', 'Saturn and Rahu in one sign. A modern name.', shOpen ? 'Whether Saturn and Rahu share a sign depends on the birth time.' : `Saturn is in ${SIGNS[v5Sgn('saturn')]}, Rahu in ${SIGNS[v5Sgn('node_true')]}.`, sh && jupOn('saturn').every(Boolean) ? ['Jupiter aspects them'] : []);
   return out.map(r => ({ ...r, st: r.st === 'formed' && r.ex.length ? 'cancelled' : r.st }));
 }
 function doshaPane() {
@@ -9482,7 +9484,7 @@ function wxDates() {
 function wxNowOrb() {
   const f = wxF(), sid = !!V5.wxSid, t = +S.date, out = [], ids = wxContactIds(), test = (kind, mv, l) => ids.forEach(id => { if (kind === 'arc' && id === mv) return; WC.ASP.forEach(([a, n, g]) => { const o = Math.abs(WC.wrap(l - NAT[id][f] - a)); if (o <= 1) out.push({ kind, mv, id, n, g, o }); }); });
   WXT_SLOW.forEach(b => test('transit', b, wxLon(b, t, sid)));
-  if (t > +BIRTH.date) { WXT_PROG.filter(id => !(tu() && ['asc', 'mc', 'moon'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
+  if (t > +BIRTH.date) { WXT_PROG.filter(id => !moonOut(id) && !(tu() && ['asc', 'mc'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
   return out.sort((a, b) => a.o - b.o);
 }
 const wxtWhat = x => x.txt ? `<strong>${wxName(x.mv)}</strong> ${esc(x.txt)}` : `<strong>${x.kind === 'transit' ? '' : WXT_KIND[x.kind][0].toUpperCase() + WXT_KIND[x.kind].slice(1) + ' '}${wxName(x.mv)}</strong> ${x.g} <span class="tiny">${x.n}</span> natal <strong>${wxName(x.id)}</strong>`;
@@ -10227,7 +10229,7 @@ function tallyTechniques() {
   }
   const s28 = nak28(NAT.sun.sid), kOf = id => (nak28(NAT[id].sid) - s28 + 28) % 28 + 1;
   add('kalanala', 'Kalanala named points (counts 1, 2, 28, 9, 21 from the Sun\'s star)', JY_PL.filter(id => id !== 'sun' && [1, 2, 28, 9, 21].includes(kOf(id))), 'the Sun is the base star and is not counted');
-  add('gandanta', 'Gandanta', TALLY_PTS.filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'mc' || id === 'moon')) && E.gandanta(NAT[id].sid)));
+  add('gandanta', 'Gandanta', TALLY_PTS.filter(id => NAT[id] && !moonOut(id) && !(tu() && (id === 'asc' || id === 'mc')) && E.gandanta(NAT[id].sid)));
   const lit = new Set(chakraLetterHits().map(h => h.petal.c)), map = chakraMap();
   add('chakra', 'Chakra lit by the letter layer', Object.keys(map).filter(id => lit.has(map[id])));
   if (timed) {
@@ -11317,7 +11319,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.8</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.9</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

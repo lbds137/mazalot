@@ -13,8 +13,8 @@ const outDay = () => dayEnds(BIRTH.date, PLACES.birth.tz);
 const noonVals = (f, date = BIRTH.date, tz = PLACES.birth.tz) => { const [a, b] = dayEnds(date, tz); return [...new Set([+a, (+a + +b) / 2, b - 6e4].map(t => f(new Date(t))))]; };
 const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
 const starAt = d => E.nak(lonAt('Moon', d, true)).name;
-// one entry a star, at its middle; `shift` moves the Moon's path first (the draconic Moon is hers less the node)
-const starsNow = (shift = 0, date, tz) => noonVals(d => E.nak(E.norm(lonAt('Moon', d, true) + shift)).i, date, tz).map(i => E.nak((i + 0.5) * 40 / 3));
+// one entry a star, at its middle
+const starsNow = (date, tz) => noonVals(d => E.nak(lonAt('Moon', d, true)).i, date, tz).map(i => E.nak((i + 0.5) * 40 / 3));
 // The points at every hour of a birth day, as sidereal longitudes under their ids. What holds for under an hour is missed.
 const daySky = (date = BIRTH.date, tz = PLACES.birth.tz) => jyMemo('daysky', [+date, tz, S.ay].join('|'), () => {
   const [a, b] = dayEnds(date, tz);
@@ -35,7 +35,7 @@ const signOpen = (id, n, who = ownDay()) => who.tu && jyMemo('dayvarga', [n, +wh
 }).has(id);
 // The Moon's sign in a division is never known without a time: a navamsha is 3°20′ of the 13° it covers that day. Signs themselves are the noon warning's to name.
 const vargaOpen = (id, n, who = ownDay()) => n > 1 && who.tu && (id === 'moon' || signOpen(id, n, who));
-// how far the Moon may stand from its noon place on an untimed birth day, in degrees
+// how far the Moon may stand from its noon place on an untimed birth day, in degrees. Measured from mid-day, which is noon except when the clocks changed.
 const moonHalf = (date, tz) => { const v = noonVals(d => lonAt('Moon', d, false), date, tz); return Math.max(...v.map(l => E.sep(l, v[Math.floor(v.length / 2)]))); };
 // A composite Moon (not a Davison one) is the mean of its people's, so each untimed one moves it: the stars it may stand in, how far from
 // its noon place, and whether it may turn to the far side of the wheel
