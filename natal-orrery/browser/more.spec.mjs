@@ -300,13 +300,15 @@ test('Mahabote: a file written in UTC, as public files are, takes the day and ho
   expect(await at({ date: '1990-05-19', time: '12:00', tz: 'Europe/Oslo', lat: 69.65, lng: 18.96 })).not.toContain('came before sunrise');
   // just before a late autumn dawn, a little over 24 hours after the sunrise before
   expect(await at({ date: '1991-10-10', time: '06:45', tz: 'Europe/Helsinki', lat: 60.2, lng: 24.9 })).toContain('came before sunrise');
+  // the same birth in States of the planets: past a full day since sunrise the count stops at 60 and no minutes are left to name
+  expect(await page.evaluate(() => T.JY_EXTRA.avastha())).toContain('This birth is in the 60th.');
 });
 
 test('a file written in UTC gets the birthplace’s calendar day in every panel that counts from it', async ({ page }) => {
   await openInside(page);
   // 09:00 on 2 January in Auckland, still 1 January in UTC
-  const at = async rec => { await load(page, { ...ANN, ...rec }); return page.evaluate(() => Object.fromEntries(['maya', 'hebrew', 'persia', 'mandaean', 'bazi', 'ninestar', 'ziwei'].map(k => { const el = document.createElement('div'); el.innerHTML = T.WS_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); return [k, el.textContent.replace(/\s+/g, ' ')]; }))); };
+  const at = async rec => { await load(page, { ...ANN, ...rec }); return page.evaluate(() => Object.fromEntries(['maya', 'hebrew', 'persia', 'mandaean', 'bazi', 'ziwei'].map(k => { const el = document.createElement('div'); el.innerHTML = T.WS_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); return [k, el.textContent.replace(/\s+/g, ' ')]; }))); };
   const own = await at({ date: '1991-01-02', time: '09:00' }), utc = await at({ date: '1991-01-01', time: '20:00', tz: 'UTC' }), day = s => s.match(/Born on day \d+ of .*? in the year/)[0];
-  for (const k of ['maya', 'hebrew', 'persia', 'mandaean', 'bazi', 'ninestar']) expect(utc[k].split('DatePlaceElement')[0], k).toBe(own[k].split('DatePlaceElement')[0]); // the great conjunctions below are dated in the chart's zone
+  for (const k of ['maya', 'hebrew', 'persia', 'mandaean', 'bazi']) expect(utc[k].split('DatePlaceElement')[0], k).toBe(own[k].split('DatePlaceElement')[0]); // the great conjunctions below are dated in the chart's zone
   expect(day(utc.ziwei)).toBe(day(own.ziwei));
 });

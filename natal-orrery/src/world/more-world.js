@@ -79,7 +79,7 @@ WS_SUBS.push(['mahabote', 'Mahabote']); WS_PANE.mahabote = () => {
   return box('Mahabote: the Burmese weekday chart', h);
 };
 WS_SUBS.push(['ninestar', 'Nine Star Ki']); WS_PANE.ninestar = () => {
-  const of = (d, l) => XC.nineStar(l.y, l.m, E.bodyEcl('Sun', d).lon), B = of(BIRTH.date, wsBirth()), N = of(S.date, wsLocal(S.date, tzOf())), star = n => `<strong>${XC.KI[n - 1]}</strong>`, ends = tu() ? [-1, 1].map(q => { const d = new Date(+BIRTH.date + q * 432e5); return of(d, wsBirth(d)); }) : [], moved = ends.length && ['year', 'month'].some(k => ends[0][k] !== ends[1][k]);
+  const of = (d, tz) => { const l = wsLocal(d, tz); return XC.nineStar(l.y, l.m, E.bodyEcl('Sun', d).lon); }, B = of(BIRTH.date, PLACES.birth.tz), N = of(S.date, tzOf()), star = n => `<strong>${XC.KI[n - 1]}</strong>`, ends = tu() ? [-1, 1].map(q => of(new Date(+BIRTH.date + q * 432e5), PLACES.birth.tz)) : [], moved = ends.length && ['year', 'month'].some(k => ends[0][k] !== ends[1][k]);
   let h = `<p class="lead">Nine Star Ki is the Japanese form of the nine stars that walk through the magic square. Everyone has the star of the year they were born in and the star of the month, and each year the nine move one place on.</p>`;
   if (moved) h += `<p role="note"><strong>Without a birth time</strong> noon is used. The stars changed on the birth day: it began as ${ends[0].year}.${ends[0].month}.${ends[0].third} and ended as ${ends[1].year}.${ends[1].month}.${ends[1].third}.</p>`;
   h += `<p>This chart is <strong>${B.year}.${B.month}.${B.third}</strong>.</p>` + wsKV([['Star of the year: the self', star(B.year)], ['Star of the month: the inner child', star(B.month)], ['Third star: how others meet you', star(B.third)]]);
