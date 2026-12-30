@@ -55,6 +55,6 @@ function dashaNowHTML(md, ad, pd, now) {
 }
 function dashaLordCard(a, b) {
   const ids = [...new Set([a, b].map(lordId))], all = coVargas(), vs = [1, 9, 10, 60].filter(n => all.includes(n)), k7 = tu() ? [] : charaKarakas(+V5.karakas), O = tu() ? null : shadbala().out;
-  const row = n => tr([`D${n}`, ...ids.map(id => vargaOpen(id, n) ? 'unknown' : `${SIGNS[coSign(id, n)]}${tu() ? '' : `, house ${(coSign(id, n) - coSign('asc', n) + 12) % 12 + 1}`}`)]);
+  const row = n => tr([`D${n}`, ...ids.map(id => `${SIGNS[coSign(id, n)]}${tu() ? '' : `, house ${(coSign(id, n) - coSign('asc', n) + 12) % 12 + 1}`}`)]);
   return `<h4>The lords in this chart</h4>` + table(['', ...ids.map(id => esc(nm(id)) + lensTag(id))], vs.map(row).concat(all.includes(60) ? [tr(['Name in D60', ...ids.map(id => esc(fmtDeity(E.varga(NAT[id].sid, 60).deity, 60)))])] : [], [tr(['Rules', ...ids.map(id => tu() ? '—' : v5Owns(id).map(ord).join(' and ') || 'no house')]), tr(['Strength', ...ids.map(id => O && O[id] ? `${O[id].ratio.toFixed(2)} of the required ${O[id].ratio >= 1 ? tag('strong', 'm') : tag('weak', 'vs')}` : '—')]), tr([`Karaka, of ${V5.karakas === '8' ? 'eight' : 'seven'}`, ...ids.map(id => { const x = k7.find(q => q.id === id); return x ? x.k[0] : '—'; })])])) + `<details><summary class="small">In every divisional chart</summary>${table(['', ...ids.map(id => esc(nm(id)) + lensTag(id))], all.map(row))}</details>`;
 }

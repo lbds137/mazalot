@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-0Lsn7xQu9N0CxyLcgTSPWvYjCqUiJuj5gz4wboVKRvE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-u1Vehv/2TGXP5bI80DxAblkbpkmxqa0UAUrQrB9ywq8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -5019,7 +5019,7 @@ function positions(L) {
     const nk = E.nak(p.sid);
     const noon = p.id === 'moon' && noonMoon(L), own = ['tropical', 'sidereal', 'draconic'].includes(L.name);
     const wide = noon && isComposite(L) ? 6.6 * ((tu() ? 1 : 0) + L.joint.filter(b => b.tu).length) / (L.joint.length + 1) : 0;
-    const either = !noon ? [nk] : own ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : L.name === 'synastry' ? starsNow(0, L.partner.date, L.partner.rec.tz) : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
+    const either = !noon ? [nk] : own ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : L.name === 'synastry' && L.partner ? starsNow(0, L.partner.date, L.partner.rec.tz) : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
     const or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
     rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (noon ? ` (about ±${isComposite(L) ? Math.max(1, Math.round(wide)) : 6}°)` : ''), house, `${or(x => x.name)} ${noon ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
@@ -5660,12 +5660,12 @@ function sudarsanaPane() {
   h += `<div class="controls"><label class="small">Divisional chart <select id="sudv">${vs.map(n => `<option value="${n}" ${n === vn ? 'selected' : ''}>D${n}</option>`).join('')}</select></label></div>` + (tu() ? '' : v5Chips('sudPts', [['grahas', 'Grahas'], ['upagrahas', 'Upagrahas'], ['lagnas', 'Special lagnas']], 'Show'));
   if (coarse) h += '<p class="tiny">In public mode these points are shown in D1 only: a finer chart gives the degree of a point counted from sunrise, and so the time of sunrise.</p>';
   h += sudarsanaSVG(D, yh);
-  h += `<p class="tiny">Inner ring: ${esc(D.refs[0][1])}; outer ring: ${esc(D.refs[D.refs.length - 1][1])}. <span class="ag-good-t">Gold</span>: angles and trines in every ring. <span class="ag-hard-t">Rose</span>: a hard house (6, 8, 12) in every ring. <span class="ag-same-t">Teal</span>: the same kind of house in every ring. The shaded house is this year's Sudarsana year.</p>`;
-  h += `<h4>Planets that agree across the rings</h4>` + (agreeRows.length ? ul(agreeRows.map(r => `${line(r)}: ${r.agree === 'good' ? 'strong in every ring' : r.agree === 'hard' ? 'pressed in every ring' : 'all ' + HCLASS_TXT[r.cls[0]] + 's'}.`)) : '<p class="muted small">No planet falls in the same kind of house in all the rings.</p>');
+  h += `<p class="tiny">${D.refs.length < 2 ? `One ring: ${esc(D.refs[0][1])}` : `Inner ring: ${esc(D.refs[0][1])}; outer ring: ${esc(D.refs[D.refs.length - 1][1])}`}. <span class="ag-good-t">Gold</span>: angles and trines in every ring. <span class="ag-hard-t">Rose</span>: a hard house (6, 8, 12) in every ring. <span class="ag-same-t">Teal</span>: the same kind of house in every ring. The shaded house is this year's Sudarsana year.</p>`;
+  if (D.refs.length > 1) h += `<h4>Planets that agree across the rings</h4>` + (agreeRows.length ?ul(agreeRows.map(r => `${line(r)}: ${r.agree === 'good' ? 'strong in every ring' : r.agree === 'hard' ? 'pressed in every ring' : 'all ' + HCLASS_TXT[r.cls[0]] + 's'}.`)) : '<p class="muted small">No planet falls in the same kind of house in all the rings.</p>');
   h += `<h4>Every planet</h4>` + table(['Planet', ...D.refs.map(r => 'From ' + r[1])], D.rows.map(r => tr([`<span class="${r.agree ? 'ag-' + r.agree + '-t' : ''}">${esc(r.name)}</span>`, ...r.hs.map((x, i) => `${x} <span class="tiny">${r.cls[i]}</span>`)])));
   h += `<h4>Sudarsana year (one house a year)</h4><p>Age ${age} on ${fdate(S.date)}: the <strong>${ORD(yh)}</strong> house is lit in every ring: ${D.refs.map(r => `${SIGNS[(r[2] + yh - 1) % 12]} from the ${r[1]}`).join(', ')}.</p>`;
   h += sudarsanaDasha(D, age);
-  if (tu()) h += `<p class="note">The lagna ring is hidden because the birth time is unknown.${vargaOpen('moon', vn) ? ' The Moon and its ring are left out of this divisional chart for the same reason.' : ''}</p>`;
+  if (tu()) h += `<p class="note" role="note">The lagna ring is hidden because the birth time is unknown.${vargaOpen('moon', vn) ? ' The Moon and its ring are left out of this divisional chart for the same reason.' : ''}</p>`;
   h += GUESS_S('sud', '"Agree" means the planet sits in the same kind of house (angle, trine, hard house, growing house, the 2nd) counted from each ring. Gold is a stronger agreement: angles or trines in every ring, even if mixed. Signs are sidereal (Lahiri), whole sign.');
   return box('Sudarsana chakra', h);
 }
@@ -6195,7 +6195,7 @@ function ishtaPane() {
   if (!occ.length && S.yLilith) { const LL = coLordPickLilith(seat); if (LL) { votes.push(LL.lord); tail += `<p class="seatextra"><strong>With Lilith counted:</strong> ${esc(ln(LL.lord))} (${esc(vid(LL.lord))}): ${LL.cw} against ${LL.co} in the navamsha${LL.tie ? `, ${esc(ln(LL.lord))} further through its sign (${dms(LL.dw)} against ${dms(LL.dl)})` : ''}.</p>`; } }
   const lineGrahas = GRAHA.concat(S.yNodes ? ['node_true', 'snode_true'] : []), withV = id => `${esc(ln(id))} (${esc(vid(id))})`;
   const asp = lineGrahas.filter(id => !vargaOpen(id, 9) && rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)); votes.push(...asp);
-  if (tu()) tail += '<p class="note">The Moon is not counted by its navamsha here: without a birth time that sign is unknown.</p>';
+  if (tu()) tail += '<p class="note" role="note">The Moon is not counted by its navamsha here: without a birth time that sign is unknown.</p>';
   tail += `<p class="seatextra"><strong>Aspecting the seat:</strong> ${asp.length ? asp.map(withV).join(', ') : 'no graha aspects it in the navamsha'}.</p>`;
   if (!tu()) {
     const h5 = (signOfSid(NAT.asc.sid) + 4) % 12, in5 = lineGrahas.filter(id => signOfSid(NAT[id].sid) === h5), l5 = in5.length ? in5 : [coLordPick(h5).lord]; votes.push(...l5);
@@ -9206,7 +9206,7 @@ function dashaNowHTML(md, ad, pd, now) {
 }
 function dashaLordCard(a, b) {
   const ids = [...new Set([a, b].map(lordId))], all = coVargas(), vs = [1, 9, 10, 60].filter(n => all.includes(n)), k7 = tu() ? [] : charaKarakas(+V5.karakas), O = tu() ? null : shadbala().out;
-  const row = n => tr([`D${n}`, ...ids.map(id => vargaOpen(id, n) ? 'unknown' : `${SIGNS[coSign(id, n)]}${tu() ? '' : `, house ${(coSign(id, n) - coSign('asc', n) + 12) % 12 + 1}`}`)]);
+  const row = n => tr([`D${n}`, ...ids.map(id => `${SIGNS[coSign(id, n)]}${tu() ? '' : `, house ${(coSign(id, n) - coSign('asc', n) + 12) % 12 + 1}`}`)]);
   return `<h4>The lords in this chart</h4>` + table(['', ...ids.map(id => esc(nm(id)) + lensTag(id))], vs.map(row).concat(all.includes(60) ? [tr(['Name in D60', ...ids.map(id => esc(fmtDeity(E.varga(NAT[id].sid, 60).deity, 60)))])] : [], [tr(['Rules', ...ids.map(id => tu() ? '—' : v5Owns(id).map(ord).join(' and ') || 'no house')]), tr(['Strength', ...ids.map(id => O && O[id] ? `${O[id].ratio.toFixed(2)} of the required ${O[id].ratio >= 1 ? tag('strong', 'm') : tag('weak', 'vs')}` : '—')]), tr([`Karaka, of ${V5.karakas === '8' ? 'eight' : 'seven'}`, ...ids.map(id => { const x = k7.find(q => q.id === id); return x ? x.k[0] : '—'; })])])) + `<details><summary class="small">In every divisional chart</summary>${table(['', ...ids.map(id => esc(nm(id)) + lensTag(id))], all.map(row))}</details>`;
 }
 const MC_ASP = [0, 60, 90, 120, 180, 240, 270, 300], MC_BODY = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
@@ -9875,7 +9875,7 @@ function coocPane() {
   const vs = coVargas(), sh = new Set(coShared(a, b));
   let h = `<div class="controls" style="gap:8px">${sel('coA', a)} <span class="muted">and</span> ${sel('coB', b)}</div>`;
   h += `<p class="lead"><b>${esc(nm(a))}</b> and <b>${esc(nm(b))}</b> share a sign in <b>${sh.size} of ${vs.length}</b> vargas${sh.size ? `: ${[...sh].map(n => 'D' + n).join(', ')}` : ''}.</p>`;
-  if (tu()) h += '<p class="note">The Moon is left out: without a birth time its divisional signs are unknown.</p>';
+  if (tu()) h += '<p class="note" role="note">The Moon is left out: without a birth time its divisional signs are unknown.</p>';
   h += table(['Varga', '', esc(nm(a)), esc(nm(b)), 'Shared'], vs.map(n => tr([`D${n}`, esc(coName(n)), SIGNS[coSign(a, n)], SIGNS[coSign(b, n)], sh.has(n) ? '<b>✓ same sign</b>' : ''], sh.has(n) ? 'class="cur"' : '')));
   const gi = ids.filter(id => CO_MAIN.includes(id)), mx = vs.length;
   h += `<h4 style="margin-top:16px">All pairs</h4><p class="tiny muted">Number of vargas in which each pair shares a sign. Click a cell to compare that pair.</p><div class="tw"><table class="cogrid"><thead><tr><th></th>${gi.map(id => `<th title="${esc(nm(id))}">${glyphHTML(id)}</th>`).join('')}</tr></thead><tbody>${gi.map(r => `<tr><th title="${esc(nm(r))}">${glyphHTML(r)}</th>${gi.map(c => { if (r === c) return '<td></td>'; const n = coShared(r, c).length, on = (r === a && c === b) || (r === b && c === a); return `<td><button type="button" class="cocell${on ? ' on' : ''}" data-copair="${r},${c}" style="background:color-mix(in srgb, var(--gold) ${Math.round(n / mx * 60)}%, transparent)" aria-label="${esc(nm(r))} and ${esc(nm(c))}: ${n}">${n}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -10005,7 +10005,7 @@ function vpairPane() {
   let h = `<p class="lead">One square of twelve signs with two divisional charts in it. The large letters are the first chart, the small ones under them the second.</p><div class="controls" style="gap:12px">${sel('vpA', a, 'Large')} ${sel('vpB', b, 'Small')}</div>`;
   h += southGrid(A, { label: `D${a} and D${b} in one chart`, center: `D${a} over D${b}`, center2: 'by sign', sub: i => B[i], house: la == null ? null : i => `${(i - la + 12) % 12 + 1}/${(i - lb + 12) % 12 + 1}` }).replace(/class="jybig">/g, 'class="jybig jymid">');
   h += `<p class="tiny">${la == null ? '' : `The two numbers in a corner are its house in D${a} and in D${b}. `}Keeps its sign in both: ${same.map(id => esc(nm(id))).join(', ') || 'none'}.</p>`;
-  if (vargaOpen('moon', Math.max(a, b))) h += '<p class="note">The Moon is left off the divisional chart: without a birth time its sign there is unknown.</p>';
+  if (vargaOpen('moon', Math.max(a, b))) h += '<p class="note" role="note">The Moon is left off the divisional chart: without a birth time its sign there is unknown.</p>';
   h += table(['Point', `D${a}`, `D${b}`], ids.map(id => tr([esc(nm(id)) + lensTag(id), cell(id, a, la), cell(id, b, lb)], same.includes(id) ? 'class="cur"' : '')));
   return box('Two vargas in one chart', h);
 }
@@ -10159,16 +10159,16 @@ function tallyTechniques() {
   add('figures', 'Member of an aspect figure', figs.flatMap(f => f.ids), figs.length ? figs.map(f => f.name).join(', ') : 'none found');
   const gal = galContactsAll();
   add('deepsky', 'Conjunct a galactic point', gal.map(x => x.id), gal.length ? gal.map(x => `${nm(x.id)} with ${nm(x.g)}`).join(', ') : 'none within the orb');
-  return { T, timed };
+  return { T, timed, open };
 }
 function tallyPane() {
-  const { T, timed } = tallyTechniques();
+  const { T, timed, open } = tallyTechniques();
   const pts = TALLY_PTS.filter(id => NAT[id] && !(!timed && (id === 'asc' || id === 'mc')));
   const rows = pts.map(id => { const named = T.filter(t => t.ids.includes(id)); return tr([`${glyphHTML(id)} ${esc(nm(id))}`, named.length ? named.map(t => esc(t.label)).join('<br>') : '<span class="muted">—</span>', String(named.length)]); });
   let h = `<p class="lead">For each planet and point, the techniques on this page that name it. <span class="interptag">this tool's interpretation</span></p><p class="small">The count is how many of the ${T.length} techniques listed below name it. It is a tally, not a weighting and not evidence: the list of techniques was chosen for this tool, and techniques picked after looking at a chart can always be made to agree.</p>`;
   h += table(['Point', 'Named by', 'Count'], rows);
   h += `<h4>Techniques</h4>` + ul(T.map(t => `<strong>${esc(t.label)}</strong>: ${t.ids.length ? andList(t.ids.map(id => esc(nm(id)))) : 'none'}${t.note ? ` <span class="tiny muted">(${esc(t.note)})</span>` : ''}`));
-  if (!timed) h += `<p class="small">The birth time is unknown, so the 5th house, the chart ruler, the angles and the dasha lords are left out, and the Moon is not counted in the ishta seat lines: its navamsha is unknown.</p>`;
+  if (!timed) h += `<p class="small" role="note">The birth time is unknown, so the 5th house, the chart ruler, the angles and the dasha lords are left out, ${open ? 'and so are the two ishta seat lines: the soul planet at noon is the Moon, whose navamsha is unknown' : 'and the Moon is not counted in the ishta seat lines: its navamsha is unknown'}.</p>`;
   h += GUESS_S('tally', `Each technique is computed as elsewhere on this page: the atmakaraka from ${V5.karakas === '8' ? 'eight grahas with Rahu' : 'the seven planets'}; the ishta seat 12th from the karakamsha in the navamsha (occupant, or its lord by the co-lord setting) and the grahas aspecting it by rasi drishti; ¶Houses and lords¶the 5th house from the sidereal Lagna; the chart ruler as the lord of the rising sign in both zodiacs; Vimshottari and Yogini lords at the date in the controls; ¶Stars and joins¶Kalanala counted in 28 stars from the birth Sun's star, taking the three tips (1, 2, 28) and the side-prong tips (9, 21), with the Sun itself left out as the base; gandanta at the water-fire joins; ¶Centres and contacts¶the chakra centres lit by the Moon's and Lagna's syllables, through the planet map on the Chakras sub; angles within ${TALLY_ANGLE_ORB}° (tropical); members of aspect figures on the tropical wheel; and natal points conjunct a galactic point. ¶How counting works¶Each technique counts once per point, and counts whether or not its layer is switched on in the display (the Super-Galactic Center only when it is on). The list of techniques is a choice made for this tool.`);
   return box('Across systems: which techniques name each point', h);
 }

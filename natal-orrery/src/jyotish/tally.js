@@ -38,16 +38,16 @@ function tallyTechniques() {
   add('figures', 'Member of an aspect figure', figs.flatMap(f => f.ids), figs.length ? figs.map(f => f.name).join(', ') : 'none found');
   const gal = galContactsAll();
   add('deepsky', 'Conjunct a galactic point', gal.map(x => x.id), gal.length ? gal.map(x => `${nm(x.id)} with ${nm(x.g)}`).join(', ') : 'none within the orb');
-  return { T, timed };
+  return { T, timed, open };
 }
 function tallyPane() {
-  const { T, timed } = tallyTechniques();
+  const { T, timed, open } = tallyTechniques();
   const pts = TALLY_PTS.filter(id => NAT[id] && !(!timed && (id === 'asc' || id === 'mc')));
   const rows = pts.map(id => { const named = T.filter(t => t.ids.includes(id)); return tr([`${glyphHTML(id)} ${esc(nm(id))}`, named.length ? named.map(t => esc(t.label)).join('<br>') : '<span class="muted">—</span>', String(named.length)]); });
   let h = `<p class="lead">For each planet and point, the techniques on this page that name it. <span class="interptag">this tool's interpretation</span></p><p class="small">The count is how many of the ${T.length} techniques listed below name it. It is a tally, not a weighting and not evidence: the list of techniques was chosen for this tool, and techniques picked after looking at a chart can always be made to agree.</p>`;
   h += table(['Point', 'Named by', 'Count'], rows);
   h += `<h4>Techniques</h4>` + ul(T.map(t => `<strong>${esc(t.label)}</strong>: ${t.ids.length ? andList(t.ids.map(id => esc(nm(id)))) : 'none'}${t.note ? ` <span class="tiny muted">(${esc(t.note)})</span>` : ''}`));
-  if (!timed) h += `<p class="small">The birth time is unknown, so the 5th house, the chart ruler, the angles and the dasha lords are left out, and the Moon is not counted in the ishta seat lines: its navamsha is unknown.</p>`;
+  if (!timed) h += `<p class="small" role="note">The birth time is unknown, so the 5th house, the chart ruler, the angles and the dasha lords are left out, ${open ? 'and so are the two ishta seat lines: the soul planet at noon is the Moon, whose navamsha is unknown' : 'and the Moon is not counted in the ishta seat lines: its navamsha is unknown'}.</p>`;
   h += GUESS_S('tally', `Each technique is computed as elsewhere on this page: the atmakaraka from ${V5.karakas === '8' ? 'eight grahas with Rahu' : 'the seven planets'}; the ishta seat 12th from the karakamsha in the navamsha (occupant, or its lord by the co-lord setting) and the grahas aspecting it by rasi drishti; ¶Houses and lords¶the 5th house from the sidereal Lagna; the chart ruler as the lord of the rising sign in both zodiacs; Vimshottari and Yogini lords at the date in the controls; ¶Stars and joins¶Kalanala counted in 28 stars from the birth Sun's star, taking the three tips (1, 2, 28) and the side-prong tips (9, 21), with the Sun itself left out as the base; gandanta at the water-fire joins; ¶Centres and contacts¶the chakra centres lit by the Moon's and Lagna's syllables, through the planet map on the Chakras sub; angles within ${TALLY_ANGLE_ORB}° (tropical); members of aspect figures on the tropical wheel; and natal points conjunct a galactic point. ¶How counting works¶Each technique counts once per point, and counts whether or not its layer is switched on in the display (the Super-Galactic Center only when it is on). The list of techniques is a choice made for this tool.`);
   return box('Across systems: which techniques name each point', h);
 }

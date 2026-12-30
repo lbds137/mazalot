@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
-- Without a birth time the Moon is also left out of divisional signs in Varga co-occupancy, Two vargas together, Sudarsana, the ishta seat, Across systems, yogas, the lords table and the synastry D9 and D20 comparison. Positions names both stars for an untimed partner’s Moon, and says how far out a composite or Davison Moon may be.
+- Without a birth time the Moon is also left out of divisional signs in Varga co-occupancy, Two vargas together, Sudarsana, the ishta seat, Across systems, yogas and the synastry D9 and D20 comparison. Positions names both stars for an untimed partner’s Moon, and says how far out a composite or Davison Moon may be.
 - Without a birth time the Moon is given no pada or divisional sign in the Inspector, Positions, the ring cards, Panchanga and the Ayanamsa comparator, and the Returns panel in Pro lists no lunar return times. Composite and Davison charts follow suit when anyone in them has no birth time, a saved picture says so, and a two-person Davison chart now says when the birthplaces are on nearly opposite sides of the globe.
 - Without a birth time, progressed dates and the Da Yun luck pillar dates are given by month (about Mar 2031), and The Moon meets herself asks for the birth time.
 - A group Davison chart now says when the birthplaces are too far apart round the globe for their average longitude, which sets its rising sign and houses, to mean much. A group composite’s Closest aspect skips the points it lists as too spread out to average.

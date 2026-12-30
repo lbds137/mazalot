@@ -1413,7 +1413,7 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
   await set({ layer: 'synastry' }); await expect.soft(moonRow).toContainText('(pada unknown)');
   // the untimed partner's Moon changed star that day, so both are named; the composite's midpoint says how far out it may be
   await expect.soft(moonRow).toContainText('Revati or Ashwini'); await set({ layer: 'composite' }); await expect.soft(moonRow).toContainText(/about ±\d°/);
-  await set({ tab: 'synastry' }); await expect.soft(pane).toContainText('The Moon is left out of the D9 and D20 comparison'); await set({ tab: 'positions' });
+  await set({ tab: 'synastry' }); await expect.soft(pane).toContainText('The Moon is left out of the D9 and D20 comparison'); await set({ tab: 'positions', layer: 'synastry' });
   // Kuta names the same two stars and signs as the warning over it
   await set({ tab: 'synastry' }); await expect.soft(pane).toContainText(/Revati[^.]* or Ashwini[^.]*, Pisces or Aries/); await set({ tab: 'positions' });
   expect.soft(await page.evaluate(() => window.T.inspectSel({ kind: 'point', id: 'moon', key: 'b:moon' }, window.T.layer()))).toContain('(pada unknown)');
