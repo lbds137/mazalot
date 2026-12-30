@@ -4,6 +4,7 @@ title: 'natal-orrery: review lows of PR #271'
 status: To Do
 assignee: []
 created_date: '2026-12-30T20:50:05Z'
+updated_date: '2026-12-30T21:01:19Z'
 labels:
   - natal-orrery
   - review-lows
@@ -21,3 +22,9 @@ Left open by the review of #271.
 3. Mahabote's before-sunrise sentence shows in public mode, so the PR text 'everything counted from sunrise is hidden' is not quite true. Persian and Panchanga panels already say as much.
 4. Public mode hides 'What it is doing' and the birds' current part, though the Ghatika lagna sign and the planetary hour show. Lila's call.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Item 4 done in the PR: public mode shows the doings and the birds' current part (Lila, 2026-12-30), without the minutes of the ghati left.
+<!-- SECTION:NOTES:END -->

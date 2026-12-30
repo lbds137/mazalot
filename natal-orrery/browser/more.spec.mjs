@@ -273,8 +273,8 @@ test('states, curses, junctions, chapter, birds, Mahabote and Nine Star Ki give 
   for (const o of [a, z]) { expect(o.pakshi.all).toMatch(/The birth bird ?Owl/); expect(o.pakshi.rows.filter(r => r[0] !== 'Part').map(r => r[3])).toEqual(['walking', 'eating', 'dying', 'sleeping', 'ruling', 'walking', 'dying', 'ruling', 'eating', 'sleeping']); } expect(a.pakshi.now).toEqual([expect.stringMatching(/^5th.*sleeping$/)]); expect(z.pakshi.now).toEqual([expect.stringMatching(/^4th.*eating$/)]);
   expect(a.mahabote.all).toMatch(/Burmese year ?1352.*Tuesday.*lion.*Thike: wealth/); expect(a.mahabote.all).toContain('take the day before: Monday, in the house Puti'); expect(z.mahabote.all).toMatch(/1349.*Thursday.*rat.*Binga/); expect(z.mahabote.all).not.toContain('take the day before');
   expect(a.ninestar.all).toContain('This chart is 1.7.8'); expect(a.ninestar.now).toEqual([expect.stringMatching(/^2026 ?1 White Water ?the centre$/)]); expect(z.ninestar.all).toContain('This chart is 3.5.3'); expect(z.ninestar.now).toEqual([expect.stringMatching(/the west, Lake$/)]);
-  // public mode: nothing that is counted from sunrise, and not the minutes of the rising sign
-  const p = await look(ANN, true); expect(p.avastha.all).not.toMatch(/58th|in the assembly/); expect(row(p, 'junction', 'The rising sign')[1]).toBe('near Scorpio and Sagittarius'); expect(p.pakshi.all).not.toMatch(/\d:\d\d/); expect(p.pakshi.now).toEqual([]);
+  // public mode: the doings and the current part show, but no time and no minutes that would place the sunrise
+  const p = await look(ANN, true); expect(row(p, 'avastha', 'Jupiter')[3]).toBe('in the assembly speech, jewels, learning'); expect(p.avastha.all).toContain('This birth is in the 58th.'); expect(p.avastha.all).not.toContain('minutes of it left'); expect(row(p, 'junction', 'The rising sign')[1]).toBe('near Scorpio and Sagittarius'); expect(p.pakshi.all).not.toMatch(/\d:\d\d/); expect(p.pakshi.now).toHaveLength(1); expect(p.pakshi.now[0]).toMatch(/^5th.*sleeping$/);
 });
 
 test('without a birth time: a Wednesday keeps both animals, and the birds and stars say when the day leaves them open', async ({ page }) => {
