@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.22.1
+
+- In public mode, Born on a junction no longer says whether the rising sign is on its knot, or gives the rite that follows from it: both hinted at the birthplace.
+
 ## 1.22.0
 
 - New in Chart, under Vedic: States of the planets (their ages, waking, moods and doings), Curses of a past birth, Born on a junction, and Past-life chapter, which finds the chapter of the Karma Vipaka Samhita for the Moon's quarter and does not retell it.

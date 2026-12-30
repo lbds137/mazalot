@@ -121,3 +121,5 @@ From #259: the `mandoccaCard` `apo_sun` check shipped in #260; `moonHalf` and th
 From #268 and #269, folded into the TASK-110 PR: the `from()` helper in Ganda Mula, the part-day joiner in the untimed
 Pitru line, the `jSun[0]` comment, the space before `+` in `panels/pro-math.js` and the Mars note in
 `browser/more.spec.mjs`. Not doing #269's "about a week": "a few days" is Lila's ruled wording.
+- #270 (natal-orrery): space after the comma in `VARGA_FROM.later` (`app/02-layers.js`); drop " and …" from the vargas button if no chart is `from: own` (`panels/reading.js`); say that `andList` is a shared helper.
+- [PR #272, natal-orrery new panels] review lows, to TASK-122 in the next orrery PR: ghati can pass 60 near the poles (sxChart); zone-fit rule copied from chart.js planetaryHours (share it with TASK-121); JY_GROUPS looked up by index; avastha note omits that temporary friendship counts for waking.
