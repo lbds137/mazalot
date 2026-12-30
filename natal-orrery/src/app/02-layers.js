@@ -36,12 +36,14 @@ const LAYERS = {
   composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart. With more than two people, each point is their mean direction round the wheel.' },
   davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people or a group: the sky at the average moment of the births, over the average of the birthplaces.' }
 };
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 // Where a divisional chart comes from. The sixteen of Brihat Parashara Hora Shastra carry no caution; the rest say so wherever the chart is described.
+// Each: the group's name, the caution for one chart, the sentence for a list of them, and the short name a pin carries.
 const VARGA_FROM = {
-  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
-    (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`],
+  later: ['Divisional: other sources','Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
+    (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`, 'other sources'],
   own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.',
-    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`]
+    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`, 'made for this page']
 };
 // the divisions this page draws, by number
 const VARGA_NS = Object.values(LAYERS).filter(l => l.n).map(l => l.n);

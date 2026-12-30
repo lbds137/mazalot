@@ -59,6 +59,7 @@ test('the Layer button, the pins, Aspects, Threads and the birth-time check name
   // the longer button and chip still fit, the small phone included
   expect(await faults(page)).toEqual([]); expect(await lowContrast(page, '.vargacaution')).toEqual([]);
   for (const k of ['aspects', 'threads']) { await tab(k); await expect(caution).toHaveCount(1); await expect(caution).toContainText('made for this page'); }
+  await tab('inspect'); await expect(page.locator('.pane')).toContainText('Divisional: made for this page · D32');
   await pick(page, 'D5'); await expect(button).toContainText('Divisional: other sources · D5'); await expect(caution).toContainText('not one of the sixteen');
   await pick(page, 'D9'); await expect(button).toContainText('Divisional · D9'); await expect(page.locator('.vargacaution')).toHaveCount(0);
 });
@@ -70,6 +71,9 @@ test('a count over many charts says which of them are outside the sixteen, and D
   await expect(note).toContainText('D5, D6, D8, D11, D81, D108, D144 and D150 are not among the sixteen'); await expect(note).toContainText('D32 was made for this page');
   await expect(note).toHaveAttribute('role', 'note');
   await expect(page.locator('[data-act=toggle-vargaall]')).toHaveText('Showing all 23 vargas and D32 (D2–D150)');
+  // the charts whose parts have deities: the columns with a name under the sign
+  const named = await page.locator('.pane table').filter({ has: page.locator('th', { hasText: 'Draconic' }) }).evaluate(t => [...t.querySelectorAll('th')].filter((h, i) => t.querySelector('tbody tr').cells[i].querySelector('.tiny.muted')).map(h => h.textContent));
+  expect(named).toEqual([3, 10, 12, 16, 20, 24, 30, 32, 40, 45, 60].map(n => 'D' + n));
   // the D32 column, found by its heading
   const d32 = await page.locator('.pane table').filter({ has: page.locator('th', { hasText: 'Draconic' }) }).evaluate(t => { const i = [...t.querySelectorAll('th')].findIndex(h => h.textContent === 'D32'); return [i > 0, [...t.querySelectorAll('tbody tr')].map(r => r.cells[i].querySelectorAll('.gold').length).reduce((a, b) => a + b, 0)]; });
   expect(d32).toEqual([true, 0]);

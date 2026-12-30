@@ -5,7 +5,6 @@ const EXALT = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, sat
 const GRAHA = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
 const ORD = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : (n % 10 < 4 ? n % 10 : 0)] || 'th');
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
 const RDX = () => C.READINGS || {};
 const MN = () => RDX().MEAN || {};
@@ -161,11 +160,11 @@ function synthesisReading() {
   let h = '';
   const baseIds = ['asc', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'lilith_true', 'uranus', 'neptune', 'pluto'];
   const ids = (S.apsides ? baseIds.concat(APO_IDS) : baseIds).filter(id => NAT[id]);
-  const vList = S.vargaAll ? VARGA_NS :[9, 10, 12, 20, 24, 30, 60, 108, 150];
+  const vList = S.vargaAll ? VARGA_NS : [9, 10, 12, 20, 24, 30, 60, 108, 150];
   const sg = s => SIGNS[s].slice(0, 3), sidLag = Math.floor(SID_ASC / 30);
   const vs = (id, k) => {
     const v = E.varga(NAT[id].sid, k), l = E.varga(SID_ASC, k).sign, d1 = Math.floor(NAT[id].sid / 30);
-    const vargot = v.sign === d1 && vargaFrom(k) !== 'own' ?' <span class="gold" title="Vargottama with D1">★</span>' : '';
+    const vargot = v.sign === d1 && vargaFrom(k) !== 'own' ? ' <span class="gold" title="Vargottama with D1">★</span>' : '';
     const dei = v.deity ? `<br><span class="tiny muted">${esc(fmtDeity(v.deity, k).replace(' (the Serpent)', ''))}</span>` : '';
     return `${sg(v.sign)} ${(v.sign - l + 12) % 12 + 1}${vargot}${dei}`;
   };
@@ -173,8 +172,8 @@ function synthesisReading() {
     const n = NAT[id], ss = Math.floor(n.sid / 30);
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `${sg(Math.floor(n.trop / 30))} ${n.placH || ''}`, `${sg(ss)} ${(ss - sidLag + 12) % 12 + 1}`, `${sg(Math.floor(E.norm(n.drac) / 30))}`].concat(vList.map(k => vs(id, k))));
   });
-  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing' : 'Expand'} all ${VARGA_NS.filter(n => vargaFrom(n) !== 'own').length} vargas and D32 (D2–D150)</button>`;
-  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) +table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
+  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing' : 'Expand'} all ${VARGA_NS.filter(n => vargaFrom(n) !== 'own').length} vargas and ${andList(VARGA_NS.filter(n => vargaFrom(n) === 'own').map(n => 'D' + n))} (D2–D150)</button>`;
+  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
 function readingPane(L) {

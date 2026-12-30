@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-+1CmvgXOHtIt+BXZviLtquCSeqE7TsP6yYYDTlT0z+A='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-h8J8CU6ILjS+ErxzWEnXP3X0rbyyxygMIozuc97uCeA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2387,11 +2387,12 @@ const LAYERS = {
   composite: { label: 'Composite', group: 'Relationship', desc: 'Midpoint composite chart: shortest-arc midpoints of every planet, node, Black Moon, and angle between the active chart and the partner chart. With more than two people, each point is their mean direction round the wheel.' },
   davison: { label: 'Davison', group: 'Relationship', desc: 'A real chart for two people or a group: the sky at the average moment of the births, over the average of the birthplaces.' }
 };
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const VARGA_FROM = {
-  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
-    (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`],
+  later: ['Divisional: other sources','Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
+    (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`, 'other sources'],
   own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.',
-    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`]
+    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`, 'made for this page']
 };
 const VARGA_NS = Object.values(LAYERS).filter(l => l.n).map(l => l.n);
 const vargaFrom = n => (LAYERS['D' + n] || {}).from;
@@ -4928,7 +4929,7 @@ function compositeOverview(L) {
     + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : `needs ${group ? 'every birth time' : 'both birth times'}`)
     + (moon ? cell('Moon’s star', `${esc(E.nak(moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(moon.sid).name))}`) : '')
     + (near ? cell('Closest aspect', `${esc(nm(near.a))} ${near.type} ${esc(nm(near.b))}, orb ${near.orbStr}`) : '')
-    + cell('This layer', `${esc(layerGroup(L.name))} ·${esc(layerLabel(L))}`)
+    + cell('This layer', `${esc(layerGroup(L.name))} · ${esc(layerLabel(L))}`)
     + `</div><p class="small">${L.name === 'davison' ? group ? 'A Davison chart for a group is the real sky of the average moment of the births, seen from the average of the birthplaces. Nobody was born then, so no birth tithi or dasha is given.' : 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open ${group ? 'each' : 'either'} person’s own chart.</p>${loose.length ? `<p class="small">Too spread out to average well: ${loose.map(p => esc(nm(p.id))).join(', ')}. In these the people stand far apart round the wheel, so the shared place says little. The Davison chart takes a real sky instead of averaging these places.</p>` : ''}${group ? '<p class="small">This chart describes the group as one. It does not say how any two of the people get on: for that, pick a pair.</p>' : ''}<p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
 }
 function compositeCard(p, L) {
@@ -4963,7 +4964,7 @@ function overview(L) {
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
       ${sysOn('vedic') ? `<div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${tithis.map(t => `tithi ${t} (${t <= 15 ? 'Shukla' : 'Krishna'} ${((t - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', t))}, under Lalita as the sixteenth` : ''}`).join(' or ')}</span></div>
       <div><b>Birth star</b><span>${stars.map(s => `${esc(s)} · ${lensHead('nak')} ${esc(lensDeity('nak', s))}`).join(' or ')}</span></div>` : ''}
-      <div><b>This layer</b><span>${esc(layerGroup(L.name))} ·${esc(layerLabel(L))}</span></div>
+      <div><b>This layer</b><span>${esc(layerGroup(L.name))} · ${esc(layerLabel(L))}</span></div>
     </div>
     <p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
 }
@@ -5204,7 +5205,6 @@ const EXALT = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, sat
 const GRAHA = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
 const ORD = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : (n % 10 < 4 ? n % 10 : 0)] || 'th');
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
 const RDX = () => C.READINGS || {};
 const MN = () => RDX().MEAN || {};
@@ -5352,11 +5352,11 @@ function synthesisReading() {
   let h = '';
   const baseIds = ['asc', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'snode_true', 'lilith_mean', 'lilith_true', 'uranus', 'neptune', 'pluto'];
   const ids = (S.apsides ? baseIds.concat(APO_IDS) : baseIds).filter(id => NAT[id]);
-  const vList = S.vargaAll ? VARGA_NS :[9, 10, 12, 20, 24, 30, 60, 108, 150];
+  const vList = S.vargaAll ? VARGA_NS : [9, 10, 12, 20, 24, 30, 60, 108, 150];
   const sg = s => SIGNS[s].slice(0, 3), sidLag = Math.floor(SID_ASC / 30);
   const vs = (id, k) => {
     const v = E.varga(NAT[id].sid, k), l = E.varga(SID_ASC, k).sign, d1 = Math.floor(NAT[id].sid / 30);
-    const vargot = v.sign === d1 && vargaFrom(k) !== 'own' ?' <span class="gold" title="Vargottama with D1">★</span>' : '';
+    const vargot = v.sign === d1 && vargaFrom(k) !== 'own' ? ' <span class="gold" title="Vargottama with D1">★</span>' : '';
     const dei = v.deity ? `<br><span class="tiny muted">${esc(fmtDeity(v.deity, k).replace(' (the Serpent)', ''))}</span>` : '';
     return `${sg(v.sign)} ${(v.sign - l + 12) % 12 + 1}${vargot}${dei}`;
   };
@@ -5364,8 +5364,8 @@ function synthesisReading() {
     const n = NAT[id], ss = Math.floor(n.sid / 30);
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, `${sg(Math.floor(n.trop / 30))} ${n.placH || ''}`, `${sg(ss)} ${(ss - sidLag + 12) % 12 + 1}`, `${sg(Math.floor(E.norm(n.drac) / 30))}`].concat(vList.map(k => vs(id, k))));
   });
-  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing' : 'Expand'} all ${VARGA_NS.filter(n => vargaFrom(n) !== 'own').length} vargas and D32 (D2–D150)</button>`;
-  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) +table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
+  const toggleBtn = `<button type="button" class="chip ${S.vargaAll ? 'on' : ''}" data-act="toggle-vargaall">${S.vargaAll ? 'Showing' : 'Expand'} all ${VARGA_NS.filter(n => vargaFrom(n) !== 'own').length} vargas and ${andList(VARGA_NS.filter(n => vargaFrom(n) === 'own').map(n => 'D' + n))} (D2–D150)</button>`;
+  h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
 function readingPane(L) {
@@ -9193,7 +9193,7 @@ function recentShown(here, known) {
 function pinRow(index = findIndex(), star = true, part = '') {
   const here = pinHere(), all = index;
   const known = ids => ids.map(id => all.find(e => e.id === id)).filter(e => e && !findTurnsOn(e));
-  const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here, from = l && LAYERS[l] && VARGA_FROM[LAYERS[l].from]; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${from ? ` (${from[0].split(': ')[1]})` : ''}${off ? ' (needs time)' : ''}</button>`; };
+  const chip = (e, mark) => { const l = e.id.startsWith('layer:') && e.id.slice(6), off = l && TU_OFF(l), on = l ? l === S.layer : e.id === here, from = l && LAYERS[l] && VARGA_FROM[LAYERS[l].from]; return `<button type="button" class="chip ${on ? 'on' : ''}${off ? ' off' : ''}" data-pin="${esc(e.id)}" ${on ? 'aria-current="true"' : ''}${off ? 'aria-disabled="true" title="Needs the birth time"' : ''}>${mark}${e.where === 'Timing' ? 'Timing: ' : ''}${esc(e.label)}${from ? ` (${from[3]})` : ''}${off ? ' (needs time)' : ''}</button>`; };
   const P = part === 'recent' ? [] : known(PINS), [at, ids] = recentShown(here, known), L = part === 'pins' ? [] : known(ids.filter(x => !PINS.includes(x)));
   if (part !== 'pins') queueMicrotask(() => { SHOWN = ids; SHOWN_IN = at; const r = recentWith(CUR && !S.form ? pinHere() : null); if (r.join() !== RECENT.join()) store.set('recent', RECENT = r); });
   const recent = L.some(e => e.id !== here) ? `<span class="lab">Recent</span>${L.map(e => chip(e, '')).join('')}` : '';
@@ -11051,7 +11051,7 @@ function chartRender(app) {
   });
   let pane = '';
   try {
-    pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) :S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
+    pane = S.tab === 'guide' ? guidePane(L) : S.tab === 'summary' ? summaryPane(L) : S.tab === 'inspect' ? inspector(L) : S.tab === 'positions' ? positions(L) : S.tab === 'aspects' ? aspectsPane(L) : S.tab === 'synastry' ? synastryPane(L) : S.tab === 'threads' ? threadsPane(L) : S.tab === 'alfonsine' ? alfonsinePane(L) : S.tab === 'timing' ? timingPane(L) : S.tab === 'western' ? westernPane(L) : S.tab === 'jyotish' ? jyotishPane(L) : S.tab === 'yours' ? yoursPane(L) : S.tab === 'pro' ? proPane(L) : S.tab === 'world' ? worldPane(L) : S.tab === 'library' ? libraryPane() : readingPane(L);
     pane = withPlainTab(pane, S.tab);
     if (['inspect', 'aspects', 'threads'].includes(S.tab)) pane = cautionHTML(L.name) + pane;
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
