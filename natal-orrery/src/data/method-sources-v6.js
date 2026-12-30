@@ -59,5 +59,12 @@ Object.assign(METHOD_SRC, {
   goetia: [['classical text', 'The Lesser Key of Solomon, Goetia, edited by S. L. MacGregor Mathers and Aleister Crowley (1904)'], ['modern author', 'Aleister Crowley, 777 (1909): the spirits by decan, by day and by night']],
   ziqpu: [['classical text', 'MUL.APIN I and the later ziqpu lists'], ['modern author', 'H. Hunger and D. Pingree, Astral Sciences in Mesopotamia (1999), the stars meant'], ['modern author', 'G. Breger, Ziqpu-stars and Cuneiform Knowledge (2022), which gathers the lists']],
   mandaean: [['modern author', 'E. S. Drower, The Mandaeans of Iraq and Iran (1937)'], ['classical text', 'Asfar Malwasha, The Book of the Zodiac, translated by E. S. Drower (1949)']],
-  ziwei: [['classical text', 'Ziwei Doushu Quanshu, the rules for placing the stars'], ['software convention', 'the open library iztro (MIT), against which the placement was checked']]
+  ziwei: [['classical text', 'Ziwei Doushu Quanshu, the rules for placing the stars'], ['software convention', 'the open library iztro (MIT), against which the placement was checked']],
+  avastha: [['classical text', 'Brihat Parashara Hora Shastra 45, the states of the planets']],
+  curses: [['classical text', 'Brihat Parashara Hora Shastra 83, the curses of a past birth'], ['this tool\'s interpretation', 'what counts as weak and as badly placed']],
+  junction: [['classical text', 'Brihat Parashara Hora Shastra 92 to 94, birth on a gandanta and the rite for it']],
+  karma: [['classical text', 'Karma Vipaka Samhita, the Sanskrit text at transliteral.org']],
+  pakshi: [['classical text', 'the Tamil Pancha Pakshi, as handed down in tables'], ['software convention', 'PyJHora 5 (AGPL-3.0), against which the table was checked']],
+  mahabote: [['software convention', 'the Burmese calendar algorithm of Yan Naing Aye: its mean solar year, and the order of the houses']],
+  ninestar: [['modern author', 'Shinjiro Sonoda, who gave the Japanese system its present form in 1924']]
 });

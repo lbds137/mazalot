@@ -3,7 +3,7 @@ import { test, expect, openInside, faults, isPhone, EXAMPLE } from './helpers.mj
 const ANN = { id: 'a', name: 'Ann', date: '1991-01-01', time: '05:07', tz: 'Pacific/Auckland', place: 'Testville, Nowhere', lat: -36.9, lng: 174.8 };
 const ZEB = { id: 'b', name: 'Zebulon', date: '1988-03-03', time: '16:41', tz: 'Asia/Tokyo', place: 'Mockton', lat: 35, lng: 139 };
 const load = (page, rec) => page.evaluate(p => { T.CHARTS.splice(0, Infinity, p); T.loadChart(p); T.S.advanced = true; T.S.date = new Date(Date.UTC(2026, 11, 28, 17)); }, rec);
-const WX = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'wxdeg', 'wxhelio', 'wxlocal', 'wxport', 'wxtrip', 'wxdoors'], JY = ['bhrigu', 'kakshya', 'badhaka', 'pushkara', 'joined', 'loka'], WS = ['scrolls', 'solomon', 'goetia', 'ziqpu', 'mandaean', 'ziwei'];
+const WX = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'wxdeg', 'wxhelio', 'wxlocal', 'wxport', 'wxtrip', 'wxdoors'], JY = ['bhrigu', 'kakshya', 'badhaka', 'pushkara', 'joined', 'loka', 'avastha', 'curses', 'junction', 'karma', 'pakshi'], WS = ['scrolls', 'solomon', 'goetia', 'ziqpu', 'mandaean', 'ziwei', 'mahabote', 'ninestar'];
 
 test('the newer panels draw, with and without a birth time, near the poles, on the equator, before the birth and in public mode', async ({ page }) => {
   test.setTimeout(180000); await openInside(page); const bad = [];
@@ -25,7 +25,7 @@ test('the newer panels draw, with and without a birth time, near the poles, on t
 test('without a birth time the panels built on the angles ask for it, and the others name no angle and no house', async ({ page }) => {
   await openInside(page); await load(page, { ...ANN, time: null });
   const got = await page.evaluate(([WX, JY, WS]) => Object.fromEntries([...WX.map(k => [k, T.WX_PANE[k]]), ...JY.map(k => [k, T.JY_EXTRA[k]]), ...WS.map(k => [k, T.WS_PANE[k]])].map(([k, f]) => [k, f().replace(/<p class="lead">.*?<\/p>/s, '').split('<details')[0].replace(/<[^>]+>/g, ' ')])), [WX, JY, WS]);
-  for (const k of ['wxquot', 'wxbalb', 'wxhuber', 'wxlocal', 'wxtrip', 'wxdoors', 'kakshya', 'badhaka', 'loka', 'ziqpu', 'mandaean', 'ziwei']) expect(got[k], k).toContain('needs the birth time');
+  for (const k of ['wxquot', 'wxbalb', 'wxhuber', 'wxlocal', 'wxtrip', 'wxdoors', 'kakshya', 'badhaka', 'loka', 'avastha', 'curses', 'junction', 'karma', 'ziqpu', 'mandaean', 'ziwei']) expect(got[k], k).toContain('needs the birth time');
   for (const k of ['wxarc', 'wxconv', 'wxdeg', 'wxport', 'solomon', 'goetia', 'pushkara']) expect(got[k], k).not.toMatch(/Ascendant|Midheaven|\d(st|nd|rd|th) house/);
 });
 
@@ -169,7 +169,7 @@ test.describe('in the four places', () => {
   test.use({ navMode: 'places' });
   test('every newer panel has its row in Chart or Timing, fits the screen with the wheel shown and hidden, and keeps its buttons on one line', async ({ page }) => {
     test.setTimeout(120000); await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); const bad = [], phone = isPhone(page);
-    const timing = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'kakshya', 'bmclock'], all = [...WX.map(k => 'western:' + k), ...JY.map(k => 'jyotish:' + k), ...WS.map(k => 'world:' + k), 'yours:bmclock'];
+    const timing = ['wxarc', 'wxconv', 'wxquot', 'wxkin', 'wxbalb', 'wxhuber', 'wxvenus', 'kakshya', 'pakshi', 'bmclock'], all = [...WX.map(k => 'western:' + k), ...JY.map(k => 'jyotish:' + k), ...WS.map(k => 'world:' + k), 'yours:bmclock'];
     for (const id of all) for (const away of phone ? [false] : [false, true]) {
       await page.evaluate(([id, away]) => { T.S.advanced = true; T.pinOpen(id); T.render(); const b = document.querySelector('[data-wheelaway]'); if (away && b) b.click(); }, [id, away]); await page.waitForTimeout(30);
       const got = await page.evaluate(() => { const on = document.querySelector('[data-quarter][aria-current]'); return { place: on && on.dataset.quarter, tall: [...document.querySelectorAll('.pane td .chip')].filter(e => e.offsetHeight > 48).length, wide: [...document.querySelectorAll('.pane *')].filter(e => ['auto', 'scroll'].includes(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1).length }; });
@@ -259,4 +259,27 @@ test('without a birth time the Returns panel says how far its dates can move, an
   expect(early.mars.length).toBeGreaterThan(late.mars.length); // the turning planet: more crossings at one end of the day
   const moved = Math.max(...late.mars.map(t => Math.min(...early.mars.map(u => Math.abs(t - u))) / 864e5));
   expect(moved).toBeGreaterThanOrEqual(1); expect(moved).toBeLessThan(7);
+});
+
+// Worked out by hand and with Swiss Ephemeris (Moshier) for the two made-up charts.
+test('states, curses, junctions, chapter, birds, Mahabote and Nine Star Ki give the values worked out for two made-up charts', async ({ page }) => {
+  await openInside(page); const look = async (rec, redact = false) => { await load(page, rec); return page.evaluate(redact => { T.S.shakta = false; T.S.redact = redact; T.clearCache(); const el = document.createElement('div'), o = {}, txt = e => e.textContent.replace(/\s+/g, ' ').trim(); for (const [k, f] of ['avastha', 'curses', 'junction', 'karma', 'pakshi'].map(k => [k, T.JY_EXTRA[k]]).concat(['mahabote', 'ninestar'].map(k => [k, T.WS_PANE[k]]))) { el.innerHTML = f(); el.querySelectorAll('details').forEach(d => d.remove()); el.querySelectorAll('br').forEach(b => b.replaceWith(' ')); o[k] = { all: txt(el), rows: [...el.querySelectorAll('tr')].map(r => [...r.children].map(txt)), now: [...el.querySelectorAll('tr[aria-current]')].map(txt) }; } T.S.redact = false; T.clearCache(); return o; }, redact); };
+  const a = await look(ANN), z = await look(ZEB), row = (o, k, q) => o[k].rows.find(r => r[0].startsWith(q));
+  expect(row(a, 'avastha', 'Jupiter').slice(1)).toEqual(['youth: gives half awake: gives in full', 'blazing (exalted); maimed (beside a malefic) proud, hungry, glad', 'in the assembly speech, jewels, learning']); expect(row(a, 'avastha', 'Mercury')[2]).toContain('hungry, glad, shaken'); expect(row(a, 'avastha', 'Moon')[3]).toMatch(/^lying down/); expect(a.avastha.all).toContain('This birth is in the 58th, with 8 minutes of it left');
+  expect(row(z, 'avastha', 'Mars')[2]).toContain('ashamed, hungry, glad'); expect(row(z, 'avastha', 'North Node')[3]).toContain('missing in the copy read');
+  expect(a.curses.all).toContain('None is whole.'); expect(row(a, 'curses', 'The mother')[2]).toBe('Malefics in the 1st and 5th'); expect(z.curses.rows[1][0]).toBe('The father 83.24'); expect(z.curses.rows[1][2]).toContain('Gaya');
+  expect(row(a, 'junction', 'The rising sign')[1]).toMatch(/^8\.\d minutes after the change between Scorpio and Sagittarius$/); expect(row(a, 'junction', 'The rising sign')[3]).toContain('on the knot'); expect(row(a, 'junction', 'The lunar day').slice(1)).toEqual([expect.stringMatching(/^14[78]\.\d minutes before the change between lunar day 15 and 16$/), '48 minutes each side', 'outside']); expect(row(a, 'junction', 'The birth star')[1]).toBe('far from any'); expect(a.junction.all).toContain('bathed with the mother'); expect(z.junction.all).not.toContain('bathed');
+  expect(a.karma.all).toMatch(/Ardra, 3rd quarter.*chapter 26/); expect(z.karma.all).toMatch(/Purva Phalguni, 1st quarter.*chapter 44/);
+  for (const o of [a, z]) { expect(o.pakshi.all).toMatch(/The birth bird ?Owl/); expect(o.pakshi.rows.filter(r => r[0] !== 'Part').map(r => r[3])).toEqual(['walking', 'eating', 'dying', 'sleeping', 'ruling', 'walking', 'dying', 'ruling', 'eating', 'sleeping']); } expect(a.pakshi.now).toEqual([expect.stringMatching(/^5th.*sleeping$/)]); expect(z.pakshi.now).toEqual([expect.stringMatching(/^4th.*eating$/)]);
+  expect(a.mahabote.all).toMatch(/Burmese year ?1352.*Tuesday.*lion.*Thike: wealth/); expect(a.mahabote.all).toContain('take the day before: Monday, in the house Puti'); expect(z.mahabote.all).toMatch(/1349.*Thursday.*rat.*Binga/); expect(z.mahabote.all).not.toContain('take the day before');
+  expect(a.ninestar.all).toContain('This chart is 1.7.8'); expect(a.ninestar.now).toEqual([expect.stringMatching(/^2026 ?1 White Water ?the centre$/)]); expect(z.ninestar.all).toContain('This chart is 3.5.3'); expect(z.ninestar.now).toEqual([expect.stringMatching(/the west, Lake$/)]);
+  // public mode: nothing that is counted from sunrise, and not the minutes of the rising sign
+  const p = await look(ANN, true); expect(p.avastha.all).not.toMatch(/58th|in the assembly/); expect(row(p, 'junction', 'The rising sign')[1]).toBe('near Scorpio and Sagittarius'); expect(p.pakshi.all).not.toMatch(/\d:\d\d/); expect(p.pakshi.now).toEqual([]);
+});
+
+test('without a birth time: a Wednesday keeps both animals, and the birds and stars say when the day leaves them open', async ({ page }) => {
+  await openInside(page); const at = async (date, time = null) => { await load(page, { ...ANN, date, time }); return page.evaluate(() => [T.WS_PANE.mahabote, T.WS_PANE.ninestar, T.JY_EXTRA.pakshi].map(f => f().replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))); };
+  const [wed, still] = await at('1991-01-02'); expect(wed).toContain('or without if born after noon'); expect(still).not.toContain('The stars changed on the birth day');
+  expect((await at('1991-01-02', '15:00'))[0]).toMatch(/Wednesday , after noon.*without tusks.*north-west/); expect((await at('1991-02-04'))[1]).toContain('The stars changed on the birth day');
+  const open = []; for (let d = 1; d <= 28; d++) open.push(/needs the birth time/.test((await at(`1991-01-${String(d).padStart(2, '0')}`))[2])); expect(open).toContain(true); expect(open).toContain(false);
 });

@@ -1,7 +1,8 @@
-// The rules of src/world/more-core.js: Zi Wei Dou Shu against 40 made-up births worked out with the open library iztro 2.7 (check/ziwei.json),
+// The rules of src/world/more-core.js and src/jyotish/states-core.js: Zi Wei Dou Shu against 40 made-up births worked out with the open library iztro 2.7 (check/ziwei.json),
 // the Chinese calendar against known New Year days, and the rest against small worked cases. Plain node; exits nonzero on any failure.
 const fs = require('fs'), path = require('path'), E = require('./engine.js'), R = require('./ziwei.json');
 const XC = new Function(fs.readFileSync(path.join(__dirname, '../src/world/more-core.js'), 'utf8') + ';return XC')();
+const SX = new Function(fs.readFileSync(path.join(__dirname, '../src/jyotish/states-core.js'), 'utf8') + ';return SX')();
 let failed = 0; const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail !== undefined ? ' — ' + detail : '')); if (!ok) failed++; };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), near = (a, b, e = 1e-6) => Math.abs(a - b) < e, jdn = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5 + 2440588;
 
@@ -37,4 +38,27 @@ check('the spirits run from Bael by day at 0° Aries to Andromalius by night at 
 check('4Q186: light, dark and the part on the horizon make nine', [0, 5, 15, 29.9].every(d => { const p = XC.lightParts(d); return p.light + p.dark + 1 === 9; }) && XC.lightParts(15).light === 4);
 check('4Q318: Adar opens and closes in Aries, two or three days to a sign', eq([1, 2, 3, 4, 5, 7, 8, 13, 14, 29, 30].map(d => XC.scrollMoon(12, d)), [0, 0, 1, 1, 2, 2, 3, 5, 5, 0, 0]) && XC.scrollMoon(1, 1) === 1);
 check('Mandaean calendar: 1 Daula on 8 August 1934, the five days after Shumbulta, and 365 days round', eq(XC.mandaean(jdn(1934, 8, 8)), { month: 10, day: 1 }) && eq(XC.mandaean(jdn(1935, 4, 5)), { month: 5, extra: 1 }) && eq(XC.mandaean(jdn(1935, 4, 10)), { month: 6, day: 1 }) && eq(XC.mandaean(jdn(1935, 8, 8)), { month: 10, day: 1 }) && eq(XC.mandaean(jdn(1935, 2, 4)), { month: 4, day: 1 }));
+// ----- Mahabote and Nine Star Ki -----
+check('Mahabote: Tuesday 1 January 1991 is of 1352, in Thike; Thursday 3 March 1988 of 1349, in Binga', eq([[1991, 1, 1], [1988, 3, 3]].map(d => { const m = XC.mahabote(jdn(...d)); return [m.year, XC.MB_DAY[m.day][0], XC.MB_HOUSE[m.house][0]]; }), [[1352, 'Tuesday', 'Thike'], [1349, 'Thursday', 'Binga']]));
+check('Mahabote: the board holds each day once, and the birth day in its own house', [0, 1, 2, 3, 4, 5, 6].every(i => { const m = XC.mahabote(jdn(2024, 6, 1) + i); return new Set(m.board).size === 7 && m.board[m.house] === m.day; }));
+check('Mahabote: the year turns once, in the middle of April', eq([...Array(366)].map((_, i) => jdn(2024, 1, 1) + i).filter(j => XC.mahabote(j).year !== XC.mahabote(j - 1).year).map(j => j - jdn(2024, 4, 1)).map(n => n > 13 && n < 18), [true]));
+check('Nine Star Ki: 1.7.8, 3.5.3, and before 4 February the year before', eq([[1991, 1, 280.5], [1988, 3, 342.8], [2026, 2, 314.9], [2026, 2, 315.1]].map(a => { const n = XC.nineStar(...a); return [n.y, n.year, n.month, n.third]; }), [[1990, 1, 7, 8], [1988, 3, 5, 3], [2025, 2, 9, 7], [2026, 1, 8, 7]]));
+check('Nine Star Ki: the centre star sits in the centre, and each year moves one place on', XC.kiPal(1, 1) === 5 && XC.kiPal(1, 9) === 6 && XC.kiPal(3, 1) === 7);
+// ----- the states, the curses, the junctions, the birds and the past-life chapter -----
+{ const base = { sun: 105, moon: 45, mars: 285, mercury: 170, jupiter: 98, venus: 350, saturn: 200, node_true: 75, snode_true: 255 }, C = (L, lag = 0, more = {}) => ({ L: { ...base, ...L }, lag, elong: 90, ghati: 1, good: g => ['jupiter', 'venus', 'moon'].includes(g), ...more }), of = (c, g) => SX.states(c).find(x => x.g === g);
+  check('ages: infant to dead in odd signs, dead to infant in even ones', eq([1, 7, 13, 19, 25].map(d => of(C({ sun: d }), 'sun').age), [0, 1, 2, 3, 4]) && eq([31, 37, 43, 49, 55].map(d => of(C({ sun: d }), 'sun').age), [4, 3, 2, 1, 0]));
+  check('waking: exalted and own sign awake, fallen asleep, and the nodes have neither waking nor a mood by sign', of(C({ sun: 5 }), 'sun').wake === 'awake' && of(C({ sun: 125 }), 'sun').wake === 'awake' && of(C({ sun: 185 }), 'sun').wake === 'asleep' && of(C({}), 'node_true').wake === '' && !of(C({}), 'node_true').mood.length);
+  check('moods: beside the Sun angry, beside Saturn maimed and hungry', /angry/.test(of(C({ mercury: 106 }), 'mercury').mood.join()) && /maimed/.test(of(C({ venus: 201 }), 'venus').mood.join()) && of(C({ venus: 201 }), 'venus').six.includes('hungry'));
+  check('doings: every planet moves on by one with the next ghati, and twelve bring it round', SX.states(C({}, 0, { ghati: 2 })).every((x, i) => x.doing === SX.states(C({}))[i].doing % 12 + 1) && eq(SX.states(C({}, 0, { ghati: 13 })).map(x => x.doing), SX.states(C({})).map(x => x.doing)));
+  check('doings: twelve words for each of the nine, four of them missing in the copy read', [...Array(9)].every((_, i) => { const g = SX.states(C({}))[i].g; return SX.doText(g, 12) && SX.doText(g, 13) === undefined; }) && SX.states(C({})).flatMap(x => [...Array(12)].map((_, i) => SX.doText(x.g, i + 1))).filter(x => x === '').length === 4);
+  const whole = c => SX.curses(c).filter(x => x.met === x.q.length).map(x => x.who + ' ' + x.v);
+  check('curses: 64 rules, each with a name and a way it is undone', SX.curses(C({})).length === 64 && SX.curses(C({})).every(x => SX.CURSE[x.who].length === 2 && x.q.length));
+  // Aries rising: Rahu in the 5th, Leo, with Mars looking at him from Aquarius (his 7th)
+  check('curses: 83.9 is whole with Rahu in the 5th under the eye of Mars, and one short without it', whole(C({ node_true: 130, snode_true: 310, mars: 315 })).includes('serpent 9') && !whole(C({ node_true: 130, snode_true: 310, mars: 345 })).includes('serpent 9'));
+  check('curses: the last clause of 83.16 needs only Jupiter with Rahu', whole(C({ jupiter: 80 })).includes('serpent 16, its last clause') && !whole(C({})).includes('serpent 16, its last clause')); }
+{ const f = t => (118 + t / 6e4 / 10) % 360, at = m => SX.junction(f, m * 6e4, 120, 48); // a tenth of a degree a minute: 120° at minute 20
+  check('junctions: minutes before and after, over 0° too, and none far away', near(at(8).min, -12, 1e-3) && near(at(30).min, 10, 1e-3) && at(20).at === 120 && at(200) === null && near(SX.junction(t => (359 + t / 6e5) % 360, 15 * 6e4, 120, 48).min, 5, 1e-3)); }
+check('birds: five bright and five dark groups of stars', eq([0, 4, 5, 10, 11, 15, 16, 20, 21, 26].map(s => SX.birdOf(s, false)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]) && eq([0, 26].map(s => SX.birdOf(s, true)), [4, 0]));
+check('birds: each does all five things in every day and night, and no two the same at once', [0, 1, 2, 3, 4, 5, 6].every(wd => [false, true].every(w => [false, true].every(n => { const D = [0, 1, 2, 3, 4].map(b => SX.birdDay(b, wd, w, n)); return D.every(d => new Set(d).size === 5) && [0, 1, 2, 3, 4].every(i => new Set(D.map(d => d[i])).size === 5); }))));
+check('the past-life chapters run from 4 to 111, and Punarvasu 3 is the 30th', SX.karmaChapter(0, 1) === 4 && SX.karmaChapter(26, 4) === 111 && SX.karmaChapter(6, 3) === 30);
 process.exit(failed ? 1 : 0);

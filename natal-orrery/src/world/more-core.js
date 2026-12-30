@@ -64,5 +64,13 @@ const XC = (() => {
     const i = M.findIndex((m, k) => jdn >= m && jdn < M[k + 1]), n = i - (leap >= 0 && i >= leap ? 1 : 0);
     return { year: n >= 2 ? Y + 1 : Y, month: m12(n + 10) + 1, leap: i === leap, day: jdn - M[i] + 1 };
   }
-  return { lunarDate, twelfth, monoLord, balbillus, BALB, TRIP, tripLords, bhrigu, KAK, badhaka, pushkara, TEST, GOE, rankOf, goetic, lightParts, scrollMoon, MAND, MAND_PL, mandaean, ZIQ, ZW14, ZWH_T, ziwei, G7, CHALD, sep, norm, m12 };
+  // ----- Mahabote (Burma): the year by the mean Burmese solar year, the weekday from Saturday = 0 -----
+  const MB_HOUSE = [['Binga', 'what does not last, the wanderer'], ['Atun', 'fame, the one who rises'], ['Yaza', 'the kingly place'], ['Adipati', 'the leader'], ['Marana', 'extremes, passage, death'], ['Thike', 'wealth, treasure'], ['Puti', 'sickness, decay']];
+  const MB_DAY = [['Saturday', 'saturn', 'naga', 'south-west'], ['Sunday', 'sun', 'garuda', 'north-east'], ['Monday', 'moon', 'tiger', 'east'], ['Tuesday', 'mars', 'lion', 'south-east'], ['Wednesday', 'mercury', 'elephant with tusks', 'south'], ['Thursday', 'jupiter', 'rat', 'west'], ['Friday', 'venus', 'guinea pig', 'north']];
+  const mahabote = jdn => { const year = Math.floor((jdn - 0.5 - 1954168.050623) / (1577917828 / 4320000)), day = (jdn + 2) % 7, at = d => (((year - d) % 7) + 7) % 7; return { year, day, house: at(day), board: MB_HOUSE.map((_, i) => at(i)) }; }; // board: the day that holds each house
+  // ----- Nine Star Ki: s is the Sun's tropical longitude, y and m the civil year and month -----
+  const KI = ['1 White Water', '2 Black Earth', '3 Jade Tree', '4 Green Tree', '5 Yellow Earth', '6 White Metal', '7 Red Metal', '8 White Earth', '9 Purple Fire'], KI_PAL = ['the north, Water', 'the south-west, Earth', 'the east, Thunder', 'the south-east, Wind', 'the centre', 'the north-west, Heaven', 'the west, Lake', 'the north-east, Mountain', 'the south, Fire'];
+  const ki9 = x => (((x - 1) % 9) + 9) % 9 + 1, kiPal = (star, year) => ki9(star - year + 5);
+  function nineStar(y, m, s) { if (m <= 2 && s > 180 && s < 315) y--; const year = ki9(11 - y % 9), month = ki9([5, 8, 2][year % 3] - Math.floor(norm(s - 315) / 30)); return { y, year, month, third: ki9(5 + year - month) }; }
+  return { MB_HOUSE, MB_DAY, mahabote, KI, KI_PAL, ki9, kiPal, nineStar, lunarDate, twelfth, monoLord, balbillus, BALB, TRIP, tripLords, bhrigu, KAK, badhaka, pushkara, TEST, GOE, rankOf, goetic, lightParts, scrollMoon, MAND, MAND_PL, mandaean, ZIQ, ZW14, ZWH_T, ziwei, G7, CHALD, sep, norm, m12 };
 })();
