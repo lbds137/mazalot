@@ -40,7 +40,7 @@ mjSet('karma', 'Past-life chapter', () => {
   h += `<div class="kv"><div><b>The Moon at birth</b><span>${esc(k.name)}, ${ord(k.pada)} quarter</span></div><div><b>Its story</b><span><strong>chapter ${n}</strong></span></div></div>`;
   h += '<p>Everyone born with the Moon in this quarter shares the chapter, about one person in 108. The page does not retell it. The book is harsh: it blames illness, miscarriage and the death of children on past deeds, it speaks of caste, and it names a price for each deed, such as wells dug, mantras said and cattle given away.</p>';
   h += v5Need('<b>A belief about past lives, not a finding.</b> No illness and no loss is anyone’s doing because this book says so.');
-  h += GUESS_S('karma', 'The stories run in the order of the stars, four to a star, from chapter 4 to chapter 111. Chapter 30 calls itself the third quarter of Punarvasu, which fixes the count. ¶The reader¶The book takes its reader to be a man, and tells of his wife beside him.');
+  h += GUESS_S('karma', 'The stories run in the order of the stars, four to a star. Ashwini has chapters 3 to 6, chapter 7 is about women and goes by deed, and Bharani to Revati have 8 to 111. Chapter 30 calls itself the third quarter of Punarvasu, which fixes the count. ¶The reader¶The book takes its reader to be a man, and tells of his wife beside him.');
   return box(name, h);
 });
 mjSet('pakshi', 'The five birds', () => {

@@ -129,7 +129,7 @@ const SX = (() => {
   const FIRST = [['EWRSD DEWRS EWRSD DEWRS SDEWR RSDEW WRSDE', 'DRESW WDRES DRESW WDRES SWDRE ESWDR RESWD'], ['WDRES SWDRE WDRES DRESW RESWD ESWDR SWDRE', 'ERDWS DWSER ERDWS SERDW WSERD RDWSE DWSER']];
   const birdOf = (star, waning) => { const i = [5, 11, 16, 21, 27].findIndex(x => star < x); return waning ? 4 - i : i; }; // star from 0
   const birdDay = (b, wd, waning, night) => { const q = SEQ[+waning][+night], s = q.indexOf(FIRST[+waning][+night].split(' ')[wd][b]); return [0, 1, 2, 3, 4].map(i => q[(s + i) % 5]); };
-  // ----- the chapter of the Karma Vipaka Samhita for a quarter (1 to 4) of a star (from 0): four to a star, in order, from chapter 4 -----
-  const karmaChapter = (star, pada) => 4 * (star + 1) + pada - 1;
+  // ----- the chapter of the Karma Vipaka Samhita for a quarter (1 to 4) of a star (from 0): four to a star, in order. Ashwini has 3 to 6, 7 is the chapter on women, and the rest run from 8 -----
+  const karmaChapter = (star, pada) => star ? 4 * (star + 1) + pada - 1 : pada + 2;
   return { AGE, DOING, doing, states, doText, CURSE, curses, junction, BIRD, ACT, birdOf, birdDay, karmaChapter };
 })();
