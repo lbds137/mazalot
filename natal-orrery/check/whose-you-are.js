@@ -13,7 +13,7 @@ const ctx = {
   store: { get: (_, d) => d, set() {} },
   SIGNS: E.SIGNS,
   nm: id => id, esc: s => String(s), box: () => '', table: () => '', tr: () => '', tag: () => '',
-  lensOf: () => '', frameText: s => s, METHOD_SRC: {}, tu: () => false,
+  lensOf: () => '', frameText: s => s, METHOD_SRC: {}, tu: () => false, vargaOpen: () => false,
   sunIsUp: (sr, date, lat, lng) => sr.rise && sr.set ? date >= sr.rise && date < sr.set : E.eclToHor(E.bodyEcl('Sun', date).lon, 0, date, lat, lng).alt > 0,
   computeThreads() {}, render() {},
   S: { date: new Date('2026-12-25T12:00:00Z'), yLilith: true, coLords: 'jaimini' },

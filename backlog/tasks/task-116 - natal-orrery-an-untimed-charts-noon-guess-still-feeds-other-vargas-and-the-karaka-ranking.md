@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T03:01:55Z'
+updated_date: '2026-12-30T03:28:40Z'
 labels: []
 dependencies: []
 priority: medium
@@ -17,3 +18,9 @@ ordinal: 116000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Left out of TASK-115, which covered the Moon in divisional signs on the panels it named. (1) The atmakaraka and chara karakas rank the Moon by its noon degree, page-wide and in synastry AK/DK. (2) Other bodies' fine vargas (the Sun in D60) can change during the birth day. (3) A pair composite Moon within a day of opposition can take the other midpoint. (4) panels/time-lords.js dashaNowHTML and dashaLordCard have no caller in src: delete or wire. Checked and gated by birth time: dashas, ayurdaya, shadbala, release markers, the written readings, more-jyotish.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Lows from the review of #257: (1) Inspector composite and synastry Moon cards still name one star where Positions names both. (2) The own-chart label says about ±6° while the joint-chart spread uses an unnamed 6.6. (3) Move the composite star-band expression into a helper beside starsNow. (4) Sudarsana with one ring keeps the 'every ring' lead and colour legend. (5) Co-occupancy drops the Moon from D1 too, while its note speaks of divisional signs. (6) No assertion for the open ishta seat, the Neecha-bhanga navamsha text, the Davison spread, the Sudarsana lord unknowns; pin the exact composite ± figure.
+<!-- SECTION:NOTES:END -->
