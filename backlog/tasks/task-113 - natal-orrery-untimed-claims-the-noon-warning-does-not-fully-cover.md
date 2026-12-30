@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T14:46:25Z'
+updated_date: '2026-12-30T14:47:01Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -64,4 +64,6 @@ Measured 2026-12-30 on a made-up untimed date, birth hour 00:00 against 23:59: t
 Correction to the 1.21.8 note: the noonNotes fallback test is NOT ruled out, it stays open. Also STILL OPEN: an untimed Mercury portrait's sky Mercury (2°39′ spread) and Venus (changed sign) still fill within-1° cells, user-visible; the other Pro subs not rendered untimed; the #262 fromCell low. Obsolete: the untimed draconic row star test (the dead shift is gone).
 
 1.21.8 shipped (#267, tagged, live equals main 2026-12-30). Its review lows are on TASK-55.
+
+Lila ruled 2026-12-30: the untimed portrait keeps its sky Mercury and Venus within-1° cells. No change.
 <!-- SECTION:NOTES:END -->
