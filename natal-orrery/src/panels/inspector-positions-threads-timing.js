@@ -238,10 +238,13 @@ function positions(L) {
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);
-    // the natal Moon of an untimed chart may stand in either of two stars
-    const either = tu() && p.id === 'moon' && ['tropical', 'sidereal', 'draconic'].includes(L.name) ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : [nk], or = f => either.map(f).join(' or ');
+    // an untimed Moon may stand in either of two stars: the chart's own, a synastry partner's, or a joint midpoint moved by its untimed people's share of the day
+    const noon = p.id === 'moon' && noonMoon(L), own = ['tropical', 'sidereal', 'draconic'].includes(L.name);
+    const wide = noon && isComposite(L) ? 6.6 * ((tu() ? 1 : 0) + L.joint.filter(b => b.tu).length) / (L.joint.length + 1) : 0;
+    const either = !noon ? [nk] : own ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : L.name === 'synastry' ? starsNow(0, L.partner.date, L.partner.rec.tz) : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
+    const or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
-    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (p.id === 'moon' && noonMoon(L) && !isComposite(L) ? ' (about ±6°)' : ''), house, `${or(x => x.name)} ${p.id === 'moon' && noonMoon(L) ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
+    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (noon ? ` (about ±${isComposite(L) ? Math.max(1, Math.round(wide)) : 6}°)` : ''), house, `${or(x => x.name)} ${noon ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));

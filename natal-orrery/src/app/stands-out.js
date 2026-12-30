@@ -14,7 +14,9 @@ const noonVals = (f, date = BIRTH.date, tz = PLACES.birth.tz) => { const [a, b] 
 const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
 const starAt = d => E.nak(lonAt('Moon', d, true)).name;
 // one entry a star, at its middle; `shift` moves the Moon's path first (the draconic Moon is hers less the node)
-const starsNow = (shift = 0) => noonVals(d => E.nak(E.norm(lonAt('Moon', d, true) + shift)).i).map(i => E.nak((i + 0.5) * 40 / 3));
+const starsNow = (shift = 0, date, tz) => noonVals(d => E.nak(E.norm(lonAt('Moon', d, true) + shift)).i, date, tz).map(i => E.nak((i + 0.5) * 40 / 3));
+// Without a birth time the Moon's sign in any division is unknown: a navamsha is 3°20′ of the 13° it covers that day
+const vargaOpen = (id, n) => id === 'moon' && n > 1 && tu();
 const tithiAt = d => E.moonPhase(d).tithi;
 // The warning over every panel of a chart without a birth time: what the noon guess may have wrong on that day. A planet that goes back and returns within the day is not caught.
 function noonNote(who, date, tz) {

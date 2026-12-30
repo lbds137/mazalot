@@ -68,7 +68,7 @@ function coLordPickLilith(sg) {
   if (!pair) return null;
   const d9 = id => E.varga(NAT[id].sid, 9).sign, LIL = ['lilith_mean', 'lilith_interp', 'lilith_true'].filter(id => NAT[id]);
   // the Black Moon is one point with three estimates: she counts once if any version shares the sign
-  const comp = id => JY_PL.filter(o => o !== id && NAT[o] && d9(o) === d9(id)).length + (LIL.some(l => d9(l) === d9(id)) ? 1 : 0), [a, b] = pair, ca = comp(a), cb = comp(b);
+  const comp = id => JY_PL.filter(o => o !== id && NAT[o] && !vargaOpen(o, 9) && d9(o) === d9(id)).length + (LIL.some(l => d9(l) === d9(id)) ? 1 : 0), [a, b] = pair, ca = comp(a), cb = comp(b);
   const dg = id => id.includes('node') ? 30 - NAT[id].sid % 30 : NAT[id].sid % 30;
   let w, tie = false;
   if (ca !== cb) w = ca > cb ? a : b; else { tie = true; w = dg(a) >= dg(b) ? a : b; }
@@ -105,7 +105,8 @@ function extendedReading(seat) {
 }
 const SEAT_EXTRA_NAME = { chiron: 'Chiron', ast_lilith: 'asteroid Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)', lilith_mean: 'mean Black Moon', lilith_interp: 'interpolated Black Moon', lilith_true: 'true Black Moon', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 function ishtaPane() {
-  const { ak, kk, seat, occ } = ishtaSeat();
+  const { ak, kk, seat, occ, open } = ishtaSeat();
+  if (open) return needTimeBox('Ishta-devata seat', 'the soul planet at noon is the Moon, whose navamsha changes during the day');
   const CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
   const extras = (S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []).filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === seat);
   const vid = id => lensDeity('graha', id) || '—', ln = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : nm(id);
@@ -116,7 +117,8 @@ function ishtaPane() {
   if (!occ.length && CL.other) tail += `<p class="small">${esc(SIGNS[seat])} has two lords: ${esc(ln(lord))} is taken over ${esc(ln(CL.other))}, ${esc(CL.why)}. ${esc(ln(CL.other))} would give ${esc(vid(CL.other))}.</p>`;
   if (!occ.length && S.yLilith) { const LL = coLordPickLilith(seat); if (LL) { votes.push(LL.lord); tail += `<p class="seatextra"><strong>With Lilith counted:</strong> ${esc(ln(LL.lord))} (${esc(vid(LL.lord))}): ${LL.cw} against ${LL.co} in the navamsha${LL.tie ? `, ${esc(ln(LL.lord))} further through its sign (${dms(LL.dw)} against ${dms(LL.dl)})` : ''}.</p>`; } }
   const lineGrahas = GRAHA.concat(S.yNodes ? ['node_true', 'snode_true'] : []), withV = id => `${esc(ln(id))} (${esc(vid(id))})`;
-  const asp = lineGrahas.filter(id => rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)); votes.push(...asp);
+  const asp = lineGrahas.filter(id => !vargaOpen(id, 9) && rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)); votes.push(...asp);
+  if (tu()) tail += '<p class="note">The Moon is not counted by its navamsha here: without a birth time that sign is unknown.</p>';
   tail += `<p class="seatextra"><strong>Aspecting the seat:</strong> ${asp.length ? asp.map(withV).join(', ') : 'no graha aspects it in the navamsha'}.</p>`;
   if (!tu()) {
     const h5 = (signOfSid(NAT.asc.sid) + 4) % 12, in5 = lineGrahas.filter(id => signOfSid(NAT[id].sid) === h5), l5 = in5.length ? in5 : [coLordPick(h5).lord]; votes.push(...l5);

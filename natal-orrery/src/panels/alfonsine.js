@@ -127,7 +127,7 @@ function synastryPane(L) {
   // D9 & D20 Resonance
   const d9Locks = [], d20Locks = [];
   ['asc', 'sun', 'moon', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'lilith_mean'].forEach(id => {
-    if (!NAT[id] || !PB.nat[id] || ((tu() || PB.tu) && id === 'asc')) return;
+    if (!NAT[id] || !PB.nat[id] || ((tu() || PB.tu) && (id === 'asc' || id === 'moon'))) return;
     const v9a = E.varga(NAT[id].sid, 9), v9b = E.varga(PB.nat[id].sid, 9);
     if (v9a.sign === v9b.sign) d9Locks.push(`${nm(id)} shares D9 ${SIGNS[v9a.sign]}`);
     const v20a = E.varga(NAT[id].sid, 20), v20b = E.varga(PB.nat[id].sid, 20);
@@ -169,6 +169,7 @@ function synastryPane(L) {
     akDk2 ? `<strong>DK–AK lock:</strong> ${Aname} DK ${nm(dkA)} ${akDk2.glyph} ${akDk2.type.toLowerCase()} ${Bname} AK ${nm(akB)} (${orbSec(akDk2.orb)}).` : '',
     d9Locks.length ? `<strong>Navamsha (D9) locks:</strong> ${d9Locks.join('; ')}.` : '',
     d20Locks.length ? `<strong>Vimshamsha (D20) shared goddesses:</strong> ${d20Locks.join('; ')}.` : '',
+    tu() || PB.tu ? 'The Moon is left out of the D9 and D20 comparison: with a birth time missing, its divisional signs are unknown.' : '',
     sharedStars.length ? `<strong>Shared Alfonsine stars:</strong> ${sharedStars.join('; ')}.` : ''
   ]));
   if (wants('synastry', 'Black Moon') && abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));

@@ -1,6 +1,6 @@
 // ---------- v6.7 varga co-occupancy: in which vargas two points share a sign ----------
 const CO_MAIN = ['asc', 'sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'node_true', 'snode_true'], CO_EXTRA = ['lilith_mean', 'uranus', 'neptune', 'pluto'];
-const coIds = () => CO_MAIN.concat(CO_EXTRA).filter(id => NAT[id] && !(tu() && id === 'asc'));
+const coIds = () => CO_MAIN.concat(CO_EXTRA).filter(id => NAT[id] && !(tu() && (id === 'asc' || id === 'moon')));
 const coVargas = () => [1].concat(Object.values(LAYERS).filter(v => v.n && v.from !== 'own').map(v => v.n)).filter(n => !(tu() && n >= 10));
 const coName = n => n === 1 ? 'Rasi' : ((Object.values(LAYERS).find(v => v.n === n) || {}).desc || '').split(':')[0];
 const coSign = (id, n) => E.varga(NAT[id].sid, n).sign;
@@ -13,6 +13,7 @@ function coocPane() {
   const vs = coVargas(), sh = new Set(coShared(a, b));
   let h = `<div class="controls" style="gap:8px">${sel('coA', a)} <span class="muted">and</span> ${sel('coB', b)}</div>`;
   h += `<p class="lead"><b>${esc(nm(a))}</b> and <b>${esc(nm(b))}</b> share a sign in <b>${sh.size} of ${vs.length}</b> vargas${sh.size ? `: ${[...sh].map(n => 'D' + n).join(', ')}` : ''}.</p>`;
+  if (tu()) h += '<p class="note">The Moon is left out: without a birth time its divisional signs are unknown.</p>';
   h += table(['Varga', '', esc(nm(a)), esc(nm(b)), 'Shared'], vs.map(n => tr([`D${n}`, esc(coName(n)), SIGNS[coSign(a, n)], SIGNS[coSign(b, n)], sh.has(n) ? '<b>✓ same sign</b>' : ''], sh.has(n) ? 'class="cur"' : '')));
   const gi = ids.filter(id => CO_MAIN.includes(id)), mx = vs.length;
   h += `<h4 style="margin-top:16px">All pairs</h4><p class="tiny muted">Number of vargas in which each pair shares a sign. Click a cell to compare that pair.</p><div class="tw"><table class="cogrid"><thead><tr><th></th>${gi.map(id => `<th title="${esc(nm(id))}">${glyphHTML(id)}</th>`).join('')}</tr></thead><tbody>${gi.map(r => `<tr><th title="${esc(nm(r))}">${glyphHTML(r)}</th>${gi.map(c => { if (r === c) return '<td></td>'; const n = coShared(r, c).length, on = (r === a && c === b) || (r === b && c === a); return `<td><button type="button" class="cocell${on ? ' on' : ''}" data-copair="${r},${c}" style="background:color-mix(in srgb, var(--gold) ${Math.round(n / mx * 60)}%, transparent)" aria-label="${esc(nm(r))} and ${esc(nm(c))}: ${n}">${n}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;

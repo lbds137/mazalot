@@ -64,13 +64,14 @@ const HCLASS_TXT = { kendra: 'angle (kendra)', trikona: 'trine (trikona)', dusth
 function sudarsanaData(n = 1, pts = 'grahas') {
   const refs = [], vs = sid => E.varga(sid, n).sign;
   if (!tu()) refs.push(['lagna', 'Lagna', vs(NAT.asc.sid)]);
-  refs.push(['moon', 'Moon', vs(NAT.moon.sid)], ['sun', 'Sun', vs(NAT.sun.sid)]);
+  if (!vargaOpen('moon', n)) refs.push(['moon', 'Moon', vs(NAT.moon.sid)]);
+  refs.push(['sun', 'Sun', vs(NAT.sun.sid)]);
   const U = pts === 'upagrahas' ? upagrahas().o : null, LG = pts === 'lagnas' && !tu() ? specialLagnas().filter(x => x.lon != null).map(x => [x.n.replace(' lagna', '').slice(0, 2), x.n, x.lon]) : null;
   const src = U ? Object.keys(U).map(k => [UPA_SHORT[k], UPA_NAME[k], U[k], k]) : LG ? LG.map(x => [...x, x[1]]) : JY_PL.map(id => [JY_SHORT[id], nm(id), NAT[id].sid, id]);
-  const rows = src.map(([sh, name, sid, id]) => {
+  const rows = src.filter(x => !vargaOpen(x[3], n)).map(([sh, name, sid, id]) => {
     const s = vs(sid), hs = refs.map(r => (s - r[2] + 12) % 12 + 1), cls = hs.map(HCLASS);
     const good = hs.every(h => ['kendra', 'trikona'].includes(HCLASS(h))), hard = cls.every(c => c === 'dusthana'), same = cls.every(c => c === cls[0]);
-    return { id, sh, name, s, hs, cls, agree: good ? 'good' : hard ? 'hard' : same ? 'same' : '' };
+    return { id, sh, name, s, hs, cls, agree: refs.length < 2 ? '' : good ? 'good' : hard ? 'hard' : same ? 'same' : '' }; // one ring has nothing to agree with
   });
   return { refs, rows, n };
 }
@@ -78,8 +79,8 @@ const SUD_YEAR = 365.256364 * 864e5; // a sidereal solar year
 function sudarsanaDasha(D, age) { // twelve years, one house each, and the twelve parts of the running year
   const Y = SUD_YEAR, at = k => new Date(BIRTH.date.getTime() + k * Y), y0 = age - age % 12, now = S.date, yh = age % 12, lord = V5.sudFrom === 'lord';
   const rows = [...Array(12)].map((_, i) => tr([`${y0 + i}`, fromCell(at(y0 + i), 'sud'), ORD(i + 1), ...D.refs.map(r => SIGNS[(r[2] + i) % 12])], i === yh ? NOW_ROW : ''));
-  const t0 = at(age).getTime(), st = D.refs.map(r => { const s = (r[2] + yh) % 12; return lord ? E.varga(NAT[RULER[s]].sid, D.n).sign : s; });
-  const sub = [...Array(12)].map((_, i) => { const a = t0 + i * Y / 12, b = a + Y / 12; return tr([fromCell(a, 'sudp'), fdate(new Date(b)), ...st.map(s => SIGNS[(s + i) % 12])], now >= a && now < b ? NOW_ROW : ''); });
+  const t0 = at(age).getTime(), st = D.refs.map(r => { const s = (r[2] + yh) % 12; return !lord ? s : vargaOpen(RULER[s], D.n) ? null : E.varga(NAT[RULER[s]].sid, D.n).sign; });
+  const sub = [...Array(12)].map((_, i) => { const a = t0 + i * Y / 12, b = a + Y / 12; return tr([fromCell(a, 'sudp'), fdate(new Date(b)), ...st.map(s => s == null ? 'unknown' : SIGNS[(s + i) % 12])], now >= a && now < b ? NOW_ROW : ''); });
   return `<h4>The twelve years around this one</h4>` + table(['Age', 'From', 'House', ...D.refs.map(r => 'From the ' + r[1])], rows) + `<h4>The twelve parts of this year</h4>` + v5Chips('sudFrom', [['sign', 'The year\'s sign'], ['lord', 'The sign its lord is in']], 'Start from') + table(['From', 'To', ...D.refs.map(r => r[1] + ' ring')], sub) + '<p class="tiny">Years are counted in sidereal solar years from birth; each part is a twelfth of one. Starting from the year\'s sign is the plainer count. Starting from its lord is offered because some software does so.</p>';
 }
 document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'sudv') { V5.sudV = +ev.target.value; v5Save(); REFOCUS = KEEP = '#sudv'; render(); } });
@@ -110,7 +111,7 @@ function sudarsanaPane() {
   const pts = tu() ? 'grahas' : V5.sudPts, coarse = S.redact && pts !== 'grahas', vs = coarse ? [1] : coVargas(), vn = vs.includes(V5.sudV) ? V5.sudV : 1, D = sudarsanaData(vn, pts), age = Math.max(0, Math.floor((S.date - BIRTH.date) / SUD_YEAR)), yh = (age % 12) + 1;
   const agreeRows = D.rows.filter(r => r.agree);
   const line = r => `<strong>${esc(r.name)}</strong>: ${r.hs.map((h, i) => `${ORD(h)} from the ${D.refs[i][1]}`).join(', ')}`;
-  let h = `<p class="lead">Three charts on one wheel: the houses counted from the ${D.refs.map(r => r[1]).join(', the ').replace(/, the ([^,]*)$/, ' and the $1')}. A planet that lands in the same kind of house in every ring speaks with one voice.</p>`;
+  let h = `<p class="lead">${['One chart', 'Two charts', 'Three charts'][D.refs.length - 1]} on one wheel: the houses counted from the ${D.refs.map(r => r[1]).join(', the ').replace(/, the ([^,]*)$/, ' and the $1')}. A planet that lands in the same kind of house in every ring speaks with one voice.</p>`;
   h += `<div class="controls"><label class="small">Divisional chart <select id="sudv">${vs.map(n => `<option value="${n}" ${n === vn ? 'selected' : ''}>D${n}</option>`).join('')}</select></label></div>` + (tu() ? '' : v5Chips('sudPts', [['grahas', 'Grahas'], ['upagrahas', 'Upagrahas'], ['lagnas', 'Special lagnas']], 'Show'));
   if (coarse) h += '<p class="tiny">In public mode these points are shown in D1 only: a finer chart gives the degree of a point counted from sunrise, and so the time of sunrise.</p>';
   h += sudarsanaSVG(D, yh);
@@ -119,7 +120,7 @@ function sudarsanaPane() {
   h += `<h4>Every planet</h4>` + table(['Planet', ...D.refs.map(r => 'From ' + r[1])], D.rows.map(r => tr([`<span class="${r.agree ? 'ag-' + r.agree + '-t' : ''}">${esc(r.name)}</span>`, ...r.hs.map((x, i) => `${x} <span class="tiny">${r.cls[i]}</span>`)])));
   h += `<h4>Sudarsana year (one house a year)</h4><p>Age ${age} on ${fdate(S.date)}: the <strong>${ORD(yh)}</strong> house is lit in every ring: ${D.refs.map(r => `${SIGNS[(r[2] + yh - 1) % 12]} from the ${r[1]}`).join(', ')}.</p>`;
   h += sudarsanaDasha(D, age);
-  if (tu()) h += '<p class="note">The lagna ring is hidden because the birth time is unknown.</p>';
+  if (tu()) h += `<p class="note">The lagna ring is hidden because the birth time is unknown.${vargaOpen('moon', vn) ? ' The Moon and its ring are left out of this divisional chart for the same reason.' : ''}</p>`;
   h += GUESS_S('sud', '"Agree" means the planet sits in the same kind of house (angle, trine, hard house, growing house, the 2nd) counted from each ring. Gold is a stronger agreement: angles or trines in every ring, even if mixed. Signs are sidereal (Lahiri), whole sign.');
   return box('Sudarsana chakra', h);
 }

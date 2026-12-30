@@ -67,9 +67,9 @@ function yogaList() {
     if (exL !== disp && kq(exL)) why.push(`${nm(exL)}, lord of its exaltation sign ${SIGNS[EXALT[id]]}, is in a kendra from the ${from(exL)}`);
     if (exHere && kq(exHere)) why.push(`${nm(exHere)}, which is exalted in ${SIGNS[s]}, is in a kendra from the ${from(exHere)}`);
     if (disp !== id && (v5Sgn(disp) === s || v5Asp(disp, id))) why.push(`its dispositor ${nm(disp)} ${v5Sgn(disp) === s ? 'sits with it' : 'aspects it'}`);
-    if (E.varga(NAT[id].sid, 9).sign === EXALT[id]) why.push(`it is exalted in the navamsha`);
+    if (!vargaOpen(id, 9) && E.varga(NAT[id].sid, 9).sign === EXALT[id]) why.push(`it is exalted in the navamsha`);
     const st = why.length ? 'formed' : 'absent';
-    add('Neecha-bhanga', `Neecha-bhanga: ${nm(id)}`, st, 'A debilitated graha whose fall is cancelled: its dispositor, its exaltation lord, or the graha exalted in that sign in a kendra from the lagna or Moon; or the dispositor joins or aspects it; or it is exalted in the navamsha.', `${nm(id)} is debilitated in ${SIGNS[s]}. ${why.length ? 'Cancelled because ' + andList(why) + '.' : 'No cancelling condition holds, so the debilitation stands.'}`);
+    add('Neecha-bhanga', `Neecha-bhanga: ${nm(id)}`, st, 'A debilitated graha whose fall is cancelled: its dispositor, its exaltation lord, or the graha exalted in that sign in a kendra from the lagna or Moon; or the dispositor joins or aspects it; or it is exalted in the navamsha.', `${nm(id)} is debilitated in ${SIGNS[s]}. ${why.length ? 'Cancelled because ' + andList(why) + '.' : vargaOpen(id, 9) ? 'No other cancelling condition holds; its navamsha is unknown without a birth time.' : 'No cancelling condition holds, so the debilitation stands.'}`);
   });
   // Kemadruma
   { const side = [1, 11].map(o => (M0 + o) % 12), nb = GRAHA.filter(g => !['sun', 'moon'].includes(g) && side.includes(v5Sgn(g)));

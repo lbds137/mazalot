@@ -33,7 +33,8 @@ function atmaOf(N = NAT) { return karakaRank(+V5.karakas, N)[0]; } // the soul p
 // soul planet, its navamsha sign (karakamsha), the 12th sign from it (ishta seat) and the grahas occupying that seat in D9
 function ishtaSeat(N = NAT) {
   const ak = atmaOf(N), kk = E.varga(N[ak].sid, 9).sign, seat = (kk + 11) % 12;
-  return { ak, kk, seat, occ: JY_PL.filter(id => N[id] && E.varga(N[id].sid, 9).sign === seat) };
+  // open: the soul planet is a noon Moon, so the karakamsha and the seat are unknown
+  return { ak, kk, seat, open: N === NAT && vargaOpen(ak, 9), occ: JY_PL.filter(id => N[id] && !(N === NAT && vargaOpen(id, 9)) && E.varga(N[id].sid, 9).sign === seat) };
 }
 function charaKarakas(n) {
   const deg = karakaDeg, ids = karakaRank(n);

@@ -1375,6 +1375,21 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
     const got = await read();
     await set({ tab: 'positions', layer: 'draconic' }); const draconic = await moonRow.textContent();
     await set({ layer: got.d9 }); const division = await moonRow.textContent();
+    // the panels that compare or count divisional signs
+    const jy = await page.evaluate(() => {
+      const T = window.T, page = h => new DOMParser().parseFromString(h, 'text/html');
+      T.S.layer = 'tropical'; T.V5.coA = 'sun'; T.V5.coB = 'moon'; T.V5.vpA = 9; T.V5.vpB = 1;
+      const pair = page(T.JY_EXTRA.vpair()), moon = [...pair.querySelectorAll('tr')].find(r => r.cells[0].textContent.trim().startsWith('Moon'));
+      return { cooc: [...page(T.JY_EXTRA.cooc()).querySelectorAll('select option')].map(o => o.value), vpair: [...moon.cells].map(c => c.textContent.trim()), tally: page(T.JY_EXTRA.tally()).body.textContent };
+    });
+    await set({ tab: 'jyotish', jsub: 'sudarsana' }); await page.locator('#sudv').selectOption('9');
+    const rings = (await pane.locator('svg.jysvg').first().getAttribute('aria-label'));
+    await page.locator('#sudv').selectOption('1');
+    if (time) {
+      expect(jy.cooc).toContain('moon'); expect(jy.vpair[1]).not.toBe('unknown'); expect(jy.tally).not.toContain('the Moon is not counted'); expect(rings).toContain('Moon');
+    } else {
+      expect.soft(jy.cooc).not.toContain('moon'); expect.soft(jy.vpair[1]).toBe('unknown'); expect.soft(jy.vpair[2]).not.toBe('unknown'); expect.soft(jy.tally).toContain('the Moon is not counted'); expect.soft(rings).not.toContain('Moon');
+    }
     await tab('pro'); await page.locator('[data-pro="sub:returns"]').click();
     if (time) {
       for (const t of [got.prog, got.arc, draconic]) expect(t).not.toContain('pada unknown');
@@ -1396,6 +1411,9 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
   expect.soft(card).toContain('(pada unknown)');
   await set({ tab: 'positions' }); await expect.soft(moonRow).toContainText('(pada unknown)'); await expect.soft(moonRow).not.toContainText('±6°');
   await set({ layer: 'synastry' }); await expect.soft(moonRow).toContainText('(pada unknown)');
+  // the untimed partner's Moon changed star that day, so both are named; the composite's midpoint says how far out it may be
+  await expect.soft(moonRow).toContainText('Revati or Ashwini'); await set({ layer: 'composite' }); await expect.soft(moonRow).toContainText(/about ±\d°/);
+  await set({ tab: 'synastry' }); await expect.soft(pane).toContainText('The Moon is left out of the D9 and D20 comparison'); await set({ tab: 'positions' });
   // Kuta names the same two stars and signs as the warning over it
   await set({ tab: 'synastry' }); await expect.soft(pane).toContainText(/Revati[^.]* or Ashwini[^.]*, Pisces or Aries/); await set({ tab: 'positions' });
   expect.soft(await page.evaluate(() => window.T.inspectSel({ kind: 'point', id: 'moon', key: 'b:moon' }, window.T.layer()))).toContain('(pada unknown)');
