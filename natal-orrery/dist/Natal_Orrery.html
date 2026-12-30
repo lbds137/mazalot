@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-PGRtqWTMkfPMq4B185nN2jKyOsVR0Tu4xChAlwJhfNc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-nVGbICmjsSsBKzkVtlYP2N5aVB/EnwXfjatBi5xkP8k='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.21.7</title>
+<title>Mazalot Orrery · v1.21.8</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -1981,6 +1981,7 @@ const NO_NOTES_TXT = '<p class="empty">No notes for this chart.</p>';
 const NO_NOTES = { toString: () => (S.redact ? '' : NO_NOTES_TXT) };
 const orbSec = o => { const t = Math.round(o * 3600), p = n => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}°${p(Math.floor(t % 3600 / 60))}′${p(t % 60)}″`; };
 const tu = () => !!(CUR && CUR.time == null); // birth time unknown: 12:00 local is used and time-sensitive parts are hidden
+const moonOut = id => tu() && id === 'moon';
 const TU_OFF = k => tu() && (k === 'return' || k === 'lunar' || (LAYERS[k] && LAYERS[k].n >= 10)); // layers that need an exact birth time
 const zoneOf = rec => placeZone(rec.tz, rec.lng);
 function utcOf(rec, read = parts) { const [y, mo, d] = rec.date.split('-').map(Number), [h, mi, sc = 0] = (rec.time || '12:00').split(':').map(Number); return zonedToUtc(y, mo, d, h, mi, read === intlParts ? rec.tz : zoneOf(rec), sc, read); }
@@ -2702,7 +2703,7 @@ function deepSkyNatal(ch, put) {
 }
 function galContacts(galId) {
   const g = NAT[galId]; if (!g) return [];
-  const ids = BASE.concat(EXTRA, S.lots && !tu() ? LOTS_IDS : []).filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && !(tu() && id === 'moon'));
+  const ids = BASE.concat(EXTRA, S.lots && !tu() ? LOTS_IDS : []).filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && !moonOut(id));
   return ids.map(id => [id, E.sep(NAT[id].trop, g.trop)]).filter(x => x[1] <= GAL_ORB).sort((a, b) => a[1] - b[1]);
 }
 const galShown = () => GAL_IDS.concat(S.supergal ? [SGC_ID] : []).filter(id => NAT[id]);
@@ -5053,7 +5054,7 @@ function positions(L) {
     const noon = p.id === 'moon' && noonMoon(L), own = ['tropical', 'sidereal', 'draconic'].includes(L.name);
     const joint = noon && L.name === 'composite' ? jointMoon(L, p) : null, theirs = L.name === 'synastry' && L.partner;
     const wide = noon && L.name === 'davison' ? 6.6 * ((tu() ? 1 : 0) + L.joint.filter(b => b.tu).length) / (L.joint.length + 1) : 0;
-    const either = !noon ? [nk] : own ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : theirs ? starsNow(0, L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
+    const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(0, L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
     const half = !noon ? 0 : joint || wide ? Math.max(1, Math.round(joint ? joint.half : wide)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
     const or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
@@ -6350,7 +6351,7 @@ const PRO_BASE = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'
 const proName = id => id === 'ap' ? 'Aries point' : TNP[id] ? TNP[id][0] : nm(id);
 const proGl = id => id === 'ap' ? 'AP' : TNP[id] ? TNP[id][1] : (GLYPH[id] || id);
 function proPts() {
-  const out = PRO_BASE.filter(id => NAT[id] && !(tu() && ['moon', 'asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
+  const out = PRO_BASE.filter(id => NAT[id] && !moonOut(id) && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
   if (PRO.tnp) {
     out.push({ id: 'ap', lon: 0 });
     const tn = jyMemo('tnp', '', () => { const o = {}; for (const k in TNP) o[k] = tnpLon(k, BIRTH.date); return o; });
@@ -7404,7 +7405,7 @@ function ecTargets() {
   if (!tu()) { add('asc', 'Ascendant', NAT.asc.trop, 't'); add('dsc', 'Descendant', NAT.asc.trop + 180, 't'); add('mc', 'Midheaven', NAT.mc.trop, 't'); add('ic', 'Imum Coeli', NAT.mc.trop + 180, 't'); }
   for (const id of ['lilith_mean', 'lilith_interp', 'lilith_true']) if (NAT[id]) add(id, nm(id), NAT[id].trop, 't');
   KNOT_INFO.forEach((k, j) => add('knot' + j, `Gandanta knot, ${k[0]}`, j * 120, 's'));
-  if (TM.ecPlanets) for (const id of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']) if (NAT[id] && !(tu() && id === 'moon')) add(id, nm(id), NAT[id].trop, 't');
+  if (TM.ecPlanets) for (const id of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']) if (NAT[id] && !moonOut(id)) add(id, nm(id), NAT[id].trop, 't');
   return T;
 }
 const EC_KIND = { total: 'Total', annular: 'Annular', partial: 'Partial', hybrid: 'Hybrid', penumbral: 'Penumbral' };
@@ -9452,7 +9453,7 @@ document.addEventListener('change', ev => { if (!['wxtopic', 'prtopic'].includes
 const wxLon = (id, t, sid) => lonAt(ID_NAME[id], new Date(t), sid);
 const WXT_SLOW = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], WXT_FAST = ['sun', 'mercury', 'venus', 'mars'], WXT_STEP = { moon: 0.25, sun: 2, mercury: 1, venus: 1, mars: 2, jupiter: 4, saturn: 6, uranus: 10, neptune: 10, pluto: 10 }, WXT_PROG = ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc', 'mc'];
 const WXT_KIND = { transit: 'transit', prog: 'progressed', arc: 'solar arc', sky: 'sky' }, wxtTargets = () => PRO_BASE.concat('lilith_mean').filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
-const wxContactIds = () => wxtTargets().filter(id => !(tu() && id === 'moon'));
+const wxContactIds = () => wxtTargets().filter(id => !moonOut(id));
 const WX_MOON_OUT = 'Contacts with the natal Moon are left out: without a birth time the Moon may be about 6° from its noon place.';
 const WX_MOVER_OUT = '<span class="muted">left out without a birth time</span>';
 const wxProgDate = t => new Date(BIRTH.date.getTime() + (t - BIRTH.date.getTime()) / E.YEAR); // a day for a year
@@ -9611,7 +9612,7 @@ wxAdd('wxprog', 'Tertiary & minor', () => {
   let h = `<p class="lead">Three clocks that read the sky after birth as a picture of the life to come. They differ in how much sky stands for how much life.</p>` + v5Chips('wxProg', Object.entries(WX_PROG).map(([a, b]) => [a, b[0]]), 'Clock');
   if (S.date < BIRTH.date) return box('Tertiary and minor progressions', h + v5Need('The chosen date is before the birth.'));
   h += `<p><strong>${name}:</strong> ${rule}. ${fdate(S.date, tz)} is read from the sky of <strong>${fdt(d, tz)}</strong>, ${((d - BIRTH.date) / 864e5).toFixed(1)} days after birth.</p>`;
-  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
+  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT} So are contacts from the progressed Moon.</p>`;
   h += table(['Planet', 'Progressed place', 'Within 1° of the birth chart'], ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'].map(b => { const l = lonAt(ID_NAME[b], d), v = WC.wrap(lonAt(ID_NAME[b], new Date(+d + 36e5)) - l); return tr([`<strong>${wxName(b)}</strong>${v < 0 ? ' ℞' : ''}`, `<span class="mono">${posShort(l)}</span>${tu() ? '' : `<br><span class="tiny">${ord(E.houseOf(l, NAT_CUSPS))} natal house</span>`}`, mcMoving(b, l, ids)]); }));
   h += GUESS_S('wxprog', 'The Moon\'s month is the tropical one, 27.321582 days. The tertiary count is Troinski\'s first form, a day for each return of the Moon. ¶Angles¶The angles are left out: their rate in these two clocks has no agreed rule, and in the tertiary they pass through a sign in days. The layer Progressions on the wheel is the secondary one, with angles by solar arc.');
   return box('Tertiary and minor progressions', h);
@@ -9778,7 +9779,7 @@ function bmClockPane() {
   const tz = tzOf(), p = place(), ids = wxContactIds(), l0 = NAT.lilith_mean.trop, f = t => mcLon('lilith_mean', t), t0 = S.date - 5 * WXY, J = jyMemo('bmclock', +S.date, () => WC.crossings(f, WC.track(f, t0, t0 + 20 * WXY, 60 * 864e5), [{ lon: l0, w: 'returns to' }, { lon: l0 + 180, w: 'stands opposite' }])), nx = J.find(x => x.t > +S.date);
   let h = `<p class="lead">The Black Moon goes round the zodiac in about eight years and ten months. She comes back to her birth place once in that time, and halfway through she stands across from it.</p>`;
   h += table(['When', 'What', 'The Moon then'], J.map(x => curRow(`${fdt(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, [`She ${x.T.w} her birth place`, E.moonPhase(new Date(x.t)).phase], x === nx, 'next')));
-  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
+  if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}${nx ? ' So are contacts from the Moon of the next chart below.' : ''}</p>`;
   if (nx) { const c = E.houseCusps(E.time(new Date(nx.t)), p.lat, p.lng, 'porphyry'); h += `<h4>The next one, cast for ${esc(p.name)}</h4>` + table(['Point', 'Place', 'Within 1° of the birth chart'], (tu() ? [] : [['asc', c[0]], ['mc', c[9]]]).concat(MC_SKY.map(b => [b, mcLon(b, nx.t)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, ids)]))); }
   h += GUESS_S('bmclock', `The mean Black Moon, at an even pace, and not the true one, which swings up to 30° to either side.${tu() ? ' Without a birth time a date can be off by half a day, so the angles are left out.' : ''}${tu() ? '' : ' A minute of birth time moves each of these by about a minute, which is a quarter of a degree of the Ascendant.'}`);
   return box('The Black Moon clock', h);
@@ -9814,13 +9815,14 @@ wxAdd('wxlocal', 'Local space', () => {
 const mpIds = () => mcPts().filter(id => id !== 'sun');
 const mpSun = l => { const b = +BIRTH.date, t = b + E.norm(l - NAT.sun.trop) / 360 * WXY; for (const from of [Math.max(b, t - 5 * 864e5), Math.max(b, t - 5 * 864e5) + 1]) { const r = E.A.SearchSunLongitude(l, E.A.MakeTime(new Date(from)), 12); if (r) return r.date; } return null; };
 wxAdd('wxport', 'Portrait of a point', () => {
-  const ids = mpIds(), id = ids.includes(V5.wxPort) ? V5.wxPort : tu() ? 'mercury' : 'moon', tz = tzOf(), aimed = wxContactIds(), d = mpSun(NAT[id].trop);
+  const ids = mpIds(), id = ids.includes(V5.wxPort) ? V5.wxPort : tu() ? 'mercury' : 'moon', tz = tzOf(), aimed = wxContactIds();
   let h = `<p class="lead">In the year after birth the Sun passes the place of every point of the chart. The sky at that moment is read as a chart of the point itself: how it lives, inside the person who carries it.</p>` + v5Chips('wxPort', ids.map(k => [k, proName(k)]), 'Point', id);
   if (tu() && id === 'moon') return box('Portrait of a point', h + v5Need('The portrait of the Moon needs the birth time: it is cast for the moment the Sun reaches her place, and without the time that can be a week earlier or later. Press Edit and add it to see it.'));
+  const d = mpSun(NAT[id].trop);
   if (!d) return box('Portrait of a point', h + v5Need('The moment of this portrait could not be found.'));
   const c = E.houseCusps(E.time(d), BIRTH.lat, BIRTH.lng, 'porphyry'), ang = tu() || S.redact ? [] : [['asc', c[0]], ['mc', c[9]]];
-  if (tu()) h += `<p role="note"><strong>Without a birth time</strong> this moment is only approximate. For a point close to the Sun it can be a whole year out. Contacts with the natal Moon, and from the Moon of this sky, are left out.</p>`;
-  h += `<p>The Sun reaches the place of <strong>${wxName(id)}</strong> on <strong>${S.redact || tu() ? fdate(d, tz) : fdt(d, tz)}</strong>.</p>` + table(['Point', 'Place', 'Within 1° of the birth chart'], ang.concat(MC_SKY.map(b => [b, mcLon(b, +d)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, aimed)])));
+  if (tu()) h += `<p role="note"><strong>Without a birth time</strong> this moment is only approximate. For a point close to the Sun it can be a whole year out. Contacts with the natal Moon are left out, and so are the place and contacts of the Moon of this sky.</p>`;
+  h += `<p>The Sun reaches the place of <strong>${wxName(id)}</strong> on <strong>${S.redact || tu() ? fdate(d, tz) : fdt(d, tz)}</strong>.</p>` + table(['Point', 'Place', 'Within 1° of the birth chart'], ang.concat(MC_SKY.map(b => [b, mcLon(b, +d)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, tu() && b === 'moon' ? WX_MOVER_OUT : `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, aimed)])));
   h += GUESS_S('wxport', `Known as persona charts, a method of Peter Orban and Ingrid Zinnel from the early 1990s, with no old source. They are cast for the planets, and by some for the angles; offering the Black Moon and the node is this page's own step. The chart is cast for the birthplace.${S.redact ? ' In public mode its hour and angles are not shown.' : ''} ¶How exact¶${tu() ? 'Without a birth time Mercury\'s moment can be off by a little over a day, and the others\' by less than a day. The Moon\'s could be a week out, so her portrait is not cast. A point close to the Sun is the exception: the Sun may have passed it just before the birth or just after, and then its portrait moves by a whole year. The angles are left out.' : 'A minute of birth time moves the Moon\'s moment by about a quarter of an hour, and so the angles of her portrait by about 4°. For the Ascendant and the Midheaven it is about six hours, so the angles of those two portraits say nothing unless the birth time is exact to the second. The slower planets hardly move.'}`);
   return box('Portrait of a point', h);
 });
@@ -11315,7 +11317,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.7</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.21.8</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

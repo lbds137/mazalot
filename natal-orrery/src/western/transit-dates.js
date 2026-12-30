@@ -2,7 +2,7 @@
 const WXT_SLOW = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], WXT_FAST = ['sun', 'mercury', 'venus', 'mars'], WXT_STEP = { moon: 0.25, sun: 2, mercury: 1, venus: 1, mars: 2, jupiter: 4, saturn: 6, uranus: 10, neptune: 10, pluto: 10 }, WXT_PROG = ['sun', 'moon', 'mercury', 'venus', 'mars', 'asc', 'mc'];
 const WXT_KIND = { transit: 'transit', prog: 'progressed', arc: 'solar arc', sky: 'sky' }, wxtTargets = () => PRO_BASE.concat('lilith_mean').filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)));
 // without a birth time the natal Moon may be about 6° from its place here: no contact with it is dated, and it is not directed by solar arc
-const wxContactIds = () => wxtTargets().filter(id => !(tu() && id === 'moon'));
+const wxContactIds = () => wxtTargets().filter(id => !moonOut(id));
 const WX_MOON_OUT = 'Contacts with the natal Moon are left out: without a birth time the Moon may be about 6° from its noon place.';
 // nor is one read from a Moon that is itself moving (converse, progressed, by arc, or the sky's at a moment reckoned from the birth): it is as far out
 const WX_MOVER_OUT = '<span class="muted">left out without a birth time</span>';

@@ -122,6 +122,8 @@ const NO_NOTES_TXT = '<p class="empty">No notes for this chart.</p>';
 const NO_NOTES = { toString: () => (S.redact ? '' : NO_NOTES_TXT) };
 const orbSec = o => { const t = Math.round(o * 3600), p = n => String(n).padStart(2, '0'); return `${Math.floor(t / 3600)}°${p(Math.floor(t % 3600 / 60))}′${p(t % 60)}″`; };
 const tu = () => !!(CUR && CUR.time == null); // birth time unknown: 12:00 local is used and time-sensitive parts are hidden
+// without a birth time the noon Moon is too far out to be read by degree
+const moonOut = id => tu() && id === 'moon';
 const TU_OFF = k => tu() && (k === 'return' || k === 'lunar' || (LAYERS[k] && LAYERS[k].n >= 10)); // layers that need an exact birth time
 // The zone of a chart's birthplace, with its longitude: before standard time the clock went by that (time.js).
 const zoneOf = rec => placeZone(rec.tz, rec.lng);

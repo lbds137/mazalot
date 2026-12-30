@@ -1685,11 +1685,12 @@ test('without a birth time solar arc and progressed contacts are dated by month,
 });
 
 // Made-up dates. The timed chart is the control: the same panels do find the natal Moon when the birth time is known.
-test('without a birth time no clock, almanac line or one-degree row touches the natal Moon', async ({ page }) => {
+const PANES = ['almanac', 'arc', 'converse', 'tertiary', 'blackMoon', 'portrait', 'eclipses', 'oneDegree'];
+for (const time of ['12:00', null]) test(time ? 'with a birth time the clocks, the almanac and the one-degree list find the natal Moon' : 'without a birth time no clock, almanac line or one-degree row touches the natal Moon', async ({ page }) => {
   await openInside(page);
   const born = time => importChart(page, madeUp(`Made-up clocks ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
   const count = () => page.evaluate(() => {
-    const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = (d, i) => [...d.querySelectorAll('tbody tr')].map(r => r.cells[i] ? r.cells[i].textContent : ''), n = {}, note = {};
+    const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = (d, i) => [...d.querySelectorAll('tbody tr')].map(r => r.cells[i] ? r.cells[i].textContent : ''), n = {}, note = {}, under = (d, title) => [...d.querySelectorAll('h4')].find(h => h.textContent.startsWith(title)).nextElementSibling;
     const add = (k, h, hits) => { const d = parse(h); n[k] = (n[k] || 0) + hits(d); note[k] = /Contacts with the natal Moon[^.]*left out/.test(d.body.textContent); };
     for (let y = 2000; y < 2024; y++) {
       T.S.date = new Date(Date.UTC(y, y % 12, 1, 12)); T.clearCache();
@@ -1699,17 +1700,23 @@ test('without a birth time no clock, almanac line or one-degree row touches the 
       add('arc', T.WX_PANE.wxarc(), d => { const [points, year] = d.querySelectorAll('table'); return cells(points, 3).filter(t => /(?<!Black )Moon/.test(t)).length + [...year.querySelectorAll('tbody tr')].filter(r => { const s = r.cells[1].querySelectorAll('strong'); return s.length > 1 && /(?<!Black )Moon/.test(s[s.length - 1].textContent); }).length; });
       add('converse', T.WX_PANE.wxconv(), d => cells(d, 2).filter(t => /(?<!Black )Moon/.test(t)).length);
       add('tertiary', T.WX_PANE.wxprog(), d => cells(d, 2).filter(t => /(?<!Black )Moon/.test(t)).length);
-      add('blackMoon', T.bmClockPane(), d => cells(d.querySelectorAll('table')[1], 2).filter(t => /(?<!Black )Moon/.test(t)).length);
+      add('blackMoon', T.bmClockPane(), d => cells(under(d, 'The next one'), 2).filter(t => /(?<!Black )Moon/.test(t)).length);
       for (const id of ['venus', 'mars', 'jupiter', 'saturn']) { T.V5.wxPort = id; add('portrait', T.WX_PANE.wxport(), d => cells(d, 2).filter(t => /(?<!Black )Moon/.test(t)).length); }
       Object.assign(T.TM, { ecFrom: y, ecYears: 10, ecOrb: 5, ecPlanets: 1, ecAll: 0 }); add('eclipses', T.eclipsePane(), d => cells(d, 3).filter(t => /(?<!Black )Moon/.test(t)).length);
-      const one = parse(T.WX_PANE.wxdates()).querySelector('h4').nextElementSibling; n.oneDegree = (n.oneDegree || 0) + (one.textContent.match(/natal (the )?Moon/g) || []).length;
+      const one = under(parse(T.WX_PANE.wxdates()), 'Within one degree'); n.oneDegree = (n.oneDegree || 0) + (one.textContent.match(/natal (the )?Moon/g) || []).length;
     }
     return { n, note };
   });
-  await born('12:00'); const timed = await count();
-  await born(null); const untimed = await count();
-  for (const k of Object.keys(timed.n)) { expect.soft(timed.n[k], `${k} timed`).toBeGreaterThan(0); expect.soft(untimed.n[k], `${k} untimed`).toBe(0); }
-  for (const k of Object.keys(timed.note)) expect.soft([k, timed.note[k], untimed.note[k]]).toEqual([k, false, true]);
+  await born(time); const { n, note } = await count();
+  for (const k of PANES) expect.soft([k, n[k] > 0]).toEqual([k, !!time]);
+  for (const k of PANES.filter(k => k !== 'oneDegree')) expect.soft([k, note[k]]).toEqual([k, !time]);
+  expect(await faults(page)).toEqual([]);
+});
+
+test('without a birth time the Pro tools and the portrait leave the natal Moon out', async ({ page }) => {
+  await openInside(page);
+  const born = time => importChart(page, madeUp(`Made-up tools ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
+  await born(null);
   // the sorted midpoint list, the dial's chips and the harmonic wheel list every point: the natal Moon is one only with a birth time
   const pane = page.locator('.pane');
   const inTools = async () => {
@@ -1727,6 +1734,10 @@ test('without a birth time no clock, almanac line or one-degree row touches the 
   expect.soft(await portrait(), 'untimed portrait').toEqual([['wxPort:mercury', true, false], ['wxPort:moon', false, true]]);
   await born('12:01'); expect.soft(await inTools(), 'timed').toEqual([['mid', true, false], ['dial', true, false], ['harm', true, false]]);
   expect.soft(await portrait(), 'timed portrait').toEqual([['wxPort:moon', true, false], ['wxPort:moon', true, false]]);
+  // 'moon' was once saved as the default, so a saved one is read back as no choice
+  await page.evaluate(() => localStorage.setItem('natal-orrery.v5', JSON.stringify({ wxPort: 'moon' })));
+  await page.reload();
+  expect.soft(await page.evaluate(() => window.T.V5.wxPort), 'a saved moon default').toBe('');
   expect(await faults(page)).toEqual([]);
 });
 
@@ -1772,7 +1783,7 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
   const born = time => importChart(page, madeUp(`Made-up movers ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
   const read = () => page.evaluate(() => {
     const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = {};
-    const moonRow = (k, t, i) => { for (const r of t.querySelectorAll('tbody tr')) if (r.cells[0].textContent.replace(/℞/, '').trim() === 'Moon') { const s = r.cells[i].textContent.trim(), out = /left out/.test(s); (cells[k] ??= new Set()).add(out); if (!out && s !== 'none') contacts++; } };
+    const moonRow = (k, t, i) => { for (const r of t.querySelectorAll('tbody tr')) if (r.cells[0].textContent.replace(/℞/, '').trim() === 'Moon') { const s = r.cells[i].textContent.trim(), out = /left out/.test(s); (cells[k] ??= new Set()).add(out); if (!out && s !== 'none' && i > 1) contacts++; } };
     let progressed = 0, contacts = 0;
     for (let y = 2000; y < 2024; y++) {
       T.S.date = new Date(Date.UTC(y, y % 12, 1, 12)); T.clearCache();
@@ -1780,13 +1791,15 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
       moonRow('arc', parse(T.WX_PANE.wxarc()).querySelector('table'), 3);
       moonRow('converse', parse(T.WX_PANE.wxconv()).querySelector('table'), 2);
       moonRow('tertiary', parse(T.WX_PANE.wxprog()).querySelector('table'), 2);
-      moonRow('blackMoon', parse(T.bmClockPane()).querySelectorAll('table')[1], 2);
+      const under = (d, title) => [...d.querySelectorAll('h4')].find(h => h.textContent.startsWith(title)).nextElementSibling;
+      moonRow('blackMoon', under(parse(T.bmClockPane()), 'The next one'), 2);
       moonRow('portrait', parse(T.WX_PANE.wxport()).querySelector('table'), 2);
-      progressed += (parse(T.WX_PANE.wxdates()).querySelector('h4').nextElementSibling.textContent.match(/Progressed (the )?Moon/g) || []).length;
+      moonRow('portraitPlace', parse(T.WX_PANE.wxport()).querySelector('table'), 1);
+      progressed += (under(parse(T.WX_PANE.wxdates()), 'Within one degree').textContent.match(/Progressed (the )?Moon/g) || []).length;
     }
     return { cells: Object.fromEntries(Object.entries(cells).map(([k, v]) => [k, [...v]])), progressed, contacts };
   });
-  const all = v => ({ arc: [v], converse: [v], tertiary: [v], blackMoon: [v], portrait: [v] });
+  const all = v => ({ arc: [v], converse: [v], tertiary: [v], blackMoon: [v], portrait: [v], portraitPlace: [v] });
   await born('12:00'); const timed = await read(); expect.soft(timed.cells).toEqual(all(false)); expect.soft(timed.progressed).toBeGreaterThan(0); expect.soft(timed.contacts).toBeGreaterThan(0);
   await born(null); const untimed = await read(); expect.soft(untimed.cells).toEqual(all(true)); expect.soft(untimed.progressed).toBe(0);
   expect(await faults(page)).toEqual([]);

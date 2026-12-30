@@ -35,7 +35,7 @@ const PRO_BASE = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'
 const proName = id => id === 'ap' ? 'Aries point' : TNP[id] ? TNP[id][0] : nm(id);
 const proGl = id => id === 'ap' ? 'AP' : TNP[id] ? TNP[id][1] : (GLYPH[id] || id);
 function proPts() {
-  const out = PRO_BASE.filter(id => NAT[id] && !(tu() && ['moon', 'asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
+  const out = PRO_BASE.filter(id => NAT[id] && !moonOut(id) && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, lon: NAT[id].trop }));
   if (PRO.tnp) {
     out.push({ id: 'ap', lon: 0 });
     const tn = jyMemo('tnp', '', () => { const o = {}; for (const k in TNP) o[k] = tnpLon(k, BIRTH.date); return o; });

@@ -13,7 +13,7 @@ function ecTargets() {
   if (!tu()) { add('asc', 'Ascendant', NAT.asc.trop, 't'); add('dsc', 'Descendant', NAT.asc.trop + 180, 't'); add('mc', 'Midheaven', NAT.mc.trop, 't'); add('ic', 'Imum Coeli', NAT.mc.trop + 180, 't'); }
   for (const id of ['lilith_mean', 'lilith_interp', 'lilith_true']) if (NAT[id]) add(id, nm(id), NAT[id].trop, 't');
   KNOT_INFO.forEach((k, j) => add('knot' + j, `Gandanta knot, ${k[0]}`, j * 120, 's'));
-  if (TM.ecPlanets) for (const id of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']) if (NAT[id] && !(tu() && id === 'moon')) add(id, nm(id), NAT[id].trop, 't');
+  if (TM.ecPlanets) for (const id of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']) if (NAT[id] && !moonOut(id)) add(id, nm(id), NAT[id].trop, 't');
   return T;
 }
 const EC_KIND = { total: 'Total', annular: 'Annular', partial: 'Partial', hybrid: 'Hybrid', penumbral: 'Penumbral' };

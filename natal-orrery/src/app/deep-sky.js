@@ -59,7 +59,7 @@ function deepSkyNatal(ch, put) {
 // natal points within GAL_ORB of a galactic point (the galactic points themselves, apsides and nodes of planets left out)
 function galContacts(galId) {
   const g = NAT[galId]; if (!g) return [];
-  const ids = BASE.concat(EXTRA, S.lots && !tu() ? LOTS_IDS : []).filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && !(tu() && id === 'moon'));
+  const ids = BASE.concat(EXTRA, S.lots && !tu() ? LOTS_IDS : []).filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id)) && !moonOut(id));
   return ids.map(id => [id, E.sep(NAT[id].trop, g.trop)]).filter(x => x[1] <= GAL_ORB).sort((a, b) => a[1] - b[1]);
 }
 const galShown = () => GAL_IDS.concat(S.supergal ? [SGC_ID] : []).filter(id => NAT[id]);

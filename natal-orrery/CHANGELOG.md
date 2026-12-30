@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.8
+
+- Without a birth time, Portrait of a point no longer prints the place of the sky Moon, which could be most of a sign out.
+- Without a birth time, the notes of Tertiary & minor and the Black Moon clock now also say that no contact is read from the moving Moon in their charts.
+
 ## 1.21.7
 
 - Without a birth time, Midpoints, the 90° dial and Harmonics leave out the natal Moon, as they already did the angles, and each says so.
