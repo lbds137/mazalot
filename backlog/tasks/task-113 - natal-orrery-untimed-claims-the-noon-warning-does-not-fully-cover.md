@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T02:23:26Z'
+updated_date: '2026-12-30T05:13:39Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -30,4 +30,6 @@ From TASK-114: a PAIR Davison with birthplaces near 180 degrees of longitude apa
 2026-12-29, second half, same PR: Lila chose 'about Mon YYYY' for untimed progressed and Da Yun dates (done: Progressed Moon box, Lunar arc, progressed rows of Transit dates, Timing summary, Da Yun); The Moon meets herself now asks for the birth time. STILL OPEN, ride the next change to the panel named: text assertions for Chakras, Kota pala, Neecha Bhanga and Ganda Mula (#254 low 8); Transit dates solar-arc rows and the Show on wheel button labels still give exact dates on an untimed chart.
 
 2026-12-29, PR #256 review round 1: finding 1 dismissed (TU_OFF keeps both return layers shut on an untimed chart; now pinned in behaviour.spec). Lows left, ride the next change here: no test of the noonNotes fallback line (04-tabs-render-events.js), none of which stars the untimed draconic row names (starsNow shift).
+
+2026-12-30, the 1.21.0 PR: now asserted: the Neecha-bhanga 'not determined' row and the Yogas lead. Still open: text assertions for Chakras, Kota pala and Ganda Mula; Transit dates solar-arc rows and the Show on wheel button labels (Transit dates was not touched); the noonNotes fallback test and the stars on the untimed draconic row name.
 <!-- SECTION:NOTES:END -->

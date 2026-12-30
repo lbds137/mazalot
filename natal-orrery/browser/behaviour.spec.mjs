@@ -1442,18 +1442,21 @@ test('without a birth time a karaka, an ishta seat, a ring and a yoga that the h
       yogas: T.yogaList().rows.filter(r => r.group === 'Neecha-bhanga').map(r => r.status) };
   });
   await day('1993-01-03'); const sure = await read();
+  const was = await page.evaluate(() => ({ from: window.T.V5.sudFrom, date: window.T.S.date.getTime() }));
   expect.soft(sure.ishta).not.toContain('soul planet may be'); expect.soft(sure.tally).not.toContain('atmakaraka line');
   // one ring has nothing to agree with; and a year counted from the Moon's sign (Cancer) has no lord sign to start from
   await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9');
   const pane = page.locator('.pane'); await expect.soft(pane.locator('svg.jysvg')).toHaveCount(1); await expect.soft(pane).not.toContainText('in every ring');
   await page.evaluate(() => { const T = window.T, ring = T.sudarsanaData(9).refs[0][2], age = (3 - ring + 12) % 12 + 24; T.V5.sudFrom = 'lord'; T.S.date = new Date(T.BIRTH.date.getTime() + (age + 0.5) * 365.256 * 864e5); T.render(); });
   await expect.soft(pane.locator('tr', { hasText: 'unknown' })).toHaveCount(12);
+  await page.evaluate(w => { window.T.V5.sudFrom = w.from; window.T.S.date = new Date(w.date); window.T.render(); }, was);
   await day('1993-01-14'); const three = await read();
   expect.soft(three.points).toContain('Saturn or Mercury or Moon'); expect.soft(three.ishta).toContain('soul planet may be Saturn or Mercury or Moon'); expect.soft(three.tally).toContain('atmakaraka line');
   await page.locator('.tabs [data-tab=inspect]').click(); await page.evaluate(() => { window.T.S.sel = null; window.T.render(); });
   await expect.soft(page.locator('.pane')).toContainText('The soul planet (atmakaraka) may be Saturn or Mercury or Moon'); await expect.soft(page.locator('.pane')).toContainText('(the birth time decides)');
   await day('1993-01-25'); expect.soft((await read()).ishta).toContain('Mercury may stand in it');
   await day('1993-02-14'); expect.soft((await read()).yogas).toContain('unsure');
+  await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'yogas'); await expect.soft(page.locator('.pane')).toContainText('or not determined where the unknown birth time would decide'); await expect.soft(page.locator('.pane tr', { hasText: 'Neecha' }).filter({ hasText: 'not determined' }).first()).toBeVisible();
   // the Sun changes navamsha on 15 February, so neither luminary can head a ring there
   await day('1993-02-15'); await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9');
   await expect.soft(pane).toContainText('No ring can be drawn in D9'); await expect.soft(pane.locator('svg.jysvg')).toHaveCount(0);
