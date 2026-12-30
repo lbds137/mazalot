@@ -28,6 +28,7 @@ run `bash .claude/cloud/setup.sh`); without them it skips — and with
 `MAZALOT_EPHE_REQUIRED=1` a missing-ephemeris skip fails instead, which is how
 CI and the cloud suite run it. The cloud suite (`.claude/cloud/suite.md`) is the
 pre-push green stamp: `cloud-test --label tests`, then `cloud-test record RUN`.
+It runs pytest and `natal-orrery/check/all.sh`; CI's browser and asteroid-data jobs are outside it.
 
 ## Workflow
 

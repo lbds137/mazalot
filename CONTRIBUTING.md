@@ -81,7 +81,8 @@ node natal-orrery/build.mjs
 node natal-orrery/check/cmp.js
 ```
 
-The second line compares the page's positions with Swiss Ephemeris. The layout, the other checks and
+The second line compares the page's positions with Swiss Ephemeris; `bash natal-orrery/check/all.sh`
+runs that and every other check CI runs on the page, short of the browser tests. The layout, the other checks and
 the browser tests are described in [the page's README](natal-orrery/README.md), and
 [WHERE-THINGS-GO.md](natal-orrery/WHERE-THINGS-GO.md) says where a new tool belongs.
 

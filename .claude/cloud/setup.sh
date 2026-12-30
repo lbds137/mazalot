@@ -23,6 +23,7 @@ echo "python3: $(command -v python3 || echo MISSING)"
 echo "git: $(command -v git || echo MISSING)"
 echo "uv: $(command -v uv || echo MISSING)"
 echo "curl: $(command -v curl || echo MISSING)"
+echo "node: $(command -v node || echo MISSING)"
 
 echo "== venv"
 # The venv uses python 3.11 on purpose: pyswisseph publishes prebuilt wheels only
