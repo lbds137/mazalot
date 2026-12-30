@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-zkcbk1lBM1zrxdCX/k0FiiIJydNiMVrZNMcKcOD9WgA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-w7vt1J8j9oFN/JUts8XlllhZVdF3wp7sxNXFi4PbhOg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2409,7 +2409,13 @@ function groupRecs() {
   return [...new Set(S.group)].map(id => CHARTS.find(c => c.id === id)).filter(c => c && c.id !== CUR.id && c.id !== p.id).slice(0, GROUP_MAX - 2);
 }
 const jointBundles = PB => [PB, ...groupRecs().map(bundleOf)];
-const noonMoon = L => ['composite', 'davison'].includes(L.name) ? tu() || (L.joint || []).some(b => b.tu) : L.name === 'synastry' && L.partner ? !!L.partner.tu : !['transits', 'return'].includes(L.name) && tu();
+const JOINT_LAYERS = ['composite', 'davison'];
+const layerBundles = (PB, name) => !PB ? [] : JOINT_LAYERS.includes(name) ? jointBundles(PB) : [PB];
+const noonMoon = L => {
+  if (JOINT_LAYERS.includes(L.name)) return tu() || (L.joint || []).some(b => b.tu);
+  if (L.name === 'synastry' && L.partner) return !!L.partner.tu; // lists the partner's points
+  return !['transits', 'return'].includes(L.name) && tu();
+};
 function partnerBundle() { const rec = partnerRec(); return rec ? bundleOf(rec) : null; }
 function bundleOf(rec) {
   const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
@@ -4604,7 +4610,7 @@ function davisonNote() {
 }
 function noonNotes() {
   const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
-  const others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : []; // a group chart takes in more than the partner
+  const others = layerBundles(PB, S.layer);
   return davisonNote() + (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
 }
 const outSignSure = (id, f) => !tu() || noonVals(d => outSign(lonAt(cap(id), d, f === 'sid'))).length === 1;
@@ -7540,7 +7546,7 @@ function exportSVGText(withFonts) {
   clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
-  const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : [];
+  const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = layerBundles(PB, S.layer);
   for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
     t.textContent = line;
@@ -9421,7 +9427,7 @@ wxAdd('wxdates', 'Transit dates', () => {
   h += `<h4>Within one degree on ${fdate(S.date, tz)}</h4>` + (now.length ? table(['Contact', 'Off by'], now.map(x => tr([wxtWhat(x), dm(x.o)]))) : '<p class="muted small">No slow contact is within one degree on this date.</p>');
   let last = ''; const rows = R.out.slice(0, MAX).map(x => { const m = M(x.t), head = m !== last ? `</tbody><tbody><tr><th colspan="2" scope="rowgroup"><span class="gold">${m}</span></th></tr>` : ''; last = m; return head + tr([`<span class="mono">${tu() && x.kind === 'prog' ? softDate(new Date(x.t), tz) : fdt(new Date(x.t), tz)}</span><br>${dayBtn(x.t, tz)}`, wxtWhat(x) + (x.back && !x.txt && x.kind === 'transit' ? ' <span class="tiny">℞ going back</span>' : '') + (x.pass ? ` <span class="tiny muted">pass ${x.pass}</span>` : '')]); });
   if (tu() && R.out.some(x => x.kind === 'prog')) h += '<p class="note" role="note">Progressed contacts are given by month only: without a birth time they can be months out.</p>';
-  h += `<h4>Exact dates, ${fdate(new Date(R.t0), tz)} to ${fdate(new Date(R.t1), tz)}</h4>` + (rows.length ? table(['When', 'What'], rows) : '<p class="muted small">Nothing comes exact in this stretch with these choices.</p>') + (R.out.length > MAX ? `<p class="note" role="note">The first ${MAX} of ${R.out.length} are shown. Choose a shorter time or fewer planets to see the rest.</p>` : '');
+  h += `<h4>${tu() && R.out.some(x => x.kind === 'prog') ? 'Dates' : 'Exact dates'}, ${fdate(new Date(R.t0), tz)} to ${fdate(new Date(R.t1), tz)}</h4>` + (rows.length ? table(['When', 'What'], rows) : '<p class="muted small">Nothing comes exact in this stretch with these choices.</p>') + (R.out.length > MAX ? `<p class="note" role="note">The first ${MAX} of ${R.out.length} are shown. Choose a shorter time or fewer planets to see the rest.</p>` : '');
   h += GUESS_S('wxdates', `Each date is found on the apparent geocentric longitude, stations included, so a planet that turns back over a degree is listed each time; for the slowest planets a second of arc is some minutes to hours. ¶Progressions and arcs¶Progressions count a day after birth for a year of life; the progressed Midheaven moves with the Sun's arc and the Ascendant follows from it. Solar arcs carry every birth place forward by the progressed Sun's motion. ¶Accuracy and Moon¶A progressed date moves by about a day for every four minutes of birth time when the Ascendant is involved, and the progressed Moon's by a few days for every hour. The transiting Moon is listed for a one-month stretch only.`);
   return box('Transit dates', h);
 });

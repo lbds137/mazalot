@@ -13,7 +13,7 @@ function exportSVGText(withFonts) {
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
   // a picture travels without its page and its file name, so a chart made here says so on itself
-  const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : [];
+  const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = layerBundles(PB, S.layer);
   // no name: the picture goes further than the page does
   for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
