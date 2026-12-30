@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-DY8lv7T8aRVzNeyu62JGKxUOmU6RSVR8kqyrecNIDDk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-z3r27X91SOZRnr+o6H5bqoIrnDZr6IJSLFD0koKyoNo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -4574,7 +4574,24 @@ const OUT_ASP = ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'];
 const OUT_ANGLES = [['asc', 0, 'Ascendant', 'the body, the self and how you begin'], ['mc', 0, 'Midheaven', 'career, reputation and the visible aim'], ['asc', 180, 'Descendant', 'partners and the open other'], ['mc', 180, 'IC, the lowest point', 'home, roots and the inner floor']];
 const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], exalted: ['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
 const outZodiac = f => (f === 'sid' ? 'sidereal' : 'tropical'), outSign = l => Math.floor(E.norm(l) / 30), outFrame = () => (!sysOn('west') && sysOn('vedic') ? 'sid' : 'trop');
-const outDay = () => { const h = parts(BIRTH.date, PLACES.birth.tz); return [0, 1].map(n => zonedToUtc(+h.year, +h.month, +h.day + n, 0, 0, PLACES.birth.tz)); }; // both midnights: a day the clocks change is not 24 hours
+const dayEnds = (date, tz) => { const h = parts(date, tz); return [0, 1].map(n => zonedToUtc(+h.year, +h.month, +h.day + n, 0, 0, tz)); }; // both midnights: a day the clocks change is not 24 hours
+const outDay = () => dayEnds(BIRTH.date, PLACES.birth.tz);
+const noonVals = (f, date = BIRTH.date, tz = PLACES.birth.tz) => { const [a, b] = dayEnds(date, tz); return [...new Set([+a, (+a + +b) / 2, b - 6e4].map(t => f(new Date(t))))]; };
+const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
+const starAt = d => E.nak(lonAt('Moon', d, true)).name;
+const starsNow = () => noonVals(d => E.nak(lonAt('Moon', d, true)).i).map(i => E.nak((i + 0.5) * 40 / 3)); // one entry a star, at its middle
+const tithiAt = d => E.moonPhase(d).tithi;
+function noonNote(who, date, tz) {
+  const of = f => noonVals(f, date, tz), moved = [], frames = [['west', false, 'tropical'], ['vedic', true, 'sidereal']].filter(x => sysOn(x[0]));
+  for (const [, sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
+  if (sysOn('vedic')) { const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`); }
+  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([, sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
+  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : 'The Moon stayed where it is shown, by sign and star, all day.'}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees${sysOn('vedic') ? " and the star's pada" : ''} are not known.</p>`;
+}
+function noonNotes() {
+  const PB = S.tab === 'synastry' || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
+  return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + (PB && PB.tu ? noonNote(esc(chartName(PB.rec, 'Chart B')), PB.date, PB.rec.tz) : '');
+}
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility
   if (!(id in EXALT)) return ''; if (EXALT[id] === sign && RULER[sign] === id) return 'own'; // Mercury in Virgo is both, and one word is enough
@@ -4863,7 +4880,8 @@ function compositeCard(p, L) {
 function overview(L) {
   if (isComposite(L)) return compositeOverview(L);
   const { md, ad } = currentDasha(new Date()), ph = E.moonPhase(new Date());
-  const sg = (id, f) => SIGNS[Math.floor(NAT[id][f] / 30)];
+  const sg = (id, f) => tu() && (id === 'sun' || id === 'moon') ? noonVals(signAt(cap(id), f === 'sid')).join(' or ') : SIGNS[Math.floor(NAT[id][f] / 30)];
+  const moonSids = tu() ? noonVals(d => lonAt('Moon', d, true)) : [NAT.moon.sid], stars = tu() ? noonVals(starAt) : [E.nak(NAT.moon.sid).name], tithis = tu() ? noonVals(tithiAt) : [tithiAt(BIRTH.date)];
   const ak = atmaOf();
   const lordT = RULER[Math.floor(NAT.asc.trop / 30)], lordS = RULER[Math.floor(NAT.asc.sid / 30)];
   const hasSec = !!(CUR.time && CUR.time.length > 5);
@@ -4876,11 +4894,11 @@ function overview(L) {
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
       ${sysOn('vedic') ? `<div><b>Atmakaraka</b><span>${nm(ak)}, ${pos(NAT[ak].sid)}${lensDeity('graha', ak) ? ` · ${lensHead('graha')} ${esc(lensDeity('graha', ak))}` : ''}</span></div>
-      <div><b>Yoni</b><span>☽ ${yoniLine(NAT.moon.sid)}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
+      <div><b>Yoni</b><span>☽ ${[...new Set(moonSids.map(x => yoniLine(x)))].join(' or ')}${tu() ? '' : `<br>AC ${yoniLine(NAT.asc.sid)}`}</span></div>
       <div><b>Dasha now</b><span>${tu() ? 'needs the birth time' : `${md ? md.lord : ''}–${ad ? ad.lord : ''} to ${ad ? fdate(ad.end) : ''}`}</span></div>` : ''}
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
-      ${sysOn('vedic') ? `<div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${(() => { const bp = E.moonPhase(BIRTH.date); return `tithi ${bp.tithi} (${bp.tithi <= 15 ? 'Shukla' : 'Krishna'} ${((bp.tithi - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', bp.tithi))}, under Lalita as the sixteenth` : ''}`; })()}</span></div>
-      <div><b>Birth star</b><span>${esc(E.nak(NAT.moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(NAT.moon.sid).name))}</span></div>` : ''}
+      ${sysOn('vedic') ? `<div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${tithis.map(t => `tithi ${t} (${t <= 15 ? 'Shukla' : 'Krishna'} ${((t - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', t))}, under Lalita as the sixteenth` : ''}`).join(' or ')}</span></div>
+      <div><b>Birth star</b><span>${stars.map(s => `${esc(s)} · ${lensHead('nak')} ${esc(lensDeity('nak', s))}`).join(' or ')}</span></div>` : ''}
       <div><b>This layer</b><span>${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}</span></div>
     </div>
     <p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
@@ -4901,7 +4919,7 @@ function allSystems(id) {
   const cell = (b, v) => `<div><b>${b}</b><span>${v}</span></div>`;
   const v = k => { const x = E.varga(n.sid, k); return SIGNS[x.sign] + (x.deity ? ' · ' + esc(fmtDeity(x.deity, k)) : ''); };
   const nk = E.nak(n.sid), mv = lensDeity('graha', id);
-  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH && !tu() ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH && !tu() ? ` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', `${nk.name} ${nk.pada} · ${nk.lord} (${ganaOf(nk.i)}) · ${esc(lensDeity('nak', nk.name))}`)}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
+  return `<div class="kv">${cell('Tropical', pos(n.trop, true) + (n.placH && !tu() ? ` · H${n.placH}` : ''))}${cell('Sidereal', pos(n.sid) + (n.vedicH && !tu() ? ` · Vedic H${n.vedicH}` : ''))}${cell('Nakshatra', (id === 'moon' && tu() ? starsNow() : [nk]).map(x => `${x.name}${id === 'moon' && tu() ? ' (pada unknown)' : ' ' + x.pada} · ${x.lord} (${ganaOf(x.i)}) · ${esc(lensDeity('nak', x.name))}`).join(' or '))}${mv ? cell(lensHead('graha'), esc(mv)) : ''}${n.drac != null ? cell('Draconic', pos(n.drac)) : ''}${cell('D9', v(9))}${cell('D10', v(10))}${cell('D12', v(12))}${cell('D20', v(20))}${cell('D24', v(24))}${cell('D60', v(60))}${E.gandanta(n.sid) ? cell('Gandanta', 'Yes: a knot between water and fire') : ''}</div>`;
 }
 function pointCard(sel, L) {
   const id = sel.id, n = NAT[id];
@@ -4978,8 +4996,9 @@ function positions(L) {
   }
   for (const p of pts) {
     const nk = E.nak(p.sid);
+    const either = tu() && p.id === 'moon' && (L.name === 'tropical' || L.name === 'sidereal') ? starsNow() : [nk], or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
-    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${nk.name} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, nk.lord, esc(lensDeity('nak', nk.name)), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
+    rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (tu() && p.id === 'moon' ? ' (about ±6°)' : ''), house, `${or(x => x.name)} ${tu() && p.id === 'moon' ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
   if (L.name === 'return' && L.cusps) extra = box('Natal points in the return houses', table(['Natal point', 'Position', 'Return house'], natalIds().filter(id => NAT[id]).map(id => tr([glyphHTML(id) + ' ' + esc(nm(id)), posShort(NAT[id].trop), E.houseOf(NAT[id].trop, L.cusps)]))));
@@ -7503,9 +7522,9 @@ function exportSVGText(withFonts) {
   clone.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (at.name.startsWith('data-') || (at.name !== 'style' && /var\(|color-mix/.test(at.value))) e.removeAttribute(at.name); e.style.cursor = ''; });
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
-  if ((LAYERS[S.layer] || {}).from === 'own') {
+  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
-    t.textContent = S.layer + ': a chart made for this page, not from a classical text';
+    t.textContent = line;
     for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);
     vb[3] += 28; clone.setAttribute('viewBox', vb.join(' ')); clone.setAttribute('height', vb[3]); clone.appendChild(t);
   }
@@ -7783,9 +7802,10 @@ function yogaList() {
     const s = v5Sgn(id); if (!v5Deb(id, s)) return;
     const disp = RULER[s], exL = RULER[EXALT[id]], exHere = GRAHA.find(g => EXALT[g] === s), why = [];
     const kq = x => x && (inKendraFrom(x, L0) || inKendraFrom(x, M0));
-    if (kq(disp)) why.push(`${nm(disp)}, lord of ${SIGNS[s]}, is in a kendra from the ${inKendraFrom(disp, L0) ? 'lagna' : 'Moon'}`);
-    if (exL !== disp && kq(exL)) why.push(`${nm(exL)}, lord of its exaltation sign ${SIGNS[EXALT[id]]}, is in a kendra from the ${inKendraFrom(exL, L0) ? 'lagna' : 'Moon'}`);
-    if (exHere && kq(exHere)) why.push(`${nm(exHere)}, which is exalted in ${SIGNS[s]}, is in a kendra from the ${inKendraFrom(exHere, L0) ? 'lagna' : 'Moon'}`);
+    const from = x => !tu() && inKendraFrom(x, L0) ? 'lagna' : 'Moon'; // without a birth time L0 is the Moon
+    if (kq(disp)) why.push(`${nm(disp)}, lord of ${SIGNS[s]}, is in a kendra from the ${from(disp)}`);
+    if (exL !== disp && kq(exL)) why.push(`${nm(exL)}, lord of its exaltation sign ${SIGNS[EXALT[id]]}, is in a kendra from the ${from(exL)}`);
+    if (exHere && kq(exHere)) why.push(`${nm(exHere)}, which is exalted in ${SIGNS[s]}, is in a kendra from the ${from(exHere)}`);
     if (disp !== id && (v5Sgn(disp) === s || v5Asp(disp, id))) why.push(`its dispositor ${nm(disp)} ${v5Sgn(disp) === s ? 'sits with it' : 'aspects it'}`);
     if (E.varga(NAT[id].sid, 9).sign === EXALT[id]) why.push(`it is exalted in the navamsha`);
     const st = why.length ? 'formed' : 'absent';
@@ -7877,7 +7897,7 @@ function doshaList() {
   const ra = NAT.node_true.sid, arc = GRAHA.map(g => E.norm(NAT[g].sid - ra) < 180), one = arc.every(v => v) || arc.every(v => !v), odd = GRAHA.filter((g, i) => arc[i] !== (arc.filter(Boolean).length > 3));
   add('Kala Sarpa', '', one ? 'formed' : 'absent', 'All seven grahas on one side of the line from Rahu to Ketu. The older texts do not name it.', one ? 'All seven are on one side.' : `${odd.map(nm).join(', ')} ${odd.length > 1 ? 'stand' : 'stands'} on the other side.`, []);
   const n = E.nak(NAT.moon.sid), gm = [0, 8, 9, 17, 18, 26].includes(n.i);
-  add('Ganda Mula', '', gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', `The Moon is in ${n.name}, pada ${n.pada}.`, gm && v5Asp('jupiter', 'moon') ? ['Jupiter aspects the Moon'] : []);
+  add('Ganda Mula', '', gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', tu() ? `At noon the Moon is in ${n.name}.` : `The Moon is in ${n.name}, pada ${n.pada}.`, gm && v5Asp('jupiter', 'moon') ? ['Jupiter aspects the Moon'] : []);
   const pw = ['node_true', 'snode_true', 'saturn'].filter(id => same(id, 'sun')), p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9), py = pw.length || p9.length;
   add('Pitru (the ancestors)', '', py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && (same('jupiter', 'sun') || v5Asp('jupiter', 'sun')) ? [`Jupiter ${same('jupiter', 'sun') ? 'is with' : 'aspects'} the Sun`] : []);
   const sh = same('saturn', 'node_true');
@@ -10658,7 +10678,7 @@ const KC = (() => {
 })();
 const kuYoni = (x, y) => { const at = n => (n + 0.5) * 40 / 3, k = yoniKoota(at(x), at(y)); return { pts: k.pts, a: k.a.animal, b: k.b.animal }; };
 const kuMoons = (date, sid, untimed) => !untimed ? [KC.moon(sid)] : [...Array(13)].map((_, i) => KC.moon(jySid('moon', new Date(date.getTime() + (i - 6) * 72e5))));
-const kuStar = m => `${esc(E.NAK[m.n])}${nakTag(m.n)}, pada ${m.pada}, ${SIGNS[m.s]}`;
+const kuStar = (m, day) => day.length === 1 ? `${esc(E.NAK[m.n])}${nakTag(m.n)}, pada ${m.pada}, ${SIGNS[m.s]}` : `${[...new Set(day.map(x => x.n))].map(n => esc(E.NAK[n]) + nakTag(n)).join(' or ')}, ${[...new Set(day.map(x => SIGNS[x.s]))].join(' or ')}`;
 const KUTA_CAVEAT = `<p class="note" role="note"><strong>Not an appropriate tool for queer people or queer relationships.</strong> Kuta matching was made to pair one man with one woman for marriage and children. It assumes a groom above a bride, one household and an heir, and much of its score comes from rules that mean nothing outside that arrangement. A low total here is a limit of the system and says nothing about the worth of a relationship.</p>`;
 function kujaLists(A, B, PB) {
   const KU = [1, 2, 4, 7, 8, 12], mars = (nat, un) => (un ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).map(r => [r, (signOfSid(nat.mars.sid) - signOfSid(nat[r].sid) + 12) % 12 + 1]).filter(x => KU.includes(x[1])), ma = mars(NAT, tu()), mb = mars(PB.nat, PB.tu), say = (N, L) => `<li><strong>${N}</strong>: ${L.length ? `${esc(nm('mars'))} is ${L.map(([r, x]) => `${ord(x)} from ${r === 'asc' ? 'the lagna' : esc(nm(r))}`).join(', ')}.` : 'not from any of the places counted.'}</li>`;
@@ -10667,7 +10687,7 @@ function kujaLists(A, B, PB) {
 const kujaBox = (A, B, PB) => box('Kuja (Manglik)', KUTA_CAVEAT + kujaLists(A, B, PB) + GUESS_S('kuta', 'Kuja counts the 1st, 2nd, 4th, 7th, 8th and 12th; some leave out the 2nd.'));
 function kutaBox(A, B, PB) {
   const a = KC.moon(NAT.moon.sid), b = KC.moon(PB.nat.moon.sid), sys = ['ten', 'moons'].includes(V5.kuSys) ? V5.kuSys : 'eight', ws = [kuMoons(BIRTH.date, NAT.moon.sid, tu()), kuMoons(PB.date, PB.nat.moon.sid, PB.tu)], pt = x => String(x).replace('.5', '½').replace(/^0½/, '½');
-  let h = KUTA_CAVEAT + `<p class="lead">The Vedic way to match two people by their Moons. ${A}\'s Moon is in <strong>${kuStar(a)}</strong>; ${B}\'s is in <strong>${kuStar(b)}</strong>.</p><p class="small">The old texts write for a groom and a bride, and some of these rules come out differently by who sits in which seat. Both ways are counted here, so nobody has to be either. That does not remove the assumptions: Two Moons only leaves out the rules that are about marriage.</p>` + v5Chips('kuSys', [['eight', 'Eight kutas, 36 points'], ['ten', 'Ten poruthams'], ['moons', 'Two Moons only']], 'Tradition');
+  let h = KUTA_CAVEAT + `<p class="lead">The Vedic way to match two people by their Moons. ${A}\'s Moon is in <strong>${kuStar(a, ws[0])}</strong>; ${B}\'s is in <strong>${kuStar(b, ws[1])}</strong>.</p><p class="small">The old texts write for a groom and a bride, and some of these rules come out differently by who sits in which seat. Both ways are counted here, so nobody has to be either. That does not remove the assumptions: Two Moons only leaves out the rules that are about marriage.</p>` + v5Chips('kuSys', [['eight', 'Eight kutas, 36 points'], ['ten', 'Ten poruthams'], ['moons', 'Two Moons only']], 'Tradition');
   const range = f => { const v = ws[0].flatMap(x => ws[1].map(y => f(x, y))); return [Math.min(...v), Math.max(...v)]; }, unsure = tu() || PB.tu, span = r => unsure && r[0] !== r[1] ? `<br><span class="tiny">from ${pt(r[0])} to ${pt(r[1])} by the birth hour</span>` : '', head = ['Kuta', `${A} in the first seat`, `${B} in the first seat`], holds = r => r === 'neutral' ? 'neutral' : r === 'enemy' ? 'an enemy' : 'a friend';
   if (sys === 'moons') { // what is left when the rules about a marriage are set aside; no total to pass
     const X = KC.eight(a, b, kuYoni), Y = KC.eight(b, a, kuYoni), at = k => X.K.findIndex(q => q.k === k), rows = [['Gana', 'the nature of each Moon\'s star', k => `${esc(k.a)} and ${esc(k.b)}`], ['Graha Maitri', 'how the lords of the two Moon signs regard each other', k => k.a === k.b ? `both signs belong to ${esc(nm(k.a))}` : `${esc(nm(k.a))} holds ${esc(nm(k.b))} ${holds(k.rel[0])}, ${esc(nm(k.b))} holds ${esc(nm(k.a))} ${holds(k.rel[1])}`], ['Tara', 'how each star counts from the other', k => `${esc(k.a)} and ${esc(k.b)}`], ['Yoni', 'the animals of the two stars', k => `${esc(k.a)} and ${esc(k.b)}`]];
@@ -10896,6 +10916,7 @@ function chartRender(app) {
     pane = withPlainTab(pane, S.tab);
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
     if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}${groupSel(others)}</div>` + pane;
+    if (S.tab !== 'guide') pane = noonNotes() + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
   app.classList.toggle('places', places);

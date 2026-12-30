@@ -13,9 +13,9 @@ function exportSVGText(withFonts) {
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
   // a picture travels without its page and its file name, so a chart made here says so on itself
-  if ((LAYERS[S.layer] || {}).from === 'own') {
+  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
-    t.textContent = S.layer + ': a chart made for this page, not from a classical text';
+    t.textContent = line;
     for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);
     vb[3] += 28; clone.setAttribute('viewBox', vb.join(' ')); clone.setAttribute('height', vb[3]); clone.appendChild(t);
   }

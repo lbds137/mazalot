@@ -1324,3 +1324,17 @@ test('a star card and a constellation card open, and name no angle without a bir
   }
   expect(await faults(page)).toEqual([]);
 });
+
+test('without a birth time every panel says what the noon guess may have wrong, and the headline lines name both', async ({ page }) => {
+  await openChart(page); const pane = page.locator('.pane'), note = pane.locator('.noonnote'), tab = t => page.locator(`.tabs [data-tab=${t}]`).click();
+  await tab('inspect'); await expect(note, 'a timed chart carries no warning').toHaveCount(0);
+  // on this day the Moon goes from Aries into Taurus (sidereal Pisces into Aries), and from Revati into Ashwini
+  await importChart(page, madeUp('Made-up untimed', { date: '1985-06-13', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  await tab('inspect');
+  for (const text of ['tropical sign Aries or Taurus', 'sidereal sign Pisces or Aries', 'star Revati or Ashwini', 'tithi 25 or 26']) await expect.soft(note).toContainText(text);
+  await expect.soft(pane).toContainText('☽ Aries or Taurus'); await expect.soft(pane).toContainText('Annapurna or Ashwini');
+  await tab('positions'); await expect.soft(pane.locator('tr', { hasText: 'Moon' }).first()).toContainText('Revati or Ashwini (pada unknown)'); await expect.soft(note).toHaveCount(1);
+  await tab('jyotish'); await expect.soft(note).toHaveCount(1);
+  // the partner's own warning, when the chart shown has a birth time
+  await page.locator('#chartsel').selectOption({ index: 0 }); await tab('synastry'); await expect.soft(note).toContainText('No birth time for Made-up untimed');
+});

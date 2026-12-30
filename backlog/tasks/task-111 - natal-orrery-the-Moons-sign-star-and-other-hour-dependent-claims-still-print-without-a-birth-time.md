@@ -3,9 +3,10 @@ id: TASK-111
 title: >-
   natal-orrery: the Moon's sign, star and other hour-dependent claims still
   print without a birth time
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-29T22:30:08Z'
+updated_date: '2026-12-29T23:59:01Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -21,3 +22,9 @@ Moon sign, star, pada, tithi or gana asserted as fact: Summary and Inspector ove
 Houses counted from the guessed Ascendant may still print in Jyotish panels (yogas, doshas, Indu lagna) and in the dasha notes. The Reading tab is already blocked.
 Other: the saved picture has no birth-time-unknown caption; lunar return times and Da Yun start age; synastry, davison and composite with an untimed partner when the active chart is timed; progressed Moon dates.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Checked at runtime 2026-12-29 (invented untimed date against its 00:01 and 23:59 twins): the Moon leads held; house counts were already refused or counted from a named Moon, except one Yogas sentence. Lila chose one warning on every panel over hiding what varies. Left for the follow-up card.
+<!-- SECTION:NOTES:END -->

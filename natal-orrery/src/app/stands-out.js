@@ -7,7 +7,26 @@ const OUT_ANGLES = [['asc', 0, 'Ascendant', 'the body, the self and how you begi
 const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], exalted: ['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
 const outZodiac = f => (f === 'sid' ? 'sidereal' : 'tropical'), outSign = l => Math.floor(E.norm(l) / 30), outFrame = () => (!sysOn('west') && sysOn('vedic') ? 'sid' : 'trop');
 // Without a birth time the planets can stand anywhere on the day's path (the Moon's is about 13 degrees long): the two ends of the civil day
-const outDay = () => { const h = parts(BIRTH.date, PLACES.birth.tz); return [0, 1].map(n => zonedToUtc(+h.year, +h.month, +h.day + n, 0, 0, PLACES.birth.tz)); }; // both midnights: a day the clocks change is not 24 hours
+const dayEnds = (date, tz) => { const h = parts(date, tz); return [0, 1].map(n => zonedToUtc(+h.year, +h.month, +h.day + n, 0, 0, tz)); }; // both midnights: a day the clocks change is not 24 hours
+const outDay = () => dayEnds(BIRTH.date, PLACES.birth.tz);
+// The values f takes on an untimed birth day, in order. Its two ends and middle are enough for the Sun and Moon: neither goes back, and no sign, star or tithi is passed in under 12 hours.
+const noonVals = (f, date = BIRTH.date, tz = PLACES.birth.tz) => { const [a, b] = dayEnds(date, tz); return [...new Set([+a, (+a + +b) / 2, b - 6e4].map(t => f(new Date(t))))]; };
+const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
+const starAt = d => E.nak(lonAt('Moon', d, true)).name;
+const starsNow = () => noonVals(d => E.nak(lonAt('Moon', d, true)).i).map(i => E.nak((i + 0.5) * 40 / 3)); // one entry a star, at its middle
+const tithiAt = d => E.moonPhase(d).tithi;
+// The warning over every panel of a chart without a birth time: what the noon guess may have wrong on that day. A planet that goes back and returns within the day is not caught.
+function noonNote(who, date, tz) {
+  const of = f => noonVals(f, date, tz), moved = [], frames = [['west', false, 'tropical'], ['vedic', true, 'sidereal']].filter(x => sysOn(x[0]));
+  for (const [, sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
+  if (sysOn('vedic')) { const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`); }
+  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([, sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
+  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : 'The Moon stayed where it is shown, by sign and star, all day.'}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees${sysOn('vedic') ? " and the star's pada" : ''} are not known.</p>`;
+}
+function noonNotes() {
+  const PB = S.tab === 'synastry' || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
+  return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + (PB && PB.tu ? noonNote(esc(chartName(PB.rec, 'Chart B')), PB.date, PB.rec.tz) : '');
+}
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility
   if (!(id in EXALT)) return ''; if (EXALT[id] === sign && RULER[sign] === id) return 'own'; // Mercury in Virgo is both, and one word is enough

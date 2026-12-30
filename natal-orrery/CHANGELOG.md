@@ -5,6 +5,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 ## Unreleased
 
 - Composite and Davison charts can hold up to eight people. With one of these layers open, Add a person sits beside the partner picker, and each name can be taken out again. A group composite gives every point the mean direction of all the places and says how closely they agree, because places spread round the wheel have no useful average. The Davison chart uses the average moment and place. Two-person charts come out as before, and synastry stays between two.
+- Without a birth time every panel now opens with what the guessed noon may have wrong on that day: the Moon's sign, star and tithi, and any planet that changed sign. The Inspector, Positions and Kuta matching name both, and a saved picture says that it was drawn for noon.
+- Yogas: without a birth time a cancelled fall is now said to be counted from the Moon, not from the lagna.
 - Keyboard and screen reader: table rows for the period that holds the date on show are said as current, the wheel is a group so the controls inside it can be reached, a wheel ring with one mark no longer offers the arrow keys, and a card opened from a list or a button moves its ring's Tab stop to it.
 - Without a birth time there are no dasha dates: the Vimshottari, Yogini, Time lords and Kalachakra boxes say they need the time, since a guessed hour can put a period end years out. The Inspector gives no house for a point, the wheel’s cards no longer list the Ascendant and Midheaven, and What stands out names a closest aspect only if it holds all day.
 - Clearer wording when a save is refused: public mode names the chart by its number, and several waiting settings are counted by chart.

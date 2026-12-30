@@ -103,7 +103,7 @@ test('an untimed day runs from midnight to midnight, also when the clocks change
 });
 
 test('without a birth time the closest aspect is within its orb all day', async ({ page }) => {
-  const orbs = { lum: 0 }; for (const n of ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition']) orbs[n] = { on: true, orb: 0.5 };
+  const orbs = { lum: 3 }; for (const n of ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition']) orbs[n] = { on: true, orb: 0.5 }; // lum is the Sun's extra allowance, for its pairs only
   await page.addInitScript(o => localStorage.setItem('natal-orrery.orbs', o), JSON.stringify(orbs));
   await openInside(page);
   const got = await page.evaluate(() => { const T = window.T, out = [], sep = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
@@ -114,5 +114,6 @@ test('without a birth time the closest aspect is within its orb all day', async 
       out.push({ head: x.head, pair: pair.length, worst }); }
     return out; });
   expect(got.length, 'some days still have one').toBeGreaterThan(0);
-  for (const g of got) { expect(g.pair, g.head).toBe(2); expect(g.worst, g.head).toBeLessThanOrEqual(0.5); }
+  for (const g of got) { expect(g.pair, g.head).toBe(2); expect(g.worst, g.head).toBeLessThanOrEqual(/\bSun\b/.test(g.head) ? 3.5 : 0.5); }
+  expect(got.some(g => /\bSun\b/.test(g.head) && g.worst > 0.5), 'the allowance let a Sun pair in').toBe(true);
 });

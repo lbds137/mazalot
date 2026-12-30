@@ -62,9 +62,10 @@ function yogaList() {
     const s = v5Sgn(id); if (!v5Deb(id, s)) return;
     const disp = RULER[s], exL = RULER[EXALT[id]], exHere = GRAHA.find(g => EXALT[g] === s), why = [];
     const kq = x => x && (inKendraFrom(x, L0) || inKendraFrom(x, M0));
-    if (kq(disp)) why.push(`${nm(disp)}, lord of ${SIGNS[s]}, is in a kendra from the ${inKendraFrom(disp, L0) ? 'lagna' : 'Moon'}`);
-    if (exL !== disp && kq(exL)) why.push(`${nm(exL)}, lord of its exaltation sign ${SIGNS[EXALT[id]]}, is in a kendra from the ${inKendraFrom(exL, L0) ? 'lagna' : 'Moon'}`);
-    if (exHere && kq(exHere)) why.push(`${nm(exHere)}, which is exalted in ${SIGNS[s]}, is in a kendra from the ${inKendraFrom(exHere, L0) ? 'lagna' : 'Moon'}`);
+    const from = x => !tu() && inKendraFrom(x, L0) ? 'lagna' : 'Moon'; // without a birth time L0 is the Moon
+    if (kq(disp)) why.push(`${nm(disp)}, lord of ${SIGNS[s]}, is in a kendra from the ${from(disp)}`);
+    if (exL !== disp && kq(exL)) why.push(`${nm(exL)}, lord of its exaltation sign ${SIGNS[EXALT[id]]}, is in a kendra from the ${from(exL)}`);
+    if (exHere && kq(exHere)) why.push(`${nm(exHere)}, which is exalted in ${SIGNS[s]}, is in a kendra from the ${from(exHere)}`);
     if (disp !== id && (v5Sgn(disp) === s || v5Asp(disp, id))) why.push(`its dispositor ${nm(disp)} ${v5Sgn(disp) === s ? 'sits with it' : 'aspects it'}`);
     if (E.varga(NAT[id].sid, 9).sign === EXALT[id]) why.push(`it is exalted in the navamsha`);
     const st = why.length ? 'formed' : 'absent';

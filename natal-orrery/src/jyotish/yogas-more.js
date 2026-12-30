@@ -47,7 +47,7 @@ function doshaList() {
   add('Kala Sarpa', '', one ? 'formed' : 'absent', 'All seven grahas on one side of the line from Rahu to Ketu. The older texts do not name it.', one ? 'All seven are on one side.' : `${odd.map(nm).join(', ')} ${odd.length > 1 ? 'stand' : 'stands'} on the other side.`, []);
   // Ganda Mula
   const n = E.nak(NAT.moon.sid), gm = [0, 8, 9, 17, 18, 26].includes(n.i);
-  add('Ganda Mula', '', gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', `The Moon is in ${n.name}, pada ${n.pada}.`, gm && v5Asp('jupiter', 'moon') ? ['Jupiter aspects the Moon'] : []);
+  add('Ganda Mula', '', gm ? 'formed' : 'absent', 'The Moon in Ashwini, Ashlesha, Magha, Jyeshtha, Mula or Revati, the stars beside the water and fire joints.', tu() ? `At noon the Moon is in ${n.name}.` : `The Moon is in ${n.name}, pada ${n.pada}.`, gm && v5Asp('jupiter', 'moon') ? ['Jupiter aspects the Moon'] : []);
   // Pitru
   const pw = ['node_true', 'snode_true', 'saturn'].filter(id => same(id, 'sun')), p9 = tu() ? [] : ['node_true', 'snode_true'].filter(id => v5H(id) === 9), py = pw.length || p9.length;
   add('Pitru (the ancestors)', '', py ? 'formed' : 'absent', 'The Sun joined by Rahu, Ketu or Saturn, or a node in the 9th. Definitions vary widely.', `${pw.length ? `The Sun is with ${pw.map(nm).join(', ')}.` : 'The Sun is with none of the three.'}${tu() ? '' : ` ${p9.length ? `${p9.map(nm).join(', ')} in the 9th.` : 'No node in the 9th.'}`}`, py && (same('jupiter', 'sun') || v5Asp('jupiter', 'sun')) ? [`Jupiter ${same('jupiter', 'sun') ? 'is with' : 'aspects'} the Sun`] : []);
