@@ -38,12 +38,11 @@ function yogaMore(add) {
 function doshaList() {
   const out = [], add = (name, where, st, rule, why, ex, who) => out.push({ name, where, st, rule, why, ex, who: who || { Kuja: ['mars'], Kala: ['node_true', 'snode_true'], Ganda: ['moon'], Pitru: ['sun'], Shrapit: ['saturn', 'node_true'] }[name.split(' ')[0]] || [] }), same = (a, b) => v5Sgn(a) === v5Sgn(b);
   // Kuja, counted separately from the lagna, the Moon and Venus
-  const ms = v5Sgn('mars'), KJ = [], dg = v5Dig('mars', ms);
-  if (dg === 'own sign' || dg === 'exalted') KJ.push(`Mars is ${dg === 'exalted' ? 'exalted' : 'in its own sign'}`);
-  if (same('jupiter', 'mars')) KJ.push('Jupiter is with Mars'); else if (v5Asp('jupiter', 'mars')) KJ.push('Jupiter aspects Mars');
-  // Without a birth time the Moon may change sign or cross the nodes' line that day, so both are asked of every hour
+  // Without a birth time the Moon may change sign or cross the nodes' line that day, and Mars or Jupiter may move, so all are asked of every hour
   const sky = tu() ? daySky() : [NAT];
-  (tu() ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).forEach(r => { const hs = kujaHouses(sky, r), ys = hs.map(h => KUJA_HOUSES.includes(h)), y = ys.every(v => v), open = !y && ys.some(v => v); add('Kuja (Manglik)', `from ${r === 'asc' ? 'the lagna' : nm(r)}`, open ? 'unsure' : !y ? 'absent' : KJ.length ? 'cancelled' : 'formed', 'Mars in the 1st, 2nd, 4th, 7th, 8th or 12th. It is read for partnership.', `${hs.length > 1 ? 'Depending on the birth time, ' : ''}Mars is in the ${hs.map(ord).join(' or ')}.`, y ? KJ : []); });
+  const lifts = sky.map(N => { const m = signOfSid(N.mars.sid), j = signOfSid(N.jupiter.sid), dg = v5Dig('mars', m); return [dg === 'exalted' ? 'Mars is exalted' : dg === 'own sign' ? 'Mars is in its own sign' : '', j === m ? 'Jupiter is with Mars' : v5AspOff('jupiter').includes((m - j + 12) % 12 + 1) ? 'Jupiter aspects Mars' : ''].filter(Boolean); });
+  const lifted = lifts.every(l => l.length), KJ = lifted ? [...new Set(lifts.flat())] : [], KJsome = !lifted && lifts.some(l => l.length);
+  (tu() ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).forEach(r => { const hs = kujaHouses(sky, r), ys = hs.map(h => KUJA_HOUSES.includes(h)), y = ys.every(v => v), open = !y && ys.some(v => v); add('Kuja (Manglik)', `from ${r === 'asc' ? 'the lagna' : nm(r)}`, open ? 'unsure' : !y ? 'absent' : KJ.length ? 'cancelled' : 'formed', 'Mars in the 1st, 2nd, 4th, 7th, 8th or 12th. It is read for partnership.', `${hs.length > 1 ? 'Depending on the birth time, ' : ''}Mars is in the ${hs.map(ord).join(' or ')}.${y && KJsome ? ' Whether an exception applies depends on the birth time.' : ''}`, y ? KJ : []); });
   // Kala Sarpa
   const apart = sky.map(N => { const side = GRAHA.map(g => E.norm(N[g].sid - N.node_true.sid) < 180), most = side.filter(Boolean).length > 3; return GRAHA.filter((g, i) => side[i] !== most); });
   const one = apart.every(a => !a.length), never = apart.every(a => a.length), odd = GRAHA.filter(g => apart.every(a => a.includes(g)));

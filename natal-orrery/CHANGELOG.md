@@ -2,6 +2,12 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.4
+
+- Without a birth time, Transit dates leaves out contacts with the natal Moon, and the Moon by solar arc: the Moon may be about 6° from its noon place, which by solar arc or progression is years.
+- Without a birth time, a Kuja exception that holds for only part of the day no longer counts.
+- The Transit dates heading has its space again.
+
 ## 1.21.3
 
 - Without a birth time, the Kuja row counted from the Moon and the Kala Sarpa row in Doshas now say not determined when the answer changes during the day, and give no verdict taken from noon. The Kuja comparison of two charts does the same.
