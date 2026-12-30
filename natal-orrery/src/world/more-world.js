@@ -39,7 +39,7 @@ WS_SUBS.push(['ziqpu', 'Stars overhead']); WS_PANE.ziqpu = () => {
 WS_SUBS.push(['mandaean', 'Mandaean']); WS_PANE.mandaean = () => {
   if (tu()) return box('The Mandaean birth sign', '<p class="lead">The Mandaeans of Iraq and Iran find a child\'s sign by counting: from the month of birth, on by the hour.</p>' + v5Need('This needs the birth time, because the count runs on the hour from dawn. Press Edit and add it to see it.'));
   const sr = v5Sunrises(BIRTH.date, BIRTH.lat, BIRTH.lng); if (!sr.rise || !sr.set || !sr.next) return box('The Mandaean birth sign', v5Need(S.redact ? 'The hours of the day cannot be counted for this birth.' : 'The Sun did not rise or set at this latitude, so the hours of the day cannot be counted.'));
-  const l = wsLocal(sr.rise, PLACES.birth.tz), j = wsJDN(l.y, l.m, l.d), D = XC.mandaean(j), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), hour = day ? Math.floor((BIRTH.date - sr.rise) / (sr.set - sr.rise) * 12) + 1 : Math.floor((BIRTH.date - sr.set) / (sr.next - sr.set) * 12) + 13;
+  const l = wsBirth(sr.rise), j = wsJDN(l.y, l.m, l.d), D = XC.mandaean(j), day = sunIsUp(sr, BIRTH.date, BIRTH.lat, BIRTH.lng), hour = day ? Math.floor((BIRTH.date - sr.rise) / (sr.set - sr.rise) * 12) + 1 : Math.floor((BIRTH.date - sr.set) / (sr.next - sr.set) * 12) + 13;
   const dl = ['moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'sun'][j % 7], hl = XC.CHALD[(XC.CHALD.indexOf(dl) + hour - 1) % 7], z = (D.month + hour) % 12, pl = g => `${XC.MAND_PL[g]} <span class="tiny">(${wxName(g)})</span>`;
   let h = `<p class="lead">The Mandaeans of Iraq and Iran find a child's sign by counting: from the month of birth, on by the hour. The sign gives the number that the child's temple name and the mother's must add up to.</p>`;
   h += wsKV([['Day', D.extra ? `day ${D.extra} of Parwanaya, the five days outside the months, counted here with ${XC.MAND[D.month]}, which is this page’s own reading` : `${D.day} ${XC.MAND[D.month]}`], ['Lord of the day', pl(dl)], ['Hour', `the ${ord(hour)} from dawn, of ${pl(hl)}`], ['Sign', `<strong>${XC.MAND[z]}</strong> <span class="tiny">(${SIGNS[z]})</span>`], ['Number', `<strong>${z + 1}</strong>`]]);
@@ -50,7 +50,7 @@ WS_SUBS.push(['mandaean', 'Mandaean']); WS_PANE.mandaean = () => {
 // ----- Zi Wei Dou Shu -----
 function zwData() {
   return jyMemo('ziwei', JSON.stringify(bzRec()), () => {
-    const r = bzRec(), direct = r.g === 'other' && r.dir, pol = bzPol(r), l = wsLocal(BIRTH.date, PLACES.birth.tz), hour = Math.floor(((l.h + 1) % 24) / 2), L = XC.lunarDate(E.A, wsJDN(l.y, l.m, l.d) + (l.h >= 23 ? 1 : 0)), ys = (((L.year - 4) % 10) + 10) % 10, yb = (((L.year - 4) % 12) + 12) % 12;
+    const r = bzRec(), direct = r.g === 'other' && r.dir, pol = bzPol(r), l = wsBirth(), hour = Math.floor(((l.h + 1) % 24) / 2), L = XC.lunarDate(E.A, wsJDN(l.y, l.m, l.d) + (l.h >= 23 ? 1 : 0)), ys = (((L.year - 4) % 10) + 10) % 10, yb = (((L.year - 4) % 12) + 12) % 12;
     return { L, ys, yb, pol, hour, Z: XC.ziwei({ ys, yb, month: L.month + (L.leap && L.day > 15 ? 1 : 0), day: L.day, hour, fwd: (direct ? r.dir === 'fwd' : pol ? (pol === 'yang') === (ys % 2 === 0) : true) }), dir: !!(direct || pol) };
   });
 }
@@ -67,13 +67,11 @@ WS_SUBS.push(['ziwei', 'Zi Wei Dou Shu']); WS_PANE.ziwei = () => {
 };
 // ----- Mahabote and Nine Star Ki -----
 WS_SUBS.push(['mahabote', 'Mahabote']); WS_PANE.mahabote = () => {
-  // the zone can be that of another place (a public file says UTC): its clock counts only within 4 hours of the Sun's time at the place, as in planetaryHours
-  const zl = wsLocal(BIRTH.date, PLACES.birth.tz), lm = wsLMT(BIRTH.date, BIRTH.lng), fits = Math.abs(((zl.h - lm.h) % 24 + 36) % 24 - 12) <= 4, civil = d => fits ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng);
-  const l = fits ? zl : lm, M = XC.mahabote(wsJDN(l.y, l.m, l.d)), D = XC.MB_DAY[M.day], wed = M.day === 4, late = wed && !tu() && l.h >= 12, sign = wed && tu() ? 'elephant with tusks, or without if born after noon' : late ? 'elephant without tusks' : D[2];
+  const l = wsBirth(), M = XC.mahabote(wsJDN(l.y, l.m, l.d)), D = XC.MB_DAY[M.day], wed = M.day === 4, late = wed && !tu() && l.h >= 12, sign = wed && tu() ? 'elephant with tusks, or without if born after noon' : late ? 'elephant without tusks' : D[2];
   let h = `<p class="lead">Burmese astrology is read from the weekday of birth and the year. Each of the eight signs (Wednesday has two) has a planet, an animal and a direction, and the year sets the seven days on a board of seven houses.</p>`;
   h += wsKV([['Burmese year', M.year], ['Born on', `<strong>${D[0]}</strong>${late ? ', after noon' : ''}`], ['Planet', late ? wxName('node_true') : wed && tu() ? `${wxName('mercury')}, or ${wxName('node_true')} if born after noon` : wxName(D[1])], ['Animal', sign], ['Direction', late ? 'north-west' : wed && tu() ? 'south, or north-west if born after noon' : D[3]], ['Birth house', `<strong>${XC.MB_HOUSE[M.house][0]}</strong>: ${XC.MB_HOUSE[M.house][1]}`]]);
   h += '<h4>The board of the year</h4>' + table(['House', 'What it stands for', 'Held by'], XC.MB_HOUSE.map(([n, w], i) => tr([`<strong>${n}</strong>${i === M.house ? '<br><span class="tiny">this birth</span>' : ''}`, w, `${XC.MB_DAY[M.board[i]][0]}, ${wxName(XC.MB_DAY[M.board[i]][1])}`], i === M.house ? 'class="cur"' : '')));
-  const sr = tu() ? null : lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), up = sr && civil(sr);
+  const sr = tu() ? null : lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), up = sr && wsBirth(sr);
   // near the poles the last sunrise can be days old, or the Sun not yet down again: neither is a birth before sunrise. 30 hours, because a sunrise comes later than the day before for half the year
   const set = up && up.d !== l.d && BIRTH.date - sr < 108e6 && E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(sr), 1);
   if (set && set.date < BIRTH.date) h += `<p class="small">This birth came before sunrise. Those who count the day from sunrise take the day before: ${XC.MB_DAY[(M.day + 6) % 7][0]}, in the house ${XC.MB_HOUSE[(M.house + 1) % 7][0]}.</p>`;

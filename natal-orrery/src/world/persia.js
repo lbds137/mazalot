@@ -32,7 +32,7 @@ function greatConj() { // Jupiter–Saturn conjunctions around the birth
   });
 }
 function persiaPane() {
-  const l = wsLocal(BIRTH.date, PLACES.birth.tz), sr = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), sl = sr ? wsLocal(sr, PLACES.birth.tz) : l, D = tu() ? zorDates(wsJDN(l.y, l.m, l.d)) : zorDates(wsJDN(sl.y, sl.m, sl.d)), z = D.shen, early = !tu() && (sl.d !== l.d);
+  const l = wsBirth(), sr = lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), sl = sr ? wsBirth(sr) : l, D = tu() ? zorDates(wsJDN(l.y, l.m, l.d)) : zorDates(wsJDN(sl.y, sl.m, sl.d)), z = D.shen, early = !tu() && (sl.d !== l.d);
   let h = z.g != null ? `<p class="lead">Born on <strong>${zorTxt(z)}</strong>, one of the days outside the months that belong to Zarathushtra's hymns.</p>` : `<p class="lead">Born on the day of <strong>${ZOR_DAY[z.d][0]}</strong>, ${esc(ZOR_DAY[z.d][1])}, in the month of <strong>${ZOR_MON[z.m]}</strong>.${zorFeast(z) ? ' The day and the month carry one name, which makes it a feast.' : ''}</p>`;
   h += table(['Calendar', 'Date', 'The day belongs to'], [['Shahenshahi', D.shen, 'most Parsis'], ['Kadmi', D.kad, 'some Parsis; the older Iranian count'], ['Fasli', D.fas, 'fixed to the spring equinox; much used in Iran']].map(([n, d, w]) => tr([`<strong>${n}</strong><br><span class="tiny">${w}</span>`, zorTxt(d) + (zorFeast(d) ? ' ' + tag('feast', 'm') : ''), d.g != null ? 'the Gathas' : esc(ZOR_DAY[d.d][1])]))) + (early ? '<p class="tiny">Born before sunrise, so the day is the one that began the morning before.</p>' : '');
   if (tu()) h += v5Need('The victor of the chart needs the birth time.');

@@ -3,9 +3,10 @@ id: TASK-121
 title: >-
   natal-orrery: take the civil day from the place when the chart zone is another
   place's (Persia, Maya, Hebrew)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T20:42:26Z'
+updated_date: '2026-12-30T21:47:12Z'
 labels:
   - natal-orrery
 dependencies: []
