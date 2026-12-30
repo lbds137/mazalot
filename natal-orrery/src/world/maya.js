@@ -9,7 +9,7 @@ function mayaDay(jdn, corr) {
   return { c, num, sign, haabDay: hb % 20, haabMonth: Math.floor(hb / 20), g, lc, trecena: mod(sign - (num - 1), 20), kin: mod(c + 159, 260) + 1 };
 }
 function mayaPane() {
-  const lt = wsLocal(BIRTH.date, PLACES.birth.tz), jdn = wsJDN(lt.y, lt.m, lt.d), M = mayaDay(jdn, V5.mayaCorr);
+  const lt = wsBirth(), jdn = wsJDN(lt.y, lt.m, lt.d), M = mayaDay(jdn, V5.mayaCorr);
   const sg = MAYA_SIGN[M.sign], alt = mayaDay(jdn, V5.mayaCorr === 584283 ? 584285 : 584283);
   let h = `<p class="lead" style="font-size:20px"><b>${M.num} ${esc(sg[0])}</b> <span class="muted">(K'iche' ${esc(sg[1])})</span></p>`;
   h += wsKV([['Day sign', `${esc(sg[0])}: ${esc(sg[2])}`], ['Number', `${M.num} of 13`], ['Day of the 260-day count', `${M.kin} of 260`], ['Trecena (13-day week) opens on', `1 ${esc(MAYA_SIGN[M.trecena][0])}`], ['Haab\'', `${M.haabDay} ${esc(MAYA_HAAB[M.haabMonth])}`], ['Long Count', M.lc.join('.')], ['Lord of the Night', `G${M.g}`], ['Civil date used', `${lt.y}-${String(lt.m).padStart(2, '0')}-${String(lt.d).padStart(2, '0')} at the birthplace`], [`With correlation ${V5.mayaCorr === 584283 ? 584285 : 584283}`, `${alt.num} ${esc(MAYA_SIGN[alt.sign][0])}`]]);

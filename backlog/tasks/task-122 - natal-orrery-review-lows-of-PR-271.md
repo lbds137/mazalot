@@ -1,10 +1,10 @@
 ---
 id: TASK-122
 title: 'natal-orrery: review lows of PR #271'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T20:50:05Z'
-updated_date: '2026-12-30T21:01:19Z'
+updated_date: '2026-12-30T21:47:13Z'
 labels:
   - natal-orrery
   - review-lows
@@ -27,4 +27,6 @@ Left open by the review of #271.
 
 <!-- SECTION:NOTES:BEGIN -->
 Item 4 done in the PR: public mode shows the doings and the birds' current part (Lila, 2026-12-30), without the minutes of the ghati left.
+
+2026-12-30 (1.22.2): items 1 (bird table and curse and state counts pinned in check/states.json) and 2 (every knot tried, nearest in time) done; 4 was done in #272. Item 3 obsolete: it is about the wording of #271's description, and the page already says before sunrise in the Persian and Panchanga panels.
 <!-- SECTION:NOTES:END -->

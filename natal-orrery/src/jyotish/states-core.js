@@ -120,9 +120,14 @@ const SX = (() => {
   }
   // ----- born on a junction: minutes from the moment f(time) passes a multiple of `every` degrees to the birth (minus: born before it), or null if none is within `span` minutes -----
   function junction(f, t, every, span) {
-    const k = Math.round(f(t) / every) * every, g = u => ((f(u) - k + 540) % 360 + 360) % 360 - 180; let a = t - span * 6e4, b = t + span * 6e4; if (g(a) * g(b) > 0) return null;
-    for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (g(a) * g(m) > 0) a = m; else b = m; }
-    return Math.abs(g(a)) > 1 ? null : { min: (t - a) / 6e4, at: k % 360 }; // near the poles the rising sign can jump over the place without passing it
+    const to = k => {
+      const g = u => ((f(u) - k + 540) % 360 + 360) % 360 - 180; let a = t - span * 6e4, b = t + span * 6e4; if (g(a) * g(b) > 0) return null;
+      for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (g(a) * g(m) > 0) a = m; else b = m; }
+      return Math.abs(g(a)) > 1 ? null : { min: (t - a) / 6e4, at: k }; // near the poles the rising sign can jump over the place without passing it
+    };
+    // every multiple is tried and the nearest in time kept: near the poles the rising sign runs so fast that the nearest in degrees can be the wrong one
+    const found = []; for (let k = 0; k < 360; k += every) { const x = to(k); if (x) found.push(x); }
+    return found.sort((x, y) => Math.abs(x.min) - Math.abs(y.min))[0] || null;
   }
   // ----- the five birds. SEQ: what follows what, by [waning][night]; FIRST: what each bird does first, Sunday to Saturday -----
   const BIRD = ['Vulture', 'Owl', 'Crow', 'Cock', 'Peacock'], ACT = { R: 'ruling', E: 'eating', W: 'walking', S: 'sleeping', D: 'dying' }, SEQ = [['EWRSD', 'DWSER'], ['WEDSR', 'ESWDR']];

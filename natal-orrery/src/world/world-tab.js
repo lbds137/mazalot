@@ -16,5 +16,7 @@ function wsLocal(d, tz) {
 }
 // local mean solar time from longitude
 function wsLMT(d, lng) { const t = new Date(d.getTime() + lng / 15 * 36e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 }; }
-const wsJDN = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
+// the clock at the birthplace, for the birth or a moment near it: the chart zone's when it fits the place, local mean time when it does not
+function wsBirth(d = BIRTH.date) { return E.zoneFits(wsLocal(BIRTH.date, PLACES.birth.tz).h, BIRTH.date, BIRTH.lng) ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng); }
+const wsJDN =(y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
 const wsKV = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
