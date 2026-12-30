@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T14:20:53Z'
+updated_date: '2026-12-30T14:46:25Z'
 labels:
   - review-lows
   - natal-orrery
@@ -184,4 +184,6 @@ From the review of #252, low, open (the two that a reader can see are TASK-112):
 2026-12-30 (1.21.3): #261 lows 1 to 4 and 6 shipped. 5 ruled out: a day with the Moon in one of the six stars from midnight to midnight AND Jupiter changing sign so that the aspect differs was not found on any UTC day from 1930 to 2039 (script search).
 
 2026-12-30: from the #235 line, the untimed portrait's aspects to the birth Moon (1.21.5) and the untimed caveats of Degree by degree and Portrait above their tables are done; the rest of that line stays open.
+
+2026-12-30, review of #267, all low: (1) western/transit-dates.js wxNowOrb keeps an inline untimed filter with 'moon' in it: use moonOut; (2) app/stands-out.js starsNow's shift parameter is unused and its comment names the draconic Moon: remove both; (3) browser/behaviour.spec.mjs defines under() twice, once inside the year loop: define it once.
 <!-- SECTION:NOTES:END -->
