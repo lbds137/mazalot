@@ -460,6 +460,8 @@ function place() { if (S.place === 'here' && S.here) return S.here; return PLACE
 // inZone, parts, offsetText, zonedToUtc and localInput live in time.js; the chart engine reads the clock the same way
 E.inZone = inZone;
 const fdate = (d, tz) => { const [t, timeZone] = inZone(d, tz || tzOf()); return t.toLocaleDateString('en-US', { timeZone, year: 'numeric', month: 'short', day: 'numeric' }); };
+// a date worked from a noon birth, where that may move it by weeks or months: month and year only
+const softDate = (d, tz) => tu() ? 'about ' + fdate(d, tz).replace(/ \d+,/, '') : fdate(d, tz);
 const ftime = (d, tz) => { const [t, timeZone] = inZone(d, tz || tzOf()); return t.toLocaleTimeString('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }); };
 const fdt = (d, tz) => fdate(d, tz) + ', ' + ftime(d, tz);
 const iso = d => d.toISOString().slice(0, 10);

@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T01:25:57Z'
+updated_date: '2026-12-30T02:05:55Z'
 labels:
   - review-lows
   - natal-orrery
@@ -172,4 +172,6 @@ From the review of #251, all low, open, to ride the TASK-109 PR: (1) narrow `.wh
 From the review of #252, low, open (the two that a reader can see are TASK-112): no test pins the tally note on an untimed chart, the Lilith cycle table without its Dasha column, or wheel-keys waiting while the wheel is put away; the 336-day loop in stands-out.spec is worth watching against the browser time limit.
 
 2026-12-29 EST, PR #255 review lows, to ride the TASK-113 PR: (1) Davison spec: a pair shows no note, and the sidereal frame does; (2) move AGREE_LOW beside circleMean in src/app/02-layers.js; (3) a pair Davison with birthplaces near 180 degrees of longitude apart says nothing (noted on TASK-113; fix it there or give it its own task); (4) restore the space in noonNote('', in src/app/stands-out.js.
+
+2026-12-29: the #255 lows shipped with the TASK-113 PR (1, 2, 3, 4).
 <!-- SECTION:NOTES:END -->

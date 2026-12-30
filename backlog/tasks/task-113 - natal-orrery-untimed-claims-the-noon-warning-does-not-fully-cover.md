@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T01:38:46Z'
+updated_date: '2026-12-30T02:05:56Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -26,4 +26,6 @@ Review lows of #254 (all from reading the diff): (1) user-visible: the Inspector
 From TASK-114: a PAIR Davison with birthplaces near 180 degrees of longitude apart picks an arbitrary longitude for its houses and says nothing (the pair composite warns above 175 degrees; the pair Davison does not). Read from the code, not run.
 
 2026-12-29: shipped from this card: Moon pada/vargas, lunar return table, untimed partner in composite/Davison, #254 lows 1 to 7, #255 lows. OPEN: progressed Moon dates and the Da Yun start age (up to about 6 and 2 months out; Lila's call); #254 low 8 covered only for the ring card (Kuta, Chakras, Kota pala, Neecha Bhanga, Ganda Mula still have no text assertion).
+
+2026-12-29, second half, same PR: Lila chose 'about Mon YYYY' for untimed progressed and Da Yun dates (done: Progressed Moon box, Lunar arc, progressed rows of Transit dates, Timing summary, Da Yun); The Moon meets herself now asks for the birth time. STILL OPEN, ride the next change to the panel named: text assertions for Chakras, Kota pala, Neecha Bhanga and Ganda Mula (#254 low 8); Transit dates solar-arc rows and the Show on wheel button labels still give exact dates on an untimed chart.
 <!-- SECTION:NOTES:END -->

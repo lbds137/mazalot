@@ -374,7 +374,7 @@ function timingPane(L) {
   const pr = E.progressed(BIRTH.date, BIRTH.lat, BIRTH.lng, now, natalChart);
   const phaseName = ['New', 'Crescent', 'First quarter', 'Gibbous', 'Full', 'Disseminating', 'Last quarter', 'Balsamic'][Math.floor(pr.elong / 45)];
   const nextPhase = findProgPhase(now, Math.floor(pr.elong / 45) * 45 + 45);
-  h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${WX_PH_MEANS[Math.floor(pr.elong / 45)]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins about ${nextPhase ? fdate(nextPhase) : '—'}.</p>`);
+  h += box('Progressed Moon', `<p><strong>${phaseName}</strong> progressed lunar phase: ${WX_PH_MEANS[Math.floor(pr.elong / 45)]}. Progressed Moon at ${pos(pr.pts.Moon.lon)}${tu() ? '' : ` (natal house ${pr.pts.Moon.house})`}; progressed Sun at ${pos(pr.pts.Sun.lon)}. The next phase begins ${!nextPhase ? 'about —' : tu() ? softDate(nextPhase) + ' (by month: the birth time is unknown)' : 'about ' + fdate(nextPhase)}.</p>`);
   }
   return `<div class="subnav picker" role="group" aria-label="Parts of Timing">${timingGroups().map(([k, n]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-tgroup="${k}" aria-pressed="${g === k}">${n}</button>`).join('')}</div>` + timingJump(timingNumbers(h, g));
 }

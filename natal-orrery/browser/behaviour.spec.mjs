@@ -1407,3 +1407,23 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
   expect.soft(svg).toContain('Another chart here has no birth time'); expect.soft(svg).not.toContain('Birth time unknown: drawn for noon');
   expect(await faults(page)).toEqual([]);
 });
+
+test('without a birth time progressed and luck-pillar dates are by month, and the progressed Moon returns are not cast', async ({ page }) => {
+  await openInside(page); const pane = page.locator('.pane'), tab = t => page.locator(`.tabs [data-tab=${t}]`).click();
+  const read = () => page.evaluate(() => { const T = window.T, text = h => new DOMParser().parseFromString(h, 'text/html').body.textContent; return { moon: text(T.WX_PANE.wxmoon()), arc: text(T.WX_PANE.wxarc()), kin: text(T.WX_PANE.wxkin()) }; });
+  for (const time of ['08:30', null]) {
+    await importChart(page, madeUp(time ? 'Made-up timed' : 'Made-up untimed', { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
+    const got = await read();
+    await tab('world'); await page.locator('[data-wsub=bazi]').click(); await page.locator('[data-bzset="g:woman"]').click();
+    const luck = page.locator('section.box:has(h3:has-text("Da Yun"))');
+    if (time) {
+      for (const t of [got.moon, got.arc]) expect(t).not.toMatch(/about (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}/);
+      expect(got.kin).toContain('Angles, cast for'); await expect(luck).not.toContainText('about two months out'); await expect(luck).toContainText(/[A-Z][a-z]{2} \d{1,2}, \d{4}/);
+    } else {
+      for (const t of [got.moon, got.arc]) expect.soft(t).toMatch(/about (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}/);
+      expect.soft(got.moon).toContain('by month only'); expect.soft(got.kin).toContain('needs the birth time');
+      await expect.soft(luck).toContainText('about two months out'); await expect.soft(luck).not.toContainText(/[A-Z][a-z]{2} \d{1,2}, \d{4}/);
+    }
+  }
+  expect(await faults(page)).toEqual([]);
+});
