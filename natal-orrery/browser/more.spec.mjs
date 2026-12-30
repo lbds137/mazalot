@@ -252,6 +252,7 @@ test('public mode shows no chart name, in any tab, two-chart view, question or m
 
 test('without a birth time the Returns panel says how far its dates can move, and it is so for one made-up day', async ({ page }) => {
   await openInside(page);
+  // the made-up day is one where Mars turns near its birth degree, so that the hour decides how often it crosses
   const read = async time => { await load(page, { ...ANN, date: '1989-06-26', tz: 'UTC', time }); return page.evaluate(() => { const el = document.createElement('div'); el.innerHTML = T.returnsPane(); el.querySelectorAll('details').forEach(d => d.remove()); return { warned: el.textContent.includes('can be a few days out'), mars: [...el.querySelectorAll('tr')].map(r => r.children).filter(c => c[0].textContent === 'Mars').flatMap(c => c[1].textContent.split(', ')).map(d => Date.parse(d.replace(' ℞', ''))) }; }); };
   const early = await read('00:00'), late = await read('23:59'), none = await read(null), timed = await read('05:07');
   expect([none.warned, timed.warned]).toEqual([true, false]);

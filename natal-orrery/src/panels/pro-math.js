@@ -321,7 +321,7 @@ function returnsPane() {
   const ageAt = d => ((d - birth) / Y).toFixed(1);
   // outside the closed note: a planet that turns near its birth degree can cross once at one birth hour and three times at another
   if (tu()) h += v5Need('Without a birth time, the dates below can be a few days out. Where a planet turns close to the degree it is returning to, it may also cross more or fewer times than shown.');
-  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>`+ table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.name), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() >= now - 30 * 864e5)));
+  h += `<h4>Planetary returns near ${fdate(now, tz)}</h4>` + table(['Planet', 'Passes over the birth degree', 'Age'], rows.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.name), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && r.g[r.g.length - 1].date.getTime() >= now - 30 * 864e5)));
   h += `<p class="tiny">Mercury, Venus and Mars: about a year back to two or three years ahead. Jupiter and Saturn: every return in about a 13- and 31-year window. ℞: the planet crosses backwards.</p>`;
   h += `<h4>Life cycles</h4>` + table(['Cycle', 'Passes', 'Age'], cyc.sort((a, b) => a.g[0].date - b.g[0].date).map(r => curRow(esc(r.label), [pass(r.g), ageAt(r.g[0].date)], r.g[0].date <= now && now - r.g[r.g.length - 1].date < 200 * 864e5)));
   h += `<p class="tiny">Both returns have a chart of their own${tu() ? ", which needs the birth time. " : ", from the buttons at the top. "}The lunar one follows the date in the controls.</p>`;

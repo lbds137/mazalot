@@ -2,6 +2,12 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.11
+
+- The divisional charts outside Parashara's sixteen, and D32, are now marked as such in the places that left it out: the Layer button, pinned and recent tools, Aspects, Threads, the birth-time rectify bar, the across-all-charts table, the Mandocca count and the varga co-occupancy counts.
+- D32, made for this page, no longer earns a vargottama star in the across-all-charts table.
+- Without a birth time, Pitru now also names a graha that joins the Sun for only part of the birth day when another is with him all day.
+
 ## 1.21.10
 
 - Without a birth time, the Returns panel now says that its return and life-cycle dates can be a few days out, and that a planet turning near the birth degree may cross more or fewer times.

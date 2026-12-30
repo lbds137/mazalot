@@ -3,7 +3,7 @@ const CTLS = { layer: 'Layer', date: 'Date', display: 'Display' };
 // before there were three buttons, true meant the phone's one fold was open
 let CTL_OPEN = (v => v === true ? 'display' : Object.hasOwn(CTLS, v) ? v : '')(store.get('controls', '')), STEPS_OPEN = false;
 function ctlSays(k) {
-  if (k === 'layer') return `${LAYERS[S.layer].group} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
+  if (k === 'layer') return `${layerGroup(S.layer)} · ${LAYERS[S.layer].label}${S.rectSec ? ` · birth time ${S.rectSec > 0 ? '+' : '−'}${Math.abs(S.rectSec)}s` : ''}`; // a trial birth time must not hide behind a closed panel
   if (k === 'date') return `${Math.abs(S.date - new Date()) < 36e5 ? 'now' : fdate(S.date)} · ${S.place === 'here' ? 'my location' : 'birthplace'}`;
   const n = Object.keys(THREADS).filter(threadOn).length + OVERLAYS.filter(f => f()).length;
   return n ? `${n} extra${n === 1 ? '' : 's'} on` : 'no extras';
