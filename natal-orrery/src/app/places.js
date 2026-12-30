@@ -7,9 +7,9 @@ const PLACE_LISTS = {
     ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
     ['Western', [['Strength and condition', ['western:wxdign', 'western:wxcond']], ['Points and patterns', ['western:wxpoint', 'pro:lots', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:ast', 'western:wxdeg', 'western:wxport', 'western:wxhelio', 'western:wxtrip', 'western:wxdoors', 'positions#Before birth']],
       ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg', 'western:wxlocal']]]],
-    ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha', 'jyotish:joined', 'jyotish:loka']],
+    ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana', 'jyotish:junction', 'jyotish:karma']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha', 'jyotish:joined', 'jyotish:avastha', 'jyotish:curses', 'jyotish:loka']],
       ['Points', ['jyotish:points', 'jyotish:sahams', 'jyotish:release', 'jyotish:hold', 'jyotish:bhrigu', 'jyotish:badhaka', 'jyotish:pushkara']], ['Wheels and grids', ['jyotish:sbc', 'jyotish:kota', 'jyotish:trident', 'jyotish:directions', 'jyotish:chakra']], ['Vargas and systems', ['jyotish:vpair', 'jyotish:cooc', 'jyotish:ayanamsa', 'jyotish:tally']]]],
-    ['World', [['Birth in other calendars', ['world:hebrew', 'world:bazi', 'world:ziwei', 'world:tibet', 'world:maya', 'world:persia', 'world:babylon', 'world:mandaean']], ['Stars and Moon stations', ['world:manazil', 'world:xiu', 'world:egdecans', 'world:mulapin', 'world:ziqpu']], ['Books and scrolls', ['world:scrolls', 'world:solomon', 'world:goetia']]]],
+    ['World', [['Birth in other calendars', ['world:hebrew', 'world:bazi', 'world:ziwei', 'world:tibet', 'world:maya', 'world:persia', 'world:babylon', 'world:mandaean', 'world:mahabote', 'world:ninestar']], ['Stars and Moon stations', ['world:manazil', 'world:xiu', 'world:egdecans', 'world:mulapin', 'world:ziqpu']], ['Books and scrolls', ['world:scrolls', 'world:solomon', 'world:goetia']]]],
     ['Your layer', [['', ['yours:gana', 'yours:knots', 'yours:ishta', 'yours:qliph', 'yours:chakras', 'yours:gates']]]]],
   timing: [
     ['', [['', ['timing:now=Now']]]],
@@ -17,7 +17,7 @@ const PLACE_LISTS = {
     ['Vedic periods', [['', ['timing:periods#Vimshottari', 'timing:periods#Yogini', 'timing:periods#Jaimini Chara', 'jyotish:kalachakra', 'jyotish:ayurdaya', 'jyotish:dashas=All dashas']]]],
     ['Transits and progressions', [['', ['western:wxdates', 'western:wxmoon', 'western:wxprog', 'western:wxarc', 'western:wxconv', 'western:wxquot', 'pro:primary', 'timing:slow#Graphical ephemeris', 'jyotish:saturn', 'jyotish:kakshya', 'yours:flags', 'yours:eclipses']]]],
     ['Years and returns', [['', ['pro:returns', 'western:wxkin', 'western:wxvenus', 'yours:bmclock', 'jyotish:varsha', 'jyotish:tithipravesha', 'jyotish:tripataki']]]],
-    ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon', 'timing:moon#Almanac']]]],
+    ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon', 'timing:moon#Almanac', 'jyotish:pakshi']]]],
     ['Choose or ask', [['', ['timing:moon#Muhurta', 'western:wxelect', 'western:wxhor', 'jyotish:prashna']]]],
     // on purpose under Chart too: the same grid is read for the birth and for today
     ['Read today\'s planets', [['', ['jyotish:sbc', 'jyotish:kota']]]]],
