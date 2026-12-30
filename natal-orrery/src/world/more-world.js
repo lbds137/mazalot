@@ -67,12 +67,16 @@ WS_SUBS.push(['ziwei', 'Zi Wei Dou Shu']); WS_PANE.ziwei = () => {
 };
 // ----- Mahabote and Nine Star Ki -----
 WS_SUBS.push(['mahabote', 'Mahabote']); WS_PANE.mahabote = () => {
-  const l = wsLocal(BIRTH.date, PLACES.birth.tz), M = XC.mahabote(wsJDN(l.y, l.m, l.d)), D = XC.MB_DAY[M.day], wed = M.day === 4, late = wed && !tu() && l.h >= 12, sign = wed && tu() ? 'elephant with tusks, or without if born after noon' : late ? 'elephant without tusks' : D[2];
+  // the zone can be that of another place (a public file says UTC): its clock counts only within 4 hours of the Sun's time at the place, as in planetaryHours
+  const zl = wsLocal(BIRTH.date, PLACES.birth.tz), lm = wsLMT(BIRTH.date, BIRTH.lng), fits = Math.abs(((zl.h - lm.h) % 24 + 36) % 24 - 12) <= 4, civil = d => fits ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng);
+  const l = fits ? zl : lm, M = XC.mahabote(wsJDN(l.y, l.m, l.d)), D = XC.MB_DAY[M.day], wed = M.day === 4, late = wed && !tu() && l.h >= 12, sign = wed && tu() ? 'elephant with tusks, or without if born after noon' : late ? 'elephant without tusks' : D[2];
   let h = `<p class="lead">Burmese astrology is read from the weekday of birth and the year. Each of the eight signs (Wednesday has two) has a planet, an animal and a direction, and the year sets the seven days on a board of seven houses.</p>`;
   h += wsKV([['Burmese year', M.year], ['Born on', `<strong>${D[0]}</strong>${late ? ', after noon' : ''}`], ['Planet', late ? wxName('node_true') : wed && tu() ? `${wxName('mercury')}, or ${wxName('node_true')} if born after noon` : wxName(D[1])], ['Animal', sign], ['Direction', late ? 'north-west' : wed && tu() ? 'south, or north-west if born after noon' : D[3]], ['Birth house', `<strong>${XC.MB_HOUSE[M.house][0]}</strong>: ${XC.MB_HOUSE[M.house][1]}`]]);
-  h += '<h4>The board of the year</h4>' + table(['House', 'What it stands for', 'Held by'], XC.MB_HOUSE.map(([n, w], i) => tr([`<strong>${n}</strong>`, w, `${XC.MB_DAY[M.board[i]][0]}, ${wxName(XC.MB_DAY[M.board[i]][1])}`], i === M.house ? 'class="cur"' : '')));
-  const sr = tu() ? null : lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), up = sr && wsLocal(sr, PLACES.birth.tz);
-  if (up && up.d !== l.d) h += `<p class="small">This birth came before sunrise. Those who count the day from sunrise take the day before: ${XC.MB_DAY[(M.day + 6) % 7][0]}, in the house ${XC.MB_HOUSE[(M.house + 1) % 7][0]}.</p>`;
+  h += '<h4>The board of the year</h4>' + table(['House', 'What it stands for', 'Held by'], XC.MB_HOUSE.map(([n, w], i) => tr([`<strong>${n}</strong>${i === M.house ? '<br><span class="tiny">this birth</span>' : ''}`, w, `${XC.MB_DAY[M.board[i]][0]}, ${wxName(XC.MB_DAY[M.board[i]][1])}`], i === M.house ? 'class="cur"' : '')));
+  const sr = tu() ? null : lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng), up = sr && civil(sr);
+  // near the poles the last sunrise can be days old, or the Sun not yet down again: neither is a birth before sunrise
+  const set = up && up.d !== l.d && BIRTH.date - sr < 864e5 && E.A.SearchRiseSet(E.A.Body.Sun, new E.A.Observer(BIRTH.lat, BIRTH.lng, 0), -1, E.A.MakeTime(sr), 1);
+  if (set && set.date < BIRTH.date) h += `<p class="small">This birth came before sunrise. Those who count the day from sunrise take the day before: ${XC.MB_DAY[(M.day + 6) % 7][0]}, in the house ${XC.MB_HOUSE[(M.house + 1) % 7][0]}.</p>`;
   h += GUESS_S('mahabote', 'The day is the civil one, from midnight. The year turns in the middle of April, by the mean solar year of the Burmese calendar; writers who turn it at another point get another house for births near that time. ¶The house¶The year less the number of the day (Saturday 0, Friday 6), divided by seven, in the order of the table. ¶The board¶Planets and houses only: the readings built on them, and the periods of life, are not given.');
   return box('Mahabote: the Burmese weekday chart', h);
 };
