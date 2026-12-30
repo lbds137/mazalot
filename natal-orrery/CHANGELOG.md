@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.22.3
+
+- The ghati count in States of the planets no longer passes 60.
+- Nine Star Ki takes the birthplace’s date for a chart file written in another place’s time zone.
+
 ## 1.22.2
 
 - A chart file whose time zone is another place’s, as a public file’s UTC is, now takes the calendar day and hour from the birthplace in the Hebrew, Persian, Maya, Mandaean, BaZi and Zi Wei panels, as Mahabote already did.

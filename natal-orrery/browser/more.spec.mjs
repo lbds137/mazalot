@@ -305,8 +305,8 @@ test('Mahabote: a file written in UTC, as public files are, takes the day and ho
 test('a file written in UTC gets the birthplace’s calendar day in every panel that counts from it', async ({ page }) => {
   await openInside(page);
   // 09:00 on 2 January in Auckland, still 1 January in UTC
-  const at = async rec => { await load(page, { ...ANN, ...rec }); return page.evaluate(() => Object.fromEntries(['maya', 'hebrew', 'persia', 'mandaean', 'ziwei'].map(k => { const el = document.createElement('div'); el.innerHTML = T.WS_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); return [k, el.textContent.replace(/\s+/g, ' ')]; }))); };
+  const at = async rec => { await load(page, { ...ANN, ...rec }); return page.evaluate(() => Object.fromEntries(['maya', 'hebrew', 'persia', 'mandaean', 'bazi', 'ninestar', 'ziwei'].map(k => { const el = document.createElement('div'); el.innerHTML = T.WS_PANE[k](); el.querySelectorAll('details').forEach(d => d.remove()); return [k, el.textContent.replace(/\s+/g, ' ')]; }))); };
   const own = await at({ date: '1991-01-02', time: '09:00' }), utc = await at({ date: '1991-01-01', time: '20:00', tz: 'UTC' }), day = s => s.match(/Born on day \d+ of .*? in the year/)[0];
-  for (const k of ['maya', 'hebrew', 'persia', 'mandaean']) expect(utc[k].split('DatePlaceElement')[0], k).toBe(own[k].split('DatePlaceElement')[0]); // the great conjunctions below are dated in the chart's zone
+  for (const k of ['maya', 'hebrew', 'persia', 'mandaean', 'bazi', 'ninestar']) expect(utc[k].split('DatePlaceElement')[0], k).toBe(own[k].split('DatePlaceElement')[0]); // the great conjunctions below are dated in the chart's zone
   expect(day(utc.ziwei)).toBe(day(own.ziwei));
 });

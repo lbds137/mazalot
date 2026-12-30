@@ -125,7 +125,7 @@ const SX = (() => {
       for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (g(a) * g(m) > 0) a = m; else b = m; }
       return Math.abs(g(a)) > 1 ? null : { min: (t - a) / 6e4, at: k }; // near the poles the rising sign can jump over the place without passing it
     };
-    // every multiple is tried and the nearest in time kept: near the poles the rising sign runs so fast that the nearest in degrees can be the wrong one
+    // every multiple is tried and the nearest in time kept: near the poles the rising sign runs so fast that the nearest in degrees can be the wrong one A knot crossed twice inside the window is still missed.
     const found = []; for (let k = 0; k < 360; k += every) { const x = to(k); if (x) found.push(x); }
     return found.sort((x, y) => Math.abs(x.min) - Math.abs(y.min))[0] || null;
   }

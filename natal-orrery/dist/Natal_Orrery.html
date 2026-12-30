@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-5/DyrjZ3hlQE/7aa5Y2H3nSRu22ANJGNK/zR/9eDQqo=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-QPL0X7BDiE1gxecuHamKvluJFBgJNJOBbS+2fSyr2ok='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-woiQ2FWmX/zRLeEIGD2wI8TkIjvL2h5pRjj9pl17R9s=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-xGqzVHjKzdK1Ou9DMhRg2m75iHNU2DPwhT9eh6Qmhq4='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.22.2</title>
+<title>Mazalot Orrery · v1.22.3</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -1373,7 +1373,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { zoneFits, A,nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -10459,7 +10459,7 @@ function wsLocal(d, tz) {
 }
 function wsLMT(d, lng) { const t = new Date(d.getTime() + lng / 15 * 36e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 }; }
 function wsBirth(d = BIRTH.date) { return E.zoneFits(wsLocal(BIRTH.date, PLACES.birth.tz).h, BIRTH.date, BIRTH.lng) ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng); }
-const wsJDN =(y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
+const wsJDN = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
 const wsKV = rows => `<div class="tw"><table><tbody>${rows.map(r => `<tr><td class="muted">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
 const BZ_STEM = [['甲', 'Jia', 'Wood', 'Yang'], ['乙', 'Yi', 'Wood', 'Yin'], ['丙', 'Bing', 'Fire', 'Yang'], ['丁', 'Ding', 'Fire', 'Yin'], ['戊', 'Wu', 'Earth', 'Yang'], ['己', 'Ji', 'Earth', 'Yin'], ['庚', 'Geng', 'Metal', 'Yang'], ['辛', 'Xin', 'Metal', 'Yin'], ['壬', 'Ren', 'Water', 'Yang'], ['癸', 'Gui', 'Water', 'Yin']];
 const BZ_BRANCH = [['子', 'Zi', 'Rat', 'Water'], ['丑', 'Chou', 'Ox', 'Earth'], ['寅', 'Yin', 'Tiger', 'Wood'], ['卯', 'Mao', 'Rabbit', 'Wood'], ['辰', 'Chen', 'Dragon', 'Earth'], ['巳', 'Si', 'Snake', 'Fire'], ['午', 'Wu', 'Horse', 'Fire'], ['未', 'Wei', 'Goat', 'Earth'], ['申', 'Shen', 'Monkey', 'Metal'], ['酉', 'You', 'Rooster', 'Metal'], ['戌', 'Xu', 'Dog', 'Earth'], ['亥', 'Hai', 'Pig', 'Water']];
@@ -11066,7 +11066,7 @@ const SX = (() => {
   const karmaChapter = (star, pada) => star ? 4 * (star + 1) + pada - 1 : pada + 2;
   return { AGE, DOING, doing, states, doText, CURSE, curses, junction, BIRD, ACT, birdOf, birdDay, karmaChapter };
 })();
-const sxChart = () => { const sr = jyMemo('sxrise', '', () => lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng)), el = natElong(); return { L: Object.fromEntries(JY_PL.map(id => [id, NAT[id].sid])), lag: v5Sgn('asc'), elong: el, good: id => jyIsBenefic(id, NAT, el), ghati: sr && BIRTH.date - sr < 108e6 ? Math.max(1, Math.ceil((BIRTH.date - sr) / 144e4)) : null, rise: sr }; }; // near the poles the last sunrise can be days old; 30 hours, as in Mahabote
+const sxChart = () => { const sr = jyMemo('sxrise', '', () => lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng)), el = natElong(); return { L: Object.fromEntries(JY_PL.map(id => [id, NAT[id].sid])), lag: v5Sgn('asc'), elong: el, good: id => jyIsBenefic(id, NAT, el), ghati: sr && BIRTH.date - sr < 108e6 ? Math.min(60, Math.max(1, Math.ceil((BIRTH.date - sr) / 144e4))) : null, rise: sr }; }; // near the poles the last sunrise can be days old; 30 hours, as in Mahabote
 mjSet('avastha', 'States of the planets', () => {
   if (tu()) return jyNeedTime('States of the planets');
   const C = sxChart(), R = SX.states(C), show = C.ghati != null, W = { awake: 'awake: gives in full', dreaming: 'dreaming: gives half', asleep: 'fast asleep: gives nothing' }, left = show ? C.ghati * 24 - (BIRTH.date - C.rise) / 6e4 : 0;
@@ -11202,7 +11202,7 @@ WS_SUBS.push(['mahabote', 'Mahabote']); WS_PANE.mahabote = () => {
   return box('Mahabote: the Burmese weekday chart', h);
 };
 WS_SUBS.push(['ninestar', 'Nine Star Ki']); WS_PANE.ninestar = () => {
-  const of = (d, tz) => { const l = wsLocal(d, tz); return XC.nineStar(l.y, l.m, E.bodyEcl('Sun', d).lon); }, B = of(BIRTH.date, PLACES.birth.tz), N = of(S.date, tzOf()), star = n => `<strong>${XC.KI[n - 1]}</strong>`, ends = tu() ? [-1, 1].map(q => of(new Date(+BIRTH.date + q * 432e5), PLACES.birth.tz)) : [], moved = ends.length && ['year', 'month'].some(k => ends[0][k] !== ends[1][k]);
+  const of = (d, l) => XC.nineStar(l.y, l.m, E.bodyEcl('Sun', d).lon), B = of(BIRTH.date, wsBirth()), N = of(S.date, wsLocal(S.date, tzOf())), star = n => `<strong>${XC.KI[n - 1]}</strong>`, ends = tu() ? [-1, 1].map(q => { const d = new Date(+BIRTH.date + q * 432e5); return of(d, wsBirth(d)); }) : [], moved = ends.length && ['year', 'month'].some(k => ends[0][k] !== ends[1][k]);
   let h = `<p class="lead">Nine Star Ki is the Japanese form of the nine stars that walk through the magic square. Everyone has the star of the year they were born in and the star of the month, and each year the nine move one place on.</p>`;
   if (moved) h += `<p role="note"><strong>Without a birth time</strong> noon is used. The stars changed on the birth day: it began as ${ends[0].year}.${ends[0].month}.${ends[0].third} and ended as ${ends[1].year}.${ends[1].month}.${ends[1].third}.</p>`;
   h += `<p>This chart is <strong>${B.year}.${B.month}.${B.third}</strong>.</p>` + wsKV([['Star of the year: the self', star(B.year)], ['Star of the month: the inner child', star(B.month)], ['Third star: how others meet you', star(B.third)]]);
@@ -11563,7 +11563,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.22.2</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.22.3</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;
