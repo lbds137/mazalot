@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T03:01:55Z'
-updated_date: '2026-12-30T03:28:40Z'
+updated_date: '2026-12-30T03:47:44Z'
 labels: []
 dependencies: []
 priority: medium
@@ -23,4 +23,6 @@ Left out of TASK-115, which covered the Moon in divisional signs on the panels i
 
 <!-- SECTION:NOTES:BEGIN -->
 Lows from the review of #257: (1) Inspector composite and synastry Moon cards still name one star where Positions names both. (2) The own-chart label says about ±6° while the joint-chart spread uses an unnamed 6.6. (3) Move the composite star-band expression into a helper beside starsNow. (4) Sudarsana with one ring keeps the 'every ring' lead and colour legend. (5) Co-occupancy drops the Moon from D1 too, while its note speaks of divisional signs. (6) No assertion for the open ishta seat, the Neecha-bhanga navamsha text, the Davison spread, the Sudarsana lord unknowns; pin the exact composite ± figure.
+
+Further lows from the second review of #257: (7) with the noon Moon dropped from the ishta seat, the lord fallback reads as if the seat were empty: say so when the Moon may occupy it. (8) Neecha-bhanga keeps status absent when only the unknown navamsha test is left: say not determined. (9) behaviour.spec sets T.S and T.V5 directly without restoring them.
 <!-- SECTION:NOTES:END -->
