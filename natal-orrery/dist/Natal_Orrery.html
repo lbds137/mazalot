@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-IZFBOIWPJjk4fPAzMCIewz+gVsX87pGNwjaomOQGXPg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-oZl/doy0dfwnuP60r8l7eA/yaLuSwetn4T4WvwdEXFE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -3865,7 +3865,7 @@ function nodeMoves() {
 function nodeNowLine(L) {
   const n = LAYERS[L.name].n, x = L.name, at = (sid) => { const s = E.varga(sid, n).sign; return SIGNS[s] + (tu() ? '' : ` (house ${(s - L.vlag + 12) % 12 + 1})`); };
   const here = at(NAT.node_true.sid) + '|' + at(NAT.snode_true.sid), ra = at(NAT.node_mean.sid), ke = at(NAT.snode_mean.sid);
-  if (vargaOpen('node_true', n) || vargaOpen('snode_true', n)) return `Without a birth time the nodes' signs in the ${x} are unknown: they changed during the day.`;
+  if (['node_true', 'snode_true', 'node_mean', 'snode_mean'].some(id => vargaOpen(id, n))) return `Without a birth time the nodes' signs in the ${x} are unknown: they changed during the day.`;
   return here === ra + '|' + ke ? `Rahu and Ketu keep their signs in the ${x} with either version.`
     : `In the ${x}, the ${nodeWord()} node puts Rahu in ${at(NAT.node_true.sid)} and Ketu in ${at(NAT.snode_true.sid)}; the ${nodeOther()} node would put Rahu in ${ra} and Ketu in ${ke}.`;
 }
@@ -5045,9 +5045,10 @@ function positions(L) {
   for (const p of pts) {
     const nk = E.nak(p.sid);
     const noon = p.id === 'moon' && noonMoon(L), own = ['tropical', 'sidereal', 'draconic'].includes(L.name);
-    const joint = noon && isComposite(L) ? jointMoon(L, p) : null, theirs = L.name === 'synastry' && L.partner;
-    const either = !noon ? [nk] : own ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : theirs ? starsNow(0, L.partner.date, L.partner.rec.tz) : joint ? joint.stars : [nk];
-    const half = !noon ? 0 : joint ? Math.max(1, Math.round(joint.half)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
+    const joint = noon && L.name === 'composite' ? jointMoon(L, p) : null, theirs = L.name === 'synastry' && L.partner;
+    const wide = noon && L.name === 'davison' ? 6.6 * ((tu() ? 1 : 0) + L.joint.filter(b => b.tu).length) / (L.joint.length + 1) : 0;
+    const either = !noon ? [nk] : own ? starsNow(L.name === 'draconic' ? p.sid - NAT.moon.sid : 0) : theirs ? starsNow(0, L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
+    const half = !noon ? 0 : joint || wide ? Math.max(1, Math.round(joint ? joint.half : wide)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
     const or = f => either.map(f).join(' or ');
     const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
     rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (noon ? ` (about ±${half}°${joint && joint.flips ? ', or the far side' : ''})` : ''), house, `${or(x => x.name)} ${noon ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));

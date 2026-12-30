@@ -1456,6 +1456,11 @@ test('without a birth time a karaka, an ishta seat, a ring and a yoga that the h
   // the soul planet leads no thread while the hour decides which it is, and synastry names the candidates without a lock
   expect.soft(await page.evaluate(() => window.T.THREADS.mother.ids.filter(id => ['sun', 'mercury', 'venus', 'mars', 'jupiter'].includes(id)))).toEqual([]);
   await page.locator('.tabs [data-tab=synastry]').click(); await expect.soft(page.locator('.pane')).toContainText('AK Saturn or Mercury or Moon'); await expect.soft(page.locator('.pane')).not.toContainText('Atmakaraka lock');
+  // a Davison Moon is a real one, moved by half a day shared between two people: never the composite's far side
+  await page.locator('.tabs [data-tab=positions]').click(); await page.evaluate(() => { window.T.S.layer = 'davison'; window.T.render(); });
+  await expect.soft(page.locator('.pane')).toContainText(/davison\S* positions/i);
+  const dm = page.locator('.pane tr[data-id=moon]').first(); await expect.soft(dm).toContainText(/about ±[1-7]°\)/); await expect.soft(dm).not.toContainText('far side');
+  await page.evaluate(() => { window.T.S.layer = 'tropical'; window.T.render(); });
   await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'ayanamsa'); await page.evaluate(() => { window.T.V5.ayDetail = 'planets'; window.T.render(); }); await expect.soft(page.locator('.pane')).toContainText('Unknown without a birth time: D');
   await page.locator('.tabs [data-tab=inspect]').click(); await page.evaluate(() => { window.T.S.sel = null; window.T.render(); });
   await expect.soft(page.locator('.pane')).toContainText('The soul planet (atmakaraka) may be Saturn or Mercury or Moon'); await expect.soft(page.locator('.pane')).toContainText('(the birth time decides)');

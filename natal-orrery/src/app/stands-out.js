@@ -37,7 +37,7 @@ const signOpen = (id, n, who = ownDay()) => who.tu && jyMemo('dayvarga', [n, +wh
 const vargaOpen = (id, n, who = ownDay()) => n > 1 && who.tu && (id === 'moon' || signOpen(id, n, who));
 // how far the Moon may stand from its noon place on an untimed birth day, in degrees
 const moonHalf = (date, tz) => { const v = noonVals(d => lonAt('Moon', d, false), date, tz); return Math.max(...v.map(l => E.sep(l, v[Math.floor(v.length / 2)]))); };
-// A joint chart's Moon is the mean of its people's, so each untimed one moves it: the stars it may stand in, how far from
+// A composite Moon (not a Davison one) is the mean of its people's, so each untimed one moves it: the stars it may stand in, how far from
 // its noon place, and whether it may turn to the far side of the wheel
 function jointMoon(L, p) {
   const people = [{ tu: tu(), date: BIRTH.date, tz: PLACES.birth.tz, lon: NAT.moon.trop }, ...L.joint.map(b => ({ tu: b.tu, date: b.date, tz: b.rec.tz, lon: b.nat.moon.trop }))];
