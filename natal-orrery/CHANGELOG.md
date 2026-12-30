@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.10
+
+- Without a birth time, the Returns panel now says that its return and life-cycle dates can be a few days out, and that a planet turning near the birth degree may cross more or fewer times.
+
 ## 1.21.9
 
 - Without a birth time, Pitru and Shrapit now say "not determined" when the answer changes during the birth day.

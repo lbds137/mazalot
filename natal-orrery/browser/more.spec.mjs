@@ -249,3 +249,13 @@ test('public mode shows no chart name, in any tab, two-chart view, question or m
   await page.locator('#menubtn').click(); await page.locator('#menu [data-act=delete]').click(); await page.locator('[data-act=delete-yes]').click();
   await expect(page.locator('.msgbar')).toContainText('Chart removed'); expect(await shown()).not.toMatch(NAMES);
 });
+
+test('without a birth time the Returns panel says how far its dates can move, and it is so for one made-up day', async ({ page }) => {
+  await openInside(page);
+  const read = async time => { await load(page, { ...ANN, date: '1989-06-26', tz: 'UTC', time }); return page.evaluate(() => { const el = document.createElement('div'); el.innerHTML = T.returnsPane(); el.querySelectorAll('details').forEach(d => d.remove()); return { warned: el.textContent.includes('can be a few days out'), mars: [...el.querySelectorAll('tr')].map(r => r.children).filter(c => c[0].textContent === 'Mars').flatMap(c => c[1].textContent.split(', ')).map(d => Date.parse(d.replace(' ℞', ''))) }; }); };
+  const early = await read('00:00'), late = await read('23:59'), none = await read(null), timed = await read('05:07');
+  expect([none.warned, timed.warned]).toEqual([true, false]);
+  expect(early.mars.length).toBeGreaterThan(late.mars.length); // the turning planet: more crossings at one end of the day
+  const moved = Math.max(...late.mars.map(t => Math.min(...early.mars.map(u => Math.abs(t - u))) / 864e5));
+  expect(moved).toBeGreaterThanOrEqual(1); expect(moved).toBeLessThan(7);
+});
