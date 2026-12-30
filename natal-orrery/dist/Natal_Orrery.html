@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-IJGtX6Y5aV2v/8Ak+kv5pWhSQzsRMzAgsiIjhzRgTDU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Tyn6CeO20Yhc/8PzWMQ00A8n9TkEmOQplg/QOyhLfH0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -11057,7 +11057,7 @@ const SX = (() => {
   const FIRST = [['EWRSD DEWRS EWRSD DEWRS SDEWR RSDEW WRSDE', 'DRESW WDRES DRESW WDRES SWDRE ESWDR RESWD'], ['WDRES SWDRE WDRES DRESW RESWD ESWDR SWDRE', 'ERDWS DWSER ERDWS SERDW WSERD RDWSE DWSER']];
   const birdOf = (star, waning) => { const i = [5, 11, 16, 21, 27].findIndex(x => star < x); return waning ? 4 - i : i; }; // star from 0
   const birdDay = (b, wd, waning, night) => { const q = SEQ[+waning][+night], s = q.indexOf(FIRST[+waning][+night].split(' ')[wd][b]); return [0, 1, 2, 3, 4].map(i => q[(s + i) % 5]); };
-  const karmaChapter = (star, pada) => 4 * (star + 1) + pada - 1;
+  const karmaChapter = (star, pada) => star ? 4 * (star + 1) + pada - 1 : pada + 2;
   return { AGE, DOING, doing, states, doText, CURSE, curses, junction, BIRD, ACT, birdOf, birdDay, karmaChapter };
 })();
 const sxChart = () => { const sr = jyMemo('sxrise', '', () => lastSunrise(BIRTH.date, BIRTH.lat, BIRTH.lng)), el = natElong(); return { L: Object.fromEntries(JY_PL.map(id => [id, NAT[id].sid])), lag: v5Sgn('asc'), elong: el, good: id => jyIsBenefic(id, NAT, el), ghati: sr ? Math.max(1, Math.ceil((BIRTH.date - sr) / 144e4)) : null, rise: sr }; };
@@ -11101,7 +11101,7 @@ mjSet('karma', 'Past-life chapter', () => {
   h += `<div class="kv"><div><b>The Moon at birth</b><span>${esc(k.name)}, ${ord(k.pada)} quarter</span></div><div><b>Its story</b><span><strong>chapter ${n}</strong></span></div></div>`;
   h += '<p>Everyone born with the Moon in this quarter shares the chapter, about one person in 108. The page does not retell it. The book is harsh: it blames illness, miscarriage and the death of children on past deeds, it speaks of caste, and it names a price for each deed, such as wells dug, mantras said and cattle given away.</p>';
   h += v5Need('<b>A belief about past lives, not a finding.</b> No illness and no loss is anyone’s doing because this book says so.');
-  h += GUESS_S('karma', 'The stories run in the order of the stars, four to a star, from chapter 4 to chapter 111. Chapter 30 calls itself the third quarter of Punarvasu, which fixes the count. ¶The reader¶The book takes its reader to be a man, and tells of his wife beside him.');
+  h += GUESS_S('karma', 'The stories run in the order of the stars, four to a star. Ashwini has chapters 3 to 6, chapter 7 is about women and goes by deed, and Bharani to Revati have 8 to 111. Chapter 30 calls itself the third quarter of Punarvasu, which fixes the count. ¶The reader¶The book takes its reader to be a man, and tells of his wife beside him.');
   return box(name, h);
 });
 mjSet('pakshi', 'The five birds', () => {
