@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T02:05:55Z'
+updated_date: '2026-12-30T07:03:00Z'
 labels:
   - review-lows
   - natal-orrery
@@ -174,4 +174,6 @@ From the review of #252, low, open (the two that a reader can see are TASK-112):
 2026-12-29 EST, PR #255 review lows, to ride the TASK-113 PR: (1) Davison spec: a pair shows no note, and the sidereal frame does; (2) move AGREE_LOW beside circleMean in src/app/02-layers.js; (3) a pair Davison with birthplaces near 180 degrees of longitude apart says nothing (noted on TASK-113; fix it there or give it its own task); (4) restore the space in noonNote('', in src/app/stands-out.js.
 
 2026-12-29: the #255 lows shipped with the TASK-113 PR (1, 2, 3, 4).
+
+2026-12-30, review of #260, all low: export-image.js reads LAYERS[S.layer].n unguarded and its saved-picture line does not name the left-off bodies (build it from layer().leftOff); a Positions row left off a divisional chart still opens its card, with no word on why the in-this-chart part is missing; missing spaces at inspector-positions-threads-timing.js mandoccaCard (,sharedV) and reading.js chartReading (?noteHTML); behaviour.spec.mjs Kota pala check depends on two spans joining, and the '0 of 22' count needs a comment saying why 22. From #259: moonHalf measures from the middle of the local day, not the noon chart (comment or change); dayvarga entries press on jyMemo's 60 keys, so daysky can be evicted.
 <!-- SECTION:NOTES:END -->
