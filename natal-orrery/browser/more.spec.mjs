@@ -288,4 +288,9 @@ test('Mahabote: a file written in UTC, as public files are, takes the day and ho
   await openInside(page); await load(page, { ...ANN, date: '1991-01-02', time: '01:00', tz: 'UTC' }); // 14:00 on Wednesday in Auckland
   const got = await page.evaluate(() => T.WS_PANE.mahabote().replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
   expect(got).toMatch(/Wednesday , after noon.*without tusks/); expect(got).not.toContain('came before sunrise');
+  const at = async rec => { await load(page, { ...ANN, ...rec }); return page.evaluate(() => T.WS_PANE.mahabote()); };
+  // midnight sun: the last sunrise is days old
+  expect(await at({ date: '1990-05-19', time: '12:00', tz: 'Europe/Oslo', lat: 69.65, lng: 18.96 })).not.toContain('came before sunrise');
+  // just before a late autumn dawn, a little over 24 hours after the sunrise before
+  expect(await at({ date: '1991-10-10', time: '06:45', tz: 'Europe/Helsinki', lat: 60.2, lng: 24.9 })).toContain('came before sunrise');
 });
