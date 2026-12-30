@@ -56,5 +56,7 @@ Review lows of #263: (1) more-timing.js filters the Moon inline; have it use wxd
 1.21.7: proPts leaves the untimed natal Moon out of Midpoints, the 90° dial and Harmonics, with a note on each. Lila ruled 12-30: the Moon portrait of an untimed chart asks for the birth time and the panel opens on Mercury (on a made-up date its date spanned two weeks across the birth day, and its Sun row is the noon natal Moon). The portrait part of the #265 low is done; the Tertiary & minor and Black Moon clock notes remain. Not examined: other portraits of an untimed chart still print the sky Moon place from a guessed day.
 
 1.21.7 shipped (#266, tagged, live equals main 2026-12-30). Review lows of #266, ride the next change here: proPts has its own inline untimed filter (share it with wxContactIds, wxtTargets, eclipses.js, deep-sky.js); wxport runs mpSun before the untimed Moon early return; no test loads a stored wxPort of moon; the new portrait() step leaves V5.wxPort changed.
+
+Measured 2026-12-30 on a made-up untimed date, birth hour 00:00 against 23:59: the Mercury portrait is dated Jul 4 to Jul 6; its sky Moon runs 13°59′ Aqu to 9°58′ Pis (about 26°, far past the 6° the 1.21.6 note assumes), its sky Mercury moves 2°39′ and its sky Venus changes sign. The Mars portrait sky Moon moves about 10°. An untimed chart now opens on the Mercury portrait. Remaining Pro subs not all rendered untimed (Chiron and asteroids, for one).
 <!-- SECTION:NOTES:END -->
 
