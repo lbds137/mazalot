@@ -86,6 +86,8 @@ function circleMean(list) {
   const r = Math.PI / 180, x = list.reduce((s, a) => s + Math.cos(a * r), 0) / list.length, y = list.reduce((s, a) => s + Math.sin(a * r), 0) / list.length;
   return { lon: list.length === 2 ? E.midpoint(list[0], list[1]) : E.norm(Math.atan2(y, x) / r), agree: Math.hypot(x, y) };
 }
+// below this the people's places are too far apart for their mean to say much
+const AGREE_LOW = .5;
 const meanOf = list => list.reduce((s, x) => s + x, 0) / list.length;
 const jointDate = PBs => new Date(meanOf([BIRTH.date, ...PBs.map(b => b.date)].map(d => d.getTime())));
 // the average moment and place of the births, the shorter way round the globe

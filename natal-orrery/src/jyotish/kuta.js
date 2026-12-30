@@ -1,7 +1,7 @@
 // ---------- kuta matching in the Synastry tab: the eight kutas, the ten poruthams, and Mars in both charts ----------
 const kuYoni = (x, y) => { const at = n => (n + 0.5) * 40 / 3, k = yoniKoota(at(x), at(y)); return { pts: k.pts, a: k.a.animal, b: k.b.animal }; };
-// the Moons a person may have: one with a birth time, one for every two hours of the day without
-const kuMoons = (date, sid, untimed) => !untimed ? [KC.moon(sid)] : [...Array(13)].map((_, i) => KC.moon(jySid('moon', new Date(date.getTime() + (i - 6) * 72e5))));
+// the Moons a person may have: one with a birth time, one for about every two hours of the civil day without
+const kuMoons = (date, tz, sid, untimed) => { if (!untimed) return [KC.moon(sid)]; const [a, b] = dayEnds(date, tz); return [...Array(13)].map((_, i) => KC.moon(jySid('moon', new Date(+a + (b - 6e4 - a) * i / 12)))); };
 const kuStar = (m, day) => day.length === 1 ? `${esc(E.NAK[m.n])}${nakTag(m.n)}, pada ${m.pada}, ${SIGNS[m.s]}` : `${[...new Set(day.map(x => x.n))].map(n => esc(E.NAK[n]) + nakTag(n)).join(' or ')}, ${[...new Set(day.map(x => SIGNS[x.s]))].join(' or ')}`;
 // said wherever a rule made for marriage is shown
 const KUTA_CAVEAT = `<p class="note" role="note"><strong>Not an appropriate tool for queer people or queer relationships.</strong> Kuta matching was made to pair one man with one woman for marriage and children. It assumes a groom above a bride, one household and an heir, and much of its score comes from rules that mean nothing outside that arrangement. A low total here is a limit of the system and says nothing about the worth of a relationship.</p>`;
@@ -12,7 +12,7 @@ function kujaLists(A, B, PB) {
 }
 const kujaBox = (A, B, PB) => box('Kuja (Manglik)', KUTA_CAVEAT + kujaLists(A, B, PB) + GUESS_S('kuta', 'Kuja counts the 1st, 2nd, 4th, 7th, 8th and 12th; some leave out the 2nd.'));
 function kutaBox(A, B, PB) {
-  const a = KC.moon(NAT.moon.sid), b = KC.moon(PB.nat.moon.sid), sys = ['ten', 'moons'].includes(V5.kuSys) ? V5.kuSys : 'eight', ws = [kuMoons(BIRTH.date, NAT.moon.sid, tu()), kuMoons(PB.date, PB.nat.moon.sid, PB.tu)], pt = x => String(x).replace('.5', '½').replace(/^0½/, '½');
+  const a = KC.moon(NAT.moon.sid), b = KC.moon(PB.nat.moon.sid), sys = ['ten', 'moons'].includes(V5.kuSys) ? V5.kuSys : 'eight', ws = [kuMoons(BIRTH.date, PLACES.birth.tz, NAT.moon.sid, tu()), kuMoons(PB.date, PB.rec.tz, PB.nat.moon.sid, PB.tu)], pt = x => String(x).replace('.5', '½').replace(/^0½/, '½');
   let h = KUTA_CAVEAT + `<p class="lead">The Vedic way to match two people by their Moons. ${A}\'s Moon is in <strong>${kuStar(a, ws[0])}</strong>; ${B}\'s is in <strong>${kuStar(b, ws[1])}</strong>.</p><p class="small">The old texts write for a groom and a bride, and some of these rules come out differently by who sits in which seat. Both ways are counted here, so nobody has to be either. That does not remove the assumptions: Two Moons only leaves out the rules that are about marriage.</p>` + v5Chips('kuSys', [['eight', 'Eight kutas, 36 points'], ['ten', 'Ten poruthams'], ['moons', 'Two Moons only']], 'Tradition');
   const range = f => { const v = ws[0].flatMap(x => ws[1].map(y => f(x, y))); return [Math.min(...v), Math.max(...v)]; }, unsure = tu() || PB.tu, span = r => unsure && r[0] !== r[1] ? `<br><span class="tiny">from ${pt(r[0])} to ${pt(r[1])} by the birth hour</span>` : '', head = ['Kuta', `${A} in the first seat`, `${B} in the first seat`], holds = r => r === 'neutral' ? 'neutral' : r === 'enemy' ? 'an enemy' : 'a friend';
   if (sys === 'moons') { // what is left when the rules about a marriage are set aside; no total to pass

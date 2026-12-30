@@ -293,12 +293,16 @@ function returnsPane() {
   const nat = k => sid ? NAT[k].sid : NAT[k].trop;
   let h = `<p class="lead">A return is the moment a planet comes back to its birth degree. Each return opens that planet's cycle again; the chart of the moment, cast for where you are, colours the cycle.</p>`;
   h += proChips('rSid', [[0, 'Tropical'], [1, frameText('Sidereal (Lahiri)')]], sid ? 1 : 0, 'Zodiac');
-  const moon = jyMemo('lret', sid + '|' + Math.floor(now / 864e5), () => findCrossings('Moon', nat('moon'), new Date(now - 30 * 864e5), new Date(now.getTime() + 90 * 864e5), STEP.Moon, sid).map(x => x.date.getTime()));
-  const ang = d => tu() ? null : jyMemo('rang', d + '|' + p.lat + '|' + p.lng, () => { const c = E.chart(new Date(d), p.lat, p.lng, { fast: true }); return { asc: c.pts.Ascendant.lon, mc: c.pts.Midheaven.lon, cusps: c.cusps, moon: c.pts.Moon.lon }; });
-  const ap = d => { const a = ang(d); return a ? [posShort(a.asc), posShort(a.mc), String(E.houseOf(a.moon, a.cusps))] : ['—', '—', '—']; };
-  const prevIdx = moon.filter(d => d <= now.getTime()).length - 1;
-  h += `<h4>Lunar returns</h4>` + table(['Date', 'Ascendant', 'Midheaven', 'Moon in house'], moon.slice(Math.max(0, prevIdx), prevIdx + 4).map((d, i) => tr([fdt(new Date(d), tz), ...ap(d)], i === 0 && prevIdx >= 0 ? NOW_ROW : '')));
-  h += `<p class="tiny">Angles and houses (${houseWord()}) for ${esc(p.name)} at the moment of return. The highlighted row is the lunar month running on ${fdate(now, tz)}.</p>`;
+  h += '<h4>Lunar returns</h4>';
+  if (tu()) h += v5Need('Not shown without a birth time: the Moon\'s birth degree is then a noon guess, and a return could be half a day out.');
+  else {
+    const moon = jyMemo('lret', sid + '|' + Math.floor(now / 864e5), () => findCrossings('Moon', nat('moon'), new Date(now - 30 * 864e5), new Date(now.getTime() + 90 * 864e5), STEP.Moon, sid).map(x => x.date.getTime()));
+    const ang = d => jyMemo('rang', d + '|' + p.lat + '|' + p.lng, () => { const c = E.chart(new Date(d), p.lat, p.lng, { fast: true }); return { asc: c.pts.Ascendant.lon, mc: c.pts.Midheaven.lon, cusps: c.cusps, moon: c.pts.Moon.lon }; });
+    const ap = d => { const a = ang(d); return [posShort(a.asc), posShort(a.mc), String(E.houseOf(a.moon, a.cusps))]; };
+    const prevIdx = moon.filter(d => d <= now.getTime()).length - 1;
+    h += table(['Date', 'Ascendant', 'Midheaven', 'Moon in house'], moon.slice(Math.max(0, prevIdx), prevIdx + 4).map((d, i) => tr([fdt(new Date(d), tz), ...ap(d)], i === 0 && prevIdx >= 0 ? NOW_ROW : '')));
+    h += `<p class="tiny">Angles and houses (${houseWord()}) for ${esc(p.name)} at the moment of return. The highlighted row is the lunar month running on ${fdate(now, tz)}.</p>`;
+  }
   const birth = BIRTH.date, rows = [];
   for (const [name, back, fwd, gap] of [['Mercury', 1.2, 2, 60], ['Venus', 1.2, 2, 80], ['Mars', 2.5, 3, 120], ['Jupiter', 13, 13, 250], ['Saturn', 31, 31, 300]]) {
     const from = new Date(Math.max(birth.getTime() + 20 * 864e5, now - back * Y)), to = new Date(now.getTime() + fwd * Y);

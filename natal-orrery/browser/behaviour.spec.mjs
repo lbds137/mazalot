@@ -1354,3 +1354,42 @@ test('the noon warning holds for a relationship layer, a saved picture, another 
   await page.locator('#chartsel').selectOption({ index: 0 }); await set({ tab: 'positions', layer: 'synastry' });
   await expect.soft(note.filter({ hasText: 'No birth time for Made-up untimed' })).toHaveCount(1);
 });
+
+// Each place is read on a timed chart first, so that a "not known" line cannot pass by the place being empty.
+test('a Moon taken at noon is given no pada, divisional sign or return time', async ({ page }) => {
+  await openInside(page); const pane = page.locator('.pane'), tab = t => page.locator(`.tabs [data-tab=${t}]`).click();
+  const set = o => page.evaluate(o => { Object.assign(window.T.S, o); window.T.render(); }, o);
+  const born = time => ({ date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 });
+  const read = () => page.evaluate(() => {
+    const T = window.T, L = T.layer(), moonStar = T.E.nak(T.NAT.moon.sid).i, text = h => new DOMParser().parseFromString(h, 'text/html').body.textContent;
+    const d9 = Object.keys(T.LAYERS).find(k => T.LAYERS[k].n === 9);
+    T.V5.ayDetail = 'stars'; T.V5.pWhen = 'birth';
+    return { d9, card: text(T.inspectSel({ kind: 'point', id: 'moon', key: 'n:moon' }, L)), star: text(T.inspectSel({ kind: 'nak', i: moonStar }, L)), ay: text(T.JY_EXTRA.ayanamsa()), panchanga: text(T.JY_EXTRA.panchanga()) };
+  });
+  const moonRow = pane.locator('tr[data-id=moon]').first();
+  for (const time of ['08:30', null]) {
+    await importChart(page, madeUp(time ? 'Made-up timed' : 'Made-up untimed', born(time))); await set({ tab: 'inspect', layer: 'tropical', sel: null });
+    const got = await read();
+    await set({ tab: 'positions', layer: got.d9 }); const division = await moonRow.textContent();
+    await tab('pro'); await page.locator('[data-pro="sub:returns"]').click();
+    if (time) {
+      expect(got.card).toContain('D60'); expect(got.card).not.toContain('not known for the Moon');
+      expect(got.star).toMatch(/Moon[^,]*\(pada [1-4]\)/); expect(got.ay).toContain('Moon'); expect(got.panchanga).toMatch(/ pada [1-4]/);
+      expect(division).not.toContain('unknown'); await expect(pane).toContainText('Angles and houses');
+    } else {
+      expect.soft(got.card).toContain('not known for the Moon without a birth time'); expect.soft(got.card).not.toContain('D60');
+      expect.soft(got.star).toMatch(/Moon[^,]*\(pada unknown\)/); expect.soft(got.ay).toContain('The Moon is left out'); expect.soft(got.panchanga).toContain('(pada unknown)');
+      expect.soft(division).toContain('unknown'); await expect.soft(pane).toContainText('a return could be half a day out'); await expect.soft(pane).not.toContainText('Angles and houses');
+    }
+  }
+  // a joint chart and a saved picture, when only the partner is untimed
+  await page.locator('#chartsel').selectOption({ index: 0 });
+  const id = await page.evaluate(() => window.T.CHARTS.find(c => c.name === 'Made-up untimed').id);
+  await set({ tab: 'inspect', layer: 'composite', partnerId: id, sel: null });
+  const card = await page.evaluate(() => window.T.inspectSel({ kind: 'point', id: 'moon', key: 'n:moon' }, window.T.layer()));
+  expect.soft(card).toContain('(pada unknown)');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]);
+  const svg = await readFile(await d.path(), 'utf8');
+  expect.soft(svg).toContain('Another chart here has no birth time'); expect.soft(svg).not.toContain('Birth time unknown: drawn for noon');
+  expect(await faults(page)).toEqual([]);
+});

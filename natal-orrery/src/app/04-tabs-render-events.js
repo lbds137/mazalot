@@ -58,8 +58,9 @@ function chartRender(app) {
     pane = withPlainTab(pane, S.tab);
     if (S.tab === 'summary') pane = standsOutSafe() + (places ? overviewTop() : '') + pane;
     if (places && QUARTER === 'together' && others.length && pinHere() !== 'reading:all') pane = `<div class="controls partnerrow">${partnerSel(others)}${groupSel(others)}</div>` + pane;
-    if (S.tab !== 'guide') pane = noonNotes() + pane;
   } catch (e) { pane = box('Something went wrong', `<p class="mono small">${esc(e.message)}</p>`); console.error(e); }
+  // on its own, so that a fault here leaves the panel up, and a fault in the panel leaves the warning up
+  if (S.tab !== 'guide') try { pane = noonNotes() + pane; } catch (e) { console.error(e); pane = '<p class="note noonnote" role="note">The note about missing birth times could not be worked out.</p>' + pane; }
   // the old tabs keep the row of pins above the panel; a fault in it must not take the panel down. (It also notes what was opened, from inside this render.)
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
   app.classList.toggle('places', places);

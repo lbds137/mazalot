@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T01:09:32Z'
+updated_date: '2026-12-30T01:38:46Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -24,4 +24,6 @@ Left from TASK-111, which put a warning on every panel, named both values in the
 Review lows of #254 (all from reading the diff): (1) user-visible: the Inspector's all-systems card still prints the untimed Moon's D9 and other vargas, and D9 is the pada the card calls unknown; (2) user-visible: ring cards say 'at noon' on a composite Moon even when the active chart is what is untimed only in part, and still give a pada when only the partner is untimed; (3) other natal layers (draconic, divisional) name one star in Positions; (4) saved pictures carry no noon caption for an untimed partner or group member; (5) 'the other one' reads wrongly on a three-value day; (6) Kuta samples noon +-12h, the warning samples the civil day, so they can disagree at midnight: share noonVals (also outSignSure); (7) noonNotes() sits inside the panel's main try and is recomputed every render: own try, cache by date, tz, ayanamsa; (8) no text assertion for Kuta, Chakras, Kota pala, Neecha Bhanga, Ganda Mula, ring label.
 
 From TASK-114: a PAIR Davison with birthplaces near 180 degrees of longitude apart picks an arbitrary longitude for its houses and says nothing (the pair composite warns above 175 degrees; the pair Davison does not). Read from the code, not run.
+
+2026-12-29: shipped from this card: Moon pada/vargas, lunar return table, untimed partner in composite/Davison, #254 lows 1 to 7, #255 lows. OPEN: progressed Moon dates and the Da Yun start age (up to about 6 and 2 months out; Lila's call); #254 low 8 covered only for the ring card (Kuta, Chakras, Kota pala, Neecha Bhanga, Ganda Mula still have no text assertion).
 <!-- SECTION:NOTES:END -->

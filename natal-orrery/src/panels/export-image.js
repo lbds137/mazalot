@@ -13,7 +13,9 @@ function exportSVGText(withFonts) {
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
   // a picture travels without its page and its file name, so a chart made here says so on itself
-  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : ''].filter(Boolean)) {
+  const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : [];
+  // no name: the picture goes further than the page does
+  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
     t.textContent = line;
     for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);

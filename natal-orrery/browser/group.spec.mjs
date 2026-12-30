@@ -76,6 +76,12 @@ for (const theme of ['dark', 'light']) test(`a group Davison says when the birth
   await load(page, three(BORN, [170, -170, 180]), 'davison'); await expect(note).toHaveCount(0); // close together, across the date line
   const untimed = three(BORN, [0, 120, -120]); untimed[2].time = null;
   await load(page, untimed, 'davison'); await expect(note).toHaveCount(0); // no rising sign or houses to doubt
+  await load(page, three(BORN, [0, 120, -120]), 'davison');
+  await page.evaluate(() => { T.S.synSid = true; T.render(); }); await expect(note).toContainText('too far apart round the globe'); // the sidereal frame too
+  // a pair takes the midpoint of the shorter way, which is only in doubt when neither way is shorter
+  const pair = lngs => load(page, three(BORN, lngs), 'davison').then(() => page.evaluate(() => { T.S.group = []; T.render(); }));
+  await pair([0, 150, 0]); await expect(note).toHaveCount(0);
+  await pair([-2, 179, 0]); await expect(note).toContainText('nearly on opposite sides');
 });
 
 test('a group composite never headlines an aspect of a point too spread out to average', async ({ page }) => {

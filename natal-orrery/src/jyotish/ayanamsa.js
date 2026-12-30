@@ -30,11 +30,12 @@ function ayCompare() {
 }
 function ayanamsaPane() {
   const R = ayCompare(), ref = R.find(r => r.k === V5.ayRef) || R[0], dms = x => { const s = Math.round(x * 3600); return `${Math.floor(s / 3600)}°${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}′${String(s % 60).padStart(2, '0')}″`; };
-  const ids = JY_PL.concat(tu() ? [] : ['asc']), lbl = id => id === 'asc' ? 'Lagna' : esc(nm(id));
+  const ids = tu() ? JY_PL.filter(id => id !== 'moon') : JY_PL.concat('asc'), lbl = id => id === 'asc' ? 'Lagna' : esc(nm(id));
   let h = `<p class="lead">The sidereal zodiac needs a starting point, and schools disagree on where it sits. This compares five ayanamsas at the birth moment and shows which signs, stars and divisional charts move when you change it.</p>`;
   h += table(['Ayanamsa', 'At birth', 'Against Lahiri', 'Definition'], R.map(r => tr([`<strong>${r.n}</strong>`, dms(r.ay), `${r.ay - R[0].ay >= 0 ? '+' : '−'}${dms(Math.abs(r.ay - R[0].ay))}`, `<span class="tiny">${esc(r.why)}</span>`], r === ref ? 'class="cur"' : '')));
   h += v5Chips('ayRef', R.map(r => [r.k, r.n.replace(' (this page)', '')]), 'Compare against') + v5Chips('ayDetail', [['lagna', 'Lagna by varga'], ['planets', 'Grahas'], ['stars', 'Stars and padas']], 'Show');
   const cell = (r, id, j) => { const s = r.pos[id].v[j], diff = s !== ref.pos[id].v[j]; return diff ? `<strong class="gold">${SIGNS[s].slice(0, 3)}</strong>` : `<span class="muted">${SIGNS[s].slice(0, 3)}</span>`; };
+  if (tu() && V5.ayDetail !== 'lagna') h += v5Need('The Moon is left out: without a birth time her pada and divisional charts are not known.');
   if (V5.ayDetail === 'lagna') {
     if (tu()) h += v5Need('The lagna needs the birth time.');
     else h += table(['Varga'].concat(R.map(r => r.n.replace(' (this page)', ''))), AY_VARGAS.map((n, j) => tr([`D${n}`].concat(R.map(r => cell(r, 'asc', j))))));

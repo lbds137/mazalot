@@ -13,29 +13,37 @@ const outDay = () => dayEnds(BIRTH.date, PLACES.birth.tz);
 const noonVals = (f, date = BIRTH.date, tz = PLACES.birth.tz) => { const [a, b] = dayEnds(date, tz); return [...new Set([+a, (+a + +b) / 2, b - 6e4].map(t => f(new Date(t))))]; };
 const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
 const starAt = d => E.nak(lonAt('Moon', d, true)).name;
-const starsNow = () => noonVals(d => E.nak(lonAt('Moon', d, true)).i).map(i => E.nak((i + 0.5) * 40 / 3)); // one entry a star, at its middle
+// one entry a star, at its middle; `shift` moves the Moon's path first (the draconic Moon is hers less the node)
+const starsNow = (shift = 0) => noonVals(d => E.nak(E.norm(lonAt('Moon', d, true) + shift)).i).map(i => E.nak((i + 0.5) * 40 / 3));
 const tithiAt = d => E.moonPhase(d).tithi;
 // The warning over every panel of a chart without a birth time: what the noon guess may have wrong on that day. A planet that goes back and returns within the day is not caught.
 function noonNote(who, date, tz) {
   // both zodiacs whatever systems are on: the Inspector and Positions show signs and stars of both
-  const of = f => noonVals(f, date, tz), moved = [], frames = [[false, 'tropical'], [true, 'sidereal']];
-  for (const [sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
-  const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`);
-  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
-  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : "The Moon's signs, star and tithi did not change that day."}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
+  // every render asks, so what was found is kept; names are put on afterwards, since the lens changes them
+  const { moved, others } = jyMemo('noon', [+date, tz, S.ay].join('|'), () => {
+    const of = f => noonVals(f, date, tz), moved = [], frames = [[false, 'tropical'], [true, 'sidereal']];
+    for (const [sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
+    const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`);
+    return { moved, others: OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => ({ id, z, s: of(signAt(cap(id), sid)) }))).filter(x => x.s.length > 1) };
+  });
+  const also = others.map(x => `${esc(nm(x.id))} in ${x.s.join(' or ')} (${x.z})`);
+  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may differ at the true birth time.` : "The Moon's signs, star and tithi did not change that day."}${also.length ? ` Also changed sign: ${andList(also)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
 }
 // A group Davison stands at the mean longitude of the birthplaces, which alone sets its rising sign and houses. A pair's is the midpoint of the shorter way.
 function davisonNote() {
   if (S.layer !== 'davison') return '';
   const L = layer();
-  return L.joint && L.joint.length > 1 && L.cusps && L.lngAgree < AGREE_LOW ? '<p class="note davnote" role="note"><strong>Birthplaces far apart.</strong> They stand too far apart round the globe for their average longitude to mean much. This Davison chart takes its rising sign, Midheaven, houses and lots from that longitude, so read little from them.</p>' : '';
+  if (!L.joint || !L.cusps) return '';
+  const say = why => `<p class="note davnote" role="note"><strong>Birthplaces far apart.</strong> ${why} This Davison chart takes its rising sign, Midheaven, houses and lots from that longitude, so read little from them.</p>`;
+  if (L.joint.length > 1) return L.lngAgree < AGREE_LOW ? say('They stand too far apart round the globe for their average longitude to mean much.') : '';
+  return E.sep(BIRTH.lng, L.partner.rec.lng) > 175 ? say('They are nearly on opposite sides of the globe, so the midpoint longitude could as well be on the other side.') : '';
 }
 function noonNotes() {
   const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
   const others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : []; // a group chart takes in more than the partner
-  return davisonNote() + (tu() ? noonNote('',BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
+  return davisonNote() + (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
 }
-const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
+const outSignSure = (id, f) => !tu() || noonVals(d => outSign(lonAt(cap(id), d, f === 'sid'))).length === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility
   if (!(id in EXALT)) return ''; if (EXALT[id] === sign && RULER[sign] === id) return 'own'; // Mercury in Virgo is both, and one word is enough
   if (EXALT[id] === sign) return 'exalted'; if (RULER[sign] === id) return 'own'; if ((EXALT[id] + 6) % 12 === sign) return 'fall'; return !vedic && RULER[(sign + 6) % 12] === id ? 'detriment' : '';
