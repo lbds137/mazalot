@@ -2,9 +2,13 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.22.4
+
+- Public mode now hides the whole rising-sign row of Born on a junction, including which sign change it is near.
+
 ## 1.22.3
 
-- The ghati count in States of the planets no longer passes 60.
+- The ghati count in States of the planets no longer passes 60, and past a full day since sunrise it names no minutes left.
 
 ## 1.22.2
 

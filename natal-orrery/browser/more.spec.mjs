@@ -274,11 +274,11 @@ test('states, curses, junctions, chapter, birds, Mahabote and Nine Star Ki give 
   expect(a.mahabote.all).toMatch(/Burmese year ?1352.*Tuesday.*lion.*Thike: wealth/); expect(a.mahabote.all).toContain('take the day before: Monday, in the house Puti'); expect(z.mahabote.all).toMatch(/1349.*Thursday.*rat.*Binga/); expect(z.mahabote.all).not.toContain('take the day before');
   expect(a.ninestar.all).toContain('This chart is 1.7.8'); expect(a.ninestar.now).toEqual([expect.stringMatching(/^2026 ?1 White Water ?the centre$/)]); expect(z.ninestar.all).toContain('This chart is 3.5.3'); expect(z.ninestar.now).toEqual([expect.stringMatching(/the west, Lake$/)]);
   // public mode: the doings and the current part show, but no time and no minutes that would place the sunrise
-  const p = await look(ANN, true); expect(row(p, 'avastha', 'Jupiter')[3]).toBe('in the assembly speech, jewels, learning'); expect(p.avastha.all).toContain('This birth is in the 58th.'); expect(p.avastha.all).not.toContain('minutes of it left'); expect(row(p, 'junction', 'The rising sign')[1]).toBe('near Scorpio and Sagittarius'); expect(p.pakshi.all).not.toMatch(/\d:\d\d/); expect(p.pakshi.now).toHaveLength(1); expect(p.pakshi.now[0]).toMatch(/^5th.*sleeping$/);
+  const p = await look(ANN, true); expect(row(p, 'avastha', 'Jupiter')[3]).toBe('in the assembly speech, jewels, learning'); expect(p.avastha.all).toContain('This birth is in the 58th.'); expect(p.avastha.all).not.toContain('minutes of it left'); expect(row(p, 'junction', 'The rising sign')[1]).toBe('hidden'); expect(p.pakshi.all).not.toMatch(/\d:\d\d/); expect(p.pakshi.now).toHaveLength(1); expect(p.pakshi.now[0]).toMatch(/^5th.*sleeping$/);
   // the rising sign is on its knot at 05:07 and off it ten minutes later: public mode reads the same for both, and no other knot of this chart is on
   const q = await look({ ...ANN, time: '05:17' }, true), own = await look({ ...ANN, time: '05:17' });
   expect(row(own, 'junction', 'The rising sign')[3]).toBe('outside');
-  for (const o of [p, q]) { expect(row(o, 'junction', 'The rising sign').slice(1)).toEqual(['near Scorpio and Sagittarius', '12 minutes each side', 'hidden']); expect(o.junction.all).not.toMatch(/on the knot|given for it|bathed/); }
+  for (const o of [p, q]) { expect(row(o, 'junction', 'The rising sign').slice(1)).toEqual(['hidden', '12 minutes each side', 'hidden']); expect(o.junction.all).not.toMatch(/on the knot|given for it|bathed/); }
   // twenty minutes or so before the full moon's change of lunar day: public mode still gives the rite, by that knot
   const r = await look({ ...ANN, time: '07:15' }, true);
   expect(row(r, 'junction', 'The lunar day')[3]).toContain('on the knot'); expect(r.junction.all).toContain('bathed with the father'); expect(r.junction.all).toContain('goes by the other knots alone');
@@ -298,7 +298,7 @@ test('Mahabote: a file written in UTC, as public files are, takes the day and ho
   const at = async rec => { await load(page, { ...ANN, ...rec }); return page.evaluate(() => T.WS_PANE.mahabote()); };
   // midnight sun: the last sunrise is days old
   expect(await at({ date: '1990-05-19', time: '12:00', tz: 'Europe/Oslo', lat: 69.65, lng: 18.96 })).not.toContain('came before sunrise');
-  // just before a late autumn dawn, a little over 24 hours after the sunrise before
+  // just before a late autumn dawn, about two minutes over 24 hours after the sunrise before
   expect(await at({ date: '1991-10-10', time: '06:45', tz: 'Europe/Helsinki', lat: 60.2, lng: 24.9 })).toContain('came before sunrise');
   // the same birth in States of the planets: past a full day since sunrise the count stops at 60 and no minutes are left to name
   expect(await page.evaluate(() => T.JY_EXTRA.avastha())).toContain('This birth is in the 60th.');
