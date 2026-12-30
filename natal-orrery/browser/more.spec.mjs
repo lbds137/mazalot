@@ -278,10 +278,13 @@ test('states, curses, junctions, chapter, birds, Mahabote and Nine Star Ki give 
   // the rising sign is on its knot at 05:07 and off it ten minutes later: public mode reads the same for both, and no other knot of this chart is on
   const q = await look({ ...ANN, time: '05:17' }, true), own = await look({ ...ANN, time: '05:17' });
   expect(row(own, 'junction', 'The rising sign')[3]).toBe('outside');
-  for (const o of [p, q]) { expect(row(o, 'junction', 'The rising sign').slice(1)).toEqual(['hidden', '12 minutes each side', 'hidden']); expect(o.junction.all).not.toMatch(/on the knot|given for it|bathed/); }
+  for (const o of [p, q]) { expect(row(o, 'junction', 'The rising sign').slice(1)).toEqual(['hidden', '12 minutes each side', 'hidden']); expect(o.junction.all).not.toMatch(/on the knot|given for it|bathed|rite above/); expect(o.junction.all).toContain('Public mode hides everything about the rising sign’s knot, because it tells where the birthplace is.'); }
+  // hours from any knot of the sign: the reader's own page says so, and public mode reads as it does on the knot
+  const far = { ...ANN, time: '08:07' }, shown = await look(far), kept = await look(far, true);
+  expect(row(shown, 'junction', 'The rising sign')[1]).toBe('far from any'); expect(shown.junction.all).not.toContain('Public mode'); expect(row(kept, 'junction', 'The rising sign').slice(1)).toEqual(['hidden', '12 minutes each side', 'hidden']);
   // twenty minutes or so before the full moon's change of lunar day: public mode still gives the rite, by that knot
   const r = await look({ ...ANN, time: '07:15' }, true);
-  expect(row(r, 'junction', 'The lunar day')[3]).toContain('on the knot'); expect(r.junction.all).toContain('bathed with the father'); expect(r.junction.all).toContain('goes by the other knots alone');
+  expect(row(r, 'junction', 'The lunar day')[3]).toContain('on the knot'); expect(r.junction.all).toContain('bathed with the father'); expect(r.junction.all).toContain('The rite above goes by the other knots alone.');
 });
 
 test('without a birth time: a Wednesday keeps both animals, and the birds and stars say when the day leaves them open', async ({ page }) => {
