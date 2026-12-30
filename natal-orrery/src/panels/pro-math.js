@@ -54,8 +54,6 @@ function spreadCirc(items, period, gap) {
   r.forEach((it, i) => { let k = it.k; while (k < base) k += period; it.d = i && k - r[i - 1].d < gap ? r[i - 1].d + gap : k; });
   return r;
 }
-// a row with the gold bar also says so in words: several can be current at once, so aria-current (one in a set) does not fit
-const curRow = (first, rest, on, word = 'current') => tr([on ? `${first} <span class="tiny muted">${word}</span>` : first, ...rest], on ? 'class="cur"' : '');
 const proChips = (key, opts, cur, label) => `<div class="subnav" role="group" aria-label="${esc(label)}"><span class="tiny muted" style="align-self:center">${esc(label)}</span>${opts.map(([v, l]) => `<button type="button" class="chip ${String(cur) === String(v) ? 'on' : ''}" data-pro="${key}:${v}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
 const tnpChip = () => `<div class="subnav" role="group" aria-label="Uranian points"><button type="button" style="white-space:normal;text-align:left" class="chip ${PRO.tnp ? 'on' : ''}" data-pro="tnp:${PRO.tnp ? 0 : 1}" aria-pressed="${!!PRO.tnp}">Include Uranian points (Aries point and the eight Hamburg points)</button></div>`;
 function proNeedTime(what) { return box(what, '<p class="note" role="note">This needs the birth time (it is built on the angles). Press Edit and add it to see it.</p>'); }

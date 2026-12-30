@@ -4,6 +4,8 @@ const table = (heads, rows, opts = {}) => `<div class="tw"><table><thead><tr>${h
 const tr = (cells, attrs) => `<tr ${attrs || ''}>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
 // the row that holds the date on show: marked for the eye and said to a screen reader
 const NOW_ROW = 'class="cur" aria-current="time"';
+// a row with the gold bar also says so in words: several can be current at once, so aria-current (one in a set) does not fit
+const curRow = (first, rest, on, word = 'current') => tr([on ? `${first} <span class="tiny muted">${word}</span>` : first, ...rest], on ? 'class="cur"' : '');
 const ul = items => `<ul class="list">${items.filter(Boolean).map(i => `<li>${i}</li>`).join('')}</ul>`;
 const ol = items => `<ol class="list">${items.filter(Boolean).map(i => `<li>${i}</li>`).join('')}</ol>`;
 const P = t => `<p>${t}</p>`;

@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T07:34:11Z'
+updated_date: '2026-12-30T08:32:39Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -40,4 +40,6 @@ From TASK-114: a PAIR Davison with birthplaces near 180 degrees of longitude apa
 2026-12-30, the 1.21.2 PR: the Ganda Mula defect above is fixed.
 
 2026-12-30, the 1.21.2 PR, open (not ruled out): Kuja from the Moon and the other doshas, like the D1 yogas, read signs from the noon Moon, while Ganda Mula now says not determined.
+
+2026-12-30 (1.21.3): Kuja from the Moon, Kala Sarpa and the two-chart Kuja list ask every hour of the day; untimed solar arc rows and the buttons beside month-only dates are by month. STILL OPEN: every Transit dates contact with the natal Moon on an untimed chart (solar arc and progressed are years out, not months: the Moon is about 6 degrees either way and both move about a degree a year; transits to it print a time), waiting on Lila; text assertions for Chakras, Kota pala and Neecha Bhanga.
 <!-- SECTION:NOTES:END -->

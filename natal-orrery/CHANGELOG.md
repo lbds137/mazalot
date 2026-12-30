@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.21.3
+
+- Without a birth time, the Kuja row counted from the Moon and the Kala Sarpa row in Doshas now say not determined when the answer changes during the day, and give no verdict taken from noon. The Kuja comparison of two charts does the same.
+- Without a birth time, solar arc contacts in Transit dates are given by month, as progressed ones are, and the Show on wheel buttons beside a date given by month name it by month too.
+
 ## 1.21.2
 
 - Without a birth time, the Ganda Mula row in Doshas now says not determined when the Moon may or may not stand in one of the six stars that day, names the stars it may be in, and counts Jupiter’s aspect as an exception only when it holds all day.

@@ -1617,7 +1617,7 @@ test('gold rows say current or next in words, legibly in both themes, and an unt
   await openInside(page); const showDate = day => page.evaluate(d => { window.T.S.date = new Date(d + 'T12:00:00Z'); window.T.render(); }, day); // held still, on any day this runs
   await importChart(page, madeUp('Made-up rows', { date: '1985-06-13', time: '08:30', tz: 'UTC', lat: 40, lng: 20 })); await showDate('2014-06-01');
   const bare = rows => rows.evaluateAll(all => all.filter(r => !/\b(current|next)\b/.test(r.cells[0].textContent)).map(r => r.textContent));
-  const rows = page.locator('.pane tr.cur:not([aria-current])'); // the lunar returns say it with aria-current
+  const rows = page.locator('.pane tr.cur:not([aria-current])'); // left out: rows that say it with aria-current instead, as the lunar returns do
   const look = async (word, where) => {
     await expect(rows.first(), where).toContainText(word); expect(await bare(rows), where).toEqual([]);
     for (const theme of ['dark', 'light']) { await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme); expect((await lowText(page)).low, `${where}, ${theme}`).toEqual([]); }
@@ -1630,6 +1630,51 @@ test('gold rows say current or next in words, legibly in both themes, and an unt
   await importChart(page, madeUp('Made-up rows untimed', { date: '1984-02-08', time: null, tz: 'UTC', lat: 40, lng: 20 })); await showDate('1998-06-01'); // Venus from either end of the day
   await page.locator('.tabs [data-tab=summary]').click();
   const line = page.locator('[data-outrule=period]'); await expect(line).toContainText('Venus mahadasha');
-  await expect(line).toContainText('The same lord holds all day; the period’s dates need the birth time.'); await expect(line.locator('button')).toHaveCount(0);
+  await expect(line).toContainText('Its dates need the birth time.'); await expect(line.locator('button')).toHaveCount(0);
   expect(await faults(page)).toEqual([]);
+});
+
+// Made-up dates: one for each thing an unknown birth time does to the Kuja and Kala Sarpa rows
+test('without a birth time Kuja and Kala Sarpa give only the verdict that holds all day', async ({ page }) => {
+  await openInside(page); const pane = page.locator('.pane'), row = text => { const r = pane.locator('tr', { hasText: text }).first(); return { verdict: r.locator('td').first().locator('.pill').last(), why: r.locator('td').nth(2), met: r.locator('td').nth(3) }; };
+  const open = async (date, time = null) => { await importChart(page, madeUp(`Made-up ${date} ${time || 'untimed'}`, { date, time, tz: 'UTC', lat: 40, lng: 20 })); await page.evaluate(() => { Object.assign(window.T.S, { tab: 'jyotish', sel: null, layer: 'tropical' }); window.T.render(); }); await openPanel(page, 'doshas'); };
+  const moonKuja = row('from Moon'), kala = row('Kala Sarpa');
+
+  await open('1980-01-03');
+  await expect.soft(moonKuja.verdict).toHaveText('not determined'); await expect.soft(moonKuja.why).toHaveText('Depending on the birth time, Mars is in the 3rd or 2nd.'); await expect.soft(moonKuja.met).toHaveText('—');
+
+  await open('1980-02-16'); // the Moon changes sign, and Mars counts from either
+  await expect.soft(moonKuja.verdict).toContainText('present'); await expect.soft(moonKuja.why).toHaveText('Depending on the birth time, Mars is in the 8th or 7th.');
+
+  await open('1980-01-06');
+  await expect.soft(kala.verdict).toHaveText('not determined'); await expect.soft(kala.why).toHaveText('Whether all seven are on one side depends on the birth time.');
+
+  await open('1980-01-03', '12:00');
+  await expect.soft(moonKuja.verdict).not.toHaveText('not determined'); await expect.soft(moonKuja.why).toHaveText(/^Mars is in the \d+(st|nd|rd|th)\.$/);
+
+  // the same rule where two charts are compared
+  const idOf = tail => page.evaluate(t => window.T.CHARTS.find(c => c.name === `Made-up 1980-01-03 ${t}`).id, tail), id = await idOf('12:00');
+  await page.locator('#chartsel').selectOption(await idOf('untimed'));
+  await page.evaluate(id => { window.T.S.partnerId = id; window.T.pinOpen('synastry#Kuja'); window.T.render(); }, id);
+  await expect.soft(pane).toContainText('Mars is 3rd or 2nd from Moon, 8th from Venus, depending on the birth time.'); await expect.soft(pane).toContainText('Both charts have it'); // Venus settles it
+  await open('1980-02-07'); await page.evaluate(id => { window.T.S.partnerId = id; window.T.pinOpen('synastry#Kuja'); window.T.render(); }, id);
+  await expect.soft(pane).toContainText('Whether a chart has it depends on the birth time.');
+  expect(await faults(page)).toEqual([]);
+});
+
+// Made-up date: a progressed or directed contact of an untimed chart is dated by the month, in the row and on its button
+test('without a birth time solar arc and progressed contacts are dated by month, on the buttons too', async ({ page }) => {
+  await openInside(page);
+  const read = how => page.evaluate(how => { const T = window.T; Object.assign(T.V5, { wxHow: how, wxSpan: '120', wxSky: false }); const doc = new DOMParser().parseFromString(T.WX_PANE.wxdates(), 'text/html'), rows = [...doc.querySelectorAll('button[data-when]')]; return { when: rows.map(b => b.closest('td').querySelector('.mono').textContent), label: rows.map(b => b.getAttribute('aria-label')), heads: [...doc.querySelectorAll('h4')].map(h => h.textContent).join(' | ') }; }, how);
+  const born = time => importChart(page, madeUp(`Made-up dates ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
+  await born(null); await page.evaluate(() => { window.T.S.date = new Date('2014-06-01T12:00:00Z'); window.T.render(); });
+  for (const how of ['arc', 'prog']) {
+    const r = await read(how); expect(r.when.length, how).toBeGreaterThan(0);
+    for (const t of r.when) expect.soft(t, how).toMatch(/^about [A-Z][a-z]{2} \d{4}$/);
+    for (const t of r.label) expect.soft(t, how).toMatch(/^Show on wheel: about [A-Z][a-z]{2} \d{4}$/);
+    expect.soft(r.heads, how).not.toContain('Exact dates');
+  }
+  const sky = await read('transit'); expect.soft(sky.label[0]).toMatch(/^Show on wheel: [A-Z][a-z]{2} \d+, \d{4}$/); expect.soft(sky.heads).toContain('Exact dates');
+  await born('08:30');
+  const timed = await read('arc'); expect.soft(timed.label[0]).toMatch(/^Show on wheel: [A-Z][a-z]{2} \d+, \d{4}$/); expect.soft(timed.heads).toContain('Exact dates');
 });

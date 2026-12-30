@@ -41,10 +41,13 @@ function doshaList() {
   const ms = v5Sgn('mars'), KJ = [], dg = v5Dig('mars', ms);
   if (dg === 'own sign' || dg === 'exalted') KJ.push(`Mars is ${dg === 'exalted' ? 'exalted' : 'in its own sign'}`);
   if (same('jupiter', 'mars')) KJ.push('Jupiter is with Mars'); else if (v5Asp('jupiter', 'mars')) KJ.push('Jupiter aspects Mars');
-  (tu() ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).forEach(r => { const h = v5H('mars', v5Sgn(r)), y = [1, 2, 4, 7, 8, 12].includes(h); add('Kuja (Manglik)', `from ${r === 'asc' ? 'the lagna' : nm(r)}`, !y ? 'absent' : KJ.length ? 'cancelled' : 'formed', 'Mars in the 1st, 2nd, 4th, 7th, 8th or 12th. It is read for partnership.', `Mars is in the ${ord(h)}.`, y ? KJ : []); });
+  // Without a birth time the Moon may change sign or cross the nodes' line that day, so both are asked of every hour
+  const sky = tu() ? daySky() : [NAT];
+  (tu() ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).forEach(r => { const hs = kujaHouses(sky, r), ys = hs.map(h => KUJA_HOUSES.includes(h)), y = ys.every(v => v), open = !y && ys.some(v => v); add('Kuja (Manglik)', `from ${r === 'asc' ? 'the lagna' : nm(r)}`, open ? 'unsure' : !y ? 'absent' : KJ.length ? 'cancelled' : 'formed', 'Mars in the 1st, 2nd, 4th, 7th, 8th or 12th. It is read for partnership.', `${hs.length > 1 ? 'Depending on the birth time, ' : ''}Mars is in the ${hs.map(ord).join(' or ')}.`, y ? KJ : []); });
   // Kala Sarpa
-  const ra = NAT.node_true.sid, arc = GRAHA.map(g => E.norm(NAT[g].sid - ra) < 180), one = arc.every(v => v) || arc.every(v => !v), odd = GRAHA.filter((g, i) => arc[i] !== (arc.filter(Boolean).length > 3));
-  add('Kala Sarpa', '', one ? 'formed' : 'absent', 'All seven grahas on one side of the line from Rahu to Ketu. The older texts do not name it.', one ? 'All seven are on one side.' : `${odd.map(nm).join(', ')} ${odd.length > 1 ? 'stand' : 'stands'} on the other side.`, []);
+  const apart = sky.map(N => { const side = GRAHA.map(g => E.norm(N[g].sid - N.node_true.sid) < 180), most = side.filter(Boolean).length > 3; return GRAHA.filter((g, i) => side[i] !== most); });
+  const one = apart.every(a => !a.length), never = apart.every(a => a.length), odd = GRAHA.filter(g => apart.every(a => a.includes(g)));
+  add('Kala Sarpa', '', one ? 'formed' : never ? 'absent' : 'unsure', 'All seven grahas on one side of the line from Rahu to Ketu. The older texts do not name it.', one ? 'All seven are on one side.' : !never ? 'Whether all seven are on one side depends on the birth time.' : odd.length ? `${odd.map(nm).join(', ')} ${odd.length > 1 ? 'stand' : 'stands'} on the other side.` : 'At no hour are all seven on one side.', []);
   // Ganda Mula
   // Without a birth time the Moon may stand in two or three stars, and Jupiter's aspect on her may hold for part of the day only
   const n = E.nak(NAT.moon.sid), stars = tu() ? starsNow() : [n], six = stars.filter(x => [0, 8, 9, 17, 18, 26].includes(x.i));
