@@ -26,7 +26,8 @@ function noonNote(who, date, tz) {
 }
 function noonNotes() {
   const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
-  return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + (PB && PB.tu ? noonNote(esc(chartName(PB.rec, 'Chart B')), PB.date, PB.rec.tz) : '');
+  const others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : []; // a group chart takes in more than the partner
+  return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
 }
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility

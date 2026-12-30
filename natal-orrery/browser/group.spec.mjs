@@ -52,3 +52,13 @@ test('the cards name everyone and say what the average is worth', async ({ page 
   expect(txt[0]).toContain('Made-up one + Made-up two + Made-up three'); expect(txt[0]).toContain('It does not say how any two of the people get on');
   for (const n of ['one', 'two', 'three']) expect(txt[1]).toContain('Made-up ' + n + ', tropical'); expect(txt[1]).toContain('How closely their places agree');
 });
+
+test('an untimed person added to a group gets their own noon warning, on the joint layers only', async ({ page }) => {
+  await openInside(page); await start(page, 'composite');
+  const note = page.locator('.pane .noonnote'), layer = l => page.evaluate(l => { T.S.layer = l; T.render(); }, l);
+  await expect(note).toHaveCount(0);
+  await page.evaluate(() => { T.S.group = ['d']; T.render(); });
+  await expect(note).toContainText('No birth time for Made-up four');
+  await layer('davison'); await expect(note).toContainText('No birth time for Made-up four');
+  await layer('synastry'); await expect(note).toHaveCount(0); // synastry is the pair's
+});
