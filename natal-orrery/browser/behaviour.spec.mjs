@@ -1755,8 +1755,8 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
   const born = time => importChart(page, madeUp(`Made-up movers ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
   const read = () => page.evaluate(() => {
     const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = {};
-    const moonRow = (k, t, i) => { for (const r of t.querySelectorAll('tbody tr')) if (r.cells[0].textContent.replace(/℞/, '').trim() === 'Moon') (cells[k] ??= new Set()).add(/left out/.test(r.cells[i].textContent)); };
-    let progressed = 0;
+    const moonRow = (k, t, i) => { for (const r of t.querySelectorAll('tbody tr')) if (r.cells[0].textContent.replace(/℞/, '').trim() === 'Moon') { const s = r.cells[i].textContent.trim(), out = /left out/.test(s); (cells[k] ??= new Set()).add(out); if (!out && s !== 'none') contacts++; } };
+    let progressed = 0, contacts = 0;
     for (let y = 2000; y < 2024; y++) {
       T.S.date = new Date(Date.UTC(y, y % 12, 1, 12)); T.clearCache();
       Object.assign(T.V5, { wxHow: 'all', wxSpan: '1', wxSky: false, wxPort: 'venus' });
@@ -1767,10 +1767,10 @@ test('without a birth time no within-one-degree cell is read from a moving Moon'
       moonRow('portrait', parse(T.WX_PANE.wxport()).querySelector('table'), 2);
       progressed += (parse(T.WX_PANE.wxdates()).querySelector('h4').nextElementSibling.textContent.match(/Progressed (the )?Moon/g) || []).length;
     }
-    return { cells: Object.fromEntries(Object.entries(cells).map(([k, v]) => [k, [...v]])), progressed };
+    return { cells: Object.fromEntries(Object.entries(cells).map(([k, v]) => [k, [...v]])), progressed, contacts };
   });
   const all = v => ({ arc: [v], converse: [v], tertiary: [v], blackMoon: [v], portrait: [v] });
-  await born('12:00'); const timed = await read(); expect.soft(timed.cells).toEqual(all(false)); expect.soft(timed.progressed).toBeGreaterThan(0);
+  await born('12:00'); const timed = await read(); expect.soft(timed.cells).toEqual(all(false)); expect.soft(timed.progressed).toBeGreaterThan(0); expect.soft(timed.contacts).toBeGreaterThan(0);
   await born(null); const untimed = await read(); expect.soft(untimed.cells).toEqual(all(true)); expect.soft(untimed.progressed).toBe(0);
   expect(await faults(page)).toEqual([]);
 });

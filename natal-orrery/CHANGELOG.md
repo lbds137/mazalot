@@ -6,7 +6,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 - Without a birth time, no within-1° cell is read from a moving Moon (the converse Moon, the Moon of the Lunar arc, the progressed Moon, and the sky Moon in the Black Moon and portrait charts): it may be about 6° out. Its place is still shown.
 
-&
+## 1.21.5
 
 - Without a birth time, the almanac, Lunar arc, Converse progressions, the Black Moon clock, Portrait of a point and the eclipse table no longer mark a contact with the natal Moon, and each says so. Tertiary & minor progressions, which already left it out, now says so too.
 - Without a birth time, a Kuja exception that holds all day names what lifts it at every hour, and says when which one applies depends on the birth time.
