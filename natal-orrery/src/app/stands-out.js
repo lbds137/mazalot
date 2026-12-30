@@ -17,14 +17,15 @@ const starsNow = () => noonVals(d => E.nak(lonAt('Moon', d, true)).i).map(i => E
 const tithiAt = d => E.moonPhase(d).tithi;
 // The warning over every panel of a chart without a birth time: what the noon guess may have wrong on that day. A planet that goes back and returns within the day is not caught.
 function noonNote(who, date, tz) {
-  const of = f => noonVals(f, date, tz), moved = [], frames = [['west', false, 'tropical'], ['vedic', true, 'sidereal']].filter(x => sysOn(x[0]));
-  for (const [, sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
-  if (sysOn('vedic')) { const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`); }
-  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([, sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
-  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : 'The Moon stayed where it is shown, by sign and star, all day.'}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees${sysOn('vedic') ? " and the star's pada" : ''} are not known.</p>`;
+  // both zodiacs whatever systems are on: the Inspector and Positions show signs and stars of both
+  const of = f => noonVals(f, date, tz), moved = [], frames = [[false, 'tropical'], [true, 'sidereal']];
+  for (const [sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
+  const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`);
+  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
+  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : "The Moon's signs, star and tithi did not change that day."}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
 }
 function noonNotes() {
-  const PB = S.tab === 'synastry' || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
+  const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
   return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + (PB && PB.tu ? noonNote(esc(chartName(PB.rec, 'Chart B')), PB.date, PB.rec.tz) : '');
 }
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;

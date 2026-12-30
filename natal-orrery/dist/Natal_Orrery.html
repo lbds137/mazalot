@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-z3r27X91SOZRnr+o6H5bqoIrnDZr6IJSLFD0koKyoNo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-rA9jCMwnarXxo00/SW7O3B53AI2fW3scz6oFfXlh85Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -3014,7 +3014,7 @@ function ringCard(sel, L) {
   const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
   const ptsLab = comp ? `${cap} points here` : 'Points here';
   if (sel.kind === 'nak') {
-    const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (pada ${E.nak(p.sid).pada})`);
+    const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (${tu() && p.id === 'moon' ? 'at noon' : `pada ${E.nak(p.sid).pada}`})`);
     let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], [ptsLab, held.join(', ') || 'none']]);
     h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : `No main point of the ${who} stands in this star.`))}</p>`;
     h += kv(nakMansRows(i, L)) + NAKMANS_METHOD();
@@ -4582,14 +4582,14 @@ const starAt = d => E.nak(lonAt('Moon', d, true)).name;
 const starsNow = () => noonVals(d => E.nak(lonAt('Moon', d, true)).i).map(i => E.nak((i + 0.5) * 40 / 3)); // one entry a star, at its middle
 const tithiAt = d => E.moonPhase(d).tithi;
 function noonNote(who, date, tz) {
-  const of = f => noonVals(f, date, tz), moved = [], frames = [['west', false, 'tropical'], ['vedic', true, 'sidereal']].filter(x => sysOn(x[0]));
-  for (const [, sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
-  if (sysOn('vedic')) { const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`); }
-  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([, sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
-  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : 'The Moon stayed where it is shown, by sign and star, all day.'}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees${sysOn('vedic') ? " and the star's pada" : ''} are not known.</p>`;
+  const of = f => noonVals(f, date, tz), moved = [], frames = [[false, 'tropical'], [true, 'sidereal']];
+  for (const [sid, z] of frames) { const s = of(signAt('Moon', sid)); if (s.length > 1) moved.push(`${z} sign ${s.join(' or ')}`); }
+  const n = of(starAt), t = of(tithiAt); if (n.length > 1) moved.push(`star ${n.join(' or ')}`); if (t.length > 1) moved.push(`tithi ${t.join(' or ')}`);
+  const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
+  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : "The Moon's signs, star and tithi did not change that day."}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
 }
 function noonNotes() {
-  const PB = S.tab === 'synastry' || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
+  const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
   return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + (PB && PB.tu ? noonNote(esc(chartName(PB.rec, 'Chart B')), PB.date, PB.rec.tz) : '');
 }
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
@@ -5801,7 +5801,7 @@ function kotaPane() {
     return tr([`${esc(nm(id))}${retro && !id.includes('node') ? ' ℞' : ''}`, ben ? 'benefic' : 'malefic', `${k} · ${esc(NAK28[nak28(sid)])}`, `${p.zone} (${KOTA_ZONE_TXT[p.zone]})`, `${KOTA_DIR[p.q]} side, ${way}`, flag]);
   };
   let h = v5Chips('kotaPlan', [['jhora', 'Rings: K. N. Rao / Jagannatha Hora'], ['narapati', 'Rings: Narapati\'s text']], 'Plan') + `<p class="lead">The birth star is the fortress. The 28 stars counted from it fall outside the walls (Bahya), on the wall (Praakaara), in the interior (Durgantara) or on the central pillar (Stambha). Malefics walking in press on the self; benefics inside defend it.</p>${s}`;
-  h += `<div class="kv"><div><b>Birth star (the fort)</b><span>${esc(NAK28[j28])}</span></div><div><b>Kota svami, lord of the fort</b><span>${esc(nm(swami))}: ${KOTA_ZONE(countOf(NAT[swami].sid))} at birth, ${KOTA_ZONE(countOf(T[swami].sid))} now</span></div><div><b>Kota pala, the guard</b><span>${esc(NAK28[j28])} pada ${bn.pada}: ${esc(nm(paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala))}: ${KOTA_ZONE(countOf(NAT[paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala].sid))} at birth, ${KOTA_ZONE(countOf(T[paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala].sid))} now</span></div></div>`;
+  h += `<div class="kv"><div><b>Birth star (the fort)</b><span>${esc(NAK28[j28])}</span></div><div><b>Kota svami, lord of the fort</b><span>${esc(nm(swami))}: ${KOTA_ZONE(countOf(NAT[swami].sid))} at birth, ${KOTA_ZONE(countOf(T[swami].sid))} now</span></div><div><b>Kota pala, the guard</b><span>${tu() ? "not known: it goes by the star's pada" : `${esc(NAK28[j28])} pada ${bn.pada}: ${esc(nm(paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala))}: ${KOTA_ZONE(countOf(NAT[paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala].sid))} at birth, ${KOTA_ZONE(countOf(T[paala === 'rahu' ? 'node_true' : paala === 'ketu' ? 'snode_true' : paala].sid))} now`}</span></div></div>`;
   h += `<p class="tiny">The lord of the fort is best inside the walls; the guard is best outside, watching the roads.</p>`;
   h += `<h4>Transit · ${fdate(S.date)}</h4>` + table(['Planet', 'Nature', 'Star', 'Ring', 'Road', ''], JY_PL.map(id => row(id, T[id].sid, T, T.elong, true)));
   h += `<h4>Birth</h4>` + table(['Planet', 'Nature', 'Star', 'Ring', 'Road', ''], JY_PL.map(id => row(id, NAT[id].sid, NAT, natElong(), false)));
@@ -10022,9 +10022,8 @@ function chakraMap() { const all = store.get('chakramap', {}), mine = (CUR && al
 function chakraMapSet(id, v) { if (!CUR) return; const all = store.get('chakramap', {}), m = all && typeof all === 'object' ? all : {}; m[CUR.id] = Object.assign({}, m[CUR.id] || {}, { [id]: v }); store.set('chakramap', m); }
 S.chPlanets = store.get('chPlanets', true); S.chLetters = store.get('chLetters', true);
 function chakraLetterHits() {
-  const out = [{ who: 'Moon', ...padaSyllable(NAT.moon.sid) }];
-  if (!tu()) out.push({ who: 'Lagna', ...padaSyllable(NAT.asc.sid) });
-  return out.filter(x => x.petal);
+  if (tu()) return []; // a syllable goes by the pada, which a noon Moon does not give
+  return [{ who: 'Moon', ...padaSyllable(NAT.moon.sid) }, { who: 'Lagna', ...padaSyllable(NAT.asc.sid) }].filter(x => x.petal);
 }
 function chakraSVG(map, hits) {
   const W = 400, step = 88, top = 40, cx = 150, H = top + step * 6 + 60;
@@ -10062,7 +10061,7 @@ function chakraPane() {
   });
   h += table(['Chakra', 'Petals and letters', 'Bija', 'Element', 'Deity', 'Shakti'], rows);
   h += `</div></div>`;
-  if (S.chLetters) h += `<h4>Letter layer</h4>` + ul(chakraLetterHits().map(x => `${esc(x.who)}: ${esc(x.nk.name)} pada ${x.nk.pada}, syllable <strong>${esc(x.syl)}</strong>, the petal <strong>${esc(x.letter)}</strong> of ${esc(CHAKRAS[x.petal.c][0])} (${esc(CHAKRAS[x.petal.c][6])})`).concat(tu() ? ['The Lagna needs the birth time, so only the Moon is matched.'] : []));
+  if (S.chLetters) h += `<h4>Letter layer</h4>` + ul(chakraLetterHits().map(x => `${esc(x.who)}: ${esc(x.nk.name)} pada ${x.nk.pada}, syllable <strong>${esc(x.syl)}</strong>, the petal <strong>${esc(x.letter)}</strong> of ${esc(CHAKRAS[x.petal.c][0])} (${esc(CHAKRAS[x.petal.c][6])})`).concat(tu() ? ["No syllable is matched: it goes by the star's pada, which needs the birth time."] : []));
   if (S.chPlanets) {
     const pts = CHAKRA_PTS.filter(id => NAT[id]);
     const opts = cur => `<option value="-1" ${cur == null ? 'selected' : ''}>not placed</option>` + CHAKRAS.map((c, i) => `<option value="${i}" ${cur === i ? 'selected' : ''}>${esc(c[0])}</option>`).join('');

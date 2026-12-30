@@ -942,7 +942,7 @@ test('under a midnight sun the Persian and Babylonian panels count the birth as 
 
 test('without a birth time the Babylonian panel says its places are those of noon', async ({ page }) => {
   await openChart(page); await importChart(page, madeUp('Made-up untimed', { date: '1985-06-20', time: null, tz: 'UTC', lat: 40, lng: 20 }));
-  await page.locator('.tabs [data-tab=world]').click(); await page.locator('[data-wsub=babylon]').click(); await expect(page.locator('.pane .note').first()).toContainText('those of noon');
+  await page.locator('.tabs [data-tab=world]').click(); await page.locator('[data-wsub=babylon]').click(); await expect(page.locator('.pane .note:not(.noonnote)').first()).toContainText('those of noon');
 });
 
 test('the Hebrew names mark uncertain vowels and the gap in the list, reach the Black Moon buttons, and the trees of two people keep the keyboard', async ({ page }) => {
@@ -1337,4 +1337,20 @@ test('without a birth time every panel says what the noon guess may have wrong, 
   await tab('jyotish'); await expect.soft(note).toHaveCount(1);
   // the partner's own warning, when the chart shown has a birth time
   await page.locator('#chartsel').selectOption({ index: 0 }); await tab('synastry'); await expect.soft(note).toContainText('No birth time for Made-up untimed');
+});
+
+test('the noon warning holds for a relationship layer, a saved picture, another ayanamsa and a day with no change', async ({ page }) => {
+  await openInside(page); const pane = page.locator('.pane'), note = pane.locator('.noonnote');
+  const day = date => importChart(page, madeUp('Made-up untimed ' + date, { date, time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  const set = o => page.evaluate(o => { Object.assign(window.T.S, o); window.T.render(); }, o);
+  await day('1988-10-12');
+  await set({ tab: 'inspect' }); await expect(note).toContainText("The Moon's signs, star and tithi did not change that day.");
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]);
+  expect(await readFile(await d.path(), 'utf8')).toContain('Birth time unknown: drawn for noon');
+  await day('1985-06-13'); await set({ ay: 'raman', tab: 'positions', layer: 'sidereal' });
+  // the warning names its stars in the same zodiac as the table under it
+  const named = /star (\S+) or (\S+?);/.exec(await note.textContent()), row = await pane.locator('tr', { hasText: 'Moon' }).first().textContent();
+  expect(named, 'the Moon changed star that day').not.toBeNull(); for (const star of named.slice(1)) expect.soft(row).toContain(star);
+  await page.locator('#chartsel').selectOption({ index: 0 }); await set({ tab: 'positions', layer: 'synastry' });
+  await expect.soft(note.filter({ hasText: 'No birth time for Made-up untimed' })).toHaveCount(1);
 });

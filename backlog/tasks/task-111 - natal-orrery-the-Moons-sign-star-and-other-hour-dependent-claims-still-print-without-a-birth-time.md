@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-29T22:30:08Z'
-updated_date: '2026-12-29T23:59:01Z'
+updated_date: '2026-12-30T00:07:54Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -26,5 +26,10 @@ Other: the saved picture has no birth-time-unknown caption; lunar return times a
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Checked at runtime 2026-12-29 (invented untimed date against its 00:01 and 23:59 twins): the Moon leads held; house counts were already refused or counted from a named Moon, except one Yogas sentence. Lila chose one warning on every panel over hiding what varies. Left for the follow-up card.
+Checked at runtime 2026-12-29: 91 panels of an invented untimed date against its 00:01 and 23:59 twins. Lead by lead:
+- Moon sign, star, pada, tithi, gana: confirmed asserted from noon. Lila chose one warning on every panel over hiding what varies. The warning names the day's signs, star and tithi; the Inspector, Positions and Kuta matching name both values; the Chakras syllable and Kota pala are not given, since both go by the pada.
+- Houses: refused, or counted from the Moon where the panel says so (the Yogas lead sentence). One Neecha Bhanga sentence said lagna and now says Moon.
+- Saved wheel picture: now captioned as drawn for noon.
+- Partner without a time: warned on the synastry tab, the relationship layers and the Together quarter.
+- Lunar return times, Da Yun start age, progressed Moon dates, davison and composite: left to TASK-113.
 <!-- SECTION:NOTES:END -->

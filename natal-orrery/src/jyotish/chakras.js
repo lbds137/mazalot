@@ -32,9 +32,8 @@ function chakraMapSet(id, v) { if (!CUR) return; const all = store.get('chakrama
 S.chPlanets = store.get('chPlanets', true); S.chLetters = store.get('chLetters', true);
 // the chakras that the letter layer lights (Moon's pada, and the Lagna's when the time is known)
 function chakraLetterHits() {
-  const out = [{ who: 'Moon', ...padaSyllable(NAT.moon.sid) }];
-  if (!tu()) out.push({ who: 'Lagna', ...padaSyllable(NAT.asc.sid) });
-  return out.filter(x => x.petal);
+  if (tu()) return []; // a syllable goes by the pada, which a noon Moon does not give
+  return [{ who: 'Moon', ...padaSyllable(NAT.moon.sid) }, { who: 'Lagna', ...padaSyllable(NAT.asc.sid) }].filter(x => x.petal);
 }
 function chakraSVG(map, hits) {
   const W = 400, step = 88, top = 40, cx = 150, H = top + step * 6 + 60;
@@ -72,7 +71,7 @@ function chakraPane() {
   });
   h += table(['Chakra', 'Petals and letters', 'Bija', 'Element', 'Deity', 'Shakti'], rows);
   h += `</div></div>`;
-  if (S.chLetters) h += `<h4>Letter layer</h4>` + ul(chakraLetterHits().map(x => `${esc(x.who)}: ${esc(x.nk.name)} pada ${x.nk.pada}, syllable <strong>${esc(x.syl)}</strong>, the petal <strong>${esc(x.letter)}</strong> of ${esc(CHAKRAS[x.petal.c][0])} (${esc(CHAKRAS[x.petal.c][6])})`).concat(tu() ? ['The Lagna needs the birth time, so only the Moon is matched.'] : []));
+  if (S.chLetters) h += `<h4>Letter layer</h4>` + ul(chakraLetterHits().map(x => `${esc(x.who)}: ${esc(x.nk.name)} pada ${x.nk.pada}, syllable <strong>${esc(x.syl)}</strong>, the petal <strong>${esc(x.letter)}</strong> of ${esc(CHAKRAS[x.petal.c][0])} (${esc(CHAKRAS[x.petal.c][6])})`).concat(tu() ? ["No syllable is matched: it goes by the star's pada, which needs the birth time."] : []));
   if (S.chPlanets) {
     const pts = CHAKRA_PTS.filter(id => NAT[id]);
     const opts = cur => `<option value="-1" ${cur == null ? 'selected' : ''}>not placed</option>` + CHAKRAS.map((c, i) => `<option value="${i}" ${cur === i ? 'selected' : ''}>${esc(c[0])}</option>`).join('');
