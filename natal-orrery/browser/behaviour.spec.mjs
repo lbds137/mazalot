@@ -1543,3 +1543,48 @@ test('without a birth time a divisional wheel leaves out, and names, every body 
   expect.soft(text).toMatch(new RegExp(`Without a birth time it cannot be said for [^.]*\\b${nodes.open[0]}\\b`));
   expect(await faults(page)).toEqual([]);
 });
+
+// Made-up dates. Each place is read on a timed chart first, so that an untimed line cannot pass by the place being empty.
+test('without a birth time the joint Moons, the Mandocca count and the pada readings state their limits', async ({ page }) => {
+  await openInside(page); const pane = page.locator('.pane'), note = pane.locator('.noonnote'), moonRow = pane.locator('tr[data-id=moon]').first();
+  const born = (name, date, time) => importChart(page, madeUp(name, { date, time, tz: 'UTC', lat: 40, lng: 20 }));
+  const set = o => page.evaluate(o => { Object.assign(window.T.S, o); window.T.render(); }, o);
+  const idOf = name => page.evaluate(n => window.T.CHARTS.find(c => c.name === n).id, name);
+  const card = () => page.evaluate(() => new DOMParser().parseFromString(window.T.inspectSel({ kind: 'point', id: 'moon', key: 'n:moon' }, window.T.layer()), 'text/html').body.textContent);
+  const jy = async sub => { await set({ tab: 'jyotish', sel: null, layer: 'tropical' }); await openPanel(page, sub); };
+  const kv = title => pane.locator('.kv > div', { has: page.locator('b', { hasText: title }) });
+  const ganda = pane.locator('tr', { hasText: 'Ganda Mula' }).first(), mandocca = pane.locator('section.box', { has: page.locator('h3', { hasText: 'Mandocca' }) });
+  await born('Made-up other', '1990-03-03', '14:00'); await born('Made-up other untimed', '1991-04-04', null);
+  const other = await idOf('Made-up other'), otherUntimed = await idOf('Made-up other untimed');
+
+  await born('Made-up timed', '1985-06-13', '08:30');
+  await set({ tab: 'positions', layer: 'davison', partnerId: other }); await expect(moonRow).toBeVisible(); await expect(moonRow).not.toContainText('about ±');
+  await set({ layer: 'composite' }); await expect(moonRow).toBeVisible(); await expect(moonRow).not.toContainText('about ±');
+  await set({ tab: 'inspect', layer: 'tropical', apsides: true }); await expect(mandocca).toContainText(/in \d+ of 23 divisional vargas \(/); await expect(mandocca).not.toContainText('where both signs are known');
+  await jy('chakra'); await expect(pane).toContainText(/Moon: [^,]+ pada [1-4], syllable/); await expect(pane).not.toContainText('No syllable is matched');
+  await jy('kota'); await expect(kv('Kota pala')).toContainText(/pada [1-4]: /);
+  await jy('doshas'); await expect(ganda).toContainText(/The Moon is in [^.]+, pada [1-4]\./); await expect(ganda).not.toContainText('At noon');
+
+  await born('Made-up untimed', '1985-06-13', null);
+  // a Davison Moon: half a day of the Moon's motion, shared between two people, for each of them without a time
+  await set({ tab: 'positions', layer: 'davison', partnerId: other }); await expect.soft(moonRow).toContainText('(about ±3°)');
+  await set({ partnerId: otherUntimed }); await expect.soft(moonRow).toContainText('(about ±7°)');
+  await set({ layer: 'composite', partnerId: other }); await expect.soft(moonRow).toContainText('(about ±3°)'); await expect.soft(moonRow).not.toContainText('far side');
+  await set({ tab: 'inspect' }); expect.soft(await card()).not.toContain('close to opposite');
+  await set({ tab: 'inspect', layer: 'tropical', sel: null }); await expect.soft(mandocca).toContainText('in 0 of 22 divisional vargas where both signs are known (none).');
+  await jy('chakra'); await expect.soft(pane).toContainText("No syllable is matched: it goes by the star's pada, which needs the birth time."); await expect.soft(pane).not.toContainText(/Moon: [^,]+ pada [1-4], syllable/);
+  await jy('kota'); await expect.soft(kv('Kota pala')).toHaveText("Kota pala, the guardnot known: it goes by the star's pada");
+  await jy('doshas'); await expect.soft(ganda).toContainText('At noon the Moon is in Ashwini.'); await expect.soft(ganda).not.toContainText(/pada [1-4]/);
+
+  // noon Moons 175° apart or less, which the unknown hour can carry past opposition
+  await born('Made-up untimed opposite', '1984-10-26', null);
+  await set({ tab: 'inspect', layer: 'composite', partnerId: other, sel: null });
+  expect.soft(await card()).toContain('The two Moons were close to opposite that day, so without the birth time this midpoint could stand on the other side of the wheel.');
+  await set({ tab: 'positions' }); await expect.soft(moonRow).toContainText(/\(about ±\d°, or the far side\)/);
+
+  // no chart makes the warning fail by itself, so a fault is planted in a setting that it reads and Positions does not
+  await set({ layer: 'tropical' }); await expect(note).toContainText('No birth time.');
+  await page.evaluate(() => { const T = window.T, was = T.V5.karakas; Object.defineProperty(T.V5, 'karakas', { configurable: true, enumerable: true, get() { throw new Error('made-up fault'); } }); try { T.render(); } finally { Object.defineProperty(T.V5, 'karakas', { configurable: true, enumerable: true, writable: true, value: was }); } });
+  await expect.soft(note).toHaveText('The note about missing birth times could not be worked out.'); await expect.soft(moonRow).toBeVisible();
+  expect(await faults(page)).toEqual([]);
+});
