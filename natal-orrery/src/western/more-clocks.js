@@ -6,7 +6,7 @@ const mcAngles = t => { const c = E.houseCusps(E.time(new Date(t)), BIRTH.lat, B
 const mcAsp = (l, ids, orb, all = WC.ASP) => ids.flatMap(id => all.map(([a, n, g]) => ({ id, n, g, o: Math.abs(WC.wrap(l - NAT[id].trop - a)) }))).filter(x => x.o <= orb).sort((x, y) => x.o - y.o);
 const mcAspTxt = L => L.map(x => `${x.g} <span class="tiny">${x.n}</span> ${wxName(x.id)} <span class="tiny">${dm(x.o)}</span>`).join('<br>') || '<span class="muted">none</span>';
 // the contacts cell of one moving body; a moving Moon has none without a birth time
-const mcMoving = (b, l, ids, all) => tu() && b === 'moon' ? WX_MOVER_OUT : mcAspTxt(mcAsp(l, ids, 1, all));
+const mcMoving = (b, l, ids, all) => moonOut(b) ? WX_MOVER_OUT : mcAspTxt(mcAsp(l, ids, 1, all));
 const mcEarly = (name, h = '') => box(name, h + v5Need('The chosen date is before the birth.')), MC_HARD = WC.ASP.filter(a => [0, 90, 180, 270].includes(a[0])), MC_ARC = WC.ASP.filter(a => ![60, 300].includes(a[0]));
 wxAdd('wxarc', 'Lunar arc', () => {
   const tz = tzOf(), ids = mcPts(), aimed = wxContactIds(), now = +listDate(), m0 = NAT.moon.trop, arc = t => E.norm(mcLon('moon', mcDay(t)) - m0);

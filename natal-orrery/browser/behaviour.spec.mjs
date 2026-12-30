@@ -1735,9 +1735,9 @@ test('without a birth time the Pro tools and the portrait leave the natal Moon o
   await born('12:01'); expect.soft(await inTools(), 'timed').toEqual([['mid', true, false], ['dial', true, false], ['harm', true, false]]);
   expect.soft(await portrait(), 'timed portrait').toEqual([['wxPort:moon', true, false], ['wxPort:moon', true, false]]);
   // 'moon' was once saved as the default, so a saved one is read back as no choice
-  await page.evaluate(() => localStorage.setItem('natal-orrery.v5', JSON.stringify({ wxPort: 'moon' })));
+  await page.evaluate(() => localStorage.setItem('natal-orrery.v5', JSON.stringify({ wxPort: 'moon', wxProg: 'minor' })));
   await page.reload();
-  expect.soft(await page.evaluate(() => window.T.V5.wxPort), 'a saved moon default').toBe('');
+  expect.soft(await page.evaluate(() => [window.T.V5.wxProg, window.T.V5.wxPort]), 'a saved moon default').toEqual(['minor', '']);
   expect(await faults(page)).toEqual([]);
 });
 

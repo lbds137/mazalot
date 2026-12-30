@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T08:32:39Z'
+updated_date: '2026-12-30T14:20:53Z'
 labels:
   - review-lows
   - natal-orrery
@@ -182,4 +182,6 @@ From the review of #252, low, open (the two that a reader can see are TASK-112):
 2026-12-30, review of #261, all low: (1) more-clocks.js: The Moon meets herself table calls curRow with no condition (a stray edit; go back to tr); (2) stands-out.js: the 'same lord holds all day' sentence sits in the generic renderer, move it onto the period line; (3) and it repeats the box's own note, shorten it; (4) curRow lives in pro-math.js but more-clocks.js uses it: move it beside NOW_ROW, and the many other bare class=cur rows are not audited for a word; (5) no Ganda Mula assertion for one star all day with Jupiter's aspect for part of it; (6) the gold-rows test skips rows that carry aria-current, say why there if more panes gain it.
 
 2026-12-30 (1.21.3): #261 lows 1 to 4 and 6 shipped. 5 ruled out: a day with the Moon in one of the six stars from midnight to midnight AND Jupiter changing sign so that the aspect differs was not found on any UTC day from 1930 to 2039 (script search).
+
+2026-12-30: from the #235 line, the untimed portrait's aspects to the birth Moon (1.21.5) and the untimed caveats of Degree by degree and Portrait above their tables are done; the rest of that line stays open.
 <!-- SECTION:NOTES:END -->

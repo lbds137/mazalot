@@ -4,7 +4,7 @@ title: 'natal-orrery: untimed claims the noon warning does not fully cover'
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:59:02Z'
-updated_date: '2026-12-30T14:16:38Z'
+updated_date: '2026-12-30T14:20:53Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -60,4 +60,6 @@ Review lows of #263: (1) more-timing.js filters the Moon inline; have it use wxd
 Measured 2026-12-30 on a made-up untimed date, birth hour 00:00 against 23:59: the Mercury portrait is dated Jul 4 to Jul 6; its sky Moon runs 13°59′ Aqu to 9°58′ Pis (about 26°, far past the 6° the 1.21.6 note assumes), its sky Mercury moves 2°39′ and its sky Venus changes sign. The Mars portrait sky Moon moves about 10°. An untimed chart now opens on the Mercury portrait. Remaining Pro subs not all rendered untimed (Chiron and asteroids, for one).
 
 1.21.8: done: #266 lows (moonOut shared, wxport searches only when it casts, saved-moon-portrait test; its last step no longer matters to later asserts since the page reloads); #265 lows (Tertiary & minor and Black Moon clock notes name the moving Moon, tables found by heading, inline filters replaced); #265 heavy test split in two (it timed out at 60s on tablet); the dead draconic starsNow shift removed. Lila ruled 2026-12-30: Portrait of a point leaves out the sky Moon's place on an untimed chart; other derived charts (about 7 degrees either way) keep it. Obsolete: the pair-Davison far-longitude note (davisonNote already says it). Ruled out: a test of the noonNotes fallback line (would need a test-only seam); removing dashaLordCard's unreachable unknown branch (it shares the row code, harmless). STILL OPEN: astOpen assertion (needs the asteroid file); the carried lows of #262 (kujaHouses to a shared helper, jyMemo pressure, Kala Sarpa wording tests).
+
+Correction to the 1.21.8 note: the noonNotes fallback test is NOT ruled out, it stays open. Also STILL OPEN: an untimed Mercury portrait's sky Mercury (2°39′ spread) and Venus (changed sign) still fill within-1° cells, user-visible; the other Pro subs not rendered untimed; the #262 fromCell low. Obsolete: the untimed draconic row star test (the dead shift is gone).
 <!-- SECTION:NOTES:END -->
