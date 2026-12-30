@@ -1748,3 +1748,29 @@ test('without a birth time the Lunar arc dates its own Moon by month and says ho
   expect.soft(r.text).toContain('one where the Moon of the arc comes to a point by half a year');
   expect(await faults(page)).toEqual([]);
 });
+
+// Made-up date. Without a birth time a moving Moon is as far out as the natal one, so it gets no within-1° cell. The timed chart is the control.
+test('without a birth time no within-one-degree cell is read from a moving Moon', async ({ page }) => {
+  await openInside(page);
+  const born = time => importChart(page, madeUp(`Made-up movers ${time || 'untimed'}`, { date: '1985-06-13', time, tz: 'UTC', lat: 40, lng: 20 }));
+  const read = () => page.evaluate(() => {
+    const T = window.T, parse = h => new DOMParser().parseFromString(h, 'text/html'), cells = {};
+    const moonRow = (k, t, i) => { for (const r of t.querySelectorAll('tbody tr')) if (r.cells[0].textContent.replace(/℞/, '').trim() === 'Moon') (cells[k] ??= new Set()).add(/left out/.test(r.cells[i].textContent)); };
+    let progressed = 0;
+    for (let y = 2000; y < 2024; y++) {
+      T.S.date = new Date(Date.UTC(y, y % 12, 1, 12)); T.clearCache();
+      Object.assign(T.V5, { wxHow: 'all', wxSpan: '1', wxSky: false, wxPort: 'venus' });
+      moonRow('arc', parse(T.WX_PANE.wxarc()).querySelector('table'), 3);
+      moonRow('converse', parse(T.WX_PANE.wxconv()).querySelector('table'), 2);
+      moonRow('tertiary', parse(T.WX_PANE.wxprog()).querySelector('table'), 2);
+      moonRow('blackMoon', parse(T.bmClockPane()).querySelectorAll('table')[1], 2);
+      moonRow('portrait', parse(T.WX_PANE.wxport()).querySelector('table'), 2);
+      progressed += (parse(T.WX_PANE.wxdates()).querySelector('h4').nextElementSibling.textContent.match(/Progressed (the )?Moon/g) || []).length;
+    }
+    return { cells: Object.fromEntries(Object.entries(cells).map(([k, v]) => [k, [...v]])), progressed };
+  });
+  const all = v => ({ arc: [v], converse: [v], tertiary: [v], blackMoon: [v], portrait: [v] });
+  await born('12:00'); const timed = await read(); expect.soft(timed.cells).toEqual(all(false)); expect.soft(timed.progressed).toBeGreaterThan(0);
+  await born(null); const untimed = await read(); expect.soft(untimed.cells).toEqual(all(true)); expect.soft(untimed.progressed).toBe(0);
+  expect(await faults(page)).toEqual([]);
+});

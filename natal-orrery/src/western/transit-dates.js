@@ -4,6 +4,8 @@ const WXT_KIND = { transit: 'transit', prog: 'progressed', arc: 'solar arc', sky
 // without a birth time the natal Moon may be about 6° from its place here: no contact with it is dated, and it is not directed by solar arc
 const wxContactIds = () => wxtTargets().filter(id => !(tu() && id === 'moon'));
 const WX_MOON_OUT = 'Contacts with the natal Moon are left out: without a birth time the Moon may be about 6° from its noon place.';
+// nor is one read from a Moon that is itself moving (converse, progressed, by arc, or the sky's at a moment reckoned from the birth): it is as far out
+const WX_MOVER_OUT = '<span class="muted">left out without a birth time</span>';
 const wxProgDate = t => new Date(BIRTH.date.getTime() + (t - BIRTH.date.getTime()) / E.YEAR); // a day for a year
 function wxProgLon(id, t, sid) {
   if (!['asc', 'mc'].includes(id)) return lonAt(ID_NAME[id], wxProgDate(t), sid);
@@ -32,7 +34,7 @@ function wxDates() {
 function wxNowOrb() {
   const f = wxF(), sid = !!V5.wxSid, t = +S.date, out = [], ids = wxContactIds(), test = (kind, mv, l) => ids.forEach(id => { if (kind === 'arc' && id === mv) return; WC.ASP.forEach(([a, n, g]) => { const o = Math.abs(WC.wrap(l - NAT[id][f] - a)); if (o <= 1) out.push({ kind, mv, id, n, g, o }); }); });
   WXT_SLOW.forEach(b => test('transit', b, wxLon(b, t, sid)));
-  if (t > +BIRTH.date) { WXT_PROG.filter(id => !(tu() && ['asc', 'mc'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
+  if (t > +BIRTH.date) { WXT_PROG.filter(id => !(tu() && ['asc', 'mc', 'moon'].includes(id))).forEach(b => test('prog', b, wxProgLon(b, t, sid))); const arc = lonAt('Sun', wxProgDate(t)) - NAT.sun.trop; ids.forEach(b => test('arc', b, NAT[b][f] + arc)); }
   return out.sort((a, b) => a.o - b.o);
 }
 const wxtWhat = x => x.txt ? `<strong>${wxName(x.mv)}</strong> ${esc(x.txt)}` : `<strong>${x.kind === 'transit' ? '' : WXT_KIND[x.kind][0].toUpperCase() + WXT_KIND[x.kind].slice(1) + ' '}${wxName(x.mv)}</strong> ${x.g} <span class="tiny">${x.n}</span> natal <strong>${wxName(x.id)}</strong>`;
@@ -40,7 +42,7 @@ wxAdd('wxdates', 'Transit dates', () => {
   const tz = tzOf(), R = wxDates(), M = d => { const [t, timeZone] = inZone(new Date(d), tz); return t.toLocaleDateString('en-US', { timeZone, month: 'long', year: 'numeric' }); }, MAX = 500;
   let h = `<p class="lead">When each planet comes to an exact angle with a place in this birth chart, from the date in the controls onward. Change the date to look at another stretch of time.</p>` + v5Chips('wxSpan', [['1', '1 month'], ['3', '3 months'], ['12', '1 year'], ['36', '3 years'], ['120', '10 years']], 'Look ahead') + v5Chips('wxHow', [['all', 'All three'], ['transit', 'Transits'], ['prog', 'Progressions'], ['arc', 'Solar arcs']], 'Method') + v5Chips('wxWho', [['slow', 'Jupiter to Pluto'], ['all', 'All planets']], 'Transiting planets') + v5Chips('wxAsp', [['major', 'All major aspects'], ['hard', 'Conjunction, square, opposition']], 'Aspects') + v5Chips('wxSky', [[true, 'Shown'], [false, 'Hidden']], 'Sign changes and stations') + wxZod();
   const now = wxNowOrb().filter(x => V5.wxHow === 'all' || x.kind === V5.wxHow).slice(0, 24);
-  if (tu()) h += '<p class="note" role="note">Contacts with the natal Moon, and the Moon by solar arc, are left out: without a birth time the Moon may be about 6° from its noon place.</p>';
+  if (tu()) h += '<p class="note" role="note">Contacts with the natal Moon, and the Moon by solar arc, are left out, and so is the progressed Moon within one degree: without a birth time the Moon may be about 6° from its noon place.</p>';
   h += `<h4>Within one degree on ${fdate(S.date, tz)}</h4>` + (now.length ? table(['Contact', 'Off by'], now.map(x => tr([wxtWhat(x), dm(x.o)]))) : '<p class="muted small">No slow contact is within one degree on this date.</p>');
   // without a birth time the progressed places and the solar arc are a guess, and so are the days they come exact
   const soft = x => tu() && (x.kind === 'prog' || x.kind === 'arc'), anySoft = R.out.some(soft);

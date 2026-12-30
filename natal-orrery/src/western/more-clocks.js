@@ -5,6 +5,8 @@ const mcDay = t => +BIRTH.date + (t - BIRTH.date) / E.YEAR; // the day after bir
 const mcAngles = t => { const c = E.houseCusps(E.time(new Date(t)), BIRTH.lat, BIRTH.lng, 'porphyry'); return { asc: c[0], mc: c[9] }; };
 const mcAsp = (l, ids, orb, all = WC.ASP) => ids.flatMap(id => all.map(([a, n, g]) => ({ id, n, g, o: Math.abs(WC.wrap(l - NAT[id].trop - a)) }))).filter(x => x.o <= orb).sort((x, y) => x.o - y.o);
 const mcAspTxt = L => L.map(x => `${x.g} <span class="tiny">${x.n}</span> ${wxName(x.id)} <span class="tiny">${dm(x.o)}</span>`).join('<br>') || '<span class="muted">none</span>';
+// the contacts cell of one moving body; a moving Moon has none without a birth time
+const mcMoving = (b, l, ids, all) => tu() && b === 'moon' ? WX_MOVER_OUT : mcAspTxt(mcAsp(l, ids, 1, all));
 const mcEarly = (name, h = '') => box(name, h + v5Need('The chosen date is before the birth.')), MC_HARD = WC.ASP.filter(a => [0, 90, 180, 270].includes(a[0])), MC_ARC = WC.ASP.filter(a => ![60, 300].includes(a[0]));
 wxAdd('wxarc', 'Lunar arc', () => {
   const tz = tzOf(), ids = mcPts(), aimed = wxContactIds(), now = +listDate(), m0 = NAT.moon.trop, arc = t => E.norm(mcLon('moon', mcDay(t)) - m0);
@@ -16,7 +18,7 @@ wxAdd('wxarc', 'Lunar arc', () => {
   });
   h += `<p>The arc on ${fdate(S.date, tz)} is <strong>${dm(a)}</strong>. The Moon of the arc is the progressed Moon herself.</p>`;
   if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
-  h += table(['Point', 'At birth', 'By lunar arc', 'Within 1° of the birth chart'], ids.map(id => { const l = E.norm(NAT[id].trop + a); return tr([`<strong>${wxName(id)}</strong>`, `<span class="mono">${posShort(NAT[id].trop)}</span>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, aimed.filter(k => k !== id), 1, MC_ARC))]); }));
+  h += table(['Point', 'At birth', 'By lunar arc', 'Within 1° of the birth chart'], ids.map(id => { const l = E.norm(NAT[id].trop + a); return tr([`<strong>${wxName(id)}</strong>`, `<span class="mono">${posShort(NAT[id].trop)}</span>`, `<span class="mono">${posShort(l)}</span>`, mcMoving(id, l, aimed.filter(k => k !== id), MC_ARC)]); }));
   h += `<h4>The next twelve months</h4>` + table(['When', 'What'], J.map(x => tr([`${softDate(new Date(x.t), tz)}<br>${dayBtn(x.t, tz, '', softDate)}`, x.T.half ? `<strong>${x.T.half === 1 ? 'Half a turn: every point stands opposite its own birth place' : 'A whole turn: every point is back at its birth place'}</strong>` : `<strong>${wxName(x.T.i)}</strong> ${x.T.g} <span class="tiny">${x.T.n}</span> ${wxName(x.T.k)}`])));
   h += GUESS_S('wxarc', `The arc is the secondary progressed Moon less the birth Moon. Aspects by arc are taken at 0°, 90°, 120° and 180°. ¶How exact¶${tu() ? 'Without a birth time a date can be off by two months or a little more, and one where the Moon of the arc comes to a point by half a year. The angles and contacts with the natal Moon are left out.' : 'An hour of error in the birth time moves the arc by up to 9′, and most dates by less than a week. A date that names the Moon moves by about half a month, because her own place moves by half a degree. The Ascendant and the Midheaven move by about 15°, so their dates need a birth time good to a few minutes: one minute moves them by about a week.'}`);
   return box('Lunar arc', h);
@@ -26,7 +28,7 @@ wxAdd('wxconv', 'Converse progressions', () => {
   let h = `<p class="lead">The same count as ordinary progressions, a day for a year, but run backward: the sky of the days before birth is read for the years after it.</p>`;
   if (S.date < BIRTH.date) return mcEarly('Converse progressions', h);
   if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
-  h += `<p>${fdate(S.date, tz)} is read from the sky ${((BIRTH.date - d) / 864e5).toFixed(1)} days before birth.</p>` + table(['Planet', 'Converse place', 'Within 1° of the birth chart'], MC_SKY.map(b => { const l = mcLon(b, +d); return tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, ids, 1))]); }));
+  h += `<p>${fdate(S.date, tz)} is read from the sky ${((BIRTH.date - d) / 864e5).toFixed(1)} days before birth.</p>` + table(['Planet', 'Converse place', 'Within 1° of the birth chart'], MC_SKY.map(b => { const l = mcLon(b, +d); return tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, ids)]); }));
   h += GUESS_S('wxconv', 'Secondary progressions taken back from birth. The slow planets stay near their birth places for a whole life, so only an exact contact of theirs says something about one year. The converse angles are left out, because authors differ on how to move them.');
   return box('Converse progressions', h);
 });
@@ -83,7 +85,7 @@ function bmClockPane() {
   let h = `<p class="lead">The Black Moon goes round the zodiac in about eight years and ten months. She comes back to her birth place once in that time, and halfway through she stands across from it.</p>`;
   h += table(['When', 'What', 'The Moon then'], J.map(x => curRow(`${fdt(new Date(x.t), tz)}<br>${dayBtn(x.t, tz)}`, [`She ${x.T.w} her birth place`, E.moonPhase(new Date(x.t)).phase], x === nx, 'next')));
   if (tu()) h += `<p class="note" role="note">${WX_MOON_OUT}</p>`;
-  if (nx) { const c = E.houseCusps(E.time(new Date(nx.t)), p.lat, p.lng, 'porphyry'); h += `<h4>The next one, cast for ${esc(p.name)}</h4>` + table(['Point', 'Place', 'Within 1° of the birth chart'], (tu() ? [] : [['asc', c[0]], ['mc', c[9]]]).concat(MC_SKY.map(b => [b, mcLon(b, nx.t)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcAspTxt(mcAsp(l, ids, 1))]))); }
+  if (nx) { const c = E.houseCusps(E.time(new Date(nx.t)), p.lat, p.lng, 'porphyry'); h += `<h4>The next one, cast for ${esc(p.name)}</h4>` + table(['Point', 'Place', 'Within 1° of the birth chart'], (tu() ? [] : [['asc', c[0]], ['mc', c[9]]]).concat(MC_SKY.map(b => [b, mcLon(b, nx.t)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, ids)]))); }
   h += GUESS_S('bmclock', `The mean Black Moon, at an even pace, and not the true one, which swings up to 30° to either side.${tu() ? ' Without a birth time a date can be off by half a day, so the angles are left out.' : ''}${tu() ? '' : ' A minute of birth time moves each of these by about a minute, which is a quarter of a degree of the Ascendant.'}`);
   return box('The Black Moon clock', h);
 }
