@@ -41,8 +41,8 @@ function doshaList() {
   // Without a birth time the Moon may change sign or cross the nodes' line that day, and Mars or Jupiter may move, so all are asked of every hour
   const sky = tu() ? daySky() : [NAT];
   const lifts = sky.map(kujaExceptions);
-  const lifted = lifts.every(l => l.length), KJ = lifted ? [...new Set(lifts.flat())] : [], KJsome = !lifted && lifts.some(l => l.length);
-  const KJvaries = KJ.some(x => !lifts.every(l => l.includes(x))); // lifted all day, by different things at different hours
+  const lifted = lifts.every(l => l.length), always = lifted ? lifts[0].filter(x => lifts.every(l => l.includes(x))) : [], KJsome = !lifted && lifts.some(l => l.length);
+  const KJ = !lifted ? [] : always.length ? always : [...new Set(lifts.flat())], KJvaries = lifted && !always.length; // lifted all day, by nothing that holds all day
   (tu() ? ['moon', 'venus'] : ['asc', 'moon', 'venus']).forEach(r => { const hs = kujaHouses(sky, r), ys = hs.map(h => KUJA_HOUSES.includes(h)), y = ys.every(v => v), open = !y && ys.some(v => v); add('Kuja (Manglik)', `from ${r === 'asc' ? 'the lagna' : nm(r)}`, open ? 'unsure' : !y ? 'absent' : KJ.length ? 'cancelled' : 'formed', 'Mars in the 1st, 2nd, 4th, 7th, 8th or 12th. It is read for partnership.', `${hs.length > 1 ? 'Depending on the birth time, ' : ''}Mars is in the ${hs.map(ord).join(' or ')}.${y && KJsome ? ' Whether an exception applies depends on the birth time.' : ''}${y && KJvaries ? ' Which exception applies depends on the birth time.' : ''}`, y ? KJ : []); });
   // Kala Sarpa
   const apart = sky.map(N => { const side = GRAHA.map(g => E.norm(N[g].sid - N.node_true.sid) < 180), most = side.filter(Boolean).length > 3; return GRAHA.filter((g, i) => side[i] !== most); });

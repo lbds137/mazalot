@@ -1,6 +1,6 @@
 // ---------- more readings of the birth chart: each degree by itself, the chart from the Sun, directions, the portrait of a point, the lords of the light, and what the Greeks placed after death ----------
 wxAdd('wxdeg', 'Degree by degree', () => {
-  const ids = mcPts().filter(id => !(tu() && id === 'moon')), near = l => ids.filter(k => E.sep(NAT[k].trop, l) < 3), own = {}; ids.forEach(id => { (own[XC.monoLord(NAT[id].trop)] ??= []).push(id); });
+  const ids = wxContactIds(), near = l => ids.filter(k => E.sep(NAT[k].trop, l) < 3), own = {}; ids.forEach(id => { (own[XC.monoLord(NAT[id].trop)] ??= []).push(id); });
   const most = Math.max(...Object.values(own).map(x => x.length)), top = Object.entries(own).filter(x => x[1].length === most);
   let h = `<p class="lead">Three old and new ways to read the exact degree and not only the sign: its twelfth-part, the planet that owns it, and its number in the Sabian series.</p>`;
   if (tu()) h += `<p role="note"><strong>Without a birth time</strong> the owner and Sabian number of Mercury, Venus and the Sun are wrong in about one chart in four, and of Mars in about one in eight. The Moon is left out.</p>`;

@@ -1722,7 +1722,29 @@ test('without a birth time a Kuja exception that holds all day says when its rea
   };
   const one = await venusOrMoon('1971-05-14', 'from Moon');
   expect.soft(one.st).toBe('cancelled'); expect.soft(one.why).not.toContain('Which exception applies');
-  const varies = await venusOrMoon('1967-09-14', 'from Venus');
+  const part = await venusOrMoon('1967-09-14', 'from Venus'); // one thing lifts it all day and another for part of it: only the first is named
+  expect.soft(part.st).toBe('cancelled'); expect.soft(part.ex).toEqual(['Mars is in its own sign']); expect.soft(part.why).not.toContain('Which exception applies');
+  const varies = await venusOrMoon('1960-02-14', 'from Venus');
   expect.soft(varies.st).toBe('cancelled'); expect.soft(varies.why).toContain('Which exception applies depends on the birth time.');
+  expect(await faults(page)).toEqual([]);
+});
+
+// Made-up date: the natal Moon is left out of the Lunar arc's targets, and the Moon of the arc still comes to other points, by month
+test('without a birth time the Lunar arc dates its own Moon by month and says how far out that can be', async ({ page }) => {
+  await openInside(page);
+  await importChart(page, madeUp('Made-up arc untimed', { date: '1985-06-13', time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  const r = await page.evaluate(() => {
+    const T = window.T, moves = [];
+    let text = '';
+    for (let y = 2000; y < 2012; y++) {
+      T.S.date = new Date(Date.UTC(y, 0, 1, 12)); T.clearCache();
+      const d = new DOMParser().parseFromString(T.WX_PANE.wxarc(), 'text/html'); text = d.body.textContent;
+      for (const tr of d.querySelectorAll('table')[1].querySelectorAll('tbody tr')) if (/^Moon/.test(tr.cells[1].querySelector('strong')?.textContent)) moves.push(tr.cells[0].textContent);
+    }
+    return { moves, text };
+  });
+  expect(r.moves.length).toBeGreaterThan(0);
+  for (const when of r.moves) expect.soft(when).toMatch(/^about [A-Z][a-z]{2} \d{4}/);
+  expect.soft(r.text).toContain('one where the Moon of the arc comes to a point by half a year');
   expect(await faults(page)).toEqual([]);
 });

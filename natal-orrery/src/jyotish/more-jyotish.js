@@ -5,7 +5,7 @@ const mjHouse = sid => (signOfSid(sid) - v5Lag() + 12) % 12 + 1, mjNames = L => 
 // without a birth time: whether what part(sidereal longitude) says of a point changes during the birth day
 const mjMoves = (id, part) => (MC_SKY.includes(id) || id === 'node_true' || id === 'snode_true') && new Set([-2, -1, 0, 1, 2].map(q => { const t = +BIRTH.date + q * 216e5; return part(id === 'snode_true' ? E.norm(mjLon('node_true', t) + 180) : mjLon(id, t)); })).size > 1;
 mjSet('bhrigu', 'Bhrigu Bindu', () => {
-  const x = XC.bhrigu(NAT.node_true.sid, NAT.moon.sid), y = E.norm(x + 180), tz = tzOf(), from = +listDate(), to = from + 10 * E.YEAR * 864e5, near = mcPts().filter(id => !(tu() && id === 'moon') && E.sep(NAT[id].sid, x) <= 6).sort((a, b) => E.sep(NAT[a].sid, x) - E.sep(NAT[b].sid, x));
+  const x = XC.bhrigu(NAT.node_true.sid, NAT.moon.sid), y = E.norm(x + 180), tz = tzOf(), from = +listDate(), to = from + 10 * E.YEAR * 864e5, near = wxContactIds().filter(id => E.sep(NAT[id].sid, x) <= 6).sort((a, b) => E.sep(NAT[a].sid, x) - E.sep(NAT[b].sid, x));
   const J = jyMemo('bhrigu', [from, S.ay, S.node].join(), () => ['jupiter', 'saturn', 'node_true', 'uranus', 'neptune', 'pluto', 'lilith_mean'].flatMap(id => { const f = t => mjLon(id, t); return WC.crossings(f, WC.track(f, from, to, 8 * 864e5), [{ lon: x, w: 'on it' }, { lon: y, w: 'opposite' }]).map(q => ({ t: q.t, id, w: q.T.w })); }).sort((a, b) => a.t - b.t));
   let h = `<p class="lead">The point halfway between Rahu (the north node) and the Moon, counted forward from Rahu. It is taken for the place where fate and the mind meet, and is read mostly by what passes over it. In the dates below a planet opposite it counts too, since some teachers use that point instead.</p>`;
   if (tu()) h += `<p role="note"><strong>Without a birth time</strong> the Moon can be off by nearly 8°, and this point by half of that. Saturn's dates can then be off by some months, and those of Uranus, Neptune and Pluto by a year or more. The Moon is left out of the list at birth.</p>`;
@@ -33,7 +33,7 @@ mjSet('badhaka', 'Badhaka', () => {
   return box('Badhaka: what stands in the way', h);
 });
 mjSet('pushkara', 'Pushkara', () => {
-  const ids = mcPts().concat('snode_true').filter(id => NAT[id] && !(tu() && id === 'moon')), R = ids.map(id => ({ id, p: XC.pushkara(NAT[id].sid) })), Y = R.filter(x => x.p.ninth || x.p.degree);
+  const ids = wxContactIds().concat('snode_true').filter(id => NAT[id]), R = ids.map(id => ({ id, p: XC.pushkara(NAT[id].sid) })), Y = R.filter(x => x.p.ninth || x.p.degree);
   let h = `<p class="lead">In every sign two of the nine parts (the navamshas), and one single degree, are said to nourish what stands in them. A weak planet there is fed, and a strong one gives freely.</p>`;
   const moved = tu() ? ids.filter(id => mjMoves(id, l => { const p = XC.pushkara(l); return `${p.ninth}${p.degree}`; })) : [];
   if (tu()) h += `<p role="note"><strong>Without a birth time</strong> the Moon can be off by nearly 8°, more than two whole ninths, so she is left out, and so are the angles.${moved.length ? ` Noon is used for the rest, and on the birth day ${andList(moved.map(id => esc(nm(id))))} moved into or out of a nourishing part, so check ${moved.length > 1 ? 'those' : 'that one'} against the birth time.` : ''}</p>`;
