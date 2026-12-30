@@ -279,6 +279,9 @@ test('states, curses, junctions, chapter, birds, Mahabote and Nine Star Ki give 
   const q = await look({ ...ANN, time: '05:17' }, true), own = await look({ ...ANN, time: '05:17' });
   expect(row(own, 'junction', 'The rising sign')[3]).toBe('outside');
   for (const o of [p, q]) { expect(row(o, 'junction', 'The rising sign').slice(1)).toEqual(['near Scorpio and Sagittarius', '12 minutes each side', 'hidden']); expect(o.junction.all).not.toMatch(/on the knot|given for it|bathed/); }
+  // twenty minutes or so before the full moon's change of lunar day: public mode still gives the rite, by that knot
+  const r = await look({ ...ANN, time: '07:15' }, true);
+  expect(row(r, 'junction', 'The lunar day')[3]).toContain('on the knot'); expect(r.junction.all).toContain('bathed with the father'); expect(r.junction.all).toContain('goes by the other knots alone');
 });
 
 test('without a birth time: a Wednesday keeps both animals, and the birds and stars say when the day leaves them open', async ({ page }) => {
