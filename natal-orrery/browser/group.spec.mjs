@@ -62,3 +62,27 @@ test('an untimed person added to a group gets their own noon warning, on the joi
   await layer('davison'); await expect(note).toContainText('No birth time for Made-up four');
   await layer('synastry'); await expect(note).toHaveCount(0); // synastry is the pair's
 });
+
+const three = (dates, lngs) => dates.map((d, i) => made('abc'[i], 'Made-up ' + ['one', 'two', 'three'][i], d, lngs[i]));
+const load = (page, charts, layer) => page.evaluate(([p, l]) => { T.CHARTS.splice(0, Infinity, ...p); T.loadChart(T.CHARTS[0]); T.S.partnerId = 'b'; T.S.group = ['c']; T.S.layer = l; T.S.tab = 'inspect'; T.S.sel = null; T.render(); }, [charts, layer]);
+const BORN = ['1990-05-14', '1985-06-20', '1979-02-03'];
+
+for (const theme of ['dark', 'light']) test(`a group Davison says when the birthplaces are too spread for their mean longitude (${theme})`, async ({ page }) => {
+  await page.addInitScript(t => localStorage.setItem('natal-orrery.theme', JSON.stringify(t)), theme); await openInside(page); await load(page, three(BORN, [0, 120, -120]), 'davison');
+  const note = page.locator('.pane .davnote');
+  await expect(note).toContainText('too far apart round the globe');
+  expect(await faults(page)).toEqual([]); expect(await lowContrast(page, '.davnote')).toEqual([]);
+  await page.evaluate(() => { T.S.layer = 'composite'; T.render(); }); await expect(note).toHaveCount(0);
+  await load(page, three(BORN, [170, -170, 180]), 'davison'); await expect(note).toHaveCount(0); // close together, across the date line
+  const untimed = three(BORN, [0, 120, -120]); untimed[2].time = null;
+  await load(page, untimed, 'davison'); await expect(note).toHaveCount(0); // no rising sign or houses to doubt
+});
+
+test('a group composite never headlines an aspect of a point too spread out to average', async ({ page }) => {
+  await openInside(page); await load(page, three(['1990-01-10', '1985-05-12', '1979-09-14'], [0, 0, 0]), 'composite');
+  const got = await page.evaluate(() => { const L = T.layer(), loose = L.inner.filter(p => p.agree < .5).map(p => p.id), by = [...L.aspects].sort((x, y) => x.orb - y.orb), tight = by.find(a => !loose.includes(a.a) && !loose.includes(a.b));
+    const cells = new DOMParser().parseFromString(T.compositeOverview(L), 'text/html').querySelectorAll('.kv > div'), cell = [...cells].find(c => c.textContent.startsWith('Closest aspect'));
+    return { first: by[0] && [by[0].a, by[0].b], loose, want: tight && tight.orbStr, shown: cell ? cell.textContent : null }; });
+  expect(got.first.some(id => got.loose.includes(id)), 'the fixture puts a loose point in the tightest aspect').toBe(true);
+  if (got.want) expect(got.shown).toContain('orb ' + got.want); else expect(got.shown).toBeNull();
+});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Np7sRVpyJdmfOw/BSefUTN6utQRuux85o5JD9kR8xEU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-Ovyi3LsW7cDrXkBQm/w0DVxyJJN9RSI2k6W9Zt9n89M=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-f5YJeZ8ZwBOu7mLtSb8GtRCuup1yHP9FPk32pQitbGQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2433,8 +2433,8 @@ function circleMean(list) {
 const meanOf = list => list.reduce((s, x) => s + x, 0) / list.length;
 const jointDate = PBs => new Date(meanOf([BIRTH.date, ...PBs.map(b => b.date)].map(d => d.getTime())));
 function davisonOf(PBs) {
-  const date = jointDate(PBs), lat = meanOf([BIRTH.lat, ...PBs.map(b => b.rec.lat)]), lng = E.norm(circleMean([BIRTH.lng, ...PBs.map(b => b.rec.lng)].map(E.norm)).lon + 180) - 180;
-  return { date, lat, lng, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
+  const date = jointDate(PBs), lat = meanOf([BIRTH.lat, ...PBs.map(b => b.rec.lat)]), mid = circleMean([BIRTH.lng, ...PBs.map(b => b.rec.lng)].map(E.norm)), lng = E.norm(mid.lon + 180) - 180;
+  return { date, lat, lng, agree: mid.agree, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
 }
 const jointNames = PBs => [chartName(CUR, 'Chart A'), ...PBs.map((b, i) => chartName(b.rec, 'Chart ' + 'BCDEFGH'[i]))];
 const noLagnaWhy = PBs => ` · no lagna: one of the ${PBs.length > 1 ? '' : 'two '}charts has no birth time`;
@@ -2556,7 +2556,7 @@ function layer() {
     out.sid = !!S.synSid;
     if (PB) {
       const PBs = jointBundles(PB), both = !tu() && PBs.every(b => !b.tu), D = davisonOf(PBs), ch = D.chart;
-      out.ay = ch.ayanamsa;
+      out.ay = ch.ayanamsa; out.lngAgree = D.agree;
       out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
       if (both) {
         out.asc = f === 'sid' ? ch.pts.Ascendant.sid : ch.pts.Ascendant.lon; out.cusps = f === 'sid' ? wholeCusps(ch.pts.Ascendant.sid) : ch.cusps; out.whole = f === 'sid' || !!ch.wholeSign;
@@ -4588,10 +4588,15 @@ function noonNote(who, date, tz) {
   const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
   return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : "The Moon's signs, star and tithi did not change that day."}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
 }
+function davisonNote() {
+  if (S.layer !== 'davison') return '';
+  const L = layer();
+  return L.joint && L.joint.length > 1 && L.cusps && L.lngAgree < AGREE_LOW ? '<p class="note davnote" role="note"><strong>Birthplaces far apart.</strong> They stand too far apart round the globe for their average longitude to mean much. This Davison chart takes its rising sign, Midheaven, houses and lots from that longitude, so read little from them.</p>' : '';
+}
 function noonNotes() {
   const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
   const others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : []; // a group chart takes in more than the partner
-  return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
+  return davisonNote() + (tu() ? noonNote('',BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
 }
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility
@@ -4861,14 +4866,14 @@ const isComposite = L => ['composite', 'davison'].includes(L.name) && !!L.partne
 const AGREE_LOW = .5;
 function compositeOverview(L) {
   const at = id => L.inner.find(p => p.id === id), sg = (id, f) => { const p = at(id); return p ? SIGNS[Math.floor(p[f] / 30)] : 'none'; };
-  const names = jointNames(L.joint), group = names.length > 2, loose = group ? L.inner.filter(p => p.agree < AGREE_LOW) : [], asc = at('asc'), moon = at('moon'), near = (L.aspects || []).slice().sort((x, y) => x.orb - y.orb)[0];
+  const names = jointNames(L.joint), group = names.length > 2, loose = group ? L.inner.filter(p => p.agree < AGREE_LOW) : [], asc = at('asc'), moon = at('moon'), near = (L.aspects || []).filter(x => !loose.some(p => p.id === x.a || p.id === x.b)).sort((x, y) => x.orb - y.orb)[0];
   const cell = (h, v) => `<div><b>${h}</b><span>${v}</span></div>`, signs = f => `☉ ${sg('sun', f)} · ☽ ${sg('moon', f)} · AC ${sg('asc', f)}`;
   return box(`${jointCap(L)} chart`, `<div class="kv">${cell('Made from', names.map(esc).join(' + '))}${cell('Tropical', signs('trop'))}${cell('Sidereal', signs('sid'))}`
     + cell('Chart lord', asc ? `${cap(RULER[Math.floor(asc.trop / 30)])} (tropical) · ${cap(RULER[Math.floor(asc.sid / 30)])} (Vedic)` : `needs ${group ? 'every birth time' : 'both birth times'}`)
     + (moon ? cell('Moon’s star', `${esc(E.nak(moon.sid).name)} · ${lensHead('nak')} ${esc(lensDeity('nak', E.nak(moon.sid).name))}`) : '')
     + (near ? cell('Closest aspect', `${esc(nm(near.a))} ${near.type} ${esc(nm(near.b))}, orb ${near.orbStr}`) : '')
     + cell('This layer', `${esc(LAYERS[L.name].group)} · ${esc(layerLabel(L))}`)
-    + `</div><p class="small">${L.name === 'davison' ? group ? 'A Davison chart for a group is the real sky of the average moment of the births, seen from the average of the birthplaces. Nobody was born then, so no birth tithi or dasha is given.' : 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open ${group ? 'each' : 'either'} person’s own chart.</p>${loose.length ? `<p class="small">Too spread out to average well: ${loose.map(p => esc(nm(p.id))).join(', ')}. In these the people stand far apart round the wheel, so the shared place says little. The Davison chart does not have this trouble.</p>` : ''}${group ? '<p class="small">This chart describes the group as one. It does not say how any two of the people get on: for that, pick a pair.</p>' : ''}<p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
+    + `</div><p class="small">${L.name === 'davison' ? group ? 'A Davison chart for a group is the real sky of the average moment of the births, seen from the average of the birthplaces. Nobody was born then, so no birth tithi or dasha is given.' : 'A Davison chart is the real sky of the moment midway between the two births, seen from the place midway between them. Nobody was born then, so no birth tithi or dasha is given.' : 'A composite is made of midpoints and has no birth moment, so it has no birth date, birth tithi or dasha.'} For those, open ${group ? 'each' : 'either'} person’s own chart.</p>${loose.length ? `<p class="small">Too spread out to average well: ${loose.map(p => esc(nm(p.id))).join(', ')}. In these the people stand far apart round the wheel, so the shared place says little. The Davison chart takes a real sky instead of averaging these places.</p>` : ''}${group ? '<p class="small">This chart describes the group as one. It does not say how any two of the people get on: for that, pick a pair.</p>' : ''}<p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`);
 }
 function compositeCard(p, L) {
   const names = jointNames(L.joint), id = p.id, na = NAT[id], nats = [NAT, ...L.joint.map(b => b.nat)], nb = L.partner.nat[id], group = names.length > 2, [f, zod] = S.synSid ? ['sid', 'sidereal'] : ['trop', 'tropical'];

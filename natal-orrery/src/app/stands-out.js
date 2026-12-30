@@ -24,10 +24,16 @@ function noonNote(who, date, tz) {
   const others = OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => { const s = of(signAt(cap(id), sid)); return s.length > 1 ? `${esc(nm(id))} in ${s.join(' or ')} (${z})` : ''; })).filter(Boolean);
   return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may belong to the other one.` : "The Moon's signs, star and tithi did not change that day."}${others.length ? ` Also changed sign: ${andList(others)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
 }
+// A group Davison stands at the mean longitude of the birthplaces, which alone sets its rising sign and houses. A pair's is the midpoint of the shorter way.
+function davisonNote() {
+  if (S.layer !== 'davison') return '';
+  const L = layer();
+  return L.joint && L.joint.length > 1 && L.cusps && L.lngAgree < AGREE_LOW ? '<p class="note davnote" role="note"><strong>Birthplaces far apart.</strong> They stand too far apart round the globe for their average longitude to mean much. This Davison chart takes its rising sign, Midheaven, houses and lots from that longitude, so read little from them.</p>' : '';
+}
 function noonNotes() {
   const PB = S.tab === 'synastry' || REL_LAYERS.includes(S.layer) || (inPlaces() && QUARTER === 'together') ? partnerBundle() : null;
   const others = PB ? (['composite', 'davison'].includes(S.layer) ? jointBundles(PB) : [PB]) : []; // a group chart takes in more than the partner
-  return (tu() ? noonNote('', BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
+  return davisonNote() + (tu() ? noonNote('',BIRTH.date, PLACES.birth.tz) : '') + others.map((b, i) => b.tu ? noonNote(esc(chartName(b.rec, 'Chart ' + 'BCDEFGH'[i])), b.date, b.rec.tz) : '').join('');
 }
 const outSignSure = (id, f) => !tu() || new Set(outDay().map(d => outSign(lonAt(cap(id), d, f === 'sid')))).size === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility

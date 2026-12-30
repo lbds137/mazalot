@@ -90,8 +90,8 @@ const meanOf = list => list.reduce((s, x) => s + x, 0) / list.length;
 const jointDate = PBs => new Date(meanOf([BIRTH.date, ...PBs.map(b => b.date)].map(d => d.getTime())));
 // the average moment and place of the births, the shorter way round the globe
 function davisonOf(PBs) {
-  const date = jointDate(PBs), lat = meanOf([BIRTH.lat, ...PBs.map(b => b.rec.lat)]), lng = E.norm(circleMean([BIRTH.lng, ...PBs.map(b => b.rec.lng)].map(E.norm)).lon + 180) - 180;
-  return { date, lat, lng, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
+  const date = jointDate(PBs), lat = meanOf([BIRTH.lat, ...PBs.map(b => b.rec.lat)]), mid = circleMean([BIRTH.lng, ...PBs.map(b => b.rec.lng)].map(E.norm)), lng = E.norm(mid.lon + 180) - 180;
+  return { date, lat, lng, agree: mid.agree, chart: jyMemo('davison', [+date, lat, lng, S.houses, S.ay].join('|'), () => E.chart(date, lat, lng)) };
 }
 const jointNames = PBs => [chartName(CUR, 'Chart A'), ...PBs.map((b, i) => chartName(b.rec, 'Chart ' + 'BCDEFGH'[i]))];
 const noLagnaWhy = PBs => ` · no lagna: one of the ${PBs.length > 1 ? '' : 'two '}charts has no birth time`;
@@ -219,7 +219,7 @@ function layer() {
     out.sid = !!S.synSid;
     if (PB) {
       const PBs = jointBundles(PB), both = !tu() && PBs.every(b => !b.tu), D = davisonOf(PBs), ch = D.chart;
-      out.ay = ch.ayanamsa;
+      out.ay = ch.ayanamsa; out.lngAgree = D.agree;
       out.inner = engineRing(ch, 'n:').filter(p => natalIds().includes(p.id) && !(!both && (['asc', 'mc'].includes(p.id) || LOTS_IDS.includes(p.id)))).map(p => ({ id: p.id, key: p.key, lon: f === 'sid' ? p.sid : p.lon, trop: p.lon, sid: p.sid, retro: p.retro, name: 'Davison ' + nm(p.id) }));
       if (both) {
         out.asc = f === 'sid' ? ch.pts.Ascendant.sid : ch.pts.Ascendant.lon; out.cusps = f === 'sid' ? wholeCusps(ch.pts.Ascendant.sid) : ch.cusps; out.whole = f === 'sid' || !!ch.wholeSign;

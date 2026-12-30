@@ -4,6 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## Unreleased
 
+- A group Davison chart now says when the birthplaces are too far apart round the globe for their average longitude, which sets its rising sign and houses, to mean much. A group composite’s Closest aspect skips the points it lists as too spread out to average.
 - Composite and Davison charts can hold up to eight people. With one of these layers open, Add a person sits beside the partner picker, and each name can be taken out again. A group composite gives every point the mean direction of all the places and says how closely they agree, because places spread round the wheel have no useful average. The Davison chart uses the average moment and place. Two-person charts come out as before, and synastry stays between two.
 - Without a birth time every panel now opens with what the guessed noon may have wrong on that day: the Moon's sign, star and tithi, and any planet that changed sign. The Inspector, Positions and Kuta matching name both, a saved picture says that it was drawn for noon, and no Chakras syllable or Kota pala is read from a noon pada.
 - Yogas: without a birth time a cancelled fall is now said to be counted from the Moon, not from the lagna.
