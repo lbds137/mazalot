@@ -300,7 +300,7 @@ test('the menu reaches every setting, and a long flag takes one line on a phone'
   const line = page.locator('.flagbar:not(.big)'), words = line.locator('.flagwords');
   for (const width of [360, 390]) {
     await page.setViewportSize({ width, height: 780 });
-    await expect(line).toBeVisible(); expect((await line.boundingBox()).height).toBeLessThanOrEqual(60);
+    await expect(line).toBeVisible(); await expect.poll(async () => (await line.boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(60); // the resize redraws the bar
     expect(await words.evaluate(e => e.scrollWidth > e.clientWidth && e.offsetHeight < 30)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     // under the wheel drawing, with room for the words and both buttons big enough to hit
@@ -315,7 +315,7 @@ test('the menu reaches every setting, and a long flag takes one line on a phone'
     const names = await page.evaluate(n => { const T = window.T; T.S.date = new Date(Date.UTC(2000, 0, 1)); for (let i = 0; i < 3000; i++) { T.S.date = new Date(+T.S.date + 10 * 864e5); T.clearCache(); const f = T.currentFlags(); if (f.length === n) { T.render(); return f.map(x => x.name); } } return []; }, n);
     expect(names, `a date with ${n} flags`).toHaveLength(n);
     await expect(words).toHaveText(`${n} flags: ${names.join(', ')}`);
-    expect((await line.boundingBox()).height).toBeLessThanOrEqual(60);
+    await expect.poll(async () => (await line.boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(60);
     expect(await words.evaluate(e => e.scrollWidth <= e.clientWidth && e.offsetHeight < 30), `${n} flags fit`).toBe(true);
   }
   // with the wheel folded the line is still shown, at the top
