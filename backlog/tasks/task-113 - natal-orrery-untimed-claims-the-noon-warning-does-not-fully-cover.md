@@ -54,5 +54,7 @@ Review lows of #263: (1) more-timing.js filters the Moon inline; have it use wxd
 1.21.6 shipped (#265, tagged, live checked 2026-12-30). Carried lows from #265: the untimed notes of Tertiary & minor, the Black Moon clock and Portrait of a point do not mention the left-out moving-Moon cell; the new browser test finds its Black Moon table and Transit dates heading by position.
 
 1.21.7: proPts leaves the untimed natal Moon out of Midpoints, the 90° dial and Harmonics, with a note on each. Lila ruled 12-30: the Moon portrait of an untimed chart asks for the birth time and the panel opens on Mercury (on a made-up date its date spanned two weeks across the birth day, and its Sun row is the noon natal Moon). The portrait part of the #265 low is done; the Tertiary & minor and Black Moon clock notes remain. Not examined: other portraits of an untimed chart still print the sky Moon place from a guessed day.
+
+1.21.7 shipped (#266, tagged, live equals main 2026-12-30). Review lows of #266, ride the next change here: proPts has its own inline untimed filter (share it with wxContactIds, wxtTargets, eclipses.js, deep-sky.js); wxport runs mpSun before the untimed Moon early return; no test loads a stored wxPort of moon; the new portrait() step leaves V5.wxPort changed.
 <!-- SECTION:NOTES:END -->
 
