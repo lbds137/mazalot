@@ -4,7 +4,7 @@ title: 'natal-orrery: carried review lows'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-29T07:00:43Z'
+updated_date: '2026-12-30T01:25:57Z'
 labels:
   - review-lows
   - natal-orrery
@@ -170,4 +170,6 @@ From the reviews of #248 (What stands out), all low, open: (1) Mercury in Virgo 
 From the review of #251, all low, open, to ride the TASK-109 PR: (1) narrow `.wheelwrap svg[role]` (hover-illuminate.js, rings.js); (2) wheel-keys RING_SEL updates with no wheel drawn; (3) several aria-current=time rows in the pro-math returns and life cycles tables; (4) Rounds of Venus (more-clocks.js) still `cur`; (5) no spec pins aria-current=time; (6) places.spec leftover block and `chips =()`; (7) the lone angle lock hint is untested; (8) TASK-110 ordinal, TASK-109/110 labels, the TASK-104 acceptance box. Shipped with TASK-109: (1) to (6) and (8); (7) is still open.
 
 From the review of #252, low, open (the two that a reader can see are TASK-112): no test pins the tally note on an untimed chart, the Lilith cycle table without its Dasha column, or wheel-keys waiting while the wheel is put away; the 336-day loop in stands-out.spec is worth watching against the browser time limit.
+
+2026-12-29 EST, PR #255 review lows, to ride the TASK-113 PR: (1) Davison spec: a pair shows no note, and the sidereal frame does; (2) move AGREE_LOW beside circleMean in src/app/02-layers.js; (3) a pair Davison with birthplaces near 180 degrees of longitude apart says nothing (noted on TASK-113; fix it there or give it its own task); (4) restore the space in noonNote('', in src/app/stands-out.js.
 <!-- SECTION:NOTES:END -->
