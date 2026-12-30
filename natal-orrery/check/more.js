@@ -71,7 +71,7 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
     const L = Object.fromEntries(G.map(g => [g, rnd(36000) / 100])); L.snode_true = (L.node_true + 180) % 360;
     const c = { L, lag: rnd(12), elong: rnd(360), ghati: 1 + rnd(60), good: g => ['jupiter', 'venus', 'moon'].includes(g) }, whole = SX.curses(c).filter(x => x.met === x.q.length);
     if (whole.length) any++; for (const x of whole) { add(rules, `${x.who} ${x.v}`); if (x.v === '16, its last clause') clause++; }
-    for (const x of SX.states(c)) for (const k of [x.wake, ...x.mood, ...x.six, 'doing ' + x.doing]) add(states, `${x.g} ${k}`);
+    for (const x of SX.states(c)) for (const k of [x.wake, ...x.mood, ...x.six, 'doing ' + x.doing].filter(Boolean)) add(states, `${x.g} ${k}`);
   }
   const sorted = o => Object.fromEntries(Object.entries(o).sort()), got = { birds, carriers: any, rules: sorted(rules), states: sorted(states) }, file = path.join(__dirname, 'states.json');
   if (process.argv.includes('--pin')) fs.writeFileSync(file, JSON.stringify(got, null, 1) + '\n');
