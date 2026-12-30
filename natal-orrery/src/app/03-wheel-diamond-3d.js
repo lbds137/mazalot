@@ -253,7 +253,7 @@ function ringCard(sel, L) {
   const inPts = test => pts.filter(test).map(p => `${esc(nm(p.id))} (${posShort(p.trop)})`);
   const ptsLab = comp ? `${cap} points here` : 'Points here';
   if (sel.kind === 'nak') {
-    const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (${p.id === 'moon' && (comp ? jointUnsure(L) : tu()) ? 'pada unknown' : `pada ${E.nak(p.sid).pada}`})`);
+    const i = sel.i, g = ganaOf(i), held = pts.filter(p => E.nak(p.sid).i === i).map(p => `${esc(nm(p.id))} (${p.id === 'moon' && (comp ? noonMoon(L) : tu()) ? 'pada unknown' : `pada ${E.nak(p.sid).pada}`})`);
     let h = kv([['Nakshatra', `${i + 1} of 27`], ['Span (sidereal)', `${posShort(i * 40 / 3)} to ${posShort((i + 1) * 40 / 3)}`], ['Deity', esc(fmtNakDeity(E.NAK[i], NAK_INFO[i][0]))], ['Symbol', esc(NAK_INFO[i][1])], ['Lord', esc(E.NAK_LORD[i % 9])], ['Gana', g === 'Manushya' ? 'Manushya, the human' : g === 'Rakshasa' ? 'Rakshasa, the night-walkers\'' : 'Deva, the gods\''], ['Yoni', esc(YONI[i])], [ptsLab, held.join(', ') || 'none']]);
     h += `<p>${esc(NAK_READ[i] || (held.length ? `${held.length > 1 ? 'These points stand' : 'This point stands'} in a ${g === 'Manushya' ? 'human' : g} star.` : `No main point of the ${who} stands in this star.`))}</p>`;
     h += kv(nakMansRows(i, L)) + NAKMANS_METHOD();

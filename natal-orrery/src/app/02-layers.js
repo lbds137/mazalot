@@ -63,6 +63,8 @@ function groupRecs() {
   return [...new Set(S.group)].map(id => CHARTS.find(c => c.id === id)).filter(c => c && c.id !== CUR.id && c.id !== p.id).slice(0, GROUP_MAX - 2);
 }
 const jointBundles = PB => [PB, ...groupRecs().map(bundleOf)];
+// whether the Moon among a layer's listed points is a noon guess: a joint chart takes in everyone, synastry lists the partner's, and transits are the real sky
+const noonMoon = L => ['composite', 'davison'].includes(L.name) ? tu() || (L.joint || []).some(b => b.tu) : L.name === 'synastry' && L.partner ? !!L.partner.tu : !['transits', 'return'].includes(L.name) && tu();
 function partnerBundle() { const rec = partnerRec(); return rec ? bundleOf(rec) : null; }
 function bundleOf(rec) {
   const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
