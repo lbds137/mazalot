@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.22.0
 
 - New in Chart, under Vedic: States of the planets (their ages, waking, moods and doings), Curses of a past birth, Born on a junction, and Past-life chapter, which finds the chapter of the Karma Vipaka Samhita for the Moon's quarter and does not retell it.
 - New in Chart, under World: Mahabote, the Burmese weekday chart, and Nine Star Ki.
