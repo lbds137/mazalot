@@ -56,7 +56,12 @@ check('Nine Star Ki: the centre star sits in the centre, and each year moves one
   // Aries rising: Rahu in the 5th, Leo, with Mars looking at him from Aquarius (his 7th)
   check('curses: 83.9 is whole with Rahu in the 5th under the eye of Mars, and one short without it', whole(C({ node_true: 130, snode_true: 310, mars: 315 })).includes('serpent 9') && !whole(C({ node_true: 130, snode_true: 310, mars: 345 })).includes('serpent 9'));
   check('curses: the last clause of 83.16 needs only Jupiter with Rahu', whole(C({ jupiter: 80 })).includes('serpent 16, its last clause') && !whole(C({})).includes('serpent 16, its last clause')); }
-{ const f = t => (118 + t / 6e4 / 10) % 360, at = m => SX.junction(f, m * 6e4, 120, 48); // a tenth of a degree a minute: 120° at minute 20
+// the ghati counted from sunrise, taken from the panel's own file with stubs for what it calls
+{ const stubs = { mjSet: () => {}, JY_GROUPS: [0, 1, 2, 3, 4].map(() => [0, []]), jyMemo: (k, a, f) => f(), natElong: () => 90, JY_PL: [], NAT: {}, v5Sgn: () => 0, jyIsBenefic: () => false };
+  const sx = new Function(...Object.keys(stubs), 'lastSunrise', 'BIRTH', fs.readFileSync(path.join(__dirname, '../src/jyotish/states.js'), 'utf8') + ';return sxChart().ghati'), at = (since, rise = 1e12) => sx(...Object.values(stubs), () => rise, { date: 1e12 + since });
+  const got = [0, 144e4, 144e4 + 1, 60 * 144e4, 26 * 36e5, 31 * 36e5].map(x => at(x));
+  check('the ghati from sunrise runs from 1 to 60, stays 60 near the poles, and is left out after 30 hours or with no sunrise', eq(got, [1, 1, 2, 60, 60, null]) && at(36e5, null) === null, JSON.stringify(got)); }
+{ const f = t => (118 + t / 6e4 / 10) % 360, at = m =>SX.junction(f, m * 6e4, 120, 48); // a tenth of a degree a minute: 120° at minute 20
   check('junctions: minutes before and after, over 0° too, and none far away', near(at(8).min, -12, 1e-3) && near(at(30).min, 10, 1e-3) && at(20).at === 120 && at(200) === null && near(SX.junction(t => (359 + t / 6e5) % 360, 15 * 6e4, 120, 48).min, 5, 1e-3)); }
 { const f = t => { const m = t / 6e4; return 50 + (m < 0 ? m * 0.5 : m < 5 ? m * 14 : 70 + m - 5); }, x = SX.junction(f, 0, 120, 48); // the rising sign races past 120° five minutes on, though 0° is nearer in degrees
   check('junctions: the knot nearest in time, not the one nearest in degrees', !!x && x.at === 120 && near(x.min, -5, 1e-3), JSON.stringify(x)); }
