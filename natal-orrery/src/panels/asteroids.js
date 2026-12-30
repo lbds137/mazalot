@@ -127,8 +127,8 @@ const PT = id => NAT[id] || astNatal()[id];
 const astOpen = (P, n) => tu() && new Set([...dayEnds(BIRTH.date, PLACES.birth.tz).map((t, i) => +t - i * 6e4), +BIRTH.date].map(t => E.varga(E.norm(P.sid + (t - BIRTH.date) / 864e5 * (P.speed || 0)), n).sign)).size > 1;
 function astCard(k) {
   const P = astNatal()[k]; if (!P) return '';
-  const nk = E.nak(P.sid), dm = devMap()[k];
-  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${astOpen(P, 9) ? '(pada unknown)' : nk.pada}</span></div><div><b>Navamsha</b><span>${astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
+  const nk = E.nak(P.sid), dm = devMap()[k], open9 = astOpen(P, 9);
+  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${open9 ? '(pada unknown)' : nk.pada}</span></div><div><b>Navamsha</b><span>${open9 ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
 }
 const astLabel = k => (AST_DATA && AST_DATA.bodies[k] ? AST_DATA.bodies[k].label : k);
 const AST_LICENSE_TXT = 'The asteroid file is derived from the Swiss Ephemeris (Astrodienst AG) and is under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is a separate, optional file; this page does not include it.';

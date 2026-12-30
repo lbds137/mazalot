@@ -1657,6 +1657,11 @@ test('without a birth time Kuja and Kala Sarpa give only the verdict that holds 
   await open('1970-04-13'); await expect.soft(row('Pitru').verdict).toHaveText('not determined'); await expect.soft(row('Pitru').why).toHaveText('Whether the Sun is with one of the three depends on the birth time.');
   await open('1978-12-01'); await expect.soft(row('Shrapit').verdict).toHaveText('not determined'); await expect.soft(row('Shrapit').why).toHaveText('Whether Saturn and Rahu share a sign depends on the birth time.');
   await open('1970-04-13', '12:00'); await expect.soft(row('Pitru').verdict).not.toHaveText('not determined');
+  const pitru = row('Pitru'), shrapit = row('Shrapit'), varies = 'Whether an exception applies depends on the birth time.';
+  await open('1933-02-12'); await expect.soft(pitru.why).toHaveText(/^Depending on the birth time, the Sun is with [^,]+ or [^,]+\./); // one graha in the morning, another at night
+  await open('1933-01-22'); await expect.soft(pitru.why).toContainText(varies); await expect.soft(pitru.met).toHaveText('—');
+  await open('1946-04-08'); await expect.soft(shrapit.why).toContainText(varies); await expect.soft(shrapit.met).toHaveText('—');
+  await open('1933-11-29'); await expect.soft(shrapit.met).toHaveText('Jupiter aspects them.');
 
   await open('1960-04-22'); // made-up date: the Moon crosses the line and the side most stand on changes, so no one graha is out all day
   await expect.soft(kala.verdict).toHaveText('not present'); await expect.soft(kala.why).toHaveText('At no hour are all seven on one side.');
@@ -1835,7 +1840,9 @@ test('a fault in the note about missing birth times leaves the panel up and says
   await importChart(page, madeUp('Made-up broken note', { date: '1985-06-13', time: null, tz: 'UTC', lat: 40, lng: 20 }));
   await page.locator('.tabs [data-tab=positions]').click();
   await expect(page.locator('.pane .noonnote')).toContainText('No birth time.');
+  const logged = []; page.on('console', m => { if (m.type() === 'error') logged.push(m.text()); });
   await page.evaluate(() => { window.T.breakNoonNotes(); window.T.render(); });
   await expect(page.locator('.pane .noonnote')).toHaveText('The note about missing birth times could not be worked out.');
   await expect(page.locator('.pane table').first()).toContainText('Moon');
+  expect(logged.join(' ')).toContain('made-up fault');
 });
