@@ -30,7 +30,8 @@ function vpairPane() {
   let h = `<p class="lead">One square of twelve signs with two divisional charts in it. The large letters are the first chart, the small ones under them the second.</p><div class="controls" style="gap:12px">${sel('vpA', a, 'Large')} ${sel('vpB', b, 'Small')}</div>`;
   h += southGrid(A, { label: `D${a} and D${b} in one chart`, center: `D${a} over D${b}`, center2: 'by sign', sub: i => B[i], house: la == null ? null : i => `${(i - la + 12) % 12 + 1}/${(i - lb + 12) % 12 + 1}` }).replace(/class="jybig">/g, 'class="jybig jymid">');
   h += `<p class="tiny">${la == null ? '' : `The two numbers in a corner are its house in D${a} and in D${b}. `}Keeps its sign in both: ${same.map(id => esc(nm(id))).join(', ') || 'none'}.</p>`;
-  if (vargaOpen('moon', Math.max(a, b))) h += '<p class="note" role="note">The Moon is left off the divisional chart: without a birth time its sign there is unknown.</p>';
+  const gone = ids.filter(id => vargaOpen(id, a) || vargaOpen(id, b));
+  if (gone.length) h += `<p class="note" role="note">Left off a divisional chart, their sign there being unknown without a birth time: ${andList(gone.map(id => esc(nm(id))))}.</p>`;
   h += table(['Point', `D${a}`, `D${b}`], ids.map(id => tr([esc(nm(id)) + lensTag(id), cell(id, a, la), cell(id, b, lb)], same.includes(id) ? 'class="cur"' : '')));
   return box('Two vargas in one chart', h);
 }

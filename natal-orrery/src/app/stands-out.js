@@ -15,8 +15,37 @@ const signAt = (name, sid) => d => SIGNS[outSign(lonAt(name, d, sid))];
 const starAt = d => E.nak(lonAt('Moon', d, true)).name;
 // one entry a star, at its middle; `shift` moves the Moon's path first (the draconic Moon is hers less the node)
 const starsNow = (shift = 0, date, tz) => noonVals(d => E.nak(E.norm(lonAt('Moon', d, true) + shift)).i, date, tz).map(i => E.nak((i + 0.5) * 40 / 3));
-// Without a birth time the Moon's sign in any division is unknown: a navamsha is 3°20′ of the 13° it covers that day
-const vargaOpen = (id, n) => id === 'moon' && n > 1 && tu();
+// The points at every hour of a birth day, as sidereal longitudes under their ids. What holds for under an hour is missed.
+const daySky = (date = BIRTH.date, tz = PLACES.birth.tz) => jyMemo('daysky', [+date, tz, S.ay].join('|'), () => {
+  const [a, b] = dayEnds(date, tz);
+  return [...Array(25)].map((_, i) => {
+    const ch = E.chart(new Date(Math.min(+a + (b - a) * i / 24, b - 6e4)), 0, 0), N = {};
+    for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) N[id] = { sid: E.norm(ch.pts[k].lon - ch.ayanamsa) }; }
+    N.snode_mean = { sid: E.norm(ch.pts['Other Node'].lon + 180 - ch.ayanamsa) };
+    return N;
+  });
+});
+// whose day is asked about: the active chart's, or a bundle's (a partner)
+const ownDay = () => ({ tu: tu(), date: BIRTH.date, tz: PLACES.birth.tz });
+const dayOf = b => ({ tu: b.tu, date: b.date, tz: b.rec.tz });
+// Without a birth time, whether this point's sign in the nth division differs across the day (n = 1 is the sign itself)
+const signOpen = (id, n, who = ownDay()) => who.tu && jyMemo('dayvarga', [n, +who.date, who.tz, S.ay].join('|'), () => {
+  const sky = daySky(who.date, who.tz);
+  return new Set(Object.keys(sky[0]).filter(k => new Set(sky.map(N => E.varga(N[k].sid, n).sign)).size > 1));
+}).has(id);
+// The Moon's sign in a division is never known without a time: a navamsha is 3°20′ of the 13° it covers that day. Signs themselves are the noon warning's to name.
+const vargaOpen = (id, n, who = ownDay()) => n > 1 && who.tu && (id === 'moon' || signOpen(id, n, who));
+// how far the Moon may stand from its noon place on an untimed birth day, in degrees
+const moonHalf = (date, tz) => { const v = noonVals(d => lonAt('Moon', d, false), date, tz); return Math.max(...v.map(l => E.sep(l, v[Math.floor(v.length / 2)]))); };
+// A joint chart's Moon is the mean of its people's, so each untimed one moves it: the stars it may stand in, how far from
+// its noon place, and whether it may turn to the far side of the wheel
+function jointMoon(L, p) {
+  const people = [{ tu: tu(), date: BIRTH.date, tz: PLACES.birth.tz, lon: NAT.moon.trop }, ...L.joint.map(b => ({ tu: b.tu, date: b.date, tz: b.rec.tz, lon: b.nat.moon.trop }))];
+  const paths = people.map(x => (x.tu ? noonVals(d => lonAt('Moon', d, false), x.date, x.tz) : [x.lon]));
+  const mids = paths.reduce((all, path) => all.flatMap(h => path.map(l => [...h, l])), [[]]).map(c => circleMean(c).lon);
+  const off = mids.map(m => E.sep(m, p.trop));
+  return { stars: [...new Set([p.trop, ...mids].map(m => E.nak(E.norm(m - L.ay)).i))].map(i => E.nak((i + 0.5) * 40 / 3)), half: Math.max(0, ...off.filter(o => o <= 90)), flips: off.some(o => o > 90) };
+}
 const tithiAt = d => E.moonPhase(d).tithi;
 // The warning over every panel of a chart without a birth time: what the noon guess may have wrong on that day. A planet that goes back and returns within the day is not caught.
 function noonNote(who, date, tz) {
@@ -29,7 +58,8 @@ function noonNote(who, date, tz) {
     return { moved, others: OUT_TEN.filter(id => id !== 'moon').flatMap(id => frames.map(([sid, z]) => ({ id, z, s: of(signAt(cap(id), sid)) }))).filter(x => x.s.length > 1) };
   });
   const also = others.map(x => `${esc(nm(x.id))} in ${x.s.join(' or ')} (${x.z})`);
-  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may differ at the true birth time.` : "The Moon's signs, star and tithi did not change that day."}${also.length ? ` Also changed sign: ${andList(also)}.` : ''} Exact degrees and the star's pada are not known.</p>`;
+  const ak = sysOn('vedic') ? karakaSlots(+V5.karakas, { date, tz, tu: true })[0] : [];
+  return `<p class="note noonnote" role="note"><strong>No birth time${who ? ` for ${who}` : ''}.</strong> Places are those of noon. ${moved.length ? `The Moon changed during that day: ${moved.join('; ')}. What is read from these may differ at the true birth time.` : "The Moon's signs, star and tithi did not change that day."}${also.length ? ` Also changed sign: ${andList(also)}.` : ''}${ak.length > 1 ? ` The soul planet (atmakaraka) may be ${esc(orList(ak))}.` : ''} Exact degrees and the star's pada are not known.</p>`;
 }
 // A group Davison stands at the mean longitude of the birthplaces, which alone sets its rising sign and houses. A pair's is the midpoint of the shorter way.
 function davisonNote() {

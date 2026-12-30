@@ -68,7 +68,7 @@ function yogaList() {
     if (exHere && kq(exHere)) why.push(`${nm(exHere)}, which is exalted in ${SIGNS[s]}, is in a kendra from the ${from(exHere)}`);
     if (disp !== id && (v5Sgn(disp) === s || v5Asp(disp, id))) why.push(`its dispositor ${nm(disp)} ${v5Sgn(disp) === s ? 'sits with it' : 'aspects it'}`);
     if (!vargaOpen(id, 9) && E.varga(NAT[id].sid, 9).sign === EXALT[id]) why.push(`it is exalted in the navamsha`);
-    const st = why.length ? 'formed' : 'absent';
+    const st = why.length ? 'formed' : vargaOpen(id, 9) ? 'unsure' : 'absent';
     add('Neecha-bhanga', `Neecha-bhanga: ${nm(id)}`, st, 'A debilitated graha whose fall is cancelled: its dispositor, its exaltation lord, or the graha exalted in that sign in a kendra from the lagna or Moon; or the dispositor joins or aspects it; or it is exalted in the navamsha.', `${nm(id)} is debilitated in ${SIGNS[s]}. ${why.length ? 'Cancelled because ' + andList(why) + '.' : vargaOpen(id, 9) ? 'No other cancelling condition holds; its navamsha is unknown without a birth time.' : 'No cancelling condition holds, so the debilitation stands.'}`);
   });
   // Kemadruma
@@ -110,8 +110,8 @@ function yogaList() {
 function yogaPane() {
   const Y = yogaList(), rows = V5.yAll ? Y.rows : Y.rows.filter(r => r.status !== 'absent');
   const n = k => Y.rows.filter(r => r.status === k).length;
-  let h = `<p class="lead">Each yoga is a rule about where grahas stand. Below, each one is tested against this chart and marked formed, partial or cancelled, with the reason. Houses are whole signs counted from ${Y.ref}, sidereal (Lahiri).</p>`;
-  h += `<div class="kv"><div><b>Formed</b><span>${n('formed')}</span></div><div><b>Partial</b><span>${n('partial')}</span></div><div><b>Cancelled</b><span>${n('cancelled')}</span></div><div><b>Not formed</b><span>${n('absent')}</span></div></div>`;
+  let h = `<p class="lead">Each yoga is a rule about where grahas stand. Below, each one is tested against this chart and marked formed, partial or cancelled, with the reason${n('unsure') ? ', or not determined where the unknown birth time would decide' : ''}. Houses are whole signs counted from ${Y.ref}, sidereal (Lahiri).</p>`;
+  h += `<div class="kv"><div><b>Formed</b><span>${n('formed')}</span></div><div><b>Partial</b><span>${n('partial')}</span></div><div><b>Cancelled</b><span>${n('cancelled')}</span></div><div><b>Not formed</b><span>${n('absent')}</span></div>${n('unsure') ? `<div><b>Not determined</b><span>${n('unsure')}</span></div>` : ''}</div>`;
   h += v5Chips('yAll', [[false, 'Present only'], [true, 'Show every rule']], 'Show');
   let g0 = '';
   const body = rows.map(r => { const head = r.group !== g0 ? `</tbody><tbody><tr><th colspan="3" scope="rowgroup"><span class="gold">${esc(r.group)}</span></th></tr>` : ''; g0 = r.group; return head + tr([`<strong>${esc(r.name)}</strong><br>${v5Status(r.status)}`, `<span class="tiny">${esc(r.rule)}</span>`, esc(r.why)]); });

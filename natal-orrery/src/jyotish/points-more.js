@@ -30,11 +30,21 @@ const KARAKA8 = [['Atmakaraka', 'the soul'], ['Amatyakaraka', 'the counsellor, w
 const karakaDeg = (id, N = NAT) => id === 'node_true' ? 30 - N[id].sid % 30 : N[id].sid % 30;
 function karakaRank(n, N = NAT) { return GRAHA.concat(n === 8 ? ['node_true'] : []).sort((a, b) => karakaDeg(b, N) - karakaDeg(a, N)); }
 function atmaOf(N = NAT) { return karakaRank(+V5.karakas, N)[0]; } // the soul planet, for the whole page
+// Who may hold each place in the ranking: one graha with a birth time, and everyone who held it that day without one
+function karakaSlots(n, who = { date: BIRTH.date, tz: PLACES.birth.tz, tu: tu(), nat: NAT }) {
+  const ranks = (who.tu ? daySky(who.date, who.tz) : [who.nat]).map(N => karakaRank(n, N));
+  return ranks[0].map((_, i) => [...new Set(ranks.map(r => r[i]))]);
+}
+const orList = ids => ids.map(nm).join(' or ');
+const atmaUnsure = () => tu() && karakaSlots(+V5.karakas)[0].length > 1;
 // soul planet, its navamsha sign (karakamsha), the 12th sign from it (ishta seat) and the grahas occupying that seat in D9
 function ishtaSeat(N = NAT) {
-  const ak = atmaOf(N), kk = E.varga(N[ak].sid, 9).sign, seat = (kk + 11) % 12;
-  // open: the soul planet is a noon Moon, so the karakamsha and the seat are unknown
-  return { ak, kk, seat, open: N === NAT && vargaOpen(ak, 9), occ: JY_PL.filter(id => N[id] && !(N === NAT && vargaOpen(id, 9)) && E.varga(N[id].sid, 9).sign === seat) };
+  const ak = atmaOf(N), kk = E.varga(N[ak].sid, 9).sign, seat = (kk + 11) % 12, own = N === NAT;
+  // why: what keeps the karakamsha, and with it the seat, unknown
+  const why = !own ? '' : atmaUnsure() ? `the soul planet may be ${orList(karakaSlots(+V5.karakas)[0])}` : vargaOpen(ak, 9) ? `the soul planet is ${ak === 'moon' ? 'the Moon' : nm(ak)}, whose navamsha may change during the day` : '';
+  // may: left out of the seat for want of a time, yet in it at some hour of the day
+  const may = own && !why ? JY_PL.filter(id => vargaOpen(id, 9) && daySky().some(S_ => E.varga(S_[id].sid, 9).sign === seat)) : [];
+  return { ak, kk, seat, why, open: !!why, may, occ: JY_PL.filter(id => N[id] && !(own && vargaOpen(id, 9)) && E.varga(N[id].sid, 9).sign === seat) };
 }
 function charaKarakas(n) {
   const deg = karakaDeg, ids = karakaRank(n);
@@ -53,8 +63,10 @@ function pointsPane() {
     const v = varnadaSign(), p = pranapada();
     h += `<h4>Two more special lagnas</h4>` + (v == null || p == null ? '<p class="muted">The Sun did not rise on the birth day' + atLat() + '.</p>' : table(['Point', 'Position', 'House', 'Found by'], [tr(['<strong>Varnada lagna</strong>', SIGNS[v], (v - v5Sgn('asc') + 12) % 12 + 1, '<span class="tiny">the lagna and the hora lagna counted, odd signs from Aries and even signs back from Pisces, then added or subtracted</span>']), tr(['<strong>Pranapada lagna</strong>', riseLabel(p), H(p), '<span class="tiny">the Sun moved one sign for every six minutes since sunrise, then to the 9th or 5th from a fixed or dual Sun</span>'])]));
   }
-  const k7 = charaKarakas(7), k8 = charaKarakas(8);
-  h += `<h4>Chara karakas, seven and eight</h4>${v5Chips('karakas', [['7', 'Seven'], ['8', 'Eight, with Rahu']], 'The whole page uses')}<p class="small">The grahas ranked by how far each has gone through its sign. The eight-karaka list adds Rahu, counted from the end of the sign because he moves backwards, and gives the father a karaka of his own.</p>` + table(['Karaka', 'Carries', 'With seven', 'With eight'], k8.map(x => { const y = k7.find(q => q.k[0] === x.k[0]); return tr([`<strong>${x.k[0]}</strong>`, `<span class="tiny">${x.k[1]}</span>`, y ? `${esc(nm(y.id))}${lensTag(y.id)} <span class="tiny mono">${y.deg.toFixed(1)}°</span>` : '<span class="muted">with the mother</span>', `${esc(nm(x.id))}${lensTag(x.id)} <span class="tiny mono">${x.deg.toFixed(1)}°</span>`], y && y.id !== x.id ? 'class="cur"' : ''); })) + '<p class="tiny">Highlighted: the two lists give a different graha. The choice above sets the soul planet, and with it the karakamsha, the ishta seat, the release markers and the synastry locks.</p>';
+  const k7 = charaKarakas(7), k8 = charaKarakas(8), s7 = karakaSlots(7), s8 = karakaSlots(8);
+  // a place that changed hands on an untimed day names everyone who held it, without the noon degree
+  const held = (x, ids) => (ids.length > 1 ? `${esc(orList(ids))}` : `${esc(nm(x.id))}${lensTag(x.id)} <span class="tiny mono">${x.deg.toFixed(1)}°</span>`);
+  h += `<h4>Chara karakas, seven and eight</h4>${v5Chips('karakas', [['7', 'Seven'], ['8', 'Eight, with Rahu']], 'The whole page uses')}<p class="small">The grahas ranked by how far each has gone through its sign. The eight-karaka list adds Rahu, counted from the end of the sign because he moves backwards, and gives the father a karaka of his own.</p>` + table(['Karaka', 'Carries', 'With seven', 'With eight'], k8.map((x, i) => { const j = k7.findIndex(q => q.k[0] === x.k[0]), y = k7[j]; return tr([`<strong>${x.k[0]}</strong>`, `<span class="tiny">${x.k[1]}</span>`, y ? held(y, s7[j]) : '<span class="muted">with the mother</span>', held(x, s8[i])], y && y.id !== x.id && s7[j].length === 1 && s8[i].length === 1 ? 'class="cur"' : ''); })) + '<p class="tiny">Highlighted: the two lists give a different graha. The choice above sets the soul planet, and with it the karakamsha, the ishta seat, the release markers and the synastry locks.</p>';
   h += GUESS_S('points', 'Day and night are cut into eight equal parts from sunrise and sunset, ruled in weekday order from the day\'s own lord by day and from the fifth lord on by night; the eighth part has no lord. ¶Gulika and Mandi¶Gulika is taken at the start of Saturn\'s part and Mandi at its middle. Each upagraha is shown with the graha it belongs to, and that graha\'s deity. Some teachers use one point for both, or give Mandi a fixed time by weekday. ¶Sunrise and Pranapada¶Sunrise is the Sun\'s upper limb with refraction, as elsewhere here; Pranapada moves 5° for each minute of difference in that. ¶Varnada¶Varnada is counted B. V. Raman\'s way; other authors count the last step differently and can reach another sign. ¶Mother karaka¶In the seven-karaka list the mother\'s karaka also stands for the father.');
   return box('Upagrahas, lagnas and karakas', h);
 }

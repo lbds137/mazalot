@@ -2,8 +2,9 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.21.0
 
+- Without a birth time, the chara karakas (atmakaraka and darakaraka with them) name every planet that could hold a place during the day, and no ishta seat, lock or line is read from an unsettled one. A divisional sign of any body that changed during the day is now shown as unknown, not the Moon’s alone; a cancelled fall that rests on such a sign says not determined, and Sudarsana drops a ring it cannot place. Synastry and composite Moon cards name both stars.
 - Without a birth time the Moon is also left out of divisional signs in Varga co-occupancy, Two vargas together, Sudarsana, the ishta seat, Across systems, yogas and the synastry D9 and D20 comparison. Positions names both stars for an untimed partner’s Moon, and says how far out a composite or Davison Moon may be.
 - Without a birth time the Moon is given no pada or divisional sign in the Inspector, Positions, the ring cards, Panchanga and the Ayanamsa comparator, and the Returns panel in Pro lists no lunar return times. Composite and Davison charts follow suit when anyone in them has no birth time, a saved picture says so, and a two-person Davison chart now says when the birthplaces are on nearly opposite sides of the globe.
 - Without a birth time, progressed dates and the Da Yun luck pillar dates are given by month (about Mar 2031), and The Moon meets herself asks for the birth time.

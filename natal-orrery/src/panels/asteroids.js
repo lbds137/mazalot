@@ -123,10 +123,12 @@ function astAt(date) {
 }
 const astNatal = () => (BIRTH ? astAt(BIRTH.date) : {});
 const PT = id => NAT[id] || astNatal()[id];
+// an untimed birth: whether this body's sign in the nth division differs across the half day each side of noon
+const astOpen = (P, n) => tu() && new Set([-0.5, 0, 0.5].map(d => E.varga(E.norm(P.sid + d * (P.speed || 0)), n).sign)).size > 1;
 function astCard(k) {
   const P = astNatal()[k]; if (!P) return '';
   const nk = E.nak(P.sid), dm = devMap()[k];
-  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${nk.pada}</span></div><div><b>Navamsha</b><span>${SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
+  return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div><div><b>Nakshatra</b><span>${esc(nk.name)} ${nk.pada}</span></div><div><b>Navamsha</b><span>${astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
 }
 const astLabel = k => (AST_DATA && AST_DATA.bodies[k] ? AST_DATA.bodies[k].label : k);
 const AST_LICENSE_TXT = 'The asteroid file is derived from the Swiss Ephemeris (Astrodienst AG) and is under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is a separate, optional file; this page does not include it.';
@@ -141,9 +143,9 @@ function astPane() {
     return box('Chiron and asteroids', h);
   }
   const T = astAt(S.date), N = astNatal();
-  const row = (k, P) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${E.nak(P.sid).pada}`, SIGNS[E.varga(P.sid, 9).sign], `${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
+  const row = (k, P, birth) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${birth && astOpen(P, 9) ? '(pada unknown)' : E.nak(P.sid).pada}`, birth && astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign],`${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`]) : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
   const head = ['Point', 'Tropical', frameText('Sidereal (Lahiri)'), 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
-  h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, N[k]))));
+  h += `<h4>Birth</h4>` + (BIRTH && astOut(BIRTH.date) ? `<p class="muted" role="note">${esc(astOutTxt())}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, N[k], true))));
   h += `<h4>Sky on ${fdate(S.date)}</h4>` + (astOut(S.date) ? `<p class="muted" role="note">${esc(astOutTxt('this date'))}</p>` : table(head, AST_KEYS.filter(k => AST_DATA.bodies[k] && astOn(k)).map(k => row(k, T[k]))));
   h += `<p class="tiny">Devatas for these points are set in the Extended reading of the ishta panel (Your layer).</p>` + astLoaderHTML();
   h += GUESS_S('ast', `Apparent geocentric positions from the Swiss Ephemeris files, sampled every 8 days (Chiron and the TNOs every 10) and interpolated; within about 7″ of the full ephemeris (the TNOs within about 1″). Sidereal positions use the Lahiri ayanamsa, as the rest of the page. ${AST_LICENSE_TXT}`);

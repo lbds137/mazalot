@@ -1363,11 +1363,12 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
   const read = () => page.evaluate(() => {
     const T = window.T, L = T.layer(), moonStar = T.E.nak(T.NAT.moon.sid).i, text = h => new DOMParser().parseFromString(h, 'text/html').body.textContent;
     const d9 = Object.keys(T.LAYERS).find(k => T.LAYERS[k].n === 9);
-    T.V5.ayDetail = 'stars'; T.V5.pWhen = 'birth';
+    const kept = [T.S.layer, T.V5.ayDetail, T.V5.pWhen]; T.V5.ayDetail = 'stars'; T.V5.pWhen = 'birth';
     const ringCard = layer => { T.S.layer = layer; const L = T.layer(); return text(T.inspectSel({ kind: 'point', id: 'moon', key: layer === 'progressed' ? 'p:moon' : 'd:moon' }, L)); };
     const prog = ringCard('progressed'), arc = ringCard('solararc'); T.S.layer = 'tropical';
     const ayRows = [...new DOMParser().parseFromString(T.JY_EXTRA.ayanamsa(), 'text/html').querySelectorAll('tr')].map(r => r.cells[0].textContent.trim());
-    return { prog, arc, d9, ayRows, card: text(T.inspectSel({ kind: 'point', id: 'moon', key: 'n:moon' }, L)), star: text(T.inspectSel({ kind: 'nak', i: moonStar }, L)), ay: text(T.JY_EXTRA.ayanamsa()), panchanga: text(T.JY_EXTRA.panchanga()) };
+    const got = { prog, arc, d9, ayRows, card: text(T.inspectSel({ kind: 'point', id: 'moon', key: 'n:moon' }, L)), star: text(T.inspectSel({ kind: 'nak', i: moonStar }, L)), ay: text(T.JY_EXTRA.ayanamsa()), panchanga: text(T.JY_EXTRA.panchanga()) };
+    [T.S.layer, T.V5.ayDetail, T.V5.pWhen] = kept; return got;
   });
   const moonRow = pane.locator('tr[data-id=moon]').first();
   for (const time of ['08:30', null]) {
@@ -1378,17 +1379,21 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
     // the panels that compare or count divisional signs
     const jy = await page.evaluate(() => {
       const T = window.T, page = h => new DOMParser().parseFromString(h, 'text/html');
+      const kept = [T.S.layer, T.V5.coA, T.V5.coB, T.V5.vpA, T.V5.vpB];
       T.S.layer = 'tropical'; T.V5.coA = 'sun'; T.V5.coB = 'moon'; T.V5.vpA = 9; T.V5.vpB = 1;
       const pair = page(T.JY_EXTRA.vpair()), moon = [...pair.querySelectorAll('tr')].find(r => r.cells[0].textContent.trim().startsWith('Moon'));
-      return { cooc: [...page(T.JY_EXTRA.cooc()).querySelectorAll('select option')].map(o => o.value), vpair: [...moon.cells].map(c => c.textContent.trim()), tally: page(T.JY_EXTRA.tally()).body.textContent };
+      const d = [...page(T.JY_EXTRA.cooc()).querySelectorAll('tr')], cell = k => d.find(r => r.cells[0].textContent.trim() === k).cells[3].textContent.trim();
+      const got = { cooc: [cell('D1'), cell('D9')], vpair: [...moon.cells].map(c => c.textContent.trim()), tally: page(T.JY_EXTRA.tally()).body.textContent };
+      [T.S.layer, T.V5.coA, T.V5.coB, T.V5.vpA, T.V5.vpB] = kept; return got;
     });
     await set({ tab: 'jyotish', jsub: 'sudarsana' }); await page.locator('#sudv').selectOption('9');
     const rings = (await pane.locator('svg.jysvg').first().getAttribute('aria-label'));
     await page.locator('#sudv').selectOption('1');
     if (time) {
-      expect(jy.cooc).toContain('moon'); expect(jy.vpair[1]).not.toBe('unknown'); expect(jy.tally).not.toContain('the Moon is not counted'); expect(rings).toContain('Moon');
+      expect(jy.cooc).not.toContain('unknown'); expect(jy.vpair[1]).not.toBe('unknown'); expect(jy.tally).not.toContain('birth time is unknown'); expect(rings).toContain('Moon');
     } else {
-      expect.soft(jy.cooc).not.toContain('moon'); expect.soft(jy.vpair[1]).toBe('unknown'); expect.soft(jy.vpair[2]).not.toBe('unknown'); expect.soft(jy.tally).toContain('the Moon is not counted'); expect.soft(rings).not.toContain('Moon');
+      // the Moon keeps its birth-chart sign and loses the navamsha
+      expect.soft(jy.cooc[0]).not.toBe('unknown'); expect.soft(jy.cooc[1]).toBe('unknown'); expect.soft(jy.vpair[1]).toBe('unknown'); expect.soft(jy.vpair[2]).not.toBe('unknown'); expect.soft(jy.tally).toContain('birth time is unknown'); expect.soft(rings).not.toContain('Moon');
     }
     await tab('pro'); await page.locator('[data-pro="sub:returns"]').click();
     if (time) {
@@ -1413,7 +1418,7 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
   await set({ layer: 'synastry' }); await expect.soft(moonRow).toContainText('(pada unknown)');
   // the untimed partner's Moon changed star that day, so both are named; the composite's midpoint says how far out it may be
   await expect.soft(moonRow).toContainText('Revati or Ashwini'); await set({ layer: 'composite' }); await expect.soft(moonRow).toContainText(/about ±\d°/);
-  await set({ tab: 'synastry' }); await expect.soft(pane).toContainText('The Moon is left out of the D9 and D20 comparison'); await set({ tab: 'positions', layer: 'synastry' });
+  await set({ tab: 'synastry' }); await expect.soft(pane).toContainText(/Left out of the D9 or D20 comparison[^.]*Moon/); await set({ tab: 'positions', layer: 'synastry' });
   // Kuta names the same two stars and signs as the warning over it
   await set({ tab: 'synastry' }); await expect.soft(pane).toContainText(/Revati[^.]* or Ashwini[^.]*, Pisces or Aries/); await set({ tab: 'positions' });
   expect.soft(await page.evaluate(() => window.T.inspectSel({ kind: 'point', id: 'moon', key: 'b:moon' }, window.T.layer()))).toContain('(pada unknown)');
@@ -1424,6 +1429,34 @@ test('a Moon taken at noon is given no pada, divisional sign or return time', as
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]);
   const svg = await readFile(await d.path(), 'utf8');
   expect.soft(svg).toContain('Another chart here has no birth time'); expect.soft(svg).not.toContain('Birth time unknown: drawn for noon');
+  expect(await faults(page)).toEqual([]);
+});
+
+// Made-up dates, each picked for what changes during it: on 3 January 1993 only the Moon is in doubt, on the others the karakas, the Sun or a yoga are too
+test('without a birth time a karaka, an ishta seat, a ring and a yoga that the hour decides are not stated', async ({ page }) => {
+  await openInside(page);
+  const day = date => importChart(page, madeUp('Made-up untimed ' + date, { date, time: null, tz: 'UTC', lat: 40, lng: 20 }));
+  const read = () => page.evaluate(() => {
+    const T = window.T, text = h => new DOMParser().parseFromString(h, 'text/html').body.textContent;
+    return { points: text(T.JY_EXTRA.points()), ishta: text(T.ishtaPane()), tally: text(T.JY_EXTRA.tally()),
+      yogas: T.yogaList().rows.filter(r => r.group === 'Neecha-bhanga').map(r => r.status) };
+  });
+  await day('1993-01-03'); const sure = await read();
+  expect.soft(sure.ishta).not.toContain('soul planet may be'); expect.soft(sure.tally).not.toContain('atmakaraka line');
+  // one ring has nothing to agree with; and a year counted from the Moon's sign (Cancer) has no lord sign to start from
+  await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9');
+  const pane = page.locator('.pane'); await expect.soft(pane.locator('svg.jysvg')).toHaveCount(1); await expect.soft(pane).not.toContainText('in every ring');
+  await page.evaluate(() => { const T = window.T, ring = T.sudarsanaData(9).refs[0][2], age = (3 - ring + 12) % 12 + 24; T.V5.sudFrom = 'lord'; T.S.date = new Date(T.BIRTH.date.getTime() + (age + 0.5) * 365.256 * 864e5); T.render(); });
+  await expect.soft(pane.locator('tr', { hasText: 'unknown' })).toHaveCount(12);
+  await day('1993-01-14'); const three = await read();
+  expect.soft(three.points).toContain('Saturn or Mercury or Moon'); expect.soft(three.ishta).toContain('soul planet may be Saturn or Mercury or Moon'); expect.soft(three.tally).toContain('atmakaraka line');
+  await page.locator('.tabs [data-tab=inspect]').click(); await page.evaluate(() => { window.T.S.sel = null; window.T.render(); });
+  await expect.soft(page.locator('.pane')).toContainText('The soul planet (atmakaraka) may be Saturn or Mercury or Moon'); await expect.soft(page.locator('.pane')).toContainText('(the birth time decides)');
+  await day('1993-01-25'); expect.soft((await read()).ishta).toContain('Mercury may stand in it');
+  await day('1993-02-14'); expect.soft((await read()).yogas).toContain('unsure');
+  // the Sun changes navamsha on 15 February, so neither luminary can head a ring there
+  await day('1993-02-15'); await page.locator('.tabs [data-tab=jyotish]').click(); await openPanel(page, 'sudarsana'); await page.locator('#sudv').selectOption('9');
+  await expect.soft(pane).toContainText('No ring can be drawn in D9'); await expect.soft(pane.locator('svg.jysvg')).toHaveCount(0);
   expect(await faults(page)).toEqual([]);
 });
 

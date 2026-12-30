@@ -114,10 +114,11 @@ function synastryPane(L) {
   const toolbar = `${wheelBtns(...REL_LAYERS)}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`; // else relWho() in 04-tabs-render-events.js draws it over the wheel: keep the two in step
 
   // Chara Karakas, by the page's choice of seven or eight
-  const karakas = nat => karakaRank(+V5.karakas, nat);
-  const kA = karakas(NAT), kB = karakas(PB.nat);
-  const akA = kA[0], dkA = kA[kA.length - 1], akB = kB[0], dkB = kB[kB.length - 1];
-  const akAsp = E.aspect(NAT[akA].sid, PB.nat[akB].sid, 6), akDk1 = E.aspect(NAT[akA].sid, PB.nat[dkB].sid, 6), akDk2 = E.aspect(NAT[dkA].sid, PB.nat[akB].sid, 6);
+  const kA = karakaSlots(+V5.karakas), kB = karakaSlots(+V5.karakas, { ...dayOf(PB), nat: PB.nat });
+  // a place that changed hands on an untimed day names everyone who held it, and takes part in no lock
+  const sure = ids => (ids.length === 1 ? ids[0] : null), akdk = (lab, ids, nat) => `${lab} ${sure(ids) ? `${nm(ids[0])} (${posShort(nat[ids[0]].sid)})` : orList(ids)}`;
+  const akA = sure(kA[0]), dkA = sure(kA[kA.length - 1]), akB = sure(kB[0]), dkB = sure(kB[kB.length - 1]);
+  const lock = (a, b) => a && b && E.aspect(NAT[a].sid, PB.nat[b].sid, 6), akAsp = lock(akA, akB), akDk1 = lock(akA, dkB), akDk2 = lock(dkA, akB);
 
   // Gana & Night-kin counts
   const cntGana = (nat, g) => STAR_IDS.filter(id => nat[id] && !((nat === NAT ? tu() : PB.tu) && ['asc', 'mc'].includes(id)) && ganaOf(E.nak(nat[id].sid).i) === g);
@@ -126,12 +127,13 @@ function synastryPane(L) {
 
   // D9 & D20 Resonance
   const d9Locks = [], d20Locks = [];
+  const unsure = new Set(), open = (id, n) => vargaOpen(id, n) || vargaOpen(id, n, dayOf(PB));
   ['asc', 'sun', 'moon', 'venus', 'mars', 'jupiter', 'saturn', 'node_true', 'lilith_mean'].forEach(id => {
-    if (!NAT[id] || !PB.nat[id] || ((tu() || PB.tu) && (id === 'asc' || id === 'moon'))) return;
+    if (!NAT[id] || !PB.nat[id] || ((tu() || PB.tu) && id === 'asc')) return;
     const v9a = E.varga(NAT[id].sid, 9), v9b = E.varga(PB.nat[id].sid, 9);
-    if (v9a.sign === v9b.sign) d9Locks.push(`${nm(id)} shares D9 ${SIGNS[v9a.sign]}`);
+    if (open(id, 9)) unsure.add(id); else if (v9a.sign === v9b.sign) d9Locks.push(`${nm(id)} shares D9 ${SIGNS[v9a.sign]}`);
     const v20a = E.varga(NAT[id].sid, 20), v20b = E.varga(PB.nat[id].sid, 20);
-    if (v20a.deity && v20a.deity === v20b.deity) d20Locks.push(`Both hold <strong>${esc(v20a.deity)}</strong> on ${nm(id)} in D20`);
+    if (open(id, 20)) unsure.add(id); else if (v20a.deity && v20a.deity === v20b.deity) d20Locks.push(`Both hold <strong>${esc(v20a.deity)}</strong> on ${nm(id)} in D20`);
   });
   if (!tu() && !PB.tu) {
     if (E.varga(NAT.moon.sid, 9).sign === E.varga(PB.nat.asc.sid, 9).sign) d9Locks.push(`${Aname} D9 Moon sits on ${Bname} D9 Lagna (${SIGNS[E.varga(NAT.moon.sid, 9).sign]})`);
@@ -159,8 +161,8 @@ function synastryPane(L) {
 
   let h = toolbar;
   if (wants('synastry', 'Soul, Karaka')) h += box(`Soul, Karaka & Gana Architecture · ${Aname} × ${Bname}`, `<div class="kv">
-    <div><b>${Aname} AK / DK</b><span>AK ${nm(akA)} (${posShort(NAT[akA].sid)})<br>DK ${nm(dkA)} (${posShort(NAT[dkA].sid)})</span></div>
-    <div><b>${Bname} AK / DK</b><span>AK ${nm(akB)} (${posShort(PB.nat[akB].sid)})<br>DK ${nm(dkB)} (${posShort(PB.nat[dkB].sid)})</span></div>
+    <div><b>${Aname} AK / DK</b><span>${akdk('AK', kA[0], NAT)}<br>${akdk('DK', kA[kA.length - 1], NAT)}</span></div>
+    <div><b>${Bname} AK / DK</b><span>${akdk('AK', kB[0], PB.nat)}<br>${akdk('DK', kB[kB.length - 1], PB.nat)}</span></div>
     <div><b>Moon & Lagna Gana</b><span>${Aname}: ☽ ${moonGA} · AC ${lagGA}<br>${Bname}: ☽ ${moonGB} · AC ${lagGB}</span></div>
     <div><b>Rakshasa / Deva / Manushya</b><span>${Aname}: ${cntGana(NAT, 'Rakshasa').length}R · ${cntGana(NAT, 'Deva').length}D · ${cntGana(NAT, 'Manushya').length}M<br>${Bname}: ${cntGana(PB.nat, 'Rakshasa').length}R · ${cntGana(PB.nat, 'Deva').length}D · ${cntGana(PB.nat, 'Manushya').length}M</span></div>
   </div>` + ul([
@@ -169,7 +171,7 @@ function synastryPane(L) {
     akDk2 ? `<strong>DK–AK lock:</strong> ${Aname} DK ${nm(dkA)} ${akDk2.glyph} ${akDk2.type.toLowerCase()} ${Bname} AK ${nm(akB)} (${orbSec(akDk2.orb)}).` : '',
     d9Locks.length ? `<strong>Navamsha (D9) locks:</strong> ${d9Locks.join('; ')}.` : '',
     d20Locks.length ? `<strong>Vimshamsha (D20) shared goddesses:</strong> ${d20Locks.join('; ')}.` : '',
-    tu() || PB.tu ? 'The Moon is left out of the D9 and D20 comparison: with a birth time missing, its divisional signs are unknown.' : '',
+    unsure.size ? `Left out of the D9 or D20 comparison, their sign there being unknown without a birth time: ${andList([...unsure].map(id => esc(nm(id))))}.` : '',
     sharedStars.length ? `<strong>Shared Alfonsine stars:</strong> ${sharedStars.join('; ')}.` : ''
   ]));
   if (wants('synastry', 'Black Moon') && abyssLocks.length) h += box('Black Moon Lilith & Nodal Spine Locks', ul(abyssLocks));

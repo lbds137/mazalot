@@ -94,7 +94,7 @@ function extendedReading(seat) {
   const map = devMap(), d9 = id => E.varga(PT(id).sid, 9).sign, nameOf = id => (/lilith/.test(id) ? 'the ' : '') + (SEAT_EXTRA_NAME[id] || nm(id)), gName = g => (g.key === 'blackmoon' ? 'the ' : '') + g.label;
   const occ = [], asp = [];
   const dev = g => map[g.key] ? esc(map[g.key]) : null;
-  groups.filter(dev).forEach(g => { const pts = g.ids.filter(id => PT(id)); const o = pts.filter(id => d9(id) === seat); if (o.length) occ.push({ g, pts: o }); else { const a = pts.filter(id => rasiAspects(d9(id), seat)); if (a.length) asp.push({ g, pts: a }); } });
+  groups.filter(dev).forEach(g => { const pts = g.ids.filter(id => PT(id) && !(AST_KEYS.includes(id) ? astOpen(PT(id), 9) : vargaOpen(id, 9)));const o = pts.filter(id => d9(id) === seat); if (o.length) occ.push({ g, pts: o }); else { const a = pts.filter(id => rasiAspects(d9(id), seat)); if (a.length) asp.push({ g, pts: a }); } });
   const say = (x, verb, tail) => { const t = `${andList(x.pts.map(id => esc(nameOf(id))))} ${x.pts.length > 1 ? verb[1] : verb[0]} the seat${tail || ''}.`; return dev(x.g) ? `<strong>${dev(x.g)}</strong>: ${t}` : t.charAt(0).toUpperCase() + t.slice(1); };
   let body;
   if (occ.length) body = occ.map(x => `<p>${say(x, ['occupies', 'occupy'])}</p>`).join('') + `<p class="small muted">Counted as a graha, an occupant would take precedence over aspects and lords.</p>`;
@@ -105,20 +105,21 @@ function extendedReading(seat) {
 }
 const SEAT_EXTRA_NAME = { chiron: 'Chiron', ast_lilith: 'asteroid Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)', lilith_mean: 'mean Black Moon', lilith_interp: 'interpolated Black Moon', lilith_true: 'true Black Moon', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 function ishtaPane() {
-  const { ak, kk, seat, occ, open } = ishtaSeat();
-  if (open) return needTimeBox('Ishta-devata seat', 'the soul planet at noon is the Moon, whose navamsha changes during the day');
+  const { ak, kk, seat, occ, open, why, may } = ishtaSeat();
+  if (open) return needTimeBox('Ishta-devata seat', why);
   const CL = coLordPick(seat), lord = CL.lord, who = occ.length ? occ : [lord];
-  const extras = (S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []).filter(id => NAT[id] && E.varga(NAT[id].sid, 9).sign === seat);
+  const extras = (S.yLilith ? ['lilith_true', 'lilith_interp', 'lilith_mean'] : []).concat(S.yOuter ? ['uranus', 'neptune', 'pluto'] : []).filter(id => NAT[id] && !vargaOpen(id, 9) && E.varga(NAT[id].sid, 9).sign === seat);
   const vid = id => lensDeity('graha', id) || '—', ln = id => id === 'node_true' ? 'Rahu' : id === 'snode_true' ? 'Ketu' : nm(id);
   let h = ylToggles() + `<div class="subnav" role="group" aria-label="Co-lords"><span class="tiny" style="align-self:center">Co-lords:</span>${[['jaimini', 'Jaimini (Rahu and Ketu share Aquarius and Scorpio)'], ['classical', 'Classical lords only (Saturn, Mars)']].map(([k, v]) => `<button type="button" class="chip ${(S.coLords || 'jaimini') === k ? 'on' : ''}" data-colords="${k}" aria-pressed="${(S.coLords || 'jaimini') === k}">${v}</button>`).join('')}</div>` + `<p class="lead">In Jaimini's method the soul planet (atmakaraka) chooses the deity of the heart. Its navamsha sign is the karakamsha, and the 12th sign from there, the house of release, is the seat of the ishta-devata. ${S.shakta ? 'Read Shakta-wise, the planet there names a Mahavidya.' : 'Under the classical lens, the planet there names its graha deity.'}</p>`;
-  h += `<div class="kv"><div><b>Atmakaraka</b><span>${esc(nm(ak))}, ${Math.floor(NAT[ak].sid % 30)}°${String(Math.floor((NAT[ak].sid % 1) * 60)).padStart(2, '0')}′ into ${SIGNS[signOfSid(NAT[ak].sid)]}</span></div><div><b>Karakamsha</b><span>${SIGNS[kk]} (navamsha)</span></div><div><b>Ishta seat (12th from it)</b><span>${SIGNS[seat]}</span></div><div><b>In the seat</b><span>${occ.length ? occ.map(id => esc(ln(id))).join(', ') : 'empty: its lord ' + esc(ln(lord)) + ' speaks'}</span></div></div>`;
+  h += `<div class="kv"><div><b>Atmakaraka</b><span>${esc(nm(ak))}, ${Math.floor(NAT[ak].sid % 30)}°${String(Math.floor((NAT[ak].sid % 1) * 60)).padStart(2, '0')}′ into ${SIGNS[signOfSid(NAT[ak].sid)]}</span></div><div><b>Karakamsha</b><span>${SIGNS[kk]} (navamsha)</span></div><div><b>Ishta seat (12th from it)</b><span>${SIGNS[seat]}</span></div><div><b>In the seat</b><span>${occ.length ? occ.map(id => esc(ln(id))).join(', ') : (may.length ? 'no planet for certain: ' : 'empty: ') + 'its lord ' + esc(ln(lord)) + ' speaks'}${may.length ? `. ${andList(may.map(id => esc(ln(id))))} may stand in it` : ''}</span></div></div>`;
   const votes = who.slice(); let tail = '';
   if (extras.length) tail += `<p class="seatextra"><strong>Also in the seat:</strong> ${andList(extras.map(id => esc(SEAT_EXTRA_NAME[id])))}.</p>`;
   if (!occ.length && CL.other) tail += `<p class="small">${esc(SIGNS[seat])} has two lords: ${esc(ln(lord))} is taken over ${esc(ln(CL.other))}, ${esc(CL.why)}. ${esc(ln(CL.other))} would give ${esc(vid(CL.other))}.</p>`;
   if (!occ.length && S.yLilith) { const LL = coLordPickLilith(seat); if (LL) { votes.push(LL.lord); tail += `<p class="seatextra"><strong>With Lilith counted:</strong> ${esc(ln(LL.lord))} (${esc(vid(LL.lord))}): ${LL.cw} against ${LL.co} in the navamsha${LL.tie ? `, ${esc(ln(LL.lord))} further through its sign (${dms(LL.dw)} against ${dms(LL.dl)})` : ''}.</p>`; } }
   const lineGrahas = GRAHA.concat(S.yNodes ? ['node_true', 'snode_true'] : []), withV = id => `${esc(ln(id))} (${esc(vid(id))})`;
   const asp = lineGrahas.filter(id => !vargaOpen(id, 9) && rasiAspects(E.varga(NAT[id].sid, 9).sign, seat)); votes.push(...asp);
-  if (tu()) tail += '<p class="note" role="note">The Moon is not counted by its navamsha here: without a birth time that sign is unknown.</p>';
+  const unsure = lineGrahas.filter(id => vargaOpen(id, 9));
+  if (unsure.length) tail += `<p class="note" role="note">${andList(unsure.map(id => esc(ln(id))))} ${unsure.length > 1 ? 'are' : 'is'} not counted by navamsha here: without a birth time ${unsure.length > 1 ? 'those signs are' : 'that sign is'} unknown.</p>`;
   tail += `<p class="seatextra"><strong>Aspecting the seat:</strong> ${asp.length ? asp.map(withV).join(', ') : 'no graha aspects it in the navamsha'}.</p>`;
   if (!tu()) {
     const h5 = (signOfSid(NAT.asc.sid) + 4) % 12, in5 = lineGrahas.filter(id => signOfSid(NAT[id].sid) === h5), l5 = in5.length ? in5 : [coLordPick(h5).lord]; votes.push(...l5);
@@ -141,7 +142,7 @@ function sensitiveNaks() {
   const m = {}, add = (i, why) => { (m[i] = m[i] || []).push(why); };
   specialNaks().forEach(x => add(x.i, x.k === 1 ? 'your birth star (Janma)' : x.k === 23 ? `your ${x.name.replace('Vainasika (', 'Vainasika star (the ').replace(')', ' from the Moon\'s ' + (V5.vainasika === '88' ? 'pada' : 'star') + ')')}` : `your ${x.name} star`));
   if (!tu()) add(E.nak(NAT.asc.sid).i, 'the lagna\'s star');
-  const ak = atmaOf(); add(E.nak(NAT[ak].sid).i, `the soul planet's star (${nm(ak)})`);
+  const ak = atmaOf(); if (!atmaUnsure()) add(E.nak(NAT[ak].sid).i, `the soul planet's star (${nm(ak)})`);
   YL_PTS().forEach(id => { if (knotOff(NAT[id].sid)) add(E.nak(NAT[id].sid).i, `the knot holding your ${nm(id)}`); });
   return m;
 }

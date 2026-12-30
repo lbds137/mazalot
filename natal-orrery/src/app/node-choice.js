@@ -33,6 +33,7 @@ function nodeMoves() {
 function nodeNowLine(L) {
   const n = LAYERS[L.name].n, x = L.name, at = (sid) => { const s = E.varga(sid, n).sign; return SIGNS[s] + (tu() ? '' : ` (house ${(s - L.vlag + 12) % 12 + 1})`); };
   const here = at(NAT.node_true.sid) + '|' + at(NAT.snode_true.sid), ra = at(NAT.node_mean.sid), ke = at(NAT.snode_mean.sid);
+  if (vargaOpen('node_true', n) || vargaOpen('snode_true', n)) return `Without a birth time the nodes' signs in the ${x} are unknown: they changed during the day.`;
   return here === ra + '|' + ke ? `Rahu and Ketu keep their signs in the ${x} with either version.`
     : `In the ${x}, the ${nodeWord()} node puts Rahu in ${at(NAT.node_true.sid)} and Ketu in ${at(NAT.snode_true.sid)}; the ${nodeOther()} node would put Rahu in ${ra} and Ketu in ${ke}.`;
 }

@@ -27,7 +27,7 @@ const v5Combust = id => id in V5_COMBUST && E.sep(NAT[id].sid, NAT.sun.sid) <= v
 const V5_KENDRA = [1, 4, 7, 10], V5_TRIKONA = [1, 5, 9], V5_DUSTHANA = [6, 8, 12];
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const v5Dig = (id, s) => v5Ex(id, s) ? 'exalted' : v5Deb(id, s) ? 'debilitated' : RULER[s] === id ? 'own sign' : '';
-const V5_STATUS = { formed: ['formed', 'm'], partial: ['partial', 's'], cancelled: ['cancelled', 'vs'], absent: ['not formed', ''] };
+const V5_STATUS = { formed: ['formed', 'm'], partial: ['partial', 's'], cancelled: ['cancelled', 'vs'], absent: ['not formed', ''], unsure: ['not determined', ''] };
 const v5Status = st => tag(V5_STATUS[st][0], V5_STATUS[st][1]);
 const v5Need = what => `<p class="note" role="note">${what}</p>`;
 // Sunrise on or before a moment at a place (upper limb, refraction), and the next one
