@@ -14,7 +14,7 @@ function wsLocal(d, tz) {
   const p = parts(d, tz);
   return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour + p.minute / 60 + p.second / 3600 };
 }
-// local mean solar time from longitude
+// local mean solar time from longitude: 4 minutes a degree, as in meanOffset (app/time.js) and planetaryHours (chart/chart.js)
 function wsLMT(d, lng) { const t = new Date(d.getTime() + lng / 15 * 36e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 }; }
 // the clock at the birthplace, for the birth or a moment near it: the chart zone's when it fits the place, local mean time when it does not
 function wsBirth(d = BIRTH.date) { return E.zoneFits(wsLocal(BIRTH.date, PLACES.birth.tz).h, BIRTH.date, BIRTH.lng) ? wsLocal(d, PLACES.birth.tz) : wsLMT(d, BIRTH.lng); }

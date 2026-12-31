@@ -50,10 +50,12 @@ const GUESS = (k, t, srcs) =>frameText(`<details class="note jyguess" data-metho
 // provenance of each Method note: [tag, source]; tags are classical text, modern author, software convention, this tool's interpretation
 const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
 if (typeof document !== 'undefined') document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
-// closed notes do not print: open them for the printout, and close again the ones that were closed
+// closed notes do not print: open them for the printout, and close again the ones that were closed, by key, because
+// a redraw in between builds new elements and remembers them as open
 let PRINT_OPENED = [];
-if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
-if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
+// a key some note already had open stays as it was: two notes can share one
+if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')].map(d => { d.open = true; return d.dataset.method; }).filter(k => !METHOD_OPEN.has(k)); });
+if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(k => { METHOD_OPEN.delete(k); document.querySelectorAll(`details.jyguess[data-method="${k}"]`).forEach(d => { d.open = false; }); }); PRINT_OPENED = []; });
 function needTimeBox(what, why) { return box(what, `<p class="note" role="note">This needs the birth time (${why}). Press Edit and add it to see it.</p>`); }
 function jyNeedTime(what) { return needTimeBox(what, 'it is built on the rising sign'); }
 function dashaNeedTime(what) { return needTimeBox(what, 'the periods are counted from the Moon’s exact place, and from a guessed time their dates can be years out'); }
@@ -468,7 +470,7 @@ function tridentPane() {
   const mk = (start, withTr) => { const t = withTr ? trAt(start) : {}; return (k, nk) => ({ cls: (start + k - 1) % 28 === j28 ? 'janma' : '', txt: (t[k] || []).join(' ') }); };
   const kN = kOf(sunNat, j28), kT = kOf(sunNow, j28), kM = kOf(moonNow, j28);
   const res = k => { const [t, c] = KALANALA_RES(k); return `${tag(t, c)} on ${PRONG_SHAKTI(k) || 'the ' + TRI_PART(k)}`; };
-  let h = `<p class="lead">${tridentName()}: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as ${S.shakta ? 'the Devi' : 'Shiva'}'s three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
+  let h = `<p class="lead">${tridentName()}: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft.</p><p class="lead">Where your birth star falls tells how the Sun's month treats you. The three prongs are read as ${S.shakta ? 'the Devi' : 'Shiva'}'s three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
   h += `<div><div><h4>Kalanala now · Sun in ${esc(NAK28[sunNow])}</h4>${tridentSVG(sunNow, 'Kalanala trident from the transiting Sun', mk(sunNow, true))}<p>Your birth star (${esc(NAK28[j28])}) is <strong>${ORD(kT)}</strong> from the Sun: ${res(kT)}.</p></div>`;
   const sunB = V5.shoolaBase === 'moon' ? j28 : nak28(NAT.sun.sid), pts = JY_PL.concat(tu() ? [] : ['asc']), under = {};
   const SH = { sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'As' };

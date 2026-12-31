@@ -136,7 +136,7 @@ function overview(L) {
   const note = noteOf('overview');
   return box('Natal chart · ' + layerLabel(L), `${natalChart.houseFallback ? '<p class="note">These houses are undefined here (beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${natalChart.mcBelow && !tu() ? '<p class="note">Inside the polar circles the Midheaven can be below the horizon, as it is here. The Ascendant is the degree that rises in the east.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
     <div class="kv">
-      <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + (meanOffset(BIRTH.date, PLACES.birth.tz) == null ? esc(CUR.tz) : 'mean time of the birthplace')}</span></div>
+      <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + (meanOffset(BIRTH.date, PLACES.birth.tz) == null ? esc(CUR.tz) : `mean time of the birthplace (${esc(CUR.tz)})`)}</span></div>
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
@@ -153,7 +153,7 @@ function overview(L) {
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
   const ALL_V = VARGA_NS.filter(n => vargaFrom(n) !== 'own'); // a chart made for this page is not counted
-  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)),sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
+  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)), sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
   const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
@@ -190,7 +190,7 @@ function pointCard(sel, L) {
   }
   if (!n) return ring || overview(L);
   const pl = PL(id);
-  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
+  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `${L.leftOff && L.leftOff.includes(id) ? '<p class="note small cardoff" role="note">Left off this divisional chart, because its sign there depends on the hour of birth.</p>' : ''}<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
   const zc = alfZodiacConst(n.trop);
   const alfNear = ALF_NOW.map(st => [st, E.sep(st.lon, n.trop)]).filter(x => x[1] <= 1.8).sort((a, b) => a[1] - b[1]);
   if (zc || alfNear.length) {
@@ -295,7 +295,7 @@ function threadsPane(L) {
     `<strong>The gate:</strong> the sidereal rising degree, ${pos(NAT.asc.sid)}, in ${nkOf('asc')}.`,
     `<strong>The spine:</strong> Rahu in ${nkOf('node_true')} (${SIGNS[Math.floor(NAT.node_true.sid / 30)]}), Ketu in ${nkOf('snode_true')} (${SIGNS[Math.floor(NAT.snode_true.sid / 30)]}).`,
     `<strong>In gandanta degrees:</strong> ${knots.join('; ') || 'none'}.`,
-    `<strong>Under the nodes' stars:</strong> ${rahuStars.join('; ') || 'none'}.`,
+    `<strong>Under the nodes' stars:</strong>${rahuStars.length ? ul(rahuStars) : ' none.'}`,
     'Mercury rules the three water-to-fire knot stars (Ashlesha, Jyeshtha, Revati).'
   ]);
   const sl = layerLine(['node_true', 'asc', 'saturn', 'jupiter'], () => L.chart ? (L.aspects || []).filter(a => ['node_true', 'snode_true'].includes(a.aid) || ['node_true', 'snode_true'].includes(a.b)).slice(0, 5).map(a => `${nm(a.aid)} ${a.type.toLowerCase()} natal ${nm(a.b)} (${orbFmt(a.orb)})`) : []);

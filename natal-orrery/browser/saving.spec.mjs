@@ -249,6 +249,23 @@ test('"Try saving again" says which chart it put back', async ({ page }, ti) => 
   await expect(page.locator('.msgbar')).toHaveText(`Saved. Everything you see here is now kept in this browser. ${PUT}`);
 });
 
+test('"Try saving again" says which chart it put back even while a setting is still refused', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second')); await pick(page, EX);
+  await openNotes(page); await page.locator('#nt-overview').fill('A made-up note');
+  await elsewhere(page, list => list.slice(1)); await refuse(page, /(charts|chakramap)$/); await page.locator('[data-act=notes-save]').click(); await expect(fail(page)).toBeVisible();
+  // the page's own change listener, reached without walking to the chakra panel
+  await page.evaluate(() => { const s = document.createElement('select'); s.dataset.chakramap = 'saturn'; s.add(new Option('3', '3')); document.getElementById('app').appendChild(s); s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await refuse(page, /chakramap$/); await fail(page).locator('[data-act=save-again]').click();
+  await expect(page.locator('.msgbar')).toContainText(PUT); await expect(fail(page), 'the setting is still refused').toBeVisible();
+});
+
+test('in public mode a refused removal says "a chart"', async ({ page }, ti) => {
+  once(ti); await openChart(page); await importChart(page, madeUp('Made-up second'));
+  await page.locator('#menubtn').click(); await page.locator('#menu [data-act=redact]').click();
+  await refuse(page, /charts$/); await remove(page);
+  await expect(fail(page)).toContainText('The removal of a chart was NOT saved'); await expect(fail(page)).not.toContainText('Made-up');
+});
+
 const chakras = page => page.evaluate(() => JSON.parse(localStorage.getItem('natal-orrery.chakramap') || '{}'));
 const idOf = async (page, name) => (await stored(page)).find(c => c.name === name).id;
 test('a removed chart\'s settings that the browser would not remove are said to be that chart\'s, and go on "Try saving again"', async ({ page }, ti) => {

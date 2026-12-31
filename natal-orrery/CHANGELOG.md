@@ -2,6 +2,15 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.23.0
+
+- The calendar file now says when a tithi ends. The Overview names the zone beside “mean time of the birthplace”. “True or mean node” and “Zodiac and houses” are in the Chart list.
+- Mercury in Virgo is called both exalted and in its own sign, everywhere.
+- Without a birth time, Bhrigu Bindu dates for Uranus, Neptune and Pluto give the year only.
+- Two charts with the same name and date are numbered in the partner lists. A saved picture names the bodies it leaves off, and a left-off body’s card says why.
+- Fixes: “Show on wheel” in Transit flags keeps its place; printing leaves no Method note open; “Try saving again” still says which chart was put back; a portrait no longer lists a point against itself.
+- Clearer wording in Local space, Degree by degree, Zi Wei, the decan panels, Transit dates and Choosing a moment, and several long notes split into shorter paragraphs.
+
 ## 1.22.4
 
 - Public mode now hides the whole rising-sign row of Born on a junction, including which sign change it is near.

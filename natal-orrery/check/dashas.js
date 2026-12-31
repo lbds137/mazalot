@@ -56,8 +56,8 @@ say('Karaka, the soul planet in the lagna', ky({ asc: 5, saturn: 5, mars: 7 }), 
 say('Karaka, every one in the lagna', ky({}), kar.map(g => g + ':12').join(' '));
 // The sub-periods of the first, Saturn's 12 years: they begin with the next karaka and share the 12 by each one's own years, of 49
 // in all (12 + 2 + five of 7). So Mars has 12 × 2/49, each of the five 12 × 7/49 and Saturn, last, 12 × 12/49. PyJHora holds that
-// order and sharing in the skies with no karaka in the lagna; with one there it leaves that
-// karaka out of the sequence, so the karaka's share by twelve is this page's reading.
+// order and sharing in the skies with no karaka in the lagna; with one there it leaves that karaka out of the sequence, so the
+// karaka's share by twelve is this page's reading.
 const kr = DR.RUN.karaka(sky({ asc: 5, saturn: 5, mars: 7 }), { kar }), ks = kr.sub(kr.md[0]), kw = ks.reduce((a, q) => a + q.w, 0);
 say('Karaka, sub-periods of the planet in the lagna', ks.map(q => q.g + ':' + (q.w / kw * kr.md[0].y).toFixed(3)).join(' '), 'mars:0.490 venus:1.714 jupiter:1.714 mercury:1.714 sun:1.714 moon:1.714 saturn:2.939');
 // 40 of the 80 skies of dashas.json have a Karaka row: those compared whole, and those compared by their years alone
@@ -66,6 +66,11 @@ say('Karaka rows tried', seen.karaka + skipped, 40);
 const kc = src('kalachakra.js'), at = kc.indexOf('const kcNext'); if (at < 0) throw new Error('kalachakra.js: no "const kcNext" to cut the source at');
 const kcGroup = new Function(kc.slice(0, at) + '; return kcGroup;')();
 say('Kalachakra star groups', [...Array(27).keys()].map(kcGroup).join(''), '010233'.repeat(4) + '010');
+// The first period for a Moon halfway through Revati's first pada, worked by hand. Ashwini 1's row runs from Aries: 50 of its 100
+// years are gone at birth, 7 + 16 + 9 of them in the three signs before Cancer, so Cancer's 21 are running, 18 of them gone
+{ const E = { norm: x => ((x % 360) + 360) % 360, YEAR: 365.2422 }, born = new Date(Date.UTC(2000, 0, 1)), moon = 26 * 40 / 3 + 10 / 6;
+  const data = new Function('E', 'NAT', 'BIRTH', 'JY_PL', 'tu', 'jyMemo', kc.slice(0, kc.indexOf('function kalachakraPane')) + '; return kalachakraData;')(E, { moon: { sid: moon } }, { date: born }, ['moon'], () => true, (k, x, f) => f())();
+  say('Kalachakra first period, Moon in Revati', [data.n, data.pada, data.md[0].s, data.md[0].years, ((born - data.md[0].start) / (E.YEAR * 864e5)).toFixed(3)].join(' '), '26 0 3 21 18.000'); }
 // Kaala: a Sun 90° past the Ascendant is under the earth, unless the Midheaven is below the horizon, when that half of the zodiac is up
 say('Kaala by day and by night', [false, true].map(mcBelow => DR.RUN.kaala({ asc: 0, sun: 90 }, { mcBelow }).kind).join(' '), 'night day');
 if (Object.keys(seen).length !== 47) { bad++; console.error('FAIL', 'only', Object.keys(seen).length, 'systems tried'); }

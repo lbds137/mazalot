@@ -14,6 +14,7 @@ function oldOffset(ms, tz) {
 function placeZone(tz, lng) { return `${tz}@${lng}`; }
 let MEAN_END = null; // zone name in lower case -> when its towns gave up their own time, in Unix seconds
 // Seconds east of Greenwich by the longitude, or null once the zone has a common time, and for a zone written without a longitude.
+// The same 4 minutes a degree are in planetaryHours' fallback (chart/chart.js) and wsLMT (world/world-tab.js).
 function meanOffset(date, tz) {
   MEAN_END = MEAN_END || new Map(OLD_ZONES.mean.flatMap(([end, ...names]) => names.map(n => [n.toLowerCase(), end])));
   const [name, lng] = String(tz).split('@');

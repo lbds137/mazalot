@@ -99,6 +99,7 @@ footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{marg
 .station{border:1px solid color-mix(in srgb, var(--teal) 45%, var(--line)); border-radius:10px; padding:12px; background:color-mix(in srgb, var(--teal) 6%, var(--panel))}
 .station .nav{display:flex; gap:6px; align-items:center; margin-bottom:6px}
 .subnav{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px}
+.nw{white-space:nowrap}
 .el{padding:8px 0; border-bottom:1px solid var(--line)} .el:last-child{border-bottom:0}
 .el .h{font-weight:600} .el .tag{font-family:var(--mono); font-size:11px; color:var(--muted)}
 .devo{border-left:3px solid var(--rose); padding:2px 0 2px 12px; margin:10px 0}

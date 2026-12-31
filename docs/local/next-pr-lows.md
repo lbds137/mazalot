@@ -1,8 +1,7 @@
 # Carried lows
 
-Review lows for `natal-orrery` land on backlog **TASK-55** (`natal-orrery: carried
-review lows`, label `review-lows`). Review lows for other areas of this repo land under
-`## Open` below as they arise. Fold each into the next same-area PR, noting what shipped
+Review lows for every area of this repo land under `## Open` below as they arise.
+(Until 2026-12-30 the `natal-orrery` ones were kept on backlog TASK-55, now Done.) Fold each into the next same-area PR, noting what shipped
 inline under its line until the whole line is done, then move the line down to the folded
 list citing that PR. (The older eras bundled their lines into backlog TASK-18 instead,
 now Done; PR #45's overflow lows rode TASK-19, now Done with its remaining items moved to
@@ -10,20 +9,9 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
-Open `natal-orrery` review lows live on backlog **TASK-55**.
-
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.
-
-- PR #225 (natal-orrery checks), optional: a shared source-cutting helper in `check/`.
-- PR #228 (natal-orrery checks): say why `check/static.js` prints the page size with 2 decimals in the check and 3 in the
-  note; rewrap the Karaka sub-period comment in `check/dashas.js`. (Its TASK-5 card reformat is the backlog CLI's: fine.)
-- PR #229 (natal-orrery saving), from its second review: "The settings of N charts" counts waiting entries, not charts;
-  comment that a waiting removal goes unmentioned while a change is pending; "Try saving again" drops the put-back
-  message when something is still refused; the banner's alert does not re-fire when only the "Keep the file" sentence
-  appears; share the form field list between `formValues` and `blankForm` and comment the checkbox change in `typing()`;
-  assert the hand-change sentence in the "an import says so" test.
 
 ## Ruled out / obsolete
 
@@ -121,5 +109,9 @@ From #259: the `mandoccaCard` `apo_sun` check shipped in #260; `moonHalf` and th
 From #268 and #269, folded into the TASK-110 PR: the `from()` helper in Ganda Mula, the part-day joiner in the untimed
 Pitru line, the `jSun[0]` comment, the space before `+` in `panels/pro-math.js` and the Mars note in
 `browser/more.spec.mjs`. Not doing #269's "about a week": "a few days" is Lila's ruled wording.
-- #270 (natal-orrery): space after the comma in `VARGA_FROM.later` (`app/02-layers.js`); drop " and …" from the vargas button if no chart is `from: own` (`panels/reading.js`); say that `andList` is a shared helper.
+- #270 (natal-orrery): the `VARGA_FROM.later` space and the `andList` comment shipped in 1.23.0; the dangling " and …"
+  is not reachable (D32 is always `own`).
 - [PR #272] review lows: done in 1.22.2, except JY_GROUPS by index, ruled out (the list is one literal and more-jyotish.js uses the same idiom).
+- [PR #275], [PR #276] review lows: folded into PR #277. The one leftover is ruled out: a new free name in states.js
+  would abort check/more.js instead of printing FAIL, but CI still goes red, and check/cells.js does the same.
+- #225, #228, #229 (the lines that were still under Open): closed with TASK-55 in 1.23.0, which records each.

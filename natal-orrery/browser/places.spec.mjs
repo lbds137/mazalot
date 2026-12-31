@@ -17,6 +17,21 @@ test('every tab and every panel of the old tabs has a row in a place', async ({ 
   expect(missing).toEqual([]);
 });
 
+test('a row for a part of a long panel leads to that part’s heading', async ({ page }) => {
+  await openInside(page);
+  await page.locator('#impfile').setInputFiles(EXAMPLE);
+  // the row check below takes the panel for the part, so these are followed to the part itself
+  for (const id of ['positions#True or mean node', 'positions#Zodiac and houses', 'reading:chart#AI reading', 'positions#Before birth']) {
+    const q = await page.evaluate(id => ['chart', 'timing', 'together'].find(q => window.T.quarterRows(q).some(r => r.id === id)), id);
+    expect(q, id).toBeTruthy();
+    await place(page, q); await openList(page);
+    const row = page.locator(`[data-row="${id}"]`);
+    if (!await row.isVisible()) await page.locator('details.qgroup', { has: row }).locator('summary').click();
+    await row.click();
+    await expect.poll(() => page.evaluate(() => (document.activeElement.textContent || '').slice(0, 80)), id).toContain(id.split('#')[1]);
+  }
+});
+
 test('every row of every place opens its panel, named at its head, with no layout fault', async ({ page }) => {
   test.setTimeout(240000);
   await openInside(page);

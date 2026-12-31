@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-woiQ2FWmX/zRLeEIGD2wI8TkIjvL2h5pRjj9pl17R9s=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-2pO3TcZGdWKCvd/thYcMaiLzr/mkmLombdvWHZKLlFI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-JvqaAc07GxLbb6NfxXwT+e1/FCl7zKGtgHaahvXy7OU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.22.4</title>
+<title>Mazalot Orrery · v1.23.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -129,6 +129,7 @@ footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{marg
 .station{border:1px solid color-mix(in srgb, var(--teal) 45%, var(--line)); border-radius:10px; padding:12px; background:color-mix(in srgb, var(--teal) 6%, var(--panel))}
 .station .nav{display:flex; gap:6px; align-items:center; margin-bottom:6px}
 .subnav{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px}
+.nw{white-space:nowrap}
 .el{padding:8px 0; border-bottom:1px solid var(--line)} .el:last-child{border-bottom:0}
 .el .h{font-weight:600} .el .tag{font-family:var(--mono); font-size:11px; color:var(--muted)}
 .devo{border-left:3px solid var(--rose); padding:2px 0 2px 12px; margin:10px 0}
@@ -1312,11 +1313,16 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   const CHALDEAN = ['Saturn','Jupiter','Mars','Sun','Venus','Mercury','Moon'];
   const DAY_RULER = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
   const zoneFits = (h, date, lng) => Math.abs(((h - (date / 36e5) % 24 - lng / 15) % 24 + 36) % 24 - 12) <= 4;
+  const HOUR_CLOCKS = new Map(); // zone -> its formatter, kept because making one is slow (as CLOCKS in app/time.js)
   function planetaryHours(date, lat, lng, tz) {
     const obs = new A.Observer(lat, lng, 0), zone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const inZone = API.inZone || ((d, z) => [d, z]); // the page sets inZone (app/time.js): old zone history that browsers leave out
     let wall = d => inZone(d, zone);
-    const fp = d => { const [t, timeZone] = wall(d), o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(t)) o[p.type] = p.value; return o; };
+    const fp = d => {
+      const [t, timeZone] = wall(d), o = {};
+      if (!HOUR_CLOCKS.has(timeZone)) HOUR_CLOCKS.set(timeZone, new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }));
+      for (const p of HOUR_CLOCKS.get(timeZone).formatToParts(t)) o[p.type] = p.value; return o;
+    };
     let p0 = fp(date);
     if (!zoneFits(+p0.hour + p0.minute / 60, date, lng)) { wall = d => [new Date(+d + lng * 24e4), 'UTC']; p0 = fp(date); }
     let mid = new Date(date.getTime() - ((+p0.hour) * 3600 + (+p0.minute) * 60 + (+p0.second)) * 1000);
@@ -2391,7 +2397,7 @@ const LAYERS = {
 };
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const VARGA_FROM = {
-  later: ['Divisional: other sources','Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
+  later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
     (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`, 'other sources'],
   own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.',
     (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`, 'made for this page']
@@ -3892,10 +3898,10 @@ function nodeBox(L) {
   const nk = p => { const x = E.nak(p.sid); return `${x.name} ${x.pada}`; };
   const chip = (v, lab) => `<button type="button" class="chip ${S.node === v ? 'on' : ''}" data-node="${v}" aria-pressed="${S.node === v}">${lab}</button>`;
   let h = `<div class="subnav" role="group" aria-label="Lunar nodes"><span class="tiny muted rowlabel">Rahu and Ketu from the</span>${chip('true', 'True node')}${chip('mean', 'Mean node')}</div>`;
-  h += `<p class="small">The nodes are the two points where the Moon's tilted path crosses the ecliptic. That crossing slides backward through the zodiac in about 18.6 years, and it wobbles as it goes. The <b>mean node</b> is the smooth average. The <b>true node</b> includes the wobble. They can be up to about 2° apart, and both are in ordinary use.</p>`;
+  h += `<p class="small">The nodes are the two points where the Moon's tilted path crosses the ecliptic. That crossing slides backward through the zodiac in about 18.6 years, and it wobbles as it goes.</p><p class="small">The <b>mean node</b> is the smooth average. The <b>true node</b> includes the wobble. They can be up to about 2° apart, and both are in ordinary use.</p>`;
   h += table(['', 'Rahu, sidereal', 'Nakshatra'], [tr(['True node', posShort(t.sid), nk(t)]), tr(['Mean node', posShort(m.sid), nk(m)]), tr(['Apart', orbSec(gap), ''])]);
   if (LAYERS[L.name].n) h += `<p class="small">${nodeNowLine(L)}</p>`;
-  h += `<p class="small">A gap that small rarely moves Rahu or Ketu to another sign in the birth chart. A divisional chart cuts each sign into parts, and the narrower the parts, the more often a gap this size lands in another one: a D9 part is 3°20′ wide, a D108 part only 0°17′. In this chart the choice changes the sign of Rahu or Ketu in ${mv.length ? `<b>${mv.join(', ')}</b>` : open.length ? 'none of the others' : 'none of the divisional charts shown'}.${open.length ? ` Without a birth time it cannot be said for ${andList(open)}.` : ''}${sysOn('vedic', 'adv') && !TU_OFF('D32') ? ' D32, made for this page, is left out of this list.' : ''}</p>`;
+  h += `<p class="small">A gap that small rarely moves Rahu or Ketu to another sign in the birth chart. A divisional chart cuts each sign into parts, and the narrower the parts, the more often a gap this size lands in another one: a D9 part is 3°20′ wide, a D108 part only 0°17′.</p><p class="small">In this chart the choice changes the sign of Rahu or Ketu in ${mv.length ? `<b>${mv.join(', ')}</b>` : open.length ? 'none of the others' : 'none of the divisional charts shown'}.${open.length ? ` Without a birth time it cannot be said for ${andList(open)}.` : ''}${sysOn('vedic', 'adv') && !TU_OFF('D32') ? ' D32, made for this page, is left out of this list.' : ''}</p>`;
   return box('True or mean node', h + GUESS_S('nodes', 'The choice holds for the whole page: natal, sidereal, draconic and divisional layers, transits, timing panels and a partner chart. It is saved in this browser and is not part of a chart file. "All points" shows the other version beside the one chosen.'));
 }
 document.addEventListener('click', ev => {
@@ -4331,7 +4337,7 @@ document.addEventListener('click', ev => {
 const QUARTERS = [['chart', 'Chart'], ['timing', 'Timing'], ['together', 'Together'], ['library', 'Library']];
 const PLACE_LISTS = {
   chart: [
-    ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
+    ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'positions#True or mean node', 'positions#Zodiac and houses', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
     ['Western', [['Strength and condition', ['western:wxdign', 'western:wxcond']], ['Points and patterns', ['western:wxpoint', 'pro:lots', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:ast', 'western:wxdeg', 'western:wxport', 'western:wxhelio', 'western:wxtrip', 'western:wxdoors', 'positions#Before birth']],
       ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg', 'western:wxlocal']]]],
     ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana', 'jyotish:junction', 'jyotish:karma']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha', 'jyotish:joined', 'jyotish:avastha', 'jyotish:curses', 'jyotish:loka']],
@@ -4522,7 +4528,7 @@ const wheelBtns = (...layers) => {
 };
 const dayBtn = (t, tz, k, fmt = fdate) => `<button type="button" class="chip" data-wheel="transits"${k ? ` data-k="${k}"` : ''} data-when="${Math.round(t)}" aria-label="Show on wheel: ${esc(fmt(new Date(Math.round(t)), tz))}">Show on wheel</button>`;
 const fromCell = (t, k, tz, fmt = fdate) => fmt(new Date(+t), tz) + (S.redact || +t <= +BIRTH.date ? '' : `<br>${dayBtn(+t + 6e4, tz, k, fmt === softDate ? softDate : fdate)}`); // a minute in, so it falls inside the period
-let LIST_HOLD = null; // { from, shown }
+let LIST_HOLD = null; // { from, shown }. Not kept across a reload, on purpose
 const listDate = () => LIST_HOLD && LIST_HOLD.shown === +S.date ? LIST_HOLD.from : S.date;
 function showOnWheel(t) {
   const { wheel, when, from, k } = t.dataset;
@@ -4603,7 +4609,7 @@ document.addEventListener('click', ev => {
 const OUT_TEN = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], OUT_SLOW = ['uranus', 'neptune', 'pluto'], OUT_QUICK = OUT_TEN.slice(0, 5);
 const OUT_ASP = ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'];
 const OUT_ANGLES = [['asc', 0, 'Ascendant', 'the body, the self and how you begin'], ['mc', 0, 'Midheaven', 'career, reputation and the visible aim'], ['asc', 180, 'Descendant', 'partners and the open other'], ['mc', 180, 'IC, the lowest point', 'home, roots and the inner floor']];
-const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], exalted: ['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
+const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], both: ['exalted, and its own sign'], exalted:['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
 const outZodiac = f => (f === 'sid' ? 'sidereal' : 'tropical'), outSign = l => Math.floor(E.norm(l) / 30), outFrame = () => (!sysOn('west') && sysOn('vedic') ? 'sid' : 'trop');
 const dayEnds = (date, tz) => { const h = parts(date, tz); return [0, 1].map(n => zonedToUtc(+h.year, +h.month, +h.day + n, 0, 0, tz)); }; // both midnights: a day the clocks change is not 24 hours
 const outDay = () => dayEnds(BIRTH.date, PLACES.birth.tz);
@@ -4662,8 +4668,7 @@ function noonNotes() {
 }
 const outSignSure = (id, f) => !tu() || noonVals(d => outSign(lonAt(cap(id), d, f === 'sid'))).length === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility
-  if (!(id in EXALT)) return ''; if (EXALT[id] === sign && RULER[sign] === id) return 'own'; // Mercury in Virgo is both, and one word is enough
-  if (EXALT[id] === sign) return 'exalted'; if (RULER[sign] === id) return 'own'; if ((EXALT[id] + 6) % 12 === sign) return 'fall'; return !vedic && RULER[(sign + 6) % 12] === id ? 'detriment' : '';
+  if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return RULER[sign] === id ? 'both' : 'exalted'; /* Mercury in Virgo is both */ if (RULER[sign] === id) return 'own'; if ((EXALT[id] + 6) % 12 === sign) return 'fall'; return !vedic && RULER[(sign + 6) % 12] === id ? 'detriment' : '';
 }
 const outIds = f => (f === 'sid' ? OUT_TEN.filter(id => GRAHA.includes(id)) : OUT_TEN); // with only Vedic on, the seven planets Jyotish counts
 const outAngle = f => {
@@ -4696,7 +4701,8 @@ const outDignities = f => {
   const vedic = f === 'sid', by = {}; if (!sysOn('west') && !vedic) return null;
   GRAHA.filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]), d = outDignity(id, s, vedic); if (d) (by[d] = by[d] || []).push(`${nm(id)} in ${SIGNS[s]}`); });
   const has = Object.keys(OUT_DIGN).filter(k => by[k]), word = k => (by[k].length > 1 ? 'each ' : '') + (vedic && k === 'fall' ? 'debilitated' : OUT_DIGN[k][0]);
-  return has.length ? { head: `${has.map(k => `${andList(by[k])}, ${word(k)}`).join('; ')} (${outZodiac(f)} signs)`, says: has.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
+  const said = [...new Set(has.flatMap(k => (k === 'both' ? ['own', 'exalted'] : [k])))]; // each sentence once, when a planet is both
+  return has.length ? { head: `${has.map(k => `${andList(by[k])}, ${word(k)}`).join('; ')} (${outZodiac(f)} signs)`, says: said.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
 };
 const outGathered = f => {
   const by = {}; outIds(f).filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]); (by[s] = by[s] || []).push(id); });
@@ -4959,7 +4965,7 @@ function overview(L) {
   const note = noteOf('overview');
   return box('Natal chart · ' + layerLabel(L), `${natalChart.houseFallback ? '<p class="note">These houses are undefined here (beyond the polar circle), so whole-sign houses from the rising sign are used instead.</p>' : ''}${natalChart.mcBelow && !tu() ? '<p class="note">Inside the polar circles the Midheaven can be below the horizon, as it is here. The Ascendant is the degree that rises in the east.</p>' : ''}${note ? noteHTML(note) : NO_NOTES}
     <div class="kv">
-      <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + (meanOffset(BIRTH.date, PLACES.birth.tz) == null ? esc(CUR.tz) : 'mean time of the birthplace')}</span></div>
+      <div><b>Born</b><span>${esc(CUR.date)} ${CUR.time == null ? 'time unknown (12:00 used)' : esc(CUR.time) + (S.redact ? '' : ' local')}<br>${S.redact ? 'location hidden' : esc(utc) + ' · ' + (meanOffset(BIRTH.date, PLACES.birth.tz) == null ? esc(CUR.tz) : `mean time of the birthplace (${esc(CUR.tz)})`)}</span></div>
       <div><b>Tropical</b><span>☉ ${sg('sun', 'trop')} · ☽ ${sg('moon', 'trop')} · AC ${tu() ? 'unknown' : sg('asc', 'trop')}</span></div>
       <div><b>Sidereal</b><span>☉ ${sg('sun', 'sid')} · ☽ ${sg('moon', 'sid')} · AC ${tu() ? 'unknown' : sg('asc', 'sid')}</span></div>
       <div><b>Chart lord</b><span>${tu() ? 'needs the birth time' : cap(lordT) + ' (tropical) · ' + cap(lordS) + ' (Vedic)'}</span></div>
@@ -4976,7 +4982,7 @@ function overview(L) {
 function mandoccaCard() {
   if (!NAT.apo_sun || !NAT.lilith_mean) return '';
   const ALL_V = VARGA_NS.filter(n => vargaFrom(n) !== 'own'); // a chart made for this page is not counted
-  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)),sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
+  const knownV = ALL_V.filter(n => !vargaOpen('lilith_mean', n) && !vargaOpen('apo_sun', n)), sharedV = knownV.filter(n => E.varga(NAT.apo_sun.sid, n).sign === E.varga(NAT.lilith_mean.sid, n).sign);
   const rows = APO_IDS.filter(id => NAT[id]).map((id, i) => {
     const bId = id.slice(4), ap = NAT[id], bp = NAT[bId];
     return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(ap.trop), posShort(ap.sid) + ' · ' + E.nak(ap.sid).name, bp ? orbFmt(E.sep(bp.trop, ap.trop)) : '—'], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
@@ -5013,7 +5019,7 @@ function pointCard(sel, L) {
   }
   if (!n) return ring || overview(L);
   const pl = PL(id);
-  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
+  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `${L.leftOff && L.leftOff.includes(id) ? '<p class="note small cardoff" role="note">Left off this divisional chart, because its sign there depends on the hour of birth.</p>' : ''}<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
   const zc = alfZodiacConst(n.trop);
   const alfNear = ALF_NOW.map(st => [st, E.sep(st.lon, n.trop)]).filter(x => x[1] <= 1.8).sort((a, b) => a[1] - b[1]);
   if (zc || alfNear.length) {
@@ -5112,7 +5118,7 @@ function threadsPane(L) {
     `<strong>The gate:</strong> the sidereal rising degree, ${pos(NAT.asc.sid)}, in ${nkOf('asc')}.`,
     `<strong>The spine:</strong> Rahu in ${nkOf('node_true')} (${SIGNS[Math.floor(NAT.node_true.sid / 30)]}), Ketu in ${nkOf('snode_true')} (${SIGNS[Math.floor(NAT.snode_true.sid / 30)]}).`,
     `<strong>In gandanta degrees:</strong> ${knots.join('; ') || 'none'}.`,
-    `<strong>Under the nodes' stars:</strong> ${rahuStars.join('; ') || 'none'}.`,
+    `<strong>Under the nodes' stars:</strong>${rahuStars.length ? ul(rahuStars) : ' none.'}`,
     'Mercury rules the three water-to-fire knot stars (Ashlesha, Jyeshtha, Revati).'
   ]);
   const sl = layerLine(['node_true', 'asc', 'saturn', 'jupiter'], () => L.chart ? (L.aspects || []).filter(a => ['node_true', 'snode_true'].includes(a.aid) || ['node_true', 'snode_true'].includes(a.b)).slice(0, 5).map(a => `${nm(a.aid)} ${a.type.toLowerCase()} natal ${nm(a.b)} (${orbFmt(a.orb)})`) : []);
@@ -5214,7 +5220,7 @@ const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const RDX = () => C.READINGS || {};
 const MN = () => RDX().MEAN || {};
 const PL = id => ((MN().planet || {})[id] || [nm(id), nm(id)]);
-function dignity(id, sign) { if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return 'exalted'; if ((EXALT[id] + 6) % 12 === sign) return 'debilitated'; if (RULER[sign] === id) return 'in its own sign'; return ''; }
+function dignity(id, sign) { if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return RULER[sign] === id ? 'exalted, and its own sign' : 'exalted'; if ((EXALT[id] + 6) % 12 === sign) return 'debilitated'; if (RULER[sign] === id) return 'in its own sign'; return ''; }
 function lordOf(id, lag) { if (!GRAHA.includes(id)) return []; const out = []; for (let s = 0; s < 12; s++) if (RULER[s] === id) out.push(((s - lag + 12) % 12) + 1); return out.sort((a, b) => a - b); }
 function houseMean(layerName, h) { const M = MN(), n = LAYERS[layerName] && LAYERS[layerName].n; const v = n && M.vhouse && M.vhouse[String(n)]; return (v ? v[h - 1] : (M.house || [])[h - 1]) || ''; }
 function elementsFor(L) {
@@ -5343,7 +5349,7 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ?noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
   h += span(timingExtras(L));
   h += span(galReadingBox(L));
@@ -5649,8 +5655,8 @@ const GUESS = (k, t, srcs) =>frameText(`<details class="note jyguess" data-metho
 const GUESS_S = (k, t) => GUESS(k, t, METHOD_SRC[k]);
 if (typeof document !== 'undefined') document.addEventListener('toggle', ev => { const k = ev.target.dataset && ev.target.dataset.method; if (k) METHOD_OPEN[ev.target.open ? 'add' : 'delete'](k); }, true);
 let PRINT_OPENED = [];
-if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')]; PRINT_OPENED.forEach(d => { d.open = true; }); });
-if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(d => { d.open = false; }); PRINT_OPENED = []; });
+if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { PRINT_OPENED = [...document.querySelectorAll('details.jyguess:not([open])')].map(d => { d.open = true; return d.dataset.method; }).filter(k => !METHOD_OPEN.has(k)); });
+if (typeof window !== 'undefined') window.addEventListener('afterprint', () => { PRINT_OPENED.forEach(k => { METHOD_OPEN.delete(k); document.querySelectorAll(`details.jyguess[data-method="${k}"]`).forEach(d => { d.open = false; }); }); PRINT_OPENED = []; });
 function needTimeBox(what, why) { return box(what, `<p class="note" role="note">This needs the birth time (${why}). Press Edit and add it to see it.</p>`); }
 function jyNeedTime(what) { return needTimeBox(what, 'it is built on the rising sign'); }
 function dashaNeedTime(what) { return needTimeBox(what, 'the periods are counted from the Moon’s exact place, and from a guessed time their dates can be years out'); }
@@ -6051,7 +6057,7 @@ function tridentPane() {
   const mk = (start, withTr) => { const t = withTr ? trAt(start) : {}; return (k, nk) => ({ cls: (start + k - 1) % 28 === j28 ? 'janma' : '', txt: (t[k] || []).join(' ') }); };
   const kN = kOf(sunNat, j28), kT = kOf(sunNow, j28), kM = kOf(moonNow, j28);
   const res = k => { const [t, c] = KALANALA_RES(k); return `${tag(t, c)} on ${PRONG_SHAKTI(k) || 'the ' + TRI_PART(k)}`; };
-  let h = `<p class="lead">${tridentName()}: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft. Where your birth star falls tells how the Sun's month treats you. The three prongs are read as ${S.shakta ? 'the Devi' : 'Shiva'}'s three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
+  let h = `<p class="lead">${tridentName()}: the Sun's star stands at the centre point and the other 27 stars, Abhijit among them, run clockwise around the prongs, the cross-bar and the shaft.</p><p class="lead">Where your birth star falls tells how the Sun's month treats you. The three prongs are read as ${S.shakta ? 'the Devi' : 'Shiva'}'s three powers: Ichchha (will), Jnana (knowing) and Kriya (action).</p>`;
   h += `<div><div><h4>Kalanala now · Sun in ${esc(NAK28[sunNow])}</h4>${tridentSVG(sunNow, 'Kalanala trident from the transiting Sun', mk(sunNow, true))}<p>Your birth star (${esc(NAK28[j28])}) is <strong>${ORD(kT)}</strong> from the Sun: ${res(kT)}.</p></div>`;
   const sunB = V5.shoolaBase === 'moon' ? j28 : nak28(NAT.sun.sid), pts = JY_PL.concat(tu() ? [] : ['asc']), under = {};
   const SH = { sun: 'Su', moon: 'Mo', mars: 'Ma', mercury: 'Me', jupiter: 'Ju', venus: 'Ve', saturn: 'Sa', node_true: 'Ra', snode_true: 'Ke', asc: 'As' };
@@ -6289,7 +6295,7 @@ function flagScan() {
     const sens = sensitiveNaks(), out = [], from = d0.getTime() - 365 * 864e5, to = d0.getTime() + 12 * E.YEAR * 864e5;
     const scan = (id, step, nameOf) => {
       const nk = t => E.nak(jySid(id, new Date(t))).i;
-      let t = from, prev = nk(t);
+      let t = Math.floor(from / step) * step, prev = nk(t);
       while (t < to) {
         const t2 = t + step, n2 = nk(t2);
         if (n2 !== prev) {
@@ -7616,7 +7622,8 @@ function exportSVGText(withFonts) {
   const vb = (clone.getAttribute('viewBox') || '0 0 720 720').split(/[\s,]+/).map(Number);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb[2]); clone.setAttribute('height', vb[3]);
   const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = layerBundles(PB, S.layer);
-  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', tu() && LAYERS[S.layer].n ? 'Bodies whose sign here depends on the hour are left off' : '', others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
+  const off = (layer().leftOff || []).map(nm); // the bodies this divisional chart leaves off, wrapped to the picture's width
+  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', ...(off.length ? ['Bodies left off, their sign here depending on the hour:', ...andList(off).match(/\S.{0,69}(?=\s|$)/g)] : []), others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
     t.textContent = line;
     for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);
@@ -8327,7 +8334,7 @@ function harshaBala(C, lag, day) {
 const dwadashaBala = (C, g) => [...Array(12)].map((_, i) => E.varga(C[g].sid, i + 1).sign).filter(s => RULER[s] === g || EXALT[g] === s || (SB_NAT[g][RULER[s]] || 0) > 0).length;
 function tajikaStrengthHTML(V) {
   const H = harshaBala(V.C, V.vl, V.day), y = b => b ? '5' : '·';
-  return `<h4>Harsha bala and Dwadasha-vargiya bala</h4>` + table(['Graha', 'Its joy house', 'Own or exalted', 'Its half of the houses', V.day ? 'Day year' : 'Night year', 'Harsha, of 20', 'Good vargas, of 12'], SB_G.map(g => { const x = H[g], n = dwadashaBala(V.C, g); return tr([grahaCell(g), ...x.map(y), `<strong>${x.filter(Boolean).length * 5}</strong>`, `${n} ${n >= 7 ? tag('strong', 'm') : n <= 5 ? tag('weak', 'vs') : ''}`]); })) + '<p class="tiny">Harsha gives 5 points for each of four joys: a set house (Sun 9, Moon 3, Mars 6, Mercury 1, Jupiter 11, Venus 5, Saturn 12); own or exaltation sign; the houses of its kind (Sun, Mars and Jupiter in 4 to 6 and 10 to 12, the others in 1 to 3 and 7 to 9); and a day year for those three, a night year for the others. Dwadasha-vargiya counts the vargas D1 to D12 where a graha stands in its own, its exaltation or a natural friend\'s sign.</p>';
+  return `<h4>Harsha bala and Dwadasha-vargiya bala</h4>` + table(['Graha', 'Its joy house', 'Own or exalted', 'Its half of the houses', V.day ? 'Day year' : 'Night year', 'Harsha, of 20', 'Good vargas, of 12'], SB_G.map(g => { const x = H[g], n = dwadashaBala(V.C, g); return tr([grahaCell(g), ...x.map(y), `<strong>${x.filter(Boolean).length * 5}</strong>`, `${n} ${n >= 7 ? tag('strong', 'm') : n <= 5 ? tag('weak', 'vs') : ''}`]); })) + '<p class="tiny">Harsha gives 5 points for each of four joys: a set house (Sun 9, Moon 3, Mars 6, Mercury 1, Jupiter 11, Venus 5, Saturn 12); own or exaltation sign; the houses of its kind (Sun, Mars and Jupiter in 4 to 6 and 10 to 12, the others in 1 to 3 and 7 to 9); and a day year for those three, a night year for the others.</p><p class="tiny">Dwadasha-vargiya counts the vargas D1 to D12 where a graha stands in its own, its exaltation or a natural friend\'s sign.</p>';
 }
 function strengthCards(O) {
   const L = SB_G.slice().sort((a, b) => O[b].ratio - O[a].ratio), mx = Math.max(1.6, ...L.map(g => O[g].ratio)), parts = [['Place', 'sthana'], ['Direction', 'dig'], ['Time', 'kala'], ['Motion', 'cheshta'], ['Nature', 'naisargika'], ['Aspect', 'drik']];
@@ -8886,7 +8893,7 @@ function dashasPane() {
     const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
     h += `<h4 id="dxhead" tabindex="-1">${esc(dxInfo(sel)[0])}</h4>`;
     if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
-    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${esc(dxInfo(sel)[2])}</p>`;
+    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${sel === 'moola' ? esc(dxInfo(sel)[2]).replace(' Years come from', '</p><p class="lead">Years come from') : esc(dxInfo(sel)[2])}</p>`;
     if (DX_NOTE[sel]) h += `<p class="small"><b>About the source.</b> ${esc(DX_NOTE[sel])}</p>`;
     if (sel === 'chaturvidha') h += v5Chips('dxUttara', DX_UTTARA, 'Begin from');
     if (sel === 'rashiyanka') { const l = RULER[v5Lag()], ok = DX.DIG[l][v5Sgn(l)] >= 3; h += `<p>${esc(nm(l))}, lord of the lagna, is in ${SIGNS[v5Sgn(l)]}: ${ok ? tag('strong', 'm') + ' the condition is met.' : tag('not strong', '') + ' the condition is not met, so read it for study only.'}</p>`; }
@@ -9161,8 +9168,8 @@ const PLAIN = {
   mahabote: 'Reads the weekday and year of birth the Burmese way.',
   ninestar: 'Gives the three stars of a birth in the Japanese count, and where the first one sits this year.',
   scrolls: 'Reads two texts from the Dead Sea caves: the parts of light, and the Moon\'s sign by the day.',
-  solomon: 'Names the demon of the ten degrees in which each planet stands, from the Testament of Solomon.',
-  goetia: 'Names the spirits of the Goetia that hold the ten degrees in which each planet stands.',
+  solomon: 'Names the demon of the decan in which each planet stands, from the Testament of Solomon.',
+  goetia: 'Names the spirits of the Goetia that hold the decan in which each planet stands.',
   ziqpu: 'Shows which star of the Babylonian list was nearest its highest point at birth.',
   mandaean: 'Finds the birth sign as the Mandaeans count it, by month and hour.',
   ziwei: 'Places the Purple Star and its court in twelve palaces of life, by the lunar birthday.',
@@ -9514,7 +9521,7 @@ function wxNowOrb() {
 const wxtWhat = x => x.txt ? `<strong>${wxName(x.mv)}</strong> ${esc(x.txt)}` : `<strong>${x.kind === 'transit' ? '' : WXT_KIND[x.kind][0].toUpperCase() + WXT_KIND[x.kind].slice(1) + ' '}${wxName(x.mv)}</strong> ${x.g} <span class="tiny">${x.n}</span> natal <strong>${wxName(x.id)}</strong>`;
 wxAdd('wxdates', 'Transit dates', () => {
   const tz = tzOf(), R = wxDates(), M = d => { const [t, timeZone] = inZone(new Date(d), tz); return t.toLocaleDateString('en-US', { timeZone, month: 'long', year: 'numeric' }); }, MAX = 500;
-  let h = `<p class="lead">When each planet comes to an exact angle with a place in this birth chart, from the date in the controls onward. Change the date to look at another stretch of time.</p>` + v5Chips('wxSpan', [['1', '1 month'], ['3', '3 months'], ['12', '1 year'], ['36', '3 years'], ['120', '10 years']], 'Look ahead') + v5Chips('wxHow', [['all', 'All three'], ['transit', 'Transits'], ['prog', 'Progressions'], ['arc', 'Solar arcs']], 'Method') + v5Chips('wxWho', [['slow', 'Jupiter to Pluto'], ['all', 'All planets']], 'Transiting planets') + v5Chips('wxAsp', [['major', 'All major aspects'], ['hard', 'Conjunction, square, opposition']], 'Aspects') + v5Chips('wxSky', [[true, 'Shown'], [false, 'Hidden']], 'Sign changes and stations') + wxZod();
+  let h = `<p class="lead">When each planet comes to an exact angle with a place in this birth chart, from the date in the controls onward. Change the date to look at another stretch of time. A press on a row\'s button moves the date, but the list keeps its start.</p>` + v5Chips('wxSpan', [['1', '1 month'], ['3', '3 months'], ['12', '1 year'], ['36', '3 years'], ['120', '10 years']], 'Look ahead') + v5Chips('wxHow', [['all', 'All three'], ['transit', 'Transits'], ['prog', 'Progressions'], ['arc', 'Solar arcs']], 'Method') + v5Chips('wxWho', [['slow', 'Jupiter to Pluto'], ['all', 'All planets']], 'Transiting planets') + v5Chips('wxAsp', [['major', 'All major aspects'], ['hard', 'Conjunction, square, opposition']], 'Aspects') + v5Chips('wxSky', [[true, 'Shown'], [false, 'Hidden']], 'Sign changes and stations') + wxZod();
   const now = wxNowOrb().filter(x => V5.wxHow === 'all' || x.kind === V5.wxHow).slice(0, 24);
   if (tu()) h += '<p class="note" role="note">Contacts with the natal Moon, and the Moon by solar arc, are left out, and so is the progressed Moon within one degree: without a birth time the Moon may be about 6° from its noon place.</p>';
   h += `<h4>Within one degree on ${fdate(S.date, tz)}</h4>` + (now.length ? table(['Contact', 'Off by'], now.map(x => tr([wxtWhat(x), dm(x.o)]))) : '<p class="muted small">No slow contact is within one degree on this date.</p>');
@@ -9575,7 +9582,7 @@ function almanacBox() {
 function almIcs(R, now = new Date()) {
   const z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''), fold = l => l.replace(/.{72}(?=.)/g, '$&\r\n '), safe = s => s.replace(/[\\;,]/g, '\\$&').replace(/°/g, ' deg ').replace(/[′']/g, "'");
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mazalot//Almanac//EN', 'CALSCALE:GREGORIAN', ...R.L.flatMap(x => ['BEGIN:VEVENT', // no exact time and no degree: both can differ a little between a month and a year
-    `UID:${new Date(x.t).toISOString().slice(0, 10)}-${x.kind}-${x.txt.replace(/( at)?,? \d+°.*/, '').replace(/\W+/g, '')}@mazalot`, `DTSTAMP:${z(+now)}`, `DTSTART:${z(x.t)}`, 'DURATION:PT0S', `SUMMARY:${safe(x.txt)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
+    `UID:${new Date(x.t).toISOString().slice(0, 10)}-${x.kind}-${x.txt.replace(/( at)?,? \d+°.*/, '').replace(/\W+/g, '')}@mazalot`, `DTSTAMP:${z(+now)}`, `DTSTART:${z(x.t)}`, 'DURATION:PT0S', `SUMMARY:${safe(x.txt)}`, ...(x.end ? [`DESCRIPTION:Ends ${new Date(x.end).toISOString().slice(0, 16).replace('T', ' ')} UT`] : []), 'TRANSP:TRANSPARENT', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-almt],[data-almics]'); if (!t) return;
@@ -9821,7 +9828,7 @@ wxAdd('wxdeg', 'Degree by degree', () => {
   const most = Math.max(...Object.values(own).map(x => x.length)), top = Object.entries(own).filter(x => x[1].length === most);
   let h = `<p class="lead">Three old and new ways to read the exact degree and not only the sign: its twelfth-part, the planet that owns it, and its number in the Sabian series.</p>`;
   if (tu()) h += `<p role="note"><strong>Without a birth time</strong> the owner and Sabian number of Mercury, Venus and the Sun are wrong in about one chart in four, and of Mars in about one in eight. The Moon is left out.</p>`;
-  h += table(['Point', 'Twelfth-part', 'Owner of the degree', 'Sabian number'], ids.map(id => { const l = NAT[id].trop, z = XC.twelfth(l), n = near(z); return tr([`<strong>${wxName(id)}</strong><br><span class="mono tiny">${posShort(l)}</span>`, `<span class="mono">${posShort(z)}</span>${tu() ? '' : ` <span class="tiny">${ord(E.houseOf(z, NAT_CUSPS))} house</span>`}${n.length ? `<br><span class="tiny">on ${n.map(wxName).join(', ')}</span>` : ''}`, wxName(XC.monoLord(l)), `${SIGNS[Math.floor(l / 30)]} ${Math.floor(l % 30) + 1}`]); }));
+  h += table(['Point', 'Twelfth-part', 'Owner of the degree', 'Sabian number'], ids.map(id => { const l = NAT[id].trop, z = XC.twelfth(l), n = near(z); return tr([`<strong>${wxName(id)}</strong><br><span class="mono tiny">${posShort(l)}</span>`, `<span class="mono">${posShort(z)}</span>${tu() ? '' : ` <span class="tiny">${ord(E.houseOf(z, NAT_CUSPS))} house</span>`}${n.length ? `<br><span class="tiny">within 3° of ${n.map(wxName).join(', ')}</span>` : ''}`, wxName(XC.monoLord(l)), `${SIGNS[Math.floor(l / 30)]} ${Math.floor(l % 30) + 1}`]); }));
   h += `<p>${top.length > 1 ? `${andList(top.map(([g]) => wxName(g)))} own the most degrees here, ${most} each.` : `${wxName(top[0][0])} owns the most degrees here, ${most} of them.`} ${top.map(([g, L]) => `${wxName(g)} has those of ${andList(L.map(wxName))}.`).join(' ')}</p>`;
   h += GUESS_S('wxdeg', `The twelfth-part multiplies the degrees inside a sign by twelve and counts on from the start of that sign. The owners (monomoiria) are shared out as in Vettius Valens: the first degree of a sign goes to the sign's lord, and the others follow in the order Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon. ¶How exact¶${tu() ? 'Without a birth time the Moon can be off by nearly 8° either way, so she is left out, and so are the angles. An owner and a number belong to one degree only, so for Mercury, Venus and the Sun they are wrong in about one chart in four, and for Mars in about one in eight. The twelfth-part of Mercury can be off by 13°, and the others by less.' : 'Twelve times the place is also twelve times the error. A minute of birth time moves the twelfth-part of the Ascendant or the Midheaven by about 3°, and an hour moves the Moon\'s by about 7°.'} ¶Sabian symbols¶The number is always rounded up, so 0°01′ is the first degree. The symbols themselves, given by Elsie Wheeler to Marc Edmund Jones in 1925, are not printed here: look the number up in his book or in Dane Rudhyar\'s.`);
   return box('Degree by degree', h);
@@ -9832,7 +9839,7 @@ wxAdd('wxhelio', 'From the Sun', () => {
   h += table(['Planet', 'Seen from the Sun', 'Seen from the Earth'], B.map(b => tr([`<strong>${b}</strong>`, `<span class="mono">${posShort(P[b])}</span>`, b === 'Earth' ? '<span class="muted">none</span>' : `<span class="mono">${posShort(NAT[b.toLowerCase()].trop)}</span>`])));
   h += `<h4>Aspects within 3°</h4>` + (A.length ? table(['Aspect', 'Off by'], A.map(x => tr([`<strong>${x.a}</strong> ${x.g} <span class="tiny">${x.n}</span> <strong>${x.b}</strong>`, dm(x.o)]))) : '<p class="muted">None.</p>');
   h += GUESS_S('wxhelio', `Heliocentric longitudes, tropical, without light-time.${tu() ? ' Without a birth time Mercury can be off by a little over 3°, and the others by less than 1°.' : ''}`);
-  return box('The chart seen from the Sun', h);
+  return box('From the Sun', h);
 });
 const MP_DIR = 'north,north-northeast,northeast,east-northeast,east,east-southeast,southeast,south-southeast,south,south-southwest,southwest,west-southwest,west,west-northwest,northwest,north-northwest'.split(',');
 wxAdd('wxlocal', 'Local space', () => {
@@ -9840,8 +9847,8 @@ wxAdd('wxlocal', 'Local space', () => {
   if (S.redact) return box('Local space', v5Need('Local space is hidden in public mode, because the directions would tell the birthplace.'));
   const R = MC_SKY.map(id => { const l = NAT[id].trop, k = ID_NAME[id], q = E.eclToHor(l, id === 'lilith_mean' ? 0 : E.bodyEcl(k, BIRTH.date).lat, BIRTH.date, BIRTH.lat, BIRTH.lng); return { id, az: q.az, alt: q.alt }; }).sort((a, b) => a.az - b.az);
   let h = `<p class="lead">Where to look for each planet from the birthplace at the moment of birth: which way to face, and whether it stood in the sky or under the ground. Followed over the map, each direction is a line of that planet.</p>`;
-  h += table(['Point', 'Face', 'Compass', 'Height'], R.map(x => tr([`<strong>${wxName(x.id)}</strong>`, MP_DIR[Math.round(x.az / 22.5) % 16], `<span class="mono">${x.az.toFixed(1)}°</span>`, Math.abs(x.alt) < 0.5 ? 'on the horizon' : `${Math.abs(x.alt).toFixed(0)}° ${x.alt > 0 ? 'above the horizon' : 'below it'}`])));
-  h += GUESS_S('wxlocal', 'Directions are counted from true north through east, not from a compass needle. Height is without refraction and as from the middle of the Earth: from the ground the Moon stands up to 1° lower. A minute of birth time turns a direction by about a quarter of a degree, and by more for a planet high overhead. The use of these lines in the home and in travel is Michael Erlewine\'s, from the 1970s. The Black Moon is taken on the ecliptic.');
+  h += table(['Point', 'Face', 'Compass', 'Height'], R.map(x => tr([`<strong>${wxName(x.id)}</strong>`, MP_DIR[Math.round(x.az / 22.5) % 16], `<span class="mono">${x.az.toFixed(1)}°</span>`, Math.abs(x.alt) < 0.5 ? 'on the horizon' : `${Math.abs(x.alt).toFixed(0)}° ${x.alt > 0 ? 'above the horizon' : 'below the horizon'}`])));
+  h += GUESS_S('wxlocal', 'Directions are counted from true north through east, not from a compass needle. Height is without refraction and as from the middle of the Earth: from the ground the Moon stands up to 1° lower. At middle latitudes, a minute of birth time turns a low planet\'s direction by up to about ¼°, and a high one\'s by more. The use of these lines in the home and in travel is Michael Erlewine\'s, from the 1970s. The Black Moon is taken on the ecliptic.');
   return box('Local space', h);
 });
 const mpIds = () => mcPts().filter(id => id !== 'sun');
@@ -9854,17 +9861,18 @@ wxAdd('wxport', 'Portrait of a point', () => {
   if (!d) return box('Portrait of a point', h + v5Need('The moment of this portrait could not be found.'));
   const c = E.houseCusps(E.time(d), BIRTH.lat, BIRTH.lng, 'porphyry'), ang = tu() || S.redact ? [] : [['asc', c[0]], ['mc', c[9]]];
   if (tu()) h += `<p role="note"><strong>Without a birth time</strong> this moment is only approximate. For a point close to the Sun it can be a whole year out. Contacts with the natal Moon are left out, and so are the place and contacts of the Moon of this sky.</p>`;
-  h += `<p>The Sun reaches the place of <strong>${wxName(id)}</strong> on <strong>${S.redact || tu() ? fdate(d, tz) : fdt(d, tz)}</strong>.</p>` + table(['Point', 'Place', 'Within 1° of the birth chart'], ang.concat(MC_SKY.map(b => [b, mcLon(b, +d)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, moonOut(b) ? WX_MOVER_OUT : `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, aimed)])));
+  h += `<p>The Sun reaches the place of <strong>${wxName(id)}</strong> on <strong>${S.redact || tu() ? fdate(d, tz) : fdt(d, tz)}</strong>.</p>` + table(['Point', 'Place', 'Within 1° of the birth chart'], ang.concat(MC_SKY.map(b => [b, mcLon(b, +d)])).map(([b, l]) => tr([`<strong>${wxName(b)}</strong>`, moonOut(b) ? WX_MOVER_OUT : `<span class="mono">${posShort(l)}</span>`, mcMoving(b, l, b === 'sun' ? aimed.filter(k => k !== id) : aimed)]))); // the Sun is on the point itself by construction
   h += GUESS_S('wxport', `Known as persona charts, a method of Peter Orban and Ingrid Zinnel from the early 1990s, with no old source. They are cast for the planets, and by some for the angles; offering the Black Moon and the node is this page's own step. The chart is cast for the birthplace.${S.redact ? ' In public mode its hour and angles are not shown.' : ''} ¶How exact¶${tu() ? 'Without a birth time Mercury\'s moment can be off by a little over a day, and the others\' by less than a day. The Moon\'s could be a week out, so her portrait is not cast. A point close to the Sun is the exception: the Sun may have passed it just before the birth or just after, and then its portrait moves by a whole year. The angles are left out.' : 'A minute of birth time moves the Moon\'s moment by about a quarter of an hour, and so the angles of her portrait by about 4°. For the Ascendant and the Midheaven it is about six hours, so the angles of those two portraits say nothing unless the birth time is exact to the second. The slower planets hardly move.'}`);
   return box('Portrait of a point', h);
 });
 wxAdd('wxtrip', 'Lords of the light', () => {
-  if (tu()) return proNeedTime('The lords of the light');
+  if (tu()) return proNeedTime('Lords of the light');
   const day = wxDay(), lt = day ? 'sun' : 'moon', s = Math.floor(NAT[lt].trop / 30), L = XC.tripLords(s, day);
   let h = `<p class="lead">Dorotheus judged the fortunes of a whole life from three planets: the lords of the element in which the light of the day or the night stands. The first has the earlier part of life and the second the later part. The third works with both, all the way through.</p><p>Born by ${day ? 'day' : 'night'}, with the ${day ? 'Sun' : 'Moon'} in ${SIGNS[s]}.</p>`;
   h += table(['Part of life', 'Lord', 'Place', 'House, by whole signs'], L.map((g, i) => tr([['The earlier part', 'The later part', 'All through'][i], `<strong>${wxName(g)}</strong>`, `<span class="mono">${posShort(NAT[g].trop)}</span>`, ord(NAT[g].wsH)])));
+  h += '<p class="small">Traditionally the angular houses, the 1st, 4th, 7th and 10th, are the strong ones.</p>';
   h += GUESS_S('wxtrip', 'The triplicity lords of Dorotheus: fire has the Sun, Jupiter and Saturn, earth Venus, the Moon and Mars, air Saturn, Mercury and Jupiter, water Venus, Mars and the Moon. By night the first two change places. ¶Two parts or three¶Medieval astrologers cut life into three and gave the last third to the third lord. The two parts here are the older reading. ¶No dates¶Vettius Valens passes from the first lord to the second after the least years of the first, or after the rising time of its sign. The two seldom agree, so no date is given here.');
-  return box('The lords of the light', h);
+  return box('Lords of the light', h);
 });
 wxAdd('wxdoors', 'After death: the Greek places', () => {
   if (tu()) return proNeedTime('After death: the Greek places');
@@ -9956,7 +9964,7 @@ function wxElect(h0, t0, pl) {
 }
 wxAdd('wxelect', 'Choosing a moment', () => {
   const pl = place(), tz = tzOf(), h0 = Math.min(12, Math.max(1, +V5.wxQ || 7)), t0 = Math.ceil(listDate().getTime() / 18e5) * 18e5, R = jyMemo('wxelect', [t0, pl.lat, pl.lng, h0].join('|'), () => wxElect(h0, t0, pl)), why = x => x.why.map(([n, w]) => `<span class="mono tiny">${n > 0 ? '+' : '−'}${Math.abs(n)}</span> ${esc(w)}`).join('<br>');
-  let h = `<p class="lead">The question turned round: when is a good moment to begin? Every half hour of the two weeks after the chosen date is weighed by the old rules of election.</p>` + wxCtl() + `${wxTopicSel('wxtopic')}`;
+  let h = `<p class="lead">The question turned round: when is a good moment to begin? Every half hour of the two weeks after the chosen date is weighed by the old rules of election. A press on a row\'s button moves the date, but the list keeps its start.</p>` + wxCtl() + `${wxTopicSel('wxtopic')}`;
   h += `<h4>The eight best moments, at least three hours apart</h4>` + table(['When', 'Why'], R.pick.map(x => tr([`<strong>${fdt(new Date(x.t), tz)}</strong><br><span class="tiny">${posShort(x.asc)} rises<br>${x.s > 0 ? '+' : ''}${x.s} in all</span><br>${dayBtn(x.t, tz)}`, why(x)]))) + `<p class="small">For comparison, the first half hour of the stretch has ${R.now.s > 0 ? '+' : ''}${R.now.s}${R.now.why.length ? ': ' + R.now.why.map(x => esc(x[1])).join('; ') : ''}.</p>`;
   h += GUESS_S('wxelect', 'What counts comes from Dorotheus and the later election books: a Moon who is not void, burned or hidden and who goes to a benefic; lords of the Ascendant and of the matter direct, clear of the Sun, dignified and angular; Venus or Jupiter on an angle, and Mars and Saturn off them. ¶Points and limits¶The points for each are this tool\'s own. Houses are whole signs, angles count within 6°, and the birth chart is not consulted: a moment that is good in the sky can still sit badly with a person\'s own chart, so set it beside the Transits layer.');
   return box('Choosing a moment', h);
@@ -10584,7 +10592,7 @@ const ptRow = id => glyphHTML(id) + ' ' + esc(nm(id));
 const CUT = {};
 const cutHit = (k, text, mine) => { const c = CUT[k] || {}, q = (c.q || '').trim().toLowerCase(); return q ? text.toLowerCase().includes(q) : !!(c.all || mine); };
 const cutRow = (k, cells, mine, attrs = '') => inPlaces() ? tr(cells, `${attrs} data-cut="${k}"${mine ? ' data-mine' : ''}${cutHit(k, cutText(cells), mine) ? '' : ' hidden'}`) : tr(cells, attrs);
-const cutText = cells => cells.join('').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e]));
+const cutText = cells => cells.join('').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39|#x[0-9a-fA-F]+);/g, (m, e) => (e[1] === 'x' ? String.fromCodePoint(parseInt(e.slice(2), 16)) : { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e]));
 const cutEmpty = q => (q || '').trim() ? 'No row has that in it.' : 'No row here holds a point of this chart. Press Show all to see every row.';
 const cutTools = (k, what, rows) => inPlaces() ? `<div class="controls"><label class="small" for="cut-${k}">Filter ${what}</label><input type="search" id="cut-${k}" data-cutq="${k}" value="${esc((CUT[k] || {}).q || '')}" autocomplete="off"><button type="button" class="chip" data-cutall="${k}" aria-pressed="${!!(CUT[k] || {}).all}">Show all</button></div><p class="small muted">It opens on the rows of this chart.</p><p class="muted" id="cutnone-${k}" role="status"${rows.every(r => /^<tr [^>]* hidden>/.test(r)) ? '' : ' hidden'}>${cutEmpty((CUT[k] || {}).q)}</p>` : '';
 const cutApply = k => { const rows = [...document.querySelectorAll(`[data-cut="${k}"]`)]; rows.forEach(r => { r.hidden = !cutHit(k, r.textContent, r.hasAttribute('data-mine')); }); const none = document.getElementById(`cutnone-${k}`); if (none) { none.textContent = cutEmpty((CUT[k] || {}).q); none.hidden = rows.some(r => !r.hidden); } };
@@ -10721,7 +10729,7 @@ function babylonPane() {
   let h = `<p class="small">About thirty horoscope tablets are known, from Babylon, Uruk and Nippur. They give the date, then the Moon, the Sun and the five planets by sign, in a fixed order. This is the same list for this chart, in that manner.</p>`;
   h += `<blockquote style="margin:10px 0;padding:10px 14px;border-left:3px solid var(--gold);font-family:var(--serif, serif);font-size:15px;line-height:1.55">${day && !tu() ? `Day ${day} of the Moon, ${isDay ? 'in the day' : 'in the night'}, the child was born.` : 'The child was born.'} That day, Sîn was in ${BAB_SIGN[L.s][1]}, Šamaš in ${BAB_SIGN[P[1].s][1]}, ${P.slice(2).map(p => `${p.n} in ${BAB_SIGN[p.s][1]}`).join(', ')}.${hit.length ? ` ${hit.map(p => p.n).join(' and ')} ${hit.length > 1 ? 'were in their secret places' : 'was in the secret place'}.` : ''}</blockquote>`;
   h += table(['Planet', 'God', 'Sign', 'Degree', 'Twelfth of the sign', 'Secret place'], P.map(p => tr([`<strong>${esc(p.n)}</strong><br><span class="tiny">${esc(nm(p.id))}</span>`, p.g, `${esc(BAB_SIGN[p.s][0])}<br><span class="tiny">${esc(BAB_SIGN[p.s][1])}</span>`, `${p.d.toFixed(1)}°`, esc(BAB_SIGN[p.m][1]), `${esc(BAB_SIGN[p.sp][1])} ${p.s === p.sp ? tag('here', 'm') : p.m === p.sp ? tag('by its twelfth', 's') : ''}`], p.s === p.sp ? 'class="cur"' : '')));
-  h += `<p class="small"><b>The secret place</b> (<i>bīt niṣirti</i>) is where a planet was at its most telling. Greek astrology kept nearly the same signs as the exaltations. <b>The twelfth</b> comes from the micro-zodiac: each sign cut into twelve parts of 2½°, which run through the whole zodiac again, starting from the sign itself.${mic.length ? ` In this chart ${mic.map(p => esc(nm2(p))).join(' and ')} ${mic.length > 1 ? 'reach their secret places' : 'reaches the secret place'} by the twelfth.` : ''}</p>`;
+  h += `<p class="small"><b>The secret place</b> (<i>bīt niṣirti</i>) is where a planet was at its most telling. Greek astrology kept nearly the same signs as the exaltations.</p><p class="small"><b>The twelfth</b> comes from the micro-zodiac: each sign cut into twelve parts of 2½°, which run through the whole zodiac again, starting from the sign itself.${mic.length ? ` In this chart ${mic.map(p => esc(nm2(p))).join(' and ')} ${mic.length > 1 ? 'reach their secret places' : 'reaches the secret place'} by the twelfth.` : ''}</p>`;
   if (tu()) h += v5Need('The birth time is not known, so the places are those of noon. The Moon moves 12° to 15° in a day: her degree, her twelfth and what follows from them can be off, and near a sign\'s edge her sign too. For the other planets the twelfth can shift by one.');
   h += GUESS_S('babylon', `The Babylonian zodiac was fixed to the stars. Its start is placed by Peter Huber's fit to the ancient positions, ${babAy(BIRTH.date).toFixed(2)}° behind the tropical one at this birth, and it does not follow the ayanamsa chosen for the rest of the page. ¶Day of the Moon¶The day of the Moon is counted from the first sunset with the Moon at least 11° from the Sun, a rough rule for a crescent that can be seen; a real watcher could be a day off. ¶Tablets¶For the secret places, tablets differ on some planets. The sentence imitates the tablets and is not a translation of one.`);
   return box('A birth note in the manner of Babylon', h);
@@ -10875,7 +10883,7 @@ mjSet('bhrigu', 'Bhrigu Bindu', () => {
   let h = `<p class="lead">The point halfway between Rahu (the north node) and the Moon, counted forward from Rahu. It is taken for the place where fate and the mind meet, and is read mostly by what passes over it. In the dates below a planet opposite it counts too, since some teachers use that point instead.</p>`;
   if (tu()) h += `<p role="note"><strong>Without a birth time</strong> the Moon can be off by nearly 8°, and this point by half of that. Saturn's dates can then be off by some months, and those of Uranus, Neptune and Pluto by a year or more. The Moon is left out of the list at birth.</p>`;
   h += `<div class="kv"><div><b>Bhrigu Bindu</b><span>${sidLabel(x)}</span></div>${tu() ? '' : `<div><b>House</b><span>${ord(mjHouse(x))}</span></div>`}<div><b>Within 6° at birth</b><span>${near.map(id => `${wxName(id)} ${dm(E.sep(NAT[id].sid, x))}`).join(', ') || 'nothing'}</span></div></div>`;
-  h += `<h4>What passes over it in ten years</h4>` + (J.length ? table(['When', 'Planet', 'On it or opposite'], J.map(q => tr([`${softDate(new Date(q.t), tz)}<br>${dayBtn(q.t, tz, '', softDate)}`, `<strong>${wxName(q.id)}</strong>`, q.w]))) : '<p class="muted">Nothing slow passes it.</p>');
+  h += `<h4>What passes over it in ten years</h4>` + (J.length ? table(['When', 'Planet', 'On it or opposite'], J.map(q => { const when = tu() && ['uranus', 'neptune', 'pluto'].includes(q.id) ? (d, z) => 'about ' + fdate(d, z).slice(-4) : softDate; /* a year or more out: the year only */ return tr([`${when(new Date(q.t), tz)}<br>${dayBtn(q.t, tz, '', when)}`, `<strong>${wxName(q.id)}</strong>`, q.w]); })) : '<p class="muted">Nothing slow passes it.</p>');
   h += GUESS_S('bhrigu', `The other midpoint, ${sidLabel(y)}, lies exactly opposite, and some teachers use that one: a planet that is opposite here is on it for them. ¶Which node¶This is worked with the ${nodeWord()} node, as chosen for the whole page. With the other one the point moves by up to a degree.`);
   return box('Bhrigu Bindu', h);
 });
@@ -11128,7 +11136,7 @@ mjSet('pakshi', 'The five birds', () => {
 JY_GROUPS[0][1].push('avastha', 'curses'); JY_GROUPS[4][1].push('junction', 'karma', 'pakshi');
 const mwDecan = l => { const s = Math.floor(l / 30); return `${SIGNS[s]} ${Math.floor(l % 30 / 10) * 10}° to ${Math.floor(l % 30 / 10) * 10 + 10}°`; };
 const mwMoved = (ids, part) => tu() ? ids.filter(id => (MC_SKY.includes(id) || id === 'node_true') && new Set([-2, -1, 0, 1, 2].map(q => { const t = +BIRTH.date + q * 216e5; return part(id === 'node_true' ? E.nodeLon(E.time(new Date(t))) : mcLon(id, t)); })).size > 1) : [];
-const mwNoon = M => M.length ? `<p role="note"><strong>Without a birth time</strong> noon is used. ${andList(M.map(id => esc(wxName(id))))} moved from one ten degrees into the next on the birth day, so ${M.length > 1 ? 'those rows' : 'that row'} may be off by one.</p>` : '', mwTen = l => Math.floor(l / 10);
+const mwNoon = M => M.length ? `<p role="note"><strong>Without a birth time</strong> noon is used. ${andList(M.map(id => esc(wxName(id))))} moved from one decan into the next on the birth day, so ${M.length > 1 ? 'those rows' : 'that row'} may be off by one.</p>` : '', mwTen = l => Math.floor(l / 10);
 WS_SUBS.push(['scrolls', 'Dead Sea Scrolls']); WS_PANE.scrolls = () => {
   const HB = hebrewBirth(), H = HB.H, moved = mwMoved(['moon'], l => Math.floor(l / 30)).length, m = H.i < 6 ? H.i + 7 : H.i - (H.leap ? 7 : 6) + 1, mon = H.i < 6 ? H.i + 7 : H.leap && H.i <= 6 ? 12 : m, s = XC.scrollMoon(mon, Math.min(H.d, 30)), real = Math.floor(NAT.moon.trop / 30), adar = mon === 12;
   let h = `<p class="lead">Two scraps of astrology were found in the caves of Qumran. One gives each kind of person a share of light and of darkness, taken here from how much of the rising sign had risen. The other gives the Moon a sign for every day of the month.</p>`;
@@ -11141,7 +11149,7 @@ WS_SUBS.push(['scrolls', 'Dead Sea Scrolls']); WS_PANE.scrolls = () => {
 };
 WS_SUBS.push(['solomon', 'Testament of Solomon']); WS_PANE.solomon = () => {
   const ids = mcPts();
-  let h = `<p class="lead">In the Testament of Solomon the king has the thirty-six rulers of the zodiac's ten-degree parts brought before him. Each must say its name and the harm it does, so that it can be driven off. This is who stands behind each planet of the chart.</p>`;
+  let h = `<p class="lead">In the Testament of Solomon the king has the thirty-six rulers of the zodiac's decans brought before him. Each must say its name and the harm it does, so that it can be driven off. This is who stands behind each planet of the chart.</p>`;
   h += v5Need('<b>Not a health reading.</b> The book is a list of charms against illness and trouble, so it names only harm. It says nothing about anyone\'s health.') + mwNoon(mwMoved(ids, mwTen));
   h += table(['Point', 'Who', 'The harm it claims'], ids.map(id => { const i = Math.floor(NAT[id].trop / 10), T = XC.TEST[i]; return tr([`<strong>${wxName(id)}</strong><br><span class="tiny">${mwDecan(NAT[id].trop)}, decan ${i + 1}</span>`, T ? `<strong>${esc(T[0])}</strong>` : '<span class="muted">missing in the text</span>', T ? esc(T[1]) : '']); }));
   h += GUESS_S('solomon', 'Names and harms are shortened from F. C. Conybeare\'s translation of 1898, which skips the 4th and the 22nd. Manuscripts spell the names in many ways. ¶The birth chart¶The text gives the first of them to the Ram and counts on from there. Setting them beside the planets of a birth chart is this page\'s own step.');
@@ -11149,7 +11157,7 @@ WS_SUBS.push(['solomon', 'Testament of Solomon']); WS_PANE.solomon = () => {
 };
 WS_SUBS.push(['goetia', 'Goetia']); WS_PANE.goetia = () => {
   const ids = mcPts(), known = !tu(), day = known ? dayBirth() : true, cell = g => `<strong>${esc(g.name)}</strong> <span class="tiny">no. ${g.n}, ${XC.rankOf(g.rank)}</span><br><span class="tiny">${esc(g.office)}</span>`;
-  let h = `<p class="lead">The seventy-two spirits of the Goetia, set round the zodiac two to every ten degrees, one for the day and one for the night. ${known ? `Born by ${day ? 'day' : 'night'}, so the ${day ? 'day' : 'night'} spirits are this chart's own.` : 'Without a birth time it is not known which of the two is meant.'}</p>`;
+  let h = `<p class="lead">The seventy-two spirits of the Goetia, set round the zodiac two to every decan, one for the day and one for the night. ${known ? `Born by ${day ? 'day' : 'night'}, so the ${day ? 'day' : 'night'} spirits are this chart's own.` : 'Without a birth time it is not known which of the two is meant.'}</p>`;
   h += mwNoon(mwMoved(ids, mwTen)); const cols = day ? ['By day', 'By night'] : ['By night', 'By day']; if (known) cols[0] += ' (this chart)'; h += table(['Point', ...cols], ids.map(id => { const l = NAT[id].trop; return tr([`<strong>${wxName(id)}</strong><br><span class="tiny">${mwDecan(l)}</span>`, cell(XC.goetic(l, day)), cell(XC.goetic(l, !day))]); }));
   h += GUESS_S('goetia', 'The seventy-two go in the order of the book, the first thirty-six by day from the start of Aries, the rest by night. That is how Aleister Crowley printed them in 777. The book itself has no zodiac; it sorts the spirits by rank and gives each rank a metal. Others give one spirit to every five degrees. ¶Offices¶What each one does is cut down to a few words from the edition of S. L. MacGregor Mathers (1904).');
   return box('The seventy-two of the Goetia', h);
@@ -11181,13 +11189,14 @@ function zwData() {
 }
 WS_SUBS.push(['ziwei', 'Zi Wei Dou Shu']); WS_PANE.ziwei = () => {
   if (tu()) return box('Zi Wei Dou Shu: Purple Star', '<p class="lead">Purple Star astrology, the other great Chinese system beside the four pillars.</p>' + v5Need('This needs the birth time, because it counts in double hours. Press Edit and add it to see it.'));
-  const { L, ys, yb, Z, dir } = zwData(), n = wsLocal(S.date, PLACES.birth.tz), age = XC.lunarDate(E.A, wsJDN(n.y, n.m, n.d)).year - L.year + 1, star = ({ s, four }) => `${s[0]} ${esc(s[1])}${s[2] ? `<br><span class="tiny">${esc(s[2])}</span>` : ''}${four == null ? '' : ` ${tag(`${XC.ZWH_T[four][0]} ${XC.ZWH_T[four][1]}`, four === 3 ? 'vs' : 'm')}`}`, big = p => p.stars.filter(x => x.s[2]), small = p => p.stars.filter(x => !x.s[2]);
+  const { L, ys, yb, Z, dir } = zwData(), n = wsLocal(S.date, PLACES.birth.tz), age = XC.lunarDate(E.A, wsJDN(n.y, n.m, n.d)).year - L.year + 1, whole = t => `<span class="nw">${t}</span>`, star = ({ s, four }) => `${whole(s[0])} ${whole(esc(s[1]))}${s[2] ? `<br><span class="tiny">${esc(s[2])}</span>` : ''}${four == null ? '' : ` ${tag(`${XC.ZWH_T[four][0]} ${XC.ZWH_T[four][1]}`, four === 3 ? 'vs' : 'm')}`}`, big = p => p.stars.filter(x => x.s[2]), small = p => p.stars.filter(x => !x.s[2]);
   let h = `<p class="lead">Purple Star astrology, the other great Chinese system beside the four pillars. It places a set of stars, most of them no stars in the sky, into twelve palaces of life by the lunar birth date and the double hour.</p>`;
-  h += `<p>Born on day ${L.day} of ${L.leap ? 'the leap month after month' : 'month'} ${L.month} in the year ${BZ_STEM[ys][1]} ${BZ_BRANCH[yb][1]}, the ${BZ_BRANCH[yb][2]}. The chart belongs to <strong>${{ 木: 'Wood', 金: 'Metal', 水: 'Water', 火: 'Fire', 土: 'Earth' }[Z.el[0]]}, ${Z.el[1]}</strong>.</p>`;
-  h += `<div class="subnav" role="group" aria-label="The ten-year periods run"><span class="tiny muted">The ten-year periods run for</span>${[['woman', 'a woman'], ['man', 'a man']].map(([v, t]) => `<button type="button" class="chip ${bzRec().g === v ? 'on' : ''}" data-bzset="g:${v}" aria-pressed="${bzRec().g === v}">${t}</button>`).join('')}</div>`;
-  h += table(['Palace', 'Main stars', 'Lesser stars', 'Ages'], Z.pal.map(p => tr([`<strong>${p.name[1]}</strong> ${p.name[0]}<br><span class="tiny">${BZ_STEM[p.stem][1]} ${BZ_BRANCH[p.b][1]}, ${BZ_BRANCH[p.b][2]}</span>${p.body ? `<br>${tag('body', 's')}` : ''}`, big(p).map(star).join('<br>') || '<span class="muted">none</span>', small(p).map(star).join('<br>') || '<span class="muted">none</span>', dir ? `${p.from} to ${p.to}${age >= p.from && age <= p.to ? ` ${tag('now', 'm')}` : ''}` : '<span class="muted">choose above</span>'], dir && age >= p.from && age <= p.to ? NOW_ROW : '')));
+  h += `<p>Born on day ${L.day} of ${L.leap ? 'the leap month after month' : 'month'} ${L.month} in the year ${BZ_STEM[ys][1]} ${BZ_BRANCH[yb][1]}, the ${BZ_BRANCH[yb][2]}. The chart belongs to <strong>${{ 木: 'Wood', 金: 'Metal', 水: 'Water', 火: 'Fire', 土: 'Earth' }[Z.el[0]]}, ${Z.el[1]}</strong>: the first ten-year period begins at age ${Z.el[1]}.</p>`;
+  h += `<div class="subnav" role="group" aria-label="The ten-year periods run"><span class="tiny muted">The ten-year periods run for</span>${[['woman', 'a woman'], ['man', 'a man']].map(([v, t]) => `<button type="button" class="chip ${bzRec().g === v ? 'on' : ''}" data-bzset="g:${v}" aria-pressed="${bzRec().g === v}">${t}</button>`).join('')}${bzRec().g === 'other' ? '<span class="tiny muted">You can also set the direction directly in Da Yun.</span>' : ''}</div>`;
+  if (!dir) h += '<p class="small">Choose a woman or a man above to see the ages of the ten-year periods.</p>';
+  h += table(['Palace', 'Main stars', 'Lesser stars'].concat(dir ? 'Ages' : []), Z.pal.map(p => tr([`<strong>${p.name[1]}</strong> ${whole(p.name[0])}<br><span class="tiny">${BZ_STEM[p.stem][1]} ${BZ_BRANCH[p.b][1]}, ${BZ_BRANCH[p.b][2]}</span>${p.body ? `<br>${tag('body', 's')}` : ''}`, big(p).map(star).join('<br>') || '<span class="muted">none</span>', small(p).map(star).join('<br>') || '<span class="muted">none</span>'].concat(dir ? `${p.from} to ${p.to}${age >= p.from && age <= p.to ? ` ${tag('now', 'm')}` : ''}` : []), dir && age >= p.from && age <= p.to ? NOW_ROW : '')));
   h += `<p class="small">A palace with no main star borrows those of the palace across from it. The four marks (gain, power, fame, knot) go to four stars by the year's stem. The palace marked body is the body palace, placed from the same month and hour as the palace of the self. Marked now: the ten years running on the date set in the controls.</p>`;
-  h += GUESS_S('ziwei', 'The common southern school: the palace of the self from month and hour, the element from its Nayin, the Purple Star from element and day, and the fourteen main and fourteen lesser stars from those. The placement agrees with the open library iztro on 40 made-up births. How bright each star stands is left out. ¶Calendar and hour¶The hour is that of the clock at the birthplace. From 23:00 the next day has begun. The second half of a leap month counts as the month after it. Ages count from 1 at birth and rise at the New Year. ¶Man or woman¶The old rule turns the periods one way for men born in yang years and women born in yin years, and the other way for the rest. The choice is shared with Da Yun, where it can also be set directly.');
+  h += GUESS_S('ziwei', 'The common southern school: the palace of the self from month and hour, the element from its Nayin, the Purple Star from element and day, and the fourteen main and fourteen lesser stars from those. The placement agrees with the open library iztro on 46 made-up births. How bright each star stands is left out. ¶Calendar and hour¶The hour is that of the clock at the birthplace. From 23:00 the next day has begun. The second half of a leap month counts as the month after it. Ages count from 1 at birth and rise at the New Year. ¶Man or woman¶The old rule turns the periods one way for men born in yang years and women born in yin years, and the other way for the rest. The choice is shared with Da Yun, where it can also be set directly.');
   return box('Zi Wei Dou Shu: Purple Star', h);
 };
 WS_SUBS.push(['mahabote', 'Mahabote']); WS_PANE.mahabote = () => {
@@ -11251,12 +11260,14 @@ const THREAD_INFO = {
   stars: 'The fixed-star layer: points within 1.5° of the fifteen Behenian stars and the tightest birth-day parans, with the nakshatras by gana (a letter on each: D Deva, M Manushya, R Rakshasa), the gandanta knots and the twenty-eight lunar mansions drawn around the wheel, both with their names. Each nakshatra is linked to the mansion on the same list index (Abhijit counted 22nd): hover one to see its counterparts. A control above the wheel counts the mansions in the tropical or the sidereal zodiac. Click a star or mansion for its card.'
 };
 const REL_LAYERS = ['synastry', 'composite', 'davison'];
-const partnerSel = others => { const p = partnerPick(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label>`; };
+const pickLabel = () => { const all = chartLabels(CHARTS, Infinity); return c => all[CHARTS.indexOf(c)]; };
+const partnerSel = others => { const p = partnerPick(), label = pickLabel(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(label(c))}</option>`).join('')}</select></label>`; };
 const groupSel = others => {
   if (!['composite', 'davison'].includes(S.layer)) return '';
   const p = partnerPick(), inn = groupRecs(), left = others.filter(c => c !== p && !inn.includes(c));
   if (!inn.length && !left.length) return '';
-  return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(chartLabel(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(chartLabel(c))} out of this chart">${esc(chartLabel(c))} ×</button>`).join('')}</span>`;
+  const label = pickLabel();
+  return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(label(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(label(c))} out of this chart">${esc(label(c))} ×</button>`).join('')}</span>`;
 };
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
@@ -11270,7 +11281,7 @@ function chartRender(app) {
   const varga = LAYERS[S.layer].group === 'Divisional'; const lagS = lagnaSign(L);
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${vargaGroups(layerOpt)}</select></div>`;
   const relLayer = REL_LAYERS.includes(S.layer);
-  const relWho = () => !places ? partnerSel(others) + groupSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc([partnerPick(), ...(S.layer === 'synastry' ? [] : groupRecs())].map(chartLabel).join(' + '))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
+  const relWho = () => !places ? partnerSel(others) + groupSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc([partnerPick(), ...(S.layer === 'synastry' ? [] : groupRecs())].map(pickLabel()).join(' + '))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';
@@ -11521,7 +11532,7 @@ function saveFailHTML() {
   const then = n ? (gone ? 'The chart will be back when the page reloads.' : `Export ${n > 1 ? 'each chart you changed' : 'the chart'} now and keep the file: what you see here will be gone when the page closes or reloads.`) + held
     : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${held}`;
   const hand = (n || owed) && store.lost ? ' A setting you changed was not kept either: make that change again once there is room.' : '';
-  const alert = what + hand !== SAVE_SAID; SAVE_SAID = what + hand;
+  const alert = what + hand + held !== SAVE_SAID; SAVE_SAID = what + hand + held;
   return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}${hand}<div class="row">${CUR && !gone && !owed ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
 }
 function clockNoteHTML() {
@@ -11563,7 +11574,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.22.4</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.23.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;
@@ -11879,6 +11890,7 @@ function actOn(act) {
     const before = OWED.length, ok = chartsSave(); // what this save adds to OWED was tried just now: only the older entries are run
     if (ok) OWED = [...settle(CHARTS, OWED.slice(0, before)), ...OWED.slice(before)]; lost.forEach(store.again);
     if (ok && !store.lost && !OWED.length) { S.msg = withPutBack(lost.length ? 'Saved. A setting change that was refused earlier was not kept: check it, and make it again if it is missing.' : 'Saved. Everything you see here is now kept in this browser.'); REFOCUS = '#menubtn'; }
+    else if (ok) S.msg = putBack(); // something is still refused, and saveFailHTML says so; what this save put back is said too
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {

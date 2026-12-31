@@ -9,7 +9,7 @@ const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const RDX = () => C.READINGS || {};
 const MN = () => RDX().MEAN || {};
 const PL = id => ((MN().planet || {})[id] || [nm(id), nm(id)]);
-function dignity(id, sign) { if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return 'exalted'; if ((EXALT[id] + 6) % 12 === sign) return 'debilitated'; if (RULER[sign] === id) return 'in its own sign'; return ''; }
+function dignity(id, sign) { if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return RULER[sign] === id ? 'exalted, and its own sign' : 'exalted'; if ((EXALT[id] + 6) % 12 === sign) return 'debilitated'; if (RULER[sign] === id) return 'in its own sign'; return ''; }
 function lordOf(id, lag) { if (!GRAHA.includes(id)) return []; const out = []; for (let s = 0; s < 12; s++) if (RULER[s] === id) out.push(((s - lag + 12) % 12) + 1); return out.sort((a, b) => a - b); }
 function houseMean(layerName, h) { const M = MN(), n = LAYERS[layerName] && LAYERS[layerName].n; const v = n && M.vhouse && M.vhouse[String(n)]; return (v ? v[h - 1] : (M.house || [])[h - 1]) || ''; }
 // one row per element of the chart
@@ -145,7 +145,7 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ?noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   // the generated text speaks of a year; a lunar return is about a month. Your own notes above stay as written.
   const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
   h += span(timingExtras(L));

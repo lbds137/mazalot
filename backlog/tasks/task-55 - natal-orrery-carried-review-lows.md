@@ -1,10 +1,10 @@
 ---
 id: TASK-55
 title: 'natal-orrery: carried review lows'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T21:04:45Z'
-updated_date: '2026-12-30T23:24:09Z'
+updated_date: '2026-12-31T02:16:55Z'
 labels:
   - review-lows
   - natal-orrery
@@ -190,4 +190,11 @@ From the review of #252, low, open (the two that a reader can see are TASK-112):
 1.21.9: the three #267 lows are done (wxNowOrb and the Gandanta tally use moonOut; starsNow lost its shift; under() is defined once). From #259: moonHalf now has its comment; the dayvarga pressure on jyMemo is ruled out (a recompute of daysky costs 53 ms).
 
 2026-12-30: the carried lows of #275 (a Node check of the ghati clamp, check/more.js) and #276 (public mode for a rising sign far from any knot, and the footnote text, browser/more.spec.mjs) shipped. Tests only, no rebuild.
+
+2026-12-30, closed (1.23.0). Every open line was checked against the code, then shipped, found already fixed, or ruled out. The owner approved the reader-visible changes (wording, Mercury in Virgo says both, year-only slow dates, zone name, two Chart-list rows, split paragraphs). New natal-orrery review lows go to docs/local/next-pr-lows.md under Open.
+SHIPPED: see the 1.23.0 changelog; also the missing checks and browser tests the notes named, the comment and spacing lines, a formatter cache in planetaryHours, a Zi Hour and four-marks Zi Wei check with its generator, and a Transit flags focus bug found on the way.
+ALREADY FIXED: #235 untimed Portrait aspects, After death line, caveats above the tables, Aspects within 3°; #210 (a); #229 chart count, waiting-removal comment, refused removal during Replace; #252 tally note; #259 moonHalf comment; TASK-93 manazil (TASK-69).
+NOT TRUE OR UNREACHABLE: #252 Lilith cycle table without a Dasha column (the pane returns early without a birth time); #270 the dangling 'and' (D32 is always 'own').
+RULED OUT, with why: speed lines with no measured problem (#194 (1), #211 (3) (5), #248 (3)); cosmetic with no effect on reading (.vimall, the second 640px block, .formcard .row, .subnav wrap, unnamed wrapping cells, repeated heading words, shared cut helper, World list order); no defect (#209 (1) twin notes sharing open state, #209 (4), #211 (2), Goetia and Solomon one row per point, the Sabian number with its note, #248 (2) both systems off is labelled tropical, export-image LAYERS guard, Portrait not-found branch, #246 (2) Date.parse, #246 (3) changelog); third filter helper (no fourth long table); #213 saved year value (a 76-minute window, one press resets it) and script note (the spec pins the values); the 336-day test loop; #209 (7) and #219 (1) remainder (manual Firefox and Safari print check never set up, not reproducible here; a wheel scrolled off screen is not scrolled to from the ephemeris).
+MERGED into TASK-94: #211 (6) the Kuja note's 'under Doshas' and the #236 shared picker predicate, both old-tabs only.
 <!-- SECTION:NOTES:END -->

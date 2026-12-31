@@ -4,7 +4,7 @@ const QUARTERS = [['chart', 'Chart'], ['timing', 'Timing'], ['together', 'Togeth
 // place: [tradition or heading, [[small label, row ids]]]. A row id is an id of findIndex(); 'id=Name' gives the row another name.
 const PLACE_LISTS = {
   chart: [
-    ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
+    ['Basics', [['', ['summary=Overview', 'inspect', 'positions', 'positions#True or mean node', 'positions#Zodiac and houses', 'aspects', 'reading:chart', 'reading:chart#AI reading', 'threads']]]],
     ['Western', [['Strength and condition', ['western:wxdign', 'western:wxcond']], ['Points and patterns', ['western:wxpoint', 'pro:lots', 'pro:mid', 'pro:dial', 'pro:harm', 'pro:ast', 'western:wxdeg', 'western:wxport', 'western:wxhelio', 'western:wxtrip', 'western:wxdoors', 'positions#Before birth']],
       ['Stars', ['western:wxstar', 'pro:parans', 'alfonsine:hits', 'alfonsine:parans', 'alfonsine:stars', 'alfonsine:consts']], ['Places', ['pro:acg', 'western:wxlocal']]]],
     ['Vedic', [['Birth day', ['jyotish:panchanga', 'jyotish:adhana', 'jyotish:junction', 'jyotish:karma']], ['Strength and patterns', ['jyotish:yogas', 'jyotish:doshas', 'jyotish:shadbala', 'jyotish:ashtaka', 'jyotish:sudarsana', 'jyotish:natures', 'jyotish:argala', 'jyotish:arudha', 'jyotish:joined', 'jyotish:avastha', 'jyotish:curses', 'jyotish:loka']],

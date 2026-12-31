@@ -54,7 +54,7 @@ function almanacBox() {
 function almIcs(R, now = new Date()) {
   const z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''), fold = l => l.replace(/.{72}(?=.)/g, '$&\r\n '), safe = s => s.replace(/[\\;,]/g, '\\$&').replace(/°/g, ' deg ').replace(/[′']/g, "'");
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mazalot//Almanac//EN', 'CALSCALE:GREGORIAN', ...R.L.flatMap(x => ['BEGIN:VEVENT', // no exact time and no degree: both can differ a little between a month and a year
-    `UID:${new Date(x.t).toISOString().slice(0, 10)}-${x.kind}-${x.txt.replace(/( at)?,? \d+°.*/, '').replace(/\W+/g, '')}@mazalot`, `DTSTAMP:${z(+now)}`, `DTSTART:${z(x.t)}`, 'DURATION:PT0S', `SUMMARY:${safe(x.txt)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
+    `UID:${new Date(x.t).toISOString().slice(0, 10)}-${x.kind}-${x.txt.replace(/( at)?,? \d+°.*/, '').replace(/\W+/g, '')}@mazalot`, `DTSTAMP:${z(+now)}`, `DTSTART:${z(x.t)}`, 'DURATION:PT0S', `SUMMARY:${safe(x.txt)}`, ...(x.end ? [`DESCRIPTION:Ends ${new Date(x.end).toISOString().slice(0, 16).replace('T', ' ')} UT`] : []), 'TRANSP:TRANSPARENT', 'END:VEVENT']), 'END:VCALENDAR', ''].map(fold).join('\r\n');
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-almt],[data-almics]'); if (!t) return;

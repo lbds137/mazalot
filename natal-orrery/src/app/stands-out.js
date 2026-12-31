@@ -4,7 +4,7 @@
 const OUT_TEN = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], OUT_SLOW = ['uranus', 'neptune', 'pluto'], OUT_QUICK = OUT_TEN.slice(0, 5);
 const OUT_ASP = ['Conjunction', 'Sextile', 'Square', 'Trine', 'Opposition'];
 const OUT_ANGLES = [['asc', 0, 'Ascendant', 'the body, the self and how you begin'], ['mc', 0, 'Midheaven', 'career, reputation and the visible aim'], ['asc', 180, 'Descendant', 'partners and the open other'], ['mc', 180, 'IC, the lowest point', 'home, roots and the inner floor']];
-const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], exalted: ['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
+const OUT_DIGN = { own: ['in its own sign', 'A planet in its own sign acts by its own means, like someone at home.'], both: ['exalted, and its own sign'], exalted:['exalted', 'An exalted planet is received like an honoured guest.'], detriment: ['in detriment', 'A planet in detriment is across from its own sign, and has to work by means that are not its own.'], fall: ['in fall', 'A planet in fall is across from its exaltation, and finds it harder to be heard.'] };
 const outZodiac = f => (f === 'sid' ? 'sidereal' : 'tropical'), outSign = l => Math.floor(E.norm(l) / 30), outFrame = () => (!sysOn('west') && sysOn('vedic') ? 'sid' : 'trop');
 // Without a birth time the planets can stand anywhere on the day's path (the Moon's is about 13 degrees long): the two ends of the civil day
 const dayEnds = (date, tz) => { const h = parts(date, tz); return [0, 1].map(n => zonedToUtc(+h.year, +h.month, +h.day + n, 0, 0, tz)); }; // both midnights: a day the clocks change is not 24 hours
@@ -79,8 +79,7 @@ function noonNotes() {
 }
 const outSignSure = (id, f) => !tu() || noonVals(d => outSign(lonAt(cap(id), d, f === 'sid'))).length === 1;
 function outDignity(id, sign, vedic) { // Vedic astrology has no detriment, and calls the fall debility
-  if (!(id in EXALT)) return ''; if (EXALT[id] === sign && RULER[sign] === id) return 'own'; // Mercury in Virgo is both, and one word is enough
-  if (EXALT[id] === sign) return 'exalted'; if (RULER[sign] === id) return 'own'; if ((EXALT[id] + 6) % 12 === sign) return 'fall'; return !vedic && RULER[(sign + 6) % 12] === id ? 'detriment' : '';
+  if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return RULER[sign] === id ? 'both' : 'exalted'; /* Mercury in Virgo is both */ if (RULER[sign] === id) return 'own'; if ((EXALT[id] + 6) % 12 === sign) return 'fall'; return !vedic && RULER[(sign + 6) % 12] === id ? 'detriment' : '';
 }
 const outIds = f => (f === 'sid' ? OUT_TEN.filter(id => GRAHA.includes(id)) : OUT_TEN); // with only Vedic on, the seven planets Jyotish counts
 const outAngle = f => {
@@ -114,7 +113,8 @@ const outDignities = f => {
   const vedic = f === 'sid', by = {}; if (!sysOn('west') && !vedic) return null;
   GRAHA.filter(id => outSignSure(id, f)).forEach(id => { const s = outSign(NAT[id][f]), d = outDignity(id, s, vedic); if (d) (by[d] = by[d] || []).push(`${nm(id)} in ${SIGNS[s]}`); });
   const has = Object.keys(OUT_DIGN).filter(k => by[k]), word = k => (by[k].length > 1 ? 'each ' : '') + (vedic && k === 'fall' ? 'debilitated' : OUT_DIGN[k][0]);
-  return has.length ? { head: `${has.map(k => `${andList(by[k])}, ${word(k)}`).join('; ')} (${outZodiac(f)} signs)`, says: has.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
+  const said = [...new Set(has.flatMap(k => (k === 'both' ? ['own', 'exalted'] : [k])))]; // each sentence once, when a planet is both
+  return has.length ? { head: `${has.map(k => `${andList(by[k])}, ${word(k)}`).join('; ')} (${outZodiac(f)} signs)`, says: said.map(k => (vedic && k === 'fall' ? 'A debilitated planet is across from its exaltation, and finds it harder to be heard.' : OUT_DIGN[k][1])).join(' ') } : null;
 };
 // Not the stellium of figures.js: this one needs a planet Mars or quicker, and counts the seven with only Vedic on
 const outGathered = f => {

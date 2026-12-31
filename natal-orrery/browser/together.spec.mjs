@@ -8,6 +8,20 @@ const open = (page, id) => page.evaluate(id => { T.pinOpen(id); T.render(); }, i
 test.describe('in the four places', () => {
   test.use({ navMode: 'places' });
 
+  test('two partners kept under one name read differently in the picker, the add list, the chip and the "With" line', async ({ page }) => {
+    await openInside(page);
+    const TWINS = [made('a', 'Made-up one', '1990-05-14'), made('b', 'Made-up twin', '1985-06-20'), made('c', 'Made-up twin', '1985-06-20')];
+    await page.evaluate(p => { T.CHARTS.splice(0, Infinity, ...p); T.loadChart(T.CHARTS[0]); T.S.partnerId = 'b'; T.S.layer = 'composite'; T.render(); }, TWINS);
+    await page.locator('[data-quarter=together]').first().click(); await open(page, 'synastry#Exact Cross-Aspects');
+    const texts = sel => page.locator(sel).allTextContents();
+    const partners = await texts('#partsel option'); expect(partners).toHaveLength(2); expect(new Set(partners).size, partners.join(' | ')).toBe(2);
+    await expect(page.locator('#groupadd option[value=c]')).toHaveText(partners[1]);
+    await page.locator('#groupadd').selectOption('c');
+    await expect(page.locator('[data-groupdel=c]')).toHaveText(`${partners[1]} ×`);
+    await page.locator('[data-quarter=chart]').first().click(); await page.evaluate(() => { T.S.layer = 'composite'; T.render(); });
+    await expect(page.locator('.wheelwrap')).toContainText(`With ${partners[0]} + ${partners[1]}`);
+  });
+
   test('the partner has one picker, at the top of a Together panel', async ({ page }) => {
     await openInside(page); await three(page);
     const picker = page.locator('#partsel'), all = page.locator('select[id^=partsel]');
@@ -30,8 +44,9 @@ test.describe('in the four places', () => {
 
   test('a period row puts its first day on the wheel, and keeps the focus', async ({ page }) => {
     await openInside(page); await three(page);
-    const tables = [['timing:periods#Vimshottari', 'vad'], ['timing:periods#Yogini', 'yga'], ['timing:periods#Jaimini Chara', 'chm'], ['timing:wperiods#Persian Firdaria', 'fir'], ['timing:wperiods#Zodiacal Releasing', 'zr1']];
-    await page.evaluate(() => { for (const b of ['vedic:adv', 'west:adv']) { let e = document.querySelector(`[data-sys="${b}"]`); if (!e) { document.querySelector('[data-sysopen]')?.click(); e = document.querySelector(`[data-sys="${b}"]`); } e?.click(); } });
+    const tables = [['timing:periods#Vimshottari', 'vad'], ['timing:periods#Yogini', 'yga'], ['timing:periods#Jaimini Chara', 'chm'], ['timing:wperiods#Persian Firdaria', 'fir'], ['timing:wperiods#Zodiacal Releasing', 'zr1'],
+      ['jyotish:kalachakra', 'kcm'], ['dasha:moola', 'dxm'], ['jyotish:varsha#Mudda', 'mud'], ['jyotish:sudarsana', 'sudp'], ['jyotish:saturn', 'sade'],['western:wxmoon', 'prph'], ['western:wxbound', 'bnd'], ['western:wxdec', 'dec1']];
+    await page.evaluate(() => { for (const b of ['vedic:adv', 'west:adv']) { let e = document.querySelector(`[data-sys="${b}"]`); if (!e) { document.querySelector('[data-sysopen]')?.click(); e = document.querySelector(`[data-sys="${b}"]`); } e?.click(); } T.V5.kcDasha = true; }); // Kalachakra draws its dasha tables only when asked
     for (const [id, k] of tables) {
       await open(page, id);
       const buttons = page.locator(`.pane [data-k="${k}"]`);
@@ -44,6 +59,13 @@ test.describe('in the four places', () => {
       expect(await page.evaluate(() => [T.S.layer, +T.S.date]), id).toEqual(['transits', +when]);
       expect(await pressed.evaluate(e => e.closest('tr').className), id).toContain('cur');
     }
+    // Transit flags scans from the chosen date, and a press moves it: the pressed entry must come out the same again
+    await open(page, 'yours:flags');
+    const flag = page.locator('.pane [data-k="flag"]').last(), at = await flag.getAttribute('data-when');
+    await flag.click();
+    expect(await page.evaluate(() => [T.S.layer, +T.S.date])).toEqual(['transits', +at]);
+    const same = page.locator(`.pane [data-k="flag"][data-when="${at}"]`);
+    await expect.poll(() => same.evaluate(e => document.activeElement === e || document.activeElement.classList.contains('wheelwrap'))).toBe(true);
     // Next changes lists what is still to come: the list is held, so the pressed row does not drop out of it
     await open(page, 'timing:now#Time lords');
     const next = page.locator('.pane [data-k^="tl-"]'), rows = () => next.evaluateAll(l => l.map(e => `${e.dataset.k} ${e.dataset.when}`)), before = await rows(), first = next.first();
@@ -66,6 +88,21 @@ test.describe('in the four places', () => {
     expect(await page.evaluate(() => [...document.querySelectorAll('.pane [data-k]')].every(e => +e.dataset.when > +T.BIRTH.date))).toBe(true);
     await page.evaluate(() => { T.S.redact = true; T.render(); });
     await expect(page.locator('.pane [data-k]')).toHaveCount(0);
+  });
+
+  test('the Synastry, Returns, eclipse and electional buttons draw on the wheel, and without a birth time the returns have none', async ({ page }) => {
+    await openInside(page); await three(page);
+    for (const [id, layer] of [['synastry#Exact Cross-Aspects', 'synastry'], ['pro:returns', 'return'], ['pro:returns', 'lunar']]) {
+      await open(page, id); const chip = page.locator(`.pane [data-wheel="${layer}"]`).first(); await chip.click();
+      expect(await page.evaluate(() => T.S.layer), layer).toBe(layer); await expect(chip, layer).toHaveAttribute('aria-pressed', 'true');
+    }
+    for (const id of ['yours:eclipses', 'western:wxelect']) {
+      await open(page, id); const b = page.locator('.pane [data-wheel="transits"][data-when]').first(), when = await b.getAttribute('data-when');
+      await b.click(); expect(await page.evaluate(() => [T.S.layer, +T.S.date]), id).toEqual(['transits', +when]);
+    }
+    await page.evaluate(p => { const c = { ...p, id: 'u', time: null }; T.CHARTS.splice(0, Infinity, c); T.loadChart(c); T.S.layer = 'tropical'; T.pinOpen('pro:returns'); T.render(); }, THREE[0]);
+    await expect(page.locator('.pane .box').first()).toBeVisible();
+    await expect(page.locator('.pane [data-wheel="return"], .pane [data-wheel="lunar"]')).toHaveCount(0);
   });
 
   test('the menu has no Settings rows while the birth form is open', async ({ page }) => {
