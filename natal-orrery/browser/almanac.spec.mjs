@@ -14,8 +14,16 @@ const row = (page, text) => box(page).locator('tr', { hasText: text });
 // the calendar file of the period on show, as events
 const ics = async page => {
   const [dl] = await Promise.all([page.waitForEvent('download'), box(page).locator('[data-almics]').click()]);
-  return (await readFile(await dl.path(), 'utf8')).replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1).map(e => ({ uid: e.match(/^UID:(.*)$/m)[1].trim(), what: e.match(/^SUMMARY:(.*)$/m)[1].trim(), t: Date.parse(e.match(/^DTSTART:(.*)$/m)[1].trim().replace(/(....)(..)(..T..)(..)/, '$1-$2-$3:$4:')) }));
+  return (await readFile(await dl.path(), 'utf8')).replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1).map(e => ({ uid: e.match(/^UID:(.*)$/m)[1].trim(), what: e.match(/^SUMMARY:(.*)$/m)[1].trim(), t: Date.parse(e.match(/^DTSTART:(.*)$/m)[1].trim().replace(/(....)(..)(..T..)(..)/, '$1-$2-$3:$4:')), note: e.match(/^DESCRIPTION:(.*)$/m)?.[1].trim() }));
 };
+
+test('the calendar file says when a tithi ends, in UT', async ({ page }) => {
+  await open(page, '2026-08-15T12:00');
+  const events = await ics(page), tithis = events.filter(e => /^Tithi /.test(e.what));
+  expect(tithis.length).toBeGreaterThan(0);
+  for (const e of tithis) { expect(e.note, e.what).toMatch(/^Ends \d{4}-\d\d-\d\d \d\d:\d\d UT$/); expect(Date.parse(e.note.slice(5, -3).replace(' ', 'T') + 'Z')).toBeGreaterThan(e.t); }
+  expect(events.filter(e => !/^Tithi /.test(e.what) && e.note)).toEqual([]);
+});
 
 test('August 2026 holds its two eclipses, and a year its four seasons', async ({ page }) => {
   await open(page, '2026-08-15T12:00');

@@ -90,7 +90,8 @@ let SAVE_SAID = '';
 function saveFailHTML() {
   const n = PENDING.length, owed = !n && OWED.length, p = n ? PENDING[n - 1] : OWED[OWED.length - 1];
   if (!n && !owed && !store.lost) { SAVE_SAID = ''; return ''; }
-  // public mode has no names: a chart still in the list goes by its number there, as everywhere else
+  // public mode has no names: a chart still in the list goes by its number there, as everywhere else. One that is not says
+  // "a chart" here and not chartNo's "This chart", because the change need not be to the open one
   const no = p && S.redact ? CHARTS.findIndex(c => c.id === p.id) + 1 : 0;
   const name = p && (!S.redact ? `"${esc(p.name || 'Unnamed')}"` : no ? `Chart ${no}` : 'a chart'), gone = n === 1 && p.kind === 'gone', removal = owed && !p.also.file;
   const charts = owed && new Set(OWED.map(o => o.id)).size; // one chart can have two writes waiting
@@ -103,7 +104,7 @@ function saveFailHTML() {
     : !owed ? 'The change was not kept: make it again once there is room.' : `Try saving again once there is room.${held}`;
   // the lines above name only what is held; a change made by hand and refused is not, so it gets its own sentence
   const hand = (n || owed) && store.lost ? ' A setting you changed was not kept either: make that change again once there is room.' : '';
-  const alert = what + hand !== SAVE_SAID; SAVE_SAID = what + hand;
+  const alert = what + hand + held !== SAVE_SAID; SAVE_SAID = what + hand + held;
   return `<div class="note asknote savefail" role="${alert ? 'alert' : 'group'}" aria-label="Not saved"><b>${what} NOT saved in this browser.</b> The browser's storage for this page is full or blocked. ${then}${hand}<div class="row">${CUR && !gone && !owed ? `<button type="button" class="chip" data-act="export-full" title="${esc(EXPORT_HOLDS.full)}">Export Full</button>` : ''}<button type="button" class="chip" id="saveagain" data-act="save-again">Try saving again</button></div></div>`;
 }
 // A chart saved before the page knew the old clocks (src/data/old-zones.json) opens at another moment than it used to. This says so, once.
@@ -147,7 +148,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.22.4</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.23.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -477,6 +478,7 @@ function actOn(act) {
     const before = OWED.length, ok = chartsSave(); // what this save adds to OWED was tried just now: only the older entries are run
     if (ok) OWED = [...settle(CHARTS, OWED.slice(0, before)), ...OWED.slice(before)]; lost.forEach(store.again);
     if (ok && !store.lost && !OWED.length) { S.msg = withPutBack(lost.length ? 'Saved. A setting change that was refused earlier was not kept: check it, and make it again if it is missing.' : 'Saved. Everything you see here is now kept in this browser.'); REFOCUS = '#menubtn'; }
+    else if (ok) S.msg = putBack(); // something is still refused, and saveFailHTML says so; what this save put back is said too
   }
   else if (act === 'delete-no') { S.delAsk = false; REFOCUS = '#menubtn'; }
   else if (act === 'delete-yes' && CUR) {
@@ -534,6 +536,7 @@ const blankForm = f => { const v = formValues(f); return !v.tu && !FORM_FIELDS.s
 const typing = () => {
   const a = document.activeElement; if (a && a.matches('input,textarea,select')) return true;
   const first = !CUR && document.getElementById('chartform'); if (first && !blankForm(first)) return true;
+  // a checkbox's value does not change when it is ticked, so it is typed in when its tick differs from the one it was drawn with
   return [...document.querySelectorAll(first ? '#pastetxt' : '#chartform input,#pastetxt,.notescard textarea')].some(e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue);
 };
 window.addEventListener('storage', ev => {

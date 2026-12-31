@@ -89,6 +89,33 @@ test('the lords of the light are two parts of life and a helper, and After death
   expect(doors).toContain('tied four places'); expect(doors.split('<h4>The two doors')[0].match(/<strong>\d(st|nd|rd|th)<\/strong>/g)).toHaveLength(4);
 });
 
+test('a point on the horizon is said to be, From the Sun has no wheel button, and a portrait does not list the point against itself', async ({ page }) => {
+  await openInside(page);
+  let level = false; // the Sun rises in Auckland that morning some minutes after six
+  for (let m = 45; m < 100 && !level; m++) { await load(page, { ...ANN, time: `0${5 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` }); level = await page.evaluate(() => /<strong>Sun<\/strong>[\s\S]*?on the horizon[\s\S]*?<\/tr>/.test((T.WX_PANE.wxlocal().match(/<tr[\s\S]*?<\/tr>/g) || []).find(r => r.includes('<strong>Sun</strong>')) || '')); }
+  expect(level, 'the Sun on the horizon').toBe(true);
+  await load(page, ANN);
+  expect(await page.evaluate(() => T.WX_PANE.wxhelio())).not.toContain('data-wheel');
+  expect(await page.evaluate(() => T.mpIds().filter(id => { T.V5.wxPort = id; const el = document.createElement('div'); el.innerHTML = T.WX_PANE.wxport(); const row = [...el.querySelectorAll('tr')].find(r => r.children[0].textContent.trim() === 'Sun'), name = el.querySelector('p strong'); return row && name && row.children[2].textContent.includes(name.textContent); }))).toEqual([]);
+});
+
+test('without a birth time the Bhrigu Bindu dates are all "about", with the year only for the three slowest',async ({ page }) => {
+  await openInside(page); await load(page, { ...ANN, time: null });
+  const rows = await page.evaluate(() => { const el = document.createElement('div'); el.innerHTML = T.JY_EXTRA.bhrigu(); return [...el.querySelectorAll('tr')].filter(r => r.querySelector('[data-when]')).map(r => [r.children[1].textContent.trim(), r.children[0].childNodes[0].textContent.trim(), r.querySelector('[data-when]').getAttribute('aria-label')]); });
+  const slow = rows.filter(r => /^(Uranus|Neptune|Pluto)/.test(r[0]));
+  expect(slow.length).toBeGreaterThan(0); expect(rows.length).toBeGreaterThan(slow.length);
+  for (const [, when] of rows) expect(when).toMatch(/^about /);
+  for (const [who, when, label] of slow) { expect(when, who).toMatch(/^about \d{4}$/); expect(label, who).toBe(`Show on wheel: ${when}`); }
+  for (const [who, when] of rows.filter(r => !/^(Uranus|Neptune|Pluto)/.test(r[0]))) expect(when, who).not.toMatch(/^about \d{4}$/);
+});
+
+test('a lord of the 12th that points both ways is said to, up first and "Against that"', async ({ page }) => {
+  await openInside(page);
+  let text = '';
+  for (let i = 0; i < 40 && !text.includes('Against that'); i++) { await load(page, { ...ANN, tz: 'UTC', lat: 40, lng: 10, date: new Date(Date.UTC(1970, 0, 1 + i * 397)).toISOString().slice(0, 10) }); text = await page.evaluate(() => { const el = document.createElement('div'); el.innerHTML = T.JY_EXTRA.loka(); return el.textContent; }); }
+  expect(text).toMatch(/It points upward, toward the higher worlds, because [^.]+\. Against that, [^.]+\./);
+});
+
 // Places, directions and moments worked out with Swiss Ephemeris (Moshier) for the made-up chart ANN, born by night, and for the same day at noon.
 test('the Western panels give the values worked out for one made-up chart', async ({ page }) => {
   await openInside(page); const look = async (time, extra) => { await load(page, { ...ANN, time }); return page.evaluate(extra => { T.S.redact = !!extra; T.clearCache(); const el = document.createElement('div'), rows = h => { el.innerHTML = h; return Object.fromEntries([...el.querySelectorAll('tr')].map(r => [...r.children].map(c => { c.querySelectorAll('br').forEach(b => b.replaceWith(' ')); return c.textContent.replace(/\s+/g, ' ').trim(); })).filter(c => c.length > 1).map(c => [c[0], c.slice(1)])); }, o = {}; for (const k of ['wxdeg', 'wxhelio', 'wxlocal', 'wxtrip', 'wxdoors', 'wxport']) { T.V5.wxPort = 'moon'; const h = T.WX_PANE[k](); o[k] = rows(h); o[k + 'Text'] = (el.innerHTML = h, el.textContent); } T.S.redact = false; T.clearCache(); return o; }, extra); };
@@ -96,7 +123,7 @@ test('the Western panels give the values worked out for one made-up chart', asyn
   const a = await look('05:07'), noon = await look('12:00'), none = await look(null), pub = await look('05:07', true);
   for (const [k, l] of [['Mercury', 135.653], ['Venus', 314.240], ['Earth', 99.726], ['Mars', 82.817], ['Saturn', 297.178], ['Pluto', 228.076]]) expect(Math.abs(lon(a.wxhelio[k][0]) - l), 'from the Sun: ' + k).toBeLessThan(0.04);
   for (const [k, az, face] of [['Sun', 129.36, 'southeast'], ['Moon', 309.65, 'northwest'], ['Pluto', 83.33, 'east'], ['Mars', 281.69, 'west-northwest'], ['Jupiter', 335.61, 'north-northwest']]) { expect(Math.abs(parseFloat(a.wxlocal[k][1]) - az), 'direction: ' + k).toBeLessThan(0.11); expect(a.wxlocal[k][0]).toBe(face); }
-  expect(a.wxlocal.Sun[2]).toBe('10° below it'); expect(a.wxlocal.Jupiter[2]).toBe('32° above the horizon');
+  expect(a.wxlocal.Sun[2]).toBe('10° below the horizon');expect(a.wxlocal.Jupiter[2]).toBe('32° above the horizon');
   for (const [k, tw, own, sab] of [['Sun', 26.647, 'Mars', 'Capricorn 10'], ['Moon', 189.217, 'Saturn', 'Cancer 9'], ['Jupiter', 264.168, 'Jupiter', 'Leo 13'], ['Saturn', 217.497, 'Venus', 'Capricorn 26']]) { const r = find(a.wxdeg, k + ' '); expect(Math.abs(lon(r[0]) - tw), 'twelfth-part: ' + k).toBeLessThan(0.1); expect(r[1]).toBe(own); expect(r[2]).toBe(sab); }
   expect(Object.values(a.wxtrip).map(r => r[0]).slice(-3)).toEqual(['Mars', 'Venus', 'Moon']); expect(Object.values(noon.wxtrip).map(r => r[0]).slice(-3)).toEqual(['Venus', 'Moon', 'Mars']);
   expect(Object.keys(a.wxdoors).filter(k => /^\d/.test(k))).toEqual(['2nd Capricorn', '4th Pisces', '7th Gemini', '8th Cancer']); expect(a.wxdoors.Cancer[0]).toContain('coming down'); expect(a.wxdoors.Cancer[1]).toBe('8th'); expect(a.wxdoors.Cancer[2]).toContain('Moon'); expect(a.wxdoors.Capricorn[0]).toContain('going up'); expect(a.wxdoors.Capricorn[1]).toBe('2nd'); expect(a.wxdoors.Capricorn[2]).toContain('Saturn');
@@ -115,12 +142,12 @@ test('the World panels give the values worked out for one made-up chart, and say
   // rising 25.69° Sagittarius by the tropics, 1.96° by Lahiri; 15 Tevet, a month that opens in Aquarius
   expect(row(a, 'scrolls', 'Tropical').slice(1)).toEqual(['Sagittarius', '7 of 9 in the house of light 1 of 9 in the pit of darkness 1 of 9 on the horizon: the 8th part, 71% risen']); expect(row(a, 'scrolls', 'Sidereal').slice(1)).toEqual(['Sagittarius', '0 of 9 in the house of light 8 of 9 in the pit of darkness 1 of 9 on the horizon: the 1st part, 59% risen']);
   expect(a.scrolls.all).toMatch(/Born on 15 Tevet 5751\. By the scroll the Moon is in Leo on that day\. By the sky \(tropical\) she was in Cancer/);
-  // the Sun in the 28th ten degrees, the Moon in the 10th; born by night
+  // the Sun in the 28th decan, the Moon in the 10th; born by night
   expect(row(a, 'solomon', 'Sun')[1]).toBe('Harpax'); expect(row(a, 'solomon', 'Moon')[1]).toBe('Metathiax'); expect(row(a, 'goetia', 'Sun')[1]).toMatch(/^Haures no\. 64, duke/); expect(row(a, 'goetia', 'Sun')[2]).toMatch(/^Berith no\. 28, duke/); expect(row(a, 'goetia', 'Moon')[1]).toMatch(/^Bifrons no\. 46, earl/);
   expect(a.ziqpu.all).toContain('Closest to its highest point: the chest of the Lion (Regulus), 18 minutes after'); expect(a.ziqpu.rows.slice(1).map(r => r[1])).toContain('Izar'); expect(row(a, 'ziqpu', 'ŠU.PA')[2]).toBe('3 h 49 min to go'); expect(row(a, 'ziqpu', 'the tail of the Lion')[2]).toBe('1 h 23 min to go');
   // before dawn, so the day is still Monday 31 December, the 10th of Sartana, in its 23rd hour
   for (const w of ['10 Sartana', 'Sin (Moon)', 'the 23rd from dawn, of Kiwan (Saturn)', 'Silmia (Gemini)']) expect(a.mandaean.all).toContain(w); expect(a.mandaean.all).toMatch(/Number ?3/);
-  for (const k of ['scrolls', 'solomon', 'goetia']) { expect(none[k].all).toContain('Without a birth time'); expect(a[k].all).not.toContain('Without a birth time'); } expect(none.scrolls.all).toContain('Born after sunset, it would be 16 Tevet 5751'); expect(none.solomon.all).toMatch(/Moon.* moved from one ten degrees into the next/); expect(a.solomon.all).toContain('Not a health reading');
+  for (const k of ['scrolls', 'solomon', 'goetia']) { expect(none[k].all).toContain('Without a birth time'); expect(a[k].all).not.toContain('Without a birth time'); } expect(none.scrolls.all).toContain('Born after sunset, it would be 16 Tevet 5751'); expect(none.solomon.all).toMatch(/Moon.* moved from one decan into the next/); expect(a.solomon.all).toContain('Not a health reading');
 });
 
 test('Zi Wei: the ten-year periods wait for the choice, which Da Yun shares, and man and woman run opposite ways', async ({ page }) => {

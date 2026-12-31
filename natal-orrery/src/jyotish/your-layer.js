@@ -159,7 +159,8 @@ function flagScan() {
     const sens = sensitiveNaks(), out = [], from = d0.getTime() - 365 * 864e5, to = d0.getTime() + 12 * E.YEAR * 864e5;
     const scan = (id, step, nameOf) => {
       const nk = t => E.nak(jySid(id, new Date(t))).i;
-      let t = from, prev = nk(t);
+      // steps counted from a fixed point, so a crossing comes out the same to the millisecond whichever date the scan starts at
+      let t = Math.floor(from / step) * step, prev = nk(t);
       while (t < to) {
         const t2 = t + step, n2 = nk(t2);
         if (n2 !== prev) {

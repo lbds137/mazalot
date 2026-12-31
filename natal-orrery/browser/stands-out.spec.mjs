@@ -42,13 +42,26 @@ test('the five rules, each against a chart set by hand', async ({ page }) => {
     set({ ...base, venus: 340.9, mars: 72 }); out.angle = by('trop').angle; set({ ...base, venus: 251 }); out.desc = by('trop').angle; set({ ...base, venus: 72.4 }); out.off = by('trop').angle;
     set({ ...base, neptune: 260.01, uranus: 260, sun: 125, saturn: 5.5 }); out.slow = by('trop').aspect;
     set({ ...base, sun: 212, mercury: 214 }); out.four = by('trop').gathered; set({ ...base, uranus: 270.5, neptune: 274, saturn: 290 }); out.age = by('trop').gathered;
+    set({ ...base, venus: 15 }); out.det = by('trop').dignity; set({ ...base, venus: 160.5 }); out.ic = by('trop').angle;
     set(base); out.sid = by('sid').dignity; return out;
   });
-  expect(got.none.angle).toBeUndefined(); expect(got.none.dignity.head).toBe('Sun in Leo, Mercury in Virgo and Venus in Libra, each in its own sign; Moon in Taurus, exalted; Mars in Cancer and Saturn in Aries, each in fall (tropical signs)');
+  expect(got.det.head).toContain('Venus in Aries, in detriment'); expect(got.det.says).toContain('across from its own sign');
+  expect(got.ic.head).toMatch(/^Venus on the IC, the lowest point, 0°18/);
+  expect(got.slow.head, 'the closest pair with a quicker planet in it').toBe('Sun square Jupiter, 0°00′ from exact');
+  expect(got.none.angle).toBeUndefined(); expect(got.none.dignity.head).toBe('Sun in Leo and Venus in Libra, each in its own sign; Mercury in Virgo, exalted, and its own sign; Moon in Taurus, exalted; Mars in Cancer and Saturn in Aries, each in fall (tropical signs)');
   expect(got.angle.head).toMatch(/^Venus on the Midheaven, 0°42/); expect(got.angle.says).toContain('Mars on the Ascendant'); expect(got.desc.head).toMatch(/^Venus on the Descendant/); expect(got.off).toBeUndefined();
   expect(got.slow.head).not.toMatch(/Uranus.*Neptune|Neptune.*Uranus/);
   expect(got.four.head).toBe('Sun, Mercury, Jupiter and Pluto in Scorpio (tropical signs)'); expect(got.age, 'three slow planets alone are an age group').toBeUndefined();
   expect(got.sid.head).not.toContain('detriment');
+});
+
+test('with only Western on, the period line is the firdar, and it opens the Western periods', async ({ page }) => {
+  await openChart(page); await open(page);
+  await page.locator('[data-sysopen]').first().click(); await page.locator('[data-sys="vedic:off"]').first().click(); await open(page);
+  const line = page.locator('.outlist [data-outrule=period]');
+  await expect(line).toContainText(/Firdar of .+ \(main period\), until /);
+  await line.locator('[data-outgo=period]').click();
+  await expect(page.locator('.tabs [data-tab=timing]')).toHaveAttribute('aria-selected', 'true'); await expect(page.locator('.pane')).toContainText(/Firdaria/i);
 });
 
 test('without a birth time the box leaves out what would change with the hour, and says so', async ({ page }) => {

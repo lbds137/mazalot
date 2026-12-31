@@ -24,6 +24,16 @@ test('printing opens the Method notes, and closes them again after', async ({ pa
   await tab(page, 'positions'); await tab(page, 'jyotish'); expect(await open()).toEqual(was); // the printout is not remembered as opening them
 });
 
+test('a redraw while printing leaves no Method note open afterwards', async ({ page }, ti) => {
+  once(ti); await openChart(page); await tab(page, 'jyotish');
+  const notes = page.locator('.pane details.jyguess'), open = () => notes.evaluateAll(l => l.map(d => d.open));
+  const was = await open(); expect(was).not.toContain(true);
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint'))); expect(await open()).not.toContain(false);
+  await tab(page, 'positions'); await tab(page, 'jyotish');
+  await page.evaluate(() => dispatchEvent(new Event('afterprint'))); expect(await open()).toEqual(was);
+  await tab(page, 'positions'); await tab(page, 'jyotish'); expect(await open()).toEqual(was);
+});
+
 // Characters in one paragraph or list item with no break in it, in a Method note or elsewhere in a panel. The longest left had 447.
 const BLOCK_LIMIT = 450;
 

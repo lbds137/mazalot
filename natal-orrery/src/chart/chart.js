@@ -576,13 +576,19 @@
   // A chart's zone can be that of another place: a public file says UTC. Its clock (h, in hours) counts for this place only when it is within
   // 4 hours of the Sun's time there, taken round the clock. engine.py has the same rule (_weekday_at).
   const zoneFits = (h, date, lng) => Math.abs(((h - (date / 36e5) % 24 - lng / 15) % 24 + 36) % 24 - 12) <= 4;
+  const HOUR_CLOCKS = new Map(); // zone -> its formatter, kept because making one is slow (as CLOCKS in app/time.js)
   function planetaryHours(date, lat, lng, tz) {
     const obs = new A.Observer(lat, lng, 0), zone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const inZone = API.inZone || ((d, z) => [d, z]); // the page sets inZone (app/time.js): old zone history that browsers leave out
     let wall = d => inZone(d, zone);
-    const fp = d => { const [t, timeZone] = wall(d), o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(t)) o[p.type] = p.value; return o; };
+    const fp = d => {
+      const [t, timeZone] = wall(d), o = {};
+      if (!HOUR_CLOCKS.has(timeZone)) HOUR_CLOCKS.set(timeZone, new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }));
+      for (const p of HOUR_CLOCKS.get(timeZone).formatToParts(t)) o[p.type] = p.value; return o;
+    };
     let p0 = fp(date);
-    // when the zone's clock does not fit the place, local mean time gives the weekday
+    // when the zone's clock does not fit the place, local mean time gives the weekday: 4 minutes a degree, as in meanOffset
+    // (app/time.js) and wsLMT (world/world-tab.js)
     if (!zoneFits(+p0.hour + p0.minute / 60, date, lng)) { wall = d => [new Date(+d + lng * 24e4), 'UTC']; p0 = fp(date); }
     let mid = new Date(date.getTime() - ((+p0.hour) * 3600 + (+p0.minute) * 60 + (+p0.second)) * 1000);
     let rise = A.SearchRiseSet(A.Body.Sun, obs, +1, A.MakeTime(mid), 1.5);

@@ -189,6 +189,7 @@ jobs:
   # and walks every tab (natal-orrery/browser/). The source checks above never open one.
   natal-orrery-browser:
     runs-on: ubuntu-latest
+    # runs took 11-14 minutes, too close to a limit of 15
     timeout-minutes: 25
 
     steps:

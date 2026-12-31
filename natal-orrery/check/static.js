@@ -184,6 +184,7 @@ check('the built page keeps the land-outline and reference attribution comments'
   page.includes('Natural Earth 1:110m (public domain) via world-atlas 2.0.2 (ISC)') &&
   page.includes('PyJHora 5 (AGPL-3.0)') &&
   page.includes('Swiss Ephemeris derived (AGPL)'));
+// the note has one more decimal than the check's detail, so that a page just over 2 MB does not read as 2.00
 if (own) { const mb = fs.statSync(file).size / 1e6; check('the page stays under 3 MB', mb < 3, mb.toFixed(2) + ' MB'); if (mb > 2) console.log('note: the page is over 2 MB (' + mb.toFixed(3) + ' MB)'); }
 
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }

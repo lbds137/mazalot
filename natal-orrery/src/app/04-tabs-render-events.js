@@ -19,13 +19,16 @@ const THREAD_INFO = {
 };
 const REL_LAYERS = ['synastry', 'composite', 'davison'];
 // the one place the partner is picked: the top of a Together panel in the four places, over the wheel or in the Synastry tab in the old layout
-const partnerSel = others => { const p = partnerPick(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(chartLabel(c))}</option>`).join('')}</select></label>`; };
+// two charts with the same name and date are numbered here as in the chart picker
+const pickLabel = () => { const all = chartLabels(CHARTS, Infinity); return c => all[CHARTS.indexOf(c)]; };
+const partnerSel = others => { const p = partnerPick(), label = pickLabel(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(label(c))}</option>`).join('')}</select></label>`; };
 // a composite or Davison can hold more than two: who else is in it, and a list to add from
 const groupSel = others => {
   if (!['composite', 'davison'].includes(S.layer)) return '';
   const p = partnerPick(), inn = groupRecs(), left = others.filter(c => c !== p && !inn.includes(c));
   if (!inn.length && !left.length) return '';
-  return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(chartLabel(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(chartLabel(c))} out of this chart">${esc(chartLabel(c))} ×</button>`).join('')}</span>`;
+  const label = pickLabel();
+  return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(label(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(label(c))} out of this chart">${esc(label(c))} ×</button>`).join('')}</span>`;
 };
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
@@ -41,7 +44,7 @@ function chartRender(app) {
   const vargaSel = !sysOn('vedic', 'adv') ? '' : `<div class="lg"><label class="lab" for="varsel">Divisional</label><select id="varsel" class="${varga ? 'on' : ''}">${varga ? '' : '<option value="" selected>Pick a chart…</option>'}${vargaGroups(layerOpt)}</select></div>`;
   const relLayer = REL_LAYERS.includes(S.layer);
   // over the wheel, outside Together, the four places name the partner and lead to the picker
-  const relWho = () => !places ? partnerSel(others) + groupSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc([partnerPick(), ...(S.layer === 'synastry' ? [] : groupRecs())].map(chartLabel).join(' + '))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
+  const relWho = () => !places ? partnerSel(others) + groupSel(others) : QUARTER === 'together' ? '' : `<span class="tiny">With <b>${esc([partnerPick(), ...(S.layer === 'synastry' ? [] : groupRecs())].map(pickLabel()).join(' + '))}</b></span> <button type="button" class="chip" data-row="synastry#Exact Cross-Aspects" data-then="#partsel">Change partner</button>`;
   const others = CHARTS.filter(c => CUR && c.id !== CUR.id);
   const tz = tzOf();
   const relCtl = relLayer ? (others.length ? `${relWho()}<button type="button" class="chip ${S.synSid ? 'on' : ''}" data-act="toggle-synsid">${S.synSid ? 'Sidereal ' + ayWord() : 'Tropical'}</button>` : `<button type="button" class="chip on" data-act="import">Import partner .orrery.json</button>`) : '';

@@ -1,4 +1,4 @@
-// The rules of src/world/more-core.js and src/jyotish/states-core.js: Zi Wei Dou Shu against 40 made-up births worked out with the open library iztro 2.7 (check/ziwei.json),
+// The rules of src/world/more-core.js and src/jyotish/states-core.js: Zi Wei Dou Shu against 46 made-up births worked out with the open library iztro 2.7 (check/ziwei.json, made by check/iztro_ziwei.js),
 // the Chinese calendar against known New Year days, and the rest against small worked cases. Plain node; exits nonzero on any failure.
 const fs = require('fs'), path = require('path'), E = require('./engine.js'), R = require('./ziwei.json');
 const XC = new Function(fs.readFileSync(path.join(__dirname, '../src/world/more-core.js'), 'utf8') + ';return XC')();
@@ -6,12 +6,14 @@ const SX = new Function(fs.readFileSync(path.join(__dirname, '../src/jyotish/sta
 let failed = 0; const check = (name, ok, detail) => { console.log((ok ? 'ok  ' : 'FAIL') + ' ' + name + (detail !== undefined ? ' — ' + detail : '')); if (!ok) failed++; };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), near = (a, b, e = 1e-6) => Math.abs(a - b) < e, jdn = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5 + 2440588;
 
-{ let el = 0, st = 0, dec = 0, n = 0;
+{ let el = 0, st = 0, dec = 0, n = 0, mk = 0, marks = 0;
   for (const r of R) {
     const Z = XC.ziwei({ ys: r.ys, yb: r.yb, month: r.month, day: r.day, hour: r.h, fwd: r.f ? r.ys % 2 === 1 : r.ys % 2 === 0 }); if (Z.el[0] !== r.el) el++;
     for (const k in r.s) { n++; if (Z.stars[k] !== r.s[k]) st++; } for (const [b, from] of r.dec) if (Z.pal.find(p => p.b === b).from !== from) dec++;
+    for (const k in r.mk) { marks++; if (XC.ZWH_T[Z.four[k]]?.[0] !== r.mk[k]) mk++; }
   }
-  check('Zi Wei: elements, stars and ten-year periods agree with iztro', !el && !st && !dec && n === 40 * 28, `${R.length} births, ${n} stars; off: ${el}, ${st}, ${dec}`);
+  check('Zi Wei: elements, stars and ten-year periods agree with iztro', !el && !st && !dec && n === 46 * 28, `${R.length} births, ${n} stars; off: ${el}, ${st}, ${dec}`);
+  check('Zi Wei: the four marks agree with iztro, births in the Zi hour included', !mk && marks === 46 * 4 && R.filter(r => r.h === 0).length === 6, `${marks} marks; off: ${mk}`);
   const L = R.map(r => { const j = jdn(r.y, r.m, r.d), q = XC.lunarDate(E.A, j); return q.day === r.day && q.month + (q.leap && q.day > 15 ? 1 : 0) === r.month && ((q.year - 4) % 10 + 10) % 10 === r.ys; });
   check('the Chinese date of each of those births agrees too', L.every(Boolean), `${L.filter(x => !x).length} off`);
   const NY = [[1950, 2, 17], [1985, 2, 20], [2000, 2, 5], [2020, 1, 25], [2023, 1, 22], [2033, 1, 31], [2034, 2, 19]];

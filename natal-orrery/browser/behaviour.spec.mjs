@@ -143,8 +143,10 @@ test('a public export with a birth time is written in UTC, to the second where a
 
 test('a birth before standard time says that it is read in the mean time of the birthplace', async ({ page }) => {
   await knownVisitor(page); await page.goto(PAGE); await importChart(page, madeUp('Made-up 1870', { date: '1870-06-01', time: '12:00', tz: 'America/Chicago', lat: 41.26, lng: -95.94 }));
-  await expect(page.locator('body')).toContainText('mean time of the birthplace'); await expect(page.locator('body')).toContainText('18:23'); // 6:23:46 behind Greenwich
+  await expect(page.locator('body')).toContainText('mean time of the birthplace (America/Chicago)'); await expect(page.locator('body')).toContainText('18:23'); // 6:23:46 behind Greenwich
   await expect(page.locator('[data-act=clock-ok]')).toHaveCount(0); // a new chart has not changed
+  await page.evaluate(() => localStorage.setItem('natal-orrery.redact', 'true')); await page.reload();
+  await expect(page.locator('body')).toContainText('location hidden'); await expect(page.locator('body')).not.toContainText('mean time of the birthplace (America/Chicago)');
 });
 
 test('the 3D views leave the universal and sidereal time of the birth out in public mode', async ({ page }) => {
@@ -357,6 +359,28 @@ test('a card opened from elsewhere takes its ring\'s Tab stop from the mark last
   await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported'); const stop = page.locator('.wheelwrap .wzoom svg [data-house][tabindex="0"]');
   await page.locator('.wheelwrap .wzoom svg [data-house="2"]').focus(); await expect(stop).toHaveAttribute('data-house', '2');
   await page.evaluate(() => { window.T.S.sel = { kind: 'house', n: 5 }; window.T.render(); }); await expect(stop).toHaveAttribute('data-house', '5');
+});
+
+test('a lone angle lock is a ring of one, so no hint about the arrow keys shows', async ({ page }) => {
+  await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  const locks = page.locator('.wheelwrap .wzoom svg .locks [tabindex]');
+  await page.evaluate(() => { const T = window.T; T.S.layer = 'transits'; T.S.all = true; /* the transit ring has its angles only with every body shown */ for (let i = 0; i < 720; i++) { T.S.date = new Date(Date.UTC(2026, 0, 1) + i * 24e4); T.clearCache(); T.render(); if (document.querySelectorAll('.wheelwrap .wzoom svg .locks [tabindex]').length === 1) break; } });
+  await expect(locks).toHaveCount(1);
+  await page.locator('.wheelwrap .wzoom svg [data-house][tabindex="0"]').focus(); await expect(page.locator('.ringhint')).toBeVisible();
+  await locks.focus(); await expect(page.locator('.ringhint')).toBeHidden();
+});
+
+test.describe('with the wheel put away', () => {
+  test.use({ navMode: 'places' });
+  test('a ring’s Tab stop waits for the wheel to come back', async ({ page }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'the wheel is put away this way on a computer only');
+    await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+    const stop = page.locator('.wheelwrap .wzoom svg [data-house][tabindex="0"]');
+    await page.locator('.wheelwrap .wzoom svg [data-house="2"]').focus(); await expect(stop).toHaveAttribute('data-house', '2');
+    await page.locator('[data-wheelaway]').click(); await expect(stop).toHaveCount(0);
+    await page.evaluate(() => { window.T.S.sel = { kind: 'house', n: 5 }; window.T.render(); });
+    await page.locator('[data-wheelfold]').click(); await expect(stop).toHaveAttribute('data-house', '5');
+  });
 });
 
 test('the Alfonsine stars are one ring, taken in order round the wheel, and the bright star list goes with the bright stars', async ({ page }) => {
@@ -817,6 +841,20 @@ test('the button under the wheel opens the section on the station stars, from th
   expect(all).toBe(36); await expect(page.locator('#starstations .lead')).toHaveText(`Of the ${all} station stars in this page's catalog, ${own[0]} stand in their own station by the sidereal count and ${own[1]} by the tropical one.`); expect(own).toEqual([25, 0]);
   // a mansion's card leads to its row in the table from Simple too
   await simple(); await page.locator('[data-ring="mans:3"]').press('Enter'); await page.locator('.pane [data-mansrow]').click(); await expect(page.locator('#mans-row-4 button')).toBeFocused();
+});
+
+test.describe('the mansions table in the four places', () => {
+  test.use({ navMode: 'places' });
+  test('a card leads to a row the filter had hidden, and a filter reads the same typed or redrawn, with a quote in it', async ({ page }) => {
+    await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+    // the card's own link, without walking to the card
+    const jump = n => page.evaluate(n => { const b = document.createElement('button'); b.dataset.mansrow = n; document.body.appendChild(b); b.click(); b.remove(); }, n);
+    const box = page.locator('#cut-mans'), row = page.locator('#mans-row-4'), shown = () => page.locator('[data-cut="mans"]:visible').evaluateAll(rows => rows.map(r => r.id));
+    await jump(0); await box.fill('zzzz'); await expect(row).toBeHidden(); await expect(page.locator('#cutnone-mans')).toBeVisible();
+    await jump(3); await expect(row).toBeVisible(); await expect(row.locator('button').first()).toBeFocused(); await expect(page.locator('#cutnone-mans')).toBeHidden();
+    await box.fill('Sa\'d'); const typed = await shown(); expect(typed.length).toBeGreaterThan(0);
+    await page.evaluate(() => window.T.render()); await expect(box).toHaveValue('Sa\'d'); expect(await shown()).toEqual(typed);
+  });
 });
 
 test('the trident is Adi Devi\'s under the Shakta lens and Shiva\'s under the classical one', async ({ page }) => {
@@ -1525,7 +1563,11 @@ test('without a birth time a divisional wheel leaves out, and names, every body 
   await page.locator('.tabs [data-tab=aspects]').click(); await expect.soft(pane.locator('.leftoff')).toContainText('Moon');
   // saved picture
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]);
-  expect.soft(await readFile(await d.path(), 'utf8')).toContain('left off');
+  expect.soft(await readFile(await d.path(), 'utf8')).toContain('Bodies left off, their sign here depending on the hour:');
+  // a body's own card says why it is missing, and a body that is drawn says nothing
+  const card = id => page.evaluate(id => window.T.inspectSel({ kind: 'point', id, key: 'n:' + id }, window.T.layer()), id);
+  expect.soft(await card('moon')).toContain('Left off this divisional chart, because its sign there depends on the hour of birth.');
+  expect.soft(await card(got.inner.find(id => !got.open.includes(id)))).not.toContain('Left off this divisional chart');
   // the node list says what it cannot say, on a day when a node changes divisional sign
   await importChart(page, madeUp('Made-up untimed nodes', { date: '1988-10-12', time: null, tz: 'UTC', lat: 40, lng: 20 }));
   await page.locator('.tabs [data-tab=positions]').click();
@@ -1571,9 +1613,10 @@ test('without a birth time the joint Moons, the Mandocca count and the pada read
   await set({ partnerId: otherUntimed }); await expect.soft(moonRow).toContainText('(about ±7°)');
   await set({ layer: 'composite', partnerId: other }); await expect.soft(moonRow).toContainText('(about ±3°)'); await expect.soft(moonRow).not.toContainText('far side');
   await set({ tab: 'inspect' }); expect.soft(await card()).not.toContain('close to opposite');
+  // 23 divisional charts are counted; D150 is out, an apogee changing its sign there that day, and the two share a sign in none of the other 22
   await set({ tab: 'inspect', layer: 'tropical', sel: null }); await expect.soft(mandocca).toContainText('in 0 of 22 divisional vargas where both signs are known (none).');
   await jy('chakra'); await expect.soft(pane).toContainText("No syllable is matched: it goes by the star's pada, which needs the birth time."); await expect.soft(pane).not.toContainText(/Moon: [^,]+ pada [1-4], syllable/);
-  await jy('kota'); await expect.soft(kv('Kota pala')).toHaveText("Kota pala, the guardnot known: it goes by the star's pada");
+  await jy('kota'); await expect.soft(kv('Kota pala').locator('span')).toHaveText("not known: it goes by the star's pada");
   await jy('doshas'); await expect.soft(ganda).toContainText('Depending on the birth time, the Moon is in Revati or Ashwini. Among the six: all of them.'); await expect.soft(ganda).not.toContainText(/pada [1-4]/);
 
   // noon Moons 175° apart or less, which the unknown hour can carry past opposition

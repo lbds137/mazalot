@@ -12,7 +12,7 @@ const dayBtn = (t, tz, k, fmt = fdate) => `<button type="button" class="chip" da
 const fromCell = (t, k, tz, fmt = fdate) => fmt(new Date(+t), tz) + (S.redact || +t <= +BIRTH.date ? '' : `<br>${dayBtn(+t + 6e4, tz, k, fmt === softDate ? softDate : fdate)}`); // a minute in, so it falls inside the period
 // The lists of coming dates start at the chosen date. A press on one of their rows changes that date,
 // so they keep their start until the date is changed some other way: the rows stay where they were.
-let LIST_HOLD = null; // { from, shown }
+let LIST_HOLD = null; // { from, shown }. Not kept across a reload, on purpose
 const listDate = () => LIST_HOLD && LIST_HOLD.shown === +S.date ? LIST_HOLD.from : S.date;
 // its own listener, as these buttons are in none of the main handler's selectors
 function showOnWheel(t) {

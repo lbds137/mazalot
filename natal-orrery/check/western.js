@@ -41,6 +41,11 @@ check('a stranger in its detriment is counted for both', eq(D('jupiter', 60 + 25
 check('the faces run in the order of the spheres from Mars in Aries', eq([5, 15, 25, 35, 355].map(WC.faceOf), ['mars', 'sun', 'venus', 'mercury', 'mars']));
 { const P = { sun: 95, moon: 125, mercury: 200, venus: 10, mars: 40, jupiter: 160, saturn: 250 }, x = WC.receptions(P); check('Sun in Cancer with Moon in Leo is mutual reception, and so are Venus in Aries and Mars in Taurus', eq(x.mutual.map(m => m.a + m.b), ['sunmoon', 'venusmars'])); }
 
+// the reading panels keep their own tables of rulers and exaltations (src/panels/reading.js): they are these
+{ const text = fs.readFileSync(path.join(__dirname, '../src/panels/reading.js'), 'utf8'), table = name => new Function('return ' + text.match(new RegExp(`const ${name} = (.*);`))[1])(), ruler = table('RULER'), exalt = table('EXALT');
+  const off = [...new Set([...Object.keys(ruler), ...Object.keys(WC.LORD)])].filter(k => ruler[k] !== WC.LORD[k]).concat([...new Set([...Object.keys(exalt), ...Object.keys(WC.EXA)])].filter(k => exalt[k] !== WC.EXA[k]));
+  check('the reading panels\' rulers and exaltations are west-core\'s, key by key', !off.length, `${Object.keys(ruler).length} signs, ${Object.keys(exalt).length} exaltations; off: ${off.join(' ') || 'none'}`); }
+
 // ----- condition -----
 { const P = { sun: 100, moon: 280, mercury: 100.2, venus: 107, mars: 40, jupiter: 200, saturn: 310 }, V = { sun: 1, moon: 13, mercury: 1.5, venus: 1.2, mars: 0.5, jupiter: 0.001, saturn: -0.05 }, C = WC.condition(P, V, 20); // the Ascendant behind the Sun: night
   check('cazimi, combust, and free', eq([C.mercury.sun, C.venus.sun, C.mars.sun], ['cazimi', 'combust', 'free'])); check('pace: stationary, retrograde, swift', eq([C.jupiter.motion, C.saturn.motion, C.venus.motion], ['stationary', 'retrograde', 'swift']));
