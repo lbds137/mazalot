@@ -10,9 +10,12 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 ## Open
 
 - PR #281 (smooth list fold): groupPress routes on the styling class `card` (places.js:148) where `sc.closest('.qside')`
-  says what is meant; and the wheel-bar cap `calc((100cqw - 268px)*1.1/2.1 - 22px)` (app.css on the branch) hand-copies
-  its numbers (268 = 236px list column + two 16px gaps, 1.1/2.1 = the fr tracks, 22 = card padding + border) and wants a
-  sourcing comment. Both fold into the first places.js/app.css PR after #281 merges.
+  says what is meant — folds into the first places.js PR. The wheel-bar cap half of this line is done: its sourcing
+  comment went in with PR #282 (the cap line itself has been on main since #281 merged, now app.css:505).
+- PR #282 (gana bar labels): the bar has no minimum-width floor for a very thin slice, unlike the lord bar, which hides
+  its abbreviation entirely at ≤14px (app.css:81) — the gana count always shows. At current counts (~11) a one-point
+  slice is ~25px on a 320px phone and "1" fits; it would clip if the counted set grows or a two-digit count lands in a
+  thin slice. The spec's clip check catches it on the charts it tests.
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.
