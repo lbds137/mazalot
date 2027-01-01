@@ -9,6 +9,10 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
+- PR #281 (smooth list fold): groupPress routes on the styling class `card` (places.js:148) where `sc.closest('.qside')`
+  says what is meant; and the wheel-bar cap `calc((100cqw - 268px)*1.1/2.1 - 22px)` (app.css on the branch) hand-copies
+  its numbers (268 = 236px list column + two 16px gaps, 1.1/2.1 = the fr tracks, 22 = card padding + border) and wants a
+  sourcing comment. Both fold into the first places.js/app.css PR after #281 merges.
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.

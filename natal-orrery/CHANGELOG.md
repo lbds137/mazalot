@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.24.1
+
+- In Gana counts, a bar slice that holds only one or two of the counted points keeps its label readable: where the slice is too narrow for the host’s name it shows the count alone, the name and count stay on the slice’s own label, and the text keeps its contrast in both colour themes.
+
 ## 1.24.0
 
 - On a wide screen, folding and unfolding the Tools in Chart list now slides instead of snapping: the column moves, the list fades out of the way, and what you are looking at stays where it is. With reduced motion set, it changes at once, as before.
