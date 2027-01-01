@@ -113,6 +113,10 @@ function synastryPane(L) {
   const f = S.synSid ? 'sid' : 'trop';
   const toolbar = `${wheelBtns(...REL_LAYERS)}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`; // else relWho() in 04-tabs-render-events.js draws it over the wheel: keep the two in step
 
+  // These tables are of two birth charts, whatever the layer; a composite or Davison has aspects of its own in Aspects
+  const joint = JOINT_LAYERS.includes(S.layer) ? (S.layer === 'davison' ? 'Davison chart' : 'composite') : '';
+  const pairNote = !joint ? '' : `<p class="note pairnote" role="note">The tables here compare the birth charts of ${Aname} and ${Bname}, so they do not change with the ${S.layer === 'davison' ? 'Davison' : 'Composite'} layer.${groupRecs().length ? ` The others added to the ${joint} are not in them.` : ''} For the ${joint}’s own angles, open <button type="button" class="chip" ${inPlaces() ? 'data-row="aspects"' : 'data-tab="aspects"'}>Aspects</button></p>`;
+
   // Chara Karakas, by the page's choice of seven or eight
   const kA = karakaSlots(+V5.karakas), kB = karakaSlots(+V5.karakas, { ...dayOf(PB), nat: PB.nat });
   // a place that changed hands on an untimed day names everyone who held it, and takes part in no lock
@@ -159,7 +163,7 @@ function synastryPane(L) {
   const abyssLocks = cross.filter(x => x.aid.startsWith('lilith') || x.b.startsWith('lilith') || x.aid.includes('node') || x.b.includes('node')).slice(0, 10)
     .map(x => `<strong>${Bname} ${esc(nm(x.aid))}</strong> ${x.glyph} ${x.type.toLowerCase()} <strong>${Aname} ${esc(nm(x.b))}</strong> <span class="mono tiny">(${x.orbStr})</span>`);
 
-  let h = toolbar;
+  let h = toolbar + pairNote;
   if (wants('synastry', 'Soul, Karaka')) h += box(`Soul, Karaka & Gana Architecture · ${Aname} × ${Bname}`, `<div class="kv">
     <div><b>${Aname} AK / DK</b><span>${akdk('AK', kA[0], NAT)}<br>${akdk('DK', kA[kA.length - 1], NAT)}</span></div>
     <div><b>${Bname} AK / DK</b><span>${akdk('AK', kB[0], PB.nat)}<br>${akdk('DK', kB[kB.length - 1], PB.nat)}</span></div>

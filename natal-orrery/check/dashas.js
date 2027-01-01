@@ -69,7 +69,8 @@ say('Kalachakra star groups', [...Array(27).keys()].map(kcGroup).join(''), '0102
 // The first period for a Moon halfway through Revati's first pada, worked by hand. Ashwini 1's row runs from Aries: 50 of its 100
 // years are gone at birth, 7 + 16 + 9 of them in the three signs before Cancer, so Cancer's 21 are running, 18 of them gone
 { const E = { norm: x => ((x % 360) + 360) % 360, YEAR: 365.2422 }, born = new Date(Date.UTC(2000, 0, 1)), moon = 26 * 40 / 3 + 10 / 6;
-  const data = new Function('E', 'NAT', 'BIRTH', 'JY_PL', 'tu', 'jyMemo', kc.slice(0, kc.indexOf('function kalachakraPane')) + '; return kalachakraData;')(E, { moon: { sid: moon } }, { date: born }, ['moon'], () => true, (k, x, f) => f())();
+  const kcEnd = kc.indexOf('function kalachakraPane'); if (!(kcEnd > 0)) { console.log('FAIL function kalachakraPane not found, so the Kalachakra data cannot be cut out'); process.exit(1); }
+  const data = new Function('E', 'NAT', 'BIRTH', 'JY_PL', 'tu', 'jyMemo', kc.slice(0, kcEnd) + '; return kalachakraData;')(E, { moon: { sid: moon } }, { date: born }, ['moon'], () => true, (k, x, f) => f())();
   say('Kalachakra first period, Moon in Revati', [data.n, data.pada, data.md[0].s, data.md[0].years, ((born - data.md[0].start) / (E.YEAR * 864e5)).toFixed(3)].join(' '), '26 0 3 21 18.000'); }
 // Kaala: a Sun 90° past the Ascendant is under the earth, unless the Midheaven is below the horizon, when that half of the zodiac is up
 say('Kaala by day and by night', [false, true].map(mcBelow => DR.RUN.kaala({ asc: 0, sun: 90 }, { mcBelow }).kind).join(' '), 'night day');
