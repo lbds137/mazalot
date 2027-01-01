@@ -502,6 +502,8 @@ header.top .findbar{margin:0; width:260px}
      the grid is their query container and only its columns redistribute while the list folds, so no
      bar's wrap can flip mid-slide at any window width. The freed width goes to the wheel drawing */
   .places .grid{container-type:inline-size}
+  /* the cap's math hand-copies the fold layout: 268 = the 236px list column + two 16px gaps, 1.1/2.1 = the grid's fr
+     tracks, 22 = card padding + border (PR #281 review low) */
   .places .wheelwrap > :not(.wscroll):not(.c3dwrap), .places .c3dtools{max-width:calc((100cqw - 268px)*1.1/2.1 - 22px)}
   /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
   .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}

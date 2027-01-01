@@ -40,9 +40,10 @@ const expectReadable = async (page, want, long) => {
 
 test('a gana slice with one or two points keeps its count readable, dark theme', async ({ page }) => {
   await knownVisitor(page); // a fresh browser starts in Simple, where the yours tab does not exist
+  await page.setViewportSize({ width: 360, height: 800 }); // the narrow path must run on every project, not only the phone ones
   for (const [chart, want] of [[HUNT_A, 'Rakshasa'], [HUNT_C, 'Manushya']]) {
     await page.goto(PAGE); await importChart(page, chart); await openGana(page);
-    await expectReadable(page, want, want !== 'Deva');
+    await expectReadable(page, want, true); // both hunt hosts carry long names (Rakshasa, Manushya)
   }
 });
 
@@ -62,5 +63,7 @@ test('wide slices keep the full name, and nothing clips', async ({ page }) => {
     expect([x.full, x.num], `${x.label} shows the form its ${x.w}px slice carries`).toEqual(owed(x, !x.label.startsWith('Deva')));
     expect(x.label).toMatch(LABEL);
   }
-  expect(s.find(x => x.label.startsWith('Manushya')).full, 'a wide slice keeps the full name').toBe(true);
+  const wide = s.find(x => x.label.startsWith('Manushya'));
+  expect(wide, 'the wide control has a Manushya slice').toBeTruthy();
+  expect(wide.full, 'a wide slice keeps the full name').toBe(true);
 });
