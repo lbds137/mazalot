@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 test.use({ navMode: 'places' });
 const place = (page, q) => page.locator(`[data-quarter=${q}]`).first().click();
 const openList = async page => { const b = page.locator('[data-listfold]'); if (await b.isVisible() && await b.getAttribute('aria-expanded') !== 'true') await b.click(); };
+// wait out every animation a fold started, however late the runner starts it: no fixed sleeps
+const settle = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => Promise.all(document.querySelector('.places .grid').getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))).then(r))));
 
 test('every tab and every panel of the old tabs has a row in a place', async ({ page }) => {
   await openInside(page);
@@ -81,8 +83,9 @@ test('on a computer the list stands left of the wheel, which touches the panel, 
   const x = () => page.evaluate(() => Object.fromEntries([['list', '.qside'], ['wheel', '.wheelwrap'], ['panel', '.panel']].map(([k, s]) => { const r = document.querySelector(s).getBoundingClientRect(); return [k, [Math.round(r.left), Math.round(r.right), Math.round(r.top)]]; })));
   const open = await x(); expect(open.list[1]).toBeLessThan(open.wheel[0]); expect(open.wheel[1]).toBeLessThan(open.panel[0]); expect(open.panel[0] - open.wheel[1]).toBeLessThan(20); expect(new Set([open.list[2], open.wheel[2], open.panel[2]]).size).toBe(1);
   const fold = page.locator('[data-listfold]'); await expect(fold).toHaveAttribute('aria-expanded', 'true'); await fold.click();
-  await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'false'); await expect(fold).toHaveAccessibleName('Tools in Chart'); await expect(page.locator('#qlist')).toBeHidden(); await expect(fold).toContainText('Tools');
-  await page.waitForTimeout(300); // the fold now animates: measure the strip once it has settled
+  await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'false'); await expect(fold).toHaveAccessibleName('Tools in Chart'); await expect(page.locator('#qlist')).toBeHidden();
+  await settle(page); // the fold now animates: measure the strip once it has settled
+  await expect(fold).toContainText('▸'); // the strip shows its arrow once the label has faded out
   const shut = await x(); expect(shut.list[1] - shut.list[0]).toBeLessThan(50); expect(shut.wheel[1] - shut.wheel[0]).toBeGreaterThan(open.wheel[1] - open.wheel[0]);
   await page.reload(); await expect(page.locator('#qlist')).toBeHidden(); await fold.click(); await expect(page.locator('#qlist')).toBeVisible();
   // below 1000 px it is the button over the panel again; and the head keeps its shape in a window between the two
@@ -91,7 +94,8 @@ test('on a computer the list stands left of the wheel, which touches the panel, 
 });
 
 test('folding the side list moves nothing the reader sees, at the top and scrolled, in every place; reduced motion folds at once', async ({ page }, ti) => {
-  test.skip(ti.project.name !== 'desktop', 'the folding side list is a computer layout'); await openChart(page, { controls: false });
+  test.skip(ti.project.name !== 'desktop', 'the folding side list is a computer layout'); await openInside(page); await page.locator('#impfile').setInputFiles(EXAMPLE); await expect(page.locator('.msgbar')).toContainText('Imported');
+  // openInside, not openChart: the in-place fold is compared against a full render below, and that needs the page's T
   // what the reader sees: the wheel and the fold button her pointer is on. The panel's own text rewraps
   // with the wider column — that rewrap is the fold's purpose — so it is not pinned here.
   const mark = () => page.evaluate(() => {
@@ -107,18 +111,20 @@ test('folding the side list moves nothing the reader sees, at the top and scroll
     expect(Math.abs(b.btn[1] - a.btn[1]), `${where}: the button, ${step}`).toBeLessThanOrEqual(11);
   };
   // wait out every animation the fold started, however late the runner starts it: no fixed sleeps
-  const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => Promise.all(document.querySelector('.places .grid').getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))).then(r))));
   const press = async (where, vp) => {
     const a = await mark(); await page.evaluate(() => { window.__grid = document.querySelector('.places .grid'); });
-    await page.locator('[data-listfold]').click(); await settle(); const b = await mark();
+    await page.locator('[data-listfold]').click(); await settle(page); const b = await mark();
     held(where, 'folded', a, b, vp);
-    const c = await mark(); await page.locator('[data-listfold]').click(); await settle(); const d2 = await mark();
+    const c = await mark(); await page.locator('[data-listfold]').click(); await settle(page); const d2 = await mark();
     held(where, 'unfolded', c, d2, vp);
     // a full round trip brings the button back to where it started
     expect(Math.abs(d2.btn[0] - a.btn[0]), `${where}: the button comes back`).toBeLessThanOrEqual(1);
     expect(Math.abs(d2.btn[1] - a.btn[1]), `${where}: the button comes back`).toBeLessThanOrEqual(1);
     return [a, b, d2];
   };
+  // the list is exactly its design width wide (the card's inner box): a classic scrollbar on a real desktop
+  // eats the list's own scroll box, not the card's, so nothing the reader needs is clipped away
+  expect(await page.evaluate(() => Math.round(document.getElementById('qlist').getBoundingClientRect().width)), 'the open list is exactly its design width').toBe(234);
   for (const q of ['chart', 'timing', 'together']) {
     await place(page, q); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(120);
     const [a, b, d2] = await press(`${q} at the top`, true);
@@ -134,6 +140,13 @@ test('folding the side list moves nothing the reader sees, at the top and scroll
     expect(Math.abs(s1.y - s0.y), `${q}: the page scroll, scrolled fold`).toBeLessThan(100); expect(Math.abs(s2.y - s1.y), `${q}: the page scroll, scrolled unfold`).toBeLessThan(100);
     expect(await page.evaluate(() => document.querySelector('.places .grid') === window.__grid), `${q}: no rebuild`).toBe(true);
   }
+  // the in-place fold leaves exactly the button a full render would build
+  const attrs = () => page.evaluate(() => { const b = document.querySelector('[data-listfold]'); return [b.getAttribute('aria-expanded'), b.getAttribute('aria-label') || '', b.title || '', b.textContent]; });
+  await page.locator('[data-listfold]').click(); await settle(page);
+  const inPlace = await attrs();
+  await page.evaluate(() => T.render());
+  expect(await attrs(), 'foldWide and render build the same button').toEqual(inPlace);
+  await page.locator('[data-listfold]').click(); await settle(page); // open again for the reduced-motion leg
   // the fold animates by moving the grid column; with reduced motion set, nothing transitions
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.places .grid')).transitionProperty)).toContain('grid-template-columns');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -257,11 +270,44 @@ test('the question before a chart is removed keeps the focus over 1000 px, and a
   await page.locator('#delno').click(); await page.locator('[data-quarter=timing]').focus(); await page.setViewportSize({ width: 1180, height: 900 }); await page.waitForTimeout(60); await expect(page.locator('[data-quarter=timing]')).toBeFocused();
 });
 
-test('a window that grows or shrinks in height fits the headings again, and the folded strip has its word under its arrow', async ({ page }) => {
+test('a window that grows or shrinks in height fits the headings again, and the folded strip keeps its button inside it', async ({ page }) => {
   test.skip(isPhone(page), 'for a computer'); await openChart(page, { controls: false }); await page.setViewportSize({ width: 1440, height: 600 }); await place(page, 'timing'); await openList(page);
   const shut = () => page.locator('.qgroup:not([open])').count(); await expect.poll(shut).toBeGreaterThan(0); await page.setViewportSize({ width: 1440, height: 2600 }); await expect.poll(shut).toBe(0); await page.setViewportSize({ width: 1440, height: 600 }); await expect.poll(shut).toBeGreaterThan(0);
-  await page.locator('[data-listfold]').click(); const [a, b] = await page.locator('.qside.folded .listfold span').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [(r.left + r.right) / 2, r.top, r.bottom]; }));
-  expect(Math.abs(a[0] - b[0])).toBeLessThan(1.5); expect(b[1]).toBeGreaterThanOrEqual(a[2] - 1);
+  await page.locator('[data-listfold]').click(); await settle(page);
+  // one box in both states: the folded button stays inside the strip, its arrow alone on the chip
+  expect(await page.evaluate(() => { const k = document.querySelector('.qside.folded').getBoundingClientRect(), b = document.querySelector('.qside.folded .listfold').getBoundingClientRect();
+    return [b.left >= k.left, b.right <= k.right, b.width < 46]; }), 'the folded strip keeps its button inside it').toEqual([true, true, true]);
+  await expect(page.locator('.qside.folded .listfold')).toContainText('▸');
+});
+
+test('through the whole slide the fading list and the wheel drawing hold their tops, both ways, at every wide width', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'the folding side list is a computer layout'); await openChart(page, { controls: false }); await place(page, 'chart'); await settle(page);
+  // one sampled rect pair per painted frame, from the press to the settle: nothing vertical may move
+  // while the list fades (the button's box never changes) and nothing may move the wheel while the
+  // column slides (the zoom set keeps its own toolbar row at every width). Once its fade is done the
+  // list leaves the flow and rests out of sight a little higher; a hidden resting spot is not pinned —
+  // only the frames the reader can see are.
+  const take = async () => {
+    await page.evaluate(() => { window.__f = []; window.__fstop = false; const rec = () => { const q = document.getElementById('qlist'), s = document.querySelector('.wheelwrap svg');
+      window.__f.push([q.firstElementChild.getBoundingClientRect().top, s ? s.getBoundingClientRect().top : null, getComputedStyle(q).visibility]); if (!window.__fstop) requestAnimationFrame(rec); }; requestAnimationFrame(rec); });
+    await page.locator('[data-listfold]').click(); await settle(page);
+    await page.evaluate(() => { window.__fstop = true; });
+    return page.evaluate(() => window.__f);
+  };
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 }); await settle(page);
+    const fold = await take(), open = await take();
+    for (const [dir, frames] of [['fold', fold], ['unfold', open]]) {
+      const seen = frames.filter(f => f[2] === 'visible');
+      expect(seen.length, `${width} ${dir}: the list fades where it can be seen`).toBeGreaterThan(0);
+      const r0 = seen[0][0], w0 = frames[0][1];
+      expect(w0, `${width}: the wheel is drawn`).not.toBeNull();
+      for (const [i, [r, w, vis]] of frames.entries()) {
+        if (vis === 'visible') expect(Math.abs(r - r0), `${width} ${dir} frame ${i}: the fading list's first row holds its top`).toBeLessThanOrEqual(0.75);
+        expect(Math.abs(w - w0), `${width} ${dir} frame ${i}: the wheel drawing holds its top`).toBeLessThanOrEqual(0.75);
+      }
+    }
+  }
 });
 
 test('a removed chart leaves no read flag behind, and Got it in the Library moves the focus to the panel', async ({ page }) => {
