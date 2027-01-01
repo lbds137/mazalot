@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-87LwRHkFyCTds1GpXPuSdLoYyoAiCcmwekUVNzsb4pM='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-U2iut7CL9SbY6rMucln9Guho0BlnWqMUfulWRqGFY5Q='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -308,7 +308,14 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .satages{position:relative; flex:1; height:14px; font-family:var(--mono); font-size:9.5px; color:var(--faint)} .satages span{position:absolute; transform:translateX(-50%)}
 /* v4.4 Your layer */
 .ganabar{display:flex; height:28px; border-radius:7px; overflow:hidden; border:1px solid var(--line); margin:8px 0}
-.ganabar > div{display:flex; align-items:center; justify-content:center; font:600 11px var(--mono); color:var(--ongold); white-space:nowrap; overflow:hidden}
+.ganabar > div{display:flex; align-items:center; justify-content:center; font:600 11px var(--mono); color:var(--ongold); white-space:nowrap; overflow:hidden; container-type:inline-size}
+/* a narrow slice cannot carry its name, so it keeps the count only; the name and count stay in its aria-label and the table
+   below. A long name (Manushya, Rakshasa, .glong) must shrink to the count by 84px, a short one (Deva) by 52px; .glong also
+   keeps the count off while a short name still fits, so a slice never carries both the name and the count. */
+/* same container-query shape as the lord bar's .lordn rules near the top of the file; only the thresholds differ */
+.ganabar .ganacount{display:none}
+@container (max-width:52px){ .ganabar .ganalab{display:none} .ganabar .ganacount{display:inline} }
+@container (max-width:84px){ .ganabar .glong .ganalab{display:none} .ganabar .glong .ganacount{display:inline} }
 .jysvg .kwater{stroke:var(--water); stroke-width:4} .jysvg .kfire{stroke:var(--fire); stroke-width:4} .jysvg .kjunc{stroke:var(--text); stroke-width:1.5} .jysvg .kcore{fill:color-mix(in srgb, var(--rose) 22%, transparent)}
 .jysvg .natdot{fill:var(--gold)} .jysvg .trdot{fill:var(--teal)}
 .seatextra{border-left:3px solid var(--violet); padding:4px 10px; margin:8px 0; background:color-mix(in srgb, var(--violet) 7%, transparent); border-radius:0 8px 8px 0}
@@ -527,6 +534,8 @@ header.top .findbar{margin:0; width:260px}
      the grid is their query container and only its columns redistribute while the list folds, so no
      bar's wrap can flip mid-slide at any window width. The freed width goes to the wheel drawing */
   .places .grid{container-type:inline-size}
+  /* the cap's math hand-copies the fold layout: 268 = the 236px list column + two 16px gaps, 1.1/2.1 = the grid's fr
+     tracks, 22 = card padding + border (PR #281 review low) */
   .places .wheelwrap > :not(.wscroll):not(.c3dwrap), .places .c3dtools{max-width:calc((100cqw - 268px)*1.1/2.1 - 22px)}
   /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
   .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
@@ -6203,7 +6212,7 @@ function ganaPane() {
   const n = pts.length, moonG = ganaOf(E.nak(NAT.moon.sid).i), lagG = tu() ? null : ganaOf(E.nak(NAT.asc.sid).i);
   const col = { Deva: 'var(--gold)', Manushya: 'var(--blue)', Rakshasa: 'var(--rose)' };
   let h = `<p class="lead">Each of the 27 stars belongs to a gana, a host or clan of beings: the devas (the gods), the manushyas (humankind) or the rakshasas (the demon clan). Counting the hosts your points stand in shows which clans the chart is born among.</p>` + ylToggles();
-  h += `<div class="ganabar">${Object.keys(by).map(g => by[g].length ? `<div style="flex:${by[g].length};background:${col[g]}">${g} ${by[g].length}</div>` : '').join('')}</div>`;
+  h += `<div class="ganabar">${Object.keys(by).map(g => by[g].length ? `<div${g === 'Deva' ? '' : ' class="glong"'} style="flex:${by[g].length};background:${col[g]}" role="img" aria-label="${g} ${by[g].length} of ${n}"><span class="ganalab">${g} ${by[g].length}</span><span class="ganacount">${by[g].length}</span></div>` : '').join('')}</div>`;
   h += `<div class="kv">${(() => { const top = Math.max(...Object.values(by).map(x => x.length)), lead = Object.keys(by).filter(g => by[g].length === top); return lead.length === 1 ? `<div><b>${lead[0]} count (the most)</b><span style="color:${col[lead[0]]}"><strong>${top}</strong> of ${n}</span></div>` : `<div><b>Tied for the most</b><span>${lead.join(' / ')}: <strong>${top}</strong> each of ${n}</span></div>`; })()}<div><b>Moon's gana (the one used for matching)</b><span>${moonG}</span></div>${lagG ? `<div><b>Lagna's gana</b><span>${lagG}</span></div>` : ''}</div>`;
   h += table(['Gana', 'Count', 'Points', 'Host'], Object.keys(by).map(g => tr([`<strong style="color:${col[g]}">${g}</strong>`, by[g].length, by[g].map(id => `${esc(nm(id))} <span class="tiny">(${E.nak(NAT[id].sid).name})</span>`).join(', ') || '—', GANA_TXT[g]])));
   h += `<p class="tiny">Points counted: ${YL_PTS_TXT()}.</p>`;
