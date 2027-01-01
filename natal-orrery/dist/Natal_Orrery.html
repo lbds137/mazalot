@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-9+l4Vd3bd5OxYVAG2H4IoTBOo+eFuU8Rf5AGf3YY33I='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-EecXjL7P1YjWJZoCFlGdGZaOu4MYVnycYxZxNrdWMJI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.24.1</title>
+<title>Mazalot Orrery · v1.24.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -308,14 +308,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .satages{position:relative; flex:1; height:14px; font-family:var(--mono); font-size:9.5px; color:var(--faint)} .satages span{position:absolute; transform:translateX(-50%)}
 /* v4.4 Your layer */
 .ganabar{display:flex; height:28px; border-radius:7px; overflow:hidden; border:1px solid var(--line); margin:8px 0}
-.ganabar > div{display:flex; align-items:center; justify-content:center; font:600 11px var(--mono); color:var(--ongold); white-space:nowrap; overflow:hidden; container-type:inline-size}
-/* a narrow slice cannot carry its name, so it keeps the count only; the name and count stay in its aria-label and the table
-   below. A long name (Manushya, Rakshasa, .glong) must shrink to the count by 84px, a short one (Deva) by 52px; .glong also
-   keeps the count off while a short name still fits, so a slice never carries both the name and the count. */
-/* same container-query shape as the lord bar's .lordn rules near the top of the file; only the thresholds differ */
-.ganabar .ganacount{display:none}
-@container (max-width:52px){ .ganabar .ganalab{display:none} .ganabar .ganacount{display:inline} }
-@container (max-width:84px){ .ganabar .glong .ganalab{display:none} .ganabar .glong .ganacount{display:inline} }
+.ganabar > div{display:flex; align-items:center; justify-content:center; font:600 11px var(--mono); color:var(--ongold); white-space:nowrap; overflow:hidden}
 .jysvg .kwater{stroke:var(--water); stroke-width:4} .jysvg .kfire{stroke:var(--fire); stroke-width:4} .jysvg .kjunc{stroke:var(--text); stroke-width:1.5} .jysvg .kcore{fill:color-mix(in srgb, var(--rose) 22%, transparent)}
 .jysvg .natdot{fill:var(--gold)} .jysvg .trdot{fill:var(--teal)}
 .seatextra{border-left:3px solid var(--violet); padding:4px 10px; margin:8px 0; background:color-mix(in srgb, var(--violet) 7%, transparent); border-radius:0 8px 8px 0}
@@ -532,8 +525,6 @@ header.top .findbar{margin:0; width:260px}
      the grid is their query container and only its columns redistribute while the list folds, so no
      bar's wrap can flip mid-slide at any window width. The freed width goes to the wheel drawing */
   .places .grid{container-type:inline-size}
-  /* the cap's math hand-copies the fold layout: 268 = the 236px list column + two 16px gaps, 1.1/2.1 = the grid's fr
-     tracks, 22 = card padding + border (PR #281 review low) */
   .places .wheelwrap > :not(.wscroll):not(.c3dwrap), .places .c3dtools{max-width:calc((100cqw - 268px)*1.1/2.1 - 22px)}
   /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
   .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
@@ -6209,7 +6200,7 @@ function ganaPane() {
   const n = pts.length, moonG = ganaOf(E.nak(NAT.moon.sid).i), lagG = tu() ? null : ganaOf(E.nak(NAT.asc.sid).i);
   const col = { Deva: 'var(--gold)', Manushya: 'var(--blue)', Rakshasa: 'var(--rose)' };
   let h = `<p class="lead">Each of the 27 stars belongs to a gana, a host or clan of beings: the devas (the gods), the manushyas (humankind) or the rakshasas (the demon clan). Counting the hosts your points stand in shows which clans the chart is born among.</p>` + ylToggles();
-  h += `<div class="ganabar">${Object.keys(by).map(g => by[g].length ? `<div${g === 'Deva' ? '' : ' class="glong"'} style="flex:${by[g].length};background:${col[g]}" role="img" aria-label="${g} ${by[g].length} of ${n}"><span class="ganalab">${g} ${by[g].length}</span><span class="ganacount">${by[g].length}</span></div>` : '').join('')}</div>`;
+  h += `<div class="ganabar">${Object.keys(by).map(g => by[g].length ? `<div style="flex:${by[g].length};background:${col[g]}">${g} ${by[g].length}</div>` : '').join('')}</div>`;
   h += `<div class="kv">${(() => { const top = Math.max(...Object.values(by).map(x => x.length)), lead = Object.keys(by).filter(g => by[g].length === top); return lead.length === 1 ? `<div><b>${lead[0]} count (the most)</b><span style="color:${col[lead[0]]}"><strong>${top}</strong> of ${n}</span></div>` : `<div><b>Tied for the most</b><span>${lead.join(' / ')}: <strong>${top}</strong> each of ${n}</span></div>`; })()}<div><b>Moon's gana (the one used for matching)</b><span>${moonG}</span></div>${lagG ? `<div><b>Lagna's gana</b><span>${lagG}</span></div>` : ''}</div>`;
   h += table(['Gana', 'Count', 'Points', 'Host'], Object.keys(by).map(g => tr([`<strong style="color:${col[g]}">${g}</strong>`, by[g].length, by[g].map(id => `${esc(nm(id))} <span class="tiny">(${E.nak(NAT[id].sid).name})</span>`).join(', ') || '—', GANA_TXT[g]])));
   h += `<p class="tiny">Points counted: ${YL_PTS_TXT()}.</p>`;
@@ -6936,13 +6927,34 @@ function astCard(k) {
 }
 const astLabel = k => (AST_DATA && AST_DATA.bodies[k] ? AST_DATA.bodies[k].label : k);
 const AST_LICENSE_TXT = 'The asteroid file is derived from the Swiss Ephemeris (Astrodienst AG) and is under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is a separate, optional file; this page does not include it.';
+const AST_FILE = 'Natal_Orrery-asteroids.js';
+function astURLs() {
+  const out = [];
+  try { out.push(new URL(AST_FILE, location.href).href); } catch (e) { }
+  const og = document.querySelector('meta[property="og:url"]');
+  if (og && og.content) { try { const u = new URL(AST_FILE, og.content).href; if (!out.includes(u)) out.push(u); } catch (e) { } }
+  return out;
+}
+function astFetch(btn) {
+  const urls = astURLs(); if (!urls.length) return;
+  btn.disabled = true;
+  const step = i => {
+    if (i >= urls.length) { btn.disabled = false; AST_ERR = 'The asteroid file could not be fetched from the project site. Load it from disk instead: the Load button still works offline.'; render(); return; }
+    fetch(urls[i]).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(txt => {
+      const saved = astLoadText(txt);
+      S.msg = saved ? 'Asteroid file fetched and kept in this browser.' : 'Asteroid file fetched, but this browser could not save it, so a reload will not bring it back: load it again then.';
+      render();
+    }).catch(() => step(i + 1));
+  };
+  step(0);
+}
 function astLoaderHTML() {
-  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip" data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
 }
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
   if (!AST_DATA) {
-    h += `<p>No asteroid file is loaded. Load <span class="mono">Natal_Orrery-asteroids.js</span> here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
+    h += `<p>No asteroid file is loaded. <b>Get the asteroids</b> fetches <span class="mono">Natal_Orrery-asteroids.js</span> from the project site and keeps it in this browser; the Load button reads the same file from disk.</p>` + astLoaderHTML();
     h += GUESS_S('astlic', AST_LICENSE_TXT);
     return box('Chiron and asteroids', h);
   }
@@ -6962,6 +6974,7 @@ document.addEventListener('change', ev => {
   f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : `Asteroid file loaded, but this browser could not save it, so a reload will ${AST_SRC === 'stored' ? 'bring back the file stored before' : 'not bring it back'}: load it again then.`; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
+  const g = ev.target.closest && ev.target.closest('[data-astfetch]'); if (g) { astFetch(g); return; }
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
   try { localStorage.removeItem(AST_KEY); } catch (e) { }
   astInit(); render();
@@ -7846,7 +7859,7 @@ function guidePane(L) {
   const asp = Object.entries(ASP_COLOR).filter(([k]) => ASP_MAJOR.includes(k) || orbOf(k).on).map(([k, c]) => `<span class="gleg"><span class="gline" style="background:${c}"></span> ${k}</span>`).join('');
   let h = `<p class="lead">A birth chart drawn from the sky at the moment and place of birth. Everything is computed inside this page; charts are kept in this browser only.</p>`;
   h += step(1, 'Which astrology do you use?', `<p>Turn on only what you use. ${inPlaces() ? 'Showing, at the top of each list,' : 'The line above the tabs'} changes it later.</p>${sysPanel('guide')}`);
-  h += step(2, 'Enter a birth', `<p>Press <b>New</b> ${inPlaces() ? 'in the <b>⋯</b> menu' : 'at the top'} and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>`);
+  h += step(2, 'Enter a birth', `<p>Press <b>New</b> ${inPlaces() ? 'in the <b>⋯</b> menu' : 'at the top'} and fill in the date, the time (as exact as known) and the birthplace. Without a time the chart uses noon, and the rising sign and houses are hidden. Several charts can be saved; switch between them with the list at the top.</p>${AST_DATA ? '' : `<p><button type="button" class="chip" data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button> brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels; until then the wheel shows the planets only.</p>`}`);
   h += step(3, 'Read the wheel', `<p>The outer band holds the twelve signs, starting with the rising sign on the left (the gold line marked AC). The numbers inside are the twelve houses. Each disc is a planet or point:</p><div class="glegs">${legend}</div><p>Lines across the middle are aspects, the angles between planets:</p><div class="glegs">${asp}</div><p>Click any disc, house number or line, and the ${go('inspect', 'Inspector')} explains it.</p>`);
   h += step(4, 'Change the layer', `<p>Press <b>Layer</b> above the wheel and pick one. The layers switch between the <b>Tropical</b> chart (Western), the <b>Sidereal</b> chart (Vedic, measured against the stars), the <b>Draconic</b> chart, and the timing charts: <b>Transits</b> (the sky on a chosen date against the birth chart), <b>Progressions</b>, <b>Solar arc</b>, and the <b>Solar return</b> and <b>Lunar return</b>. <b>Synastry</b> and <b>Composite</b> compare two saved charts.</p><p>The buttons at the top of the chart's frame switch the drawing: <b>Wheel</b>, or the Indian square charts <b>Diamond</b> (North), <b>South</b> and <b>East</b>.</p>`);
   h += step(5, 'Follow a thread', `<p>Threads light up one group of points across the chart: ${Object.keys(THREADS).map(t => `<b>${esc(R(THREADS[t].label))}</b>`).join(', ')}. Turn them on under <b>Display</b>, above the wheel; the ${go('threads', 'Threads')} ${inPlaces() ? 'panel' : 'tab'} gives the full account.</p>`);
@@ -11630,7 +11643,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.24.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.24.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

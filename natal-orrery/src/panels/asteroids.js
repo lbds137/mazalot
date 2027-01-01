@@ -132,13 +132,35 @@ function astCard(k) {
 }
 const astLabel = k => (AST_DATA && AST_DATA.bodies[k] ? AST_DATA.bodies[k].label : k);
 const AST_LICENSE_TXT = 'The asteroid file is derived from the Swiss Ephemeris (Astrodienst AG) and is under the GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence. It is a separate, optional file; this page does not include it.';
+// the committed file also lives beside the page on the project site; a saved copy of the page falls back to the site the page names (og:url)
+const AST_FILE = 'Natal_Orrery-asteroids.js';
+function astURLs() {
+  const out = [];
+  try { out.push(new URL(AST_FILE, location.href).href); } catch (e) { }
+  const og = document.querySelector('meta[property="og:url"]');
+  if (og && og.content) { try { const u = new URL(AST_FILE, og.content).href; if (!out.includes(u)) out.push(u); } catch (e) { } }
+  return out;
+}
+function astFetch(btn) {
+  const urls = astURLs(); if (!urls.length) return;
+  btn.disabled = true;
+  const step = i => {
+    if (i >= urls.length) { btn.disabled = false; AST_ERR = 'The asteroid file could not be fetched from the project site. Load it from disk instead: the Load button still works offline.'; render(); return; }
+    fetch(urls[i]).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(txt => {
+      const saved = astLoadText(txt);
+      S.msg = saved ? 'Asteroid file fetched and kept in this browser.' : 'Asteroid file fetched, but this browser could not save it, so a reload will not bring it back: load it again then.';
+      render();
+    }).catch(() => step(i + 1));
+  };
+  step(0);
+}
 function astLoaderHTML() {
-  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip" data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
 }
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
   if (!AST_DATA) {
-    h += `<p>No asteroid file is loaded. Load <span class="mono">Natal_Orrery-asteroids.js</span> here; a loaded file is kept in this browser.</p>` + astLoaderHTML();
+    h += `<p>No asteroid file is loaded. <b>Get the asteroids</b> fetches <span class="mono">Natal_Orrery-asteroids.js</span> from the project site and keeps it in this browser; the Load button reads the same file from disk.</p>` + astLoaderHTML();
     h += GUESS_S('astlic', AST_LICENSE_TXT);
     return box('Chiron and asteroids', h);
   }
@@ -158,6 +180,7 @@ document.addEventListener('change', ev => {
   f.text().then(txt => { try { S.msg = astLoadText(txt) ? 'Asteroid file loaded.' : `Asteroid file loaded, but this browser could not save it, so a reload will ${AST_SRC === 'stored' ? 'bring back the file stored before' : 'not bring it back'}: load it again then.`; } catch (e) { AST_ERR = 'The asteroid file could not be read: ' + e.message; } render(); });
 });
 document.addEventListener('click', ev => {
+  const g = ev.target.closest && ev.target.closest('[data-astfetch]'); if (g) { astFetch(g); return; }
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
   try { localStorage.removeItem(AST_KEY); } catch (e) { }
   astInit(); render();
