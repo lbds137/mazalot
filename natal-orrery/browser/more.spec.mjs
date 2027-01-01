@@ -175,7 +175,8 @@ test('a dasha description of two movements reads as two paragraphs, in Moola and
   expect(moola).toContain('Years come from the Vimshottari years');
   expect(leads(await pane('narayana'))).toBe(2); expect(leads(await pane('varshanarayana'))).toBe(2);
   expect(leads(await pane('shoola')), 'a one-movement description stays one paragraph').toBe(1);
-  for (const sel of ['moola', 'narayana', 'drig', 'lagnakendradi', 'naisargika', 'kaala', 'varshanarayana']) expect((await pane(sel)).includes('¶'), `${sel}: the mark never reaches the page`).toBe(false);
+  for (const sel of ['moola', 'narayana', 'drig', 'brahma', 'lagnakendradi', 'naisargika', 'karaka', 'atmakendradi', 'kaala', 'buddhigati', 'ashtakavarga', 'tithiashtottari', 'varshanarayana']) expect((await pane(sel)).includes('¶'), `${sel}: the mark never reaches the page`).toBe(false);
+  expect((await pane('now')).includes('¶'), 'the list of all dashas: the mark never reaches the page').toBe(false);
 });
 
 test('the lens names the devis in the newer Vedic panels, and the classical lens does not', async ({ page }) => {
