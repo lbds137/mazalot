@@ -4,13 +4,13 @@ title: 'natal-orrery: panel idea, the year and your pillars (Chinese zodiac side
 status: To Do
 assignee: []
 created_date: '2027-01-01T19:32:06Z'
-updated_date: '2027-01-01T19:34:34Z'
+updated_date: '2027-01-01T20:10:09Z'
 labels:
   - natal-orrery
   - idea
 dependencies: []
 priority: medium
-ordinal: 124000
+ordinal: 129500
 ---
 
 ## Description
@@ -23,4 +23,8 @@ Lammy idea, relayed by Pixelbook for Lila (2027-01-01). Record only - do not bui
 
 <!-- SECTION:NOTES:BEGIN -->
 Who builds it, answered 2027-01-01: Lila said she read Lammy as asking whether Lila could do it; Pixelbook read that as this session (mazalot) building it and told Lila so (per relay, Lila has not answered that reading herself). Order: PR 281 first, then the gana label fix (TASK-123) in its own PR, then this panel in its own PR. When built: check the rules (harmonies, clashes, harms, punishments, Tai Sui, the 4 February year turn) against sources and cite them the way the app's other methods do; made-up charts only; the PR stays a draft until Lila has seen the panel.
+
+Lammy 2027-01-01 via Lila via Pixelbook: this panel goes under Advanced on the Chinese side, even though the existing BaZi panel (world:bazi) shows in Simple today. A follow-on card records Pillars together, the same reading for two or more people.
+
+Ordinal rank 2027-01-01: Lila said build all of Lammy's list in order (via Pixelbook), one PR per item, each new panel a draft PR until Lila has seen it. PR 281 holds place 1 and TASK-123 place 2; this panel holds place 7, after the Karma Vipaka stories (TASK-129) and before Pillars together (TASK-130). The high bucket ordered by ordinal is the build queue.
 <!-- SECTION:NOTES:END -->
