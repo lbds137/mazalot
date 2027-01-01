@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.23.2
+
+- In Gana counts, a bar slice that holds only one or two of the counted points keeps its label readable: where the slice is too narrow for the host’s name it shows the count alone, the name and count stay on the slice’s own label, and the text keeps its contrast in both colour themes.
+
 ## 1.23.1
 
 - On Composite and Davison, the Synastry panel now says that its tables compare two birth charts, and leads to the joint chart’s own aspects. The Aspects heading names the joint chart.
