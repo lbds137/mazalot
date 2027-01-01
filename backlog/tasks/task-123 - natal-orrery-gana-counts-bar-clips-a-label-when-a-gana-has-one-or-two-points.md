@@ -1,9 +1,11 @@
 ---
 id: TASK-123
 title: 'natal-orrery: gana counts bar clips a label when a gana has one or two points'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - mazalot
 created_date: '2027-01-01T19:31:54Z'
+updated_date: '2027-01-01T20:55:37Z'
 labels:
   - natal-orrery
   - bug
