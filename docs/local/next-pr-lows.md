@@ -9,6 +9,10 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
+- PR #283 (asteroids Get-button): a stored copy of the asteroid file never updates — once fetched it stays in this
+  browser with no comparison against the published file, so an earlier visitor keeps an older file until they press
+  Forget. The disk loader behaves the same way, so this is not new; a later task could compare the file's `version` or
+  `tEnd` and offer the fetch when the site's copy is newer.
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.
