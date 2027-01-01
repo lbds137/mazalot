@@ -12,8 +12,6 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.
-- PR #280 (natal-orrery 1.23.1): the pairNote's "own angles" reads better as "own aspects"
-  (reader-visible and Lila approved "angles", so ask first).
 
 ## Ruled out / obsolete
 
@@ -109,6 +107,8 @@ TASK-55 so natal-orrery lows live in one place.)
 - PR #280 (the other five): `jointNoun(L)`/`jointCap(L)` in the pairNote, the missing-table message in
   `check/western.js`, the `¶` split in every dasha description and the three specs (the Zi Wei "other" prompt, the
   "do not change with the layer" sentence, the Moola two-paragraph lead) — folded into 1.24.0 with the smooth fold.
+- PR #280 (natal-orrery 1.23.1): the pairNote's "own angles" → "own aspects" — Lila picked it 2027-01-01, shipped in
+  88850c0 with 1.24.0.
 
 The review lows of PR #236, #237, #240 and #241 moved to the TASK-55 ledger of 2026-12-29, which gives every open line
 there a fate.
