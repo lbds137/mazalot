@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.25.0
+
+- A "Get the asteroids" button brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels without a manual download: pressing it fetches the asteroid file from the project site once and keeps it in this browser. Nothing is fetched until it is pressed, and the Load-from-disk button still reads the same file offline. The button is offered in the asteroids panel and in the Start here guide.
+
 ## 1.24.0
 
 - On a wide screen, folding and unfolding the Tools in Chart list now slides instead of snapping: the column moves, the list fades out of the way, and what you are looking at stays where it is. With reduced motion set, it changes at once, as before.
