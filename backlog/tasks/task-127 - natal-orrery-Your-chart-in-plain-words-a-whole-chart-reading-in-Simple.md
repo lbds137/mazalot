@@ -4,6 +4,7 @@ title: 'natal-orrery: Your chart in plain words, a whole-chart reading in Simple
 status: To Do
 assignee: []
 created_date: '2027-01-01T20:09:51Z'
+updated_date: '2027-01-01T20:13:28Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -28,4 +29,6 @@ Lammy build order place 4, shown in Simple: Your chart in plain words — each p
 
 <!-- SECTION:NOTES:BEGIN -->
 Source: Lammy list item 2a, via Lila via Pixelbook 2027-01-01.
+
+Lammy detail 2027-01-01 via Pixelbook: the panel should explain how things relate instead of listing data points, so a newcomer gets a general reading. The existing Reading panel (src/panels/reading.js) already goes planet by planet but is said to read like three word lists glued together (check at design time). Page order: short summary of the whole person; Sun, Moon and rising; the other planets; the three to five strongest links; what pulls against what. No jargon, and a small why does it say this under each part. Tone: a heading with the placement, then two to four short concrete sentences said to you, then a paragraph for each link headed like Linked to Saturn (tension). A made-up example of the shape (Pixelbook's, not from any real chart): Moon in Taurus, 2nd house. You settle when life is steady. Good food, your own things and money put by calm you more than talking does.
 <!-- SECTION:NOTES:END -->

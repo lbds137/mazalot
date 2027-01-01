@@ -4,6 +4,7 @@ title: 'natal-orrery: a Get the asteroids button, one click, no file hunting'
 status: To Do
 assignee: []
 created_date: '2027-01-01T20:09:51Z'
+updated_date: '2027-01-01T20:13:27Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -28,4 +29,6 @@ Lammy small fix, build order place 3: a Get the asteroids button, one click, no 
 
 <!-- SECTION:NOTES:BEGIN -->
 Source: Lammy small-fixes list item 1b, via Lila via Pixelbook 2027-01-01.
+
+Lammy detail 2027-01-01 via Pixelbook: keep the data a separate file; offer the button on the first visit, part of the onboarding where someone makes their first natal chart; one click fetches the file and the browser keeps it from then on. Claims from Lammy's Claude to check against the code at design time (not yet verified here): the website serves the file itself (one line in the publish step); a downloaded copy of the page fetches it from the website; the existing Load asteroid file button stays for offline use; the page security settings already allow the download; the data is Swiss Ephemeris, AGPL, so keep its credit line. Nothing is fetched before the click; fully automatic fetching is not part of this and would be Lila's call.
 <!-- SECTION:NOTES:END -->
