@@ -1,0 +1,387 @@
+node v22.24.0
+== node natal-orrery/build.mjs
+Wrote /home/user/mazalot/natal-orrery/dist/Natal_Orrery.html (2.20 MB).
+== unchanged natal-orrery/src
+== unchanged natal-orrery/dist
+== node natal-orrery/check/static.js
+ok   the packed tables can be unpacked
+ok   row templates (class="click") carry tabindex — 20 row template(s), 0 without tabindex
+ok   row templates (class="click") reference kb-hint — 0 without kb-hint
+ok   other class~click targets carry role="button" and tabindex — 1 checked, 0 without role, 0 without tabindex
+ok   wheel aspect lines stay out of the Tab order, reached through aspect rows instead — 1 line template(s)
+ok   SVG delegate targets are role="button" tabindex="0" — 16 checked, 0 without role or tabindex
+ok   SVG delegate targets have a name (title or aria-label) — 0 without a name
+ok   keyboard bridge present
+ok   bridge dispatches new MouseEvent('click') and never calls .click()
+ok   bridge guards ev.repeat
+ok   bridge handles Home and End
+ok   bridge ignores modified Enter and Space
+ok   bridge ends at the selected tab when the target and the card buttons are gone after render
+ok   bridge moves the roving tabindex to a refocused row
+ok   focus stroke rings point hit circles (circle.hit)
+ok   focus stroke rings transparent hit circles and sector shapes
+ok   focused rows get an inset outline
+ok   the Zenith crossings rows are clickable and have a Tab stop
+ok   ROW_ATTRS serves 'asp', 'natasp', 'key', 'house', 'ring' and 'paranjump'
+ok   id="kb-hint" appears exactly once — 1 found
+ok   paran glyph reads pr.star.bh (not pr.st)
+ok   no old name for an export or a note is left
+ok   selection bar renders a Back chip (data-selback) and a Close chip (data-selclose)
+ok   inspector shows the bar over a selected card and clears the back-stack on the overview
+ok   click delegate routes data-selback and data-selclose, and sets the back-stack from another tab
+ok   the 3D pick sets the back-stack through noteBack, as the click delegate does
+ok   a click on another tab clears the back-stack; a click on the tab already open keeps it
+ok   the Back chip resolves its tab against the visible tabs, not the full list
+ok   render restores the scroll after Back to a tab
+ok   keyboard bridge falls back to the card's Back, then Close, button
+ok   example chart is labelled made-up
+ok   example chart has the format and version the import reads
+ok   the aspect colours are defined once, for the wheel, its legend and the trees — 1 tables
+ok   the square and the opposition share the one colour their legend entry shows — var(--rose), var(--rose)
+ok   every inline script parses — 6 script(s)
+ok   every script tag is bare, with no attribute
+ok   the version is the same in the title and the header, and in the newest numbered changelog section — title 1.23.2, header 1.23.2, changelog 1.23.2
+ok   the content security policy refuses by default and lists exactly the scripts of the page, by hash — 6 listed, 6 in the page
+ok   the link preview has its text, and its picture is the size the tags say — picture 1200x630
+ok   the link preview picture has a new address when the picture changes, so chat apps drop their saved copy — src/index.html should end og:image in card.png?v=372e311c
+ok   the header and the link preview use the name in the title
+ok   the packed town list unpacks to whole towns — 25566 towns
+ok   the packed tables unpack to the text that zlib gives, and the page takes out each of them — CONTENT, ALF_CONST, ALF_STARS, MANS_INFO, PICATRIX_MANS, METHOD_SRC, ACG_LAND, OLD_ZONES
+ok   no code hands a zone to Intl past inZone — timeZone: tz 
+ok   the built page keeps the land-outline and reference attribution comments
+ok   the page stays under 3 MB — 2.20 MB
+note: the page is over 2 MB (2.198 MB)
+all static checks passed
+== node natal-orrery/check/build.js
+ok   a build of the committed sources leaves the packed file alone
+ok   the same text in other bytes is kept
+ok   a damaged packed file is packed again
+ok   a value JSON cannot carry stops the build
+all checks passed
+== node natal-orrery/check/tz.js
+ok   Berlin fall-back 02:30 → CEST (+02:00)
+ok   Sydney fall-back 02:30 → AEDT (+11:00)
+ok   New York fall-back 01:30 → EDT (−04:00)
+ok   Berlin ordinary noon (CET, +01:00)
+ok   New York ordinary summer noon (EDT)
+ok   UTC is the identity
+ok   Stockholm, July 1943 — 1943-07-01T11:00:00.000Z, UTC+1, reads back 1943-07-01T12:00
+ok   Oslo, July 1962 — 1962-07-01T10:00:00.000Z, UTC+2, reads back 1962-07-01T12:00
+ok   Reykjavik, January 1950 — 1950-01-15T13:00:00.000Z, UTC-1, reads back 1950-01-15T12:00
+ok   Amsterdam, June 1930 — 1930-06-01T10:40:28.000Z, UTC+1:19:32, reads back 1930-06-01T12:00
+ok   Longyearbyen follows Oslo — 1962-07-01T10:00:00.000Z, UTC+2, reads back 1962-07-01T12:00
+ok   Iceland follows Reykjavik — 1950-01-15T13:00:00.000Z, UTC-1, reads back 1950-01-15T12:00
+ok   a zone name in lower case — 1943-07-01T11:00:00.000Z, UTC+1, reads back 1943-07-01T12:00
+ok   Oslo, a repeated clock time, 16 September 1962 — 1962-09-16T00:30:00.000Z, UTC+2, reads back 1962-09-16T02:30
+ok   Stockholm in summer now — 2024-07-01T10:00:00.000Z, UTC+2, reads back 2024-07-01T12:00
+ok   Berlin keeps its summer of 1943 — 1943-07-01T10:00:00.000Z, UTC+2, reads back 1943-07-01T12:00
+ok   an offset with half an hour, and none
+ok   west of Chicago, 1870: 95.94 W is 6:23:46 — 1870-06-01T18:23:46.000Z, reads back 1870-06-01T12:00:00
+ok   the same with no longitude keeps the time of the city, 5:50:36 — 1870-06-01T17:50:36.000Z, reads back 1870-06-01T12:00:00
+ok   the same place in 1890 has standard time — 1890-06-01T18:00:00.000Z, reads back 1890-06-01T12:00:00
+ok   western France, 1880: 4.49 W is 0:17:58 — 1880-06-01T12:17:58.000Z, reads back 1880-06-01T12:00:00
+ok   western France, 1900, has the legal time of Paris, 0:09:21 — 1900-06-01T11:50:39.000Z, reads back 1900-06-01T12:00:00
+ok   inland Peru, 1900, has the time of Lima, 5:08:36 — 1900-06-01T17:08:36.000Z, reads back 1900-06-01T12:00:00
+ok   northern Portugal, 1900, has the time of Lisbon, 0:36:45 — 1900-06-01T12:36:45.000Z, reads back 1900-06-01T12:00:00
+ok   eastern Nigeria, 1910, has the time of Lagos, 0:13:35 — 1910-06-01T11:46:25.000Z, reads back 1910-06-01T12:00:00
+ok   western Sweden, 1870, whose zone has a table: 11.97 E is 0:47:53 — 1870-06-01T11:12:07.000Z, reads back 1870-06-01T12:00:00
+ok   Alaska before 1867 kept the date of Asia: 135.33 W is 9:01:19, a day ahead — 1860-05-31T21:01:19.000Z, reads back 1860-06-01T12:00:00
+ok   the Philippines before 1845 kept the date of America: 123.9 E is 8:15:36, a day behind — 1840-06-02T03:44:24.000Z, reads back 1840-06-01T12:00:00
+ok   each zone gave up its own time once — 528 names
+ok   the planetary hours ask inZone for the clock — Jupiter
+ok   the planetary day is that of the place, whatever zone is given — Jupiter, Jupiter, Jupiter
+ok   a zone across the date line keeps its own weekday — Mercury
+ok   New York spring-forward gap resolves near the gap — 2024-03-10T07:30:00.000Z
+ok   seconds are honoured — got 2024-07-04T16:00:45.000Z
+ok   localInput round-trips with seconds — 2024-07-04T12:00:45
+ok   localInput omits seconds by default — got 2024-07-04T12:00
+ok   localInput formats a fall-back instant — got 2024-10-27T02:30
+ok   localInput formats the second pass of a repeated hour — got 2024-10-27T02:30
+all checks passed
+== node natal-orrery/check/cmp.js
+2000-01-01 12:00 UT: swiss mean 23°27′51″ Sagittarius | engine 23°27′51″ Sagittarius | swiss true 12°59′43″ Sagittarius | engine true 12°57′41″ Sagittarius
+interp (engine)   max 1.86' mean 0.59' n 754 
+perigee (engine)  max 4.96' mean 0.92' n 754 
+mean (engine)     max 0.02' mean 0.01' n 754 
+true (engine)     max 11.34' mean 3.46' n 754 
+years -2000 to 4996: interpolated Lilith within 5.68 and perigee within 25.14 degrees of the mean
+accuracy within limits
+== node natal-orrery/check/eclipses.js
+ok   solar: the eclipses of 1701 to 2200 and their types are NASA's — 1180 of 1180
+ok   lunar: the eclipses of 1701 to 2200 and their types are NASA's — 1200 of 1200
+ok   the prenatal lunar eclipse is one that took place — 1863-11-25 partial
+ok   the prenatal solar eclipse has NASA's type — 1864-05-06 hybrid
+all eclipse checks passed
+== node natal-orrery/check/saros.js
+ok   a Julian date is read as such — 1582-10-14T12:00:00.000Z
+ok   2024-04-08 is Saros 139, member 30 — 139, 30
+ok   2017-08-21 is Saros 145, member 22 — 145, 22
+ok   2022-11-08 is Saros 136, member 20 — 136, 20
+ok   sol: the first and last eclipse of every series have NASA's numbers — 153 series
+ok   sol: every eclipse of 1800 to 2100 has a member number — 696 eclipses
+ok   sol: the next eclipse of a series is one member on — 135: 27 then 28
+ok   sol: a search finds the same next eclipse as the list — 1818-05-05T07:15:27.077Z
+ok   sol: a series that has ended has no next eclipse — 10 ended
+ok   lun: the first and last eclipse of every series have NASA's numbers — 156 series
+ok   lun: every eclipse of 1800 to 2100 has a member number — 708 eclipses
+ok   lun: the next eclipse of a series is one member on — 109: 60 then 61
+ok   lun: a search finds the same next eclipse as the list — 1818-04-21T00:20:06.296Z
+ok   lun: a series that has ended has no next eclipse — 11 ended
+ok   a near miss does not carry a series on
+ok   the cell names the series and the member
+all Saros checks passed
+== node natal-orrery/check/points.js
+ok   1900: Galactic Center and M87 match Swiss Ephemeris — 265.4600, 180.6643
+ok   1900: the galactic plane crosses the ecliptic 90° from its pole, Center side first — 268.6241
+ok   1900: ascending nodes of the planets match Swiss Ephemeris
+ok   2000: Galactic Center and M87 match Swiss Ephemeris — 266.8478, 182.0554
+ok   2000: the galactic plane crosses the ecliptic 90° from its pole, Center side first — 270.0193
+ok   2000: ascending nodes of the planets match Swiss Ephemeris
+ok   2050: Galactic Center and M87 match Swiss Ephemeris — 267.5545, 182.7637
+ok   2050: the galactic plane crosses the ecliptic 90° from its pole, Center side first — 270.7297
+ok   2050: ascending nodes of the planets match Swiss Ephemeris
+ok   grand trine — Fire Grand Trine
+ok   kite — Fire Kite to sun | Fire Grand Trine
+ok   T-square — Cardinal T-square to mars
+ok   grand cross, without its four T-squares — Fixed Grand Cross
+ok   mystic rectangle — Mystic Rectangle
+ok   yod — Yod to mars
+ok   stellium — Stellium in Gemini
+ok   a trine 7° wide counts, across 0° Aries too — Water Grand Trine
+ok   a trine 8° wide does not — none
+ok   no figures on a layer that has none — none
+ok   29°59.7′ of Taurus is still Taurus — 29°59′ Taurus
+ok   and to the second — 29°59′59″ Taurus
+ok   the last minute of Pisces does not become Aries — 29°59′ Pisces
+ok   a border itself opens the next sign — 00°00′ Gemini
+ok   solar returns of 1990-01-01 stay with their birthdays
+ok   solar returns of 1987-12-31 stay with their birthdays
+ok   solar returns of 1984-02-29 stay with their birthdays
+ok   solar returns of 1960-07-04 stay with their birthdays
+ok   the YONI list is where this check looks for it
+ok   27 nakshatras, each with a known animal and a sex
+ok   one female and one male nakshatra per animal, the mongoose alone — mongoose m
+ok   the table is square and the same both ways
+ok   4 points for the same animal only
+ok   0 points for the seven sworn enemies only — cat-rat,cow-tiger,dog-deer,elephant-lion,horse-buffalo,serpent-mongoose,sheep-monkey
+ok   Ashvini and Hasta: horse and buffalo, 0 points — horse, buffalo, 0
+all point, figure and yoni checks passed
+== node natal-orrery/check/houses.js
+ok   placidus: the cusps go once round the zodiac in every chart — 0 do not
+ok   placidus: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 96 of 192 charts
+ok   placidus: the grid reaches charts where it fails — 96
+ok   whole: the cusps go once round the zodiac in every chart — 0 do not
+ok   whole: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 0 of 192 charts
+ok   whole: never needs a stand-in
+ok   equal: the cusps go once round the zodiac in every chart — 0 do not
+ok   equal: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 0 of 192 charts
+ok   equal: never needs a stand-in
+ok   porphyry: the cusps go once round the zodiac in every chart — 0 do not
+ok   porphyry: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 0 of 192 charts
+ok   porphyry: never needs a stand-in
+ok   koch: the cusps go once round the zodiac in every chart — 0 do not
+ok   koch: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 96 of 192 charts
+ok   koch: the grid reaches charts where it fails — 96
+ok   regiomontanus: the cusps go once round the zodiac in every chart — 0 do not
+ok   regiomontanus: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 22 of 192 charts
+ok   regiomontanus: the grid reaches charts where it fails — 22
+ok   campanus: the cusps go once round the zodiac in every chart — 0 do not
+ok   campanus: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 22 of 192 charts
+ok   campanus: the grid reaches charts where it fails — 22
+ok   alcabitius: the cusps go once round the zodiac in every chart — 0 do not
+ok   alcabitius: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 0 of 192 charts
+ok   alcabitius: never needs a stand-in
+ok   topocentric: the cusps go once round the zodiac in every chart — 0 do not
+ok   topocentric: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 36 of 192 charts
+ok   topocentric: the grid reaches charts where it fails — 36
+ok   morinus: the cusps go once round the zodiac in every chart — 0 do not
+ok   morinus: whole signs stand in wherever the cusps fail, and only beyond the polar circle — 0 of 192 charts
+ok   morinus: never needs a stand-in
+ok   placidus: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   whole: nine charts agree with Swiss Ephemeris — worst 0.0"
+ok   equal: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   porphyry: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   koch: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   regiomontanus: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   campanus: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   alcabitius: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   topocentric: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   morinus: nine charts agree with Swiss Ephemeris — worst 0.3"
+ok   beyond the polar circle: the Ascendant is the degree that rises
+ok   beyond the polar circle: the Midheaven stays on the meridian
+ok   beyond the polar circle: the rows reach both sides of the rule — 8 of 40 with the Midheaven below the horizon, the Sun up in 6
+ok   beyond the polar circle: a composite chart has whole signs from its own rising degree
+ok   beyond the polar circle: day and night follow the Sun's altitude
+ok   beyond the polar circle: the Lot of Fortune follows day and night
+ok   beyond the polar circle: the firdaria open with the Sun by day, the Moon by night
+ok   beyond the polar circle: a chart progressed to its own birth is the birth chart
+ok   beyond the polar circle: placidus gives way to whole signs always
+ok   beyond the polar circle: whole agrees with Swiss Ephemeris
+ok   beyond the polar circle: equal agrees with Swiss Ephemeris
+ok   beyond the polar circle: porphyry agrees with Swiss Ephemeris
+ok   beyond the polar circle: koch gives way to whole signs always
+ok   beyond the polar circle: regiomontanus gives way to whole signs when the Midheaven is below the horizon
+ok   beyond the polar circle: campanus gives way to whole signs when the Midheaven is below the horizon
+ok   beyond the polar circle: alcabitius agrees with Swiss Ephemeris
+ok   beyond the polar circle: topocentric gives way to whole signs when the Midheaven is below the horizon
+ok   beyond the polar circle: morinus agrees with Swiss Ephemeris
+all house checks passed
+== node natal-orrery/check/cells.js
+ok   cutOneLine: handles LF, CRLF, trailing comments, EOF, line anchor and wrapped bodies
+ok   South Indian: up to 18 points in a cell stay inside it, off its labels and apart — 5184 charts, smallest scale 1
+ok   East Indian: up to 18 points in a cell stay inside it, off its labels and apart — 5184 charts, smallest scale 0.9
+ok   North Indian: up to 18 points in a cell stay inside it, off its labels and apart — 5184 charts, smallest scale 1
+== node natal-orrery/check/spread.js
+spread: 9 lines of names placed as worked by hand
+== node natal-orrery/check/conception.js
+conception: 240 made-up births agree with the rule {"above waxing":54,"above waning":60,"below waxing":61,"below waning":65}
+== node natal-orrery/check/dashas.js
+dashas: 2057 sequences in 49 systems agree
+== node natal-orrery/check/western.js
+ok   every passage over a degree is found, loops included — 60 passages, 0 rows with another count
+ok   dates of the Sun to Mars agree with Swiss Ephemeris to 10 minutes — 2.1
+ok   dates of Jupiter to Pluto agree to 6 hours — 64.7
+ok   a turning body passes a degree twice, up and then down
+ok   its stations stand where the sine turns
+ok   the Vertex agrees with Swiss Ephemeris, tropics included — 0.00042
+ok   the East Point agrees — 0.00057
+ok   the depth of the Sun leans neither way: the middle case is within 0.4 days for risings and for settings — 0.19 and 0.11 days
+ok   heliacal risings and settings at 30°, 40° and −34°: all found, half within two days, all within ten — median 1.0, worst 7.9 days
+ok   a star that never rises is said so
+ok   the Egyptian bounds add up to the planets' greatest years (57, 79, 66, 82, 76)
+ok   every sign has five bounds to 30°, one for each of the five planets
+ok   the Sun at 19° Aries by day: exaltation, triplicity and face
+ok   Mars in Cancer by Lilly has the triplicity and the fall
+ok   a stranger in its detriment is counted for both
+ok   the faces run in the order of the spheres from Mars in Aries
+ok   Sun in Cancer with Moon in Leo is mutual reception, and so are Venus in Aries and Mars in Taurus
+ok   the reading panels' rulers and exaltations are west-core's, key by key — 12 signs, 7 exaltations; off: none
+ok   cazimi, combust, and free
+ok   pace: stationary, retrograde, swift
+ok   at night Mars is at home and Jupiter is not
+ok   with no birth time nothing is said of sect
+ok   with the Midheaven below the horizon the same sky is a day chart
+ok   the Moon between the bodies of Mars and Saturn is besieged
+ok   with no tilt the Ascendant takes a year for a degree: bounds end at 6, 12, 20, 25 and 30 Aries
+ok   it meets the Sun at 10 Aries at seven
+ok   above the polar circle there is no answer instead of a wrong one
+ok   seven decennials of 129 months, from the Sun in zodiacal order
+ok   the first sub-period has the Sun's 19 months, and the parts fill the whole
+ok   Venus at 10 joins Mars at 15 Aries in five days
+ok   a sign change before the meeting refuses it
+ok   Saturn between them is met first
+ok   the Moon from Mars on to Jupiter carries the light only within her sign
+ok   from Mars at 5 Aries to a trine of Jupiter at 18 Leo she carries it
+ok   Venus and the Sun both come to slower Saturn, who gathers their light
+ok   the faster behind the slower within orb is ithasala, past it ishrafa
+ok   beyond the mean of the orbs there is no yoga, nor between signs that do not see each other
+ok   a retrograde faster planet past the slower is coming back to it
+ok   Krishnamurti's parts are 249 and fill the zodiac without a gap
+ok   the first is Ketu in Ketu's star for 46′40″, the second Venus
+ok   no part crosses a sign
+all Western checks passed
+== node natal-orrery/check/sidereal.js
+ok   Moon: worst 8.92″ of 10″
+ok   Ascendant: worst 0.35″ of 5″
+ok   mean node: worst 0.20″ of 5″
+ok   mean node, tropical: worst 0.27″ of 5″
+ok   mean Lilith: worst 0.25″ of 5″
+ok   mean Lilith, tropical: worst 0.60″ of 5″
+ok   Sun, lahiri: worst 1.23″ of 5″
+ok   Sun, raman: worst 2.11″ of 5″
+ok   Sun, kp: worst 2.11″ of 5″
+ok   Sun, ss: worst 2.59″ of 5″
+ok   Sun, chitra: worst 1.25″ of 2″
+ok   Hamburg points: worst 1.92″ of 5″
+76 moments, nutation -18.31″ to 18.8″
+== node natal-orrery/check/kuta.js
+ok   a pada falls in its sign: Krittika 1 in Aries, Krittika 2 in Taurus, Revati 4 in Pisces
+ok   the maxima are 1 to 8 and add up to 36
+ok   no kuta gives less than nothing or more than its share, in 11,664 pairs
+ok   Tara, Graha Maitri, Bhakuta and Nadi do not care who sits first
+ok   nine stars in each gana and each nadi
+ok   Rohini with Swati by hand
+ok   one lord would lift Bhakuta there, but the shared nadi holds it, and nothing lifts Nadi
+ok   Rohini with Chitra 3: one lord and two nadis, so Bhakuta is lifted
+ok   Rohini and Swati pierce each other
+ok   Nadi is lifted by one star with two signs, by one sign with two stars, and by one star with two padas
+ok   the very same Moon has no exception
+ok   Vashya gives the same points from either seat, and an insect under a human sign gets one
+ok   Rakshasa beside Rakshasa has all six
+ok   Sun and Saturn hold each other enemies: Graha Maitri gives nothing
+ok   Rajju runs foot, hip, navel, neck, head and back, three times
+ok   Vedha joins 12 pairs and one set of three, and leaves out no star
+ok   Mahendra is met by eight stars counted from any one
+all kuta checks passed
+== node natal-orrery/check/more.js
+ok   Zi Wei: elements, stars and ten-year periods agree with iztro — 46 births, 1288 stars; off: 0, 0, 0
+ok   Zi Wei: the four marks agree with iztro, births in the Zi hour included — 184 marks; off: 0
+ok   the Chinese date of each of those births agrees too — 0 off
+ok   Chinese New Year falls on its day
+ok   leap months: the 4th of 2020, the 2nd of 2023, the 11th of 2033
+ok   twelfth-parts begin at the sign itself and end with the sign before
+ok   the first degree of a sign belongs to its lord, and the eighth again
+ok   Balbillus: 129 full years, in zodiacal order from the light
+ok   a planet on its exaltation loses nothing, and one opposite loses 180/365 of its years
+ok   as Delphic Oracle has it: Saturn loses 30 days for each degree from 21° Libra, and in his fall keeps about half
+ok   sub-periods fill their period and begin with its own lord
+ok   the triplicity lords and the lords of the signs are those of the Western tab
+ok   triplicity lords change places by night
+ok   Bhrigu Bindu: forward from Rahu to the Moon, over the start of the zodiac too
+ok   badhaka: Aries the 11th, Taurus the 9th, Gemini the 7th
+ok   pushkara ninths by element
+ok   pushkara degrees by element
+ok   36 decans and 72 spirits, with ranks
+ok   Marax, spirit 21, is an earl and president — earl and president
+ok   the spirits run from Bael by day at 0° Aries to Andromalius by night at 30° Pisces
+ok   4Q186: light, dark and the part on the horizon make nine
+ok   4Q318: Adar opens and closes in Aries, two or three days to a sign
+ok   Mandaean calendar: 1 Daula on 8 August 1934, the five days after Shumbulta, and 365 days round
+ok   Mahabote: Tuesday 1 January 1991 is of 1352, in Thike; Thursday 3 March 1988 of 1349, in Binga
+ok   Mahabote: the board holds each day once, and the birth day in its own house
+ok   Mahabote: the year turns once, in the middle of April
+ok   Nine Star Ki: 1.7.8, 3.5.3, and before 4 February the year before
+ok   Nine Star Ki: the centre star sits in the centre, and each year moves one place on
+ok   ages: infant to dead in odd signs, dead to infant in even ones
+ok   waking: exalted and own sign awake, fallen asleep, and the nodes have neither waking nor a mood by sign
+ok   moods: beside the Sun angry, beside Saturn maimed and hungry
+ok   doings: every planet moves on by one with the next ghati, and twelve bring it round
+ok   doings: twelve words for each of the nine, four of them missing in the copy read
+ok   curses: 64 rules, each with a name and a way it is undone
+ok   curses: 83.9 is whole with Rahu in the 5th under the eye of Mars, and one short without it
+ok   curses: the last clause of 83.16 needs only Jupiter with Rahu
+ok   the ghati from sunrise runs from 1 to 60, stays 60 near the poles, and is left out after 30 hours or with no sunrise — [1,1,2,60,60,60,null]
+ok   junctions: minutes before and after, over 0° too, and none far away
+ok   junctions: the knot nearest in time, not the one nearest in degrees — {"min":-4.999999999970896,"at":120}
+ok   birds: five bright and five dark groups of stars
+ok   birds: each does all five things in every day and night, and no two the same at once
+ok   the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3 is the 30th
+ok   pinned: the bird table, cell by cell
+ok   pinned: how often each curse is whole
+ok   pinned: how often each state of each planet comes up
+ok   pinned: charts with a curse whole, about one in four, and the last clause of 83.16 in about one in thirteen — 874, 342
+== node natal-orrery/check/whose-you-are.js
+ok   fast sky matches E.chart() across 30 made-up births
+ok   fast shadbala shim matches full shadbala() phalaOf() across 30 births
+ok   Jaimini touch: 38.23% rounds to published 38%
+ok   Jaimini road: 28.21% rounds to published 28%
+ok   Jaimini soul: 26.25% rounds to published 26%
+ok   Jaimini gives: 45.94% rounds to published 46%
+ok   Jaimini now: 20.18% rounds to published 20%
+ok   Jaimini soulAlone: 11.81% rounds to published 12%
+ok   older lords touch: 39.32% vs Jaimini 38.23% (rounded shift <= 1 pt)
+ok   older lords road: 28.27% vs Jaimini 28.21% (rounded shift <= 1 pt)
+ok   older lords soul: 26.34% vs Jaimini 26.25% (rounded shift <= 1 pt)
+ok   older lords gives: 46.55% vs Jaimini 45.94% (rounded shift <= 1 pt)
+ok   older lords now: 20.28% vs Jaimini 20.18% (rounded shift <= 1 pt)
+ok   older lords soulAlone: 11.82% vs Jaimini 11.81% (rounded shift <= 1 pt)
+all whose-you-are rate checks passed (20000 made-up births)
+== node natal-orrery/check/cmp-gate.js
+ok   an untouched copy passes
+ok   a missing value fails
+ok   a value shifted by one degree fails
+ok   a column that is gone fails
+cmp.js fails when it should
+== node natal-orrery/check/lens.mjs natal-orrery/src
+direct uses outside lensDeity(): 0
+orrery checks: all passed
