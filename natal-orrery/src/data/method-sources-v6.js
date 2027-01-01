@@ -66,5 +66,6 @@ Object.assign(METHOD_SRC, {
   karma: [['classical text', 'Karma Vipaka Samhita, the Sanskrit text at transliteral.org']],
   pakshi: [['classical text', 'the Tamil Pancha Pakshi, as handed down in tables'], ['software convention', 'PyJHora 5 (AGPL-3.0), against which the table was checked']],
   mahabote: [['software convention', 'the Burmese calendar algorithm of Yan Naing Aye: its mean solar year, and the order of the houses']],
-  ninestar: [['modern author', 'Shinjiro Sonoda, who gave the Japanese system its present form in 1924']]
+  ninestar: [['modern author', 'Shinjiro Sonoda, who gave the Japanese system its present form in 1924']],
+  plainwords: [["this tool's interpretation", 'the plain-words prose itself, written for this page and said to the reader; the sign lines paraphrase the page\u2019s own reading texts rather than quoting any author'], ['classical text', 'the traditional rulerships and exaltations behind the strength lines, and the one-line natures of the five classical angles (Ptolemy, Tetrabiblos I)'], ['software convention', 'Placidus houses, the tropical zodiac, and the page\u2019s own orb table (the Aspects tab\u2019s Orbs control)']]
 });

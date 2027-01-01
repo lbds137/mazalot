@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.26.0
+
+- The Reading tab now opens with "Your chart, in plain words": a whole-chart reading in plain language — a short summary of the whole person, the Sun, Moon and rising sign, the other planets, the strongest links between them, and what pulls against what — each part with a "Why does it say this?" note naming the method and the texts behind it. In Simple mode it sits at the top of the tab, above the existing written reading; in Advanced it is a choice of its own in the picker, next to "This chart" and "Across all charts", and in the Library.
+
 ## 1.25.0
 
 - A "Get the asteroids" button brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels without a manual download: pressing it fetches the asteroid file from the project site once and keeps it in this browser. Nothing is fetched until it is pressed, and the Load-from-disk button still reads the same file offline. The button is offered in the asteroids panel, in the Start here guide, and on the Overview of the four-places layout; there a "Not now" button parks the offer for good (the file can still be loaded later from the asteroids panel).

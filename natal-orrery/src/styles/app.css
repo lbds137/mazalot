@@ -52,6 +52,7 @@ td .chip[data-when]{white-space:nowrap; font-size:12px; padding-inline:8px} /* "
 .box h3{font-family:var(--serif); font-size:18px; margin:0 0 6px; color:var(--gold); font-weight:700; line-height:1.25}
 .findings{display:flex;flex-direction:column;gap:12px}.findings h2.fhead{font-family:var(--serif);font-size:21px;margin:10px 2px 0;color:var(--text)}.findings h4{font-family:var(--serif);font-size:15px;margin:12px 0 4px;color:var(--text)}.findings p{line-height:1.6}
 .box h4{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--faint); margin:12px 0 4px}
+.box h5{font-size:14px; font-weight:600; margin:11px 0 4px}
 .box p{margin:6px 0} .muted{color:var(--muted)} .small{font-size:12px} .tiny{font-size:11px; color:var(--faint)}
 .lead{font-size:14.5px}
 ul.list{margin:6px 0; padding-left:18px} ul.list li{margin:4px 0}
