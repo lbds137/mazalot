@@ -152,18 +152,21 @@ function astFetch(btn) {
       AST_ERR = parseErr ? `The asteroid file was fetched but could not be read (${parseErr.message}). Load it from disk instead: a copy saved earlier may be whole where the site's copy is not.` : 'The asteroid file could not be fetched from the project site. Load it from disk instead: the Load button still works offline.';
       render(); return;
     }
-    fetch(urls[i]).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(txt => {
+    fetch(urls[i], { signal: AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(txt => {
       let saved;
       try { saved = astLoadText(txt); } catch (e) { parseErr = e; return step(i + 1); }
       AST_FETCHING = false; if (btn && btn.isConnected) btn.disabled = false;
       S.msg = saved ? 'Asteroid file fetched and kept in this browser.' : 'Asteroid file fetched, but this browser could not save it, so a reload will not bring it back: load it again then.';
       render();
-    }).catch(() => step(i + 1));
+    }, () => step(i + 1)); // only the fetch is error-handled: a render() bug must surface as itself, not as "could not be fetched"
   };
   step(0);
 }
+// the Get button and the error line are one markup shared by the pane, the guide and the Overview offer
+const astFetchBtnHTML = () => `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`;
+const astErrHTML = () => AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : '';
 function astLoaderHTML() {
-  return `<div class="row astrow"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+  return `<div class="row astrow"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : astFetchBtnHTML()}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${astErrHTML()}`;
 }
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
