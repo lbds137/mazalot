@@ -1,10 +1,11 @@
 ---
 id: TASK-126
 title: 'natal-orrery: a Get the asteroids button, one click, no file hunting'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - mazalot
 created_date: '2027-01-01T20:09:51Z'
-updated_date: '2027-01-01T20:55:10Z'
+updated_date: '2027-01-01T21:13:34Z'
 labels:
   - natal-orrery
 dependencies: []
