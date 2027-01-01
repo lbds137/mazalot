@@ -189,6 +189,7 @@ document.addEventListener('change', ev => {
 });
 document.addEventListener('click', ev => {
   const g = ev.target.closest && ev.target.closest('[data-astfetch]'); if (g) { astFetch(g); return; }
+  const off = ev.target.closest && ev.target.closest('[data-astoff]'); if (off) { store.set('astOfferOff', true); render(); return; } // the Overview offer only; the pane and guide offers stay
   const t = ev.target.closest && ev.target.closest('[data-astforget]'); if (!t) return;
   try { localStorage.removeItem(AST_KEY); } catch (e) { }
   astInit(); render();
