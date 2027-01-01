@@ -90,7 +90,9 @@ footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{marg
 .wtools{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0 0 6px}
 .seg.sm button{padding:4px 10px; font-size:11.5px}
 .wtools .seg.sm{flex-wrap:wrap; border-radius:14px}
-.zoomset{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+/* its own row at every width: the wheel card widens and narrows with the fold, and a toolbar row that
+   rewraps part way through the slide would bounce the wheel's top edge (the minus/percent/plus hop) */
+.zoomset{display:inline-flex; align-items:center; justify-content:flex-end; gap:6px; white-space:nowrap; flex-basis:100%}
 .wscroll{overflow:auto; max-height:min(86vh, 980px); border-radius:10px; -webkit-overflow-scrolling:touch}
 .wzoom{min-width:100%}
 .slither{animation:slither 1.8s linear infinite} @keyframes slither{to{stroke-dashoffset:-28}}
@@ -483,20 +485,25 @@ header.top .findbar{margin:0; width:260px}
   .places .grid.wide.away{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
   .places .grid.folded.away{grid-template-columns:minmax(0,46px) minmax(0,1fr)}
   .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow-x:hidden; overflow-y:auto}
-  /* the fold changes the list column where it stands: the page's scroll must not follow the column that moves */
-  .qside{overflow-anchor:none}
+  /* the card holds its rail and the list scrolls inside it, at its full 234px: a classic scrollbar then eats the
+     list's own box, not the card's, so nothing the reader needs is clipped — and a list wider than the folding
+     column keeps its layout, clipped by the card, instead of rewrapping while the column slides */
+  .qside{display:flex; flex-direction:column; overflow:hidden; overflow-anchor:none}
   .qside.folded{overflow:hidden}
-  .qside .qlist{min-width:234px} /* holds its layout while the column folds past it: clipped, not rewrapped */
+  .qside .qlist{flex:1 1 auto; min-height:0; width:234px; overflow-y:auto; overflow-x:hidden}
   /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
   .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
-  .qside .listfold{margin:8px 10px 0; min-height:32px}
+  /* the fold button keeps one box in both states: only its side margins squeeze, and its label swaps with a
+     short fade, so the list below it never moves while it fades; the label clips, never rewraps, in the slide */
+  .qside .listfold{margin:8px 10px 0; min-height:32px; white-space:nowrap; overflow:hidden}
+  .qside .listfold.foldsnap{opacity:0}
   @media (prefers-reduced-motion: no-preference){
     .places .grid{transition:grid-template-columns .22s ease}
-    .qside .listfold{transition:margin .22s ease, min-height .22s ease, padding .22s ease, border-width .22s ease}
+    .qside .listfold{transition:margin .22s ease, opacity .09s ease}
     .qside .qlist{transition:opacity .13s ease, visibility 0s, position 0s}
-    .qside.folded .qlist{transition:opacity .13s ease, visibility 0s .14s, position 0s .14s; transition-behavior:allow-discrete} /* folding: it fades, then leaves the flow (position is discrete: allow-discrete makes the delayed flip real); unfolding: it is back at once and fades in */
+    .qside.folded .qlist{transition:opacity .13s ease, visibility 0s .14s, position 0s .14s; transition-behavior:allow-discrete} /* folding: it fades, then leaves the flow (position is discrete: allow-discrete makes the delayed flip real; engines without it fold at once, as reduced motion does); unfolding: it is back at once and fades in */
   }
-  .qside.folded .listfold{display:flex; flex-direction:column; align-items:center; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
+  .qside.folded .listfold{margin:8px 1px 0}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
 @media (max-width:700px){ .qrow{min-height:44px} .qlist h4{font-size:12px} }

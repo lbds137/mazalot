@@ -115,7 +115,7 @@ function synastryPane(L) {
 
   // These tables are of two birth charts, whatever the layer; a composite or Davison has aspects of its own in Aspects
   const joint = JOINT_LAYERS.includes(S.layer) ? jointNoun(L) : '';
-  const pairNote = !joint ? '' : `<p class="note pairnote" role="note">The tables here compare the birth charts of ${Aname} and ${Bname}, so they do not change with the ${jointCap(L)} layer.${groupRecs().length ? ` The others added to the ${joint} are not in them.` : ''} For the ${joint}’s own angles, open <button type="button" class="chip" ${inPlaces() ? 'data-row="aspects"' : 'data-tab="aspects"'}>Aspects</button></p>`;
+  const pairNote = !joint ? '' : `<p class="note pairnote" role="note">The tables here compare the birth charts of ${Aname} and ${Bname}, so they do not change with the ${jointCap(L)} layer.${groupRecs().length ? ` The others added to the ${joint} are not in them.` : ''} For the ${joint}’s own aspects, open <button type="button" class="chip" ${inPlaces() ? 'data-row="aspects"' : 'data-tab="aspects"'}>Aspects</button></p>`;
 
   // Chara Karakas, by the page's choice of seven or eight
   const kA = karakaSlots(+V5.karakas), kB = karakaSlots(+V5.karakas, { ...dayOf(PB), nat: PB.nat });

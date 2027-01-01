@@ -550,14 +550,14 @@ function render() {
   if (first && STALE && !typing()) S.form = null; // emptied again: what another tab saved may take its place (only then, so an empty form's error stays)
   if (STALE && !S.form && !S.notesOpen) { STALE = false; try { chartsTake(chartsFresh()); if (!CUR && CHARTS[0]) loadChart(CHARTS[0]); } catch (e) { console.error(e); } }
   const ks = KEEP, k0 = ks && document.querySelector(ks), y0 = k0 && k0.getBoundingClientRect().top, x0 = k0 && k0.scrollLeft; KEEP = null;
-  const l0 = document.querySelector('.qside'), ly = l0 && l0.scrollTop, r0 = l0 && l0.querySelector('.recent'), rh = r0 ? r0.offsetHeight : 0; // the list of tools stays where it was scrolled to
+  const l0 = document.querySelector('.qside'), s0 = l0 && l0.querySelector('.qlist'), ly = s0 ? s0.scrollTop : 0, r0 = l0 && l0.querySelector('.recent'), rh = r0 ? r0.offsetHeight : 0; // the list of tools stays where it was scrolled to (the list, not the card, is its scroller)
   const w0 = document.querySelector('.wscroll'), mid = w0 && w0.scrollWidth && w0.scrollHeight ? [(w0.scrollLeft + w0.clientWidth / 2) / w0.scrollWidth, (w0.scrollTop + w0.clientHeight / 2) / w0.scrollHeight] : [.5, .5];
   if (!CUR || S.form) { app.innerHTML = formHTML(); initForm(); }
   else { chartRender(app); mount3DCanvas(); syncAnim3D(); phoneDiagrams(app); listFit(); }
   const l1 = l0 && document.querySelector('.qside');
   if (l1 && l1.dataset.place === l0.dataset.place) {
     const r1 = l1.querySelector('.recent'); if (r1 && rh > r1.offsetHeight) r1.style.minHeight = rh + 'px'; // shorter names at its foot must not let a list scrolled to its end slide down
-    l1.scrollTop = ly;
+    const s1 = l1.querySelector('.qlist'); if (s1) s1.scrollTop = ly;
   }
   if (REFOCUS) { let e = document.querySelector(REFOCUS); REFOCUS = null; if (e && e.disabled) e = document.getElementById('layersel'); if (!e && inPlaces()) e = document.querySelector('.panelhead h2'); if (e) e.focus({ preventScroll: true }); }
   const w1 = document.querySelector('.wscroll'); if (w1 && S.zoom > 1) { w1.scrollLeft = mid[0] * w1.scrollWidth - w1.clientWidth / 2; w1.scrollTop = mid[1] * w1.scrollHeight - w1.clientHeight / 2; } // a zoomed chart keeps the part that was in view; at Fit it starts at its top

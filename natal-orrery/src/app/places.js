@@ -61,7 +61,7 @@ let WIN_H = innerHeight;
 window.addEventListener('resize', () => {
   if (innerHeight === WIN_H) return; WIN_H = innerHeight;
   const side = document.querySelector('.qside'); if (!side || !WIDE()) return;
-  const y = side.scrollTop; for (const g of side.querySelectorAll('.qgroup')) g.open = true; listFit(); side.scrollTop = y;
+  const list = document.getElementById('qlist'), y = list.scrollTop; for (const g of side.querySelectorAll('.qgroup')) g.open = true; listFit(); list.scrollTop = y; // the list, not the card, is its scroller
 });
 let LIST_FOLDED = store.get('listFolded', false) === true;
 // on a computer or a tablet the wheel can be put away, so that a panel gets the whole width; that is remembered too
@@ -131,9 +131,12 @@ function quarterList(index) {
 }
 // once the list is drawn, with every heading open: does it fit the screen, and which headings stay open? The open switches of Showing do not count.
 function listFit() {
+  // the height check skips the narrow layout's closed list; a folded wide list still measures true (same 234px width, hidden only by visibility), so its answer stands while folded
   const list = document.getElementById('qlist'); if (!list || !list.offsetHeight) return;
   const panel = list.querySelector('#syspanel'), groups = [...list.querySelectorAll('.qgroup')], held = list.querySelector('.qgroup.holds');
-  LIST_LONG = list.offsetHeight - (panel ? panel.offsetHeight : 0) > innerHeight - 70; // 70: the button over the list, and the margins
+  // scrollHeight, not offsetHeight: the list is its own scroller, so offsetHeight is the clipped box it
+  // shows, and scrollHeight is the content it holds — the height the fit question is about
+  LIST_LONG = list.scrollHeight - (panel ? panel.offsetHeight : 0) > innerHeight - 70; // 70: the button over the list, and the margins
   if (OPENED_IN !== QUARTER) { OPENED = null; OPENED_IN = QUARTER; }
   const row = held && held.querySelector('[aria-current]').dataset.row;
   if (OPENED && row && OPENED.row !== row) { OPENED.add(held.dataset.qgroup); OPENED.row = row; }
@@ -141,8 +144,8 @@ function listFit() {
 }
 // a press on a heading. It stays under the pointer: another heading above it closes only where the list or the page can scroll by as much
 function groupPress(head) {
-  const g = head.parentElement, side = g.closest('.qside'), y = head.getBoundingClientRect().top, off = () => head.getBoundingClientRect().top - y;
-  const settle = () => { const by = off(); if (!by) return; if (side) side.scrollTop += by; else window.scrollBy({ top: by, left: 0, behavior: 'instant' }); };
+  const g = head.parentElement, sc = g.closest('.qlist'), y = head.getBoundingClientRect().top, off = () => head.getBoundingClientRect().top - y;
+  const settle = () => { const by = off(); if (!by) return; if (sc) sc.scrollTop += by; else window.scrollBy({ top: by, left: 0, behavior: 'instant' }); }; // the list, not the card, is its scroller
   g.open = !g.open; settle();
   if (g.open && LIST_LONG) for (const o of [...document.querySelectorAll('.qgroup[open]')].reverse()) if (o !== g) { o.open = false; settle(); if (Math.abs(off()) > 1) { o.open = true; settle(); } }
   const held = document.querySelector('.qgroup.holds [aria-current]');
@@ -154,20 +157,32 @@ function listColumn(index) {
   try { body = sysBar() + pinRow(index, false, 'pins') + quarterList(index) + pinRow(index, false, 'recent'); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
-  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist">${body}</div></div>`;
+  if (WIDE()) { const b = foldBtn(name, LIST_FOLDED); return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${b.expanded}" aria-controls="qlist"${b.label ? ` aria-label="${b.label}" title="${b.title}"` : ''}>${b.html}</button><div id="qlist" class="qlist">${body}</div></div>`; }
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
 }
+// the wide fold button's three parts, in the form listColumn renders and foldWide restores in place, so the two cannot drift apart
+function foldBtn(name, folded) {
+  return { html: folded ? '<span aria-hidden="true">▸</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`,
+    label: folded ? `Tools in ${name}` : '', title: folded ? `Show the tools in ${name}` : '', expanded: String(!folded) };
+}
+let FOLDSWAP = 0; // the pending label swap, so a quick second press cannot leave a stale one behind
 // the wide fold changes the list column where it stands: the column's width transition runs, and no rebuild takes the focus away or moves the page.
 // The wide list carries no hidden attribute any more; the folded rules' visibility hides it, so an unfold can fade it back in.
 function foldWide(btn) {
   const side = btn.closest('.qside') || document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
   if (!side || !grid || !list) { REFOCUS = KEEP = '[data-listfold]'; render(); return; }
-  const name = QUARTERS.find(x => x[0] === QUARTER)[1];
+  const b = foldBtn(QUARTERS.find(x => x[0] === QUARTER)[1], LIST_FOLDED);
   side.classList.toggle('folded', LIST_FOLDED); grid.classList.toggle('folded', LIST_FOLDED);
-  btn.innerHTML = LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`;
-  btn.setAttribute('aria-expanded', String(!LIST_FOLDED));
-  if (LIST_FOLDED) { btn.setAttribute('aria-label', `Tools in ${name}`); btn.title = `Show the tools in ${name}`; }
+  btn.setAttribute('aria-expanded', b.expanded);
+  if (b.label) { btn.setAttribute('aria-label', b.label); btn.title = b.title; }
   else { btn.removeAttribute('aria-label'); btn.removeAttribute('title'); }
+  // the label swaps through a short fade just after the press; the button's box is the same in both
+  // states (only its side margins squeeze), so the list below it does not move while it fades
+  clearTimeout(FOLDSWAP); btn.classList.remove('foldsnap');
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    btn.classList.add('foldsnap');
+    FOLDSWAP = setTimeout(() => { btn.innerHTML = b.html; btn.classList.remove('foldsnap'); }, 70);
+  } else btn.innerHTML = b.html;
 }
 // the head of the panel: where it is, its name and the star
 function panelHead(index) {
