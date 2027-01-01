@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.25.0
+
+- A "Get the asteroids" button brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels without a manual download: pressing it fetches the asteroid file from the project site once and keeps it in this browser. Nothing is fetched until it is pressed, and the Load-from-disk button still reads the same file offline. The button is offered in the asteroids panel and in the Start here guide.
+
 ## 1.24.1
 
 - In Gana counts, a bar slice that holds only one or two of the counted points keeps its label readable: where the slice is too narrow for the host’s name it shows the count alone, the name and count stay on the slice’s own label, and the text keeps its contrast in both colour themes.
