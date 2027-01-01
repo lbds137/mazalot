@@ -22,13 +22,13 @@ Lammy report via Lila (2027-01-01, relayed by Pixelbook). In the Gana counts pan
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 a gana with 1 point shows its full name and count, desktop and phone size
-- [x] #2 a gana with 2 points shows its full name and count, desktop and phone size
+- [x] #1 a gana with 1 point stays readable, desktop and phone size: the narrow slice shows the count alone, and the name and count sit on the slice's label and in the table
+- [x] #2 a gana with 2 points stays readable, desktop and phone size, the same way
 - [x] #3 nothing about name or count is carried by colour alone
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Shipped in PR 282 (v1.24.1). Narrow slices carry the count alone (Lammy's first candidate fix); the name and count stay on the slice's aria-label and in the table under the bar, which is the card's floor: readable without colour. Spec: natal-orrery/browser/gana-labels.spec.mjs (12 cases, all viewports, both themes).
+Shipped in PR 282 (v1.24.1). Narrow slices carry the count alone (Lammy's first candidate fix); the name and count stay on the slice's aria-label and in the table under the bar, which is the card's floor: readable without colour. Spec: natal-orrery/browser/gana-labels.spec.mjs (12 cases, all viewports, both themes). Lila approved the shipped narrow-slice form with the pictures (2027-01-01).
 <!-- SECTION:NOTES:END -->
