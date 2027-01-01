@@ -16,6 +16,10 @@ TASK-55; this file's pre-TASK-18 history is in git.)
   its abbreviation entirely at ≤14px (app.css:81) — the gana count always shows. At current counts (~11) a one-point
   slice is ~25px on a 320px phone and "1" fits; it would clip if the counted set grows or a two-digit count lands in a
   thin slice. The spec's clip check catches it on the charts it tests.
+- PR #282 (gana labels): the light-theme case in `gana-labels.spec.mjs` still sets no viewport, so the narrow path's light-theme
+  contrast is checked only on the phone projects; give it the dark case's `page.setViewportSize({ width: 360, height: 800 })`
+  in the next gana-area PR. (Related, outside this file: TASK-123's ticked AC #1/#2 still say "full name and count" where narrow
+  slices ship the count alone — reword them to match what shipped when a PR next touches the store.)
 - PR #283 (asteroids Get-button): a stored copy of the asteroid file never updates — once fetched it stays in this
   browser with no comparison against the published file, so an earlier visitor keeps an older file until they press
   Forget. The disk loader behaves the same way, so this is not new; a later task could compare the file's `version` or
