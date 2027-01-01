@@ -16,16 +16,16 @@ const DX_STAR = {
 };
 // the sign dashas: name, what it is read for, how it begins
 const DX_SIGN = {
-  narayana: ['Narayana', 'the circumstances of life, sign by sign', 'It begins from the stronger of the lagna and the 7th. Each sign lasts as long as the count to its lord; a second round gives each what is left of twelve.'],
-  drig: ['Drig', 'the spiritual life: teachers, practice, places of pilgrimage', 'It begins from the 9th house, then the 10th and the 11th, each followed by the three signs it sees. Movable signs last 7 years, fixed 8, dual 9.'],
+  narayana: ['Narayana', 'the circumstances of life, sign by sign', 'It begins from the stronger of the lagna and the 7th.¶Each sign lasts as long as the count to its lord; a second round gives each what is left of twelve.'],
+  drig: ['Drig', 'the spiritual life: teachers, practice, places of pilgrimage', 'It begins from the 9th house, then the 10th and the 11th, each followed by the three signs it sees.¶Movable signs last 7 years, fixed 8, dual 9.'],
   get sudasa() { return ['Sudasa', 'fortune, by way of the Shri lagna', `It begins among the kendras of the Shri lagna, the seat of ${S.shakta ? 'Kamala' : 'Lakshmi'}, with the part already spent at birth taken off.`]; },
   shoola: ['Shoola', 'suffering, and the ends of things', 'It begins from the stronger of the lagna and the 7th, and gives every sign nine years.'],
   niryana: ['Niryana Shoola', 'the last crossing', 'It begins from the stronger of the 2nd and the 8th.'],
   sthira: ['Sthira', 'the fixed periods, read from Brahma', 'It begins from the sign that holds Brahma, the strongest of the lords of the 6th, 8th and 12th.'],
-  brahma: ['Brahma', 'the span between Brahma and Maheshvara', 'It begins from the sign of Brahma, or the 7th from it when that sign is even. A sign lasts by the count to the lord of its 6th.'],
+  brahma: ['Brahma', 'the span between Brahma and Maheshvara', 'It begins from the sign of Brahma, or the 7th from it when that sign is even.¶A sign lasts by the count to the lord of its 6th.'],
   trikona: ['Trikona', 'dharma, from the trines', 'It begins from the strongest of the 1st, 5th and 9th.'],
   navamsha: ['Navamsha', 'the path of the lagna, nine years to a sign', 'It begins from the lagna if that sign is odd, and from its mirror sign if it is even: Taurus and Libra, Cancer and Aquarius, Virgo and Gemini, Scorpio and Aries, Pisces and Sagittarius; Capricorn goes to Aquarius.'],
-  lagnakendradi: ['Lagna Kendradi', 'the self and what it rests on', 'Also called the sign form of Moola. From the stronger of the lagna and the 7th: first the kendras, then the houses that follow them, then the last four.'],
+  lagnakendradi: ['Lagna Kendradi', 'the self and what it rests on', 'Also called the sign form of Moola.¶From the stronger of the lagna and the 7th: first the kendras, then the houses that follow them, then the last four.'],
   karakakendradi: ['Karaka Kendradi', 'the soul planet\'s own course', 'From the soul planet: its kendras first, the strongest sign leading in each group.'],
   mandooka: ['Mandooka', 'the leaps of a life, as a frog goes', 'It leaps from kendra to kendra, from the lagna if it is odd and from the 7th if it is even.'],
   paryaya: ['Paryaya', 'conflict and burdens, cast in the D6', 'It is cast in the shashthamsha and seeded from its 6th house.'],
@@ -36,13 +36,13 @@ const DX_SIGN = {
 const DX_PLANET = {
   moola: ['Moola', 'the root: what was carried into this birth', 'It begins from the strongest graha in a kendra from the lagna, the Moon or the Sun, then runs through the kendras, the houses after them, and the last four.¶Years come from the Vimshottari years, less the count to each graha\'s moolatrikona; a second round gives the rest.'],
   tara: ['Tara', 'the Vimshottari years, begun from a kendra', 'It begins from the strongest graha in the kendras of the lagna, and runs in the order Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, Ketu.'],
-  naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows. Only the sub-periods differ from chart to chart.'],
-  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it. One in the lagna itself has twelve.'],
-  atmakendradi: ['Atmakaraka Kendradi', 'the soul planet\'s course, told by grahas', 'It begins from the stronger of the soul planet\'s sign and the 7th from it: the grahas in its kendras, then those in the houses after them, then the last four. Ketu takes no part.'],
-  kaala: ['Kaala', 'Kala, time itself: how far the Sun stood from the lagna', 'The part of the day at birth splits 120 years into two rounds. In each, the nine grahas take shares of one to nine, the Sun least and Ketu most.'],
-  buddhigati: ['Buddhi Gati', 'the course of the understanding', 'It begins from the 4th house and takes the grahas as they stand from there, the most advanced in each sign first. A second round gives each what is left of twelve.'],
-  ashtakavarga: ['Ashtakavarga', 'the signs by their bindus', 'It begins from the sign with the most sarvashtakavarga bindus and goes down to the least. The 120 years are shared in proportion to the bindus.'],
-  tithiashtottari: ['Tithi Ashtottari', 'the lunar day of birth, in the 108-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off. Sub-periods begin from the next lord.'],
+  naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows.¶Only the sub-periods differ from chart to chart.'],
+  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it.¶One in the lagna itself has twelve.'],
+  atmakendradi: ['Atmakaraka Kendradi', 'the soul planet\'s course, told by grahas', 'It begins from the stronger of the soul planet\'s sign and the 7th from it: the grahas in its kendras, then those in the houses after them, then the last four.¶Ketu takes no part.'],
+  kaala: ['Kaala', 'Kala, time itself: how far the Sun stood from the lagna', 'The part of the day at birth splits 120 years into two rounds.¶In each, the nine grahas take shares of one to nine, the Sun least and Ketu most.'],
+  buddhigati: ['Buddhi Gati', 'the course of the understanding', 'It begins from the 4th house and takes the grahas as they stand from there, the most advanced in each sign first.¶A second round gives each what is left of twelve.'],
+  ashtakavarga: ['Ashtakavarga', 'the signs by their bindus', 'It begins from the sign with the most sarvashtakavarga bindus and goes down to the least.¶The 120 years are shared in proportion to the bindus.'],
+  tithiashtottari: ['Tithi Ashtottari', 'the lunar day of birth, in the 108-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off.¶Sub-periods begin from the next lord.'],
   tithiyogini: ['Tithi Yogini', 'the lunar day of birth, in the Yoginis\' 36-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off.'],
   yogavimshottari: ['Yoga Vimshottari', 'the yoga of the Sun and the Moon, in the 120-year round', 'The lord of the birth yoga opens it, with the part of the yoga already gone taken off.'],
   karanachaturashiti: ['Karana Chaturashiti-sama', 'the half tithi of birth, twelve years to a graha', 'The lord of the birth karana opens it, with the part of the karana already gone taken off.']
@@ -62,7 +62,7 @@ const DX_RARE = {
 };
 const DX_YEAR = {
   patyayini: ['Patyayini', 'the Tajika periods of the year', 'The seven grahas and the lagna of the year\'s chart, by degree in sign; each takes the gap between itself and the one before.'],
-  varshanarayana: ['Varsha Narayana', 'the Narayana dasha of one year', 'It begins from the stronger of the Muntha\'s sign and the 7th from it, in the chart of the year. Three days stand for each year of the count.']
+  varshanarayana: ['Varsha Narayana', 'the Narayana dasha of one year', 'It begins from the stronger of the Muntha\'s sign and the 7th from it, in the chart of the year.¶Three days stand for each year of the count.']
 };
 // where a dasha departs from the text it is named after, or rests on no text that was found; shown under its own heading
 const DX_NODES = 'Rahu counts as exalted in both Taurus and Gemini, and the two nodes are left out as lords when the sight and parity of two signs are weighed. Rao\'s book does otherwise.', DX_PORT = 'Rule known only from the program it was ported from, PyJHora. No text that gives it was found, which does not prove there is none.';
@@ -182,7 +182,7 @@ function dashasPane() {
     const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
     h += `<h4 id="dxhead" tabindex="-1">${esc(dxInfo(sel)[0])}</h4>`;
     if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
-    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${sel === 'moola' ? esc(dxInfo(sel)[2]).replace('¶', '</p><p class="lead">') : esc(dxInfo(sel)[2])}</p>`;
+    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${esc(dxInfo(sel)[2]).replace(/¶/g, '</p><p class="lead">')}</p>`;
     if (DX_NOTE[sel]) h += `<p class="small"><b>About the source.</b> ${esc(DX_NOTE[sel])}</p>`;
     if (sel === 'chaturvidha') h += v5Chips('dxUttara', DX_UTTARA, 'Begin from');
     if (sel === 'rashiyanka') { const l = RULER[v5Lag()], ok = DX.DIG[l][v5Sgn(l)] >= 3; h += `<p>${esc(nm(l))}, lord of the lagna, is in ${SIGNS[v5Sgn(l)]}: ${ok ? tag('strong', 'm') + ' the condition is met.' : tag('not strong', '') + ' the condition is not met, so read it for study only.'}</p>`; }

@@ -154,8 +154,20 @@ function listColumn(index) {
   try { body = sysBar() + pinRow(index, false, 'pins') + quarterList(index) + pinRow(index, false, 'recent'); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
-  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
+  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist">${body}</div></div>`;
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
+}
+// the wide fold changes the list column where it stands: the column's width transition runs, and no rebuild takes the focus away or moves the page.
+// The wide list carries no hidden attribute any more; the folded rules' visibility hides it, so an unfold can fade it back in.
+function foldWide(btn) {
+  const side = document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
+  if (!side || !grid || !list) { REFOCUS = '[data-listfold]'; render(); return; }
+  const name = QUARTERS.find(x => x[0] === QUARTER)[1];
+  side.classList.toggle('folded', LIST_FOLDED); grid.classList.toggle('folded', LIST_FOLDED);
+  btn.innerHTML = LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`;
+  btn.setAttribute('aria-expanded', String(!LIST_FOLDED));
+  if (LIST_FOLDED) { btn.setAttribute('aria-label', `Tools in ${name}`); btn.title = `Show the tools in ${name}`; }
+  else { btn.removeAttribute('aria-label'); btn.removeAttribute('title'); }
 }
 // the head of the panel: where it is, its name and the star
 function panelHead(index) {
@@ -200,7 +212,7 @@ document.addEventListener('click', ev => {
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
   else if (d.row) { openFromList(d.row, !ev.detail); if (d.then) document.querySelector(d.then)?.focus(); } // !ev.detail: a click that no pointer made
-  else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
+  else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); foldWide(t); } else { LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); } }
   else if ('wheelfold' in d && wheelAway()) { wheelShow(); REFOCUS = '[data-ctltoggle]'; render(); wheelInView(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
   else if ('wheelaway' in d) { WHEEL_AWAY = true; store.set('wheelAway', true); REFOCUS = '[data-wheelfold]'; render(); document.querySelector('.wheelstrip').scrollIntoView({ block: 'nearest' }); }

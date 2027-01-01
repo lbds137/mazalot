@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-2kPeUaLJ6qa8AAmnVR7l3ylAqNDGd1xO93nzJ/OgZrw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-kcNErRiHsG9aRcDAqb+S2linu7HU/sylTvOHhYBJDug='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.23.1</title>
+<title>Mazalot Orrery · v1.24.0</title>
 <meta name="description" content="Enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits and more. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -507,12 +507,24 @@ header.top .findbar{margin:0; width:260px}
 .wheelline{margin:8px}
 @media (min-width:1000px){
   /* the list stands at the left, so that the wheel and the panel that explains it are side by side */
+  /* both folded columns are minmax so the fold can animate between two track lists of the same shape */
   .places .grid{grid-template-columns:minmax(0,236px) minmax(0,1.1fr) minmax(0,1fr)}
-  .places .grid.folded{grid-template-columns:46px minmax(0,1.1fr) minmax(0,1fr)}
+  .places .grid.folded{grid-template-columns:minmax(0,46px) minmax(0,1.1fr) minmax(0,1fr)}
   .places .grid.wide.away{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
-  .places .grid.folded.away{grid-template-columns:46px minmax(0,1fr)}
-  .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
-  .qside .listfold{margin:8px 10px 0; min-height:32px}
+  .places .grid.folded.away{grid-template-columns:minmax(0,46px) minmax(0,1fr)}
+  .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow-x:hidden; overflow-y:auto}
+  /* the fold changes the list column where it stands: the page's scroll must not follow the column that moves */
+  .qside{overflow-anchor:none}
+  .qside.folded{overflow:hidden}
+  .qside .qlist{min-width:234px} /* holds its layout while the column folds past it: clipped, not rewrapped */
+  /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
+  .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
+  .qside .listfold{margin:8px 10px 0; min-height:32px; transition:margin .22s ease, min-height .22s ease, padding .22s ease, border-width .22s ease}
+  @media (prefers-reduced-motion: no-preference){
+    .places .grid{transition:grid-template-columns .22s ease}
+    .qside .qlist{transition:opacity .13s ease, visibility 0s, position 0s}
+    .qside.folded .qlist{transition:opacity .13s ease, visibility 0s .14s, position 0s .14s} /* folding: it fades, then leaves the flow; unfolding: it is back at once and fades in */
+  }
   .qside.folded .listfold{display:flex; flex-direction:column; align-items:center; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }
@@ -4469,8 +4481,18 @@ function listColumn(index) {
   try { body = sysBar() + pinRow(index, false, 'pins') + quarterList(index) + pinRow(index, false, 'recent'); } catch (e) { console.error(e); body = `<p class="mono small">${esc(e.message)}</p>`; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   if (QUARTER === 'library') return `<div id="qlist" class="card qlist open">${body}</div>`; // only its two buttons: nothing to fold away
-  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist"${LIST_FOLDED ? ' hidden' : ''}>${body}</div></div>`;
+  if (WIDE()) return `<div class="card qside${LIST_FOLDED ? ' folded' : ''}" data-place="${QUARTER}"><button type="button" class="chip fold listfold" data-listfold aria-expanded="${!LIST_FOLDED}" aria-controls="qlist"${LIST_FOLDED ? ` aria-label="Tools in ${name}" title="Show the tools in ${name}"` : ''}>${LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`}</button><div id="qlist" class="qlist">${body}</div></div>`;
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
+}
+function foldWide(btn) {
+  const side = document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
+  if (!side || !grid || !list) { REFOCUS = '[data-listfold]'; render(); return; }
+  const name = QUARTERS.find(x => x[0] === QUARTER)[1];
+  side.classList.toggle('folded', LIST_FOLDED); grid.classList.toggle('folded', LIST_FOLDED);
+  btn.innerHTML = LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`;
+  btn.setAttribute('aria-expanded', String(!LIST_FOLDED));
+  if (LIST_FOLDED) { btn.setAttribute('aria-label', `Tools in ${name}`); btn.title = `Show the tools in ${name}`; }
+  else { btn.removeAttribute('aria-label'); btn.removeAttribute('title'); }
 }
 function panelHead(index) {
   const here = pinHere(), row = openRow(listedAs(here)), e = row && index.find(x => x.id === row);
@@ -4510,7 +4532,7 @@ document.addEventListener('click', ev => {
   const d = t.dataset;
   if (d.quarter) { goQuarter(d.quarter); REFOCUS = `[data-quarter="${d.quarter}"]`; render(); window.scrollTo(0, 0); }
   else if (d.row) { openFromList(d.row, !ev.detail); if (d.then) document.querySelector(d.then)?.focus(); } // !ev.detail: a click that no pointer made
-  else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); } else LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); }
+  else if ('listfold' in d) { if (WIDE()) { LIST_FOLDED = !LIST_FOLDED; store.set('listFolded', LIST_FOLDED); foldWide(t); } else { LIST_OPEN = !LIST_OPEN; REFOCUS = KEEP = '[data-listfold]'; render(); } }
   else if ('wheelfold' in d && wheelAway()) { wheelShow(); REFOCUS = '[data-ctltoggle]'; render(); wheelInView(); }
   else if ('wheelfold' in d) { WHEEL_OPEN = !WHEEL_OPEN; REFOCUS = KEEP = '[data-wheelfold]'; render(); }
   else if ('wheelaway' in d) { WHEEL_AWAY = true; store.set('wheelAway', true); REFOCUS = '[data-wheelfold]'; render(); document.querySelector('.wheelstrip').scrollIntoView({ block: 'nearest' }); }
@@ -5502,8 +5524,8 @@ function synastryPane(L) {
   const f = S.synSid ? 'sid' : 'trop';
   const toolbar = `${wheelBtns(...REL_LAYERS)}<div class="controls" style="margin-bottom:8px">${inPlaces() || REL_LAYERS.includes(S.layer) ? '' : partnerSel(others)}<div class="seg sm" role="group" aria-label="Synastry zodiac"><button type="button" class="${!S.synSid ? 'on' : ''}" data-act="syn-trop">Tropical</button><button type="button" class="${S.synSid ? 'on' : ''}" data-act="syn-sid">Sidereal (${ayWord()})</button></div></div>`; // else relWho() in 04-tabs-render-events.js draws it over the wheel: keep the two in step
 
-  const joint = JOINT_LAYERS.includes(S.layer) ? (S.layer === 'davison' ? 'Davison chart' : 'composite') : '';
-  const pairNote = !joint ? '' : `<p class="note pairnote" role="note">The tables here compare the birth charts of ${Aname} and ${Bname}, so they do not change with the ${S.layer === 'davison' ? 'Davison' : 'Composite'} layer.${groupRecs().length ? ` The others added to the ${joint} are not in them.` : ''} For the ${joint}’s own angles, open <button type="button" class="chip" ${inPlaces() ? 'data-row="aspects"' : 'data-tab="aspects"'}>Aspects</button></p>`;
+  const joint = JOINT_LAYERS.includes(S.layer) ? jointNoun(L) : '';
+  const pairNote = !joint ? '' : `<p class="note pairnote" role="note">The tables here compare the birth charts of ${Aname} and ${Bname}, so they do not change with the ${jointCap(L)} layer.${groupRecs().length ? ` The others added to the ${joint} are not in them.` : ''} For the ${joint}’s own angles, open <button type="button" class="chip" ${inPlaces() ? 'data-row="aspects"' : 'data-tab="aspects"'}>Aspects</button></p>`;
 
   const kA = karakaSlots(+V5.karakas), kB = karakaSlots(+V5.karakas, { ...dayOf(PB), nat: PB.nat });
   const sure = ids => (ids.length === 1 ? ids[0] : null), akdk = (lab, ids, nat) => `${lab} ${sure(ids) ? `${nm(ids[0])} (${posShort(nat[ids[0]].sid)})` : orList(ids)}`;
@@ -8740,16 +8762,16 @@ const DX_STAR = {
   shashtihayani: ['Shashtihayani', 'The Sun in the lagna.', () => [v5Sgn('sun') === v5Lag(), `The Sun is in the ${ord(v5H('sun'))}.`]]
 };
 const DX_SIGN = {
-  narayana: ['Narayana', 'the circumstances of life, sign by sign', 'It begins from the stronger of the lagna and the 7th. Each sign lasts as long as the count to its lord; a second round gives each what is left of twelve.'],
-  drig: ['Drig', 'the spiritual life: teachers, practice, places of pilgrimage', 'It begins from the 9th house, then the 10th and the 11th, each followed by the three signs it sees. Movable signs last 7 years, fixed 8, dual 9.'],
+  narayana: ['Narayana', 'the circumstances of life, sign by sign', 'It begins from the stronger of the lagna and the 7th.¶Each sign lasts as long as the count to its lord; a second round gives each what is left of twelve.'],
+  drig: ['Drig', 'the spiritual life: teachers, practice, places of pilgrimage', 'It begins from the 9th house, then the 10th and the 11th, each followed by the three signs it sees.¶Movable signs last 7 years, fixed 8, dual 9.'],
   get sudasa() { return ['Sudasa', 'fortune, by way of the Shri lagna', `It begins among the kendras of the Shri lagna, the seat of ${S.shakta ? 'Kamala' : 'Lakshmi'}, with the part already spent at birth taken off.`]; },
   shoola: ['Shoola', 'suffering, and the ends of things', 'It begins from the stronger of the lagna and the 7th, and gives every sign nine years.'],
   niryana: ['Niryana Shoola', 'the last crossing', 'It begins from the stronger of the 2nd and the 8th.'],
   sthira: ['Sthira', 'the fixed periods, read from Brahma', 'It begins from the sign that holds Brahma, the strongest of the lords of the 6th, 8th and 12th.'],
-  brahma: ['Brahma', 'the span between Brahma and Maheshvara', 'It begins from the sign of Brahma, or the 7th from it when that sign is even. A sign lasts by the count to the lord of its 6th.'],
+  brahma: ['Brahma', 'the span between Brahma and Maheshvara', 'It begins from the sign of Brahma, or the 7th from it when that sign is even.¶A sign lasts by the count to the lord of its 6th.'],
   trikona: ['Trikona', 'dharma, from the trines', 'It begins from the strongest of the 1st, 5th and 9th.'],
   navamsha: ['Navamsha', 'the path of the lagna, nine years to a sign', 'It begins from the lagna if that sign is odd, and from its mirror sign if it is even: Taurus and Libra, Cancer and Aquarius, Virgo and Gemini, Scorpio and Aries, Pisces and Sagittarius; Capricorn goes to Aquarius.'],
-  lagnakendradi: ['Lagna Kendradi', 'the self and what it rests on', 'Also called the sign form of Moola. From the stronger of the lagna and the 7th: first the kendras, then the houses that follow them, then the last four.'],
+  lagnakendradi: ['Lagna Kendradi', 'the self and what it rests on', 'Also called the sign form of Moola.¶From the stronger of the lagna and the 7th: first the kendras, then the houses that follow them, then the last four.'],
   karakakendradi: ['Karaka Kendradi', 'the soul planet\'s own course', 'From the soul planet: its kendras first, the strongest sign leading in each group.'],
   mandooka: ['Mandooka', 'the leaps of a life, as a frog goes', 'It leaps from kendra to kendra, from the lagna if it is odd and from the 7th if it is even.'],
   paryaya: ['Paryaya', 'conflict and burdens, cast in the D6', 'It is cast in the shashthamsha and seeded from its 6th house.'],
@@ -8759,13 +8781,13 @@ const DX_SIGN = {
 const DX_PLANET = {
   moola: ['Moola', 'the root: what was carried into this birth', 'It begins from the strongest graha in a kendra from the lagna, the Moon or the Sun, then runs through the kendras, the houses after them, and the last four.¶Years come from the Vimshottari years, less the count to each graha\'s moolatrikona; a second round gives the rest.'],
   tara: ['Tara', 'the Vimshottari years, begun from a kendra', 'It begins from the strongest graha in the kendras of the lagna, and runs in the order Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, Ketu.'],
-  naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows. Only the sub-periods differ from chart to chart.'],
-  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it. One in the lagna itself has twelve.'],
-  atmakendradi: ['Atmakaraka Kendradi', 'the soul planet\'s course, told by grahas', 'It begins from the stronger of the soul planet\'s sign and the 7th from it: the grahas in its kendras, then those in the houses after them, then the last four. Ketu takes no part.'],
-  kaala: ['Kaala', 'Kala, time itself: how far the Sun stood from the lagna', 'The part of the day at birth splits 120 years into two rounds. In each, the nine grahas take shares of one to nine, the Sun least and Ketu most.'],
-  buddhigati: ['Buddhi Gati', 'the course of the understanding', 'It begins from the 4th house and takes the grahas as they stand from there, the most advanced in each sign first. A second round gives each what is left of twelve.'],
-  ashtakavarga: ['Ashtakavarga', 'the signs by their bindus', 'It begins from the sign with the most sarvashtakavarga bindus and goes down to the least. The 120 years are shared in proportion to the bindus.'],
-  tithiashtottari: ['Tithi Ashtottari', 'the lunar day of birth, in the 108-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off. Sub-periods begin from the next lord.'],
+  naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows.¶Only the sub-periods differ from chart to chart.'],
+  karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it.¶One in the lagna itself has twelve.'],
+  atmakendradi: ['Atmakaraka Kendradi', 'the soul planet\'s course, told by grahas', 'It begins from the stronger of the soul planet\'s sign and the 7th from it: the grahas in its kendras, then those in the houses after them, then the last four.¶Ketu takes no part.'],
+  kaala: ['Kaala', 'Kala, time itself: how far the Sun stood from the lagna', 'The part of the day at birth splits 120 years into two rounds.¶In each, the nine grahas take shares of one to nine, the Sun least and Ketu most.'],
+  buddhigati: ['Buddhi Gati', 'the course of the understanding', 'It begins from the 4th house and takes the grahas as they stand from there, the most advanced in each sign first.¶A second round gives each what is left of twelve.'],
+  ashtakavarga: ['Ashtakavarga', 'the signs by their bindus', 'It begins from the sign with the most sarvashtakavarga bindus and goes down to the least.¶The 120 years are shared in proportion to the bindus.'],
+  tithiashtottari: ['Tithi Ashtottari', 'the lunar day of birth, in the 108-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off.¶Sub-periods begin from the next lord.'],
   tithiyogini: ['Tithi Yogini', 'the lunar day of birth, in the Yoginis\' 36-year round', 'The lord of the birth tithi opens it, with the part of the tithi already gone taken off.'],
   yogavimshottari: ['Yoga Vimshottari', 'the yoga of the Sun and the Moon, in the 120-year round', 'The lord of the birth yoga opens it, with the part of the yoga already gone taken off.'],
   karanachaturashiti: ['Karana Chaturashiti-sama', 'the half tithi of birth, twelve years to a graha', 'The lord of the birth karana opens it, with the part of the karana already gone taken off.']
@@ -8785,7 +8807,7 @@ const DX_RARE = {
 };
 const DX_YEAR = {
   patyayini: ['Patyayini', 'the Tajika periods of the year', 'The seven grahas and the lagna of the year\'s chart, by degree in sign; each takes the gap between itself and the one before.'],
-  varshanarayana: ['Varsha Narayana', 'the Narayana dasha of one year', 'It begins from the stronger of the Muntha\'s sign and the 7th from it, in the chart of the year. Three days stand for each year of the count.']
+  varshanarayana: ['Varsha Narayana', 'the Narayana dasha of one year', 'It begins from the stronger of the Muntha\'s sign and the 7th from it, in the chart of the year.¶Three days stand for each year of the count.']
 };
 const DX_NODES = 'Rahu counts as exalted in both Taurus and Gemini, and the two nodes are left out as lords when the sight and parity of two signs are weighed. Rao\'s book does otherwise.', DX_PORT = 'Rule known only from the program it was ported from, PyJHora. No text that gives it was found, which does not prove there is none.';
 const DX_NOTE = {
@@ -8896,7 +8918,7 @@ function dashasPane() {
     const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
     h += `<h4 id="dxhead" tabindex="-1">${esc(dxInfo(sel)[0])}</h4>`;
     if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
-    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${sel === 'moola' ? esc(dxInfo(sel)[2]).replace('¶', '</p><p class="lead">') : esc(dxInfo(sel)[2])}</p>`;
+    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${esc(dxInfo(sel)[2]).replace(/¶/g, '</p><p class="lead">')}</p>`;
     if (DX_NOTE[sel]) h += `<p class="small"><b>About the source.</b> ${esc(DX_NOTE[sel])}</p>`;
     if (sel === 'chaturvidha') h += v5Chips('dxUttara', DX_UTTARA, 'Begin from');
     if (sel === 'rashiyanka') { const l = RULER[v5Lag()], ok = DX.DIG[l][v5Sgn(l)] >= 3; h += `<p>${esc(nm(l))}, lord of the lagna, is in ${SIGNS[v5Sgn(l)]}: ${ok ? tag('strong', 'm') + ' the condition is met.' : tag('not strong', '') + ' the condition is not met, so read it for study only.'}</p>`; }
@@ -11577,7 +11599,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.23.1</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.24.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;

@@ -133,6 +133,7 @@ for (const navMode of ['places', 'tabs']) test.describe(`on Composite and Daviso
     for (const [layer, word, other] of [['composite', 'composite', 'Composite'], ['davison', 'Davison chart', 'Davison']]) {
       await page.evaluate(() => { T.S.group = []; T.render(); }); await show(layer);
       await expect(note).toContainText('Made-up one and Made-up two'); await expect(note).not.toContainText('added');
+      await expect(note).toContainText(`do not change with the ${other} layer`);
       await page.evaluate(() => { T.S.group = ['c']; T.render(); });
       await expect(note).toContainText('The others added to the ' + word + ' are not in them.');
       await expect(page.locator('.pane')).toContainText('Exact Cross-Aspects');

@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.24.0
+
+- On a wide screen, folding and unfolding the Tools in Chart list now slides instead of snapping: the column moves, the list fades out of the way, and what you are looking at stays where it is. With reduced motion set, it changes at once, as before.
+- The descriptions of Moola and of the other kinds of dasha that make two points now read as two paragraphs.
+
 ## 1.23.1
 
 - On Composite and Davison, the Synastry panel now says that its tables compare two birth charts, and leads to the joint chart’s own aspects. The Aspects heading names the joint chart.

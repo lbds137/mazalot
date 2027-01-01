@@ -82,11 +82,59 @@ test('on a computer the list stands left of the wheel, which touches the panel, 
   const open = await x(); expect(open.list[1]).toBeLessThan(open.wheel[0]); expect(open.wheel[1]).toBeLessThan(open.panel[0]); expect(open.panel[0] - open.wheel[1]).toBeLessThan(20); expect(new Set([open.list[2], open.wheel[2], open.panel[2]]).size).toBe(1);
   const fold = page.locator('[data-listfold]'); await expect(fold).toHaveAttribute('aria-expanded', 'true'); await fold.click();
   await expect(fold).toBeFocused(); await expect(fold).toHaveAttribute('aria-expanded', 'false'); await expect(fold).toHaveAccessibleName('Tools in Chart'); await expect(page.locator('#qlist')).toBeHidden(); await expect(fold).toContainText('Tools');
+  await page.waitForTimeout(300); // the fold now animates: measure the strip once it has settled
   const shut = await x(); expect(shut.list[1] - shut.list[0]).toBeLessThan(50); expect(shut.wheel[1] - shut.wheel[0]).toBeGreaterThan(open.wheel[1] - open.wheel[0]);
   await page.reload(); await expect(page.locator('#qlist')).toBeHidden(); await fold.click(); await expect(page.locator('#qlist')).toBeVisible();
   // below 1000 px it is the button over the panel again; and the head keeps its shape in a window between the two
   await page.setViewportSize({ width: 900, height: 900 }); await expect(page.locator('.qside')).toHaveCount(0); await expect(page.locator('.qmain > [data-listfold]')).toBeVisible();
   for (const width of [1000, 1100, 1200, 1300]) { await page.setViewportSize({ width, height: 900 }); await expect(page.locator('.qside')).toHaveCount(1); expect((await page.locator('header.top').boundingBox()).height, `${width}`).toBeLessThan(170); }
+});
+
+test('folding the side list moves nothing the reader sees, at the top and scrolled, in every place; reduced motion folds at once', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'the folding side list is a computer layout'); await openChart(page, { controls: false });
+  // what the reader sees: the wheel and the fold button her pointer is on. The panel's own text rewraps
+  // with the wider column — that rewrap is the fold's purpose — so it is not pinned here.
+  const mark = () => page.evaluate(() => {
+    const r = document.querySelector('[data-listfold]').getBoundingClientRect();
+    const wheel = document.querySelector('.wheelwrap').getBoundingClientRect().top;
+    const grid = document.querySelector('.places .grid').getBoundingClientRect().top;
+    return { y: Math.round(scrollY), wheel: Math.round(wheel), gridDoc: Math.round(grid + scrollY), btn: [Math.round(r.left), Math.round(r.top)] };
+  });
+  const held = (where, step, a, b, vp) => {
+    if (vp) expect(Math.abs(b.wheel - a.wheel), `${where}: the wheel on the screen, ${step}`).toBeLessThanOrEqual(1);
+    // the two forms of the button sit 10 px apart by design; the drift animates and no press loses it
+    expect(Math.abs(b.btn[0] - a.btn[0]), `${where}: the button, ${step}`).toBeLessThanOrEqual(11);
+    expect(Math.abs(b.btn[1] - a.btn[1]), `${where}: the button, ${step}`).toBeLessThanOrEqual(11);
+  };
+  const press = async (where, vp) => {
+    const a = await mark(); await page.locator('[data-listfold]').click(); await page.waitForTimeout(320); const b = await mark();
+    held(where, 'folded', a, b, vp);
+    const c = await mark(); await page.locator('[data-listfold]').click(); await page.waitForTimeout(320); const d2 = await mark();
+    held(where, 'unfolded', c, d2, vp);
+    // a full round trip brings the button back to where it started
+    expect(Math.abs(d2.btn[0] - a.btn[0]), `${where}: the button comes back`).toBeLessThanOrEqual(1);
+    expect(Math.abs(d2.btn[1] - a.btn[1]), `${where}: the button comes back`).toBeLessThanOrEqual(1);
+    return [a, b, d2];
+  };
+  for (const q of ['chart', 'timing', 'together']) {
+    await place(page, q); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(120);
+    const [a, b, d2] = await press(`${q} at the top`, true);
+    expect(b.y, `${q}: the scroll stays at the top`).toBe(a.y); expect(d2.y, `${q}: the scroll stays at the top`).toBe(a.y);
+    await page.evaluate(() => window.scrollTo(0, 300)); await page.waitForTimeout(120);
+    const [s0, s1, s2] = await press(`${q} scrolled`, false);
+    // scrolled, the browser may shift the scroll a little to hold the text being read; the page's own
+    // layout (the grid) stands still, and no fold runs the scroll away
+    expect(Math.abs(s1.gridDoc - s0.gridDoc), `${q}: the page holds its place, folded`).toBeLessThanOrEqual(1);
+    expect(Math.abs(s2.gridDoc - s0.gridDoc), `${q}: the page holds its place, unfolded`).toBeLessThanOrEqual(1);
+    expect(Math.abs(s1.y - s0.y), `${q}: the page scroll, scrolled fold`).toBeLessThan(100); expect(Math.abs(s2.y - s1.y), `${q}: the page scroll, scrolled unfold`).toBeLessThan(100);
+  }
+  // the fold animates by moving the grid column; with reduced motion set, nothing transitions
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.places .grid')).transitionProperty)).toContain('grid-template-columns');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.places .grid')).transitionDuration.split(',').map(parseFloat).every(d => d === 0)), 'no transition on the grid').toBe(true);
+  await page.locator('[data-listfold]').click(); await page.waitForTimeout(80);
+  expect(await page.evaluate(() => document.querySelector('.qside').getBoundingClientRect().width), 'folded at once').toBeLessThan(50);
+  await page.emulateMedia({ reducedMotion: null });
 });
 
 test('the pins and recent tools at the head of a list wrap inside it, however long their names', async ({ page }) => {
