@@ -1,0 +1,31 @@
+---
+id: TASK-129
+title: 'natal-orrery: the 108 Karma Vipaka stories in plain English with nothing cut'
+status: To Do
+assignee: []
+created_date: '2027-01-01T20:09:53Z'
+labels:
+  - natal-orrery
+dependencies: []
+priority: high
+type: enhancement
+ordinal: 129000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Lammy build order place 6: the 108 Karma Vipaka past-life stories told in plain English, who they were, what they did, where they went, what follows them here, and the price, nothing harsh cut. Much exists: PR 271 shipped the Past-life chapter panel (src/jyotish/states.js, chapter table in src/jyotish/states-core.js, four chapters to a star across the 27 stars = 108), and the source is cited (method-sources-v6.js, the Karma Vipaka Samhita). This card verifies and fills: all 108 quarters render their story in plain English with the price in the telling, nothing softened away. Retellings are our own words, never copied from a modern translation (Pixelbook 01-01). If verification finds it complete, rule this card obsolete with the check as evidence. Made-up charts only.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 All 108 quarters tell the story with the price, in our own words
+- [ ] #2 Nothing harsh is cut from the source telling
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Source: Lammy list item 3, via Lila via Pixelbook 2027-01-01.
+<!-- SECTION:NOTES:END -->
