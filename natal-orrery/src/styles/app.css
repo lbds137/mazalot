@@ -282,6 +282,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 /* a narrow slice cannot carry its name, so it keeps the count only; the name and count stay in its aria-label and the table
    below. A long name (Manushya, Rakshasa, .glong) must shrink to the count by 84px, a short one (Deva) by 52px; .glong also
    keeps the count off while a short name still fits, so a slice never carries both the name and the count. */
+/* same container-query shape as the lord bar's .lordn rules near the top of the file; only the thresholds differ */
 .ganabar .ganacount{display:none}
 @container (max-width:52px){ .ganabar .ganalab{display:none} .ganabar .ganacount{display:inline} }
 @container (max-width:84px){ .ganabar .glong .ganalab{display:none} .ganabar .glong .ganacount{display:inline} }
