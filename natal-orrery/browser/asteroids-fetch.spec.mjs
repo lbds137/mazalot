@@ -97,4 +97,20 @@ test.describe('the places layout offers the same button on the Overview', () => 
     await expect(btn).toBeEnabled();
     expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
   });
+
+  test('Not now parks the Overview offer, and it stays parked', async ({ page }) => {
+    await page.goto(PAGE);
+    await page.locator('button:has-text("See an example chart")').click();
+    const btn = page.locator('[data-astfetch]');
+    await expect(btn).toBeVisible();
+    await page.locator('[data-astoff]').click();
+    await expect(page.locator('h3', { hasText: 'Chiron and the asteroids' })).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('natal-orrery.astOfferOff'))).toBe('true');
+    await page.reload(); // the dismissal survives it
+    const fold = page.locator('[data-listfold]'); // on a phone the tool list starts folded: open it to reach the Overview row
+    if (await fold.isVisible() && await fold.getAttribute('aria-expanded') !== 'true') await fold.click();
+    await page.locator('[data-row="summary"]').click(); // back to the Overview: the offer must not return
+    await expect(page.locator('h3', { hasText: 'Chiron and the asteroids' })).toHaveCount(0);
+    await expect(page.locator('[data-astfetch]')).toHaveCount(0);
+  });
 });
