@@ -5,6 +5,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 ## 1.24.0
 
 - On a wide screen, folding and unfolding the Tools in Chart list now slides instead of snapping: the column moves, the list fades out of the way, and what you are looking at stays where it is. With reduced motion set, it changes at once, as before.
+- The folded list leaves a narrow strip whose button is just its arrow; its name is still read out to screen readers. On a wide screen the two toolbars above the wheel keep, while the list folds, the row layout they have with the list open, so nothing below them — wheel included — hops a row part way through the slide.
 - The descriptions of Moola and of the other kinds of dasha that make two points now read as two paragraphs.
 
 ## 1.23.1

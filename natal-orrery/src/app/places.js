@@ -145,7 +145,7 @@ function listFit() {
 // a press on a heading. It stays under the pointer: another heading above it closes only where the list or the page can scroll by as much
 function groupPress(head) {
   const g = head.parentElement, sc = g.closest('.qlist'), y = head.getBoundingClientRect().top, off = () => head.getBoundingClientRect().top - y;
-  const settle = () => { const by = off(); if (!by) return; if (sc) sc.scrollTop += by; else window.scrollBy({ top: by, left: 0, behavior: 'instant' }); }; // the list, not the card, is its scroller
+  const settle = () => { const by = off(); if (!by) return; if (sc && !sc.classList.contains('card')) sc.scrollTop += by; else window.scrollBy({ top: by, left: 0, behavior: 'instant' }); }; // the wide list scrolls itself; a narrow or library list is a card that grows with its content, so the page does the moving
   g.open = !g.open; settle();
   if (g.open && LIST_LONG) for (const o of [...document.querySelectorAll('.qgroup[open]')].reverse()) if (o !== g) { o.open = false; settle(); if (Math.abs(off()) > 1) { o.open = true; settle(); } }
   const held = document.querySelector('.qgroup.holds [aria-current]');

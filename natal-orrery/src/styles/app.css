@@ -90,9 +90,7 @@ footer dl{margin:0} footer dt{color:var(--text); font-weight:600} footer dd{marg
 .wtools{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0 0 6px}
 .seg.sm button{padding:4px 10px; font-size:11.5px}
 .wtools .seg.sm{flex-wrap:wrap; border-radius:14px}
-/* its own row at every width: the wheel card widens and narrows with the fold, and a toolbar row that
-   rewraps part way through the slide would bounce the wheel's top edge (the minus/percent/plus hop) */
-.zoomset{display:inline-flex; align-items:center; justify-content:flex-end; gap:6px; white-space:nowrap; flex-basis:100%}
+.zoomset{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .wscroll{overflow:auto; max-height:min(86vh, 980px); border-radius:10px; -webkit-overflow-scrolling:touch}
 .wzoom{min-width:100%}
 .slither{animation:slither 1.8s linear infinite} @keyframes slither{to{stroke-dashoffset:-28}}
@@ -489,8 +487,15 @@ header.top .findbar{margin:0; width:260px}
      list's own box, not the card's, so nothing the reader needs is clipped — and a list wider than the folding
      column keeps its layout, clipped by the card, instead of rewrapping while the column slides */
   .qside{display:flex; flex-direction:column; overflow:hidden; overflow-anchor:none}
-  .qside.folded{overflow:hidden}
   .qside .qlist{flex:1 1 auto; min-height:0; width:234px; overflow-y:auto; overflow-x:hidden}
+  /* the wheel card widens and narrows with the fold, and a bar that rewraps part way through the slide
+     bounces everything below it, wheel included (the chart jumped ~68px at 1100–1180 mid-slide; the
+     pills row did the same at 1000 with many extras on). So every bar in the wheel card — the layer
+     chips, the pills, the notes, the style row, the zoom set — lays out against the OPEN card's width:
+     the grid is their query container and only its columns redistribute while the list folds, so no
+     bar's wrap can flip mid-slide at any window width. The freed width goes to the wheel drawing */
+  .places .grid{container-type:inline-size}
+  .places .wheelwrap > :not(.wscroll):not(.c3dwrap), .places .c3dtools{max-width:calc((100cqw - 268px)*1.1/2.1 - 22px)}
   /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
   .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
   /* the fold button keeps one box in both states: only its side margins squeeze, and its label swaps with a
