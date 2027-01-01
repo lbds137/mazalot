@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-kcNErRiHsG9aRcDAqb+S2linu7HU/sylTvOHhYBJDug='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-ba2X9j3viLLFG5a/itLmApOR9vVaEZnMXjgIAtKOAD0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -519,11 +519,12 @@ header.top .findbar{margin:0; width:260px}
   .qside .qlist{min-width:234px} /* holds its layout while the column folds past it: clipped, not rewrapped */
   /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
   .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
-  .qside .listfold{margin:8px 10px 0; min-height:32px; transition:margin .22s ease, min-height .22s ease, padding .22s ease, border-width .22s ease}
+  .qside .listfold{margin:8px 10px 0; min-height:32px}
   @media (prefers-reduced-motion: no-preference){
     .places .grid{transition:grid-template-columns .22s ease}
+    .qside .listfold{transition:margin .22s ease, min-height .22s ease, padding .22s ease, border-width .22s ease}
     .qside .qlist{transition:opacity .13s ease, visibility 0s, position 0s}
-    .qside.folded .qlist{transition:opacity .13s ease, visibility 0s .14s, position 0s .14s} /* folding: it fades, then leaves the flow; unfolding: it is back at once and fades in */
+    .qside.folded .qlist{transition:opacity .13s ease, visibility 0s .14s, position 0s .14s; transition-behavior:allow-discrete} /* folding: it fades, then leaves the flow (position is discrete: allow-discrete makes the delayed flip real); unfolding: it is back at once and fades in */
   }
   .qside.folded .listfold{display:flex; flex-direction:column; align-items:center; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
 }
@@ -4485,8 +4486,8 @@ function listColumn(index) {
   return `<button type="button" class="chip fold listfold" data-listfold aria-expanded="${LIST_OPEN}" aria-controls="qlist">Tools in ${name} <span aria-hidden="true">${LIST_OPEN ? '▴' : '▾'}</span></button><div id="qlist" class="card qlist${LIST_OPEN ? ' open' : ''}">${body}</div>`;
 }
 function foldWide(btn) {
-  const side = document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
-  if (!side || !grid || !list) { REFOCUS = '[data-listfold]'; render(); return; }
+  const side = btn.closest('.qside') || document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
+  if (!side || !grid || !list) { REFOCUS = KEEP = '[data-listfold]'; render(); return; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   side.classList.toggle('folded', LIST_FOLDED); grid.classList.toggle('folded', LIST_FOLDED);
   btn.innerHTML = LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`;

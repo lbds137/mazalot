@@ -160,8 +160,8 @@ function listColumn(index) {
 // the wide fold changes the list column where it stands: the column's width transition runs, and no rebuild takes the focus away or moves the page.
 // The wide list carries no hidden attribute any more; the folded rules' visibility hides it, so an unfold can fade it back in.
 function foldWide(btn) {
-  const side = document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
-  if (!side || !grid || !list) { REFOCUS = '[data-listfold]'; render(); return; }
+  const side = btn.closest('.qside') || document.querySelector('.qside'), grid = side && side.closest('.grid'), list = document.getElementById('qlist');
+  if (!side || !grid || !list) { REFOCUS = KEEP = '[data-listfold]'; render(); return; }
   const name = QUARTERS.find(x => x[0] === QUARTER)[1];
   side.classList.toggle('folded', LIST_FOLDED); grid.classList.toggle('folded', LIST_FOLDED);
   btn.innerHTML = LIST_FOLDED ? '<span aria-hidden="true">▸</span> <span class="up">Tools</span>' : `<span aria-hidden="true">◂</span> Tools in ${name}`;

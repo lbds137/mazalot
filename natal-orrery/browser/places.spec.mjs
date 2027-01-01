@@ -106,10 +106,13 @@ test('folding the side list moves nothing the reader sees, at the top and scroll
     expect(Math.abs(b.btn[0] - a.btn[0]), `${where}: the button, ${step}`).toBeLessThanOrEqual(11);
     expect(Math.abs(b.btn[1] - a.btn[1]), `${where}: the button, ${step}`).toBeLessThanOrEqual(11);
   };
+  // wait out every animation the fold started, however late the runner starts it: no fixed sleeps
+  const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => Promise.all(document.querySelector('.places .grid').getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))).then(r))));
   const press = async (where, vp) => {
-    const a = await mark(); await page.locator('[data-listfold]').click(); await page.waitForTimeout(320); const b = await mark();
+    const a = await mark(); await page.evaluate(() => { window.__grid = document.querySelector('.places .grid'); });
+    await page.locator('[data-listfold]').click(); await settle(); const b = await mark();
     held(where, 'folded', a, b, vp);
-    const c = await mark(); await page.locator('[data-listfold]').click(); await page.waitForTimeout(320); const d2 = await mark();
+    const c = await mark(); await page.locator('[data-listfold]').click(); await settle(); const d2 = await mark();
     held(where, 'unfolded', c, d2, vp);
     // a full round trip brings the button back to where it started
     expect(Math.abs(d2.btn[0] - a.btn[0]), `${where}: the button comes back`).toBeLessThanOrEqual(1);
@@ -120,6 +123,8 @@ test('folding the side list moves nothing the reader sees, at the top and scroll
     await place(page, q); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(120);
     const [a, b, d2] = await press(`${q} at the top`, true);
     expect(b.y, `${q}: the scroll stays at the top`).toBe(a.y); expect(d2.y, `${q}: the scroll stays at the top`).toBe(a.y);
+    // no press ever rebuilt the DOM: the fold toggles classes in place, render() would throw the nodes away
+    expect(await page.evaluate(() => document.querySelector('.places .grid') === window.__grid), `${q}: no rebuild`).toBe(true);
     await page.evaluate(() => window.scrollTo(0, 300)); await page.waitForTimeout(120);
     const [s0, s1, s2] = await press(`${q} scrolled`, false);
     // scrolled, the browser may shift the scroll a little to hold the text being read; the page's own
@@ -127,11 +132,14 @@ test('folding the side list moves nothing the reader sees, at the top and scroll
     expect(Math.abs(s1.gridDoc - s0.gridDoc), `${q}: the page holds its place, folded`).toBeLessThanOrEqual(1);
     expect(Math.abs(s2.gridDoc - s0.gridDoc), `${q}: the page holds its place, unfolded`).toBeLessThanOrEqual(1);
     expect(Math.abs(s1.y - s0.y), `${q}: the page scroll, scrolled fold`).toBeLessThan(100); expect(Math.abs(s2.y - s1.y), `${q}: the page scroll, scrolled unfold`).toBeLessThan(100);
+    expect(await page.evaluate(() => document.querySelector('.places .grid') === window.__grid), `${q}: no rebuild`).toBe(true);
   }
   // the fold animates by moving the grid column; with reduced motion set, nothing transitions
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.places .grid')).transitionProperty)).toContain('grid-template-columns');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.places .grid')).transitionDuration.split(',').map(parseFloat).every(d => d === 0)), 'no transition on the grid').toBe(true);
+  for (const sel of ['.places .grid', '.qside .listfold', '.qside .qlist']) {
+    expect(await page.evaluate(s => getComputedStyle(document.querySelector(s)).transitionDuration.split(',').map(parseFloat).every(d => d === 0), sel), `no transition on ${sel}`).toBe(true);
+  }
   await page.locator('[data-listfold]').click(); await page.waitForTimeout(80);
   expect(await page.evaluate(() => document.querySelector('.qside').getBoundingClientRect().width), 'folded at once').toBeLessThan(50);
   await page.emulateMedia({ reducedMotion: null });
