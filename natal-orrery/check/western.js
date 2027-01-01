@@ -42,7 +42,7 @@ check('the faces run in the order of the spheres from Mars in Aries', eq([5, 15,
 { const P = { sun: 95, moon: 125, mercury: 200, venus: 10, mars: 40, jupiter: 160, saturn: 250 }, x = WC.receptions(P); check('Sun in Cancer with Moon in Leo is mutual reception, and so are Venus in Aries and Mars in Taurus', eq(x.mutual.map(m => m.a + m.b), ['sunmoon', 'venusmars'])); }
 
 // the reading panels keep their own tables of rulers and exaltations (src/panels/reading.js): they are these
-{ const text = fs.readFileSync(path.join(__dirname, '../src/panels/reading.js'), 'utf8'), table = name => new Function('return ' + (text.match(new RegExp(`const ${name} = (.*);`))?.[1] || '{}'))(), ruler = table('RULER'), exalt = table('EXALT');
+{ const text = fs.readFileSync(path.join(__dirname, '../src/panels/reading.js'), 'utf8'), table = name => { const m = text.match(new RegExp(`const ${name} = (.*);`)); if (!m) throw new Error(`the ${name} table is missing from src/panels/reading.js`); return new Function('return ' + m[1])(); }, ruler = table('RULER'), exalt = table('EXALT');
   const off = [...new Set([...Object.keys(ruler), ...Object.keys(WC.LORD)])].filter(k => ruler[k] !== WC.LORD[k]).concat([...new Set([...Object.keys(exalt), ...Object.keys(WC.EXA)])].filter(k => exalt[k] !== WC.EXA[k]));
   check('the reading panels\' rulers and exaltations are west-core\'s, key by key', !off.length, `${Object.keys(ruler).length} signs, ${Object.keys(exalt).length} exaltations; off: ${off.join(' ') || 'none'}`); }
 

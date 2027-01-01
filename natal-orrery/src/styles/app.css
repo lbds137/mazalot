@@ -477,12 +477,24 @@ header.top .findbar{margin:0; width:260px}
 .wheelline{margin:8px}
 @media (min-width:1000px){
   /* the list stands at the left, so that the wheel and the panel that explains it are side by side */
+  /* both folded columns are minmax so the fold can animate between two track lists of the same shape */
   .places .grid{grid-template-columns:minmax(0,236px) minmax(0,1.1fr) minmax(0,1fr)}
-  .places .grid.folded{grid-template-columns:46px minmax(0,1.1fr) minmax(0,1fr)}
+  .places .grid.folded{grid-template-columns:minmax(0,46px) minmax(0,1.1fr) minmax(0,1fr)}
   .places .grid.wide.away{grid-template-columns:minmax(0,236px) minmax(0,1fr)}
-  .places .grid.folded.away{grid-template-columns:46px minmax(0,1fr)}
-  .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow:auto}
-  .qside .listfold{margin:8px 10px 0; min-height:32px}
+  .places .grid.folded.away{grid-template-columns:minmax(0,46px) minmax(0,1fr)}
+  .qside, .places .grid > .qlist{position:sticky; top:8px; align-self:start; max-height:calc(100vh - 16px); overflow-x:hidden; overflow-y:auto}
+  /* the fold changes the list column where it stands: the page's scroll must not follow the column that moves */
+  .qside{overflow-anchor:none}
+  .qside.folded{overflow:hidden}
+  .qside .qlist{min-width:234px} /* holds its layout while the column folds past it: clipped, not rewrapped */
+  /* folded: out of the flow once its fade is done, so the card is the strip again; the wheel sets the row height, so no page line moves */
+  .qside.folded .qlist{visibility:hidden; opacity:0; position:absolute}
+  .qside .listfold{margin:8px 10px 0; min-height:32px; transition:margin .22s ease, min-height .22s ease, padding .22s ease, border-width .22s ease}
+  @media (prefers-reduced-motion: no-preference){
+    .places .grid{transition:grid-template-columns .22s ease}
+    .qside .qlist{transition:opacity .13s ease, visibility 0s, position 0s}
+    .qside.folded .qlist{transition:opacity .13s ease, visibility 0s .14s, position 0s .14s} /* folding: it fades, then leaves the flow; unfolding: it is back at once and fades in */
+  }
   .qside.folded .listfold{display:flex; flex-direction:column; align-items:center; margin:0; width:100%; min-height:44px; padding:10px 0; border:0} .listfold .up{writing-mode:vertical-rl; margin-top:6px}
 }
 @media (max-width:999px){ .qlist{display:none} .qlist.open{display:block} }

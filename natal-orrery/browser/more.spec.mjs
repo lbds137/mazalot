@@ -156,6 +156,28 @@ test('Zi Wei: the ten-year periods wait for the choice, which Da Yun shares, and
   expect(got.none).toEqual([]); expect(got.w).toHaveLength(12); expect(got.m[0]).toBe(got.w[0]); expect(got.m[1]).toBe(got.w[11]); expect(got.m[11]).toBe(got.w[1]);
 });
 
+test('Zi Wei names what is missing in each state: no choice, the "other" prompt, and a chosen side', async ({ page }) => {
+  await openInside(page); await load(page, ZEB);
+  const words = g => page.evaluate(g => { if (g) localStorage.setItem('natal-orrery.bzsex', JSON.stringify({ [T.CUR.id]: { g } })); else localStorage.removeItem('natal-orrery.bzsex'); T.clearCache(); return T.WS_PANE.ziwei().replace(/<[^>]+>/g, ' '); }, g);
+  expect(await words(null)).toContain('Choose a woman or a man above to see the ages of the ten-year periods.');
+  const other = await words('other');
+  expect(other).toContain('choose above or set the direction in Da Yun.');
+  expect(other).not.toContain('Choose a woman or a man above to see');
+  expect(await words('woman')).not.toContain('set the direction in Da Yun');
+});
+
+test('a dasha description of two movements reads as two paragraphs, in Moola and in the others', async ({ page }) => {
+  await openInside(page); await load(page, ANN);
+  const pane = sel => page.evaluate(sel => { T.V5.dxSel = sel; return T.dashasPane(); }, sel);
+  const leads = html => (html.match(/<p class="lead">/g) || []).length;
+  const moola = await pane('moola');
+  expect(leads(moola), 'Moola opens with two paragraphs').toBe(2);
+  expect(moola).toContain('Years come from the Vimshottari years');
+  expect(leads(await pane('narayana'))).toBe(2); expect(leads(await pane('varshanarayana'))).toBe(2);
+  expect(leads(await pane('shoola')), 'a one-movement description stays one paragraph').toBe(1);
+  for (const sel of ['moola', 'narayana', 'drig', 'lagnakendradi', 'naisargika', 'kaala', 'varshanarayana']) expect((await pane(sel)).includes('¶'), `${sel}: the mark never reaches the page`).toBe(false);
+});
+
 test('the lens names the devis in the newer Vedic panels, and the classical lens does not', async ({ page }) => {
   await openInside(page); await load(page, ANN);
   const got = await page.evaluate(() => { const all = () => ['badhaka', 'joined', 'loka'].map(k => T.JY_EXTRA[k]()).join(''); T.S.shakta = true; const a = all(); T.S.shakta = false; const b = all(); T.S.shakta = true; return [/Tara|Kali|Kamala/.test(a), /Tara|Kali|Kamala/.test(b)]; });
