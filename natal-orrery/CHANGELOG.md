@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## 1.25.0
 
-- A "Get the asteroids" button brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels without a manual download: pressing it fetches the asteroid file from the project site once and keeps it in this browser. Nothing is fetched until it is pressed, and the Load-from-disk button still reads the same file offline. The button is offered in the asteroids panel and in the Start here guide.
+- A "Get the asteroids" button brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels without a manual download: pressing it fetches the asteroid file from the project site once and keeps it in this browser. Nothing is fetched until it is pressed, and the Load-from-disk button still reads the same file offline. The button is offered in the asteroids panel, in the Start here guide, and on the Overview of the four-places layout; there a "Not now" button parks the offer for good (the file can still be loaded later from the asteroids panel).
 
 ## 1.24.1
 

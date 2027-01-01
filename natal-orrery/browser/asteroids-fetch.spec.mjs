@@ -62,8 +62,17 @@ test('a fetch that fails from the guide says so where the guide button sits', as
   const btn = page.locator('[data-astfetch]');
   await expect(btn).toBeVisible();
   await btn.click();
-  await expect(page.locator('p.small.rose')).toContainText('could not be fetched'); // the guide shows the error, not only the pane
+  const err = page.locator('p.small.rose', { hasText: 'could not be fetched' }); // scoped: the page may one day hold other rose paragraphs
+  await expect(err).toBeVisible(); // the guide shows the error, not only the pane
   await expect(btn).toBeEnabled(); // a re-render during the fetch must not leave the button stuck disabled
+  expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
+});
+
+test('a fetched file that cannot be read is named as such, not as a fetch failure', async ({ page }) => {
+  await page.route('**/Natal_Orrery-asteroids.js', r => r.fulfill({ body: 'this is not the asteroid file', contentType: 'text/javascript' }));
+  await openChart(page); await openAstPane(page);
+  await page.locator('.pane [data-astfetch]').click();
+  await expect(page.locator('.pane')).toContainText('fetched but could not be read');
   expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
 });
 
@@ -93,7 +102,7 @@ test.describe('the places layout offers the same button on the Overview', () => 
     const btn = page.locator('[data-astfetch]');
     await expect(btn).toBeVisible();
     await btn.click();
-    await expect(page.locator('p.small.rose')).toContainText('could not be fetched'); // the Overview shows the error, not only the pane
+    await expect(page.locator('p.small.rose', { hasText: 'could not be fetched' })).toBeVisible(); // the Overview shows the error, not only the pane
     await expect(btn).toBeEnabled();
     expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
   });
