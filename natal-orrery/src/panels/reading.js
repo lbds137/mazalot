@@ -176,11 +176,16 @@ function synthesisReading() {
   h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
+// In Simple mode the tab opens with the plain-words reading (plainReading, TASK-127) above the written
+// one; in Advanced the picker also reaches it on its own, beside "Across all charts".
 function readingPane(L) {
   if (tu()) return box('Reading', '<p class="note" role="note">The written readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
   const sub = S.rsub || 'chart';
-  const nav = `<div class="subnav picker">${[['chart', 'This chart: ' + layerLabel(L)], ['all', 'Across all charts']].map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
-  return (S.advanced ? nav : '') + (sub === 'all' && S.advanced ? synthesisReading() : chartReading(L) + (S.advanced ? aiBox(L) : ''));
+  const nav = `<div class="subnav picker">${[['plain', 'In plain words'], ['chart', 'This chart: ' + layerLabel(L)]].concat(S.advanced ? [['all', 'Across all charts']] : []).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
+  if (sub === 'all' && S.advanced) return nav + synthesisReading();
+  if (sub === 'plain' && S.advanced) return nav + plainReading();
+  if (S.advanced) return nav + chartReading(L) + aiBox(L);
+  return plainReading() + chartReading(L);
 }
 function elementCard(sel, L) {
   if (tu()) return ''; // its text is built around the houses, which need the birth time (as readingPane says)
