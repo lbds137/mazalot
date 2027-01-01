@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-u/E9tK9EzIz77ug4hjDZqh5Mk7eElZ/x4IY91Zi2R/w='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-cXfIo07ztN/0o2aEi+9RriDWIA+Qu4olMeJ/HVMnQh8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -317,6 +317,8 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .aisrc{max-height:260px; overflow:auto; white-space:pre-wrap; font-size:11px; background:var(--panel2); padding:8px; border-radius:8px} .aiout{margin-top:10px} .aiout p{line-height:1.6}
 .acgmap{width:100%; height:auto; display:block; border-radius:10px; margin:8px 0; --sea:color-mix(in srgb, var(--blue) 10%, var(--panel))} .acgsea{fill:var(--sea)} .acgland{fill:color-mix(in srgb, var(--text) 24%, var(--panel)); stroke:color-mix(in srgb, var(--text) 40%, var(--panel)); stroke-width:.5} .acggrid{stroke:var(--line); stroke-width:.4} .acgl{fill:none; stroke-width:1.3; opacity:.9} .acgAS{stroke-dasharray:5 3} .acgDS{stroke-dasharray:1.5 2.5} .acglab{font-size:8px; font-family:var(--mono); paint-order:stroke; stroke:var(--sea); stroke-width:2.5px; stroke-linejoin:round} .acgbirth{fill:var(--text); stroke:var(--bg); stroke-width:1.2}
 .devmaprow{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:6px} .devmap{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center} .devmap input{width:130px; font-size:12px; padding:3px 7px}
+/* the asteroid loader row: the Load, Get and Forget buttons keep a normal gap, wrapping on a phone */
+.astrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .flagbar{border:1px solid color-mix(in srgb, var(--rose) 60%, var(--line)); background:color-mix(in srgb, var(--rose) 8%, var(--panel2)); border-radius:10px; padding:6px 12px; margin:0 0 10px; font-size:13px}
 .flagbar .g{color:var(--rose)} .flagbar.big{font-size:14px; padding:9px 12px} .flagbar .linkbtn{min-height:24px; font-size:12.5px; padding:0 4px} .flagbar .linkbtn + .linkbtn{margin-left:14px} .h.click{min-height:24px}
 .wheelwrap > .flagbar{display:flex; align-items:center; gap:8px; white-space:nowrap} .wheelwrap > .flagbar .linkbtn{flex:none} .wheelwrap > .flagbar .flagwords{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
@@ -4531,6 +4533,7 @@ function overviewTop() {
   if (sysOn('vedic')) { const { md, ad } = currentDasha(S.date); if (md) now.push(`${md.lord} mahadasha${ad ? `, ${ad.lord} antardasha until ${fdate(ad.end)}` : ''}`); }
   if (sysOn('west') && !tu()) { const p = E.profection(BIRTH.date, S.date, NAT.asc.trop, SID_ASC); now.push(`${ORD(p.house)} house profection, ${p.lord} as time lord`); }
   return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, at the top of the list, changes it later.</p>${sysPanel('overview')}`) +
+    (AST_DATA ? '' : box('Chiron and the asteroids', `<p class="small"><b>Get the asteroids</b> brings Chiron, the named asteroids and the dwarf planets onto the wheel and into the panels. Nothing is fetched until it is pressed, and the button also sits in the Start here guide and in Chiron & asteroids; the Load button there reads the file from disk.</p><div class="row astrow"><button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button></div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`)) +
     (now.length ? box('Running now', `<p>${now.join('. ')}.</p><p><button type="button" class="chip" data-quarter="timing">Open Timing</button></p>`) : '');
 }
 function headFocus() { const h = document.querySelector('.panelhead h2'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest' }); } }
@@ -6957,7 +6960,7 @@ function astFetch(btn) {
   step(0);
 }
 function astLoaderHTML() {
-  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+  return `<div class="row astrow"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
 }
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;
