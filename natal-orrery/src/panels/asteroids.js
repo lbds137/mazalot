@@ -6,7 +6,7 @@ Object.assign(GLYPH, { eris: 'Er', sedna: 'Se', haumea: 'Ha', makemake: 'Mk', or
 Object.assign(ID_NAME, { eris: 'Eris (136199)', sedna: 'Sedna (90377)', haumea: 'Haumea (136108)', makemake: 'Makemake (136472)', orcus: 'Orcus (90482)', quaoar: 'Quaoar (50000)' });
 const astOn = k => !TNO_OPT.includes(k) || S.tnoExtra;
 const AST_KEY = 'natal-orrery.astdata';
-let AST_DATA = null, AST_SRC = '', AST_ERR = '', AST_CACHE = {};
+let AST_DATA = null, AST_SRC = '', AST_ERR = '', AST_CACHE = {}, AST_FETCHING = false;
 function astParse(o) {
   if (!o || o.format !== 'orrery-asteroids' || o.version !== 1 || typeof o.bodies !== 'object' || !isFinite(o.t0)) throw new Error('This is not an Orrery asteroid file.');
   const out = { t0: +o.t0, tEnd: +o.tEnd, license: String(o.license || ''), source: String(o.source || ''), bodies: {} };
@@ -142,12 +142,20 @@ function astURLs() {
   return out;
 }
 function astFetch(btn) {
-  const urls = astURLs(); if (!urls.length) return;
-  btn.disabled = true;
+  const urls = astURLs(); if (!urls.length || AST_FETCHING) return;
+  AST_FETCHING = true; // the flag survives a re-render; btn alone does not
+  if (btn) btn.disabled = true;
+  let parseErr = null; // a file that arrived but could not be read is named as such, not as a fetch failure
   const step = i => {
-    if (i >= urls.length) { btn.disabled = false; AST_ERR = 'The asteroid file could not be fetched from the project site. Load it from disk instead: the Load button still works offline.'; render(); return; }
+    if (i >= urls.length) {
+      AST_FETCHING = false; if (btn && btn.isConnected) btn.disabled = false;
+      AST_ERR = parseErr ? `The asteroid file was fetched but could not be read (${parseErr.message}). Load it from disk instead: a copy saved earlier may be whole where the site's copy is not.` : 'The asteroid file could not be fetched from the project site. Load it from disk instead: the Load button still works offline.';
+      render(); return;
+    }
     fetch(urls[i]).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(txt => {
-      const saved = astLoadText(txt);
+      let saved;
+      try { saved = astLoadText(txt); } catch (e) { parseErr = e; return step(i + 1); }
+      AST_FETCHING = false; if (btn && btn.isConnected) btn.disabled = false;
       S.msg = saved ? 'Asteroid file fetched and kept in this browser.' : 'Asteroid file fetched, but this browser could not save it, so a reload will not bring it back: load it again then.';
       render();
     }).catch(() => step(i + 1));
@@ -155,7 +163,7 @@ function astFetch(btn) {
   step(0);
 }
 function astLoaderHTML() {
-  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip" data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
 }
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;

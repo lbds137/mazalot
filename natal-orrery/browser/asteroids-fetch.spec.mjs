@@ -7,7 +7,7 @@ const openAstPane = async page => { await page.locator('.tabs [data-tab=pro]').c
 const serveAsteroids = (page, hit) => page.route('**/Natal_Orrery-asteroids.js', r => { hit.n++; r.fulfill({ path: ASTEROIDS, contentType: 'text/javascript' }); });
 
 test('the pane button fetches the file, keeps it, and nothing is fetched before the press', async ({ page }) => {
-  const hit = { n: 0 }; serveAsteroids(page, hit);
+  const hit = { n: 0 }; await serveAsteroids(page, hit);
   await openChart(page); await openAstPane(page);
   await expect(page.locator('.pane')).toContainText('No asteroid file is loaded');
   expect(hit.n, 'nothing is fetched before the press').toBe(0);
@@ -33,7 +33,7 @@ test('a saved copy of the page falls back to the site the page names', async ({ 
 });
 
 test('the first-visit guide offers the same button, and it fetches on press', async ({ page }) => {
-  const hit = { n: 0 }; serveAsteroids(page, hit);
+  const hit = { n: 0 }; await serveAsteroids(page, hit);
   await page.goto(PAGE); // a fresh browser lands on the birth form; the guide follows the first chart
   await page.locator('button:has-text("See an example chart")').click(); // the made-up example opens the onboarding
   const btn = page.locator('[data-astfetch]');
@@ -52,4 +52,16 @@ test('a fetch that cannot reach the site says so, and the Load button still work
   expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
   await page.locator('input[data-astfile]').setInputFiles(ASTEROIDS);
   await expect(page.locator('.pane')).toContainText('1181 Lilith');
+});
+
+test('a fetch that fails from the guide says so where the guide button sits', async ({ page }) => {
+  await page.route('**/Natal_Orrery-asteroids.js', r => r.abort());
+  await page.goto(PAGE); // a fresh browser lands on the birth form; the guide follows the first chart
+  await page.locator('button:has-text("See an example chart")').click();
+  const btn = page.locator('[data-astfetch]');
+  await expect(btn).toBeVisible();
+  await btn.click();
+  await expect(page.locator('p.small.rose')).toContainText('could not be fetched'); // the guide shows the error, not only the pane
+  await expect(btn).toBeEnabled(); // a re-render during the fetch must not leave the button stuck disabled
+  expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
 });
