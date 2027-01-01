@@ -163,7 +163,7 @@ function astFetch(btn) {
   step(0);
 }
 function astLoaderHTML() {
-  return `<div class="row"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
+  return `<div class="row astrow"><label class="chip">Load asteroid file <input type="file" accept=".js,.json,application/javascript,application/json" data-astfile hidden></label>${AST_DATA ? '' : `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">Get the asteroids</button>`}${AST_SRC === 'stored' ? '<button type="button" class="chip" data-astforget="1">Forget the stored asteroid file</button>' : ''}</div>${AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : ''}`;
 }
 function astPane() {
   let h = `<p class="lead">Chiron and three named asteroids, 1181 Lilith, 4227 Kaali and 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea and Makemake (Orcus and Quaoar with their switch), from 1800 to 2099. Bodies the loaded file does not hold are left out.</p>`;

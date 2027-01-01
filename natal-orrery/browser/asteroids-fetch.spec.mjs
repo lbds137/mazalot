@@ -10,6 +10,7 @@ test('the pane button fetches the file, keeps it, and nothing is fetched before 
   const hit = { n: 0 }; await serveAsteroids(page, hit);
   await openChart(page); await openAstPane(page);
   await expect(page.locator('.pane')).toContainText('No asteroid file is loaded');
+  await expect(page.locator('.pane .astrow')).toHaveCSS('column-gap', '8px'); // the Load and Get buttons keep a normal gap
   expect(hit.n, 'nothing is fetched before the press').toBe(0);
   await page.locator('.pane [data-astfetch]').click();
   await expect(page.locator('.msgbar')).toContainText('Asteroid file fetched and kept');
@@ -64,4 +65,36 @@ test('a fetch that fails from the guide says so where the guide button sits', as
   await expect(page.locator('p.small.rose')).toContainText('could not be fetched'); // the guide shows the error, not only the pane
   await expect(btn).toBeEnabled(); // a re-render during the fetch must not leave the button stuck disabled
   expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
+});
+
+// the default layout: the guide never opens here, so the Overview carries the offer where a first visit lands
+test.describe('the places layout offers the same button on the Overview', () => {
+  test.use({ navMode: 'places' });
+
+  test('the Overview offer fetches on press, then goes', async ({ page }) => {
+    const hit = { n: 0 }; await serveAsteroids(page, hit);
+    await page.goto(PAGE); // a fresh browser lands on the birth form
+    await page.locator('button:has-text("See an example chart")').click();
+    const btn = page.locator('[data-astfetch]');
+    await expect(btn).toBeVisible();
+    await expect(page.locator('h3', { hasText: 'Chiron and the asteroids' })).toBeVisible();
+    expect(hit.n, 'nothing is fetched before the press').toBe(0);
+    await btn.click();
+    await expect(page.locator('.msgbar')).toContainText('Asteroid file fetched and kept');
+    await expect(btn).toHaveCount(0); // stored: the offer goes
+    expect(hit.n).toBe(1);
+    expect(await page.evaluate(k => localStorage.getItem(k) !== null, KEY)).toBe(true);
+  });
+
+  test('a fetch that fails from the Overview says so where the button sits', async ({ page }) => {
+    await page.route('**/Natal_Orrery-asteroids.js', r => r.abort());
+    await page.goto(PAGE);
+    await page.locator('button:has-text("See an example chart")').click();
+    const btn = page.locator('[data-astfetch]');
+    await expect(btn).toBeVisible();
+    await btn.click();
+    await expect(page.locator('p.small.rose')).toContainText('could not be fetched'); // the Overview shows the error, not only the pane
+    await expect(btn).toBeEnabled();
+    expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe(null);
+  });
 });
