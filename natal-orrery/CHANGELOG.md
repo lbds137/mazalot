@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.23.1
+
+- On Composite and Davison, the Synastry panel now says that its tables compare two birth charts, and leads to the joint chart’s own aspects. The Aspects heading names the joint chart.
+- Zi Wei: with no choice of woman or man, one line says how to get the ten-year periods.
+
 ## 1.23.0
 
 - The calendar file now says when a tithi ends. The Overview names the zone beside “mean time of the birthplace”. “True or mean node” and “Zodiac and houses” are in the Chart list.

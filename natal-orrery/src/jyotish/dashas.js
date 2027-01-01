@@ -34,7 +34,7 @@ const DX_SIGN = {
 };
 // the planet dashas, the rare ones and the yearly ones: name, what sets the pace, how it begins
 const DX_PLANET = {
-  moola: ['Moola', 'the root: what was carried into this birth', 'It begins from the strongest graha in a kendra from the lagna, the Moon or the Sun, then runs through the kendras, the houses after them, and the last four. Years come from the Vimshottari years, less the count to each graha\'s moolatrikona; a second round gives the rest.'],
+  moola: ['Moola', 'the root: what was carried into this birth', 'It begins from the strongest graha in a kendra from the lagna, the Moon or the Sun, then runs through the kendras, the houses after them, and the last four.¶Years come from the Vimshottari years, less the count to each graha\'s moolatrikona; a second round gives the rest.'],
   tara: ['Tara', 'the Vimshottari years, begun from a kendra', 'It begins from the strongest graha in the kendras of the lagna, and runs in the order Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, Ketu.'],
   naisargika: ['Naisargika', 'the ages of life, the same for everyone', 'The Moon has the first year, Mars two, Mercury nine, Venus twenty, Jupiter eighteen, the Sun twenty, Saturn fifty, and the lagna what follows. Only the sub-periods differ from chart to chart.'],
   karaka: ['Karaka', 'the chara karakas in turn, the soul planet first', 'Each karaka lasts as many years as there are signs from the lagna to it. One in the lagna itself has twelve.'],
@@ -182,7 +182,7 @@ function dashasPane() {
     const star = DX_STAR[sel], R = dxRun(sel), m = R.md && dxNow(R.md), a = m && dxNow(m.sub);
     h += `<h4 id="dxhead" tabindex="-1">${esc(dxInfo(sel)[0])}</h4>`;
     if (star) { const [y, why] = star[2](); h += `<p class="lead">${esc(star[1])} ${y ? tag('open', 'm') : tag('closed', '')} ${esc(why)}</p>` + (y ? '' : v5Need('This chart does not meet the condition, so the periods below are shown for study only.')); }
-    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${sel === 'moola' ? esc(dxInfo(sel)[2]).replace(' Years come from', '</p><p class="lead">Years come from') : esc(dxInfo(sel)[2])}</p>`;
+    else h += `<p class="lead">${DX_SIGN[sel] ? 'Read for' : 'It follows'} ${esc(dxInfo(sel)[1])}. ${sel === 'moola' ? esc(dxInfo(sel)[2]).replace('¶', '</p><p class="lead">') : esc(dxInfo(sel)[2])}</p>`;
     if (DX_NOTE[sel]) h += `<p class="small"><b>About the source.</b> ${esc(DX_NOTE[sel])}</p>`;
     if (sel === 'chaturvidha') h += v5Chips('dxUttara', DX_UTTARA, 'Begin from');
     if (sel === 'rashiyanka') { const l = RULER[v5Lag()], ok = DX.DIG[l][v5Sgn(l)] >= 3; h += `<p>${esc(nm(l))}, lord of the lagna, is in ${SIGNS[v5Sgn(l)]}: ${ok ? tag('strong', 'm') + ' the condition is met.' : tag('not strong', '') + ' the condition is not met, so read it for study only.'}</p>`; }

@@ -45,7 +45,7 @@ test.describe('in the four places', () => {
   test('a period row puts its first day on the wheel, and keeps the focus', async ({ page }) => {
     await openInside(page); await three(page);
     const tables = [['timing:periods#Vimshottari', 'vad'], ['timing:periods#Yogini', 'yga'], ['timing:periods#Jaimini Chara', 'chm'], ['timing:wperiods#Persian Firdaria', 'fir'], ['timing:wperiods#Zodiacal Releasing', 'zr1'],
-      ['jyotish:kalachakra', 'kcm'], ['dasha:moola', 'dxm'], ['jyotish:varsha#Mudda', 'mud'], ['jyotish:sudarsana', 'sudp'], ['jyotish:saturn', 'sade'],['western:wxmoon', 'prph'], ['western:wxbound', 'bnd'], ['western:wxdec', 'dec1']];
+      ['jyotish:kalachakra', 'kcm'], ['dasha:moola', 'dxm'], ['jyotish:varsha#Mudda', 'mud'], ['jyotish:sudarsana', 'sudp'], ['jyotish:saturn', 'sade'], ['western:wxmoon', 'prph'], ['western:wxbound', 'bnd'], ['western:wxdec', 'dec1']];
     await page.evaluate(() => { for (const b of ['vedic:adv', 'west:adv']) { let e = document.querySelector(`[data-sys="${b}"]`); if (!e) { document.querySelector('[data-sysopen]')?.click(); e = document.querySelector(`[data-sys="${b}"]`); } e?.click(); } T.V5.kcDasha = true; }); // Kalachakra draws its dasha tables only when asked
     for (const [id, k] of tables) {
       await open(page, id);
@@ -120,4 +120,27 @@ test('in the old tabs the partner has one picker, over the wheel or in the panel
     await page.evaluate(l => { T.S.layer = l; T.render(); }, layer);
     await expect(page.locator('select[id^=partsel]'), layer).toHaveCount(1);
   }
+});
+
+// #279: the tables here compare two birth charts, so on a joint layer the panel has to say why they do not move
+for (const navMode of ['places', 'tabs']) test.describe(`on Composite and Davison, ${navMode}`, () => {
+  test.use({ navMode });
+  test('the panel says which two charts it compares, and leads to the joint aspects', async ({ page }) => {
+    await openInside(page); await three(page);
+    await page.evaluate(m => { if (m === 'places') T.pinOpen('synastry#Exact Cross-Aspects'); else T.S.tab = 'synastry'; T.render(); }, navMode);
+    const note = page.locator('.pane .pairnote'), show = layer => page.evaluate(l => { T.S.layer = l; T.render(); }, layer);
+    await show('synastry'); await expect(note).toHaveCount(0);
+    for (const [layer, word, other] of [['composite', 'composite', 'Composite'], ['davison', 'Davison chart', 'Davison']]) {
+      await page.evaluate(() => { T.S.group = []; T.render(); }); await show(layer);
+      await expect(note).toContainText('Made-up one and Made-up two'); await expect(note).not.toContainText('added');
+      await page.evaluate(() => { T.S.group = ['c']; T.render(); });
+      await expect(note).toContainText('The others added to the ' + word + ' are not in them.');
+      await expect(page.locator('.pane')).toContainText('Exact Cross-Aspects');
+      await note.getByRole('button', { name: 'Aspects' }).click();
+      await expect(page.locator('.pane .box h3').filter({ hasText: other + ' aspects' })).toHaveCount(1);
+      await page.evaluate(m => { if (m === 'places') T.pinOpen('synastry#Exact Cross-Aspects'); else T.S.tab = 'synastry'; T.render(); }, navMode);
+    }
+    await page.evaluate(() => { T.S.redact = true; T.render(); });
+    await expect(note).not.toContainText('Made-up');
+  });
 });

@@ -103,6 +103,8 @@ natal-orrery lines (PR #148 `ishtaSeat`, PR #75(a) lazy `galactic`/`planetNodes`
 PR #119 3D caption width, cross-family review `91283f5..8c9c79b`) — moved to backlog
 TASK-55 so natal-orrery lows live in one place.)
 
+- PR #278 (all five, with the Zi Wei prompt line): folded into 1.23.1 with the #279 fix.
+
 The review lows of PR #236, #237, #240 and #241 moved to the TASK-55 ledger of 2026-12-29, which gives every open line
 there a fate.
 From #259: the `mandoccaCard` `apo_sun` check shipped in #260; `moonHalf` and the `dayvarga` eviction moved to TASK-55.

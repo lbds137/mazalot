@@ -99,7 +99,7 @@ test('a point on the horizon is said to be, From the Sun has no wheel button, an
   expect(await page.evaluate(() => T.mpIds().filter(id => { T.V5.wxPort = id; const el = document.createElement('div'); el.innerHTML = T.WX_PANE.wxport(); const row = [...el.querySelectorAll('tr')].find(r => r.children[0].textContent.trim() === 'Sun'), name = el.querySelector('p strong'); return row && name && row.children[2].textContent.includes(name.textContent); }))).toEqual([]);
 });
 
-test('without a birth time the Bhrigu Bindu dates are all "about", with the year only for the three slowest',async ({ page }) => {
+test('without a birth time the Bhrigu Bindu dates are all "about", with the year only for the three slowest', async ({ page }) => {
   await openInside(page); await load(page, { ...ANN, time: null });
   const rows = await page.evaluate(() => { const el = document.createElement('div'); el.innerHTML = T.JY_EXTRA.bhrigu(); return [...el.querySelectorAll('tr')].filter(r => r.querySelector('[data-when]')).map(r => [r.children[1].textContent.trim(), r.children[0].childNodes[0].textContent.trim(), r.querySelector('[data-when]').getAttribute('aria-label')]); });
   const slow = rows.filter(r => /^(Uranus|Neptune|Pluto)/.test(r[0]));
@@ -123,7 +123,7 @@ test('the Western panels give the values worked out for one made-up chart', asyn
   const a = await look('05:07'), noon = await look('12:00'), none = await look(null), pub = await look('05:07', true);
   for (const [k, l] of [['Mercury', 135.653], ['Venus', 314.240], ['Earth', 99.726], ['Mars', 82.817], ['Saturn', 297.178], ['Pluto', 228.076]]) expect(Math.abs(lon(a.wxhelio[k][0]) - l), 'from the Sun: ' + k).toBeLessThan(0.04);
   for (const [k, az, face] of [['Sun', 129.36, 'southeast'], ['Moon', 309.65, 'northwest'], ['Pluto', 83.33, 'east'], ['Mars', 281.69, 'west-northwest'], ['Jupiter', 335.61, 'north-northwest']]) { expect(Math.abs(parseFloat(a.wxlocal[k][1]) - az), 'direction: ' + k).toBeLessThan(0.11); expect(a.wxlocal[k][0]).toBe(face); }
-  expect(a.wxlocal.Sun[2]).toBe('10° below the horizon');expect(a.wxlocal.Jupiter[2]).toBe('32° above the horizon');
+  expect(a.wxlocal.Sun[2]).toBe('10° below the horizon'); expect(a.wxlocal.Jupiter[2]).toBe('32° above the horizon');
   for (const [k, tw, own, sab] of [['Sun', 26.647, 'Mars', 'Capricorn 10'], ['Moon', 189.217, 'Saturn', 'Cancer 9'], ['Jupiter', 264.168, 'Jupiter', 'Leo 13'], ['Saturn', 217.497, 'Venus', 'Capricorn 26']]) { const r = find(a.wxdeg, k + ' '); expect(Math.abs(lon(r[0]) - tw), 'twelfth-part: ' + k).toBeLessThan(0.1); expect(r[1]).toBe(own); expect(r[2]).toBe(sab); }
   expect(Object.values(a.wxtrip).map(r => r[0]).slice(-3)).toEqual(['Mars', 'Venus', 'Moon']); expect(Object.values(noon.wxtrip).map(r => r[0]).slice(-3)).toEqual(['Venus', 'Moon', 'Mars']);
   expect(Object.keys(a.wxdoors).filter(k => /^\d/.test(k))).toEqual(['2nd Capricorn', '4th Pisces', '7th Gemini', '8th Cancer']); expect(a.wxdoors.Cancer[0]).toContain('coming down'); expect(a.wxdoors.Cancer[1]).toBe('8th'); expect(a.wxdoors.Cancer[2]).toContain('Moon'); expect(a.wxdoors.Capricorn[0]).toContain('going up'); expect(a.wxdoors.Capricorn[1]).toBe('2nd'); expect(a.wxdoors.Capricorn[2]).toContain('Saturn');
