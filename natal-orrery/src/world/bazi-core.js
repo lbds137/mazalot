@@ -321,11 +321,105 @@ const BZ = (() => {
     return out;
   }
 
+  // Cross-chart comparison of two BaZi charts (reusable for TASK-130)
+  function checkEmptyCross(emptyBrs, otherPillars) {
+    const hits = [];
+    for (const o of otherPillars) {
+      if (!o || !o.p) continue;
+      for (const eb of emptyBrs) {
+        if (o.p.b === eb) hits.push({ branch: eb, targetLabel: o.label, target: o.p, kind: 'fill' });
+        else if (m12(eb + 6) === o.p.b) hits.push({ branch: eb, targetLabel: o.label, target: o.p, kind: 'clash' });
+      }
+    }
+    return hits;
+  }
+
+  function compareCharts(chartA, chartB) {
+    const dm = {
+      aSeesB: tenGod(chartA.dy.s, chartB.dy.s),
+      bSeesA: tenGod(chartB.dy.s, chartA.dy.s),
+      stemRel: stemRelation(chartA.dy.s, chartB.dy.s)
+    };
+    const dayBranchRels = branchPairRelations(chartA.dy.b, chartB.dy.b);
+    const yearBranchRels = branchPairRelations(chartA.yr.b, chartB.yr.b);
+    const pairs = comparePillars(chartA.pillars, chartB.pillars);
+    const emptyCross = {
+      aEmptyHitByB: checkEmptyCross(emptyBranches(chartA.dy), chartB.pillars),
+      bEmptyHitByA: checkEmptyCross(emptyBranches(chartB.dy), chartA.pillars)
+    };
+    return { dm, dayBranchRels, yearBranchRels, pairs, emptyCross };
+  }
+
+  // Joint Three Harmonies, Three Meetings, and Full Three Punishments formed by combining 2+ charts (optionally with active year/month)
+  function jointAlliances(charts, yInfo) {
+    if (!Array.isArray(charts) || charts.length < 2) return [];
+    const groups = [
+      ...THREE_HARM.map(x => ({ ...x, category: 'harmony3', tone: 'm' })),
+      ...THREE_MEET.map(x => ({ ...x, category: 'meeting3', tone: 'c' })),
+      ...THREE_PUNISH.map(x => ({ ...x, category: 'punish3', tone: 'vs' }))
+    ];
+    const perChartBranches = charts.map(c => new Set((c.pillars || []).filter(x => x && x.p).map(x => x.p.b)));
+    const out = [];
+    for (const g of groups) {
+      const branchMap = new Map();
+      for (let i = 0; i < charts.length; i++) {
+        const c = charts[i];
+        const byBranch = new Map();
+        for (const x of (c.pillars || [])) {
+          if (!x || !x.p || !g.triad.includes(x.p.b)) continue;
+          if (!byBranch.has(x.p.b)) byBranch.set(x.p.b, []);
+          byBranch.get(x.p.b).push(x.label);
+        }
+        for (const [b, labels] of byBranch.entries()) {
+          if (!branchMap.has(b)) branchMap.set(b, []);
+          branchMap.get(b).push({ name: c.name, chartIdx: i, labels });
+        }
+      }
+      const present = g.triad.filter(b => branchMap.has(b));
+      const missing = g.triad.filter(b => !branchMap.has(b));
+      const contributors = new Set(present.flatMap(b => branchMap.get(b).map(x => x.chartIdx)));
+      if (contributors.size < 2) continue;
+      const holders = present.map(b => ({ b, entries: branchMap.get(b) }));
+      if (missing.length === 0) {
+        const soloComplete = perChartBranches.some(set => g.triad.every(b => set.has(b)));
+        if (soloComplete) continue;
+        out.push({ ...g, status: 'joint-natal', present, missing: [], holders, yearUsed: false, month: null, start: null, end: null, activeNow: true });
+        continue;
+      }
+      if (missing.length === 1) {
+        const missB = missing[0];
+        if (yInfo.yr.b === missB) {
+          out.push({ ...g, status: 'year', present, missing, holders, yearUsed: true, month: null, start: yInfo.start, end: yInfo.end, activeNow: true });
+        } else {
+          const mo = yInfo.months.find(x => x.p.b === missB);
+          if (mo) {
+            out.push({ ...g, status: 'month-natal', present, missing, holders, yearUsed: false, month: mo, start: mo.start, end: mo.end, activeNow: yInfo.curMonth.m === mo.m });
+          }
+        }
+        continue;
+      }
+      if (missing.length === 2 && missing.includes(yInfo.yr.b)) {
+        const missB = missing.find(b => b !== yInfo.yr.b);
+        const mo = yInfo.months.find(x => x.p.b === missB);
+        if (mo) {
+          out.push({ ...g, status: 'month-year', present, missing: [missB], holders, yearUsed: true, month: mo, start: mo.start, end: mo.end, activeNow: yInfo.curMonth.m === mo.m });
+        }
+      }
+    }
+    out.sort((a, b) => {
+      const rank = { 'joint-natal': 0, year: 1, 'month-natal': 2, 'month-year': 2 };
+      const ra = rank[a.status], rb = rank[b.status];
+      if (ra !== rb) return ra - rb;
+      return (a.start ? a.start.getTime() : 0) - (b.start ? b.start.getTime() : 0);
+    });
+    return out;
+  }
+
   return {
     STEMS, BRANCHES, HIDDEN, NAYIN, SOLAR_MONTHS, TEN_GODS,
     THREE_HARM, THREE_MEET, THREE_PUNISH, SELF_PUNISH, DESTROY_MAP,
     pillar, cycOf, monthPillar, tenGod, hiddenWithGods, emptyBranches,
     stemRelation, branchPairRelations, taiSuiForBranch, taiSuiReport,
-    comparePillars, lichunOf, cnyOf, yearInfo, allianceCompletions
+    comparePillars, compareCharts, lichunOf, cnyOf, yearInfo, allianceCompletions, jointAlliances
   };
 })();

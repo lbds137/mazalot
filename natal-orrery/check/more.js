@@ -185,5 +185,59 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   const paras = guessText.split('¶').map(s => s.trim());
   check('BaZi year panel: no "tab" word in prose and method paragraphs <= 450 chars',
     !!guessText && !/\btabs?\b/i.test(guessText) && paras.every(p => p.length <= 450),
-    `maxPara=${Math.max(...paras.map(p => p.length))}`); }
+    `maxPara=${Math.max(...paras.map(p => p.length))}`);
+  // ----- TASK-130: Pillars together (compareCharts & jointAlliances) -----
+  const cA = { name: 'A', dy: BZ.pillar(BZ.cycOf(0, 0)), yr: BZ.pillar(BZ.cycOf(3, 1)), pillars: [{ label: 'Year', p: BZ.pillar(BZ.cycOf(3, 1)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(0, 0)) }] }; // Jia-Zi day (empty Xu=10, Hai=11), Ding-Chou year
+  const cB = { name: 'B', dy: BZ.pillar(BZ.cycOf(5, 1)), yr: BZ.pillar(BZ.cycOf(9, 7)), pillars: [{ label: 'Year', p: BZ.pillar(BZ.cycOf(9, 7)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(5, 1)) }] }; // Ji-Chou day (empty Wu=6, Wei=7), Gui-Wei year
+  const cmpAB = BZ.compareCharts(cA, cB);
+  const cmpCross = BZ.compareCharts(
+    { ...cA, pillars: [...cA.pillars, { label: 'Month', p: BZ.pillar(BZ.cycOf(0, 6)) }] }, // Wu(6) fills B's empty
+    { ...cB, pillars: [...cB.pillars, { label: 'Month', p: BZ.pillar(BZ.cycOf(0, 10)) }] } // Xu(10) fills A's empty
+  );
+  check('BaZi compareCharts: mutual Ten Gods, stem combo, Day harmony, Year clash+punish, Kong Wang cross-hit',
+    cmpAB.dm.aSeesB.name === 'Direct Wealth' && cmpAB.dm.bSeesA.name === 'Direct Officer' &&
+    cmpAB.dm.stemRel?.kind === 'combo' && cmpAB.dm.stemRel?.element === 'Earth' &&
+    cmpAB.dayBranchRels.some(r => r.kind === 'harmony6') &&
+    cmpAB.yearBranchRels.some(r => r.kind === 'clash') && cmpAB.yearBranchRels.some(r => r.kind === 'punishment') &&
+    cmpAB.pairs.length >= 2 &&
+    cmpCross.emptyCross.aEmptyHitByB.some(h => h.kind === 'fill' && h.branch === 10) &&
+    cmpCross.emptyCross.bEmptyHitByA.some(h => h.kind === 'fill' && h.branch === 6));
+  // Joint triad: A has Yin(2)+Wu(6), B has Xu(10) -> Fire Three Harmony formed across A & B (joint-natal)
+  const jSolo = { name: 'Solo', pillars: [{ label: 'Year', p: BZ.pillar(BZ.cycOf(0, 2)) }, { label: 'Month', p: BZ.pillar(BZ.cycOf(2, 6)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(4, 10)) }] };
+  const jA = { name: 'A', pillars: [{ label: 'Year', p: BZ.pillar(BZ.cycOf(0, 2)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(2, 6)) }] };
+  const jB = { name: 'B', pillars: [{ label: 'Year', p: BZ.pillar(BZ.cycOf(4, 10)) }] };
+  const jC = { name: 'C', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(6, 0)) }] };
+  const jD = { name: 'D', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(8, 8)) }] };
+  const jE = { name: 'E', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(0, 4)) }] };
+  const jF = { name: 'F', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(1, 3)) }] };
+  const jG = { name: 'G', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(3, 3)) }] };
+  // Joint-natal included, solo-complete excluded
+  const ja1 = BZ.jointAlliances([jA, jB], yMid);
+  const jaSolo = BZ.jointAlliances([jSolo, { name: 'Other', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(1, 3)) }] }], yMid);
+  // 2-person + year (2027 Wei=7): F has Mao(3), H has Hai(11) -> Wood Three Harmony completed by year
+  const jH = { name: 'H', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(1, 11)) }] };
+  const jaYear = BZ.jointAlliances([jF, jH], yMid);
+  // 2-person + month: A(Shen=8) + B(Zi=0) -> Water Three Harmony in Chen month (m=2, April)
+  const jaMonth = BZ.jointAlliances([jD, jC], yMid);
+  // 3-person triad: C(Zi=0) + D(Shen=8) + E(Chen=4) -> Water Three Harmony joint-natal
+  const ja3 = BZ.jointAlliances([jC, jD, jE], yMid);
+  // Shared single branch + year(Wei=7) + month(Hai=11): only included when >= 2 people hold Mao(3)
+  const jaShared = BZ.jointAlliances([jF, jG], yMid);
+  const jaSingle = BZ.jointAlliances([jF, { name: 'Z', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(0, 0)) }] }], yMid);
+  check('BaZi jointAlliances: joint-natal, solo-excluded, year, month, 3-person, and shared-branch rules',
+    ja1.some(x => x.name === 'Fire Three Harmony' && x.status === 'joint-natal') &&
+    !jaSolo.some(x => x.name === 'Fire Three Harmony') &&
+    jaYear.some(x => x.name === 'Wood Three Harmony' && x.status === 'year') &&
+    jaMonth.some(x => x.name === 'Water Three Harmony' && x.status === 'month-natal' && x.month.p.b === 4) &&
+    ja3.some(x => x.name === 'Water Three Harmony' && x.status === 'joint-natal' && x.holders.length === 3) &&
+    jaShared.some(x => x.name === 'Wood Three Harmony' && x.status === 'month-year' && x.month.p.b === 11) &&
+    !jaSingle.some(x => x.name === 'Wood Three Harmony' && x.status === 'month-year'));
+  // No "tab" wording and method paragraphs <= 450 chars in bazi-together.js
+  const btSrc = fs.readFileSync(path.join(__dirname, '../src/world/bazi-together.js'), 'utf8');
+  const btm = btSrc.match(/GUESS_S\('bazitogether',\s*([\s\S]*?)\);/);
+  const btGuess = btm ? new Function(`return ${btm[1]};`)() : '';
+  const btParas = btGuess.split('¶').map(s => s.trim());
+  check('BaZi together panel: no "tab" word in prose and method paragraphs <= 450 chars',
+    !!btGuess && !/\btabs?\b/i.test(btGuess) && btParas.every(p => p.length <= 450),
+    `maxPara=${Math.max(...btParas.map(p => p.length))}`); }
 process.exit(failed ? 1 : 0);

@@ -24,6 +24,7 @@ const PLACE_LISTS = {
   together: [
     ['The pair', [['', ['synastry#Soul, Karaka', 'synastry#Black Moon', 'synastry#Exact Cross-Aspects']]]],
     ['Vedic matching', [['', ['synastry#Kuta matching', 'synastry#Kuja', 'synastry#Yoni koota']]]],
+    ['Chinese pillars', [['', ['world:bazitogether']]]],
     ['Across all charts', [['', ['reading:all']]]]],
   library: []
 };
