@@ -130,4 +130,105 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   check('star stories: ssBody keeps all wording exact and every paragraph <= 450 chars',
     !!ssBodyFn && exactJoin && maxPara <= 450 && ssBodyFn('Unpunctuated tail. Second! Third') === '<p class="ssbody">Unpunctuated tail. Second! Third</p>',
     `maxPara=${maxPara}, exactJoin=${exactJoin}`); }
+// ----- TASK-124: BaZi year & pillar interactions (src/world/bazi-core.js) -----
+{ const BZ = new Function(fs.readFileSync(path.join(__dirname, '../src/world/bazi-core.js'), 'utf8') + ';return BZ')();
+  // Ten Gods for Yang Wood (Jia=0) and Yin Fire (Ding=3)
+  check('BaZi Ten Gods: all ten for Yang Wood (Jia)',
+    eq([...Array(10)].map((_, i) => BZ.tenGod(0, i).name), ['Friend', 'Rob Wealth', 'Eating God', 'Hurting Officer', 'Indirect Wealth', 'Direct Wealth', 'Seven Killings', 'Direct Officer', 'Indirect Resource', 'Direct Resource']));
+  check('BaZi Ten Gods: Yin Fire (Ding) day master spot checks',
+    BZ.tenGod(3, 3).name === 'Friend' && BZ.tenGod(3, 2).name === 'Rob Wealth' && BZ.tenGod(3, 5).name === 'Eating God' && BZ.tenGod(3, 4).name === 'Hurting Officer' &&
+    BZ.tenGod(3, 7).name === 'Indirect Wealth' && BZ.tenGod(3, 6).name === 'Direct Wealth' && BZ.tenGod(3, 9).name === 'Seven Killings' && BZ.tenGod(3, 8).name === 'Direct Officer' &&
+    BZ.tenGod(3, 1).name === 'Indirect Resource' && BZ.tenGod(3, 0).name === 'Direct Resource');
+  // Hidden stems with Ten Gods: Yin (Tiger=2) holds Jia (main), Bing, Wu
+  check('BaZi hidden stems: Yin holds Jia/Bing/Wu with main qi flagged',
+    eq(BZ.hiddenWithGods(0, 2).map(h => [h.stem, h.main, h.tg.name]), [[0, true, 'Friend'], [2, false, 'Eating God'], [4, false, 'Indirect Wealth']]));
+  // Kong Wang (empty branches) for all six Xun heads plus Wu-Wu (idx 54, Jia-Yin Xun -> Zi, Chou)
+  check('BaZi Kong Wang: all six Xun groups and Wu-Wu',
+    eq([[0, 0], [0, 10], [0, 8], [0, 6], [0, 4], [0, 2]].map(([s, b]) => BZ.emptyBranches(BZ.pillar(BZ.cycOf(s, b)))), [[10, 11], [8, 9], [6, 7], [4, 5], [2, 3], [0, 1]]) &&
+    eq(BZ.emptyBranches(BZ.pillar(BZ.cycOf(4, 6))), [0, 1]));
+  // Heavenly Stem combinations (Five Combinations) and clashes (Four Clashes)
+  check('BaZi stem relations: five combos and four clashes',
+    [[0, 5, 'Earth'], [1, 6, 'Metal'], [2, 7, 'Water'], [3, 8, 'Wood'], [4, 9, 'Fire']].every(([a, b, el]) => BZ.stemRelation(a, b)?.kind === 'combo' && BZ.stemRelation(a, b)?.element === el) &&
+    [[0, 6], [1, 7], [2, 8], [3, 9]].every(([a, b]) => BZ.stemRelation(a, b)?.kind === 'clash') &&
+    BZ.stemRelation(0, 1) === null);
+  // Branch pair interactions
+  const kinds = (a, b) => BZ.branchPairRelations(a, b).map(r => r.kind);
+  check('BaZi six harmonies (elements included)',
+    [[0, 1, 'Earth'], [2, 11, 'Wood'], [3, 10, 'Fire'], [4, 9, 'Metal'], [5, 8, 'Water'], [6, 7, 'Fire']].every(([a, b, el]) => BZ.branchPairRelations(a, b).some(r => r.kind === 'harmony6' && r.element === el)));
+  check('BaZi six clashes, six harms, and six destructions',
+    [[0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]].every(([a, b]) => kinds(a, b).includes('clash')) &&
+    [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]].every(([a, b]) => kinds(a, b).includes('harm')) &&
+    [[0, 9], [6, 3], [4, 1], [10, 7], [2, 11], [5, 8]].every(([a, b]) => kinds(a, b).includes('destruction')));
+  check('BaZi punishments (San Ming Tong Hui names) and self-punishments',
+    BZ.branchPairRelations(0, 3).some(r => r.kind === 'punishment' && r.hanzi === '无礼之刑' && r.full) &&
+    BZ.branchPairRelations(2, 5).some(r => r.kind === 'punishment' && r.hanzi === '无恩之刑' && !r.full) &&
+    BZ.branchPairRelations(1, 7).some(r => r.kind === 'punishment' && r.hanzi === '恃势之刑' && !r.full) &&
+    [4, 6, 9, 11].every(b => BZ.branchPairRelations(b, b).some(r => r.kind === 'punishment' && r.hanzi === '自刑' && r.full)) &&
+    ![0, 1, 2, 3, 5, 7, 8, 10].some(b => kinds(b, b).includes('punishment')));
+  check('BaZi multi-relation pairs never drop simultaneous hits',
+    eq(kinds(5, 8).sort(), ['destruction', 'harmony6', 'punishment']) &&
+    eq(kinds(1, 7).sort(), ['clash', 'punishment']) &&
+    eq(kinds(2, 5).sort(), ['harm', 'punishment']));
+  // Tai Sui checks for 2027 Goat (Wei=7) and 2026 Horse (Wu=6)
+  check('BaZi Tai Sui: Ox in 2027 (Chong + Xing), Rat (Hai), Dog (Xing + Po), Goat (Zhi), Horse (Harmony)',
+    eq(BZ.taiSuiForBranch(1, 7).offenses.map(o => o.kind).sort(), ['chong', 'xing']) &&
+    eq(BZ.taiSuiForBranch(0, 7).offenses.map(o => o.kind), ['hai']) &&
+    eq(BZ.taiSuiForBranch(10, 7).offenses.map(o => o.kind).sort(), ['po', 'xing']) &&
+    eq(BZ.taiSuiForBranch(7, 7).offenses.map(o => o.kind), ['zhi']) &&
+    !BZ.taiSuiForBranch(6, 7).offended && BZ.taiSuiForBranch(6, 7).harmonies.some(r => r.kind === 'harmony6') &&
+    BZ.taiSuiForBranch(6, 6).offenses.map(o => o.kind).sort().join() === 'xing,zhi');
+  // Strict pillar index validation (L2) and Five Tigers monthPillar helper (L3)
+  const throwsRange = fn => { try { fn(); return false; } catch (e) { return e instanceof RangeError; } };
+  check('BaZi pillar rejects invalid indices and monthPillar follows Five Tigers',
+    throwsRange(() => BZ.pillar(BZ.cycOf(0, 1))) && throwsRange(() => BZ.pillar(-1)) && throwsRange(() => BZ.pillar(60)) &&
+    (() => { const p = BZ.monthPillar(0, 0); return p.s === 2 && p.b === 2; })() &&
+    (() => { const p = BZ.monthPillar(3, 0); return p.s === 8 && p.b === 2; })() &&
+    (() => { const p = BZ.monthPillar(3, 11); return p.s === 9 && p.b === 1; })());
+  // Exact 2027 Lichun (Feb 4, 2027 09:46 Beijing) vs lunar New Year (Feb 6, 2027) and rollover
+  const yPre = BZ.yearInfo(E.A, XC.lunarDate, new Date('2027-02-04T01:00:00Z'));
+  const yGap = BZ.yearInfo(E.A, XC.lunarDate, new Date('2027-02-05T04:00:00Z'));
+  const yMid = BZ.yearInfo(E.A, XC.lunarDate, new Date('2027-06-15T04:00:00Z'));
+  const bjDay = d => new Date(d.getTime() + 8 * 36e5).toISOString().slice(0, 10);
+  check('BaZi 2027 Lichun (Feb 4 Beijing) vs lunar New Year (Feb 6) and pillar rollover',
+    bjDay(yPre.calLichun) === '2027-02-04' && `${yPre.calCny.y}-${String(yPre.calCny.m).padStart(2, '0')}-${String(yPre.calCny.d).padStart(2, '0')}` === '2027-02-06' &&
+    yPre.Y === 2026 && BZ.STEMS[yPre.yr.s][0] + BZ.BRANCHES[yPre.yr.b][0] === '丙午' &&
+    yGap.Y === 2027 && BZ.STEMS[yGap.yr.s][0] + BZ.BRANCHES[yGap.yr.b][0] === '丁未' &&
+    yMid.months.length === 12 && yMid.months[0].p.b === 2 && yMid.months[11].p.b === 1);
+  // Fast cnyOf across known years, bjStart midnight UTC+8, caching, and 2028 festival-before-Lichun (M1, L1, L8)
+  const CNY_CASES = [[1950, 2, 17], [1985, 2, 20], [2000, 2, 5], [2020, 1, 25], [2023, 1, 22], [2027, 2, 6], [2028, 1, 26], [2033, 1, 31], [2034, 2, 19]];
+  check('BaZi cnyOf matches known years and sets Beijing midnight bjStart',
+    CNY_CASES.every(([y, m, d]) => {
+      const c = BZ.cnyOf(E.A, XC.lunarDate, y);
+      return !!c && c.y === y && c.m === m && c.d === d && c.bjStart.getTime() === Date.UTC(y, m - 1, d) - 8 * 36e5;
+    }));
+  const y28Gap = BZ.yearInfo(E.A, XC.lunarDate, new Date('2028-01-28T04:00:00Z'));
+  const y28Post = BZ.yearInfo(E.A, XC.lunarDate, new Date('2028-02-05T04:00:00Z'));
+  check('BaZi 2028 festival-before-Lichun rollover, caching, and no yrCny',
+    `${y28Gap.calCny.y}-${String(y28Gap.calCny.m).padStart(2, '0')}-${String(y28Gap.calCny.d).padStart(2, '0')}` === '2028-01-26' &&
+    bjDay(y28Gap.calLichun) === '2028-02-04' &&
+    y28Gap.Y === 2027 && BZ.STEMS[y28Gap.yr.s][0] + BZ.BRANCHES[y28Gap.yr.b][0] === '丁未' &&
+    y28Post.Y === 2028 && BZ.STEMS[y28Post.yr.s][0] + BZ.BRANCHES[y28Post.yr.b][0] === '戊申' &&
+    yGap.months === yMid.months && !('yrCny' in yMid));
+  // Beijing-time calendar year near Jan 1 and no unused xunHead export (PR #291 round-2 lows)
+  const yJan1Bj = BZ.yearInfo(E.A, XC.lunarDate, new Date('2026-12-31T18:00:00Z'));
+  check('BaZi yearInfo uses Beijing-time gy around Jan 1 and drops unused xunHead',
+    yJan1Bj.gy === 2027 && yJan1Bj.Y === 2026 && BZ.STEMS[yJan1Bj.yr.s][0] + BZ.BRANCHES[yJan1Bj.yr.b][0] === '丙午' &&
+    !('xunHead' in BZ));
+  // Alliance completions: natal Yin(2)+Xu(10) completes Fire Three Harmony in Wu month (m=4, June);
+  // natal Mao(3) + 2027 year Wei(7) completes Wood Three Harmony in Hai month (m=9, November)
+  const natalA = [{ label: 'Year', p: BZ.pillar(BZ.cycOf(0, 2)) }, { label: 'Month', p: BZ.pillar(BZ.cycOf(2, 10)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(1, 3)) }];
+  const al = BZ.allianceCompletions(natalA, yMid);
+  const fire3 = al.find(x => x.name === 'Fire Three Harmony');
+  const wood3 = al.find(x => x.name === 'Wood Three Harmony');
+  check('BaZi alliance completion dates: Fire Three Harmony (June Wu) and Wood Three Harmony (Nov Hai)',
+    !!fire3 && fire3.status === 'month-natal' && fire3.month.p.b === 6 && fire3.month.m === 4 &&
+    !!wood3 && wood3.status === 'month-year' && wood3.month.p.b === 11 && wood3.month.m === 9);
+  // No "tab" wording and method paragraphs under BLOCK_LIMIT
+  const bySrc = fs.readFileSync(path.join(__dirname, '../src/world/bazi-year.js'), 'utf8');
+  const gm = bySrc.match(/GUESS_S\('baziyear',\s*([\s\S]*?)\);/);
+  const guessText = gm ? new Function(`return ${gm[1]};`)() : '';
+  const paras = guessText.split('¶').map(s => s.trim());
+  check('BaZi year panel: no "tab" word in prose and method paragraphs <= 450 chars',
+    !!guessText && !/\btabs?\b/i.test(guessText) && paras.every(p => p.length <= 450),
+    `maxPara=${Math.max(...paras.map(p => p.length))}`); }
 process.exit(failed ? 1 : 0);
