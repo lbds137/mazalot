@@ -230,7 +230,6 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   const paras = guessText.split('¶').map(s => s.trim());
   check('BaZi year panel: no "tab" word in prose and method paragraphs <= 450 chars',
     !!guessText && !/\btabs?\b/i.test(guessText) && paras.every(p => p.length <= 450),
-    `maxPara=${Math.max(...paras.map(p => p.length))}`); }
     `maxPara=${Math.max(...paras.map(p => p.length))}`);
   // ----- TASK-130: Pillars together (compareCharts & jointAlliances) -----
   const cA = { name: 'A', dy: BZ.pillar(BZ.cycOf(0, 0)), yr: BZ.pillar(BZ.cycOf(3, 1)), pillars: [{ label: 'Year', p: BZ.pillar(BZ.cycOf(3, 1)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(0, 0)) }] }; // Jia-Zi day (empty Xu=10, Hai=11), Ding-Chou year

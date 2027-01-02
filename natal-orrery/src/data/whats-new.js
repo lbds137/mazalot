@@ -6,6 +6,7 @@
 const WHATS_NEW = {
   quiet: [],
   entries: [
+    { v: '1.33.0', date: '2027-01-02', items: [['Pillars together', 'Compares BaZi four pillars for two to eight people beside the current solar year and month, showing Day Master links, Tai Sui checks, pairwise contacts, and joint triad completions.', 'adv']] },
     { v: '1.32.0', date: '2027-01-02', items: [['The year and your pillars', 'Compares your BaZi four pillars with the current solar year and month, showing Ten Gods, hidden stems, empty branches, Tai Sui notes, harmonies, clashes, harms, punishments, and completion dates.', 'adv']] },
     { v: '1.31.0', date: '2027-01-02', items: [['Star stories', 'A new Vedic panel tells one short story for each of the 27 birth stars through the Devi, marking 11 traditional retellings and 16 of our own tellings.', 'adv']] },
     { v: '1.30.0', date: '2027-01-02', items: [['Past-life chapter stories', 'All 108 chapters of the Karma Vipaka Samhita are now retold in plain English with nothing cut, framed as what the book says behind a short warning and kept closed until opened.', 'adv']] },
