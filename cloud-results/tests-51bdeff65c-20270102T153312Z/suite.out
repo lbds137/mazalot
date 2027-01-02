@@ -1,0 +1,18 @@
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+........................................................................ [ 71%]
+........................................................................ [ 89%]
+..........................................                               [100%]
+============================= slowest 10 durations =============================
+3.82s call     tests/test_orrery_checks.py::test_static_check_whats_new_rules
+2.72s call     tests/test_mcp_server.py::test_year_round_trip
+2.71s call     tests/test_mcp_server.py::test_every_result_names_its_settings
+2.57s call     tests/test_transits_cli.py::test_year_main_smoke
+2.30s call     tests/test_eclipses.py::test_types_match_nasa_from_1800_to_2200
+0.45s call     tests/test_mcp_server.py::test_transits_round_trip
+0.39s call     tests/test_eclipses.py::test_no_contact_is_given_while_the_body_is_down[66]
+0.27s call     tests/test_ingresses.py::test_every_crossing_adjacent_signs
+0.27s call     tests/test_ingresses.py::test_retro_matches_crossing_direction
+0.25s call     tests/test_eclipses.py::test_no_contact_is_given_while_the_body_is_down[48]
+402 passed in 20.59s
