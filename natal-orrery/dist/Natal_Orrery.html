@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-ELqOOHHRRhqkxYS63snYcvvbXfk+YDfTHmbyGEpZfWE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Qwl38JfbQzQ2SOu4e6tcNYdg/cYu1oc1xBhbQJN5MKc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -46,6 +46,7 @@
 button{font:inherit; color:inherit; cursor:pointer} input,select{font:inherit; color:var(--text); background:var(--panel2); border:1px solid var(--ctl); border-radius:8px; padding:5px 8px}
 .app{max-width:1440px; margin:0 auto; padding:14px 16px 40px}
 header.top{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:flex-end; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--line)}
+.brandrow{display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px}
 .brand h1{font-family:var(--serif); font-weight:700; font-size:26px; margin:0; letter-spacing:.3px} .brand h1 span{color:var(--gold)}
 .brand p{margin:2px 0 0; color:var(--muted); font-size:12px; font-family:var(--mono)}
 .toggles{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
@@ -247,7 +248,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .pastecard textarea{width:100%; min-height:180px; font:12.5px/1.45 var(--mono); color:var(--text); background:var(--panel2); border:1px solid var(--ctl); border-radius:10px; padding:10px; resize:vertical}
 .pastecard .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
 
-.vtag{font-family:var(--mono); font-size:12px; font-weight:500; color:var(--gold); background:transparent; border:1px solid var(--gold2); border-radius:999px; padding:2px 8px; min-height:24px; min-width:24px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; margin-left:4px; cursor:pointer; line-height:1.2}
+.vtag{font-family:var(--mono); font-size:12px; font-weight:500; color:var(--gold); background:transparent; border:1px solid var(--gold2); border-radius:999px; padding:2px 8px; min-height:24px; min-width:24px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; line-height:1.2}
 .vtag:hover,.vtag[aria-expanded="true"]{border-color:var(--gold); background:var(--panel)}
 .vtag:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
 .whatsnew{margin:0 0 12px; padding:14px 16px}
@@ -11797,21 +11798,12 @@ function whatsNewHTML() {
   }).join('');
   return `<section id="whatsnew" class="card whatsnew" aria-labelledby="whatsnew-h"><div class="wnhead"><div><h2 id="whatsnew-h" tabindex="-1">What's new</h2><p class="small muted">Changes you will notice in Mazalot Orrery, newest first. Smaller fixes and behind-the-scenes work are left out.</p></div><button type="button" class="chip" data-wnclose>Close</button></div>${months}</section>`;
 }
-function wnRedraw(focusSel) {
-  const form = document.getElementById('chartform'), tz = form && !document.getElementById('tzedit').hidden;
-  if (form && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(form));
-  const kept = [...document.querySelectorAll('#app textarea,#app input')].filter(e => !e.closest('#chartform') && (e.matches('textarea') || (!/^(checkbox|radio|range|file)$/.test(e.type) && e.value !== e.defaultValue))).map(e => [sameAgain(e), e.value, e.scrollTop]).filter(x => x[0]);
-  REFOCUS = focusSel;
-  render();
-  for (const [q, v, y] of kept) { const e = document.querySelector(q); if (e) { e.value = v; e.scrollTop = y; if (e.matches('input')) saveOnLeave(e); if (e.id === 'findq') findShow(v); } }
-  if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
-}
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-whatsnew],[data-wnclose]'); if (!t) return;
-  if ('wnclose' in t.dataset) { S.whatsNew = false; wnRedraw(WN_FROM || '.vtag'); return; }
-  if (t.classList.contains('vtag') && S.whatsNew) { S.whatsNew = false; wnRedraw('.vtag'); return; }
+  if ('wnclose' in t.dataset) { S.whatsNew = false; renderTyped(WN_FROM || '.vtag'); return; }
+  if (t.classList.contains('vtag') && S.whatsNew) { S.whatsNew = false; renderTyped('.vtag'); return; }
   WN_FROM = t.classList.contains('vtag') ? '.vtag' : t.closest('#qlist') ? '#qlist [data-whatsnew]' : '.pane [data-whatsnew]';
-  S.whatsNew = true; wnRedraw('#whatsnew-h');
+  S.whatsNew = true; renderTyped('#whatsnew-h');
   const box = document.getElementById('whatsnew'); if (box) box.scrollIntoView({ block: 'start' });
 });
 const OVERLAYS = [
@@ -12078,12 +12070,13 @@ function sameAgain(e) {
   if (e.id) return '#' + CSS.escape(e.id);
   const d = [...e.attributes].find(x => x.name.startsWith('data-')); return d ? `[${d.name}="${CSS.escape(d.value)}"]` : null;
 }
-function renderTyped() {
+function renderTyped(focusSel) {
   const form = document.getElementById('chartform'), a = document.activeElement, sel = a && a !== document.body && sameAgain(a), tz = form && !document.getElementById('tzedit').hidden;
   if (form && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(form)); // an untouched first form stays open to a chart from another tab
   const kept = [...document.querySelectorAll('#app textarea,#app input')].filter(e => !e.closest('#chartform') && (e.matches('textarea') || (!/^(checkbox|radio|range|file)$/.test(e.type) && e.value !== e.defaultValue))).map(e => [sameAgain(e), e.value, e.scrollTop]).filter(x => x[0]);
-  const at = sel && [sel, a.selectionStart, a.selectionEnd]; // null where a field has no text cursor
+  const at = !focusSel && sel && [sel, a.selectionStart, a.selectionEnd]; // null where a field has no text cursor or focus is moved explicitly
   if (kept.some(x => x[0] === '#findq')) FIND_OPEN = true; // on a phone Find is folded away until it is asked for
+  if (focusSel) REFOCUS = focusSel;
   render();
   for (const [q, v, y] of kept) { const e = document.querySelector(q); if (e) { e.value = v; e.scrollTop = y; if (e.matches('input')) saveOnLeave(e); if (e.id === 'findq') findShow(v); } }
   if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
@@ -12163,7 +12156,7 @@ document.addEventListener('keydown', ev => {
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
   else if (S.rejAsk) { ev.preventDefault(); S.rejAsk = false; REFOCUS = '#rejget'; render(); }
   else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-cancel'); render(); }
-  else if (S.whatsNew && !(ev.target && ev.target.matches && ev.target.matches('input,textarea,select'))) { ev.preventDefault(); S.whatsNew = false; wnRedraw(WN_FROM || '.vtag'); }
+  else if (S.whatsNew && !(ev.target && ev.target.matches && ev.target.matches('input,textarea,select'))) { ev.preventDefault(); S.whatsNew = false; renderTyped(WN_FROM || '.vtag'); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -12176,7 +12169,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <button type="button" class="vtag" data-whatsnew aria-expanded="${!!S.whatsNew}"${S.whatsNew ? ' aria-controls="whatsnew"' : ''} aria-label="What's new, version ${ORRERY_VER}" title="What's new in Mazalot Orrery">v${ORRERY_VER}</button></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><div class="brandrow"><h1>Mazalot <span>Orrery</span></h1><button type="button" class="vtag" data-whatsnew aria-expanded="${!!S.whatsNew}"${S.whatsNew ? ' aria-controls="whatsnew"' : ''} aria-label="What's new, version ${ORRERY_VER}" title="What's new in Mazalot Orrery">v${ORRERY_VER}</button></div><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;
