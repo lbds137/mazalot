@@ -44,5 +44,13 @@ function ptLensTip(p) {
   const g = lensDeity('graha', p.id); if (g) out.push(`${lensHead('graha')}: ${g}`);
   return out.length ? '\n' + out.join('\n') + '\n(' + lensName() + ')' : '';
 }
-const layerDesc = k => { const l = LAYERS[k] || {}; return (!S.shakta && l.descClassical) || l.desc || ''; };
+const layerDesc = k => {
+  const l = LAYERS[k] || {};
+  if (k === 'D32') {
+    const dir = d32Dir(), p = d32Preset(dir);
+    const rule = p ? `${p[1]} count${p[0] === 'standard' ? '' : ' (experimental)'}: ${p[3]}` : `Custom count (experimental): ${d32ElemText(dir)}`;
+    return l.desc.replace('by default, fire and air count forward and earth and water backward', rule);
+  }
+  return (!S.shakta && l.descClassical) || l.desc || '';
+};
 lensSave();

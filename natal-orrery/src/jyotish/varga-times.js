@@ -1,7 +1,7 @@
 // ---------- What changes if the birth time is off: each rising sign of the chosen varga, up to ten minutes either way ----------
 const VT_MAX = 600, VT_ROWS = 8;
 function vargaTimes(n) {
-  return jyMemo('vtimes', n, () => {
+  return jyMemo('vtimes', n === 32 ? '32|' + d32Dir() : n, () => {
     const at = s => new Date(BIRTH.date.getTime() + s * 1000), win = s => E.vargaLagnaWindow(at(s), BIRTH.lat, BIRTH.lng, n), w0 = win(0);
     const rows = [{ a: -w0.back.sec, b: w0.fwd.sec, sign: w0.sign, now: true }];
     for (let i = 0; i < VT_ROWS && rows[rows.length - 1].b < VT_MAX; i++) { const a = rows[rows.length - 1].b, w = win(a + .5); rows.push({ a, b: a + .5 + w.fwd.sec, sign: w.sign }); }

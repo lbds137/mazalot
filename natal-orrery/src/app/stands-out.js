@@ -29,7 +29,7 @@ const daySky = (date = BIRTH.date, tz = PLACES.birth.tz) => jyMemo('daysky', [+d
 const ownDay = () => ({ tu: tu(), date: BIRTH.date, tz: PLACES.birth.tz });
 const dayOf = b => ({ tu: b.tu, date: b.date, tz: b.rec.tz });
 // Without a birth time, whether this point's sign in the nth division differs across the day (n = 1 is the sign itself)
-const signOpen = (id, n, who = ownDay()) => who.tu && jyMemo('dayvarga', [n, +who.date, who.tz, S.ay].join('|'), () => {
+const signOpen = (id, n, who = ownDay()) => who.tu && jyMemo('dayvarga', [n, +who.date, who.tz, S.ay, n === 32 ? d32Dir() : ''].join('|'), () => {
   const sky = daySky(who.date, who.tz);
   return new Set(Object.keys(sky[0]).filter(k => new Set(sky.map(N => E.varga(N[k].sid, n).sign)).size > 1));
 }).has(id);

@@ -94,3 +94,151 @@ test('an exported D32 picture says who made it', async ({ page }) => {
   expect(own.svg).toContain('D32: a chart made for this page, not from a classical text'); expect(own.name).toContain('made-for-this-page');
   await pick(page, 'D20'); expect((await save()).svg).not.toContain('made for this page');
 });
+
+test('D32 counting presets and Custom switches update Matrikas, labels and experimental markers', async ({ page }) => {
+  test.setTimeout(90000); await openChart(page); await pick(page, 'D32');
+  const bar = page.locator('.d32bar'), cap = page.locator('.caption'), layerBtn = page.locator('[data-ctltoggle=layer]');
+  // Default is Standard, not experimental
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText('Standard (fire and air forward, earth and water backward)');
+  await expect(bar.locator('.d32stdpill')).toHaveText('Default');
+  await expect(bar.locator('.d32exppill')).toHaveCount(0);
+  await expect(cap).toContainText('Counting version on screen: Standard');
+  await expect(layerBtn).not.toContainText('experimental');
+  // Inverted marks experimental everywhere and reverses fire/earth signs and Matrikas
+  await bar.locator('[data-d32=bfbf]').click();
+  await expect(bar.locator('.d32exppill')).toHaveText('Experimental');
+  await expect(bar).toContainText('Inverted (experimental: fire and air backward, earth and water forward)');
+  await expect(layerBtn).toContainText('Inverted (experimental)');
+  await expect(cap).toContainText('Inverted (experimental');
+  await expect(cap).not.toContainText('even signs are counted backwards');
+  await page.locator('.tabs [data-tab=positions]').click();
+  await expect(page.locator('.pane .vargacaution')).toContainText('Inverted (experimental');
+  await page.locator('.tabs [data-tab=reading]').click();
+  await expect(page.locator('.pane .lead')).toContainText('Inverted count (experimental)');
+  await expect(page.locator('.pane .lead')).not.toContainText('even signs are counted backwards');
+  await page.locator('.tabs [data-tab=inspect]').click();
+  await expect(page.locator('.pane')).toContainText('D32 · Inverted (experimental)');
+  // Full Widdershins
+  await bar.locator('[data-d32=bbbb]').click();
+  await expect(bar).toContainText('Full Widdershins (experimental: all signs backward)');
+  await expect(layerBtn).toContainText('Full Widdershins (experimental)');
+  // Custom opens four switches and toggles individual elements
+  await bar.locator('[data-d32custom]').click();
+  const grid = bar.locator('.d32grid');
+  await expect(grid).toBeVisible();
+  await expect(grid.locator('[data-d32el]')).toHaveCount(8);
+  await grid.locator('[data-d32el="0:f"]').click(); // Fire forward, others backward -> fbbb
+  await expect(bar).toContainText('Custom (experimental: Fire fwd, Earth back, Air back, Water back)');
+  await expect(layerBtn).toContainText('Custom (experimental)');
+  const checkMatrikas = await page.evaluate(() => ({
+    fire: Chart.varga(0.1, 32).deity,
+    earth: Chart.varga(30.1, 32).deity,
+    air: Chart.varga(60.1, 32).deity,
+    water: Chart.varga(90.1, 32).deity
+  }));
+  expect(checkMatrikas).toEqual({ fire: 'Brahmi', earth: 'Mahalakshmi', air: 'Mahalakshmi', water: 'Mahalakshmi' });
+  // Layout & contrast in both dark and light themes
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+    expect(await faults(page), `faults in ${theme}`).toEqual([]);
+    expect(await lowContrast(page, '.d32bar'), `d32bar contrast in ${theme}`).toEqual([]);
+    expect(await lowContrast(page, '.vargacaution'), `vargacaution contrast in ${theme}`).toEqual([]);
+  }
+  // Returning to D9 hides the D32 bar
+  await pick(page, 'D9');
+  await expect(page.locator('.d32bar')).toHaveCount(0);
+});
+
+test('D32 degrees move smoothly under Inverted and Full Widdershins', async ({ page }) => {
+  await openInside(page);
+  const jumps = await page.evaluate(() => {
+    const out = [];
+    for (const dir of ['bfbf', 'bbbb']) {
+      Chart.setD32Dir(dir);
+      for (const s0 of [0, 30, 60, 90]) {
+        for (let i = 0; i < 31; i++) {
+          const b = s0 + 30 * (i + 1) / 32;
+          const d = Math.abs(window.T.vargaLon(b - 0.001, 32) - window.T.vargaLon(b + 0.001, 32));
+          if (Math.min(d, 360 - d) > 0.1) out.push(`${dir}:${s0}:${i}`);
+        }
+      }
+    }
+    Chart.setD32Dir('fbfb');
+    return out;
+  });
+  expect(jumps).toEqual([]);
+});
+
+test('D32 counting direction persists per chart, survives edit/reload/export, and rejects invalid import', async ({ page }) => {
+  test.setTimeout(90000);
+  await openChart(page);
+  await pick(page, 'D32');
+  await page.locator('.d32bar [data-d32=bfbf]').click();
+  await expect(page.locator('.d32bar')).toContainText('Inverted (experimental');
+  // Exported SVG carries the version and filename slug
+  const [svgDl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export=svg]').click()]);
+  const svgText = await readFile(await svgDl.path(), 'utf8');
+  expect(svgDl.suggestedFilename()).toContain('-inverted-experimental');
+  expect(svgText).toContain('D32 count: Inverted (experimental');
+  // Export Full JSON carries d32dir
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  const exportBtn = isPhone(page) ? page.locator('#menu [data-act=export]') : page.getByRole('button', { name: 'Export Full', exact: true });
+  const [jsonDl] = await Promise.all([page.waitForEvent('download'), exportBtn.click()]);
+  const exported = JSON.parse(await readFile(await jsonDl.path(), 'utf8'));
+  expect(exported.d32dir).toBe('bfbf');
+  // Export Public JSON also carries d32dir (not identifying); lives in the ⋯ menu on all widths
+  await page.locator('#menubtn').click();
+  const [pubDl] = await Promise.all([page.waitForEvent('download'), page.locator('#menu [data-act=export-public]').click()]);
+  const pubExported = JSON.parse(await readFile(await pubDl.path(), 'utf8'));
+  expect(pubExported.d32dir).toBe('bfbf');
+  // Explicit d32dir: "fbfb" imports as Standard and omits the field on export
+  await page.locator('#impfile').setInputFiles({ name: 'std.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    format: 'orrery-chart', version: 2, name: 'Made-up Explicit Std', d32dir: 'fbfb',
+    birth: { date: '1993-06-15', time: '12:00', tz: 'UTC', lat: 51.5, lng: -0.1 }
+  })) });
+  await expect(page.locator('.msgbar')).toContainText('Imported');
+  await expect(page.locator('.d32bar')).toContainText('Standard');
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  const [stdDl] = await Promise.all([page.waitForEvent('download'), exportBtn.click()]);
+  expect(JSON.parse(await readFile(await stdDl.path(), 'utf8')).d32dir).toBeUndefined();
+  // Second made-up chart stays on Standard while first keeps Inverted
+  await page.locator('#impfile').setInputFiles({ name: 'second.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    format: 'orrery-chart', version: 2, name: 'Made-up Second',
+    birth: { date: '1994-03-21', time: '08:15', tz: 'UTC', lat: 51.5, lng: -0.1 }
+  })) });
+  await expect(page.locator('.msgbar')).toContainText('Imported');
+  await expect(page.locator('.d32bar')).toContainText('Standard');
+  await page.locator('#chartsel').selectOption({ index: 0 });
+  await expect(page.locator('.d32bar')).toContainText('Inverted (experimental');
+  // Survives page reload
+  await page.reload();
+  await expect(page.locator('.d32bar')).toContainText('Inverted (experimental');
+  // Survives birth-data edit
+  if (isPhone(page)) {
+    await page.locator('#menubtn').click();
+    await page.locator('#menu [data-act=edit]').click();
+  } else {
+    await page.locator('[data-act=edit]:visible').click();
+  }
+  await page.locator('#chartform [name=name]').fill('Made-up Edited');
+  await page.locator('#chartform button[type=submit]').click();
+  await expect(page.locator('.d32bar')).toContainText('Inverted (experimental');
+  // Invalid d32dir on import is rejected
+  await page.locator('#impfile').setInputFiles({ name: 'bad.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    format: 'orrery-chart', version: 2, name: 'Made-up Bad', d32dir: 'xxxx',
+    birth: { date: '1994-03-21', time: '08:15', tz: 'UTC', lat: 51.5, lng: -0.1 }
+  })) });
+  await expect(page.locator('.msgbar')).toContainText('"d32dir"');
+  // Refused save still shows the chosen direction and reports save failure
+  await page.locator('#chartsel').selectOption({ index: 0 });
+  await page.evaluate(() => {
+    const orig = Storage.prototype.setItem;
+    window.__origSetItem = orig;
+    Storage.prototype.setItem = function (k) { if (k === 'natal-orrery.charts') throw new Error('quota'); return orig.apply(this, arguments); };
+  });
+  await page.locator('.d32bar [data-d32=bbbb]').click();
+  await expect(page.locator('.d32bar')).toContainText('Full Widdershins (experimental');
+  await expect(page.locator('.savefail')).toBeVisible();
+  await page.evaluate(() => { Storage.prototype.setItem = window.__origSetItem; });
+});

@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Added an experimental **counting-direction option for D32** (available directly above the chart whenever the D32 layer is selected): **Standard** (default: fire and air count forward, earth and water backward), **Inverted** (fire and air backward, earth and water forward), **Full Widdershins** (all signs backward), and **Custom** (four per-element Forward/Backward switches for Fire, Earth, Air and Water). The order of the eight Matrikas always follows the counting direction, and degree positions inside backward-counted signs run smoothly across part boundaries. The choice is saved per chart (and kept on edit, Full/Public export and re-import when non-Standard), the active version is shown in the D32 bar, Layer button, wheel caption, caution notes, Inspector overview and SVG/PNG exports, and every setting except Standard is marked experimental.
+
 ## 1.34.0
 
 - Added **Selena (White Moon)** and the **Waldemath Dark Moon** under Advanced → Display → Overlays (separate from Black Moon Lilith), computed from the Swiss Ephemeris `seorbel.txt` orbital elements (bodies 56 and 58) and pinned against Swiss Ephemeris for 1900, 2000 and 2050. Both draw on the wheel, appear in Positions with their own hypothetical-moons table, and open Inspector cards.
