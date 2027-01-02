@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.28.0
+
+- In Horary, switching between Regiomontanus, Placidus and Whole sign now shows right beside the buttons what changed for the question — which planets moved house (and whether Saturn enters or leaves the 1st or 7th house cautions) and whether the house of the matter changed sign or ruler — or says plainly that nothing changed for this question. A short list right beneath the buttons explains what each house system does.
+
 ## 1.27.0
 
 - "What holds without a birth time" is now its own Simple-first panel: it opens with three short plain-language boxes — what you can trust all day, what depends on the hour, and what needs a birth time — respecting which systems are switched on, with a collapsible Full list (closed in Simple, open in Advanced) covering all twelve bodies, specialist tools, and all ten areas of the page. It sits under Chart → Basics in the four-places layout, in the Library and Find, and is linked directly from the unknown-birth-time banner (which suppresses the duplicate birth-time note while this panel is open).
