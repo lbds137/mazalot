@@ -6,6 +6,7 @@
 const WHATS_NEW = {
   quiet: [],
   entries: [
+    { v: '1.34.0', date: '2027-01-02', items: [['Selena, Waldemath Dark Moon, and 15 selectable asteroids', 'Adds Selena (White Moon) and the Waldemath Dark Moon under Advanced overlays, plus Ceres, Pallas, Juno, Vesta, and Pholus with individual wheel toggles for all 15 loaded asteroids and dwarf planets.', 'adv']] },
     { v: '1.33.0', date: '2027-01-02', items: [['Pillars together', 'Compares BaZi four pillars for two to eight people beside the current solar year and month, showing Day Master links, Tai Sui checks, pairwise contacts, and joint triad completions.', 'adv']] },
     { v: '1.32.0', date: '2027-01-02', items: [['The year and your pillars', 'Compares your BaZi four pillars with the current solar year and month, showing Ten Gods, hidden stems, empty branches, Tai Sui notes, harmonies, clashes, harms, punishments, and completion dates.', 'adv']] },
     { v: '1.31.0', date: '2027-01-02', items: [['Star stories', 'A new Vedic panel tells one short story for each of the 27 birth stars through the Devi, marking 11 traditional retellings and 16 of our own tellings.', 'adv']] },
