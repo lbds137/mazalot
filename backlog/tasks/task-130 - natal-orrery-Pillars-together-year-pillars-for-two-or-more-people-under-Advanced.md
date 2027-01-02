@@ -6,6 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2027-01-01T20:09:54Z'
+updated_date: '2027-01-02T15:48:00Z'
 labels:
   - natal-orrery
 dependencies:
@@ -32,5 +33,5 @@ Lammy build order place 8, under Advanced on the Chinese side: Pillars together,
 <!-- SECTION:NOTES:BEGIN -->
 Source: Lammy list item 4b, via Lila via Pixelbook 2027-01-01.
 
-Implemented 2027-01-02 (draft PR stacked on PR #291, `task-124-bazi-year`): extended `BZ` (`natal-orrery/src/world/bazi-core.js`) with `compareCharts` and `jointAlliances`, generalized `baziFor(rec)` in `natal-orrery/src/world/bazi.js`, extracted shared helpers in `natal-orrery/src/world/bazi-year.js`, and added Advanced panel `world:bazitogether` ("Pillars together") in `natal-orrery/src/world/bazi-together.js`, listed under Together -> Chinese pillars (Places), World (old tabs), Library, and Find. Reuses the single shared partner/group picker (`#partsel`, `#groupadd`, `[data-groupdel]`) for 2 to 8 charts. Made-up charts only in tests and screenshots; version held at `1.29.0` with a `## Unreleased` entry in `natal-orrery/CHANGELOG.md`.
+Implemented 2027-01-02 (draft PR stacked on PR #291, `task-124-bazi-year`): extended `BZ` (`natal-orrery/src/world/bazi-core.js`) with `compareCharts` and `jointAlliances`, generalized `baziFor(rec)` in `natal-orrery/src/world/bazi.js`, extracted shared helpers in `natal-orrery/src/world/bazi-year.js`, and added Advanced panel `world:bazitogether` ("Pillars together") in `natal-orrery/src/world/bazi-together.js`, listed under Together -> Chinese pillars (Places), World (old tabs), Library, and Find. Reuses the single shared partner/group picker (`#partsel`, `#groupadd`, `[data-groupdel]`) for 2 to 8 charts. Made-up charts only in tests and screenshots; bumped to `v1.33.0` with a `What's new` entry and `CHANGELOG.md` section.
 <!-- SECTION:NOTES:END -->
