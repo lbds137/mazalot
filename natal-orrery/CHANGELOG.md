@@ -4,8 +4,8 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## 1.27.0
 
-- "What holds without a birth time" is now its own panel in Simple and Advanced: it lists what stays true all day on the open chart's birth date, what shifted between midnight and midnight, and what is always a noon guess, covering all ten claim families so nothing relies silently on the noon stand-in. It sits under Chart → Basics in the four-places layout, in the Library and Find, and is linked directly from the unknown-birth-time banner.
-- The link preview text and card picture now mention Chinese, Hebrew, Maya and other traditions alongside Western and Vedic.
+- "What holds without a birth time" is now its own Simple-first panel: it opens with three short plain-language boxes — what you can trust all day, what depends on the hour, and what needs a birth time — respecting which systems are switched on, with a collapsible Full list (closed in Simple, open in Advanced) covering all twelve bodies, specialist tools, and all ten areas of the page. It sits under Chart → Basics in the four-places layout, in the Library and Find, and is linked directly from the unknown-birth-time banner (which suppresses the duplicate birth-time note while this panel is open).
+- The link preview description and card picture now say "astrology" and mention Chinese, Hebrew, Maya and other traditions alongside Western and Vedic.
 
 ## 1.26.0
 
