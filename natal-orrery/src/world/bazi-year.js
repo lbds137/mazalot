@@ -66,8 +66,12 @@ function baziYearPane() {
   if (calCnyTxt) {
     turnMsg += ` In ${Y.gy}, Lichun falls on <strong>${esc(calLcTxt)}</strong> (Beijing time), while the lunar New Year festival falls on <strong>${esc(calCnyTxt)}</strong>.`;
     if (now < Y.calLichun) {
-      turnMsg += ` Because this date is before Lichun, the running BaZi year is still ${Y.Y} (${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} ${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]}) until ${Y.gy} (${BZ.STEMS[Y.nextYr.s][0]}${BZ.BRANCHES[Y.nextYr.b][0]} ${BZ.STEMS[Y.nextYr.s][2]} ${BZ.BRANCHES[Y.nextYr.b][2]}) begins.`;
-    } else if (now < Y.calCny.date) {
+      if (now >= Y.calCny.bjStart) {
+        turnMsg += ` This date sits between the two: the lunar festival has begun, yet the BaZi year stays ${Y.Y} (${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} ${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]}) until Lichun opens ${Y.gy} (${BZ.STEMS[Y.nextYr.s][0]}${BZ.BRANCHES[Y.nextYr.b][0]} ${BZ.STEMS[Y.nextYr.s][2]} ${BZ.BRANCHES[Y.nextYr.b][2]}).`;
+      } else {
+        turnMsg += ` Because this date is before Lichun, the running BaZi year is still ${Y.Y} (${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} ${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]}) until ${Y.gy} (${BZ.STEMS[Y.nextYr.s][0]}${BZ.BRANCHES[Y.nextYr.b][0]} ${BZ.STEMS[Y.nextYr.s][2]} ${BZ.BRANCHES[Y.nextYr.b][2]}) begins.`;
+      }
+    } else if (now < Y.calCny.bjStart) {
       turnMsg += ` This date sits between the two: the BaZi year has already turned to ${Y.Y} (${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} ${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]}) even though the lunar festival has not yet arrived.`;
     }
   }
@@ -145,7 +149,7 @@ function baziYearPane() {
     return `Natal + ${Y.Y} year + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
   };
   const aRows = alliances.map((a, idx) => {
-    const brs = a.triad.map(b => `${BZ.BRANCHES[b][0]} ${BZ.BRANCHES[b][1]}`).join(' · ');
+    const brs = a.triad.map((b, i) => `<span style="white-space:nowrap">${BZ.BRANCHES[b][0]} ${BZ.BRANCHES[b][1]}${i < a.triad.length - 1 ? ' ·' : ''}</span>`).join(' ');
     const cat = a.category === 'harmony3' ? 'Three Harmony' : a.category === 'meeting3' ? 'Seasonal Meeting' : 'Full Three Punishment';
     let dates = 'All year (birth chart)';
     if (a.status === 'year') dates = `${esc(yrStartTxt)} to ${esc(yrEndTxt)}`;
@@ -154,7 +158,7 @@ function baziYearPane() {
       if (!S.redact) dates += `<br>${dayBtn(a.start.getTime() + 36e5, 'Asia/Shanghai', 'bzy-' + idx)}`;
     }
     const cls = a.activeNow && a.month ? NOW_ROW : '';
-    return tr([`<span class="bzy-pills">${bzyPill(cat, a.tone)}</span><br><strong>${esc(a.name)}</strong><br><span class="tiny muted">${a.hanzi}</span>`, esc(brs), esc(statusLabel(a)), dates], cls);
+    return tr([`<span class="bzy-pills">${bzyPill(cat, a.tone)}</span><br><strong>${esc(a.name)}</strong><br><span class="tiny muted">${a.hanzi}</span>`, brs, esc(statusLabel(a)), dates], cls);
   });
   const aHTML = alliances.length
     ? `<p class="small">Full three-branch harmonies, seasonal meetings and three-branch punishments that are whole in your birth chart or complete during ${Y.Y}. Highlighted rows are active on the chosen date.</p>` + table(['Pattern', 'Branches', 'How it completes', 'Dates (Beijing time)'], aRows)

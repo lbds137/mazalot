@@ -132,6 +132,13 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
     eq(BZ.taiSuiForBranch(7, 7).offenses.map(o => o.kind), ['zhi']) &&
     !BZ.taiSuiForBranch(6, 7).offended && BZ.taiSuiForBranch(6, 7).harmonies.some(r => r.kind === 'harmony6') &&
     BZ.taiSuiForBranch(6, 6).offenses.map(o => o.kind).sort().join() === 'xing,zhi');
+  // Strict pillar index validation (L2) and Five Tigers monthPillar helper (L3)
+  const throwsRange = fn => { try { fn(); return false; } catch (e) { return e instanceof RangeError; } };
+  check('BaZi pillar rejects invalid indices and monthPillar follows Five Tigers',
+    throwsRange(() => BZ.pillar(BZ.cycOf(0, 1))) && throwsRange(() => BZ.pillar(-1)) && throwsRange(() => BZ.pillar(60)) &&
+    (() => { const p = BZ.monthPillar(0, 0); return p.s === 2 && p.b === 2; })() &&
+    (() => { const p = BZ.monthPillar(3, 0); return p.s === 8 && p.b === 2; })() &&
+    (() => { const p = BZ.monthPillar(3, 11); return p.s === 9 && p.b === 1; })());
   // Exact 2027 Lichun (Feb 4, 2027 09:46 Beijing) vs lunar New Year (Feb 6, 2027) and rollover
   const yPre = BZ.yearInfo(E.A, XC.lunarDate, new Date('2027-02-04T01:00:00Z'));
   const yGap = BZ.yearInfo(E.A, XC.lunarDate, new Date('2027-02-05T04:00:00Z'));
@@ -142,6 +149,21 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
     yPre.Y === 2026 && BZ.STEMS[yPre.yr.s][0] + BZ.BRANCHES[yPre.yr.b][0] === '丙午' &&
     yGap.Y === 2027 && BZ.STEMS[yGap.yr.s][0] + BZ.BRANCHES[yGap.yr.b][0] === '丁未' &&
     yMid.months.length === 12 && yMid.months[0].p.b === 2 && yMid.months[11].p.b === 1);
+  // Fast cnyOf across known years, bjStart midnight UTC+8, caching, and 2028 festival-before-Lichun (M1, L1, L8)
+  const CNY_CASES = [[1950, 2, 17], [1985, 2, 20], [2000, 2, 5], [2020, 1, 25], [2023, 1, 22], [2027, 2, 6], [2028, 1, 26], [2033, 1, 31], [2034, 2, 19]];
+  check('BaZi cnyOf matches known years and sets Beijing midnight bjStart',
+    CNY_CASES.every(([y, m, d]) => {
+      const c = BZ.cnyOf(E.A, XC.lunarDate, y);
+      return !!c && c.y === y && c.m === m && c.d === d && c.bjStart.getTime() === Date.UTC(y, m - 1, d) - 8 * 36e5;
+    }));
+  const y28Gap = BZ.yearInfo(E.A, XC.lunarDate, new Date('2028-01-28T04:00:00Z'));
+  const y28Post = BZ.yearInfo(E.A, XC.lunarDate, new Date('2028-02-05T04:00:00Z'));
+  check('BaZi 2028 festival-before-Lichun rollover, caching, and no yrCny',
+    `${y28Gap.calCny.y}-${String(y28Gap.calCny.m).padStart(2, '0')}-${String(y28Gap.calCny.d).padStart(2, '0')}` === '2028-01-26' &&
+    bjDay(y28Gap.calLichun) === '2028-02-04' &&
+    y28Gap.Y === 2027 && BZ.STEMS[y28Gap.yr.s][0] + BZ.BRANCHES[y28Gap.yr.b][0] === '丁未' &&
+    y28Post.Y === 2028 && BZ.STEMS[y28Post.yr.s][0] + BZ.BRANCHES[y28Post.yr.b][0] === '戊申' &&
+    yGap.months === yMid.months && !('yrCny' in yMid));
   // Alliance completions: natal Yin(2)+Xu(10) completes Fire Three Harmony in Wu month (m=4, June);
   // natal Mao(3) + 2027 year Wei(7) completes Wood Three Harmony in Hai month (m=9, November)
   const natalA = [{ label: 'Year', p: BZ.pillar(BZ.cycOf(0, 2)) }, { label: 'Month', p: BZ.pillar(BZ.cycOf(2, 10)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(1, 3)) }];

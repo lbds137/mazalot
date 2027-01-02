@@ -10,7 +10,7 @@ function baziData() {
     const d = BIRTH.date, sunLon = E.A.SunPosition(E.A.MakeTime(d)).elon;
     const gy = d.getUTCFullYear(), lc = lichun(gy), Y = d < lc ? gy - 1 : gy;
     const yr = pillar(((Y - 4) % 60 + 60) % 60);
-    const m = Math.floor(E.norm(sunLon - 315) / 30), mo = pillar(cycOf((yr.s % 5 * 2 + 2 + m) % 10, (2 + m) % 12));
+    const m = Math.floor(E.norm(sunLon - 315) / 30), mo = BZ.monthPillar(yr.s, m);
     const lt = V5.bzSolar ? wsLMT(d, BIRTH.lng) : wsBirth(d);
     let jdn = wsJDN(lt.y, lt.m, lt.d); const late = lt.h >= 23;
     if (late && V5.bzZi === 'split') jdn += 1;

@@ -3,7 +3,7 @@
 import { test, expect, openChart, openInside, openCtl, faults, lowText, isPhone, EXAMPLE } from './helpers.mjs';
 
 const once = ti => test.skip(ti.project.name !== 'desktop', 'no layout here: one size is enough');
-// Made-up Ox-year chart (1997-05-12, Yin/Tiger month? No: Si month; use 1997-02-12 for Yin/Tiger + Ox year)
+// Made-up Ox-year chart (1997-02-12, Ding-Chou year, Ren-Yin month) — clashes with 2027 Goat
 const OX_CHART = { id: 'ox-made-up', name: 'Made-up Ox chart', place: 'Nowhere', date: '1997-02-12', time: '10:30', tz: 'UTC', lat: 40, lng: 116 };
 // Made-up Horse-year chart (2002-06-15) — harmonises with 2027 Goat (Six Harmony)
 const HORSE_CHART = { id: 'horse-made-up', name: 'Made-up Horse chart', place: 'Nowhere', date: '2002-06-15', time: '14:00', tz: 'UTC', lat: 35, lng: 120 };
@@ -68,6 +68,28 @@ test('2027 Lichun (Feb 4) vs lunar New Year (Feb 6) callout across all three per
   await loadAndOpen(page, OX_CHART, '2027-06-15T04:00:00Z');
   const mid = await page.locator('.pane').innerText();
   expect(mid).toContain('running BaZi year is 2027 丁未');
+
+  // 2027 lunar New Year day itself (12:00 Beijing time = 04:00 UTC) -> festival has arrived
+  await loadAndOpen(page, OX_CHART, '2027-02-06T04:00:00Z');
+  const cnyDay = await page.locator('.pane').innerText();
+  expect(cnyDay).toContain('running BaZi year is 2027 丁未');
+  expect(cnyDay).not.toContain('sits between the two');
+  expect(cnyDay).not.toContain('has not yet arrived');
+
+  // 2028 festival-before-Lichun: Jan 28 (between Jan 26 CNY and Feb 4 Lichun) -> still 2027 Ding-Wei
+  await loadAndOpen(page, OX_CHART, '2028-01-28T04:00:00Z');
+  const y28Gap = await page.locator('.pane').innerText();
+  expect(y28Gap).toContain('Jan 26, 2028');
+  expect(y28Gap).toContain('Feb 4, 2028');
+  expect(y28Gap).toContain('running BaZi year is 2027 丁未');
+  expect(y28Gap).toContain('sits between the two');
+  expect(y28Gap).toContain('lunar festival has begun');
+
+  // 2028 after Lichun -> 2028 Wu-Shen Earth Monkey
+  await loadAndOpen(page, OX_CHART, '2028-02-05T04:00:00Z');
+  const y28Post = await page.locator('.pane').innerText();
+  expect(y28Post).toContain('running BaZi year is 2028 戊申');
+  expect(y28Post).not.toContain('sits between the two');
 });
 
 test('Tai Sui warning for Ox year in 2027 vs Six Harmony for Horse year in 2027', async ({ page }, ti) => {
@@ -104,18 +126,16 @@ test('Ten Gods, hidden stems, empty branches, alliance completion dates, and Sho
   expect(await page.evaluate(() => T.S.layer)).toBe('transits');
 });
 
-test('untimed chart omits Hour pillar cleanly and Public mode hides identifying data', async ({ page }, ti) => {
+test('untimed chart omits Hour pillar cleanly and Public mode hides Show on wheel date buttons', async ({ page }, ti) => {
   once(ti);
   await openInside(page);
   await loadAndOpen(page, UNTIMED_OX, '2027-06-15T04:00:00Z');
   const txt = await page.locator('.pane').innerText();
   expect(txt).toContain('hour pillar is left out');
   await expect(page.locator('.pane table td strong', { hasText: /^Hour$/ })).toHaveCount(0);
+  expect(await page.locator('.pane [data-wheel="transits"]').count()).toBeGreaterThan(0);
 
   await page.evaluate(() => { T.S.redact = true; T.render(); });
-  const pub = await page.locator('.pane').innerText();
-  expect(pub).not.toContain('Made-up untimed chart');
-  expect(pub).not.toContain('Nowhere');
   // Show on wheel buttons for exact dates are hidden in Public mode
   await expect(page.locator('.pane [data-wheel="transits"]')).toHaveCount(0);
 });

@@ -20,8 +20,17 @@ const BZ = (() => {
 
   const m12 = x => ((x % 12) + 12) % 12;
   const m10 = x => ((x % 10) + 10) % 10;
-  const pillar = idx => { const i = ((idx % 60) + 60) % 60; return { idx: i, s: i % 10, b: i % 12, nayin: Math.floor(i / 2) }; };
+  const pillar = idx => {
+    if (!Number.isInteger(idx) || idx < 0 || idx >= 60) throw new RangeError(`Invalid pillar index: ${idx}`);
+    return { idx, s: idx % 10, b: idx % 12, nayin: Math.floor(idx / 2) };
+  };
   const cycOf = (s, b) => { for (let i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; };
+  function monthPillar(yearStem, m) {
+    const k = m12(m);
+    const s = (m10(yearStem) % 5 * 2 + 2 + k) % 10;
+    const b = (2 + k) % 12;
+    return pillar(cycOf(s, b));
+  }
 
   function tenGod(dmStem, targetStem) {
     const rel = ((Math.floor(targetStem / 2) - Math.floor(dmStem / 2)) % 5 + 5) % 5;
@@ -57,7 +66,7 @@ const BZ = (() => {
   }
 
   // Earthly Branch pair interactions (returns an array because pairs can carry more than one relation)
-  const SIX_HARM_EL = { 0: 'Earth', 2: 'Wood', 3: 'Fire', 4: 'Metal', 5: 'Water', 6: 'Fire' };
+  const SIX_HARMONY_EL = { 0: 'Earth', 2: 'Wood', 3: 'Fire', 4: 'Metal', 5: 'Water', 6: 'Fire' };
   const THREE_HARM = [
     { triad: [8, 0, 4], peak: 0, element: 'Water', name: 'Water Three Harmony', hanzi: '申子辰合水局' },
     { triad: [11, 3, 7], peak: 3, element: 'Wood', name: 'Wood Three Harmony', hanzi: '亥卯未合木局' },
@@ -81,7 +90,7 @@ const BZ = (() => {
     const a = m12(b1), b = m12(b2), lo = Math.min(a, b), hi = Math.max(a, b), out = [];
     // Six Harmony (六合): (a + b) % 12 === 1 covers (0,1), (2,11), (3,10), (4,9), (5,8), (6,7)
     if (a !== b && (a + b) % 12 === 1) {
-      out.push({ kind: 'harmony6', hanzi: '六合', label: 'Six Harmony', element: SIX_HARM_EL[lo], tone: 'm' });
+      out.push({ kind: 'harmony6', hanzi: '六合', label: 'Six Harmony', element: SIX_HARMONY_EL[lo], tone: 'm' });
     }
     // Half-Alliance / Arched Alliance (半合 / 拱合)
     if (a !== b) {
@@ -142,13 +151,13 @@ const BZ = (() => {
   // Tai Sui (太岁) / Fan Tai Sui (犯太岁)
   function taiSuiForBranch(natalBranch, yearBranch) {
     const nb = m12(natalBranch), yb = m12(yearBranch), offenses = [], harmonies = [];
-    if (nb === yb) offenses.push({ kind: 'zhi', name: 'Zhi Tai Sui', hanzi: '值太岁', desc: 'Shares the branch of the year (Ben Ming Nian when on the birth year).', tone: 'vs' });
-    if (m12(nb + 6) === yb) offenses.push({ kind: 'chong', name: 'Chong Tai Sui', hanzi: '冲太岁', desc: 'Directly opposes the year branch; marks movement, change or friction.', tone: 'vs' });
     const rels = branchPairRelations(nb, yb);
+    if (nb === yb) offenses.push({ kind: 'zhi', name: 'Zhi Tai Sui', hanzi: '值太岁', desc: 'Shares the branch of the year (Ben Ming Nian when on the birth year).', tone: 'vs' });
+    if (rels.some(r => r.kind === 'clash')) offenses.push({ kind: 'chong', name: 'Chong Tai Sui', hanzi: '冲太岁', desc: 'Directly opposes the year branch; marks movement, change or friction.', tone: 'vs' });
     const pun = rels.find(r => r.kind === 'punishment');
     if (pun) offenses.push({ kind: 'xing', name: 'Xing Tai Sui', hanzi: '刑太岁', desc: `${pun.label} (${pun.hanzi}) with the year branch.`, tone: pun.full ? 'vs' : 's' });
-    if (nb !== yb && (nb + yb) % 12 === 7) offenses.push({ kind: 'hai', name: 'Hai Tai Sui', hanzi: '害太岁', desc: 'Forms a Six Harm with the year branch; watch misunderstandings or hidden friction.', tone: 'vs' });
-    if (DESTROY_MAP[nb] === yb) offenses.push({ kind: 'po', name: 'Po Tai Sui', hanzi: '破太岁', desc: 'Forms a Six Destruction with the year branch; watch erosion of plans or agreements.', tone: 's' });
+    if (rels.some(r => r.kind === 'harm')) offenses.push({ kind: 'hai', name: 'Hai Tai Sui', hanzi: '害太岁', desc: 'Forms a Six Harm with the year branch; watch misunderstandings or hidden friction.', tone: 'vs' });
+    if (rels.some(r => r.kind === 'destruction')) offenses.push({ kind: 'po', name: 'Po Tai Sui', hanzi: '破太岁', desc: 'Forms a Six Destruction with the year branch; watch erosion of plans or agreements.', tone: 's' });
     if (!offenses.length) {
       for (const r of rels) {
         if (r.kind === 'harmony6' || r.kind === 'half3') harmonies.push(r);
@@ -191,29 +200,48 @@ const BZ = (() => {
 
   // Astronomical solar year, 12 solar months (Jie terms), and Chinese lunar New Year date
   const jdn = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588;
-  const lichunOf = (A, y) => A.SearchSunLongitude(315, A.MakeTime(new Date(Date.UTC(y, 0, 25))), 30).date;
-  function cnyOf(A, lunarDate, y) {
-    for (let d = 1; d <= 55; d++) {
-      const dt = new Date(Date.UTC(y, 0, d));
-      const gy = dt.getUTCFullYear(), gm = dt.getUTCMonth() + 1, gd = dt.getUTCDate();
-      const q = lunarDate(A, jdn(gy, gm, gd));
-      if (q.year === y && q.month === 1 && q.day === 1 && !q.leap) {
-        return { y: gy, m: gm, d: gd, date: new Date(Date.UTC(gy, gm - 1, gd, 12)) };
-      }
-    }
-    return null;
+  const _cache = new WeakMap();
+  function cacheFor(A) {
+    let c = _cache.get(A);
+    if (!c) { c = { lichun: new Map(), cny: new Map(), solar: new Map() }; _cache.set(A, c); }
+    return c;
   }
-
-  function yearInfo(A, lunarDate, date) {
-    const gy = date.getUTCFullYear();
-    const calLichun = lichunOf(A, gy);
-    const calCny = cnyOf(A, lunarDate, gy);
-    const Y = date < calLichun ? gy - 1 : gy;
+  function lichunOf(A, y) {
+    const m = cacheFor(A).lichun;
+    if (m.has(y)) return m.get(y);
+    const d = A.SearchSunLongitude(315, A.MakeTime(new Date(Date.UTC(y, 0, 25))), 30).date;
+    m.set(y, d);
+    return d;
+  }
+  function cnyOf(A, lunarDate, y) {
+    const cache = cacheFor(A).cny;
+    if (cache.has(y)) return cache.get(y);
+    let j = jdn(y, 1, 21), res = null;
+    for (let i = 0; i < 5; i++) {
+      const q = lunarDate(A, j);
+      if (q.year === y && q.month === 1 && !q.leap) {
+        const cnyJdn = j - (q.day - 1);
+        const dt = new Date((cnyJdn - 2440588) * 864e5);
+        const gy = dt.getUTCFullYear(), gm = dt.getUTCMonth() + 1, gd = dt.getUTCDate();
+        res = {
+          y: gy, m: gm, d: gd,
+          date: new Date(Date.UTC(gy, gm - 1, gd, 12)),
+          bjStart: new Date(Date.UTC(gy, gm - 1, gd) - 8 * 36e5)
+        };
+        break;
+      }
+      if (q.year < y) j += 31 - q.day;
+      else j -= q.day + 15;
+    }
+    cache.set(y, res);
+    return res;
+  }
+  function solarYearOf(A, Y) {
+    const cache = cacheFor(A).solar;
+    if (cache.has(Y)) return cache.get(Y);
     const yr = pillar(((Y - 4) % 60 + 60) % 60);
-    const nextYr = pillar(((gy - 4) % 60 + 60) % 60);
-    const start = Y === gy ? calLichun : lichunOf(A, Y);
+    const start = lichunOf(A, Y);
     const end = lichunOf(A, Y + 1);
-    const yrCny = Y === gy ? calCny : cnyOf(A, lunarDate, Y);
     const starts = [start];
     for (let m = 1; m < 12; m++) {
       const lon = (315 + m * 30) % 360;
@@ -222,19 +250,29 @@ const BZ = (() => {
     }
     const months = [];
     for (let m = 0; m < 12; m++) {
-      const s = (yr.s % 5 * 2 + 2 + m) % 10;
-      const b = (2 + m) % 12;
       months.push({
         m,
         jie: SOLAR_MONTHS[m],
         lon: (315 + m * 30) % 360,
         start: starts[m],
         end: m < 11 ? starts[m + 1] : end,
-        p: pillar(cycOf(s, b))
+        p: monthPillar(yr.s, m)
       });
     }
-    const curMonth = months.find(x => date >= x.start && date < x.end) || months[0];
-    return { gy, Y, yr, nextYr, start, end, months, curMonth, calLichun, calCny, yrCny };
+    const res = { Y, yr, start, end, months };
+    cache.set(Y, res);
+    return res;
+  }
+
+  function yearInfo(A, lunarDate, date) {
+    const gy = date.getUTCFullYear();
+    const calLichun = lichunOf(A, gy);
+    const calCny = cnyOf(A, lunarDate, gy);
+    const Y = date < calLichun ? gy - 1 : gy;
+    const nextYr = pillar(((gy - 4) % 60 + 60) % 60);
+    const sy = solarYearOf(A, Y);
+    const curMonth = sy.months.find(x => date >= x.start && date < x.end) || sy.months[0];
+    return { gy, Y, yr: sy.yr, nextYr, start: sy.start, end: sy.end, months: sy.months, curMonth, calLichun, calCny };
   }
 
   // Three Harmonies, Three Meetings (seasonal alliances), and Full Three Punishments completing in the active year
@@ -291,7 +329,7 @@ const BZ = (() => {
   return {
     STEMS, BRANCHES, HIDDEN, NAYIN, SOLAR_MONTHS, TEN_GODS,
     THREE_HARM, THREE_MEET, THREE_PUNISH, SELF_PUNISH, DESTROY_MAP,
-    pillar, cycOf, tenGod, hiddenWithGods, xunHead, emptyBranches,
+    pillar, cycOf, monthPillar, tenGod, hiddenWithGods, xunHead, emptyBranches,
     stemRelation, branchPairRelations, taiSuiForBranch, taiSuiReport,
     comparePillars, lichunOf, cnyOf, yearInfo, allianceCompletions
   };
