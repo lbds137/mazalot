@@ -397,8 +397,8 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .bzy-card{border:1px solid var(--line2); border-radius:8px; padding:10px; background:var(--panel2); text-align:center}
 .bzy-warn{border-left:3px solid var(--rose); padding:8px 11px; background:color-mix(in srgb, var(--rose) 6%, var(--panel)); border-radius:0 8px 8px 0; margin:10px 0}
 .bzy-pills{display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center}
-@media (max-width:460px){.bzy-grid{grid-template-columns:1fr}}
-@media (max-width:640px){
+.bzy-stack{container-type:inline-size}
+@container (max-width:560px){
   .bzy-stack .tw{overflow-x:visible}
   .bzy-stack table,.bzy-stack tbody,.bzy-stack tr,.bzy-stack td{display:block; width:100%; box-sizing:border-box}
   .bzy-stack thead{display:none}
@@ -409,6 +409,7 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
   .bzy-stack tbody td:first-child{padding-top:0}
   .bzy-stack tbody td:last-child{padding-bottom:0}
 }
+@media (max-width:460px){.bzy-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.wtools .seg.sm{flex-wrap:wrap; border-radius:14px}.wtools .seg.sm button{flex:1 1 30%}.wtools .seg.sm button:first-child:nth-last-child(4),.wtools .seg.sm button:first-child:nth-last-child(4) ~ button{flex-basis:22%}}
 .cogrid th,.cogrid td{padding:2px; text-align:center}.cocell{min-width:30px; min-height:30px; border:1px solid var(--line2); border-radius:6px; color:var(--text); font:12px var(--mono); cursor:pointer}.cocell.on{outline:2px solid var(--text)}
 .subnav{align-items:center}.controls .subnav{margin:0; gap:8px}
