@@ -4,6 +4,7 @@ title: 'natal-orrery: the 108 Karma Vipaka stories in plain English with nothing
 status: To Do
 assignee: []
 created_date: '2027-01-01T20:09:53Z'
+updated_date: '2027-01-02T02:17:27Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -28,4 +29,5 @@ Lammy build order place 6: the 108 Karma Vipaka past-life stories told in plain 
 
 <!-- SECTION:NOTES:BEGIN -->
 Source: Lammy list item 3, via Lila via Pixelbook 2027-01-01.
+Issue #286 (Lammy, 2027-01-01): panel still says "The page does not retell it", so this card is not finished — all 108 quarters still need their stories in our own words. Build order: right after TASK-132 (Horary house buttons), followed by TASK-133 (27 star stories).
 <!-- SECTION:NOTES:END -->
