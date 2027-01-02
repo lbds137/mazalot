@@ -164,6 +164,11 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
     y28Gap.Y === 2027 && BZ.STEMS[y28Gap.yr.s][0] + BZ.BRANCHES[y28Gap.yr.b][0] === '丁未' &&
     y28Post.Y === 2028 && BZ.STEMS[y28Post.yr.s][0] + BZ.BRANCHES[y28Post.yr.b][0] === '戊申' &&
     yGap.months === yMid.months && !('yrCny' in yMid));
+  // Beijing-time calendar year near Jan 1 and no unused xunHead export (PR #291 round-2 lows)
+  const yJan1Bj = BZ.yearInfo(E.A, XC.lunarDate, new Date('2026-12-31T18:00:00Z'));
+  check('BaZi yearInfo uses Beijing-time gy around Jan 1 and drops unused xunHead',
+    yJan1Bj.gy === 2027 && yJan1Bj.Y === 2026 && BZ.STEMS[yJan1Bj.yr.s][0] + BZ.BRANCHES[yJan1Bj.yr.b][0] === '丙午' &&
+    !('xunHead' in BZ));
   // Alliance completions: natal Yin(2)+Xu(10) completes Fire Three Harmony in Wu month (m=4, June);
   // natal Mao(3) + 2027 year Wei(7) completes Wood Three Harmony in Hai month (m=9, November)
   const natalA = [{ label: 'Year', p: BZ.pillar(BZ.cycOf(0, 2)) }, { label: 'Month', p: BZ.pillar(BZ.cycOf(2, 10)) }, { label: 'Day', p: BZ.pillar(BZ.cycOf(1, 3)) }];

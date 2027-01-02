@@ -44,10 +44,6 @@ const BZ = (() => {
   }
 
   // Kong Wang / Xun Kong (空亡 / 旬空): the two branches absent from the pillar's 10-day Xun
-  function xunHead(p) {
-    const s = 0, b = m12(p.b - p.s);
-    return { idx: cycOf(s, b), s, b };
-  }
   function emptyBranches(p) {
     return [m12(p.b - p.s - 2), m12(p.b - p.s - 1)];
   }
@@ -174,7 +170,7 @@ const BZ = (() => {
   }
 
   // General comparison of target pillars against natal pillars (reusable for TASK-130)
-  function comparePillars(natalList, targetList, dmStem) {
+  function comparePillars(natalList, targetList) {
     const pairs = [];
     for (const t of targetList) {
       if (!t || !t.p) continue;
@@ -189,8 +185,7 @@ const BZ = (() => {
             targetLabel: t.label,
             target: t.p,
             stemRel,
-            branchRels,
-            targetGod: dmStem != null ? tenGod(dmStem, t.p.s) : null
+            branchRels
           });
         }
       }
@@ -265,7 +260,7 @@ const BZ = (() => {
   }
 
   function yearInfo(A, lunarDate, date) {
-    const gy = date.getUTCFullYear();
+    const gy = new Date(date.getTime() + 8 * 36e5).getUTCFullYear();
     const calLichun = lichunOf(A, gy);
     const calCny = cnyOf(A, lunarDate, gy);
     const Y = date < calLichun ? gy - 1 : gy;
@@ -329,7 +324,7 @@ const BZ = (() => {
   return {
     STEMS, BRANCHES, HIDDEN, NAYIN, SOLAR_MONTHS, TEN_GODS,
     THREE_HARM, THREE_MEET, THREE_PUNISH, SELF_PUNISH, DESTROY_MAP,
-    pillar, cycOf, monthPillar, tenGod, hiddenWithGods, xunHead, emptyBranches,
+    pillar, cycOf, monthPillar, tenGod, hiddenWithGods, emptyBranches,
     stemRelation, branchPairRelations, taiSuiForBranch, taiSuiReport,
     comparePillars, lichunOf, cnyOf, yearInfo, allianceCompletions
   };

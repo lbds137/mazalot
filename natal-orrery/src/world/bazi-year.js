@@ -23,6 +23,11 @@ function bzyPillarCard(title, sub, p, dm, dayEmpty) {
     `</div>`;
 }
 
+const bzyTable = (heads, rows) => `<div class="bzy-stack"><div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => {
+  const [cells, attrs] = Array.isArray(row) && row.length === 2 && Array.isArray(row[0]) ? row : [row, ''];
+  return `<tr${attrs ? ' ' + attrs : ''}>${cells.map((c, i) => `<td${i ? ` data-lab="${esc(heads[i])}"` : ''}>${c}</td>`).join('')}</tr>`;
+}).join('')}</tbody></table></div></div>`;
+
 function bzyRelTable(pairs, targetTitle) {
   if (!pairs.length) return `<p class="small muted">No direct stem or branch interactions with ${esc(targetTitle)}.</p>`;
   const rows = [];
@@ -31,7 +36,7 @@ function bzyRelTable(pairs, targetTitle) {
     const tCol = `${BZ.STEMS[x.target.s][0]}${BZ.BRANCHES[x.target.b][0]} ${BZ.STEMS[x.target.s][1]} ${BZ.BRANCHES[x.target.b][1]}`;
     if (x.stemRel) {
       const note = x.stemRel.element ? `Combines toward ${x.stemRel.element}.` : 'Direct opposition between heavenly stems.';
-      rows.push(tr([nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span>`, esc(note)]));
+      rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span>`, esc(note)]);
     }
     for (const r of x.branchRels) {
       let note = '';
@@ -41,10 +46,10 @@ function bzyRelTable(pairs, targetTitle) {
       else if (r.kind === 'harm') note = 'Hidden friction or crossed expectations between branches.';
       else if (r.kind === 'destruction') note = 'Subtle wear or rework of existing arrangements.';
       else if (r.kind === 'punishment') note = r.full ? (r.sub === 'self' ? 'Repeated branch turns pressure inward.' : 'Boundary or courtesy friction.') : `Missing ${BZ.BRANCHES[r.missing][0]} ${BZ.BRANCHES[r.missing][1]} (${BZ.BRANCHES[r.missing][2]}) for the full three-branch punishment.`;
-      rows.push(tr([nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span>`, esc(note)]));
+      rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span>`, esc(note)]);
     }
   }
-  return table(['Your pillar', 'Active pillar', 'Relation', 'Notes'], rows);
+  return bzyTable(['Your pillar', 'Active pillar', 'Relation', 'Notes'], rows);
 }
 
 function baziYearPane() {
@@ -107,16 +112,16 @@ function baziYearPane() {
   const emptyStatus = b => {
     const notes = [];
     if (dayEmpty.includes(b)) notes.push(bzyPill('Empty', 's'));
-    if (dayEmpty.includes(b) && Y.yr.b === b) notes.push('filled by year');
-    else if (dayEmpty.includes(b) && (b + 6) % 12 === Y.yr.b) notes.push('clashed by year');
-    if (dayEmpty.includes(b) && Y.curMonth.p.b === b) notes.push('filled by month');
-    else if (dayEmpty.includes(b) && (b + 6) % 12 === Y.curMonth.p.b) notes.push('clashed by month');
-    return notes.length ? notes.join(' ') : '<span class="tiny muted">—</span>';
+    if (dayEmpty.includes(b) && Y.yr.b === b) notes.push(bzyPill('filled by year', 'm'));
+    else if (dayEmpty.includes(b) && (b + 6) % 12 === Y.yr.b) notes.push(bzyPill('clashed by year', 'vs'));
+    if (dayEmpty.includes(b) && Y.curMonth.p.b === b) notes.push(bzyPill('filled by month', 'm'));
+    else if (dayEmpty.includes(b) && (b + 6) % 12 === Y.curMonth.p.b) notes.push(bzyPill('clashed by month', 'vs'));
+    return notes.length ? `<span class="bzy-pills">${notes.join('')}</span>` : '<span class="tiny muted">—</span>';
   };
   const natalRows = natalList.map(({ label, p }) => {
     const stemCell = `${bzyStemTxt(p.s)}<br>${label === 'Day' ? '<strong>Day Master</strong> <span class="tiny muted">日主</span>' : bzyGodLine(dm, p.s)}`;
     const brCell = `${bzyBranchTxt(p.b)}<br><span class="tiny muted">Hidden:</span><br>${bzyHiddenHTML(dm, p.b)}`;
-    return tr([`<strong>${esc(label)}</strong>`, stemCell, brCell, emptyStatus(p.b)]);
+    return [`<strong>${esc(label)}</strong>`, stemCell, brCell, emptyStatus(p.b)];
   });
   const emptyPairTxt = arr => arr.map(b => `${BZ.BRANCHES[b][0]} ${BZ.BRANCHES[b][1]} (${BZ.BRANCHES[b][2]})`).join(' & ');
   let kwSummary = `<p class="small"><strong>Empty branches (Kong Wang 空亡) from your Day pillar:</strong> ${esc(emptyPairTxt(dayEmpty))}.`;
@@ -128,11 +133,11 @@ function baziYearPane() {
   if (dayEmpty.includes(Y.curMonth.p.b)) activeEmpty.push(`the current month branch (${BZ.BRANCHES[Y.curMonth.p.b][1]})`);
   if (activeEmpty.length) kwSummary += ` Notice that ${esc(andList(activeEmpty))} ${activeEmpty.length > 1 ? 'fall' : 'falls'} in your Day emptiness.`;
   kwSummary += `</p>`;
-  const box2 = box('Your four pillars: Ten Gods, hidden stems and empty branches', table(['Pillar', 'Stem & Ten God', 'Branch & hidden stems', 'Empty'], natalRows) + kwSummary);
+  const box2 = box('Your four pillars: Ten Gods, hidden stems and empty branches', bzyTable(['Pillar', 'Stem & Ten God', 'Branch & hidden stems', 'Empty'], natalRows) + kwSummary);
 
   // Box 3: Harmonies, clashes, harms and punishments
-  const yearPairs = BZ.comparePillars(natalList, [{ label: `Year ${Y.Y}`, p: Y.yr }], dm);
-  const moPairs = BZ.comparePillars(natalList, [{ label: Y.curMonth.jie, p: Y.curMonth.p }], dm);
+  const yearPairs = BZ.comparePillars(natalList, [{ label: `Year ${Y.Y}`, p: Y.yr }]);
+  const moPairs = BZ.comparePillars(natalList, [{ label: Y.curMonth.jie, p: Y.curMonth.p }]);
   const box3 = box('Harmonies, clashes, harms and punishments',
     `<h4>With the running year (${Y.Y} ${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]})</h4>` +
     bzyRelTable(yearPairs, `${Y.Y}`) +
@@ -158,10 +163,10 @@ function baziYearPane() {
       if (!S.redact) dates += `<br>${dayBtn(a.start.getTime() + 36e5, 'Asia/Shanghai', 'bzy-' + idx)}`;
     }
     const cls = a.activeNow && a.month ? NOW_ROW : '';
-    return tr([`<span class="bzy-pills">${bzyPill(cat, a.tone)}</span><br><strong>${esc(a.name)}</strong><br><span class="tiny muted">${a.hanzi}</span>`, brs, esc(statusLabel(a)), dates], cls);
+    return [[`<span class="bzy-pills">${bzyPill(cat, a.tone)}</span><br><strong>${esc(a.name)}</strong><br><span class="tiny muted">${a.hanzi}</span>`, brs, esc(statusLabel(a)), dates], cls];
   });
   const aHTML = alliances.length
-    ? `<p class="small">Full three-branch harmonies, seasonal meetings and three-branch punishments that are whole in your birth chart or complete during ${Y.Y}. Highlighted rows are active on the chosen date.</p>` + table(['Pattern', 'Branches', 'How it completes', 'Dates (Beijing time)'], aRows)
+    ? `<p class="small">Full three-branch harmonies, seasonal meetings and three-branch punishments that are whole in your birth chart or complete during ${Y.Y}. Highlighted rows are active on the chosen date.</p>` + bzyTable(['Pattern', 'Branches', 'How it completes', 'Dates (Beijing time)'], aRows)
     : `<p class="small muted">No full three-branch alliance or three-branch punishment completes during BaZi year ${Y.Y}.</p>`;
 
   const method = GUESS_S('baziyear',

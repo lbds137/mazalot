@@ -163,6 +163,43 @@ test('layout and AA contrast pass in dark and light themes', async ({ page }) =>
   }
 });
 
+test('phone 390px: all tables stack without sideways scrolling and Show on wheel stays inside screen', async ({ page }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'explicit 390px viewport check');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openInside(page);
+  await loadAndOpen(page, OX_CHART, '2027-06-15T04:00:00Z');
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+    await expect(page.locator('.pane .bzy-stack')).toHaveCount(4);
+    const check = await page.evaluate(() => {
+      const vw = window.innerWidth;
+      const tws = [...document.querySelectorAll('.pane .tw')].map(el => ({ sw: el.scrollWidth, cw: el.clientWidth }));
+      const btns = [...document.querySelectorAll('.pane [data-wheel="transits"]')].map(el => {
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent.trim(), left: r.left, right: r.right };
+      });
+      const cells = [...document.querySelectorAll('.pane table td')].map(el => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, text: el.textContent.trim().slice(0, 30) };
+      });
+      return {
+        vw,
+        overflowTws: tws.filter(x => x.sw > x.cw + 1),
+        btnCount: btns.length,
+        clippedBtns: btns.filter(b => b.left < 0 || b.right > vw + 1),
+        clippedCells: cells.filter(c => c.left < 0 || c.right > vw + 1)
+      };
+    });
+    expect(check.btnCount, `${theme} Show on wheel count`).toBeGreaterThan(0);
+    expect(check.overflowTws, `${theme} overflowing tables`).toEqual([]);
+    expect(check.clippedBtns, `${theme} clipped buttons`).toEqual([]);
+    expect(check.clippedCells, `${theme} clipped table cells`).toEqual([]);
+    expect(await faults(page), `${theme} 390px faults`).toEqual([]);
+    const low = await lowText(page);
+    expect(low.low, `${theme} 390px contrast`).toEqual([]);
+  }
+});
+
 test('places layout lists world:baziyear under Timing -> Years and returns', async ({ page }, ti) => {
   once(ti);
   await page.addInitScript(() => { localStorage.setItem('natal-orrery.nav', JSON.stringify('places')); });
