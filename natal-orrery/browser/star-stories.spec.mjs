@@ -71,7 +71,7 @@ test('wheel nakshatra ring card carries closed story disclosure that navigates t
 
   await sum.click();
   await expect(det).toHaveAttribute('open', '');
-  await expect(det.locator('.ssbody')).toBeVisible();
+  await expect(det.locator('.ssbody').first()).toBeVisible();
   await expect(det.locator('.sssrc')).toContainText('Matsya Purana');
   expect(await faults(page)).toEqual([]);
   expect((await lowText(page)).low).toEqual([]);

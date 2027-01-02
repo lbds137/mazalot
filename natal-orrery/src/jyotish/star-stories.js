@@ -28,16 +28,31 @@ function starChartMap() {
   return { occ, order, moonNaks };
 }
 
+// Split longer stories into two balanced paragraphs so no single block exceeds the page readability limit (450 chars).
+const ssBody = text => {
+  const parts = text.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [text];
+  let paras = [text];
+  if (parts.length >= 3) {
+    let mid = 1, best = Infinity;
+    for (let i = 1; i < parts.length; i++) {
+      const diff = Math.abs(parts.slice(0, i).join('').trim().length - parts.slice(i).join('').trim().length);
+      if (diff < best) { best = diff; mid = i; }
+    }
+    paras = [parts.slice(0, mid).join('').trim(), parts.slice(mid).join('').trim()];
+  }
+  return paras.map(p => `<p class="ssbody">${esc(p)}</p>`).join('');
+};
+
 function starStoryCard(i, opts = {}) {
   const st = STAR_STORIES[i]; if (!st) return '';
   const name = E.NAK[i], info = NAK_INFO[i] || ['', ''], pill = ssPill(st.kind);
   const srcLab = st.kind === 'trad' ? 'Source:' : 'Basis:';
   if (opts.compact) {
-    return `<details class="ssfold"><summary><span>Story through the Devi: <strong>${esc(st.devi)}</strong></span>${pill}</summary><div class="ssfoldbody"><p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p><p class="ssfoot"><button type="button" class="chip" data-openstarmyths>All 27 star stories</button></p></div></details>`;
+    return `<details class="ssfold"><summary><span>Story through the Devi: <strong>${esc(st.devi)}</strong></span>${pill}</summary><div class="ssfoldbody">${ssBody(st.story)}<p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p><p class="ssfoot"><button type="button" class="chip" data-openstarmyths>All 27 star stories</button></p></div></details>`;
   }
   const pts = opts.pts && opts.pts.length ? `<p class="sspts"><strong>In this chart:</strong> ${esc(opts.pts.join(', '))}</p>` : '';
   const birthPill = opts.birth ? ` <span class="pill c">${opts.possible ? 'Possible birth star' : 'Birth star'}</span>` : '';
-  return `<article class="sstory" data-nak="${i}"><header class="sshead"><div class="sstitle"><span class="ssnum">${i + 1}</span><h4>${esc(name)}</h4><span class="ssdevi">${esc(st.devi)}</span></div><span class="sspills">${pill}${birthPill}</span></header><p class="ssmeta">Vedic deity: ${esc(info[0])} · Symbol: ${esc(info[1])} · Span: ${nakSpanRange(i)} (sidereal)</p>${pts}<p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p></article>`;
+  return `<article class="sstory" data-nak="${i}"><header class="sshead"><div class="sstitle"><span class="ssnum">${i + 1}</span><h4>${esc(name)}</h4><span class="ssdevi">${esc(st.devi)}</span></div><span class="sspills">${pill}${birthPill}</span></header><p class="ssmeta">Vedic deity: ${esc(info[0])} · Symbol: ${esc(info[1])} · Span: ${nakSpanRange(i)} (sidereal)</p>${pts}${ssBody(st.story)}<p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p></article>`;
 }
 
 document.addEventListener('click', ev => {

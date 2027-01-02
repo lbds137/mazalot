@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-yPcQKrxflF5CSfeHEvDKzAONn8lo7cz3fPffDJACNIg='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-GgsIkE1t+EndqTIt3bjri1/cN8vdh7apCqWSRHdiHmE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -11833,16 +11833,30 @@ function starChartMap() {
   return { occ, order, moonNaks };
 }
 
+const ssBody = text => {
+  const parts = text.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [text];
+  let paras = [text];
+  if (parts.length >= 3) {
+    let mid = 1, best = Infinity;
+    for (let i = 1; i < parts.length; i++) {
+      const diff = Math.abs(parts.slice(0, i).join('').trim().length - parts.slice(i).join('').trim().length);
+      if (diff < best) { best = diff; mid = i; }
+    }
+    paras = [parts.slice(0, mid).join('').trim(), parts.slice(mid).join('').trim()];
+  }
+  return paras.map(p => `<p class="ssbody">${esc(p)}</p>`).join('');
+};
+
 function starStoryCard(i, opts = {}) {
   const st = STAR_STORIES[i]; if (!st) return '';
   const name = E.NAK[i], info = NAK_INFO[i] || ['', ''], pill = ssPill(st.kind);
   const srcLab = st.kind === 'trad' ? 'Source:' : 'Basis:';
   if (opts.compact) {
-    return `<details class="ssfold"><summary><span>Story through the Devi: <strong>${esc(st.devi)}</strong></span>${pill}</summary><div class="ssfoldbody"><p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p><p class="ssfoot"><button type="button" class="chip" data-openstarmyths>All 27 star stories</button></p></div></details>`;
+    return `<details class="ssfold"><summary><span>Story through the Devi: <strong>${esc(st.devi)}</strong></span>${pill}</summary><div class="ssfoldbody">${ssBody(st.story)}<p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p><p class="ssfoot"><button type="button" class="chip" data-openstarmyths>All 27 star stories</button></p></div></details>`;
   }
   const pts = opts.pts && opts.pts.length ? `<p class="sspts"><strong>In this chart:</strong> ${esc(opts.pts.join(', '))}</p>` : '';
   const birthPill = opts.birth ? ` <span class="pill c">${opts.possible ? 'Possible birth star' : 'Birth star'}</span>` : '';
-  return `<article class="sstory" data-nak="${i}"><header class="sshead"><div class="sstitle"><span class="ssnum">${i + 1}</span><h4>${esc(name)}</h4><span class="ssdevi">${esc(st.devi)}</span></div><span class="sspills">${pill}${birthPill}</span></header><p class="ssmeta">Vedic deity: ${esc(info[0])} · Symbol: ${esc(info[1])} · Span: ${nakSpanRange(i)} (sidereal)</p>${pts}<p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p></article>`;
+  return `<article class="sstory" data-nak="${i}"><header class="sshead"><div class="sstitle"><span class="ssnum">${i + 1}</span><h4>${esc(name)}</h4><span class="ssdevi">${esc(st.devi)}</span></div><span class="sspills">${pill}${birthPill}</span></header><p class="ssmeta">Vedic deity: ${esc(info[0])} · Symbol: ${esc(info[1])} · Span: ${nakSpanRange(i)} (sidereal)</p>${pts}${ssBody(st.story)}<p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p></article>`;
 }
 
 document.addEventListener('click', ev => {
