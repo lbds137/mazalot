@@ -38,14 +38,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 // ---------- constants ----------
 const SIGNS = E.SIGNS, SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 const ELEM = ['fire', 'earth', 'air', 'water'];
-const D32_STD = 'fbfb';
+const D32_STD = E.D32_STD, d32Norm = E.d32Norm;
 const D32_PRESETS = [
-  ['standard', 'Standard', 'fbfb', 'fire and air forward, earth and water backward'],
+  ['standard', 'Standard', D32_STD, 'fire and air forward, earth and water backward'],
   ['inverted', 'Inverted', 'bfbf', 'fire and air backward, earth and water forward'],
   ['widdershins', 'Full Widdershins', 'bbbb', 'all signs backward']
 ];
 const D32_ELEMS = [['Fire', 0], ['Earth', 1], ['Air', 2], ['Water', 3]];
-const d32Norm = v => typeof v === 'string' && /^[fb]{4}$/.test(v) ? v : D32_STD;
 const d32DirOf = rec => d32Norm(rec && rec.d32dir);
 const d32Dir = () => d32DirOf(CUR);
 const d32Preset = (dir = d32Dir()) => D32_PRESETS.find(p => p[2] === dir) || null;
@@ -58,11 +57,7 @@ let D32_CUSTOM = false;
 function setChartD32Dir(nextDir) {
   if (!CUR) return;
   const dir = d32Norm(nextDir);
-  if (dir === D32_STD) delete CUR.d32dir; else CUR.d32dir = dir;
-  E.setD32Dir(dir);
-  CACHE = {};
-  if (typeof jyForget === 'function') jyForget();
-  const ok = chartsSave(chartEdit(CUR.id, c => { if (dir === D32_STD) delete c.d32dir; else c.d32dir = dir; }, CUR), 'chart', CUR);
+  const ok = chartsSave(chartEdit(CUR.id, c => { if (dir === D32_STD) delete c.d32dir; else c.d32dir = dir; }, { ...CUR }), 'chart', CUR);
   if (ok) { const pb = putBack(CUR.id); if (pb) S.msg = pb; }
 }
 const GLYPH = { ast_lilith: 'Li', kaali: 'Ka', hekate: 'He', sun: '☉', moon: '☽', mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇', chiron: '⚷', lilith_mean: '⚸', lilith_interp: '⚸', lilith_true: '⚸', lilith_ast: '⚸', node_mean: '☊', node_true: '☊', snode_mean: '☋', snode_true: '☋', asc: 'AC', mc: 'MC', apo_sun: '☉', apo_mercury: '☿', apo_venus: '♀', apo_mars: '♂', apo_jupiter: '♃', apo_saturn: '♄', apo_uranus: '♅', apo_neptune: '♆', apo_pluto: '♇', lot_fortune: '⊗', lot_spirit: '❖', lot_eros: '❦', lot_necessity: '⚚' };
@@ -391,7 +386,7 @@ function parseChartFile(text) {
   const rec = { id: '', name: o.name || '', date: b.date, time: b.time, tz: b.tz, lat: b.lat, lng: b.lng };
   if (b.place) rec.place = b.place; if (o.redact === true) rec.redact = true; if (notes && Object.keys(notes).length) rec.notes = notes;
   if (o.d32dir != null) {
-    if (typeof o.d32dir !== 'string' || !/^[fb]{4}$/.test(o.d32dir)) return { error: '"d32dir" must be four letters of f or b (fire, earth, air, water).' };
+    if (!E.d32Valid(o.d32dir)) return { error: '"d32dir" must be four letters of f or b (fire, earth, air, water).' };
     if (o.d32dir !== D32_STD) rec.d32dir = o.d32dir;
   }
   let devmap = null;

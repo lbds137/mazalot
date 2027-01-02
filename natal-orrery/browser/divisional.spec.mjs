@@ -114,6 +114,9 @@ test('D32 counting presets and Custom switches update Matrikas, labels and exper
   await expect(cap).not.toContainText('even signs are counted backwards');
   await page.locator('.tabs [data-tab=positions]').click();
   await expect(page.locator('.pane .vargacaution')).toContainText('Inverted (experimental');
+  await page.locator('.tabs [data-tab=reading]').click();
+  await expect(page.locator('.pane .lead')).toContainText('Inverted count (experimental)');
+  await expect(page.locator('.pane .lead')).not.toContainText('even signs are counted backwards');
   await page.locator('.tabs [data-tab=inspect]').click();
   await expect(page.locator('.pane')).toContainText('D32 · Inverted (experimental)');
   // Full Widdershins
@@ -184,6 +187,21 @@ test('D32 counting direction persists per chart, survives edit/reload/export, an
   const [jsonDl] = await Promise.all([page.waitForEvent('download'), exportBtn.click()]);
   const exported = JSON.parse(await readFile(await jsonDl.path(), 'utf8'));
   expect(exported.d32dir).toBe('bfbf');
+  // Export Public JSON also carries d32dir (not identifying); lives in the ⋯ menu on all widths
+  await page.locator('#menubtn').click();
+  const [pubDl] = await Promise.all([page.waitForEvent('download'), page.locator('#menu [data-act=export-public]').click()]);
+  const pubExported = JSON.parse(await readFile(await pubDl.path(), 'utf8'));
+  expect(pubExported.d32dir).toBe('bfbf');
+  // Explicit d32dir: "fbfb" imports as Standard and omits the field on export
+  await page.locator('#impfile').setInputFiles({ name: 'std.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+    format: 'orrery-chart', version: 2, name: 'Made-up Explicit Std', d32dir: 'fbfb',
+    birth: { date: '1993-06-15', time: '12:00', tz: 'UTC', lat: 51.5, lng: -0.1 }
+  })) });
+  await expect(page.locator('.msgbar')).toContainText('Imported');
+  await expect(page.locator('.d32bar')).toContainText('Standard');
+  if (isPhone(page)) await page.locator('#menubtn').click();
+  const [stdDl] = await Promise.all([page.waitForEvent('download'), exportBtn.click()]);
+  expect(JSON.parse(await readFile(await stdDl.path(), 'utf8')).d32dir).toBeUndefined();
   // Second made-up chart stays on Standard while first keeps Inverted
   await page.locator('#impfile').setInputFiles({ name: 'second.orrery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
     format: 'orrery-chart', version: 2, name: 'Made-up Second',
@@ -212,4 +230,15 @@ test('D32 counting direction persists per chart, survives edit/reload/export, an
     birth: { date: '1994-03-21', time: '08:15', tz: 'UTC', lat: 51.5, lng: -0.1 }
   })) });
   await expect(page.locator('.msgbar')).toContainText('"d32dir"');
+  // Refused save still shows the chosen direction and reports save failure
+  await page.locator('#chartsel').selectOption({ index: 0 });
+  await page.evaluate(() => {
+    const orig = Storage.prototype.setItem;
+    window.__origSetItem = orig;
+    Storage.prototype.setItem = function (k) { if (k === 'natal-orrery.charts') throw new Error('quota'); return orig.apply(this, arguments); };
+  });
+  await page.locator('.d32bar [data-d32=bbbb]').click();
+  await expect(page.locator('.d32bar')).toContainText('Full Widdershins (experimental');
+  await expect(page.locator('.savefail')).toBeVisible();
+  await page.evaluate(() => { Storage.prototype.setItem = window.__origSetItem; });
 });

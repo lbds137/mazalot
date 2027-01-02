@@ -95,8 +95,28 @@ function chartRender(app) {
 }
 function persist() { store.set('group', S.group); store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-notimeopen],[data-groupdel],[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
+  const t = ev.target.closest('[data-notimeopen],[data-groupdel],[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-d32],[data-d32custom],[data-d32el],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
   if (!t) return;
+  if (t.dataset.d32 || 'd32custom' in t.dataset || t.dataset.d32el) {
+    if (t.dataset.d32) {
+      D32_CUSTOM = false;
+      setChartD32Dir(t.dataset.d32);
+      REFOCUS = KEEP = '[data-d32="' + t.dataset.d32 + '"]';
+    } else if ('d32custom' in t.dataset) {
+      D32_CUSTOM = d32Preset() ? !D32_CUSTOM : true;
+      REFOCUS = KEEP = '[data-d32custom]';
+    } else {
+      const [idx, ch] = t.dataset.d32el.split(':'), i = +idx;
+      if (!Number.isInteger(i) || i < 0 || i > 3 || (ch !== 'f' && ch !== 'b')) return;
+      const arr = d32Dir().split('');
+      arr[i] = ch;
+      D32_CUSTOM = true;
+      setChartD32Dir(arr.join(''));
+      REFOCUS = KEEP = '[data-d32el="' + t.dataset.d32el + '"]';
+    }
+    render();
+    return;
+  }
   if (t.tagName === 'A') ev.preventDefault();
   if ('notimeopen' in t.dataset) {
     if (inPlaces()) openFromList('notime', !ev.detail);
@@ -248,25 +268,4 @@ document.addEventListener('change', ev => {
   else if (t.id === 'partsel') { S.partnerId = t.value; CACHE = {}; persist(); REFOCUS = KEEP = '#partsel'; render(); }
   else if (t.id === 'groupadd') { if (t.value) { S.group = groupRecs().map(c => c.id).concat(t.value); CACHE = {}; persist(); REFOCUS = KEEP = document.querySelector('#groupadd option:nth-child(3)') && S.group.length < GROUP_MAX - 2 ? '#groupadd' : '[data-groupdel]'; render(); } }
   else if (t.id === 'tscrub' || t.id === 'rectrng' || t.id === 'paranrng') { render(); }
-});
-document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-d32],[data-d32custom],[data-d32el]');
-  if (!t) return;
-  if (t.dataset.d32) {
-    D32_CUSTOM = false;
-    setChartD32Dir(t.dataset.d32);
-    REFOCUS = KEEP = '[data-d32="' + t.dataset.d32 + '"]';
-  } else if ('d32custom' in t.dataset) {
-    D32_CUSTOM = d32Preset() ? !D32_CUSTOM : true;
-    REFOCUS = KEEP = '[data-d32custom]';
-  } else if (t.dataset.d32el) {
-    const [idx, ch] = t.dataset.d32el.split(':'), i = +idx;
-    if (!Number.isInteger(i) || i < 0 || i > 3 || (ch !== 'f' && ch !== 'b')) return;
-    const arr = d32Dir().split('');
-    arr[i] = ch;
-    D32_CUSTOM = true;
-    setChartD32Dir(arr.join(''));
-    REFOCUS = KEEP = '[data-d32el="' + t.dataset.d32el + '"]';
-  }
-  render();
 });

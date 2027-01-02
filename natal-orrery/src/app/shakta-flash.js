@@ -45,11 +45,12 @@ function ptLensTip(p) {
   return out.length ? '\n' + out.join('\n') + '\n(' + lensName() + ')' : '';
 }
 const layerDesc = k => {
+  const l = LAYERS[k] || {};
   if (k === 'D32') {
     const dir = d32Dir(), p = d32Preset(dir);
     const rule = p ? `${p[1]} count${p[0] === 'standard' ? '' : ' (experimental)'}: ${p[3]}` : `Custom count (experimental): ${d32ElemText(dir)}`;
-    return `The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas, following the counting direction. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; ${rule}. The rising sign changes every few minutes of birth time.`;
+    return l.desc.replace('by default, fire and air count forward and earth and water backward', rule);
   }
-  const l = LAYERS[k] || {}; return (!S.shakta && l.descClassical) || l.desc || '';
+  return (!S.shakta && l.descClassical) || l.desc || '';
 };
 lensSave();

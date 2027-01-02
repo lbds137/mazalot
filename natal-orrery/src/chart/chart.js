@@ -6,11 +6,14 @@
   const NAK_LORD = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
   const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
   const D32_DEI = ['Brahmi', 'Maheshvari', 'Kaumari', 'Vaishnavi', 'Varahi', 'Indrani', 'Chamunda', 'Mahalakshmi'];
-  const D32_STD = 'fbfb'; // [fire, earth, air, water]: 'f' forward, 'b' backward
+  const D32_STD = 'fbfb', D32_RE = /^[fb]{4}$/; // [fire, earth, air, water]: 'f' forward, 'b' backward
+  const d32Valid = dir => typeof dir === 'string' && D32_RE.test(dir);
+  const d32Norm = dir => d32Valid(dir) ? dir : D32_STD;
   let D32_DIR = D32_STD;
-  function setD32Dir(dir) { D32_DIR = typeof dir === 'string' && /^[fb]{4}$/.test(dir) ? dir : D32_STD; return D32_DIR; }
+  // Matches setAyanamsa/setNode/setHouses: holds the open chart's on-screen D32 direction; partner/group views share it unless dir is passed to varga.
+  function setD32Dir(dir) { D32_DIR = d32Norm(dir); return D32_DIR; }
   function getD32Dir() { return D32_DIR; }
-  const d32Fwd = (s, dir = D32_DIR) => (typeof dir === 'string' && /^[fb]{4}$/.test(dir) ? dir : D32_STD)[((s % 4) + 4) % 4] !== 'b';
+  const d32Fwd = (s, dir) => (dir === undefined ? D32_DIR : d32Norm(dir))[((s % 4) + 4) % 4] !== 'b';
   const D20_ODD = ['Kali','Gauri','Jaya','Lakshmi','Vijaya','Vimala','Sati','Tara','Jvalamukhi','Shveta','Lalita','Bagalamukhi','Pratyangira','Shachi','Raudri','Bhavani','Varada','Jaya','Tripura','Sumukhi'];
   const D20_EVEN = ['Daya','Medha','Chinnamasta','Pishachini','Dhumavati','Matangi','Bala','Bhadra','Aruna','Anala','Pingala','Chuchuka','Ghora','Varahi','Vaishnavi','Sita','Bhuvaneshvari','Bhairavi','Mangala','Aparajita'];
   const D12_DEI = ['Ganesha','Ashvini Kumaras','Yama','Ahi (the Serpent)'];
@@ -655,6 +658,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, setD32Dir, getD32Dir, d32Fwd, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, D32_STD, d32Valid, d32Norm, setD32Dir, getD32Dir, d32Fwd, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);

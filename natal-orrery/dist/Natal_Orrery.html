@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-HDrKPoTIwoF5yBs+daB0PMXVCnfUfIMkPHm4pT84tJI=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-wKlQZTkcpTHa8wWz7c3pJEP9GbB1gTvhz08NZRYAkbs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-B+RORH5gbU1HAEZhgCCbqFmyga0eBpTfzVw15+H24y8=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-VguCyBhSfTQ98krjEkPMGxsUhZyc26+aU5cklemoCc8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -879,11 +879,13 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
   const NAK_LORD = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
   const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
   const D32_DEI = ['Brahmi', 'Maheshvari', 'Kaumari', 'Vaishnavi', 'Varahi', 'Indrani', 'Chamunda', 'Mahalakshmi'];
-  const D32_STD = 'fbfb'; // [fire, earth, air, water]: 'f' forward, 'b' backward
+  const D32_STD = 'fbfb', D32_RE = /^[fb]{4}$/; // [fire, earth, air, water]: 'f' forward, 'b' backward
+  const d32Valid = dir => typeof dir === 'string' && D32_RE.test(dir);
+  const d32Norm = dir => d32Valid(dir) ? dir : D32_STD;
   let D32_DIR = D32_STD;
-  function setD32Dir(dir) { D32_DIR = typeof dir === 'string' && /^[fb]{4}$/.test(dir) ? dir : D32_STD; return D32_DIR; }
+  function setD32Dir(dir) { D32_DIR = d32Norm(dir); return D32_DIR; }
   function getD32Dir() { return D32_DIR; }
-  const d32Fwd = (s, dir = D32_DIR) => (typeof dir === 'string' && /^[fb]{4}$/.test(dir) ? dir : D32_STD)[((s % 4) + 4) % 4] !== 'b';
+  const d32Fwd = (s, dir) => (dir === undefined ? D32_DIR : d32Norm(dir))[((s % 4) + 4) % 4] !== 'b';
   const D20_ODD = ['Kali','Gauri','Jaya','Lakshmi','Vijaya','Vimala','Sati','Tara','Jvalamukhi','Shveta','Lalita','Bagalamukhi','Pratyangira','Shachi','Raudri','Bhavani','Varada','Jaya','Tripura','Sumukhi'];
   const D20_EVEN = ['Daya','Medha','Chinnamasta','Pishachini','Dhumavati','Matangi','Bala','Bhadra','Aruna','Anala','Pingala','Chuchuka','Ghora','Varahi','Vaishnavi','Sita','Bhuvaneshvari','Bhairavi','Mangala','Aparajita'];
   const D12_DEI = ['Ganesha','Ashvini Kumaras','Yama','Ahi (the Serpent)'];
@@ -1467,7 +1469,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, setD32Dir, getD32Dir, d32Fwd, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, D32_STD, d32Valid, d32Norm, setD32Dir, getD32Dir, d32Fwd, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2025,14 +2027,13 @@ const R = x => x;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SIGNS = E.SIGNS, SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 const ELEM = ['fire', 'earth', 'air', 'water'];
-const D32_STD = 'fbfb';
+const D32_STD = E.D32_STD, d32Norm = E.d32Norm;
 const D32_PRESETS = [
-  ['standard', 'Standard', 'fbfb', 'fire and air forward, earth and water backward'],
+  ['standard', 'Standard', D32_STD, 'fire and air forward, earth and water backward'],
   ['inverted', 'Inverted', 'bfbf', 'fire and air backward, earth and water forward'],
   ['widdershins', 'Full Widdershins', 'bbbb', 'all signs backward']
 ];
 const D32_ELEMS = [['Fire', 0], ['Earth', 1], ['Air', 2], ['Water', 3]];
-const d32Norm = v => typeof v === 'string' && /^[fb]{4}$/.test(v) ? v : D32_STD;
 const d32DirOf = rec => d32Norm(rec && rec.d32dir);
 const d32Dir = () => d32DirOf(CUR);
 const d32Preset = (dir = d32Dir()) => D32_PRESETS.find(p => p[2] === dir) || null;
@@ -2045,11 +2046,7 @@ let D32_CUSTOM = false;
 function setChartD32Dir(nextDir) {
   if (!CUR) return;
   const dir = d32Norm(nextDir);
-  if (dir === D32_STD) delete CUR.d32dir; else CUR.d32dir = dir;
-  E.setD32Dir(dir);
-  CACHE = {};
-  if (typeof jyForget === 'function') jyForget();
-  const ok = chartsSave(chartEdit(CUR.id, c => { if (dir === D32_STD) delete c.d32dir; else c.d32dir = dir; }, CUR), 'chart', CUR);
+  const ok = chartsSave(chartEdit(CUR.id, c => { if (dir === D32_STD) delete c.d32dir; else c.d32dir = dir; }, { ...CUR }), 'chart', CUR);
   if (ok) { const pb = putBack(CUR.id); if (pb) S.msg = pb; }
 }
 const GLYPH = { ast_lilith: 'Li', kaali: 'Ka', hekate: 'He', sun: '☉', moon: '☽', mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇', chiron: '⚷', lilith_mean: '⚸', lilith_interp: '⚸', lilith_true: '⚸', lilith_ast: '⚸', node_mean: '☊', node_true: '☊', snode_mean: '☋', snode_true: '☋', asc: 'AC', mc: 'MC', apo_sun: '☉', apo_mercury: '☿', apo_venus: '♀', apo_mars: '♂', apo_jupiter: '♃', apo_saturn: '♄', apo_uranus: '♅', apo_neptune: '♆', apo_pluto: '♇', lot_fortune: '⊗', lot_spirit: '❖', lot_eros: '❦', lot_necessity: '⚚' };
@@ -2333,7 +2330,7 @@ function parseChartFile(text) {
   const rec = { id: '', name: o.name || '', date: b.date, time: b.time, tz: b.tz, lat: b.lat, lng: b.lng };
   if (b.place) rec.place = b.place; if (o.redact === true) rec.redact = true; if (notes && Object.keys(notes).length) rec.notes = notes;
   if (o.d32dir != null) {
-    if (typeof o.d32dir !== 'string' || !/^[fb]{4}$/.test(o.d32dir)) return { error: '"d32dir" must be four letters of f or b (fire, earth, air, water).' };
+    if (!E.d32Valid(o.d32dir)) return { error: '"d32dir" must be four letters of f or b (fire, earth, air, water).' };
     if (o.d32dir !== D32_STD) rec.d32dir = o.d32dir;
   }
   let devmap = null;
@@ -2522,7 +2519,7 @@ const LAYERS = {
   D24: { label: 'D24', group: 'Divisional', n: 24, desc: 'Siddhamsha: the chart of learning, mantra and spiritual attainment. Each 1°15′ has a deity (BPHS). The rising sign changes every few minutes of birth time.' },
   D27: { label: 'D27', group: 'Divisional', n: 27, desc: 'Bhamsha (nakshatramsha): the chart of innate strengths and weaknesses. Counted from Aries, Cancer, Libra or Capricorn by element.' },
   D30: { label: 'D30', group: 'Divisional', n: 30, desc: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, read Shakta-wise as parts of the Devi\'s body: Agni her eyes, Vayu her ears, Indra her waist, Kubera her nose, Varuna her shins.', descClassical: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, ruled by Agni, Vayu, Indra, Kubera and Varuna.' },
-  D32: { label: 'D32', group: 'Divisional', n: 32, from: 'own', desc: 'The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; even signs are counted backwards. The rising sign changes every few minutes of birth time.' },
+  D32: { label: 'D32', group: 'Divisional', n: 32, from: 'own', desc: 'The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas, following the counting direction. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; by default, fire and air count forward and earth and water backward. The rising sign changes every few minutes of birth time.' },
   D40: { label: 'D40', group: 'Divisional', n: 40, desc: 'Khavedamsha: the chart of what flows through the mother\'s line. The rising sign changes every few minutes of birth time.' },
   D45: { label: 'D45', group: 'Divisional', n: 45, desc: 'Akshavedamsha: the chart of character and the father\'s line. Its rising sign changes within seconds of birth time; the planets are steadier.' },
   D60: { label: 'D60', group: 'Divisional', n: 60, desc: 'Shashtiamsha: the chart of past karma. Each 30′ has a named deity (BPHS; translations differ on which are benefic). The rising sign changes about every two minutes of birth time, so only the planets are reliable.' },
@@ -4212,12 +4209,13 @@ function ptLensTip(p) {
   return out.length ? '\n' + out.join('\n') + '\n(' + lensName() + ')' : '';
 }
 const layerDesc = k => {
+  const l = LAYERS[k] || {};
   if (k === 'D32') {
     const dir = d32Dir(), p = d32Preset(dir);
     const rule = p ? `${p[1]} count${p[0] === 'standard' ? '' : ' (experimental)'}: ${p[3]}` : `Custom count (experimental): ${d32ElemText(dir)}`;
-    return `The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas, following the counting direction. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; ${rule}. The rising sign changes every few minutes of birth time.`;
+    return l.desc.replace('by default, fire and air count forward and earth and water backward', rule);
   }
-  const l = LAYERS[k] || {}; return (!S.shakta && l.descClassical) || l.desc || '';
+  return (!S.shakta && l.descClassical) || l.desc || '';
 };
 lensSave();
 const RING_AT = {}; // ring → the mark that holds its Tab stop, kept across draws
@@ -5527,7 +5525,7 @@ function timingExtras(L) {
 }
 function chartReading(L) {
   const name = L.name, own = L.lunar ? 'lunar' : name, els = elementsFor(L), note = noteOf(own);
-  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(LAYERS[L.lunar ? 'lunar' : name].desc)}</p>${cautionHTML(name)}${leftOffNote(L)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
+  let h = box(esc(layerLabel(L)), `<p class="lead">${esc(layerDesc(own))}</p>${cautionHTML(name)}${leftOffNote(L)}${note ? noteHTML(note) : NO_NOTES}${['transits', 'progressed', 'solararc', 'return'].includes(name) ? `<p class="mono tiny">${esc(L.caption)}</p>` : ''}`) + sealedHTML(own);
   const span = t => L.lunar ? t.replace(/The year's frame/g, 'The month\'s frame').replace(/\b([Tt])he year\b(?! rose)/g, '$1he month') : t;
   h += span(timingExtras(L));
   h += span(galReadingBox(L));
@@ -12016,8 +12014,28 @@ function chartRender(app) {
 }
 function persist() { store.set('group', S.group); store.set('layer', S.layer); store.set('tab', S.tab); store.set('threads', S.threads); store.set('all', S.all); store.set('lots', S_RAW.lots); store.set('apsides', S_RAW.apsides); store.set('astWheel', S_RAW.astWheel); store.set('decans', S_RAW.decans); store.set('profRing', S_RAW.profRing); store.set('antiscia', S_RAW.antiscia); store.set('alfonsine', S_RAW.alfonsine); store.set('alfSub', S.alfSub); lensSave(); dsPersist(); store.set('vargaAll', S.vargaAll); store.set('partnerId', S.partnerId); store.set('synSid', S.synSid); store.set('helio3d', S.helio3d); store.set('inner3d', S.inner3d); store.set('speed3d', S.speed3d); store.set('redact', S.redact); store.set('place', S.place); store.set('view', S.view); store.set('zoom', S.zoom); store.set('rsub', S.rsub); store.set('jsub', S.jsub); store.set('ysub', S.ysub); store.set('yNodes', S.yNodes); store.set('yLilith', S.yLilith); store.set('yOuter', S.yOuter); store.set('yAst', S.yAst); store.set('coLords', S.coLords); store.set('sbcMotion', S.sbcMotion); }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-notimeopen],[data-groupdel],[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
+  const t = ev.target.closest('[data-notimeopen],[data-groupdel],[data-sbcmotion],[data-colords],[data-ytog],[data-ysub],[data-jsub],[data-view],[data-zoom],[data-station],[data-rsub],[data-alfsub],[data-alfzone],[data-layer],[data-d32],[data-d32custom],[data-d32el],[data-tab],[data-thread],[data-ovtoggle],[data-layerstep],[data-tstep],[data-rectstep],[data-paranjump],[data-act],[data-key],[data-house],[data-asp],[data-natasp],[data-goto],[data-ring],[data-selback],[data-selclose],[data-dsky],#nowbtn,#allbtn,#lotsbtn,#astbtn,#decbtn,#profbtn,#antbtn,#apobtn,#alfbtn');
   if (!t) return;
+  if (t.dataset.d32 || 'd32custom' in t.dataset || t.dataset.d32el) {
+    if (t.dataset.d32) {
+      D32_CUSTOM = false;
+      setChartD32Dir(t.dataset.d32);
+      REFOCUS = KEEP = '[data-d32="' + t.dataset.d32 + '"]';
+    } else if ('d32custom' in t.dataset) {
+      D32_CUSTOM = d32Preset() ? !D32_CUSTOM : true;
+      REFOCUS = KEEP = '[data-d32custom]';
+    } else {
+      const [idx, ch] = t.dataset.d32el.split(':'), i = +idx;
+      if (!Number.isInteger(i) || i < 0 || i > 3 || (ch !== 'f' && ch !== 'b')) return;
+      const arr = d32Dir().split('');
+      arr[i] = ch;
+      D32_CUSTOM = true;
+      setChartD32Dir(arr.join(''));
+      REFOCUS = KEEP = '[data-d32el="' + t.dataset.d32el + '"]';
+    }
+    render();
+    return;
+  }
   if (t.tagName === 'A') ev.preventDefault();
   if ('notimeopen' in t.dataset) {
     if (inPlaces()) openFromList('notime', !ev.detail);
@@ -12157,27 +12175,6 @@ document.addEventListener('change', ev => {
   else if (t.id === 'partsel') { S.partnerId = t.value; CACHE = {}; persist(); REFOCUS = KEEP = '#partsel'; render(); }
   else if (t.id === 'groupadd') { if (t.value) { S.group = groupRecs().map(c => c.id).concat(t.value); CACHE = {}; persist(); REFOCUS = KEEP = document.querySelector('#groupadd option:nth-child(3)') && S.group.length < GROUP_MAX - 2 ? '#groupadd' : '[data-groupdel]'; render(); } }
   else if (t.id === 'tscrub' || t.id === 'rectrng' || t.id === 'paranrng') { render(); }
-});
-document.addEventListener('click', ev => {
-  const t = ev.target.closest && ev.target.closest('[data-d32],[data-d32custom],[data-d32el]');
-  if (!t) return;
-  if (t.dataset.d32) {
-    D32_CUSTOM = false;
-    setChartD32Dir(t.dataset.d32);
-    REFOCUS = KEEP = '[data-d32="' + t.dataset.d32 + '"]';
-  } else if ('d32custom' in t.dataset) {
-    D32_CUSTOM = d32Preset() ? !D32_CUSTOM : true;
-    REFOCUS = KEEP = '[data-d32custom]';
-  } else if (t.dataset.d32el) {
-    const [idx, ch] = t.dataset.d32el.split(':'), i = +idx;
-    if (!Number.isInteger(i) || i < 0 || i > 3 || (ch !== 'f' && ch !== 'b')) return;
-    const arr = d32Dir().split('');
-    arr[i] = ch;
-    D32_CUSTOM = true;
-    setChartD32Dir(arr.join(''));
-    REFOCUS = KEEP = '[data-d32el="' + t.dataset.d32el + '"]';
-  }
-  render();
 });
 const ZONES = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Honolulu', 'America/Toronto', 'America/Vancouver', 'America/Mexico_City', 'America/Bogota', 'America/Lima', 'America/Santiago', 'America/Argentina/Buenos_Aires', 'America/Sao_Paulo', 'America/Caracas', 'America/Halifax', 'America/St_Johns', 'Atlantic/Reykjavik', 'Atlantic/Azores', 'Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Paris', 'Europe/Brussels', 'Europe/Amsterdam', 'Europe/Berlin', 'Europe/Rome', 'Europe/Zurich', 'Europe/Vienna', 'Europe/Prague', 'Europe/Warsaw', 'Europe/Stockholm', 'Europe/Oslo', 'Europe/Copenhagen', 'Europe/Helsinki', 'Europe/Athens', 'Europe/Bucharest', 'Europe/Budapest', 'Europe/Sofia', 'Europe/Kyiv', 'Europe/Istanbul', 'Europe/Moscow', 'Africa/Casablanca', 'Africa/Lagos', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Nairobi', 'Asia/Jerusalem', 'Asia/Tehran', 'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Kathmandu', 'Asia/Dhaka', 'Asia/Bangkok', 'Asia/Jakarta', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Manila', 'Asia/Seoul', 'Asia/Tokyo', 'Australia/Perth', 'Australia/Adelaide', 'Australia/Sydney', 'Pacific/Auckland', 'Pacific/Fiji'];
 const OWN_TIME = 'the mean time of the birthplace itself, because there was no standard time yet';
