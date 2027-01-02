@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## 1.30.0
 
-- In Past-life chapter (Karma Vipaka), all 108 nakshatra-pada chapters (chapters 3 to 6 and 8 to 111; chapter 7 is about women) are now retold in plain English directly from the Sanskrit text at `transliteral.org`, with nothing harsh cut. Each chapter covers who the book says they were, what they did, where they went, what follows here, and the price it names, always framed as what the book says, beneath a short warning and kept closed until opened.
+- In Past-life chapter (Karma Vipaka), all 108 nakshatra-pada chapters (chapters 2 to 6 and 8 to 111, with Ashwini's first quarter combining its story in chapter 2 and atonement in chapter 3; chapter 7 is about women) are now retold in plain English directly from the Sanskrit text at `transliteral.org`, with nothing harsh cut. Each chapter covers who the book says they were, what they did, where they went, what follows here, and the price it names, always framed as what the book says, beneath a short warning and kept closed until opened.
 - Folded small What's new follow-ups: added the 1.13.0 entry (first-screen intro and example-chart button), documented in `README.md` that release dates are set to the day a release lands (US Eastern time), reused `ord()` in `wnDayLabel`, and added a pytest case for a malformed version string in `quiet`.
 
 ## 1.29.0

@@ -6,7 +6,7 @@
 const WHATS_NEW = {
   quiet: [],
   entries: [
-    { v: '1.30.0', date: '2027-01-01', items: [['Past-life chapter stories', 'All 108 chapters of the Karma Vipaka Samhita are now retold in plain English with nothing cut, framed as what the book says behind a short warning and kept closed until opened.', 'adv']] },
+    { v: '1.30.0', date: '2027-01-02', items: [['Past-life chapter stories', 'All 108 chapters of the Karma Vipaka Samhita are now retold in plain English with nothing cut, framed as what the book says behind a short warning and kept closed until opened.', 'adv']] },
     { v: '1.29.0', date: '2027-01-01', items: [['What\'s new', 'Press the version number at the top of the page, or the What\'s new button in the Library, to read a plain-language list of recent additions.']] },
     { v: '1.28.0', date: '2027-01-01', items: [['Horary', 'Switching house systems now tells you right beside the buttons what moved for your question, and explains what each house system does.', 'adv']] },
     { v: '1.27.0', date: '2027-01-01', items: [['Without a birth time', 'A new panel under Basics spells out what holds all day without a birth time, what depends on the hour, and what needs a time.']] },

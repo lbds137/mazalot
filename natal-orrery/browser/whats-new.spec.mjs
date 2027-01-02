@@ -86,8 +86,9 @@ test('content groups entries by year, month and day newest first, marks Advanced
   expect(await wn.locator('.wnyear-label').allTextContents()).toEqual(['2027', '2026']);
   expect(await wn.locator('.wnmonth-label').allTextContents()).toEqual(['January', 'December']);
   const dayTimes = await wn.locator('.wnday-label time').evaluateAll(els => els.map(e => [e.getAttribute('datetime'), e.textContent.trim()]));
-  expect(dayTimes[0]).toEqual(['2027-01-01', 'Friday the 1st']);
-  expect(dayTimes[1]).toEqual(['2026-12-30', 'Wednesday the 30th']);
+  expect(dayTimes[0]).toEqual(['2027-01-02', 'Saturday the 2nd']);
+  expect(dayTimes[1]).toEqual(['2027-01-01', 'Friday the 1st']);
+  expect(dayTimes[2]).toEqual(['2026-12-30', 'Wednesday the 30th']);
   expect(new Set(dayTimes.map(d => d[0])).size).toBe(dayTimes.length);
   const titles = await wn.locator('.wntitle').allTextContents();
   expect(titles.length).toBeGreaterThan(10);

@@ -96,7 +96,7 @@ test('Past-life chapter works in public mode and respects unknown birth times', 
   expect(pub).not.toMatch(/<details class="kvstory"[^>]*\bopen\b/);
   expect(pub).not.toMatch(/Testville|174\.8/);
 
-  // Unknown birth time: hides when the Moon crosses quarters, renders closed framed story if steady
+  // Unknown birth time: the Moon always crosses several 3°20′ quarters in a day, so the panel asks for a birth time
   await load(page, { ...ANN, time: null });
   const untimed = await page.evaluate(() => {
     T.clearCache();
@@ -110,7 +110,8 @@ test('all 108 Karma Vipaka chapters are bundled and render framed retellings', a
   await load(page, ANN);
   const res = await page.evaluate(() => {
     const keys = Object.keys(T.KARMA_VIPAKA).map(Number).sort((a, b) => a - b);
-    const bad = keys.filter(n => !Array.isArray(T.KARMA_VIPAKA[n]) || T.KARMA_VIPAKA[n].length !== 5 || T.KARMA_VIPAKA[n].some(s => typeof s !== 'string' || s.trim().length < 20));
+    const aside = new Set([3, 6, 13, 28]);
+    const bad = keys.filter(n => !Array.isArray(T.KARMA_VIPAKA[n]) || T.KARMA_VIPAKA[n].length !== (aside.has(n) ? 6 : 5) || T.KARMA_VIPAKA[n].some(s => typeof s !== 'string' || s.trim().length < 20));
     return { count: keys.length, has7: keys.includes(7), first: keys[0], last: keys[keys.length - 1], bad };
   });
   expect(res).toEqual({ count: 108, has7: false, first: 3, last: 111, bad: [] });
@@ -124,4 +125,28 @@ test('all 108 Karma Vipaka chapters are bundled and render framed retellings', a
   expect(aHtml).toContain('<details class="kvstory">');
   expect(zHtml).toContain('<details class="kvstory">');
   expect(aHtml).not.toBe(zHtml);
+
+  // Ashwini 1st quarter (made-up date): says "chapters 2 and 3", keeps general ch. 2 rules outside the 5 <dd> slots
+  const ASH = { id: 'c', name: 'Sample', date: '1995-10-09', time: '12:00', tz: 'UTC', place: 'Testville, Nowhere', lat: 0, lng: 0 };
+  await load(page, ASH);
+  const ashHtml = await page.evaluate(() => { T.clearCache(); return T.JY_EXTRA.karma(); });
+  expect(ashHtml).toContain('Ashwini, 1st quarter');
+  expect(ashHtml).toContain('chapters 2 and 3');
+  expect(ashHtml).not.toContain('from chapter 3');
+  expect(ashHtml).not.toContain('(chapter 3,');
+  expect(ashHtml).toContain('role="note"');
+  expect(ashHtml).toContain('<details class="kvstory">');
+  expect(ashHtml).not.toMatch(/<details class="kvstory"[^>]*\bopen\b/);
+  const ashParts = await page.evaluate(html => {
+    const el = document.createElement('div');
+    el.innerHTML = html;
+    const body = el.querySelector('.kvbody');
+    const dl = body.querySelector('dl.kvparts');
+    const beforeDl = [...body.querySelectorAll('p')].filter(p => (p.compareDocumentPosition(dl) & Node.DOCUMENT_POSITION_FOLLOWING)).map(p => p.textContent);
+    const dds = [...dl.querySelectorAll('dd')].map(d => d.textContent);
+    return { beforeDl, dds };
+  }, ashHtml);
+  expect(ashParts.beforeDl.join(' ')).toContain('Outside Narahari\'s story, chapter 2 also lists');
+  expect(ashParts.dds).toHaveLength(5);
+  for (const dd of ashParts.dds) expect(dd).not.toContain('Outside Narahari\'s story');
 });
