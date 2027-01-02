@@ -5,7 +5,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 ## 1.29.0
 
 - Added a curated "What's new" view for visitors: the version number in the header is now a keyboard-accessible button (and reachable on the start screen too), and a "What's new" button sits beside "About and credits" in the Library (and inside the Library under Old tabs). It lists only big visitor-visible additions in plain words, grouped by month newest first, with `Advanced` tags where appropriate, leaving out small fixes and behind-the-scenes work.
-- Curated entries live in `src/data/whats-new.js` (packed into the single offline file), while `CHANGELOG.md` remains the detailed developer record. `check/static.js` now requires every release version to appear either in `WHATS_NEW.months` or in `WHATS_NEW.quiet` (not both).
+- Curated entries live in `src/data/whats-new.js` (packed into the single offline file), while `CHANGELOG.md` remains the detailed developer record. `check/static.js` now requires the current release version to appear either in `WHATS_NEW.months` or in `WHATS_NEW.quiet` (not both).
 
 ## 1.28.0
 
