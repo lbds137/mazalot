@@ -532,3 +532,7 @@ header.top .findbar{margin:0; width:260px}
   .places > .quarters button.on{border-top-color:var(--gold)}
 }
 .dial90{list-style:none; padding:0; column-width:8em; line-height:1.9}
+.wxhor-diff{margin:6px 0 8px; padding:8px 12px}
+.wxhor-guide{margin:4px 0 10px;padding-left:18px;color:var(--muted)}
+.wxhor-guide li{margin:2px 0}
+.wxhor-guide strong{color:var(--text)}

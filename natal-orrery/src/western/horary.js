@@ -1,10 +1,51 @@
 // ---------- the chart of a question, and choosing a moment to begin ----------
 const WXH_SYS = [['regiomontanus', 'Regiomontanus'], ['placidus', 'Placidus'], ['whole', 'Whole sign']], WXH_NATURE = { saturn: 'cold and dry', mercury: 'cold and dry', jupiter: 'warm and moist', mars: 'hot and dry', sun: 'hot and dry', venus: 'cold and moist', moon: 'cold and moist' };
-// the sky and the houses of one moment; where a system fails near the poles, whole signs stand in
+const WXH_DESC = {
+  regiomontanus: 'Lilly\'s horary standard — projects twelve equal slices of the sky\'s equator onto the zodiac from the horizon.',
+  placidus: 'Modern standard — divides the time each point spends above and below the horizon into thirds.',
+  whole: 'Oldest system — each full zodiac sign is one house, starting from the rising sign.'
+};
+let wxHorLast = null, wxHorSw = null;
+// cusps and house lookup for one moment; where a system fails near the poles, whole signs stand in
+function wxCusps(date, pl, asc, mcBelow, sys) {
+  let cusps = E.houseCusps(E.time(date), pl.lat, pl.lng, sys), fell = false;
+  if (!E.housesHold(cusps, pl.lat, { e: E.obliq(date) * Math.PI / 180, mcBelow }, sys)) { fell = true; cusps = [...Array(12)].map((_, i) => (WC.sg(asc) + i) % 12 * 30); }
+  return { cusps, fell, house: l => E.houseOf(l, cusps) };
+}
+// the sky and the houses of one moment
 function wxCast(date, pl, sys) {
   const ch = E.chart(date, pl.lat, pl.lng, { fast: true }), P = {}, V = {}; WC.G7.forEach(g => { P[g] = ch.pts[ID_NAME[g]].lon; V[g] = ch.pts[ID_NAME[g]].speed; });
-  const asc = ch.pts.Ascendant.lon; let cusps = E.houseCusps(E.time(date), pl.lat, pl.lng, sys), fell = false; if (!E.housesHold(cusps, pl.lat, { e: E.obliq(date) * Math.PI / 180, mcBelow: ch.mcBelow }, sys)) { fell = true; cusps = [...Array(12)].map((_, i) => (WC.sg(asc) + i) % 12 * 30); }
-  return { ch, P, V, asc, mc: ch.pts.Midheaven.lon, cusps, fell, house: l => E.houseOf(l, cusps), mcBelow: ch.mcBelow, day: E.risen(P.sun, asc, ch.mcBelow) };
+  const asc = ch.pts.Ascendant.lon, H = wxCusps(date, pl, asc, ch.mcBelow, sys);
+  return { ch, P, V, asc, mc: ch.pts.Midheaven.lon, ...H, mcBelow: ch.mcBelow, day: E.risen(P.sun, asc, ch.mcBelow) };
+}
+function wxHorDiff(date, pl, K, h0, fromSys, toSys) {
+  const prev = wxCusps(date, pl, K.asc, K.mcBelow, fromSys), label = s => (WXH_SYS.find(x => x[0] === s) || [s, s])[1];
+  const fromLabel = label(fromSys), toLabel = label(toSys), parts = [];
+  if (h0 !== 1) {
+    const s0 = WC.sg(prev.cusps[h0 - 1]), s1 = WC.sg(K.cusps[h0 - 1]), l0 = WC.LORD[s0], l1 = WC.LORD[s1];
+    if (l0 !== l1) parts.push(`The ${ord(h0)} house moved from ${SIGNS[s0]} to ${SIGNS[s1]}, so ${nm(l1)} now rules the matter instead of ${nm(l0)}.`);
+    else if (s0 !== s1) parts.push(`The ${ord(h0)} house moved from ${SIGNS[s0]} to ${SIGNS[s1]} (still ruled by ${nm(l1)}).`);
+  }
+  const moved = [];
+  WC.G7.forEach(g => {
+    const a = prev.house(K.P[g]), b = K.house(K.P[g]);
+    if (a === b) return;
+    let line = `${nm(g)} moved from the ${ord(a)} to the ${ord(b)}`;
+    if (g === 'saturn') {
+      const wasW = a === 1 || a === 7, nowW = b === 1 || b === 7;
+      if (!wasW && nowW) line += ' (adds a caution below)';
+      else if (wasW && !nowW) line += ' (removes a caution below)';
+      else if (wasW && nowW) line += ' (changes the Saturn caution below)';
+    }
+    moved.push(line);
+  });
+  if (moved.length) parts.push(moved.join('; ') + '.');
+  if (parts.length) return `<p class="note wxhor-diff" role="status" aria-live="polite"><strong>${esc(fromLabel)} → ${esc(toLabel)}:</strong> ${esc(parts.join(' '))}</p>`;
+  const msg = K.fell && prev.fell ? 'nothing changed — both systems fall back to whole signs at this latitude.'
+    : K.fell ? `nothing changed — ${toLabel} falls back to whole signs at this latitude.`
+    : prev.fell ? `nothing changed — ${fromLabel} was already falling back to whole signs at this latitude.`
+    : `nothing changed for this question — every planet stayed in the same house${h0 === 1 ? '' : `, and the ${ord(h0)} house kept ${SIGNS[WC.sg(K.cusps[h0 - 1])]} (${nm(WC.LORD[WC.sg(K.cusps[h0 - 1])])})`}.`;
+  return `<p class="note wxhor-diff" role="status" aria-live="polite"><strong>${esc(fromLabel)} → ${esc(toLabel)}:</strong> ${esc(msg)}</p>`;
 }
 const wxHour = (date, pl, tz) => { const h = E.planetaryHours(date, pl.lat, pl.lng, tz), x = h && h.hours.find(q => date >= q.start && date < q.end); return x ? lordId(x.ruler) : null; };
 const wxVoid = t => moonVoids(t - 3 * 864e5, t + 4 * 864e5).find(v => t >= v.a && t < v.b) || null;
@@ -28,7 +69,13 @@ function wxPerfHTML(R, a, b, tz, K) {
 wxAdd('wxhor', 'Horary', () => {
   const pl = place(), tz = tzOf(), t = +S.date, sys = WXH_SYS.some(x => x[0] === V5.wxHorSys) ? V5.wxHorSys : 'regiomontanus', K = wxCast(S.date, pl, sys), h0 = Math.min(12, Math.max(1, +V5.wxQ || 7)), L1 = WC.LORD[WC.sg(K.asc)], LQ = WC.LORD[WC.sg(K.cusps[h0 - 1])], ST = wxStrictures(K, S.date, pl, tz), o = { tri: 'lilly', bounds: 'ptolemaic' }, C = WC.condition(K.P, K.V, K.asc, K.mcBelow);
   const R = jyMemo('wxhor', [t, pl.lat, pl.lng, sys, h0].join('|'), () => ({ m: h0 === 1 ? null : WC.perfection(wxPos, L1, LQ, t), c: h0 === 1 || LQ === 'moon' || L1 === 'moon' ? null : WC.perfection(wxPos, 'moon', LQ, t), next: WC.G7.filter(g => g !== 'moon').flatMap(g => WC.meets(wxPos, 'moon', g, t, WC.signExit(wxPos, 'moon', t)).map(x => ({ g, ...x }))).sort((x, y) => x.t - y.t), last: WC.G7.filter(g => g !== 'moon').flatMap(g => WC.meets(wxPos, 'moon', g, t, t - 3 * 864e5).map(x => ({ g, ...x }))).sort((x, y) => y.t - x.t)[0] }));
-  let h = `<p class="lead">A chart cast for the moment a question is asked and understood. The rising sign and its lord are the one who asks; the house of the matter and its lord are what is asked about; the Moon tells how it moves.</p>` + wxCtl() + `${wxTopicSel('wxtopic')}` + v5Chips('wxHorSys', WXH_SYS, 'Houses') + (K.fell ? v5Need('This house system fails at this latitude and moment, so whole signs stand in.') : '');
+  if (wxHorLast && wxHorLast.t === t && wxHorLast.lat === pl.lat && wxHorLast.lng === pl.lng && wxHorLast.h0 === h0) {
+    if (wxHorLast.sys !== sys) wxHorSw = { from: wxHorLast.sys, to: sys };
+  } else wxHorSw = null;
+  wxHorLast = { sys, t, lat: pl.lat, lng: pl.lng, h0 };
+  const diffHTML = wxHorSw && wxHorSw.to === sys ? wxHorDiff(S.date, pl, K, h0, wxHorSw.from, sys) : '';
+  const guideHTML = `<ul class="clean small wxhor-guide">${WXH_SYS.map(([k, lab]) => `<li><strong>${esc(lab)}:</strong> ${esc(WXH_DESC[k])}</li>`).join('')}</ul>`;
+  let h = `<p class="lead">A chart cast for the moment a question is asked and understood. The rising sign and its lord are the one who asks; the house of the matter and its lord are what is asked about; the Moon tells how it moves.</p>` + wxCtl() + `${wxTopicSel('wxtopic')}` + v5Chips('wxHorSys', WXH_SYS, 'Houses') + diffHTML + guideHTML + (K.fell ? v5Need('This house system fails at this latitude and moment, so whole signs stand in.') : '');
   h += `<p><strong>${fdt(S.date, tz)}</strong>. ${posShort(K.asc)} rises.</p><h4>Can it be judged?</h4>` + (ST.out.length ? `<ul class="clean">${ST.out.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="tiny">These are cautions, not refusals: Lilly himself judged charts that had them.</p>` : `<p>None of the old cautions stands in the way.${ST.hr ? ` ${wxName(ST.hr)} rules the hour and agrees with the Ascendant.` : ''}</p>`);
   const who = [[L1, 'the asker'], ...(h0 === 1 ? [] : [[LQ, `the matter (${ord(h0)} house, ${SIGNS[WC.sg(K.cusps[h0 - 1])]})`]]), ['moon', 'how it moves']];
   h += `<h4>Who stands for what</h4>` + table(['Planet', 'Where', 'How strong'], [...new Set(who.map(x => x[0]))].map(g => [g, who.filter(x => x[0] === g).map(x => x[1]).join(', and ')]).map(([g, w]) => { const D = WC.dignities(g, K.P[g], K.day, o), c = C[g], H = K.house(K.P[g]); return tr([`<strong>${wxName(g)}</strong><br><span class="tiny">${w}</span>`, `<span class="mono">${posShort(K.P[g])}</span><br><span class="tiny">${ord(H)} house</span>`, `${D.held.map(x => x[0]).join(', ')}<br><span class="tiny">${['angular', 'succedent', 'cadent'][(H - 1) % 3]}, ${c.motion}${c.sun && c.sun !== 'free' ? ', ' + c.sun : ''}</span>`]); }));

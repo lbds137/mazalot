@@ -1,9 +1,10 @@
 ---
 id: TASK-132
 title: 'natal-orrery: Horary house buttons show what changed and what each system does'
-status: To Do
+status: Done
 assignee: []
 created_date: '2027-01-02T02:17:27Z'
+updated_date: '2027-01-02T02:35:42Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -20,9 +21,9 @@ Horary house system buttons (Regiomontanus, Placidus, Whole sign) currently look
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Switching Horary house systems shows right beside the buttons what changed for the active question (moved planets and/or changed house-of-the-matter sign or ruler), or says plainly that nothing changed for this question
-- [ ] #2 A one-line plain-English description right beside the buttons explains what each Horary house system (Regiomontanus, Placidus, Whole sign) does
-- [ ] #3 Works cleanly in dark and light themes at phone and desktop widths with made-up charts only
+- [x] #1 Switching Horary house systems shows right beside the buttons what changed for the active question (moved planets and/or changed house-of-the-matter sign or ruler), or says plainly that nothing changed for this question
+- [x] #2 A one-line plain-English description right beside the buttons explains what each Horary house system (Regiomontanus, Placidus, Whole sign) does
+- [x] #3 Works cleanly in dark and light themes at phone and desktop widths with made-up charts only
 <!-- AC:END -->
 
 ## Implementation Notes
