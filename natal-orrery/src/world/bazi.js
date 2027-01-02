@@ -5,20 +5,35 @@ const BZ_COL = { Wood: 'var(--teal)', Fire: 'var(--rose)', Earth: 'var(--gold)',
 const pillar = BZ.pillar, cycOf = BZ.cycOf;
 // Lichun (Sun at 315°) of a Gregorian year
 const lichun = y => BZ.lichunOf(E.A, y);
+const BZ_CACHE = new Map();
+function wsBirthFor(rec, d) {
+  const tz = zoneOf(rec);
+  return E.zoneFits(wsLocal(d, tz).h, d, rec.lng) ? wsLocal(d, tz) : wsLMT(d, rec.lng);
+}
+function baziFor(rec) {
+  const isCur = rec === CUR && !!BIRTH;
+  const d = isCur ? BIRTH.date : utcOf(rec);
+  const lng = isCur ? BIRTH.lng : rec.lng;
+  const untimed = rec.time == null;
+  const key = [rec.id, +d, untimed, lng, V5.bzSolar, V5.bzZi].join('|');
+  if (BZ_CACHE.has(key)) return BZ_CACHE.get(key);
+  const sunLon = E.A.SunPosition(E.A.MakeTime(d)).elon;
+  const gy = d.getUTCFullYear(), lc = lichun(gy), Y = d < lc ? gy - 1 : gy;
+  const yr = pillar(((Y - 4) % 60 + 60) % 60);
+  const m = Math.floor(E.norm(sunLon - 315) / 30), mo = BZ.monthPillar(yr.s, m);
+  const lt = V5.bzSolar ? wsLMT(d, lng) : (isCur ? wsBirth(d) : wsBirthFor(rec, d));
+  let jdn = wsJDN(lt.y, lt.m, lt.d); const late = lt.h >= 23;
+  if (late && V5.bzZi === 'split') jdn += 1;
+  const dy = pillar(((jdn + 49) % 60 + 60) % 60);
+  const hb = Math.floor(((lt.h + 1) % 24) / 2), hs = ((late && V5.bzZi === 'midnight' ? dy.s + 1 : dy.s) % 5 * 2 + hb) % 10;
+  const hr = untimed ? null : pillar(cycOf(hs, hb));
+  const res = { yr, mo, dy, hr, Y, lc, m, lt, sunLon, untimed };
+  if (BZ_CACHE.size > 32) BZ_CACHE.clear();
+  BZ_CACHE.set(key, res);
+  return res;
+}
 function baziData() {
-  return jyMemo('bazi', [V5.bzSolar, V5.bzZi].join(), () => {
-    const d = BIRTH.date, sunLon = E.A.SunPosition(E.A.MakeTime(d)).elon;
-    const gy = d.getUTCFullYear(), lc = lichun(gy), Y = d < lc ? gy - 1 : gy;
-    const yr = pillar(((Y - 4) % 60 + 60) % 60);
-    const m = Math.floor(E.norm(sunLon - 315) / 30), mo = BZ.monthPillar(yr.s, m);
-    const lt = V5.bzSolar ? wsLMT(d, BIRTH.lng) : wsBirth(d);
-    let jdn = wsJDN(lt.y, lt.m, lt.d); const late = lt.h >= 23;
-    if (late && V5.bzZi === 'split') jdn += 1;
-    const dy = pillar(((jdn + 49) % 60 + 60) % 60);
-    const hb = Math.floor(((lt.h + 1) % 24) / 2), hs = ((late && V5.bzZi === 'midnight' ? dy.s + 1 : dy.s) % 5 * 2 + hb) % 10;
-    const hr = tu() ? null : pillar(cycOf(hs, hb));
-    return { yr, mo, dy, hr, Y, lc, m, lt, sunLon };
-  });
+  return jyMemo('bazi', [V5.bzSolar, V5.bzZi].join(), () => baziFor(CUR));
 }
 function baziPane() {
   const B = baziData(), cols = [['Hour', B.hr], ['Day', B.dy], ['Month', B.mo], ['Year', B.yr]];
