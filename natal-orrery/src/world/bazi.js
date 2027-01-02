@@ -13,14 +13,15 @@ function wsBirthFor(rec, d) {
 function baziFor(rec) {
   const isCur = rec === CUR && !!BIRTH;
   const d = isCur ? BIRTH.date : utcOf(rec);
+  const lng = isCur ? BIRTH.lng : rec.lng;
   const untimed = rec.time == null;
-  const key = [rec.id, +d, untimed, rec.lng, V5.bzSolar, V5.bzZi].join('|');
+  const key = [rec.id, +d, untimed, lng, V5.bzSolar, V5.bzZi].join('|');
   if (BZ_CACHE.has(key)) return BZ_CACHE.get(key);
   const sunLon = E.A.SunPosition(E.A.MakeTime(d)).elon;
   const gy = d.getUTCFullYear(), lc = lichun(gy), Y = d < lc ? gy - 1 : gy;
   const yr = pillar(((Y - 4) % 60 + 60) % 60);
   const m = Math.floor(E.norm(sunLon - 315) / 30), mo = BZ.monthPillar(yr.s, m);
-  const lt = V5.bzSolar ? wsLMT(d, rec.lng) : (isCur ? wsBirth(d) : wsBirthFor(rec, d));
+  const lt = V5.bzSolar ? wsLMT(d, lng) : (isCur ? wsBirth(d) : wsBirthFor(rec, d));
   let jdn = wsJDN(lt.y, lt.m, lt.d); const late = lt.h >= 23;
   if (late && V5.bzZi === 'split') jdn += 1;
   const dy = pillar(((jdn + 49) % 60 + 60) % 60);

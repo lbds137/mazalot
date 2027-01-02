@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-mS1sY36jnkBtrEw/SvNGb9/sjsox82FY6+kJUSsOCn0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-YSYwOp1W9kGsqUxi49Vuf5vp7TAFJYaw5t+IDzJvIRI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -399,20 +399,20 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .bzy-pills{display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center}
 .bzt-pair{border:1px solid var(--line2); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel)}
 .bzt-pair > summary{cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
-.bzy-stack,.bzt-stack{container-type:inline-size}
+.bzy-stack{container-type:inline-size}
 @container (max-width:560px){
-  .bzt-stack .tw,.bzy-stack .tw{overflow-x:visible}
-  .bzt-stack table,.bzt-stack tbody,.bzt-stack tr,.bzt-stack td,.bzy-stack table,.bzy-stack tbody,.bzy-stack tr,.bzy-stack td{display:block; width:100%; box-sizing:border-box}
-  .bzt-stack thead,.bzy-stack thead{display:none}
-  .bzt-stack tbody tr,.bzy-stack tbody tr{border:1px solid var(--line2); border-radius:8px; padding:8px 10px; margin:8px 0; background:var(--panel2)}
-  .bzt-stack tbody tr.cur,.bzy-stack tbody tr.cur{border-color:var(--gold); border-left:3px solid var(--gold); background:color-mix(in srgb, var(--gold) 8%, var(--panel2))}
-  .bzt-stack tbody td,.bzy-stack tbody td{border:0; padding:3px 0; white-space:normal}
-  .bzt-stack tbody td[data-lab]::before,.bzy-stack tbody td[data-lab]::before{content:attr(data-lab) ': '; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
-  .bzt-stack tbody td:first-child,.bzy-stack tbody td:first-child{padding-top:0}
-  .bzt-stack tbody td:last-child,.bzy-stack tbody td:last-child{padding-bottom:0}
+  .bzy-stack .tw{overflow-x:visible}
+  .bzy-stack table,.bzy-stack tbody,.bzy-stack tr,.bzy-stack td{display:block; width:100%; box-sizing:border-box}
+  .bzy-stack thead{display:none}
+  .bzy-stack tbody tr{border:1px solid var(--line2); border-radius:8px; padding:8px 10px; margin:8px 0; background:var(--panel2)}
+  .bzy-stack tbody tr.cur{border-color:var(--gold); border-left:3px solid var(--gold); background:color-mix(in srgb, var(--gold) 8%, var(--panel2))}
+  .bzy-stack tbody td{border:0; padding:3px 0; white-space:normal}
+  .bzy-stack tbody td[data-lab]::before{content:attr(data-lab) ': '; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  .bzy-stack tbody td:first-child{padding-top:0}
+  .bzy-stack tbody td:last-child{padding-bottom:0}
 }
-@media (max-width:640px){.partnerrow select{max-width:100%}}
 @media (max-width:460px){.bzy-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.partnerrow select{max-width:100%}}
 @media (max-width:640px){.wtools .seg.sm{flex-wrap:wrap; border-radius:14px}.wtools .seg.sm button{flex:1 1 30%}.wtools .seg.sm button:first-child:nth-last-child(4),.wtools .seg.sm button:first-child:nth-last-child(4) ~ button{flex-basis:22%}}
 .cogrid th,.cogrid td{padding:2px; text-align:center}.cocell{min-width:30px; min-height:30px; border:1px solid var(--line2); border-radius:6px; color:var(--text); font:12px var(--mono); cursor:pointer}.cocell.on{outline:2px solid var(--text)}
 .subnav{align-items:center}.controls .subnav{margin:0; gap:8px}
@@ -11441,10 +11441,9 @@ const BZ = (() => {
       const missing = g.triad.filter(b => !branchMap.has(b));
       const contributors = new Set(present.flatMap(b => branchMap.get(b).map(x => x.chartIdx)));
       if (contributors.size < 2) continue;
+      if (perChartBranches.some(set => present.every(b => set.has(b)))) continue;
       const holders = present.map(b => ({ b, entries: branchMap.get(b) }));
       if (missing.length === 0) {
-        const soloComplete = perChartBranches.some(set => g.triad.every(b => set.has(b)));
-        if (soloComplete) continue;
         out.push({ ...g, status: 'joint-natal', present, missing: [], holders, yearUsed: false, month: null, start: null, end: null, activeNow: true });
         continue;
       }
@@ -11458,18 +11457,10 @@ const BZ = (() => {
             out.push({ ...g, status: 'month-natal', present, missing, holders, yearUsed: false, month: mo, start: mo.start, end: mo.end, activeNow: yInfo.curMonth.m === mo.m });
           }
         }
-        continue;
-      }
-      if (missing.length === 2 && missing.includes(yInfo.yr.b)) {
-        const missB = missing.find(b => b !== yInfo.yr.b);
-        const mo = yInfo.months.find(x => x.p.b === missB);
-        if (mo) {
-          out.push({ ...g, status: 'month-year', present, missing: [missB], holders, yearUsed: true, month: mo, start: mo.start, end: mo.end, activeNow: yInfo.curMonth.m === mo.m });
-        }
       }
     }
     out.sort((a, b) => {
-      const rank = { 'joint-natal': 0, year: 1, 'month-natal': 2, 'month-year': 2 };
+      const rank = { 'joint-natal': 0, year: 1, 'month-natal': 2 };
       const ra = rank[a.status], rb = rank[b.status];
       if (ra !== rb) return ra - rb;
       return (a.start ? a.start.getTime() : 0) - (b.start ? b.start.getTime() : 0);
@@ -11498,14 +11489,15 @@ function wsBirthFor(rec, d) {
 function baziFor(rec) {
   const isCur = rec === CUR && !!BIRTH;
   const d = isCur ? BIRTH.date : utcOf(rec);
+  const lng = isCur ? BIRTH.lng : rec.lng;
   const untimed = rec.time == null;
-  const key = [rec.id, +d, untimed, rec.lng, V5.bzSolar, V5.bzZi].join('|');
+  const key = [rec.id, +d, untimed, lng, V5.bzSolar, V5.bzZi].join('|');
   if (BZ_CACHE.has(key)) return BZ_CACHE.get(key);
   const sunLon = E.A.SunPosition(E.A.MakeTime(d)).elon;
   const gy = d.getUTCFullYear(), lc = lichun(gy), Y = d < lc ? gy - 1 : gy;
   const yr = pillar(((Y - 4) % 60 + 60) % 60);
   const m = Math.floor(E.norm(sunLon - 315) / 30), mo = BZ.monthPillar(yr.s, m);
-  const lt = V5.bzSolar ? wsLMT(d, rec.lng) : (isCur ? wsBirth(d) : wsBirthFor(rec, d));
+  const lt = V5.bzSolar ? wsLMT(d, lng) : (isCur ? wsBirth(d) : wsBirthFor(rec, d));
   let jdn = wsJDN(lt.y, lt.m, lt.d); const late = lt.h >= 23;
   if (late && V5.bzZi === 'split') jdn += 1;
   const dy = pillar(((jdn + 49) % 60 + 60) % 60);
@@ -11591,7 +11583,7 @@ function bzyPillarCard(title, sub, p, dm, dayEmpty) {
     `</div>`;
 }
 
-const bzyTable = (heads, rows) => `<div class="bzy-stack"><div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => {
+const bzyTable = (heads, rows) => `<div class="bzy-stack"><div class="tw"><table><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => {
   const [cells, attrs] = Array.isArray(row) && row.length === 2 && Array.isArray(row[0]) ? row : [row, ''];
   return `<tr${attrs ? ' ' + attrs : ''}>${cells.map((c, i) => `<td${i ? ` data-lab="${esc(heads[i])}"` : ''}>${c}</td>`).join('')}</tr>`;
 }).join('')}</tbody></table></div></div>`;
@@ -11748,7 +11740,7 @@ function baziYearPane() {
 }
 
 WS_SUBS.push(['baziyear', 'The year and your pillars']); WS_PANE.baziyear = baziYearPane;
-const bztTable = (heads, rows) => `<div class="bzt-stack">${bzyTable(heads, rows)}</div>`;
+const bztTable = bzyTable;
 
 const bztPillarShort = p => {
   const S = BZ.STEMS[p.s], B = BZ.BRANCHES[p.b];
@@ -11833,7 +11825,7 @@ function bztPairTable(A, B, cmp) {
       rows.push([aCol, bCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span>`, esc(bzyBranchNote(r))]);
     }
   }
-  return bztTable([`${esc(A.name)} pillar`, `${esc(B.name)} pillar`, 'Relation', 'Notes'], rows);
+  return bztTable([`${A.name} pillar`, `${B.name} pillar`, 'Relation', 'Notes'], rows);
 }
 
 function baziTogetherPane() {
@@ -11842,9 +11834,9 @@ function baziTogetherPane() {
     return box('Pillars together', `<p>Only one chart (<strong>${esc(chartName(CUR, 'Unnamed'))}</strong>) is currently stored in this browser. Add or import a second chart to compare BaZi four pillars, Day Masters, Tai Sui contacts, and joint alliances across two or more people.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
   }
   const recs = [CUR, partnerRec(), ...groupRecs()].filter(Boolean);
-  const people = recs.map((rec, i) => {
+  const people = recs.map(rec => {
     const B = baziFor(rec);
-    return { rec, name: chartName(rec, 'Chart ' + 'ABCDEFGH'[i]), B, pillars: bzyPillarList(B), dayEmpty: BZ.emptyBranches(B.dy) };
+    return { rec, name: chartName(rec, chartNo(rec)), B, pillars: bzyPillarList(B), dayEmpty: BZ.emptyBranches(B.dy) };
   });
   const now = S.date || new Date();
   const Y = BZ.yearInfo(E.A, XC.lunarDate, now);
@@ -11968,8 +11960,7 @@ function baziTogetherPane() {
   const statusTxt = a => {
     if (a.status === 'joint-natal') return 'Formed across the charts';
     if (a.status === 'year') return `Completed by year ${Y.Y} (${BZ.BRANCHES[Y.yr.b][0]} ${BZ.BRANCHES[Y.yr.b][1]})`;
-    if (a.status === 'month-natal') return `Charts + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
-    return `Charts + ${Y.Y} year + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
+    return `Charts + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
   };
   const aRows = alliances.map((a, idx) => {
     const cat = a.category === 'harmony3' ? 'Three Harmony' : a.category === 'meeting3' ? 'Seasonal Meeting' : 'Full Three Punishment';

@@ -379,10 +379,11 @@ const BZ = (() => {
       const missing = g.triad.filter(b => !branchMap.has(b));
       const contributors = new Set(present.flatMap(b => branchMap.get(b).map(x => x.chartIdx)));
       if (contributors.size < 2) continue;
+      // Skip any triad whose present branches are already all covered by a single chart
+      // (that chart completes it alone or with the year/month in world:baziyear).
+      if (perChartBranches.some(set => present.every(b => set.has(b)))) continue;
       const holders = present.map(b => ({ b, entries: branchMap.get(b) }));
       if (missing.length === 0) {
-        const soloComplete = perChartBranches.some(set => g.triad.every(b => set.has(b)));
-        if (soloComplete) continue;
         out.push({ ...g, status: 'joint-natal', present, missing: [], holders, yearUsed: false, month: null, start: null, end: null, activeNow: true });
         continue;
       }
@@ -396,18 +397,10 @@ const BZ = (() => {
             out.push({ ...g, status: 'month-natal', present, missing, holders, yearUsed: false, month: mo, start: mo.start, end: mo.end, activeNow: yInfo.curMonth.m === mo.m });
           }
         }
-        continue;
-      }
-      if (missing.length === 2 && missing.includes(yInfo.yr.b)) {
-        const missB = missing.find(b => b !== yInfo.yr.b);
-        const mo = yInfo.months.find(x => x.p.b === missB);
-        if (mo) {
-          out.push({ ...g, status: 'month-year', present, missing: [missB], holders, yearUsed: true, month: mo, start: mo.start, end: mo.end, activeNow: yInfo.curMonth.m === mo.m });
-        }
       }
     }
     out.sort((a, b) => {
-      const rank = { 'joint-natal': 0, year: 1, 'month-natal': 2, 'month-year': 2 };
+      const rank = { 'joint-natal': 0, year: 1, 'month-natal': 2 };
       const ra = rank[a.status], rb = rank[b.status];
       if (ra !== rb) return ra - rb;
       return (a.start ? a.start.getTime() : 0) - (b.start ? b.start.getTime() : 0);

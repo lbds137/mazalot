@@ -369,20 +369,20 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .bzy-pills{display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center}
 .bzt-pair{border:1px solid var(--line2); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel)}
 .bzt-pair > summary{cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
-.bzy-stack,.bzt-stack{container-type:inline-size}
+.bzy-stack{container-type:inline-size}
 @container (max-width:560px){
-  .bzt-stack .tw,.bzy-stack .tw{overflow-x:visible}
-  .bzt-stack table,.bzt-stack tbody,.bzt-stack tr,.bzt-stack td,.bzy-stack table,.bzy-stack tbody,.bzy-stack tr,.bzy-stack td{display:block; width:100%; box-sizing:border-box}
-  .bzt-stack thead,.bzy-stack thead{display:none}
-  .bzt-stack tbody tr,.bzy-stack tbody tr{border:1px solid var(--line2); border-radius:8px; padding:8px 10px; margin:8px 0; background:var(--panel2)}
-  .bzt-stack tbody tr.cur,.bzy-stack tbody tr.cur{border-color:var(--gold); border-left:3px solid var(--gold); background:color-mix(in srgb, var(--gold) 8%, var(--panel2))}
-  .bzt-stack tbody td,.bzy-stack tbody td{border:0; padding:3px 0; white-space:normal}
-  .bzt-stack tbody td[data-lab]::before,.bzy-stack tbody td[data-lab]::before{content:attr(data-lab) ': '; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
-  .bzt-stack tbody td:first-child,.bzy-stack tbody td:first-child{padding-top:0}
-  .bzt-stack tbody td:last-child,.bzy-stack tbody td:last-child{padding-bottom:0}
+  .bzy-stack .tw{overflow-x:visible}
+  .bzy-stack table,.bzy-stack tbody,.bzy-stack tr,.bzy-stack td{display:block; width:100%; box-sizing:border-box}
+  .bzy-stack thead{display:none}
+  .bzy-stack tbody tr{border:1px solid var(--line2); border-radius:8px; padding:8px 10px; margin:8px 0; background:var(--panel2)}
+  .bzy-stack tbody tr.cur{border-color:var(--gold); border-left:3px solid var(--gold); background:color-mix(in srgb, var(--gold) 8%, var(--panel2))}
+  .bzy-stack tbody td{border:0; padding:3px 0; white-space:normal}
+  .bzy-stack tbody td[data-lab]::before{content:attr(data-lab) ': '; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  .bzy-stack tbody td:first-child{padding-top:0}
+  .bzy-stack tbody td:last-child{padding-bottom:0}
 }
-@media (max-width:640px){.partnerrow select{max-width:100%}}
 @media (max-width:460px){.bzy-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.partnerrow select{max-width:100%}}
 @media (max-width:640px){.wtools .seg.sm{flex-wrap:wrap; border-radius:14px}.wtools .seg.sm button{flex:1 1 30%}.wtools .seg.sm button:first-child:nth-last-child(4),.wtools .seg.sm button:first-child:nth-last-child(4) ~ button{flex-basis:22%}}
 .cogrid th,.cogrid td{padding:2px; text-align:center}.cocell{min-width:30px; min-height:30px; border:1px solid var(--line2); border-radius:6px; color:var(--text); font:12px var(--mono); cursor:pointer}.cocell.on{outline:2px solid var(--text)}
 .subnav{align-items:center}.controls .subnav{margin:0; gap:8px}

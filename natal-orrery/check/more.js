@@ -221,17 +221,23 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   const jaMonth = BZ.jointAlliances([jD, jC], yMid);
   // 3-person triad: C(Zi=0) + D(Shen=8) + E(Chen=4) -> Water Three Harmony joint-natal
   const ja3 = BZ.jointAlliances([jC, jD, jE], yMid);
-  // Shared single branch + year(Wei=7) + month(Hai=11): only included when >= 2 people hold Mao(3)
-  const jaShared = BZ.jointAlliances([jF, jG], yMid);
+  // Single chart covering all present branches must be excluded for year, month-natal, and month-year
+  const jFH = { name: 'FH', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(1, 3)) }, { label: 'Month', p: BZ.pillar(BZ.cycOf(1, 11)) }] }; // Mao+Hai
+  const jDC = { name: 'DC', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(8, 8)) }, { label: 'Month', p: BZ.pillar(BZ.cycOf(0, 0)) }] }; // Shen+Zi
+  const jaSoloYear = BZ.jointAlliances([jFH, jG], yMid); // FH already makes Mao+Hai + year Wei alone
+  const jaSoloMonth = BZ.jointAlliances([jDC, jD], yMid); // DC already makes Shen+Zi + month Chen alone
+  const jaShared = BZ.jointAlliances([jF, jG], yMid); // Both only have Mao: neither contributes a distinct branch
   const jaSingle = BZ.jointAlliances([jF, { name: 'Z', pillars: [{ label: 'Day', p: BZ.pillar(BZ.cycOf(0, 0)) }] }], yMid);
-  check('BaZi jointAlliances: joint-natal, solo-excluded, year, month, 3-person, and shared-branch rules',
+  check('BaZi jointAlliances: joint-natal, solo-excluded (natal/year/month), year, month, and 3-person rules',
     ja1.some(x => x.name === 'Fire Three Harmony' && x.status === 'joint-natal') &&
     !jaSolo.some(x => x.name === 'Fire Three Harmony') &&
     jaYear.some(x => x.name === 'Wood Three Harmony' && x.status === 'year') &&
+    !jaSoloYear.some(x => x.name === 'Wood Three Harmony') &&
     jaMonth.some(x => x.name === 'Water Three Harmony' && x.status === 'month-natal' && x.month.p.b === 4) &&
+    !jaSoloMonth.some(x => x.name === 'Water Three Harmony') &&
     ja3.some(x => x.name === 'Water Three Harmony' && x.status === 'joint-natal' && x.holders.length === 3) &&
-    jaShared.some(x => x.name === 'Wood Three Harmony' && x.status === 'month-year' && x.month.p.b === 11) &&
-    !jaSingle.some(x => x.name === 'Wood Three Harmony' && x.status === 'month-year'));
+    !jaShared.some(x => x.name === 'Wood Three Harmony') &&
+    !jaSingle.some(x => x.name === 'Wood Three Harmony'));
   // No "tab" wording and method paragraphs <= 450 chars in bazi-together.js
   const btSrc = fs.readFileSync(path.join(__dirname, '../src/world/bazi-together.js'), 'utf8');
   const btm = btSrc.match(/GUESS_S\('bazitogether',\s*([\s\S]*?)\);/);

@@ -23,7 +23,7 @@ function bzyPillarCard(title, sub, p, dm, dayEmpty) {
     `</div>`;
 }
 
-const bzyTable = (heads, rows) => `<div class="bzy-stack"><div class="tw"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => {
+const bzyTable = (heads, rows) => `<div class="bzy-stack"><div class="tw"><table><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => {
   const [cells, attrs] = Array.isArray(row) && row.length === 2 && Array.isArray(row[0]) ? row : [row, ''];
   return `<tr${attrs ? ' ' + attrs : ''}>${cells.map((c, i) => `<td${i ? ` data-lab="${esc(heads[i])}"` : ''}>${c}</td>`).join('')}</tr>`;
 }).join('')}</tbody></table></div></div>`;
