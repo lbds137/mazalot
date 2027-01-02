@@ -92,11 +92,11 @@ function bundleOf(rec) {
   const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
   if (PARTNER_CACHE.has(key)) return PARTNER_CACHE.get(key);
   const dt = utcOf(rec), ch = E.chart(dt, rec.lat, rec.lng), ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon;
-  const ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
+  const ascLon = ch.pts.Ascendant.lon, ascSidLon = ch.pts.Ascendant.sid;
   const nat = {};
   const put = (id, lon, retro) => {
     const nmx = C.NAMES[id], sid = E.norm(lon - ay);
-    nat[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro };
+    nat[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: signHouse(lon, ascLon), vedicH: signHouse(sid, ascSidLon), color: nmx.color, retro: !!retro };
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
@@ -166,7 +166,7 @@ function engineRing(ch, prefix) {
 }
 function natalRing(field) {
   const out = natalIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, key: 'n:' + id, lon: NAT[id][field], sid: NAT[id].sid, name: nm(id) }));
-  if (S.astWheel && AST_DATA) { const A = astNatal(), dOff = NAT.sun.drac - NAT.sun.trop; for (const k of AST_KEYS) { const P = A[k]; if (!P) continue; out.push({ id: k, key: 'n:' + k, lon: field === 'sid' ? P.sid : field === 'drac' ? E.norm(P.trop + dOff) : P.trop, sid: P.sid, retro: P.retro, name: nm(k) }); } }
+  if (S.astWheel && AST_DATA) { const A = astNatal(), dOff = NAT.sun.drac - NAT.sun.trop; for (const k of AST_KEYS) { if (!astWheelOn(k)) continue; const P = A[k]; if (!P) continue; out.push({ id: k, key: 'n:' + k, lon: field === 'sid' ? P.sid : field === 'drac' ? E.norm(P.trop + dOff) : P.trop, sid: P.sid, retro: P.retro, name: nm(k) }); } }
   return out;
 }
 // The rising sign at the end of a caption is left out where the chart says it itself, or has no birth time to know it.

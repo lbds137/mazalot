@@ -34,6 +34,7 @@ const S = {
 const ADV_FLAGS = ['lots', 'astWheel', 'decans', 'profRing', 'cring', 'antiscia', 'apsides', 'alfonsine'], S_RAW = {};
 ADV_FLAGS.forEach(k => { S_RAW[k] = S[k]; Object.defineProperty(S, k, { get: () => (S.advanced ? S_RAW[k] : false), set: v => { S_RAW[k] = v; }, enumerable: true }); });
 const R = x => x;
+const signHouse = (lon, ascLon) => (Math.floor(E.norm(lon) / 30) - Math.floor(E.norm(ascLon) / 30) + 12) % 12 + 1;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // ---------- constants ----------
 const SIGNS = E.SIGNS, SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
@@ -168,11 +169,11 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
   PLACES = { birth: { name: 'Birthplace', lat: rec.lat, lng: rec.lng, tz: zoneOf(rec) } };
   if (S.place !== 'here') S.place = 'birth';
   natalChart = E.chart(effDate, rec.lat, rec.lng);
-  const ch = natalChart, ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon, ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
+  const ch = natalChart, ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon, ascLon = ch.pts.Ascendant.lon, ascSidLon = ch.pts.Ascendant.sid;
   NAT = {};
   const put = (id, lon, retro) => {
     const nmx = C.NAMES[id], sid = E.norm(lon - ay);
-    NAT[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro, data: { name: nmx.name, short: nmx.short } };
+    NAT[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: signHouse(lon, ascLon), vedicH: signHouse(sid, ascSidLon), color: nmx.color, retro: !!retro, data: { name: nmx.name, short: nmx.short } };
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);

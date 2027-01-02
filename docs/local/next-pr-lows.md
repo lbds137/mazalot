@@ -17,14 +17,12 @@ TASK-55; this file's pre-TASK-18 history is in git.)
   contrast is checked only on the phone projects; give it the dark case's `page.setViewportSize({ width: 360, height: 800 })`
   in the next gana-area PR. (Related, outside this file: TASK-123's ticked AC #1/#2 still say "full name and count" where narrow
   slices ship the count alone — reworded to match what shipped in the TASK-127 PR, which touched the store.)
-- PR #283 (asteroids Get-button): a fetch in progress shows no "Fetching…" label, so the silent button can read as a hang
-  until the file lands (about a minute at worst). Give the row a line of progress text while the fetch runs.
-- PR #283 (asteroids Get-button): pressing "Not now" when storage refuses the write does nothing visible, and the offer
-  returns at the next Overview, which reads as if the press failed; an in-memory parked flag would fix it.
 - PR #283 (asteroids Get-button): a stored copy of the asteroid file never updates — once fetched it stays in this
   browser with no comparison against the published file, so an earlier visitor keeps an older file until they press
   Forget. The disk loader behaves the same way, so this is not new; a later task could compare the file's `version` or
   `tEnd` and offer the fetch when the site's copy is newer.
+  - _Partial (PR #293, TASK-131):_ when a stored file misses any body the page now expects (`astMissing()`), the Asteroids
+    panel prompts to fetch the updated file; comparing `version` or `tEnd` for newer builds of the same body set remains open.
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.
@@ -136,6 +134,8 @@ natal-orrery lines (PR #148 `ishtaSeat`, PR #75(a) lazy `galactic`/`planetNodes`
 PR #119 3D caption width, cross-family review `91283f5..8c9c79b`) — moved to backlog
 TASK-55 so natal-orrery lows live in one place.)
 
+- PR #283 (asteroids Get-button, first two lows): "Fetching…" button label with `role="status"` progress text during fetch,
+  and in-memory parked flag (`AST_OFFER_OFF`) when storage refuses "Not now" — folded into PR #293 (TASK-131).
 - PR #281 (smooth list fold): `groupPress` now checks `sc.closest('.qside')` instead of `!sc.classList.contains('card')`
   (places.js:148) — folded into PR #284 (1.26.0).
 - PR #288 (What's new): all four review lows folded into the TASK-129 (1.30.0) PR — added the `1.13.0` (`2026-12-24`)

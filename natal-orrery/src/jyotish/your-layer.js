@@ -104,7 +104,7 @@ function extendedReading(seat) {
   const inputs = groups.map(g => `<label class="devmap">${esc(g.label)} <input type="text" data-devmap="${g.key}" value="${esc(map[g.key] || '')}" placeholder="no devata" maxlength="60"></label>`).join('');
   return `<section class="extread"><h4>Extended reading (not traditional Jyotish)</h4>${body}<div class="devmaprow"><span class="tiny">Devata map:</span>${inputs}</div><p class="tiny">The map is saved for this chart in this browser and goes with it in Export Full, never in Export Public.${AST_DATA ? '' : ' Chiron and the asteroids need the optional asteroid file (Pro math, Chiron &amp; asteroids).'}</p></section>`;
 }
-const SEAT_EXTRA_NAME = { chiron: 'Chiron', ast_lilith: 'asteroid Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)', lilith_mean: 'mean Black Moon', lilith_interp: 'interpolated Black Moon', lilith_true: 'true Black Moon', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
+const SEAT_EXTRA_NAME = { chiron: 'Chiron', ceres: 'Ceres', pallas: 'Pallas', juno: 'Juno', vesta: 'Vesta', pholus: 'Pholus', ast_lilith: 'asteroid Lilith (1181)', kaali: 'Kaali (4227)', hekate: 'Hekate (100)', lilith_mean: 'mean Black Moon', lilith_interp: 'interpolated Black Moon', lilith_true: 'true Black Moon', uranus: 'Uranus', neptune: 'Neptune', pluto: 'Pluto' };
 function ishtaPane() {
   const { ak, kk, seat, occ, open, why, may } = ishtaSeat();
   if (open) return needTimeBox('Ishta-devata seat', why);
