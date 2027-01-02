@@ -190,7 +190,7 @@ function pointCard(sel, L) {
   }
   if (!n) return ring || overview(L);
   const pl = PL(id);
-  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `${L.leftOff && L.leftOff.includes(id) ? '<p class="note small cardoff" role="note">Left off this divisional chart, because its sign there depends on the hour of birth.</p>' : ''}<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
+  let h = ring + box(`<span class="g">${GLYPH[id] || ''}</span> ${esc(nm(id))}`, `${L.leftOff && L.leftOff.includes(id) ? '<p class="note small cardoff" role="note">Left off this divisional chart, because its sign there depends on the hour of birth.</p>' : ''}<p class="muted small">${esc(cap(pl[0]))}.</p>${allSystems(id)}${id === 'lilith_true' ? `<p class="tiny">${esc(TRUE_LILITH_NOTE)}</p>` : ''}${id === 'selena' ? `<p class="tiny">Selena (White Moon): hypothetical 7-year lunar point from Swiss Ephemeris seorbel.txt (body 56).</p>` : ''}${id === 'waldemath' ? `<p class="tiny">Waldemath Dark Moon: hypothetical second Earth moon from Swiss Ephemeris seorbel.txt (body 58, Dieter Koch's elements), separate from Black Moon Lilith.</p>` : ''}${galFlagHTML(id)}${noteHTML(pointNote(id)) || NO_NOTES}`) + sealedHTML(id);
   const zc = alfZodiacConst(n.trop);
   const alfNear = ALF_NOW.map(st => [st, E.sep(st.lon, n.trop)]).filter(x => x[1] <= 1.8).sort((a, b) => a[1] - b[1]);
   if (zc || alfNear.length) {
@@ -252,7 +252,7 @@ function positions(L) {
     const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
     const half = !noon ? 0 : joint || wide ? Math.max(1, Math.round(joint ? joint.half : wide)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
     const or = f => either.map(f).join(' or ');
-    const house = tu() ? '—' : L.name === 'tropical' ? `${NAT[p.id] ? NAT[p.id].placH : ''}${NAT[p.id] && NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : '') : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
+    const house = tu() ? '—' : L.name === 'tropical' ? (NAT[p.id] ? `${NAT[p.id].placH}${NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : (() => { const ph = E.houseOf(p.lon, NAT_CUSPS), wsh = signHouse(p.lon, NAT.asc.trop); return `${ph}${wsh !== ph ? ' (WS ' + wsh + ')' : ''}`; })()) : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : signHouse(p.sid, SID_ASC)) : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
     rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (noon ? ` (about ±${half}°${joint && joint.flips ? ', or the far side' : ''})` : ''), house, `${or(x => x.name)} ${noon ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';

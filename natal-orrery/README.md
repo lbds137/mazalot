@@ -171,4 +171,4 @@ Sources that parts of the page are built on:
 
 ## Not built in
 
-`Natal_Orrery-asteroids.js` (Chiron, three asteroids and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Load it with "Load asteroid file" in Chiron & asteroids; the browser keeps it for the next visit.
+`Natal_Orrery-asteroids.js` (Chiron, Ceres, Pallas, Juno, Vesta, Pholus, 1181 Lilith, 4227 Kaali, 100 Hekate and six dwarf planets and TNOs) is a separate, optional file derived from the Swiss Ephemeris and licensed under the AGPL. The page works without it. Load it with "Load asteroid file" or "Get the asteroids" in Chiron & asteroids; the browser keeps it for the next visit.

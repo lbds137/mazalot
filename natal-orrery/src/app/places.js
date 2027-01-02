@@ -203,7 +203,7 @@ function overviewTop() {
   if (sysOn('vedic')) { const { md, ad } = currentDasha(S.date); if (md) now.push(`${md.lord} mahadasha${ad ? `, ${ad.lord} antardasha until ${fdate(ad.end)}` : ''}`); }
   if (sysOn('west') && !tu()) { const p = E.profection(BIRTH.date, S.date, NAT.asc.trop, SID_ASC); now.push(`${ORD(p.house)} house profection, ${p.lord} as time lord`); }
   return box('Which astrology do you use?', `<p class="small">Turn on only what you use. Showing, at the top of the list, changes it later.</p>${sysPanel('overview')}`) +
-    (AST_DATA || store.get('astOfferOff', false) ? '' : box('Chiron and the asteroids', `<p class="small"><b>Get the asteroids</b> brings them onto the wheel and into the panels; nothing is fetched until it is pressed.</p><div class="row astrow">${astFetchBtnHTML()}<button type="button" class="chip" data-astoff>Not now</button></div>${astErrHTML()}`)) +
+    (AST_DATA || astOfferHidden() ? '' : box('Chiron and the asteroids', `<p class="small"><b>Get the asteroids</b> brings them onto the wheel and into the panels; nothing is fetched until it is pressed.</p><div class="row astrow">${astFetchBtnHTML()}<button type="button" class="chip" data-astoff>Not now</button></div>${astErrHTML()}`)) +
     (now.length ? box('Running now', `<p>${now.join('. ')}.</p><p><button type="button" class="chip" data-quarter="timing">Open Timing</button></p>`) : '');
 }
 // chosen with the keyboard, a tool takes the focus to its panel, which is many stops further on

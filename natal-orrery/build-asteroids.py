@@ -20,6 +20,11 @@ AST = swe.AST_OFFSET
 # key, body, label, name, longitude step (days), then position step and orbital period (days) where an orbit is drawn
 BODIES = [
     ('chiron', swe.CHIRON, 'Chiron', '2060 Chiron', 10, 60, 18167.4),
+    ('ceres', swe.CERES, 'Ceres', '1 Ceres', 8, 30, 1681.6),
+    ('pallas', swe.PALLAS, 'Pallas', '2 Pallas', 6, 30, 1686.5),
+    ('juno', swe.JUNO, 'Juno', '3 Juno', 8, 30, 1593.9),
+    ('vesta', swe.VESTA, 'Vesta', '4 Vesta', 8, 30, 1325.7),
+    ('pholus', swe.PHOLUS, 'Pholus', '5145 Pholus', 10, 60, 33580),
     ('ast_lilith', AST + 1181, 'Lilith (1181)', '1181 Lilith', 8, 30, 1588.6),
     ('kaali', AST + 4227, 'Kaali (4227)', '4227 Kaali', 8, 30, 1353.6),
     ('hekate', AST + 100, 'Hekate (100)', '100 Hekate', 8, 30, 1989),
@@ -30,7 +35,7 @@ BODIES = [
     ('orcus', AST + 90482, 'Orcus', '90482 Orcus', 10, None, None),
     ('quaoar', AST + 50000, 'Quaoar', '50000 Quaoar', 10, None, None),
 ]
-HEAD = '''/* Mazalot Orrery asteroid data: Chiron, 1181 Lilith, 4227 Kaali, 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea, Makemake, Orcus and Quaoar, 1800-2099.
+HEAD = '''/* Mazalot Orrery asteroid data: Chiron, Ceres, Pallas, Juno, Vesta, Pholus, 1181 Lilith, 4227 Kaali, 100 Hekate, and the dwarf planets and TNOs Eris, Sedna, Haumea, Makemake, Orcus and Quaoar, 1800-2099.
    Derived from the Swiss Ephemeris (Astrodienst AG). Licence: GNU AGPL 3.0 or later, or a Swiss Ephemeris commercial licence.
    Optional: load it into the Mazalot Orrery page with its "Load asteroid file" button. */
 '''
