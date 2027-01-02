@@ -3,6 +3,7 @@ Object.assign(METHOD_SRC, {
   galactic: [["modern author", "Philip Sedgwick, The Astrology of Deep Space (1984)"], ["software convention", "IAU galactic coordinates (Sgr A* position, galactic pole)"], ["this tool's interpretation", "1° orb"]],
   pnodes: [["software convention", "JPL approximate Keplerian elements for the major planets (Standish)"]],
   perigee: [["software convention", "mean and interpolated lunar perigee as in Swiss Ephemeris"], ["this tool's interpretation", "pairing with the Black Moon display"]],
+  hypmoon: [["software convention", "Swiss Ephemeris seorbel.txt (SE_WHITE_MOON / Selena and SE_WALDEMATH, Dieter Koch's elements)"]],
   tno: [["software convention", "Swiss Ephemeris asteroid files (Astrodienst AG)"]],
   syzygy: [["classical text", "Ptolemy, Tetrabiblos III (the syzygy before birth)"]]
 });

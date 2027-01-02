@@ -166,7 +166,7 @@ function engineRing(ch, prefix) {
 }
 function natalRing(field) {
   const out = natalIds().filter(id => NAT[id] && !(tu() && ['asc', 'mc'].includes(id))).map(id => ({ id, key: 'n:' + id, lon: NAT[id][field], sid: NAT[id].sid, name: nm(id) }));
-  if (S.astWheel && AST_DATA) { const A = astNatal(), dOff = NAT.sun.drac - NAT.sun.trop; for (const k of AST_KEYS) { const P = A[k]; if (!P) continue; out.push({ id: k, key: 'n:' + k, lon: field === 'sid' ? P.sid : field === 'drac' ? E.norm(P.trop + dOff) : P.trop, sid: P.sid, retro: P.retro, name: nm(k) }); } }
+  if (S.astWheel && AST_DATA) { const A = astNatal(), dOff = NAT.sun.drac - NAT.sun.trop; for (const k of AST_KEYS) { if (!astWheelOn(k)) continue; const P = A[k]; if (!P) continue; out.push({ id: k, key: 'n:' + k, lon: field === 'sid' ? P.sid : field === 'drac' ? E.norm(P.trop + dOff) : P.trop, sid: P.sid, retro: P.retro, name: nm(k) }); } }
   return out;
 }
 // The rising sign at the end of a caption is left out where the chart says it itself, or has no birth time to know it.

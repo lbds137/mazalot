@@ -5,7 +5,8 @@ const GAL_IDS = ['gal_center', 'gal_anti'], SGC_ID = 'gal_super';
 const pnodeOut = d => d.getUTCFullYear() > 2050; // the page takes births from 1800 to 2100
 const PNODE_IDS = PN_BODIES.map(b => 'pan_' + b).concat(PN_BODIES.map(b => 'pdn_' + b));
 const PERI_IDS = ['peri_mean', 'peri_interp'];
-const DS_IDS = GAL_IDS.concat([SGC_ID], PNODE_IDS, PERI_IDS, ['syzygy']);
+const HYP_IDS = ['selena', 'waldemath'];
+const DS_IDS = GAL_IDS.concat([SGC_ID], PNODE_IDS, PERI_IDS, HYP_IDS, ['syzygy']);
 const GAL_ORB = 1;
 (() => {
   const P = { mercury: ['Mercury', '☿'], venus: ['Venus', '♀'], mars: ['Mars', '♂'], jupiter: ['Jupiter', '♃'], saturn: ['Saturn', '♄'], uranus: ['Uranus', '♅'], neptune: ['Neptune', '♆'], pluto: ['Pluto', '♇'] };
@@ -13,6 +14,8 @@ const GAL_ORB = 1;
     gal_center: { name: 'Galactic Center', short: 'GC', color: '#c58cf5' }, gal_anti: { name: 'Galactic Anticenter', short: 'GA', color: '#c58cf5' },
     gal_super: { name: 'Super-Galactic Center', short: 'SG', color: '#c58cf5' },
     peri_mean: { name: 'Lunar Perigee (mean)', short: 'Pr', color: '#f0597a' }, peri_interp: { name: 'Lunar Perigee (interpolated)', short: 'Pri', color: '#f0597a' },
+    selena: { name: 'Selena (White Moon)', short: 'Sl', color: '#6fa8ff' },
+    waldemath: { name: 'Dark Moon (Waldemath)', short: 'Wm', color: '#c58cf5' },
     syzygy: { name: 'Prenatal Syzygy', short: 'Sy', color: '#9aa7ff' }
   };
   for (const b of PN_BODIES) {
@@ -23,27 +26,29 @@ const GAL_ORB = 1;
   }
   Object.assign(C.NAMES, names);
   for (const k in names) ID_NAME[k] = names[k].name;
-  Object.assign(GLYPH, { gal_center: 'GC', gal_anti: 'GA', gal_super: 'SG', peri_mean: 'Pr', peri_interp: 'Pr', syzygy: 'Sy' });
+  Object.assign(GLYPH, { gal_center: 'GC', gal_anti: 'GA', gal_super: 'SG', peri_mean: 'Pr', peri_interp: 'Pr', selena: 'Sl', waldemath: 'Wm', syzygy: 'Sy' });
   SUB.peri_interp = 'i';
-  Object.assign(ENGINE_ID, { 'Galactic Center': 'gal_center', 'Galactic Anticenter': 'gal_anti', 'Super-Galactic Center': 'gal_super', 'Mean Perigee': 'peri_mean', 'Interp Perigee': 'peri_interp' });
+  Object.assign(ENGINE_ID, { 'Galactic Center': 'gal_center', 'Galactic Anticenter': 'gal_anti', 'Super-Galactic Center': 'gal_super', 'Mean Perigee': 'peri_mean', 'Interp Perigee': 'peri_interp', 'Selena': 'selena', 'Dark Moon (Waldemath)': 'waldemath' });
   // Advanced-mode switches, read as off in Simple mode like the other wheel extras
-  const def = { galactic: false, pnodes: false, perigee: false, syzygy: false };
+  const def = { galactic: false, pnodes: false, perigee: false, selena: false, waldemath: false, syzygy: false };
   for (const k in def) { S_RAW[k] = store.get(k, def[k]); Object.defineProperty(S, k, { get: () => (S.advanced ? S_RAW[k] : false), set: v => { S_RAW[k] = v; }, enumerable: true }); }
   S.supergal = store.get('supergal', false); S.tnoExtra = store.get('tnoExtra', false);
 })();
-function dsPersist() { ['galactic', 'pnodes', 'perigee', 'syzygy'].forEach(k => store.set(k, S_RAW[k])); store.set('supergal', S.supergal); store.set('tnoExtra', S.tnoExtra); }
-const dsKey = () => [S.galactic, S.supergal, S.pnodes, S.perigee, S.syzygy, S.tnoExtra].map(Number).join('');
+function dsPersist() { ['galactic', 'pnodes', 'perigee', 'selena', 'waldemath', 'syzygy'].forEach(k => store.set(k, S_RAW[k])); store.set('supergal', S.supergal); store.set('tnoExtra', S.tnoExtra); astPersist(); }
+const dsKey = () => [S.galactic, S.supergal, S.pnodes, S.perigee, S.selena, S.waldemath, S.syzygy, S.tnoExtra].map(Number).join('') + '|' + astPickKey();
 // the deep-sky ids drawn on the natal ring
 function dsIds() {
   let out = [];
   if (S.galactic) out = out.concat(GAL_IDS, S.supergal ? [SGC_ID] : []);
   if (S.pnodes) out = out.concat(PNODE_IDS);
   if (S.perigee) out = out.concat(PERI_IDS);
+  if (S.selena && NAT.selena) out.push('selena');
+  if (S.waldemath && NAT.waldemath) out.push('waldemath');
   if (S.syzygy && NAT.syzygy) out.push('syzygy');
   return out;
 }
-// on transit, progressed, arc and return rings only the perigee moves enough to show
-const dsOuterOk = id => PERI_IDS.includes(id) && S.perigee;
+// on transit, progressed, arc and return rings only the perigee and hypothetical moons move enough to show
+const dsOuterOk = id => (PERI_IDS.includes(id) && S.perigee) || (id === 'selena' && S.selena) || (id === 'waldemath' && S.waldemath);
 // ---------- natal values: the syzygy point, the prenatal eclipses, the galactic plane ----------
 let PRENATAL = null, GAL_PLANE = null;
 function deepSkyNatal(ch, put) {
@@ -81,11 +86,12 @@ function dsChips() {
   if (!S.advanced) return '';
   const chip = (k, on, label, title) => `<button type="button" class="chip ${on ? 'on' : ''}" data-dsky="${k}" aria-pressed="${!!on}" title="${esc(title)}">${label}</button>`;
   let s = chip('perigee', S.perigee, 'Perigee', 'Show the lunar perigee (Priapus), mean and interpolated, opposite the Black Moon');
+  s += chip('selena', S.selena, 'Selena', 'Show Selena (White Moon), the hypothetical 7-year lunar point (Swiss Ephemeris seorbel.txt)');
+  s += chip('waldemath', S.waldemath, 'Dark Moon', 'Show the Waldemath Dark Moon, a hypothetical second Earth moon separate from Black Moon Lilith (Swiss Ephemeris seorbel.txt)');
   s += chip('pnodes', S.pnodes, 'Planet nodes', 'Show the heliocentric ascending and descending nodes of Mercury to Pluto');
   s += chip('galactic', S.galactic, 'Galactic', 'Show the Galactic Center, the anticenter and the galactic plane crossings');
   if (S.galactic) s += chip('supergal', S.supergal, 'Super-galactic', 'Also show the Super-Galactic Center (Virgo cluster)');
   s += chip('syzygy', S.syzygy, 'Syzygy', 'Show the last new or full moon before birth as a point');
-  if (S.astWheel && AST_DATA && TNO_OPT.some(k => AST_DATA.bodies[k])) s += chip('tnoExtra', S.tnoExtra, 'Orcus, Quaoar', 'Also show Orcus and Quaoar from the asteroid file');
   return s;
 }
 function dsToggle(k) {
@@ -121,6 +127,16 @@ function deepSkyPositionsBox() {
     const ids = PERI_IDS.filter(id => NAT[id]), rows = ids.map((id, i) => tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(NAT[id].trop), posShort(NAT[id].sid), orbFmt(E.sep(NAT[id].trop, NAT[id === 'peri_mean' ? 'lilith_mean' : 'lilith_interp'].trop))], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`));
     h += box('Lunar perigee (Priapus)', table(['Point', 'Tropical', 'Sidereal', 'From its Black Moon'], rows) +
       GUESS_S('perigee', 'The mean perigee is the mean Black Moon\'s opposite point, projected onto the ecliptic in the same way. ¶Interpolated perigee¶The interpolated perigee is found as the interpolated Black Moon is: with the Sun held where it is at the moment, the Moon is moved along its orbit to where it comes nearest the Earth (for the Black Moon, farthest). The Sun\'s pull shapes the two ends differently, so they need not be exactly opposite. Both follow Swiss Ephemeris\'s method. ¶Drawing¶When the two perigees fall within 3° of each other the convergence halo draws them as one glyph with a dot for each, as it does for the Black Moons and the nodes.'));
+  }
+  const hypIds = HYP_IDS.filter(id => S[id] && NAT[id]);
+  if (hypIds.length) {
+    const rows = hypIds.map((id, i) => {
+      const nk = E.nak(NAT[id].sid), sepNote = id === 'waldemath' && NAT.lilith_mean ? orbFmt(E.sep(NAT[id].trop, NAT.lilith_mean.trop)) : '—';
+      return tr([`${glyphHTML(id)} ${esc(nm(id))}`, pos(NAT[id].trop), posShort(NAT[id].sid), `${esc(nk.name)} ${nk.pada}`, sepNote], `class="click" tabindex="${i === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${id}" data-id="${id}"`);
+    });
+    const title = hypIds.length === 2 ? 'Hypothetical moons (Selena & Waldemath)' : hypIds[0] === 'selena' ? 'Selena (White Moon)' : 'Dark Moon (Waldemath)';
+    h += box(title, table(['Point', 'Tropical', 'Sidereal', 'Nakshatra', 'From Black Moon Lilith'], rows) +
+      GUESS_S('hypmoon', 'Selena (White Moon) and Waldemath\'s Dark Moon follow the orbital elements published in Swiss Ephemeris seorbel.txt (bodies 56 and 58, geocentric). ¶Selena¶Selena uses a uniform circular ecliptic cycle of about 7 years (242.2205555° + 5143.5418158° × T from J2000). ¶Waldemath Dark Moon¶Waldemath uses Dieter Koch\'s elements for Dr. Georg Waldemath\'s hypothetical second Earth moon. It is a separate point from Black Moon Lilith (the lunar apogee).'));
   }
   return h;
 }

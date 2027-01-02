@@ -87,6 +87,21 @@
   }
   // Mean lunar perigee (Priapus), projected onto the ecliptic as the mean Black Moon is: exactly opposite it.
   function meanPerigee(t) { return norm(meanLilith(t) + 180); }
+  // Selena (White Moon) and Waldemath's Dark Moon: orbital elements from Swiss Ephemeris seorbel.txt (bodies 56 and 58, geocentric).
+  // Selena has a 7-year circular ecliptic cycle; Waldemath is Dieter Koch's elements for Dr. Georg Waldemath's hypothetical second Earth moon, separate from Black Moon Lilith.
+  function selena(t) { return norm(242.2205555 + 5143.5418158 * Tc(t) + nutLon(t)); }
+  function waldemath(t) {
+    const ep = 2414290.95827875, tt = t.tt + 2451545.0, T = (tt - ep) / 36525;
+    const M = norm(70.3407215 + 109023.2634989 * T) * d2r, e = 0.1587;
+    let Ea = M; for (let i = 0; i < 20; i++) Ea -= (Ea - e * Math.sin(Ea) - M) / (1 - e * Math.cos(Ea));
+    const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(Ea / 2), Math.sqrt(1 - e) * Math.cos(Ea / 2));
+    const u = (8.14049594 + 2393.47417444 * T) * d2r + nu;
+    const O = (136.24878256 - 1131.71719709 * T) * d2r, I = 2.5 * d2r;
+    const lonEp = Math.atan2(Math.sin(O) * Math.cos(u) + Math.cos(O) * Math.sin(u) * Math.cos(I), Math.cos(O) * Math.cos(u) - Math.sin(O) * Math.sin(u) * Math.cos(I)) * r2d;
+    const T0 = (ep - 2451545.0) / 36525, T1 = Tc(t);
+    const prec = (5028.796195 * (T1 - T0) + 1.1054348 * (T1 * T1 - T0 * T0)) / 3600;
+    return norm(lonEp + prec + nutLon(t));
+  }
   // ---------- deep sky: galactic points (IAU J2000 frame), precessed to the date by Astronomy Engine's J2000-to-ecliptic-of-date rotation ----------
   const GAL = {
     center: [266.4168333, -29.0078056],   // Sgr A*, RA 17h45m40.04s, Dec -29°00'28.1"
@@ -330,6 +345,7 @@
     const gal = galactic(t); pts['Galactic Center'] = { lon: gal.center.lon, lat: gal.center.lat }; pts['Galactic Anticenter'] = { lon: gal.anti.lon, lat: gal.anti.lat }; pts['Super-Galactic Center'] = { lon: gal.supergal.lon, lat: gal.supergal.lat };
     const pn = planetNodes(t); for (const k in pn) { pts['pan_' + k] = { lon: pn[k].asc }; pts['pdn_' + k] = { lon: pn[k].desc }; }
     pts['Mean Perigee'] = { lon: meanPerigee(t) }; pts['Interp Perigee'] = { lon: opts.fast ? meanPerigee(t) : interpPerigee(t) };
+    pts['Selena'] = { lon: selena(t) }; pts['Dark Moon (Waldemath)'] = { lon: waldemath(t) };
     const lts = lots(pts, ang.mcBelow); for (const lk in lts) pts[lk] = { lon: lts[lk] };
     for (const k in pts) { const P = pts[k]; P.sid = norm(P.lon - ay); P.house = houseOf(P.lon, cusps); P.sign = sign(P.lon); P.deg = degIn(P.lon); P.nak = nak(P.sid); P.retro = P.speed !== undefined && P.speed < 0; }
     return { date, t, lat, lng, cusps, wholeSign, houseFallback, mcBelow: ang.mcBelow, ayanamsa: ay, pts, galPlane: gal.plane };
@@ -649,6 +665,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, selena, waldemath, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
