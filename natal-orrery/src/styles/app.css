@@ -561,3 +561,21 @@ header.top .findbar{margin:0; width:260px}
 .wxhor-guide{margin:4px 0 10px;padding-left:18px;color:var(--muted)}
 .wxhor-guide li{margin:2px 0}
 .wxhor-guide strong{color:var(--text)}
+.sstory{border:1px solid var(--line2); border-radius:10px; padding:12px 14px; margin:10px 0; background:var(--panel)}
+.sshead{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px}
+.sstitle{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; min-width:0}
+.ssnum{font-family:var(--mono); font-size:12px; color:var(--muted)}
+.sstory h4{font-family:var(--serif); font-size:19px; line-height:1.25; margin:0; color:var(--text); text-transform:none; letter-spacing:.01em}
+.ssdevi{font-size:13px; color:var(--violet); font-weight:500}
+.sspills{display:flex; flex-wrap:wrap; gap:4px; align-items:center}
+.pill.ssown{border-style:dashed}
+.ssmeta{font-size:12px; color:var(--muted); margin:4px 0 6px}
+.sspts{font-size:12.5px; color:var(--gold); margin:0 0 6px}
+.ssbody{font-size:14px; line-height:1.6; color:var(--text); margin:6px 0 8px}
+.sssrc{font-size:12px; color:var(--muted); margin:0}
+.ssfoot{margin:8px 0 0}
+.ssfold{border:1px solid var(--line2); border-radius:10px; padding:2px 12px; margin:10px 0; background:var(--panel)}
+.ssfold > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; cursor:pointer; color:var(--text); font-size:13px}
+.ssfold > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
+.ssfold[open] > summary::before{content:'▾'; content:'▾' / ''}
+.ssfoldbody{padding:4px 0 10px}

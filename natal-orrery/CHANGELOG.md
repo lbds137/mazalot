@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Added **Star stories**, a new Vedic panel (and closed disclosure inside each nakshatra card on the wheel) with one short story for each of the 27 stars (nakshatras) told through the Devi in our own words. Each card labels its provenance clearly with text and border style: **Traditional story** (12 stars, retelling a classical source cited on the card) or **Our own telling** (15 stars, original tellings grounded in the star's Vedic deity, symbol, and Devi name). Supports filtering (`In this chart`, `All 27 stars`, `Traditional`, `Our own telling`), works in both dark and light themes at phone and desktop widths, renders cleanly in Public mode and under the Classical Vedic lens, and samples the Moon across the birth day when the birth time is unknown.
+
 ## 1.29.0
 
 - Added a curated "What's new" view for visitors: the version number in the header is now a keyboard-accessible button (and reachable on the start screen too), and a "What's new" button sits beside "About and credits" in the Library (and inside the Library under Old tabs). It lists only big visitor-visible additions in plain words as a timeline grouped by year, month and day (US Eastern time) newest first — layout adapted from `lbds137/blog` (MIT) using Mazalot's own fonts and theme variables — with `Advanced` tags where appropriate, leaving out small fixes and behind-the-scenes work.
