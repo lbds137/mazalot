@@ -68,6 +68,7 @@ const TOOL_ROWS = [
     ['synastry#Kuta matching', 'Kuta matching', 'Compares two birth Moons by the old points, in three ways.', 'koota ashtakoota guna milan porutham 36 points marriage', ['vedic', 'simple']],
     ['synastry#Kuja', 'Kuja (Manglik) of two charts', 'Shows whether Mars troubles one chart, both or neither.', 'mars dosha marriage', ['vedic', 'simple']],
     ['synastry#Yoni koota', 'Yoni koota', 'Compares the animals of the two birth stars.', 'kuta', ['vedic', 'simple']]]],
+  ['Together', 'Chinese pillars', [['world:bazitogether']]],
   ['Together', 'Across all charts', [['reading:all', 'Reading: across all charts', 'Follows each point through every kind of chart of this person.', 'synthesis', 'adv']]],
   ['Settings', 'For the whole page', [
     ['positions#True or mean node', 'True or mean node', 'Chooses how the lunar nodes are reckoned, on every panel.', 'rahu ketu'],
