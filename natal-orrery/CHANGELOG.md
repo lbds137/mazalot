@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.27.0
+
+- "What holds without a birth time" is now its own panel in Simple and Advanced: it lists what stays true all day on the open chart's birth date, what shifted between midnight and midnight, and what is always a noon guess, covering all ten claim families so nothing relies silently on the noon stand-in. It sits under Chart → Basics in the four-places layout, in the Library and Find, and is linked directly from the unknown-birth-time banner.
+- The link preview text and card picture now mention Chinese, Hebrew, Maya and other traditions alongside Western and Vedic.
+
 ## 1.26.0
 
 - "Your chart, in plain words" is now its own panel under Reading: a whole-chart reading in plain language — a short summary of the whole person, the Sun, Moon and rising sign, the other planets, the strongest links between them, and what pulls against what (squares and oppositions not already named above) — each part with a "Why does it say this?" note naming the method and the texts behind it. It leads Chart → Basics in the four-places layout, leads the Library's Basics list, and leads the Reading picker beside "This chart" (and, in Advanced, "Across all charts"); in Simple mode it opens first.

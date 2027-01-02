@@ -16,7 +16,7 @@ test('header, menu, panels and forms fit the screen with a chart loaded', async 
 });
 
 // one test per tab, so a slow or broken tab is named by the report
-const TABS = ['summary', 'inspect', 'positions', 'aspects', 'synastry', 'threads', 'alfonsine', 'timing', 'western', 'jyotish', 'yours', 'pro', 'world', 'reading', 'library'];
+const TABS = ['summary', 'inspect', 'positions', 'aspects', 'synastry', 'threads', 'alfonsine', 'timing', 'western', 'jyotish', 'yours', 'pro', 'world', 'reading', 'notime', 'library'];
 test('the tab list here is the tab list on the page', async ({ page }) => {
   await openChart(page); expect(await page.locator('.tabs [data-tab]').evaluateAll(b => b.map(e => e.dataset.tab).sort())).toEqual([...TABS].sort());
 });

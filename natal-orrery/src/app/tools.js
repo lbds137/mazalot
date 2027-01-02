@@ -9,7 +9,8 @@ const TOOL_ROWS = [
     ['summary'], ['inspect'], ['positions'], ['aspects'], ['threads'],
     ['reading:plain', 'Reading: in plain words', 'Tells the whole chart as a short reading, said the way a person would say it.'],
     ['reading:chart', 'Reading: this chart', 'Puts the chart into sentences.'],
-    ['reading:chart#AI reading', 'AI reading', 'Sends the chart to an AI service with your own key, and shows what it writes.', 'claude openai gemini key', 'adv']]],
+    ['reading:chart#AI reading', 'AI reading', 'Sends the chart to an AI service with your own key, and shows what it writes.', 'claude openai gemini key', 'adv'],
+    ['notime', 'What holds without a birth time', 'Lists what stays true all day without a birth time, and what is only a noon guess, for this chart.', 'untimed unknown noon guess holds without birth time']]],
   ['Chart', 'Western', [
     ['western:wxdign'], ['western:wxcond'], ['western:wxpoint'], ['pro:lots'], ['pro:mid'], ['pro:dial'], ['pro:harm'], ['pro:ast'],
     ['positions#Before birth', 'Before birth', 'Gives the last new or full moon and the last eclipses before the birth.', 'syzygy prenatal eclipse saros'],

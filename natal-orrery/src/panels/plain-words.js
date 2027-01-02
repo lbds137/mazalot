@@ -97,6 +97,7 @@ const PLAIN_TAB = {
   threads: 'Follows one theme at a time through the whole chart.',
   alfonsine: 'Shows which fixed stars stand beside the planets, from the star list of King Alfonso.',
   reading: 'Puts the chart into sentences.',
+  notime: 'Lists what stays true all day without a birth time, and what is only a noon guess, for this chart.',
   library: 'Every tool in one list, with a line on what it does. Press a name to open it.'
 };
 const PLAIN_TIMING = { now: () => sysOn('vedic', 'adv') || sysOn('west', 'adv') ? 'Shows what is running now and what changes next.' : 'Shows what is running now.', periods: () => sysOn('vedic', 'adv') ? 'Lists the chapters of life by three Vedic ways of dividing it, with dates.' : 'Lists the chapters of life, with dates.', wperiods: 'Lists the chapters of life by the Western and Persian time lords, with dates.', moon: 'Shows who rules each hour of the day, and what the Moon does through the month.', slow: 'Draws the slow planets across the months ahead, and the inner Moon that takes about 27 years to go round.' };
