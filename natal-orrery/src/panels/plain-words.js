@@ -74,6 +74,7 @@ const PLAIN = {
   curses: 'Looks for the marks of a curse carried over from a past birth, by a chapter of Parashara.',
   junction: 'Tells whether the birth fell in the minutes where one cycle ends and the next begins.',
   karma: 'Finds which chapter of an old book on past lives belongs to the quarter of the Moon\'s star, and retells what the book says behind a warning.',
+  starmyths: 'Tells one short story for each of the 27 birth stars through the Devi, marking which come from traditional sources and which are our own tellings.',
   pakshi: 'Finds the birth bird, and the hours of the day in which it is strong.',
   mahabote: 'Reads the weekday and year of birth the Burmese way.',
   ninestar: 'Gives the three stars of a birth in the Japanese count, and where the first one sits this year.',

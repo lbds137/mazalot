@@ -102,4 +102,32 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   const want = JSON.parse(fs.readFileSync(file, 'utf8')), off = k => Object.keys({ ...got[k], ...want[k] }).filter(x => got[k][x] !== want[k][x]);
   for (const [k, name] of [['birds', 'the bird table, cell by cell'], ['rules', 'how often each curse is whole'], ['states', 'how often each state of each planet comes up']]) check(`pinned: ${name}`, !off(k).length, off(k).slice(0, 5).join(', ') || undefined);
   check('pinned: charts with a curse whole, about one in four, and the last clause of 83.16 in about one in thirteen', got.carriers === want.carriers && Math.abs(any / 4000 - 0.25) < 0.05 && Math.abs(4000 / clause - 13) < 2, `${any}, ${clause}`); }
+// the 27 Devi star stories table: order, Devi names, honest labels, lengths, uniqueness, and no "tab" wording inside .pane
+{ const ssSrc = fs.readFileSync(path.join(__dirname, '../src/data/star-stories.js'), 'utf8');
+  const stories = new Function(`${ssSrc};return STAR_STORIES;`)();
+  const stateSrc = fs.readFileSync(path.join(__dirname, '../src/app/01-state-and-chart.js'), 'utf8');
+  const m = stateSrc.match(/const SHAKTA_NAK_DEITY = (\{[^\n]+\});/);
+  const deviMap = m ? new Function(`return ${m[1]};`)() : {};
+  const tradN = stories.filter(s => s && s.kind === 'trad').length, ownN = stories.filter(s => s && s.kind === 'own').length;
+  check('star stories: 27 entries matching E.NAK and SHAKTA_NAK_DEITY in order',
+    Array.isArray(stories) && stories.length === 27 && stories.every((s, i) => s && s.name === E.NAK[i] && s.devi === deviMap[E.NAK[i]]),
+    `count=${Array.isArray(stories) ? stories.length : -1}`);
+  check('star stories: 11 traditional and 16 our own telling, valid text, no duplicates, no "tab" word',
+    tradN === 11 && ownN === 16 &&
+    stories.every(s => (s.kind === 'trad' || s.kind === 'own') && typeof s.story === 'string' && s.story.length >= 140 && typeof s.src === 'string' && s.src.length >= 25 && !/\btabs?\b/i.test(s.story + ' ' + s.src)) &&
+    new Set(stories.map(s => s.story)).size === 27,
+    `trad=${tradN}, own=${ownN}`);
+  const msSrc = fs.readFileSync(path.join(__dirname, '../src/data/method-sources-v6.js'), 'utf8');
+  const smLine = (msSrc.match(/starmyths:\s*[^\n]+/) || [''])[0];
+  check('star stories: METHOD_SRC starmyths matches trad/own counts',
+    smLine.includes(`${tradN} traditional star stories`) && smLine.includes(`${ownN} original tellings`),
+    smLine ? `found` : 'missing');
+  const panelSrc = fs.readFileSync(path.join(__dirname, '../src/jyotish/star-stories.js'), 'utf8');
+  const fnMatch = panelSrc.match(/const ssBody = [\s\S]*?\n\};/);
+  const ssBodyFn = fnMatch ? new Function('esc', `${fnMatch[0]};return ssBody;`)(s => s) : null;
+  const maxPara = ssBodyFn ? Math.max(...stories.flatMap(s => [...ssBodyFn(s.story).matchAll(/<p class="ssbody">([\s\S]*?)<\/p>/g)].map(x => x[1].length))) : Infinity;
+  const exactJoin = ssBodyFn && stories.every(s => [...ssBodyFn(s.story).matchAll(/<p class="ssbody">([\s\S]*?)<\/p>/g)].map(x => x[1]).join(' ') === s.story);
+  check('star stories: ssBody keeps all wording exact and every paragraph <= 450 chars',
+    !!ssBodyFn && exactJoin && maxPara <= 450 && ssBodyFn('Unpunctuated tail. Second! Third') === '<p class="ssbody">Unpunctuated tail. Second! Third</p>',
+    `maxPara=${maxPara}, exactJoin=${exactJoin}`); }
 process.exit(failed ? 1 : 0);

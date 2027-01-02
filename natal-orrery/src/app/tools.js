@@ -21,7 +21,7 @@ const TOOL_ROWS = [
     ['alfonsine:stars', 'Alfonsine star catalogue', 'Lists the fixed stars, with the nature each was given.', 'catalog'],
     ['alfonsine:consts', 'The 48 constellations', 'Lists the old constellations and the stars in each.'], ['pro:acg'], ['western:wxlocal']]],
   ['Chart', 'Vedic', [
-    ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:junction'], ['jyotish:karma'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'], ['jyotish:joined'], ['jyotish:avastha'], ['jyotish:curses'], ['jyotish:loka'],
+    ['jyotish:panchanga'], ['jyotish:adhana'], ['jyotish:junction'], ['jyotish:karma'], ['jyotish:starmyths'], ['jyotish:yogas'], ['jyotish:doshas'], ['jyotish:shadbala'], ['jyotish:ashtaka'], ['jyotish:sudarsana'], ['jyotish:natures'], ['jyotish:argala'], ['jyotish:arudha'], ['jyotish:joined'], ['jyotish:avastha'], ['jyotish:curses'], ['jyotish:loka'],
     ['jyotish:points'], ['jyotish:sahams'], ['jyotish:release'], ['jyotish:hold'], ['jyotish:bhrigu'], ['jyotish:badhaka'], ['jyotish:pushkara'], ['jyotish:sbc'], ['jyotish:kota'], ['jyotish:trident'], ['jyotish:directions'], ['jyotish:chakra'], ['jyotish:vpair'], ['jyotish:cooc'], ['jyotish:ayanamsa'], ['jyotish:tally']]],
   ['Chart', 'World', [
     ['world:hebrew'], ['world:bazi'], ['world:bazi#Da Yun', 'Da Yun: the luck pillars', 'Gives the ten-year chapters of a BaZi chart.', 'chinese four pillars'], ['world:ziwei'], ['world:tibet'], ['world:maya'], ['world:persia'],

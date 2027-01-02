@@ -470,6 +470,11 @@ const iso = d => d.toISOString().slice(0, 10);
 // ---------- formatting ----------
 const pos = (l, sec) => E.fmt(l, sec);
 const posShort = l => { const [deg, name] = E.fmt(l).split(' '); return `${deg} ${name.slice(0, 3)}`; };
+// Exact 13°20′ (800′) sidereal span per nakshatra (0..26), avoiding float 19′/39′ truncation from posShort(i * 40 / 3).
+const nakSpanRange = i => {
+  const fmt = k => { const tot = k * 800, s = Math.floor(tot / 1800), rem = tot % 1800; return `${String(Math.floor(rem / 60)).padStart(2, '0')}°${String(rem % 60).padStart(2, '0')}′ ${SIGNS[s % 12].slice(0, 3)}`; };
+  return `${fmt(i)} to ${fmt(i + 1)}`;
+};
 const orbFmt = o => { const d = Math.floor(o), m = Math.round((o - d) * 60); return m === 60 ? `${d + 1}°00′` : `${d}°${String(m).padStart(2, '0')}′`; };
 const glyphHTML = id => `<span class="g">${GLYPH[id] || '•'}</span>${SUB[id] ? `<sub>${SUB[id]}</sub>` : ''}`;
 const nm = id => (NAT[id] && NAT[id].name) || ID_NAME[id] || id;
