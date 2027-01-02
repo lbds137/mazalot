@@ -20,8 +20,8 @@ const daySky = (date = BIRTH.date, tz = PLACES.birth.tz) => jyMemo('daysky', [+d
   const [a, b] = dayEnds(date, tz);
   return [...Array(25)].map((_, i) => {
     const ch = E.chart(new Date(Math.min(+a + (b - a) * i / 24, b - 6e4)), 0, 0), N = {};
-    for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) N[id] = { sid: E.norm(ch.pts[k].lon - ch.ayanamsa) }; }
-    N.snode_mean = { sid: E.norm(ch.pts['Other Node'].lon + 180 - ch.ayanamsa) };
+    for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) N[id] = { sid: E.norm(ch.pts[k].lon - ch.ayanamsa), trop: ch.pts[k].lon }; }
+    N.snode_mean = { sid: E.norm(ch.pts['Other Node'].lon + 180 - ch.ayanamsa), trop: E.norm(ch.pts['Other Node'].lon + 180) };
     return N;
   });
 });
@@ -122,13 +122,16 @@ const outGathered = f => {
   const L = Object.entries(by).filter(([, ids]) => ids.length > 2 && ids.some(id => OUT_QUICK.includes(id))).sort((a, b) => b[1].length - a[1].length || a[0] - b[0]);
   return L.length ? { head: `${L.map(([s, ids]) => `${andList(ids.map(nm))} in ${SIGNS[s]}`).join('; ')} (${outZodiac(f)} signs)`, says: `Planets gathered in one sign give that sign more weight in the chart. ${L.map(([s]) => `${SIGNS[s]} works ${(MN().sign || [])[s] || ''}.`).join(' ')}` } : null;
 };
+// Vimshottari main period across the two ends of an untimed birth day (anchored at BIRTH.date).
+function untimedMd(date = S.date) {
+  const [a, b] = outDay().map(d => E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => date >= m.start && date < m.end));
+  if (!a || !b) return { status: 'none' };
+  return a.lord === b.lord ? { status: 'hold', md: a, lord: a.lord } : { status: 'shift', lords: [a.lord, b.lord] };
+}
 const outPeriod = () => {
   if (sysOn('vedic')) {
     let md = currentDasha(S.date).md;
-    if (tu()) { // a planet only where both ends of the day name it: a later Moon only moves on through the sequence, so the hours between agree
-      const [a, b] = outDay().map(d => E.vimshottari(BIRTH.date, lonAt('Moon', d, true)).find(m => S.date >= m.start && S.date < m.end));
-      md = a && b && a.lord === b.lord ? a : null;
-    }
+    if (tu()) { const u = untimedMd(S.date); md = u.status === 'hold' ? u.md : null; }
     if (!md) return null;
     const id = { Rahu: 'node_true', Ketu: 'snode_true' }[md.lord] || md.lord.toLowerCase();
     return { head: `${md.lord} mahadasha (main period)${tu() ? '' : `, until ${fdate(md.end)}`}`, says: `The Vimshottari count divides a life among nine rulers, and this one sets the theme of these years: ${PL(id)[0]}.${tu() ? ' Its dates need the birth time.' : ''}`, go: tu() ? null : [['data-tab', 'timing'], ['data-tgroup', 'periods']] }; // untimed, the box it would open asks for the birth time
