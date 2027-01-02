@@ -1,5 +1,6 @@
 // Curated list of visitor-visible changes for the "What's new" view.
 // Months are newest first, dated from git tags (natal-orrery-v*). Small fixes and behind-the-scenes work are left out.
+// No living or private people's names or chart data; public historical authors of traditional systems (e.g. Ptolemy, Dorotheus, Vilna Gaon) are fine.
 // Every new release version goes either in `months` (under its month) or in `quiet` (when nothing is visitor-visible); check/static.js enforces this.
 const WHATS_NEW = {
   quiet: [],

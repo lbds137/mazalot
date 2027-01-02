@@ -23,6 +23,7 @@ def test_all_sh_runs_every_check_the_ci_job_runs():
 
 
 def _run_static_with_whats_new(tmp_path, mutate):
+    # natal-orrery-fresh keeps dist/Natal_Orrery.html in sync with src/
     html = (ROOT / "natal-orrery" / "dist" / "Natal_Orrery.html").read_text()
     m = re.search(r"JSON\.parse\(unpackText\(`([^`]*)`\)\)", html)
     assert m, "packed tables not found in built page"

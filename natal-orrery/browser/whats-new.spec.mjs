@@ -1,8 +1,9 @@
 // The curated "What's new" view: entry points, keyboard access, content rules, layout and contrast in both themes.
 import { test, expect, openChart, knownVisitor, faults, lowContrast, lowText, isPhone, PAGE } from './helpers.mjs';
 
-test('header version button opens and closes What\'s new on the start screen', async ({ page }) => {
+test('header version button opens and closes What\'s new on the start screen and keeps typed form text', async ({ page }) => {
   await page.goto(PAGE);
+  await expect(page.locator('.brand h1')).toHaveAccessibleName('Mazalot Orrery');
   const vtag = page.locator('.vtag');
   await expect(vtag).toHaveJSProperty('tagName', 'BUTTON');
   await expect(vtag).toHaveAttribute('aria-expanded', 'false');
@@ -10,6 +11,8 @@ test('header version button opens and closes What\'s new on the start screen', a
   const box = await vtag.boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(24);
   expect(box.height).toBeGreaterThanOrEqual(24);
+  await page.locator('#f-name').fill('Draft Chart');
+  await page.locator('#f-date').fill('1991-04-02');
   await vtag.focus();
   await page.keyboard.press('Enter');
   const wn = page.locator('#whatsnew');
@@ -20,6 +23,8 @@ test('header version button opens and closes What\'s new on the start screen', a
   await page.keyboard.press('Escape');
   await expect(wn).toHaveCount(0);
   await expect(vtag).toBeFocused();
+  await expect(page.locator('#f-name')).toHaveValue('Draft Chart');
+  await expect(page.locator('#f-date')).toHaveValue('1991-04-02');
 });
 
 test.describe('Four places Library', () => {
@@ -56,6 +61,19 @@ test.describe('Four places Library', () => {
     await page.locator('#menubtn').click();
     await page.locator('#menu [data-nav=places]').click();
     await expect(page.locator('#qlist [data-whatsnew]')).toBeVisible();
+  });
+
+  test('opening What\'s new preserves unsent Find text on desktop and phone', async ({ page }) => {
+    await openChart(page, { advanced: false, controls: false });
+    if (isPhone(page)) await page.locator('[data-findfold]').click();
+    await page.locator('#findq').fill('horary');
+    await page.locator('.vtag').click();
+    await expect(page.locator('#whatsnew')).toBeVisible();
+    expect(await faults(page)).toEqual([]);
+    await page.locator('[data-wnclose]').click();
+    await expect(page.locator('#whatsnew')).toHaveCount(0);
+    await expect(page.locator('#findq')).toBeVisible();
+    await expect(page.locator('#findq')).toHaveValue('horary');
   });
 });
 

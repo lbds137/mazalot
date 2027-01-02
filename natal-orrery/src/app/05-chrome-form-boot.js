@@ -37,12 +37,13 @@ function sameAgain(e) {
 }
 // A window that crosses a width is drawn again. What is typed but not saved yet goes along (pasted text, notes, the birth form, Find, a key, a number, a name),
 // and so does the focus, with the cursor.
-function renderTyped() {
+function renderTyped(focusSel) {
   const form = document.getElementById('chartform'), a = document.activeElement, sel = a && a !== document.body && sameAgain(a), tz = form && !document.getElementById('tzedit').hidden;
   if (form && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(form)); // an untouched first form stays open to a chart from another tab
   const kept = [...document.querySelectorAll('#app textarea,#app input')].filter(e => !e.closest('#chartform') && (e.matches('textarea') || (!/^(checkbox|radio|range|file)$/.test(e.type) && e.value !== e.defaultValue))).map(e => [sameAgain(e), e.value, e.scrollTop]).filter(x => x[0]);
-  const at = sel && [sel, a.selectionStart, a.selectionEnd]; // null where a field has no text cursor
+  const at = !focusSel && sel && [sel, a.selectionStart, a.selectionEnd]; // null where a field has no text cursor or focus is moved explicitly
   if (kept.some(x => x[0] === '#findq')) FIND_OPEN = true; // on a phone Find is folded away until it is asked for
+  if (focusSel) REFOCUS = focusSel;
   render();
   for (const [q, v, y] of kept) { const e = document.querySelector(q); if (e) { e.value = v; e.scrollTop = y; if (e.matches('input')) saveOnLeave(e); if (e.id === 'findq') findShow(v); } }
   if (tz) { const b = document.getElementById('tzchange'); if (b && document.getElementById('tzedit').hidden) b.click(); }
@@ -137,7 +138,7 @@ document.addEventListener('keydown', ev => {
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
   else if (S.rejAsk) { ev.preventDefault(); S.rejAsk = false; REFOCUS = '#rejget'; render(); }
   else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-cancel'); render(); }
-  else if (S.whatsNew && !(ev.target && ev.target.matches && ev.target.matches('input,textarea,select'))) { ev.preventDefault(); S.whatsNew = false; wnRedraw(WN_FROM || '.vtag'); }
+  else if (S.whatsNew && !(ev.target && ev.target.matches && ev.target.matches('input,textarea,select'))) { ev.preventDefault(); S.whatsNew = false; renderTyped(WN_FROM || '.vtag'); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -150,7 +151,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <button type="button" class="vtag" data-whatsnew aria-expanded="${!!S.whatsNew}"${S.whatsNew ? ' aria-controls="whatsnew"' : ''} aria-label="What's new, version ${ORRERY_VER}" title="What's new in Mazalot Orrery">v${ORRERY_VER}</button></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><div class="brandrow"><h1>Mazalot <span>Orrery</span></h1><button type="button" class="vtag" data-whatsnew aria-expanded="${!!S.whatsNew}"${S.whatsNew ? ' aria-controls="whatsnew"' : ''} aria-label="What's new, version ${ORRERY_VER}" title="What's new in Mazalot Orrery">v${ORRERY_VER}</button></div><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
