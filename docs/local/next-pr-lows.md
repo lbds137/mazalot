@@ -35,6 +35,11 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 - PR #284 (plain-reading): three-way element tie joins with '; and ' everywhere (plain-reading.js:137) — join with '; ' and 'and' before the last clause.
 - PR #284 (plain-reading): rename browser/plain-words.spec.mjs to plain-reading.spec.mjs to avoid confusion with src/panels/plain-words.js.
 - PR #284 (plain-reading, Pixelbook note): some opposition link sentences repeat "they take turns winning".
+- PR #285 (notime/edit wording): remaining "Press Edit" messages (04-tabs-render-events.js:110, plain-words.js:146, jyotish-tab.js:59, pro-math.js:59, reading.js:189, astrocartography.js:46, inspector-positions-threads-timing.js:272, more-points.js:37, more-world.js:40,58) still point phone and four-places users at a button that isn't there — consider a shared editHowText() helper.
+- PR #285 (notime): Box 3 says "open the ⋯ menu at the top right", while the banner says "Open the ⋯ menu" — verify or drop "at the top right" so both match.
+- PR #285 (notime): the 1.27.0 CHANGELOG entry did not mention the banner's new "Open the ⋯ menu and choose Edit birth data" wording.
+- PR #285 (notime): GUESS_S('notime', …) and METHOD_SRC.notime say "25 evenly spaced hourly samples" on 23-/25-hour DST days — reword to "25 evenly spaced samples (about an hour apart)".
+- PR #285 (notime): World, Vedic and Together area pills read "Mixed"/"Mixed"/"Partial" regardless of chart or off-system state — consider a neutral pill such as "Depends on tool".
 
 ## Ruled out / obsolete
 

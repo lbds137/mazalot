@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2027-01-01T20:09:55Z'
+updated_date: '2027-01-02T02:17:27Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -22,12 +23,14 @@ Lammy build order place 9, under Advanced: more points — Selena, the Dark Moon
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Selena draws as a selectable point, or the gap is ruled out with Lammy's answer
-- [ ] #2 Named asteroids are selectable chart points once the file is loaded
+- [ ] #1 Selena and the Waldemath Dark Moon (separate from Black Moon Lilith) draw as selectable points under Advanced
+- [ ] #2 Asteroid file is rebuilt to include Ceres, Pallas, Juno, Vesta and Pholus alongside existing bodies
+- [ ] #3 Named asteroids are selectable chart points on the wheel once the file is loaded
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Source: Lammy list item 5, via Lila via Pixelbook 2027-01-01.
+Issue #286 (Lammy, 2027-01-01): Dark Moon is the Waldemath Dark Moon (separate from Black Moon Lilith, which the app already has); named asteroids should be selectable points on the wheel once the file is loaded; Ceres, Pallas, Juno, Vesta and Pholus are missing from the current asteroid file (which has Chiron, 1181 Lilith, Kaali, Hekate and the dwarf planets), so the file must be rebuilt with them added.
 <!-- SECTION:NOTES:END -->
