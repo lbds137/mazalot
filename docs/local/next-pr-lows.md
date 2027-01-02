@@ -138,6 +138,9 @@ TASK-55 so natal-orrery lows live in one place.)
 
 - PR #281 (smooth list fold): `groupPress` now checks `sc.closest('.qside')` instead of `!sc.classList.contains('card')`
   (places.js:148) — folded into PR #284 (1.26.0).
+- PR #288 (What's new): all four review lows folded into the TASK-129 (1.30.0) PR — added the `1.13.0` (`2026-12-24`)
+  entry, clarified in `README.md` that `date` is set to the day the release lands in US Eastern time, reused `ord(d)`
+  in `wnDayLabel`, and added a `tests/test_orrery_checks.py` case for a malformed version in `quiet`.
 - PR #278 (all five, with the Zi Wei prompt line): folded into 1.23.1 with the #279 fix.
 - PR #280 (the other five): `jointNoun(L)`/`jointCap(L)` in the pairNote, the missing-table message in
   `check/western.js`, the `¶` split in every dasha description and the three specs (the Zi Wei "other" prompt, the

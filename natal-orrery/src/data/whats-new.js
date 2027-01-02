@@ -6,6 +6,7 @@
 const WHATS_NEW = {
   quiet: [],
   entries: [
+    { v: '1.30.0', date: '2027-01-01', items: [['Past-life chapter stories', 'All 108 chapters of the Karma Vipaka Samhita are now retold in plain English with nothing cut, framed as what the book says behind a short warning and kept closed until opened.', 'adv']] },
     { v: '1.29.0', date: '2027-01-01', items: [['What\'s new', 'Press the version number at the top of the page, or the What\'s new button in the Library, to read a plain-language list of recent additions.']] },
     { v: '1.28.0', date: '2027-01-01', items: [['Horary', 'Switching house systems now tells you right beside the buttons what moved for your question, and explains what each house system does.', 'adv']] },
     { v: '1.27.0', date: '2027-01-01', items: [['Without a birth time', 'A new panel under Basics spells out what holds all day without a birth time, what depends on the hour, and what needs a time.']] },
@@ -29,6 +30,7 @@ const WHATS_NEW = {
     { v: '1.16.0', date: '2026-12-25', items: [['Two Moons matching', 'Kuta matching adds a Two Moons only view without traditional marriage scoring, and an opening note on who the old system was built for.']] },
     { v: '1.15.0', date: '2026-12-25', items: [['Western section, Prashna and Davison', 'Added Western panels (Transit dates, Dignities, Condition and Progressed Moon, plus Horary and more in Advanced), Vedic Prashna, Kuta matching and the Davison midpoint chart.']] },
     { v: '1.14.0', date: '2026-12-25', items: [['49 more Vedic dashas', 'Added a side-by-side table of 49 conditional, sign, planet and rare Vedic period systems.', 'adv']] },
+    { v: '1.13.0', date: '2026-12-24', items: [['Example chart on the first screen', 'Added a short opening line explaining what the page draws and a button to try a made-up example chart right away.']] },
     { v: '1.12.0', date: '2026-12-24', items: [['Whose you are', 'A new Vedic panel asks six Shakta-lens questions about which deity claims a chart.', 'adv']] },
     { v: '1.11.0', date: '2026-12-24', items: [['Hyleg & kadkhuda', 'Added the classical length-of-life arithmetic of Ptolemy and Dorotheus under Timing, shown as historical arithmetic and not a forecast.', 'adv']] },
     { v: '1.10.0', date: '2026-12-24', items: [['House systems, ayanamsas and world calendars', 'Added page-wide choices of house system, ayanamsa and orbs, a Month of the Moon, Lunar returns, and Hebrew, Babylonian and Persian panels.']] },

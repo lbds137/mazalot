@@ -73,7 +73,7 @@ const PLAIN = {
   avastha: 'Tells how old each planet is, whether it is awake, what mood it is in and what it is doing.',
   curses: 'Looks for the marks of a curse carried over from a past birth, by a chapter of Parashara.',
   junction: 'Tells whether the birth fell in the minutes where one cycle ends and the next begins.',
-  karma: 'Finds which chapter of an old book on past lives belongs to the quarter of the Moon\'s star.',
+  karma: 'Finds which chapter of an old book on past lives belongs to the quarter of the Moon\'s star, and retells what the book says behind a warning.',
   pakshi: 'Finds the birth bird, and the hours of the day in which it is strong.',
   mahabote: 'Reads the weekday and year of birth the Burmese way.',
   ninestar: 'Gives the three stars of a birth in the Japanese count, and where the first one sits this year.',

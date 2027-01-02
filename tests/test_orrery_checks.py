@@ -82,6 +82,12 @@ def test_static_check_whats_new_rules(tmp_path):
     r = _run_static_with_whats_new(tmp_path, bad_ver)
     assert r.returncode != 0 and "bad vers:" in r.stdout
 
+    def bad_quiet(wn, ver):
+        wn["quiet"].append("1.28.O")
+
+    r = _run_static_with_whats_new(tmp_path, bad_quiet)
+    assert r.returncode != 0 and "bad quiet:" in r.stdout
+
     def out_of_order(wn, ver):
         wn["entries"][0], wn["entries"][1] = wn["entries"][1], wn["entries"][0]
 

@@ -70,6 +70,20 @@ check('Nine Star Ki: the centre star sits in the centre, and each year moves one
 check('birds: five bright and five dark groups of stars', eq([0, 4, 5, 10, 11, 15, 16, 20, 21, 26].map(s => SX.birdOf(s, false)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]) && eq([0, 26].map(s => SX.birdOf(s, true)), [4, 0]));
 check('birds: each does all five things in every day and night, and no two the same at once', [0, 1, 2, 3, 4, 5, 6].every(wd => [false, true].every(w => [false, true].every(n => { const D = [0, 1, 2, 3, 4].map(b => SX.birdDay(b, wd, w, n)); return D.every(d => new Set(d).size === 5) && [0, 1, 2, 3, 4].every(i => new Set(D.map(d => d[i])).size === 5); }))));
 check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3 is the 30th', SX.karmaChapter(0, 1) === 3 && SX.karmaChapter(0, 4) === 6 && SX.karmaChapter(1, 1) === 8 && SX.karmaChapter(26, 4) === 111 && SX.karmaChapter(6, 3) === 30);
+{ const KV = new Function(fs.readFileSync(path.join(__dirname, '../src/data/karma-vipaka.js'), 'utf8') + ';return KARMA_VIPAKA')();
+  const want = []; for (let s = 0; s < 27; s++) for (let p = 1; p <= 4; p++) want.push(SX.karmaChapter(s, p));
+  const got = Object.keys(KV).map(Number).sort((a, b) => a - b);
+  check('Karma Vipaka data covers all 108 star-quarter chapters (3..6, 8..111, no 7)', eq(got, [...want].sort((a, b) => a - b)) && got.length === 108 && !KV[7]);
+  const bad = got.filter(n => !Array.isArray(KV[n]) || KV[n].length !== 5 || KV[n].some(x => typeof x !== 'string' || x.trim().length < 20 || /\b(TODO|TBD|FIXME|placeholder|lorem)\b/i.test(x)));
+  check('every Karma Vipaka chapter has 5 non-empty plain-English parts', !bad.length, bad.slice(0, 5).join(', ') || undefined);
+  const second = got.filter(n => KV[n].some(x => /\b(you were|you will|your past|your child|your wife|your sins)\b/i.test(x)));
+  check('Karma Vipaka retellings avoid second-person accusation phrasing', !second.length, second.slice(0, 5).join(', ') || undefined);
+  check('all 108 Karma Vipaka chapters are distinct', new Set(got.map(n => JSON.stringify(KV[n]))).size === 108);
+  check('Karma Vipaka spot-checks match chapters 3, 6, 52 and 111',
+    /Narahari/.test(KV[3][0]) && /Lagnasharma/.test(KV[3][0]) &&
+    /Lakshmana/.test(KV[6][0]) && /Kalyani/.test(KV[6][0]) &&
+    /Bhojakata/.test(KV[52][0]) && /goldsmith/.test(KV[52][0]) &&
+    /Chandrasharma/.test(KV[111][0]) && /Krishnadasa/.test(KV[111][0])); }
 // The bird table cell by cell, and how often each rule is met over made-up charts from a fixed generator. states.json is a pin of what the code
 // gives, not a second source: `node natal-orrery/check/more.js --pin` rewrites it after a change that is meant.
 { const birds = []; for (let b = 0; b < 5; b++) for (const w of [false, true]) for (const n of [false, true]) birds.push([0, 1, 2, 3, 4, 5, 6].map(wd => SX.birdDay(b, wd, w, n).join('')).join(' '));

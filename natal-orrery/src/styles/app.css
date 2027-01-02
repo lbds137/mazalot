@@ -561,3 +561,11 @@ header.top .findbar{margin:0; width:260px}
 .wxhor-guide{margin:4px 0 10px;padding-left:18px;color:var(--muted)}
 .wxhor-guide li{margin:2px 0}
 .wxhor-guide strong{color:var(--text)}
+.kvstory{border:1px solid var(--line2); border-radius:10px; padding:2px 14px; margin:10px 0; background:var(--panel)}
+.kvstory > summary{min-height:44px; display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; cursor:pointer; color:var(--text)}
+.kvstory > summary::before{content:'▸'; content:'▸' / ''; color:var(--gold)}
+.kvstory[open] > summary::before{content:'▾'; content:'▾' / ''}
+.kvbody{padding:4px 0 10px}
+.kvparts{margin:8px 0 0}
+.kvparts dt{margin:10px 0 2px; font-weight:600; color:var(--gold); font-size:13px}
+.kvparts dd{margin:0 0 6px; line-height:1.55; color:var(--text); font-size:14px}

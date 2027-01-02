@@ -6,8 +6,7 @@ const WN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday
 function wnDayLabel(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const w = WN_DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  const suf = d % 100 >= 11 && d % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][d % 10] || 'th');
-  return `${w} the ${d}${suf}`;
+  return `${w} the ${ord(d)}`;
 }
 function whatsNewHTML() {
   const years = [];

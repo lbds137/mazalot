@@ -19,8 +19,8 @@ const out = process.argv[2] || join(root, 'dist', 'Natal_Orrery.html');
 
 // The files whose tables go in packed, joined in this order, and the tables they define. OLD_ZONES is a .json file because engine.py reads it too.
 // No comment in these files reaches the page, so a credit the page must show belongs in another file.
-const TABLE_FILES = ['content', 'alfonsine-constellations', 'alfonsine-stars', 'lunar-mansions', 'picatrix-mansions', 'method-sources', 'method-sources-v5', 'method-sources-v6', 'acg-land', 'whats-new'];
-const TABLES = '{ CONTENT: window.CONTENT, ALF_CONST, ALF_STARS, MANS_INFO, PICATRIX_MANS, METHOD_SRC, ACG_LAND, OLD_ZONES, WHATS_NEW }';
+const TABLE_FILES = ['content', 'alfonsine-constellations', 'alfonsine-stars', 'lunar-mansions', 'picatrix-mansions', 'method-sources', 'method-sources-v5', 'method-sources-v6', 'acg-land', 'whats-new', 'karma-vipaka'];
+const TABLES = '{ CONTENT: window.CONTENT, ALF_CONST, ALF_STARS, MANS_INFO, PICATRIX_MANS, METHOD_SRC, ACG_LAND, OLD_ZONES, WHATS_NEW, KARMA_VIPAKA }';
 function packedTables() {
   const js = TABLE_FILES.map(f => readFileSync(join(src, 'data', f + '.js'), 'utf8')).join('\n;') + '\n;const OLD_ZONES = ' + readFileSync(join(src, 'data', 'old-zones.json'), 'utf8');
   const tables = new Function('window', `${js}\n;return ${TABLES};`)({}), json = JSON.stringify(tables);

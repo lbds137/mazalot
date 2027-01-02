@@ -63,7 +63,7 @@ Object.assign(METHOD_SRC, {
   avastha: [['classical text', 'Brihat Parashara Hora Shastra 45, the states of the planets']],
   curses: [['classical text', 'Brihat Parashara Hora Shastra 83, the curses of a past birth'], ['this tool\'s interpretation', 'what counts as weak and as badly placed']],
   junction: [['classical text', 'Brihat Parashara Hora Shastra 92 to 94, birth on a gandanta and the rite for it']],
-  karma: [['classical text', 'Karma Vipaka Samhita, the Sanskrit text at transliteral.org']],
+  karma: [['classical text', 'Karma Vipaka Samhita, the Sanskrit text at transliteral.org'], ["this tool's interpretation", 'plain-English retellings written directly from the Sanskrit chapters for this page, framed as what the book says']],
   pakshi: [['classical text', 'the Tamil Pancha Pakshi, as handed down in tables'], ['software convention', 'PyJHora 5 (AGPL-3.0), against which the table was checked']],
   mahabote: [['software convention', 'the Burmese calendar algorithm of Yan Naing Aye: its mean solar year, and the order of the houses']],
   ninestar: [['modern author', 'Shinjiro Sonoda, who gave the Japanese system its present form in 1924']],

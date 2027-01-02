@@ -91,7 +91,9 @@ test('content groups entries by year, month and day newest first, marks Advanced
   expect(new Set(dayTimes.map(d => d[0])).size).toBe(dayTimes.length);
   const titles = await wn.locator('.wntitle').allTextContents();
   expect(titles.length).toBeGreaterThan(10);
-  expect(titles[0].trim()).toBe("What's new");
+  expect(titles[0].trim()).toBe('Past-life chapter stories Advanced');
+  await expect(wn.locator('.wntitle', { hasText: /^What's new$/ })).toBeVisible();
+  await expect(wn.locator('.wntitle', { hasText: /^Example chart on the first screen$/ })).toBeVisible();
   const horary = wn.locator('.wnitems li', { has: page.locator('.wntitle', { hasText: /^Horary\b/ }) });
   await expect(horary).toContainText('Advanced');
   await expect(wn.locator('.wntitle', { hasText: /^Corrected Vedic results$/ })).toBeVisible();
