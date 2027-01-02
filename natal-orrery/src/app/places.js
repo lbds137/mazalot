@@ -194,7 +194,7 @@ function panelHead(index) {
   return `<div class="panelhead"><p class="qpath">${path}</p><h2 tabindex="-1">${esc(name)}</h2><span class="headbtns">${wheelBtn()}${pinStar(here, here.startsWith('dasha:') ? 'dasha' : 'panel')}</span></div>`;
 }
 // on a phone, outside Chart, the wheel is one line until it is asked for; on a wider screen that line stands for a wheel that was put away
-const wheelLine = () => { const on = WHEEL_OPEN && !wheelAway(); return `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${on}">Wheel: ${esc(LAYERS[S.layer].label)}, ${fdate(S.date)} · ${on ? 'hide' : 'show'}</button>`; };
+const wheelLine = () => { const on = WHEEL_OPEN && !wheelAway(); return `<button type="button" class="chip fold wheelline" data-wheelfold aria-expanded="${on}">Wheel: ${esc(LAYERS[S.layer].label)}${S.layer === 'D32' ? ` (${esc(d32Short())})` : ''}, ${fdate(S.date)} · ${on ? 'hide' : 'show'}</button>`; };
 const wheelFolded = () => inPlaces() && MOB() && QUARTER !== 'chart' && !WHEEL_OPEN;
 // what the Overview adds to the Summary: the choice of systems, and what is running now
 function overviewTop() {

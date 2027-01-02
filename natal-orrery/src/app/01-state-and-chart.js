@@ -38,6 +38,33 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 // ---------- constants ----------
 const SIGNS = E.SIGNS, SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 const ELEM = ['fire', 'earth', 'air', 'water'];
+const D32_STD = 'fbfb';
+const D32_PRESETS = [
+  ['standard', 'Standard', 'fbfb', 'fire and air forward, earth and water backward'],
+  ['inverted', 'Inverted', 'bfbf', 'fire and air backward, earth and water forward'],
+  ['widdershins', 'Full Widdershins', 'bbbb', 'all signs backward']
+];
+const D32_ELEMS = [['Fire', 0], ['Earth', 1], ['Air', 2], ['Water', 3]];
+const d32Norm = v => typeof v === 'string' && /^[fb]{4}$/.test(v) ? v : D32_STD;
+const d32DirOf = rec => d32Norm(rec && rec.d32dir);
+const d32Dir = () => d32DirOf(CUR);
+const d32Preset = (dir = d32Dir()) => D32_PRESETS.find(p => p[2] === dir) || null;
+const d32IsExp = (dir = d32Dir()) => dir !== D32_STD;
+const d32ElemText = (dir = d32Dir(), short) => D32_ELEMS.map(([lab, i]) => `${lab} ${dir[i] === 'b' ? (short ? 'back' : 'backward') : (short ? 'fwd' : 'forward')}`).join(', ');
+const d32Short = (dir = d32Dir()) => { const p = d32Preset(dir); return p ? (p[0] === 'standard' ? p[1] : `${p[1]} (experimental)`) : 'Custom (experimental)'; };
+const d32Full = (dir = d32Dir()) => { const p = d32Preset(dir); return p ? (p[0] === 'standard' ? `${p[1]} (${p[3]})` : `${p[1]} (experimental: ${p[3]})`) : `Custom (experimental: ${d32ElemText(dir, true)})`; };
+const d32Slug = (dir = d32Dir()) => { const p = d32Preset(dir); return p ? (p[0] === 'standard' ? '' : `-${p[0]}-experimental`) : `-custom-${dir}-experimental`; };
+let D32_CUSTOM = false;
+function setChartD32Dir(nextDir) {
+  if (!CUR) return;
+  const dir = d32Norm(nextDir);
+  if (dir === D32_STD) delete CUR.d32dir; else CUR.d32dir = dir;
+  E.setD32Dir(dir);
+  CACHE = {};
+  if (typeof jyForget === 'function') jyForget();
+  const ok = chartsSave(chartEdit(CUR.id, c => { if (dir === D32_STD) delete c.d32dir; else c.d32dir = dir; }, CUR), 'chart', CUR);
+  if (ok) { const pb = putBack(CUR.id); if (pb) S.msg = pb; }
+}
 const GLYPH = { ast_lilith: 'Li', kaali: 'Ka', hekate: 'He', sun: '☉', moon: '☽', mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇', chiron: '⚷', lilith_mean: '⚸', lilith_interp: '⚸', lilith_true: '⚸', lilith_ast: '⚸', node_mean: '☊', node_true: '☊', snode_mean: '☋', snode_true: '☋', asc: 'AC', mc: 'MC', apo_sun: '☉', apo_mercury: '☿', apo_venus: '♀', apo_mars: '♂', apo_jupiter: '♃', apo_saturn: '♄', apo_uranus: '♅', apo_neptune: '♆', apo_pluto: '♇', lot_fortune: '⊗', lot_spirit: '❖', lot_eros: '❦', lot_necessity: '⚚' };
 const SUB = { lilith_interp: 'i', lilith_true: 't', lilith_ast: 'a', node_mean: 'm', snode_mean: 'm', apo_sun: 'apo', apo_mercury: 'apo', apo_venus: 'apo', apo_mars: 'apo', apo_jupiter: 'apo', apo_saturn: 'apo', apo_uranus: 'apo', apo_neptune: 'apo', apo_pluto: 'apo' };
 const ENGINE_ID = { Sun: 'sun', Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune', Pluto: 'pluto', 'North Node': 'node_true', 'Other Node': 'node_mean', 'South Node': 'snode_true', Lilith: 'lilith_mean', 'Interp Lilith': 'lilith_interp', 'True Lilith': 'lilith_true', Ascendant: 'asc', Midheaven: 'mc', 'Lot of Fortune': 'lot_fortune', 'Lot of Spirit': 'lot_spirit', 'Lot of Eros': 'lot_eros', 'Lot of Necessity': 'lot_necessity', apo_sun: 'apo_sun', apo_mercury: 'apo_mercury', apo_venus: 'apo_venus', apo_mars: 'apo_mars', apo_jupiter: 'apo_jupiter', apo_saturn: 'apo_saturn', apo_uranus: 'apo_uranus', apo_neptune: 'apo_neptune', apo_pluto: 'apo_pluto' };
@@ -223,7 +250,7 @@ function commitRectSec() {
   savedMsg(ok, `Committed rectified birth time: ${CUR.date} ${CUR.time}.`, CUR.id);
 }
 function loadChart(rec) {
-  CUR = rec; S.rectSec = 0; S.paranMin = 0; S.whatsNew = false; store.set('last', rec.id);
+  CUR = rec; S.rectSec = 0; S.paranMin = 0; S.whatsNew = false; D32_CUSTOM = false; E.setD32Dir(d32DirOf(rec)); store.set('last', rec.id);
   RAW_BIRTH_UTC = utcOf(rec);
   buildChartStateFromDate(rec, RAW_BIRTH_UTC, true);
   S.date = new Date(); S.sel = null; S.station = null;
@@ -312,7 +339,11 @@ function chartsTake(list) {
   const was = CUR, mine = was && list.find(c => c.id === was.id);
   if (!was || mine === was) return;
   CUR = mine || null; CACHE = {};
-  if (mine) { if (['date', 'time', 'tz', 'lat', 'lng'].some(k => mine[k] !== was[k])) loadChart(mine); return; }
+  if (mine) {
+    if (d32DirOf(mine) !== E.getD32Dir()) { E.setD32Dir(d32DirOf(mine)); if (typeof jyForget === 'function') jyForget(); }
+    if (['date', 'time', 'tz', 'lat', 'lng'].some(k => mine[k] !== was[k])) loadChart(mine);
+    return;
+  }
   S.notesOpen = S.delAsk = false; if (list[0]) loadChart(list[0]); else natalChart = null;
   S.msg = 'The chart that was open here was removed in another tab.';
 }
@@ -359,6 +390,10 @@ function parseChartFile(text) {
   }
   const rec = { id: '', name: o.name || '', date: b.date, time: b.time, tz: b.tz, lat: b.lat, lng: b.lng };
   if (b.place) rec.place = b.place; if (o.redact === true) rec.redact = true; if (notes && Object.keys(notes).length) rec.notes = notes;
+  if (o.d32dir != null) {
+    if (typeof o.d32dir !== 'string' || !/^[fb]{4}$/.test(o.d32dir)) return { error: '"d32dir" must be four letters of f or b (fire, earth, air, water).' };
+    if (o.d32dir !== D32_STD) rec.d32dir = o.d32dir;
+  }
   let devmap = null;
   if (o.devmap != null) {
     if (typeof o.devmap !== 'object' || Array.isArray(o.devmap)) return { error: '"devmap" must be an object of text values.' };
@@ -396,6 +431,7 @@ function chartToFile(rec, forcePublic) {
   // name would identify the person. The full export keeps both.
   const o = { format: 'orrery-chart', version: 2, name: pub ? '' : rec.name || '', birth };
   if (pub || rec.redact) o.redact = true;
+  const d32 = d32DirOf(rec); if (d32 !== D32_STD) o.d32dir = d32;
   if (!pub && rec.notes && Object.keys(rec.notes).length) o.notes = { ...rec.notes };
   if (!pub) { const dm = (store.get('devmap', {}) || {})[rec.id]; if (dm && typeof dm === 'object' && Object.keys(dm).length) o.devmap = dm; }
   if (!pub) { const cm = (store.get('chakramap', {}) || {})[rec.id] || {}, known = CHAKRA_PTS.filter(k => cm[k] !== undefined); if (known.length) o.chakramap = Object.fromEntries(known.map(k => [k, cm[k]])); }

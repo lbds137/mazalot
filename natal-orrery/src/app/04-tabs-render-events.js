@@ -30,6 +30,25 @@ const groupSel = others => {
   const label = pickLabel();
   return `<span class="lg groupsel" role="group" aria-label="More people in this chart">${left.length && inn.length < GROUP_MAX - 2 ? `<label>Add a person <select id="groupadd"><option value="">Pick a chart…</option>${left.map(c => `<option value="${esc(c.id)}">${esc(label(c))}</option>`).join('')}</select></label>` : ''}${inn.map(c => `<button type="button" class="chip on" data-groupdel="${esc(c.id)}" aria-label="Take ${esc(label(c))} out of this chart">${esc(label(c))} ×</button>`).join('')}</span>`;
 };
+function d32BarHTML() {
+  if (S.layer !== 'D32') return '';
+  const dir = d32Dir(), exp = d32IsExp(dir), customOn = !d32Preset(dir), showCustom = customOn || D32_CUSTOM;
+  const presets = D32_PRESETS.map(([, label, code]) => {
+    const on = dir === code;
+    const isExp = code !== D32_STD;
+    return `<button type="button" class="chip ${on ? 'on' : ''}" data-d32="${code}" aria-pressed="${on}">${esc(label)}${isExp ? ' <span class="d32mini">exp.</span>' : ''}</button>`;
+  }).join('');
+  const switches = showCustom ? `<div class="d32grid" role="group" aria-label="D32 direction by element">${D32_ELEMS.map(([lab, i]) => {
+    const cur = dir[i];
+    return `<div class="d32el"><span class="d32elab">${lab}</span><div class="seg sm" role="group" aria-label="${lab} signs counting direction"><button type="button" class="${cur === 'f' ? 'on' : ''}" data-d32el="${i}:f" aria-pressed="${cur === 'f'}">Forward</button><button type="button" class="${cur === 'b' ? 'on' : ''}" data-d32el="${i}:b" aria-pressed="${cur === 'b'}">Backward</button></div></div>`;
+  }).join('')}</div>` : '';
+  return `<section class="d32bar${exp ? ' is-exp' : ''}" aria-label="D32 counting direction">
+    <div class="d32head"><span><b>D32 version:</b> ${esc(d32Full(dir))}</span><span class="pill ${exp ? 'm d32exppill' : 's d32stdpill'}">${exp ? 'Experimental' : 'Default'}</span></div>
+    <div class="d32row" role="group" aria-label="D32 counting presets">${presets}<button type="button" class="chip ${customOn ? 'on' : ''}" data-d32custom aria-pressed="${customOn}" aria-expanded="${showCustom}">Custom <span class="d32mini">exp.</span></button></div>
+    ${switches}
+    <p class="d32note">The eight Matrikas follow the counting direction. Saved with this chart; every setting except Standard is experimental.</p>
+  </section>`;
+}
 function chartRender(app) {
   if (!Object.prototype.hasOwnProperty.call(LAYERS, S.layer)) S.layer = 'tropical'; // a saved name this version does not have
   if (!sysOn('vedic', 'adv') && LAYERS[S.layer].group === 'Divisional') S.layer = 'tropical';
@@ -70,7 +89,7 @@ function chartRender(app) {
   app.classList.toggle('places', places);
   app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.whatsNew ? whatsNewHTML() : ''}${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
   ${tu() ? `<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon's exact degree and nakshatra pada, the dasha periods and the fast divisional charts are unreliable without it, so the angles, houses and dasha dates are hidden and those charts are switched off. ${places || MOB() ? 'Open the ⋯ menu and choose Edit birth data to add the time.' : 'Press Edit to add the time.'}${S.tab === 'notime' ? '' : ' <button type="button" class="chip" data-notimeopen>What holds without a birth time</button>'}</div>` : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
-  <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}${vargaCaution(S.layer) ? ' ' + vargaCaution(S.layer) : ''}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(chartName(L.partner.rec, 'partner')) : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
+  <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${d32BarHTML()}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}${vargaCaution(S.layer) ? ' ' + vargaCaution(S.layer) : ''}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(chartName(L.partner.rec, 'partner')) : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;
 }
@@ -229,4 +248,25 @@ document.addEventListener('change', ev => {
   else if (t.id === 'partsel') { S.partnerId = t.value; CACHE = {}; persist(); REFOCUS = KEEP = '#partsel'; render(); }
   else if (t.id === 'groupadd') { if (t.value) { S.group = groupRecs().map(c => c.id).concat(t.value); CACHE = {}; persist(); REFOCUS = KEEP = document.querySelector('#groupadd option:nth-child(3)') && S.group.length < GROUP_MAX - 2 ? '#groupadd' : '[data-groupdel]'; render(); } }
   else if (t.id === 'tscrub' || t.id === 'rectrng' || t.id === 'paranrng') { render(); }
+});
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-d32],[data-d32custom],[data-d32el]');
+  if (!t) return;
+  if (t.dataset.d32) {
+    D32_CUSTOM = false;
+    setChartD32Dir(t.dataset.d32);
+    REFOCUS = KEEP = '[data-d32="' + t.dataset.d32 + '"]';
+  } else if ('d32custom' in t.dataset) {
+    D32_CUSTOM = d32Preset() ? !D32_CUSTOM : true;
+    REFOCUS = KEEP = '[data-d32custom]';
+  } else if (t.dataset.d32el) {
+    const [idx, ch] = t.dataset.d32el.split(':'), i = +idx;
+    if (!Number.isInteger(i) || i < 0 || i > 3 || (ch !== 'f' && ch !== 'b')) return;
+    const arr = d32Dir().split('');
+    arr[i] = ch;
+    D32_CUSTOM = true;
+    setChartD32Dir(arr.join(''));
+    REFOCUS = KEEP = '[data-d32el="' + t.dataset.d32el + '"]';
+  }
+  render();
 });

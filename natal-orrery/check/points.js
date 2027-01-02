@@ -68,5 +68,30 @@ if (yoniSrc) {
   check('Ashvini and Hasta: horse and buffalo, 0 points', k.a.animal === 'horse' && k.b.animal === 'buffalo' && k.pts === 0 && k.word === 'sworn enemies', `${k.a.animal}, ${k.b.animal}, ${k.pts}`);
 }
 
+// D32 counting direction: Standard (fbfb), Inverted (bfbf), Full Widdershins (bbbb), and all 16 element combinations
+{
+  const MATRIKAS = ['Brahmi', 'Maheshvari', 'Kaumari', 'Vaishnavi', 'Varahi', 'Indrani', 'Chamunda', 'Mahalakshmi'];
+  const stdWant = [[0.1, 3, 'Brahmi', false], [29.9, 10, 'Mahalakshmi', false], [30.1, 11, 'Mahalakshmi', true], [59.9, 4, 'Brahmi', true], [60.1, 7, 'Brahmi', false], [90.1, 3, 'Mahalakshmi', true], [92, 1, 'Indrani', true]];
+  check('D32 Standard (fbfb) matches original rule and back flags', stdWant.every(([x, sg, d, bk]) => { const v = E.varga(x, 32, 'fbfb'); return v.sign === sg && v.deity === d && v.back === bk; }));
+  const invWant = [[0.1, 3, 'Mahalakshmi', true], [29.9, 8, 'Brahmi', true], [30.1, 11, 'Brahmi', false], [59.9, 6, 'Mahalakshmi', false], [60.1, 7, 'Mahalakshmi', true], [90.1, 3, 'Brahmi', false]];
+  check('D32 Inverted (bfbf) reverses every element and Matrika order', invWant.every(([x, sg, d, bk]) => { const v = E.varga(x, 32, 'bfbf'); return v.sign === sg && v.deity === d && v.back === bk; }));
+  const widWant = [[0.1, 3, 'Mahalakshmi', true], [30.1, 11, 'Mahalakshmi', true], [60.1, 7, 'Mahalakshmi', true], [90.1, 3, 'Mahalakshmi', true]];
+  check('D32 Full Widdershins (bbbb) counts every sign and Matrika backward', widWant.every(([x, sg, d, bk]) => { const v = E.varga(x, 32, 'bbbb'); return v.sign === sg && v.deity === d && v.back === bk; }));
+  // All 16 combinations: each element's first 8 parts walk Matrikas forward or backward matching the sign direction
+  const all16 = [];
+  for (let mask = 0; mask < 16; mask++) {
+    const dir = [0, 1, 2, 3].map(i => (mask >> i) & 1 ? 'b' : 'f').join('');
+    for (let el = 0; el < 4; el++) {
+      const fwd = dir[el] === 'f', seq = Array.from({ length: 8 }, (_, p) => E.varga(el * 30 + (p + 0.5) * (30 / 32), 32, dir));
+      const wantDei = fwd ? MATRIKAS : [...MATRIKAS].reverse();
+      const s0 = seq[0].sign;
+      const signsOk = seq.every((v, p) => v.sign === (s0 + (fwd ? p : 12 - p)) % 12 && v.back === !fwd);
+      if (!signsOk || seq.map(v => v.deity).join() !== wantDei.join()) all16.push(`${dir}:${el}`);
+    }
+  }
+  check('D32 all 16 element-direction combinations align signs and Matrikas', all16.length === 0, all16.join(', '));
+  check('setD32Dir validates and falls back to Standard', E.setD32Dir('bad') === 'fbfb' && E.setD32Dir('ffbb') === 'ffbb' && E.getD32Dir() === 'ffbb' && E.varga(0.1, 32).deity === 'Brahmi' && E.varga(60.1, 32).deity === 'Mahalakshmi' && E.setD32Dir('fbfb') === 'fbfb');
+}
+
 if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
 console.log('all point, figure and yoni checks passed');

@@ -6,6 +6,11 @@
   const NAK_LORD = ['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
   const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
   const D32_DEI = ['Brahmi', 'Maheshvari', 'Kaumari', 'Vaishnavi', 'Varahi', 'Indrani', 'Chamunda', 'Mahalakshmi'];
+  const D32_STD = 'fbfb'; // [fire, earth, air, water]: 'f' forward, 'b' backward
+  let D32_DIR = D32_STD;
+  function setD32Dir(dir) { D32_DIR = typeof dir === 'string' && /^[fb]{4}$/.test(dir) ? dir : D32_STD; return D32_DIR; }
+  function getD32Dir() { return D32_DIR; }
+  const d32Fwd = (s, dir = D32_DIR) => (typeof dir === 'string' && /^[fb]{4}$/.test(dir) ? dir : D32_STD)[((s % 4) + 4) % 4] !== 'b';
   const D20_ODD = ['Kali','Gauri','Jaya','Lakshmi','Vijaya','Vimala','Sati','Tara','Jvalamukhi','Shveta','Lalita','Bagalamukhi','Pratyangira','Shachi','Raudri','Bhavani','Varada','Jaya','Tripura','Sumukhi'];
   const D20_EVEN = ['Daya','Medha','Chinnamasta','Pishachini','Dhumavati','Matangi','Bala','Bhadra','Aruna','Anala','Pingala','Chuchuka','Ghora','Varahi','Vaishnavi','Sita','Bhuvaneshvari','Bhairavi','Mangala','Aparajita'];
   const D12_DEI = ['Ganesha','Ashvini Kumaras','Yama','Ahi (the Serpent)'];
@@ -276,7 +281,7 @@
   const sign = l => SIGNS[Math.floor(norm(l) / 30)];
   const degIn = l => norm(l) % 30;
   function nak(sid) { const i = Math.floor(norm(sid) / (40 / 3)); return { i, name: NAK[i], pada: Math.floor((norm(sid) % (40 / 3)) / (10 / 3)) + 1, lord: NAK_LORD[i % 9] }; }
-  function varga(sid, n) {
+  function varga(sid, n, dir) {
     sid = norm(sid); const s = Math.floor(sid / 30), d = sid % 30;
     if (n === 1) return { sign: s, part: 0 };
     if (n === 9) { const w = 10 / 3, p = Math.floor(d / w); return { sign: Math.floor(sid * 9 / 30) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
@@ -297,8 +302,9 @@
     if (n === 8) { const p = Math.floor(d / 3.75); return { sign: ([0, 8, 4][s % 3] + p) % 12, part: p, edge: Math.min(d - p * 3.75, (p + 1) * 3.75 - d) }; }
     if (n === 11 || n === 81 || n === 108 || n === 150) { const w = 30 / n, p = Math.floor(d / w); return { sign: Math.floor(sid / w) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
     if (n === 27) { const w = 30 / 27, p = Math.floor(d / w); return { sign: ([0, 3, 6, 9][s % 4] + p) % 12, part: p, edge: Math.min(d - p * w, (p + 1) * w - d) }; }
-    // D32 is this page's own: the 8th house again, two rounds on (32 = 24 + 8, as 20 = 12 + 8); it starts in the water signs in the order D20 uses for the fire signs, and even signs are counted backwards
-    if (n === 32) { const w = 30 / 32, p = Math.floor(d / w), odd = s % 2 === 0; return { sign: ([3, 11, 7][s % 3] + (odd ? p : 36 - p)) % 12, part: p, deity: D32_DEI[odd ? p % 8 : 7 - (p % 8)], edge: Math.min(d - p * w, (p + 1) * w - d) }; }
+    // D32 is this page's own: the 8th house again, two rounds on (32 = 24 + 8, as 20 = 12 + 8); it starts in the water signs in the order D20 uses for the fire signs.
+    // By default (Standard, 'fbfb') fire and air count forward and earth and water backward; experimental presets or custom per-element directions override this, and the eight Matrikas follow the same direction.
+    if (n === 32) { const w = 30 / 32, p = Math.floor(d / w), fwd = d32Fwd(s, dir); return { sign: ([3, 11, 7][s % 3] + (fwd ? p : 36 - p)) % 12, part: p, deity: D32_DEI[fwd ? p % 8 : 7 - (p % 8)], edge: Math.min(d - p * w, (p + 1) * w - d), back: !fwd }; }
     if (n === 45) { const w = 30 / 45, p = Math.floor(d / w); return { sign: ([0, 4, 8][s % 3] + p) % 12, part: p, deity: D45_DEI[([0, 1, 2][s % 3] + p) % 3], edge: Math.min(d - p * w, (p + 1) * w - d) }; }
     if (n === 144) { const p1 = Math.floor(d / 2.5), l12 = ((s + p1) % 12) * 30 + (d - p1 * 2.5) * 12, s2 = Math.floor(l12 / 30), d2 = l12 % 30, p2 = Math.floor(d2 / 2.5); return { sign: (s2 + p2) % 12, part: p1 * 12 + p2, edge: Math.min(d2 - p2 * 2.5, (p2 + 1) * 2.5 - d2) / 12 }; }
     throw new Error('varga ' + n);
@@ -649,6 +655,6 @@
     }
     return { date, days: (birth - t) / DAY, waxing, above, moonOff: sep(moon(date), target), degOff: sep(ang(date), m0), rise };
   }
-  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
+  const API = { zoneFits, A, nutLon, vertexEast, conception, SIGNS, NAK, NAK_LORD, PLANETS, YOGINIS, chart, vimshottari, yoginiDasha, firdaria, profection, midpoint, compositePlacidus, eclToHor, bodyEcl, helioEcl, orbitRingHelio, solveParans, vargaLagnaWindow, progElong, progressed, solarArc, solarReturn, moonPhase, planetaryHours, lilithCrossings, varga, setD32Dir, getD32Dir, d32Fwd, gandanta, aspect, sep, nak, sign, degIn, norm, fmt, lahiri, lahiri0, setAyanamsa, setHouses, houseCusps, meanLilith, interpLilith, trueLilith, mandoccas, lots, meanNode, galactic, ascendant, mcBelow, risen, housesHold, planetNodes, meanPerigee, interpPerigee, prenatalSyzygy, prenatalEclipses, eclipses, raDecToEcl, trueNode, nodeLon, setNode, houseOf, time, YEAR, ASPECTS, risingPoint, obliq: d => obliq(time(d)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Chart = API;
 })(typeof window !== 'undefined' ? window : globalThis);
