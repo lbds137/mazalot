@@ -194,8 +194,12 @@ jobs:
   # and walks every tab (natal-orrery/browser/). The source checks above never open one.
   natal-orrery-browser:
     runs-on: ubuntu-latest
-    # runs took 11-14 minutes, too close to a limit of 15
+    # 3-way sharded to stay well under the 25-minute limit without raising it
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/3', '2/3', '3/3']
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -204,11 +208,18 @@ jobs:
       with:
         node-version: "24"
 
+    - name: Cache Playwright Chromium
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-v1-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: ${{ runner.os }}-playwright-v1-
+
     - name: Install the pinned test runner
       run: npx --yes pnpm@10.30.3 install --frozen-lockfile
 
     - name: Install Chromium
       run: npx playwright install --with-deps --only-shell chromium
 
-    - name: Browser tests at four screen sizes, and once without Devanagari and Arabic fonts
-      run: npx playwright test -c natal-orrery/browser
+    - name: Browser tests at four screen sizes, and once without Devanagari and Arabic fonts (shard ${{ matrix.shard }})
+      run: npx playwright test -c natal-orrery/browser --shard=${{ matrix.shard }}
