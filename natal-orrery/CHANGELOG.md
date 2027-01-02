@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Added **The year and your pillars** (`world:baziyear`, World · Advanced, under Timing → Years and returns): compares the natal four pillars with the running BaZi solar year and solar month — showing Ten Gods, hidden stems, empty branches (Kong Wang / Xun Kong), Tai Sui warnings (Zhi, Chong, Xing, Hai, Po), stem combinations/clashes, branch harmonies/alliances/clashes/harms/punishments/destructions, and completion dates for three-branch alliances and three-branch punishments with `Show on wheel` buttons — plus a live note comparing Lichun (the BaZi year turn, e.g. 4 Feb 2027 Beijing time) with the lunar New Year festival (e.g. 6 Feb 2027).
+
 ## 1.31.0
 
 - Added **Star stories**, a new Vedic panel (and closed disclosure inside each nakshatra card on the wheel) with one short story for each of the 27 stars (nakshatras) told through the Devi in our own words. Each card labels its provenance clearly with text and border style: **Traditional story** (11 stars, retelling a classical source cited on the card) or **Our own telling** (16 stars, original tellings grounded in the star's Vedic deity, symbol, and Devi name). Supports filtering (`In this chart`, `All 27 stars`, `Traditional`, `Our own telling`), works in both dark and light themes at phone and desktop widths, renders cleanly in Public mode and under the Classical Vedic lens, and samples the Moon across the birth day when the birth time is unknown.
