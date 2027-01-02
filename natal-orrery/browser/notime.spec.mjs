@@ -51,9 +51,12 @@ test('Simple at 360px on a moving-Moon untimed day: short three-box answer first
   await expect(hour).toContainText(/from Bharani to Krittika/);
   await expect(hour).toContainText('Read both and see which fits');
 
+  await expect(page.locator('.tunote')).toContainText('Edit birth data');
   await expect(need).toContainText('Rising sign, Midheaven and houses');
   await expect(need).toContainText('Written readings');
-  await expect(need).toContainText('Edit');
+  await expect(need).toContainText('⋯');
+  await expect(need).toContainText('Edit birth data');
+  await expect(need).not.toContainText('press Edit at the top of the page');
 
   // Full list is closed by default in Simple; open part names no specialist/off-system tools or jargon.
   const full = page.locator('.pane details.ntfull');
@@ -104,15 +107,14 @@ test('Simple steady-Moon day: Moon sign, birth star and lunar day hold all day w
   const hour = boxOf(page, 'These depend on the hour');
   await expect(hour).not.toContainText('Your Moon moved');
   await expect(hour).not.toContainText('Your Mercury changed');
-  const dashaShift = await hour.innerText();
-  if (!/Vimshottari main period/.test(dashaShift) && !/non-Moon aspect/i.test(dashaShift)) {
-    await expect(hour).toContainText('Every planet’s sign stayed the same all day');
-    await expect(hour).toContainText(/Moon moved about \d+° across this day/);
-  }
+  // Turn Vedic off via the sidebar system switch (so no Vimshottari period shift applies) and assert the steady-day message unconditionally.
+  await page.locator('[data-sysopen]').click();
+  await page.locator('.sysbar [data-sys="vedic:off"]').click();
+  await expect(hour).toContainText('Every planet’s sign stayed the same all day');
+  await expect(hour).toContainText(/Moon moved about \d+° across this day/);
 
   const need = boxOf(page, 'These need a birth time');
   await expect(need).toContainText('Rising sign');
-  await expect(need).toContainText('pada');
   await expect(need).toContainText('Timing periods');
   await expect(need).toContainText('Written readings');
   await expect(need).toContainText('Edit');
@@ -200,23 +202,7 @@ test('system switches, Advanced mode, mean node, dasha hold/shift, and shifting 
   expect(dashaRes.shift.txt).toContain('changed from');
 
   // Non-Moon aspect shifting into/out of orb renders in "These depend on the hour".
-  const aspDate = await page.evaluate(() => {
-    const cur = window.T.notimeData();
-    if (cur.aspShift.length > 0) return { found: window.T.CUR.date, count: cur.aspShift.length };
-    return null;
-  });
-  if (!aspDate) {
-    // Search a few made-up dates in 2003 until a fast inner planet enters/leaves an aspect orb.
-    let found = null;
-    for (let day = 1; day <= 28; day++) {
-      const dt = `2003-04-${String(day).padStart(2, '0')}`;
-      await importJson(page, { format: 'orrery-chart', version: 2, name: `Made-up asp ${dt}`, birth: { date: dt, time: null, tz: 'UTC', lat: 40, lng: 0, place: 'Example town' } }, `asp-${dt}.orrery.json`);
-      const n = await page.evaluate(() => window.T.notimeData().aspShift.length);
-      if (n > 0) { found = { dt, n }; break; }
-    }
-    expect(found, 'found a made-up date with a shifting non-Moon aspect').not.toBeNull();
-    await page.locator('.tunote [data-notimeopen]').click();
-  }
+  expect(await page.evaluate(() => window.T.notimeData().aspShift.length)).toBeGreaterThan(0);
   await expect(boxOf(page, 'These depend on the hour')).toContainText(/non-Moon aspects? moved into or out of range/i);
 });
 
@@ -227,6 +213,8 @@ test('timed example chart renders with timed-chart lead copy and notimeData retu
   await expect(page.locator('.msgbar')).toContainText('Imported');
   await page.locator('.tabs [data-tab=notime]').click();
   await expect(boxOf(page, 'You can trust these')).toContainText('has a birth time entered');
+  await expect(boxOf(page, 'These need a birth time')).toContainText('already has a birth time entered');
+  await expect(boxOf(page, 'These need a birth time')).toContainText('would stay closed');
   await expect(page.locator('.pane tr[data-family]')).toHaveCount(10);
   await expect(page.locator('.pane details.ntfull th', { hasText: 'Without a time' })).toHaveCount(1);
   const d = await page.evaluate(() => T.notimeData());
@@ -249,6 +237,10 @@ test('Four places (Simple): row sits under Chart -> Basics, opens cleanly, no "t
   await page.locator('[data-row="notime"]').click();
   await expect(page.locator('.panelhead h2')).toHaveText('What holds without a birth time');
   await expect(page.locator('.pane .noonnote')).toHaveCount(0);
+  await expect(page.locator('.tunote')).toContainText('Edit birth data');
+  await expect(boxOf(page, 'These need a birth time')).toContainText('⋯');
+  await expect(boxOf(page, 'These need a birth time')).toContainText('Edit birth data');
+  await expect(boxOf(page, 'These need a birth time')).not.toContainText('press Edit at the top of the page');
   const txt = await page.locator('.pane').innerText();
   expect(txt.match(/.{0,25}(?<![.\w])tabs?\b.{0,25}/i), 'no "tab" wording in pane').toBeNull();
   expect(await faults(page), 'layout faults in Four places').toEqual([]);
