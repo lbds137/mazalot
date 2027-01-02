@@ -36,12 +36,16 @@ mjSet('junction', 'Born on a junction', () => {
 });
 mjSet('karma', 'Past-life chapter', () => {
   const name = 'Past-life chapter (Karma Vipaka)', moved = tu() && mjMoves('moon', l => Math.floor(l * 0.3)); if (moved) return needTimeBox(name, 'the Moon moves through several quarters of her stars in a day');
-  const k = E.nak(NAT.moon.sid), n = SX.karmaChapter(k.i, k.pada);
+  const k = E.nak(NAT.moon.sid), n = SX.karmaChapter(k.i, k.pada), story = KARMA_VIPAKA[n];
   let h = `<p class="lead">The Karma Vipaka Samhita, the book on the ripening of deeds, tells a story for each quarter of each of the 27 stars: who someone was in an earlier birth, what they did, where they went after it, and what follows them into this one.</p>`;
   h += `<div class="kv"><div><b>The Moon at birth</b><span>${esc(k.name)}, ${ord(k.pada)} quarter</span></div><div><b>Its story</b><span><strong>chapter ${n}</strong></span></div></div>`;
-  h += '<p>Everyone born with the Moon in this quarter shares the chapter, about one person in 108. The page does not retell it. The book is harsh: it blames illness, miscarriage and the death of children on past deeds, it speaks of caste, and it names a price for each deed, such as wells dug, mantras said and cattle given away.</p>';
-  h += v5Need('<b>A belief about past lives, not a finding.</b> No illness and no loss is anyone’s doing because this book says so.');
-  h += GUESS_S('karma', 'The stories run in the order of the stars, four to a star. Ashwini has chapters 3 to 6, chapter 7 is about women and goes by deed, and Bharani to Revati have 8 to 111. Chapter 30 calls itself the third quarter of Punarvasu, which fixes the count. ¶The reader¶The book takes its reader to be a man, and tells of his wife beside him.');
+  h += '<p>Everyone born with the Moon in this quarter shares this chapter — about one person in 108.</p>';
+  h += v5Need('<b>Warning — an old belief, not a finding.</b> The book is harsh: it blames illness, miscarriage, childlessness and the death of children on past deeds, speaks of caste, and names rituals as a price. No illness and no loss is anyone’s doing because this book says so. The story below stays closed until you open it.');
+  if (story) {
+    const labels = ['Who the book says they were', 'What the book says they did', 'Where the book says they went', 'What the book says follows here', 'The price the book says it takes'];
+    h += `<details class="kvstory"><summary><b>Read what the book says</b> <span class="small muted">(chapter ${n}, ${esc(k.name)} ${ord(k.pada)} quarter)</span></summary><div class="kvbody"><p class="small muted">Retold in plain English from chapter ${n} of the Karma Vipaka Samhita, with nothing cut. Everything below is what the book says.</p><dl class="kvparts">${labels.map((lab, idx) => `<dt>${lab}</dt><dd>${esc(story[idx])}</dd>`).join('')}</dl></div></details>`;
+  }
+  h += GUESS_S('karma', 'The stories run in the order of the stars, four to a star. Ashwini’s first quarter has its story in chapter 2 and its atonement in chapter 3, Ashwini’s other three quarters are chapters 4 to 6, chapter 7 is about women and goes by deed, and Bharani to Revati run 8 to 111. Chapter 30 calls itself the third quarter of Punarvasu, which fixes the count. ¶Retellings¶All 108 chapters are retold here in plain English directly from the Sanskrit text, with nothing harsh cut, and always framed as what the book says. ¶The reader¶The book takes its reader to be a man, and tells of his wife beside him.');
   return box(name, h);
 });
 mjSet('pakshi', 'The five birds', () => {
