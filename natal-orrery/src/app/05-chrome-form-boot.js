@@ -36,7 +36,7 @@ function sameAgain(e) {
   const d = [...e.attributes].find(x => x.name.startsWith('data-')); return d ? `[${d.name}="${CSS.escape(d.value)}"]` : null;
 }
 // A window that crosses a width is drawn again. What is typed but not saved yet goes along (pasted text, notes, the birth form, Find, a key, a number, a name),
-// and so does the focus, with the cursor.
+// and so does the focus, with the cursor, unless focusSel names where focus goes next.
 function renderTyped(focusSel) {
   const form = document.getElementById('chartform'), a = document.activeElement, sel = a && a !== document.body && sameAgain(a), tz = form && !document.getElementById('tzedit').hidden;
   if (form && (S.form || typing())) S.form = Object.assign(S.form || {}, formValues(form)); // an untouched first form stays open to a chart from another tab
