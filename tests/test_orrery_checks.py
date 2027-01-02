@@ -2,6 +2,7 @@
 A check added to one and not the other is a green pre-push stamp on a tree CI then fails."""
 
 import base64
+import datetime
 import json
 import re
 import subprocess
@@ -95,7 +96,7 @@ def test_static_check_whats_new_rules(tmp_path):
     assert r.returncode != 0 and "order:" in r.stdout
 
     def out_of_order_date(wn, ver):
-        wn["entries"][1]["date"] = "2027-01-02"
+        wn["entries"][1]["date"] = (datetime.date.fromisoformat(wn["entries"][0]["date"]) + datetime.timedelta(days=1)).isoformat()
 
     r = _run_static_with_whats_new(tmp_path, out_of_order_date)
     assert r.returncode != 0 and "order:" in r.stdout

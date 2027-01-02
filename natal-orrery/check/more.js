@@ -74,10 +74,13 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   const want = []; for (let s = 0; s < 27; s++) for (let p = 1; p <= 4; p++) want.push(SX.karmaChapter(s, p));
   const got = Object.keys(KV).map(Number).sort((a, b) => a - b);
   check('Karma Vipaka data covers all 108 star-quarter chapters (3..6, 8..111, no 7)', eq(got, [...want].sort((a, b) => a - b)) && got.length === 108 && !KV[7]);
-  const bad = got.filter(n => !Array.isArray(KV[n]) || KV[n].length !== 5 || KV[n].some(x => typeof x !== 'string' || x.trim().length < 20 || /\b(TODO|TBD|FIXME|placeholder|lorem)\b/i.test(x)));
-  check('every Karma Vipaka chapter has 5 non-empty plain-English parts', !bad.length, bad.slice(0, 5).join(', ') || undefined);
-  const second = got.filter(n => KV[n].some(x => /\b(you were|you will|your past|your child|your wife|your sins)\b/i.test(x)));
-  check('Karma Vipaka retellings avoid second-person accusation phrasing', !second.length, second.slice(0, 5).join(', ') || undefined);
+  const asideCh = new Set([3, 6, 13, 28]);
+  const bad = got.filter(n => !Array.isArray(KV[n]) || KV[n].length !== (asideCh.has(n) ? 6 : 5) || KV[n].some(x => typeof x !== 'string' || x.trim().length < 20 || /\b(TODO|TBD|FIXME|placeholder|lorem)\b/i.test(x)));
+  check('every Karma Vipaka chapter has 5 non-empty plain-English parts (plus a 6th general-chapter aside on ch 3, 6, 13, 28)', !bad.length, bad.slice(0, 5).join(', ') || undefined);
+  const second = got.filter(n => KV[n].some(x => /\byou(r|s|rs|rself|rselves)?\b/i.test(x)));
+  check('Karma Vipaka retellings avoid second-person phrasing', !second.length, second.slice(0, 5).join(', ') || undefined);
+  const slashed = got.filter(n => KV[n].some(x => /\//.test(x)));
+  check('Karma Vipaka retellings contain no slash alternatives', !slashed.length, slashed.slice(0, 5).join(', ') || undefined);
   check('all 108 Karma Vipaka chapters are distinct', new Set(got.map(n => JSON.stringify(KV[n]))).size === 108);
   check('Karma Vipaka spot-checks match chapters 3, 6, 52 and 111',
     /Narahari/.test(KV[3][0]) && /Lagnasharma/.test(KV[3][0]) &&
