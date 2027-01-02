@@ -28,45 +28,21 @@ const bzyTable = (heads, rows) => `<div class="bzy-stack"><div class="tw"><table
   return `<tr${attrs ? ' ' + attrs : ''}>${cells.map((c, i) => `<td${i ? ` data-lab="${esc(heads[i])}"` : ''}>${c}</td>`).join('')}</tr>`;
 }).join('')}</tbody></table></div></div>`;
 
-function bzyRelTable(pairs, targetTitle) {
-  if (!pairs.length) return `<p class="small muted">No direct stem or branch interactions with ${esc(targetTitle)}.</p>`;
-  const rows = [];
-  for (const x of pairs) {
-    const nCol = `<strong>${esc(x.natalLabel)}</strong><br><span class="tiny">${BZ.STEMS[x.natal.s][0]}${BZ.BRANCHES[x.natal.b][0]} ${BZ.STEMS[x.natal.s][1]} ${BZ.BRANCHES[x.natal.b][1]}</span>`;
-    const tCol = `${BZ.STEMS[x.target.s][0]}${BZ.BRANCHES[x.target.b][0]} ${BZ.STEMS[x.target.s][1]} ${BZ.BRANCHES[x.target.b][1]}`;
-    if (x.stemRel) {
-      const note = x.stemRel.element ? `Combines toward ${x.stemRel.element}.` : 'Direct opposition between heavenly stems.';
-      rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span>`, esc(note)]);
-    }
-    for (const r of x.branchRels) {
-      let note = '';
-      if (r.kind === 'harmony6') note = `Binds toward ${r.element}.`;
-      else if (r.kind === 'half3') note = `Missing ${BZ.BRANCHES[r.missing][0]} ${BZ.BRANCHES[r.missing][1]} (${BZ.BRANCHES[r.missing][2]}) for the full ${r.element} frame.`;
-      else if (r.kind === 'clash') note = 'Opposite branches on the twelve-branch wheel; prompts change or movement.';
-      else if (r.kind === 'harm') note = 'Hidden friction or crossed expectations between branches.';
-      else if (r.kind === 'destruction') note = 'Subtle wear or rework of existing arrangements.';
-      else if (r.kind === 'punishment') note = r.full ? (r.sub === 'self' ? 'Repeated branch turns pressure inward.' : 'Boundary or courtesy friction.') : `Missing ${BZ.BRANCHES[r.missing][0]} ${BZ.BRANCHES[r.missing][1]} (${BZ.BRANCHES[r.missing][2]}) for the full three-branch punishment.`;
-      rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span>`, esc(note)]);
-    }
-  }
-  return bzyTable(['Your pillar', 'Active pillar', 'Relation', 'Notes'], rows);
+const bzyPillarList = B => [['Hour', B.hr], ['Day', B.dy], ['Month', B.mo], ['Year', B.yr]].filter(([, p]) => p).map(([label, p]) => ({ label, p }));
+
+function bzyBranchNote(r) {
+  if (r.kind === 'harmony6') return `Binds toward ${r.element}.`;
+  if (r.kind === 'half3') return `Missing ${BZ.BRANCHES[r.missing][0]} ${BZ.BRANCHES[r.missing][1]} (${BZ.BRANCHES[r.missing][2]}) for the full ${r.element} frame.`;
+  if (r.kind === 'clash') return 'Opposite branches on the twelve-branch wheel; prompts change or movement.';
+  if (r.kind === 'harm') return 'Hidden friction or crossed expectations between branches.';
+  if (r.kind === 'destruction') return 'Subtle wear or rework of existing arrangements.';
+  if (r.kind === 'punishment') return r.full ? (r.sub === 'self' ? 'Repeated branch turns pressure inward.' : 'Boundary or courtesy friction.') : `Missing ${BZ.BRANCHES[r.missing][0]} ${BZ.BRANCHES[r.missing][1]} (${BZ.BRANCHES[r.missing][2]}) for the full three-branch punishment.`;
+  return '';
 }
 
-function baziYearPane() {
-  const B = baziData(), now = S.date || new Date();
-  const Y = BZ.yearInfo(E.A, XC.lunarDate, now);
-  const dm = B.dy.s;
-  const natalList = [['Hour', B.hr], ['Day', B.dy], ['Month', B.mo], ['Year', B.yr]].filter(([, p]) => p).map(([label, p]) => ({ label, p }));
-  const dayEmpty = BZ.emptyBranches(B.dy);
-  const yearEmpty = BZ.emptyBranches(B.yr);
-  const yrStartTxt = fdate(Y.start, 'Asia/Shanghai'), yrEndTxt = fdate(Y.end, 'Asia/Shanghai');
-  const moStartTxt = fdate(Y.curMonth.start, 'Asia/Shanghai'), moEndTxt = fdate(Y.curMonth.end, 'Asia/Shanghai');
+function bzyTurnNote(Y, now) {
   const calLcTxt = fdate(Y.calLichun, 'Asia/Shanghai');
   const calCnyTxt = Y.calCny ? fdate(Y.calCny.date, 'UTC') : '';
-
-  // Box 1: Overview, year-turn note, active Year/Month cards, Tai Sui warning
-  let lead = `<p class="lead">For <strong>${esc(fdate(now, 'Asia/Shanghai'))}</strong> (Beijing time), the running BaZi year is <strong>${Y.Y} ${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} (${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]})</strong> and the solar month is <strong>${Y.curMonth.jie} · ${BZ.STEMS[Y.curMonth.p.s][0]}${BZ.BRANCHES[Y.curMonth.p.b][0]} (${BZ.STEMS[Y.curMonth.p.s][2]} ${BZ.BRANCHES[Y.curMonth.p.b][2]})</strong>.</p>`;
-
   let turnMsg = `<strong>BaZi year turn vs lunar New Year:</strong> the BaZi year turns at <strong>Lichun</strong> (Start of Spring, Sun at 315°, around 4 February), not at the lunar New Year festival.`;
   if (calCnyTxt) {
     turnMsg += ` In ${Y.gy}, Lichun falls on <strong>${esc(calLcTxt)}</strong> (Beijing time), while the lunar New Year festival falls on <strong>${esc(calCnyTxt)}</strong>.`;
@@ -80,7 +56,40 @@ function baziYearPane() {
       turnMsg += ` This date sits between the two: the BaZi year has already turned to ${Y.Y} (${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} ${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]}) even though the lunar festival has not yet arrived.`;
     }
   }
-  const turnNote = `<p class="note" role="note">${turnMsg}</p>`;
+  return `<p class="note" role="note">${turnMsg}</p>`;
+}
+
+function bzyRelTable(pairs, targetTitle) {
+  if (!pairs.length) return `<p class="small muted">No direct stem or branch interactions with ${esc(targetTitle)}.</p>`;
+  const rows = [];
+  for (const x of pairs) {
+    const nCol = `<strong>${esc(x.natalLabel)}</strong><br><span class="tiny">${BZ.STEMS[x.natal.s][0]}${BZ.BRANCHES[x.natal.b][0]} ${BZ.STEMS[x.natal.s][1]} ${BZ.BRANCHES[x.natal.b][1]}</span>`;
+    const tCol = `${BZ.STEMS[x.target.s][0]}${BZ.BRANCHES[x.target.b][0]} ${BZ.STEMS[x.target.s][1]} ${BZ.BRANCHES[x.target.b][1]}`;
+    if (x.stemRel) {
+      const note = x.stemRel.element ? `Combines toward ${x.stemRel.element}.` : 'Direct opposition between heavenly stems.';
+      rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span>`, esc(note)]);
+    }
+    for (const r of x.branchRels) {
+      rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span>`, esc(bzyBranchNote(r))]);
+    }
+  }
+  return bzyTable(['Your pillar', 'Active pillar', 'Relation', 'Notes'], rows);
+}
+
+function baziYearPane() {
+  const B = baziData(), now = S.date || new Date();
+  const Y = BZ.yearInfo(E.A, XC.lunarDate, now);
+  const dm = B.dy.s;
+  const natalList = bzyPillarList(B);
+  const dayEmpty = BZ.emptyBranches(B.dy);
+  const yearEmpty = BZ.emptyBranches(B.yr);
+  const yrStartTxt = fdate(Y.start, 'Asia/Shanghai'), yrEndTxt = fdate(Y.end, 'Asia/Shanghai');
+  const moStartTxt = fdate(Y.curMonth.start, 'Asia/Shanghai'), moEndTxt = fdate(Y.curMonth.end, 'Asia/Shanghai');
+
+  // Box 1: Overview, year-turn note, active Year/Month cards, Tai Sui warning
+  let lead = `<p class="lead">For <strong>${esc(fdate(now, 'Asia/Shanghai'))}</strong> (Beijing time), the running BaZi year is <strong>${Y.Y} ${BZ.STEMS[Y.yr.s][0]}${BZ.BRANCHES[Y.yr.b][0]} (${BZ.STEMS[Y.yr.s][2]} ${BZ.BRANCHES[Y.yr.b][2]})</strong> and the solar month is <strong>${Y.curMonth.jie} · ${BZ.STEMS[Y.curMonth.p.s][0]}${BZ.BRANCHES[Y.curMonth.p.b][0]} (${BZ.STEMS[Y.curMonth.p.s][2]} ${BZ.BRANCHES[Y.curMonth.p.b][2]})</strong>.</p>`;
+
+  const turnNote = bzyTurnNote(Y, now);
 
   const cards = `<div class="bzy-grid">` +
     bzyPillarCard(`Running year · ${Y.Y}`, `${yrStartTxt} to ${yrEndTxt}`, Y.yr, dm, dayEmpty) +

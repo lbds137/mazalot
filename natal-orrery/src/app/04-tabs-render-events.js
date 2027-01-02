@@ -24,7 +24,7 @@ const pickLabel = () => { const all = chartLabels(CHARTS, Infinity); return c =>
 const partnerSel = others => { const p = partnerPick(), label = pickLabel(); return `<label>Partner <select id="partsel">${others.map(c => `<option value="${esc(c.id)}" ${p && c.id === p.id ? 'selected' : ''}>${esc(label(c))}</option>`).join('')}</select></label>`; };
 // a composite or Davison can hold more than two: who else is in it, and a list to add from
 const groupSel = others => {
-  if (!['composite', 'davison'].includes(S.layer)) return '';
+  if (!['composite', 'davison'].includes(S.layer) && pinHere() !== 'world:bazitogether') return '';
   const p = partnerPick(), inn = groupRecs(), left = others.filter(c => c !== p && !inn.includes(c));
   if (!inn.length && !left.length) return '';
   const label = pickLabel();
