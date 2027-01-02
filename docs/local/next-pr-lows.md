@@ -40,6 +40,11 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 - PR #285 (notime): the 1.27.0 CHANGELOG entry did not mention the banner's new "Open the ⋯ menu and choose Edit birth data" wording.
 - PR #285 (notime): GUESS_S('notime', …) and METHOD_SRC.notime say "25 evenly spaced hourly samples" on 23-/25-hour DST days — reword to "25 evenly spaced samples (about an hour apart)".
 - PR #285 (notime): World, Vedic and Together area pills read "Mixed"/"Mixed"/"Partial" regardless of chart or off-system state — consider a neutral pill such as "Depends on tool".
+- PR #287 (horary): `wxHorSw` key `(t, lat, lng, h0)` can persist across leaving Horary or loading another chart with the same moment/place — clear on leaving Horary or include chart id in key.
+- PR #287 (horary): `<p role="status" aria-live="polite">` is inserted fresh on render; some screen readers only announce updates to an already-mounted live-region container.
+- PR #287 (horary): `horary.spec.mjs` does not yet test Saturn `removes a caution` / `changes the Saturn caution`, `both systems fall back`, or `${toLabel} falls back`.
+- PR #287 (horary): fallback nothing-changed text repeats the `v5Need` polar fallback note right below it — optional wording tidy.
+- PR #287 (horary): add a short comment in `horary.spec.mjs` noting that pinned house outcomes come from ephemeris output for the made-up charts.
 
 ## Ruled out / obsolete
 
