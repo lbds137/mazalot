@@ -125,7 +125,7 @@ function quarterList(index) {
     if (head && n === 1) return `<div class="qlone">${body}</div>`; // one tool needs no heading over it
     return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}" open><summary><b>${head}</b> <span class="muted">· ${n}</span>${holds ? '<span class="libtag holdtag">open tool</span>' : ''}${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
   }).join('');
-  const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
+  const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-whatsnew>What's new</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
   const more = hidden ? `<p class="small muted">${hidden} not shown. <button type="button" class="chip" data-showhidden aria-pressed="false">Show them</button></p>` : SHOW_HIDDEN ? '<p class="small muted"><button type="button" class="chip" data-showhidden aria-pressed="true">Hide the ones that are off</button></p>' : '';
   return heads + lib + more;
 }

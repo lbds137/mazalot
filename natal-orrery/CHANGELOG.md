@@ -2,6 +2,11 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## 1.29.0
+
+- Added a curated "What's new" view for visitors: the version number in the header is now a keyboard-accessible button (and reachable on the start screen too), and a "What's new" button sits beside "About and credits" in the Library (and inside the Library under Old tabs). It lists only big visitor-visible additions in plain words, grouped by month newest first, with `Advanced` tags where appropriate, leaving out small fixes and behind-the-scenes work.
+- Curated entries live in `src/data/whats-new.js` (packed into the single offline file), while `CHANGELOG.md` remains the detailed developer record. `check/static.js` now requires every release version to appear either in `WHATS_NEW.months` or in `WHATS_NEW.quiet` (not both).
+
 ## 1.28.0
 
 - In Horary, switching between Regiomontanus, Placidus and Whole sign now shows right beside the buttons what changed for the question — which planets moved house (and whether Saturn enters or leaves the 1st or 7th house cautions) and whether the house of the matter changed sign or ruler — or says plainly that nothing changed for this question. A short list right beneath the buttons explains what each house system does.

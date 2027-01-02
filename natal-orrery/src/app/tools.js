@@ -103,7 +103,7 @@ function libLists() {
 }
 function libraryPane() {
   const by = (k, t) => `<button type="button" class="chip ${LIB.by === k ? 'on' : ''}" data-libby="${k}" aria-pressed="${LIB.by === k}">${t}</button>`;
-  return box('Library', `<div class="controls"><label class="sr" for="libq">Show only the tools that match</label><input type="search" id="libq" value="${esc(LIB_Q)}" placeholder="Type a name or a topic" autocomplete="off"><span class="lg" role="group" aria-label="Sort the list">${by('tradition', 'By tradition')}${by('purpose', 'By purpose')}</span></div><div id="liblists">${libLists()}</div><p class="tiny muted">The drawings and marks of the wheel are under its own three buttons, Layer, Date and Display. Find lists them too.</p>`);
+  return box('Library', `${inPlaces() ? '' : `<p class="wnlib"><button type="button" class="chip" data-whatsnew>What's new</button></p>`}<div class="controls"><label class="sr" for="libq">Show only the tools that match</label><input type="search" id="libq" value="${esc(LIB_Q)}" placeholder="Type a name or a topic" autocomplete="off"><span class="lg" role="group" aria-label="Sort the list">${by('tradition', 'By tradition')}${by('purpose', 'By purpose')}</span></div><div id="liblists">${libLists()}</div><p class="tiny muted">The drawings and marks of the wheel are under its own three buttons, Layer, Date and Display. Find lists them too.</p>`);
 }
 document.addEventListener('input', ev => { if (ev.target.id === 'libq') { LIB_Q = ev.target.value; document.getElementById('liblists').innerHTML = libLists(); } });
 // a fold that the reader opens or closes is remembered, at the press itself (its toggle event comes later, and is lost if the page has moved on); one opened by a search is not

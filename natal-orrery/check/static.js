@@ -144,8 +144,20 @@ check('every script tag is bare, with no attribute', dressed.length === 0, dress
 // The version is one number, MAJOR.MINOR.PATCH, written in the title and the header; the changelog's newest numbered section is
 // its entry, under an optional "Unreleased" one. Another build (a path was given) has its own changelog, so only the page is read.
 const heads = [...fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'utf8').matchAll(/^## (.+)$/gm)].map(m => m[1]), newest = heads[0] === 'Unreleased' ? heads[1] : heads[0], own = !process.argv[2];
-const inTitle = (/<title>Mazalot Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag">v([^<]+)</.exec(page) || [])[1];
+const inTitle = (/<title>Mazalot Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/class="vtag"[^>]*>v([^<]+)</.exec(page) || [])[1];
 check('the version is the same in the title and the header' + (own ? ', and in the newest numbered changelog section' : ''), /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && (!own || inTitle === newest), `title ${inTitle}, header ${inHeader}${own ? ', changelog ' + newest : ''}`);
+
+// Every release version must appear either in WHATS_NEW.months (for visitor-visible changes) or in WHATS_NEW.quiet (nothing visible), not both.
+if (own && tablesText) {
+  let wn = null; try { wn = JSON.parse(tablesText).WHATS_NEW; } catch (e) { /* checked below */ }
+  const months = wn && Array.isArray(wn.months) ? wn.months : [], quiet = wn && Array.isArray(wn.quiet) ? wn.quiet : [];
+  const listed = months.flatMap(m => (Array.isArray(m.entries) ? m.entries : []).map(e => e.v));
+  const dupes = listed.filter((v, i) => listed.indexOf(v) !== i);
+  const badItems = months.flatMap(m => (Array.isArray(m.entries) ? m.entries : []).flatMap(e => (Array.isArray(e.items) && e.items.length ? e.items : [[]]).filter(it => !Array.isArray(it) || it.length < 2 || it.length > 3 || typeof it[0] !== 'string' || !it[0].trim() || typeof it[1] !== 'string' || !it[1].trim() || (it.length === 3 && it[2] !== 'adv')).map(() => e.v)));
+  const inMonths = listed.includes(inTitle), inQuiet = quiet.includes(inTitle);
+  check("current version is listed in What's new or marked quiet (not both)", !!wn && (inMonths !== inQuiet), `v${inTitle}: months=${inMonths}, quiet=${inQuiet}`);
+  check("What's new data has months, no duplicate versions, and valid items", months.length > 0 && !dupes.length && !badItems.length, `${months.length} month(s), ${listed.length} version(s)` + (dupes.length ? `, dupes: ${dupes.join(',')}` : '') + (badItems.length ? `, bad items: ${badItems.join(',')}` : ''));
+}
 
 // The page's content security policy (build.mjs) lets a script run only by its hash, and no script comes from a file.
 if (own) {
