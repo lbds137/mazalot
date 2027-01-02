@@ -2,6 +2,10 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
+## Unreleased
+
+- Added **Star stories**, a new Vedic panel (and closed disclosure inside each nakshatra card on the wheel) with one short story for each of the 27 stars (nakshatras) told through the Devi in our own words. Each card labels its provenance clearly with text and border style: **Traditional story** (11 stars, retelling a classical source cited on the card) or **Our own telling** (16 stars, original tellings grounded in the star's Vedic deity, symbol, and Devi name). Supports filtering (`In this chart`, `All 27 stars`, `Traditional`, `Our own telling`), works in both dark and light themes at phone and desktop widths, renders cleanly in Public mode and under the Classical Vedic lens, and samples the Moon across the birth day when the birth time is unknown.
+
 ## 1.30.0
 
 - In Past-life chapter (Karma Vipaka), all 108 nakshatra-pada chapters (chapters 2 to 6 and 8 to 111, with Ashwini's first quarter combining its story in chapter 2 and atonement in chapter 3; chapter 7 is about women) are now retold in plain English directly from the Sanskrit text at `transliteral.org`, with nothing harsh cut. Each chapter covers who the book says they were, what they did, where they went, what follows here, and the price it names, always framed as what the book says, beneath a short warning and kept closed until opened.
