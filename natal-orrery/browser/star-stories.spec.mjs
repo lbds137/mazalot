@@ -82,8 +82,9 @@ test('wheel nakshatra ring card carries closed story disclosure that navigates t
 
   // Ashwini (nak:0) wheel card shows exact 13°20′ span, not truncated 13°19′
   await page.locator('[data-ring="nak:0"]').first().press('Enter');
-  await expect(page.locator('.pane')).toContainText('00°00′ Ari to 13°20′ Ari');
-  await expect(page.locator('.pane')).not.toContainText('13°19′');
+  const card = page.locator('.pane .box').first();
+  await expect(card).toContainText('00°00′ Ari to 13°20′ Ari');
+  await expect(card).not.toContainText('13°19′');
 });
 
 test('Star stories supports Classical Vedic lens, public mode, and unknown birth times', async ({ page }) => {

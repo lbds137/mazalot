@@ -30,9 +30,9 @@ function starChartMap() {
 
 // Split longer stories into two balanced paragraphs so no single block exceeds the page readability limit (450 chars).
 const ssBody = text => {
-  const parts = text.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [text];
+  const parts = text.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
   let paras = [text];
-  if (parts.length >= 3) {
+  if (parts && parts.join('') === text && parts.length >= 3) {
     let mid = 1, best = Infinity;
     for (let i = 1; i < parts.length; i++) {
       const diff = Math.abs(parts.slice(0, i).join('').trim().length - parts.slice(i).join('').trim().length);

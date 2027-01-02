@@ -30,7 +30,7 @@ const STAR_STORIES = [
     devi: 'Brahmani',
     kind: 'trad',
     story: 'Of the twenty-seven star-daughters Daksha gave in marriage to the Moon, Rohini was the one who held his whole heart, and he lingered night after night beside her red-lit cart. Her neglected sisters carried their sorrow to Daksha, whose curse wasted the Moon’s bright body until Shiva caught the fading crescent on his brow so it could wax and wane in turn. Seen beside Brahmani, the creative Devi who shapes living forms, Rohini’s stillness is not greed but warmth so rich the sky itself keeps returning to it.',
-    src: 'Mahabharata, Shalya Parva 34; Matsya Purana 23 (retold alongside Brahmani).'
+    src: 'Mahabharata, Shalya Parva 34; Matsya Purana 23 (Rohini’s own star-myth, retold alongside Brahmani).'
   },
   {
     name: 'Mrigashira',
