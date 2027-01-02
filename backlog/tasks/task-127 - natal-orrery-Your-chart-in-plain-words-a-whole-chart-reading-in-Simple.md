@@ -1,10 +1,10 @@
 ---
 id: TASK-127
 title: 'natal-orrery: Your chart in plain words, a whole-chart reading in Simple'
-status: To Do
+status: Done
 assignee: []
 created_date: '2027-01-01T20:09:51Z'
-updated_date: '2027-01-01T20:13:28Z'
+updated_date: '2027-01-02T00:41:00Z'
 labels:
   - natal-orrery
 dependencies: []
@@ -21,8 +21,8 @@ Lammy build order place 4, shown in Simple: Your chart in plain words — each p
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every reading line names the method or text behind it
-- [ ] #2 Made-up charts only in fixtures, tests and prompts
+- [x] #1 Every reading line names the method or text behind it
+- [x] #2 Made-up charts only in fixtures, tests and prompts
 <!-- AC:END -->
 
 ## Implementation Notes

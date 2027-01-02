@@ -28,6 +28,13 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
   asteroids job is outside all.sh.
+- PR #284 (plain-reading): PW_IDS repeats OUT_TEN (stands-out.js:4) — reuse OUT_TEN.
+- PR #284 (plain-reading): saved rsub: 'chart' overrides "opens first in Simple" (01-state-and-chart.js:28, reading.js:185) — decide whether to map or soften CHANGELOG wording.
+- PR #284 (plain-reading): headings in plain-reading.js skip from <h3> straight to <h5> — consider styled <h4>.
+- PR #284 (plain-reading): Simple now shows the "Every layer above has its own reading..." hint under "This chart" (reading.js:192) — check Simple's layer row or gate on S.advanced.
+- PR #284 (plain-reading): three-way element tie joins with '; and ' everywhere (plain-reading.js:137) — join with '; ' and 'and' before the last clause.
+- PR #284 (plain-reading): rename browser/plain-words.spec.mjs to plain-reading.spec.mjs to avoid confusion with src/panels/plain-words.js.
+- PR #284 (plain-reading, Pixelbook note): some opposition link sentences repeat "they take turns winning".
 
 ## Ruled out / obsolete
 
