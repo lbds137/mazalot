@@ -14,6 +14,7 @@ const FIND_TOPICS = {
   pro: 'pro math technical',
   world: 'world traditions chinese tibetan maya arabic egyptian babylonian',
   reading: 'written reading interpretation ai reading text plain words whole chart',
+  notime: 'no birth time untimed unknown noon guess what holds all day',
   sudarsana: 'sudarshana chakra three rings lagna moon sun agreement', ashtaka: 'ashtakavarga bindus sarva points', sbc: 'sarvatobhadra chakra vedha special stars star goddess',
   kota: 'kota chakra fort stambha svami pala', adhana: 'conception chart adhana trutine of hermes prenatal epoch estimate', arudha: 'arudha padas 12th from arudha lagna ketu special lagnas hora ghati upapada', saturn: 'saturn timeline sade sati transit you are here',
   trident: 'shoola kalanala trident trishula adi devi durga kali shiva', tripataki: 'tripataki year chakra vedha', yogas: 'yogas raja dhana combinations', panchanga: 'panchanga tithi vara nakshatra yoga karana nitya five limbs',
