@@ -217,7 +217,19 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .pastecard textarea{width:100%; min-height:180px; font:12.5px/1.45 var(--mono); color:var(--text); background:var(--panel2); border:1px solid var(--ctl); border-radius:10px; padding:10px; resize:vertical}
 .pastecard .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
 
-.vtag{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:1px 7px; vertical-align:middle; margin-left:4px}
+.vtag{font-family:var(--mono); font-size:12px; font-weight:500; color:var(--gold); background:transparent; border:1px solid var(--gold2); border-radius:999px; padding:2px 8px; min-height:24px; min-width:24px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; margin-left:4px; cursor:pointer; line-height:1.2}
+.vtag:hover,.vtag[aria-expanded="true"]{border-color:var(--gold); background:var(--panel)}
+.vtag:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.whatsnew{margin:0 0 12px; padding:14px 16px}
+.wnhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px}
+.wnhead h2{margin:0; font-family:var(--serif); font-size:21px}
+.wnhead p{margin:4px 0 0}
+.wnmonth{border-top:1px solid var(--line2); padding-top:10px; margin-top:10px}
+.wnmonth h3{margin:0 0 6px; font-family:var(--serif); font-size:17px; color:var(--gold)}
+.wnlist{margin:0; padding-left:18px; max-width:74ch}
+.wnlist li{margin:6px 0; line-height:1.5}
+.wnlist .libtag{margin-left:4px}
+.wnlib{margin:8px 0 4px}
 .scrubber{background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; margin:0 0 10px}
 .scrow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px}
 .scrow input[type=range]{flex:1 1 180px; accent-color:var(--gold); min-height:26px; padding:0; cursor:pointer}

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-RwlOZuVph3WZapBPTYdvnvxpuDIJqo3HK3BjV5N62tQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-rgWdutn/ooL6Pu38vOAGDY5G1oPEb1NFKVi6OQIAuv0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310111b'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e6c35c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e6c35c'/%3E%3Ccircle cx='23.4' cy='8.6' r='4.2' fill='%232fe0c0' stroke='%2310111b' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Mazalot Orrery · v1.28.0</title>
+<title>Mazalot Orrery · v1.29.0</title>
 <meta name="description" content="Astrology in your browser: enter a birth date, time and place and see the chart as a wheel, with Western and Vedic layers, transits, and panels from Chinese, Hebrew, Maya and other traditions. Charts are saved only in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mazalot">
@@ -247,7 +247,19 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .pastecard textarea{width:100%; min-height:180px; font:12.5px/1.45 var(--mono); color:var(--text); background:var(--panel2); border:1px solid var(--ctl); border-radius:10px; padding:10px; resize:vertical}
 .pastecard .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
 
-.vtag{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:1px 7px; vertical-align:middle; margin-left:4px}
+.vtag{font-family:var(--mono); font-size:12px; font-weight:500; color:var(--gold); background:transparent; border:1px solid var(--gold2); border-radius:999px; padding:2px 8px; min-height:24px; min-width:24px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; margin-left:4px; cursor:pointer; line-height:1.2}
+.vtag:hover,.vtag[aria-expanded="true"]{border-color:var(--gold); background:var(--panel)}
+.vtag:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.whatsnew{margin:0 0 12px; padding:14px 16px}
+.wnhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px}
+.wnhead h2{margin:0; font-family:var(--serif); font-size:21px}
+.wnhead p{margin:4px 0 0}
+.wnmonth{border-top:1px solid var(--line2); padding-top:10px; margin-top:10px}
+.wnmonth h3{margin:0 0 6px; font-family:var(--serif); font-size:17px; color:var(--gold)}
+.wnlist{margin:0; padding-left:18px; max-width:74ch}
+.wnlist li{margin:6px 0; line-height:1.5}
+.wnlist .libtag{margin-left:4px}
+.wnlib{margin:8px 0 4px}
 .scrubber{background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; margin:0 0 10px}
 .scrow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px}
 .scrow input[type=range]{flex:1 1 180px; accent-color:var(--gold); min-height:26px; padding:0; cursor:pointer}
@@ -1450,7 +1462,7 @@ const EXAMPLE_CHART = {
 'use strict';
 const E = window.Chart;
 const SOURCE = '<a href="https://github.com/lbds137/mazalot" rel="noopener">Source code</a> (AGPL-3.0-only).';
-const { CONTENT: C, ALF_CONST, ALF_STARS, MANS_INFO, PICATRIX_MANS, METHOD_SRC, ACG_LAND, OLD_ZONES } = JSON.parse(unpackText(`
+const { CONTENT: C, ALF_CONST, ALF_STARS, MANS_INFO, PICATRIX_MANS, METHOD_SRC, ACG_LAND, OLD_ZONES, WHATS_NEW } = JSON.parse(unpackText(`
 xL39ruNIsif2KgkZmD51IbFESdRH1Y4B1anPrjrVZ0vV1Z7paTRSZErMPiRTnSSlUg0GWMAw/AD7Bv7XMODuuR977QUM7ML/ep/h7pMYEZGZTIo6p071nbUxmC5Jh0z+GBkZXxkR+efe5Tdv3z97+7736M+9P37z
 9NXysvfo+z/3ZPKx92jY7xU8F71HvaWWouz1e2WqdEXfe/2eyETee9R7LrXo9Xu5SuDSS64TWfCs1+/FKlO696j334nNZDKZ9Po9XWcCfsm5huH2IpHxu/ZviSjj3qPetZY5z5gsZCV5Jfeiz6pUizJVWcJiVWu+
 FX3Gi4QlUou4Yrwsha6kKoLeX/rmBUL3Au95rWv/Dd7zunmDZ1xXafMKz+VHkfj4w+F6MQ89/HtR1J0XsD+aN1iJolT6yESR1JoXseizvZKxQZ3zSmjJMxZrvqk8zCOH+YXIZSE9zC9E3mBeSt0gvqorvs6Ej3mz
@@ -1835,8 +1847,23 @@ OXhuu74bIidnX68iryfopH3v2CqMazJUYh50+QyIfh8pHWebejPqzRh5i+txpVfghO2rO/L8RTsYxYiY
 Hx68rNrKRaXxlJVZJk0cRpBlW+3EbDBKpCVFo+1yo53XAprBE+pTAT41elXfdsPO5iQgU08tR3KU5nq8aytPEaCHKksSqXkKPq/rjWMIChJrVTCFnbZ6te9DW1EU3nxz0Vertrrumv2WjM+Lgvsu56C20LFzpjz+
 njZbvduHtqw0oWFIQethc12RUbMik55YaWi0pjLbmgbcH4cN+GhpK8ult5oB6/K2IGyGWEFHU/Z3+6brneJtmkUgORBs1Go66Yz5l0+HzVpf6d0s/H290VeafivNfSLG6a+7LpqmUp4knu72vZOyTZv0xrufPECZ
 Fhbe+nUXvSRD0skzfU1bIJfS8/y+unVnFEp8RjfmhDaoV+gN/ctN7VgAXGYBmee+UcNmBKbRj9tf3Ti+Gvn0Ni9sDjXtj981FjplwaB5unVRDqYpLYgu+2aj+1030lfTlFjLf/QaGrQpSHqg2kijb4INk+eihBJy
-hc/G2usbF9OJF2PkViH67Oj/qa5HO7dQU31yaRkm6fkarPH9RbYQKhRoSel9LV271jt9Y44151C5pPCw+KHe65Wx/mLqIdRddeizAd1/Rv66sfFUoU5rdA9SXESW3LVkyplKqGOXki37oPtuB7PzHbL/b5ZmyD04
-v0zQUsbY2loA
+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
 `));
 const FOOT_METHOD = [
   ['Positions', 'Astronomy Engine (Don Cross), computed live in this page from the birth data you entered.'],
@@ -4371,7 +4398,7 @@ function libLists() {
 }
 function libraryPane() {
   const by = (k, t) => `<button type="button" class="chip ${LIB.by === k ? 'on' : ''}" data-libby="${k}" aria-pressed="${LIB.by === k}">${t}</button>`;
-  return box('Library', `<div class="controls"><label class="sr" for="libq">Show only the tools that match</label><input type="search" id="libq" value="${esc(LIB_Q)}" placeholder="Type a name or a topic" autocomplete="off"><span class="lg" role="group" aria-label="Sort the list">${by('tradition', 'By tradition')}${by('purpose', 'By purpose')}</span></div><div id="liblists">${libLists()}</div><p class="tiny muted">The drawings and marks of the wheel are under its own three buttons, Layer, Date and Display. Find lists them too.</p>`);
+  return box('Library', `${inPlaces() ? '' : `<p class="wnlib"><button type="button" class="chip" data-whatsnew>What's new</button></p>`}<div class="controls"><label class="sr" for="libq">Show only the tools that match</label><input type="search" id="libq" value="${esc(LIB_Q)}" placeholder="Type a name or a topic" autocomplete="off"><span class="lg" role="group" aria-label="Sort the list">${by('tradition', 'By tradition')}${by('purpose', 'By purpose')}</span></div><div id="liblists">${libLists()}</div><p class="tiny muted">The drawings and marks of the wheel are under its own three buttons, Layer, Date and Display. Find lists them too.</p>`);
 }
 document.addEventListener('input', ev => { if (ev.target.id === 'libq') { LIB_Q = ev.target.value; document.getElementById('liblists').innerHTML = libLists(); } });
 document.addEventListener('click', ev => { const d = ev.target.closest && ev.target.closest('.libgroup > summary')?.parentElement; if (!d || LIB_Q.trim()) return; const n = d.dataset.libgroup; LIB.open = LIB.open.filter(x => x !== n).concat(d.open ? [] : n); store.set('library', LIB); });
@@ -4490,7 +4517,7 @@ function quarterList(index) {
     if (head && n === 1) return `<div class="qlone">${body}</div>`; // one tool needs no heading over it
     return head ? `<details class="qgroup${holds ? ' holds' : ''}" data-qgroup="${esc(head)}" open><summary><b>${head}</b> <span class="muted">· ${n}</span>${holds ? '<span class="libtag holdtag">open tool</span>' : ''}${flag && body.includes('data-row="yours:flags"') ? flag : ''}</summary>${body}</details>` : body;
   }).join('');
-  const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
+  const lib = QUARTER === 'library' ? `<p><button type="button" class="chip" data-tab="guide">Start here</button> <button type="button" class="chip" data-whatsnew>What's new</button> <button type="button" class="chip" data-about>About and credits</button></p>` : '';
   const more = hidden ? `<p class="small muted">${hidden} not shown. <button type="button" class="chip" data-showhidden aria-pressed="false">Show them</button></p>` : SHOW_HIDDEN ? '<p class="small muted"><button type="button" class="chip" data-showhidden aria-pressed="true">Hide the ones that are off</button></p>' : '';
   return heads + lib + more;
 }
@@ -11760,6 +11787,22 @@ WS_SUBS.push(['ninestar', 'Nine Star Ki']); WS_PANE.ninestar = () => {
   h += GUESS_S('ninestar', 'The year turns when the Sun reaches 15° Aquarius, about 4 February, and the months at every 30° from there; the exact moment is used, not a fixed date. The row marked now follows the date in the controls. ¶One way for all¶The stars are counted the same way for everyone, as is usual in Japan. Some Chinese schools of feng shui count women the other way. ¶The third star¶It is a modern addition.');
   return box('Nine Star Ki', h);
 };
+let WN_FROM = null;
+function whatsNewHTML() {
+  const months = WHATS_NEW.months.map(m => {
+    const items = m.entries.flatMap(e => e.items.map(([lead, text, adv]) => `<li><b>${esc(lead)}:</b> ${esc(text)}${adv === 'adv' ? ' <span class="libtag">Advanced</span>' : ''}</li>`)).join('');
+    return `<section class="wnmonth"><h3>${esc(m.month)}</h3><ul class="wnlist">${items}</ul></section>`;
+  }).join('');
+  return `<section id="whatsnew" class="card whatsnew" aria-labelledby="whatsnew-h"><div class="wnhead"><div><h2 id="whatsnew-h" tabindex="-1">What's new</h2><p class="small muted">Changes you will notice in Mazalot Orrery, newest first. Smaller fixes and behind-the-scenes work are left out.</p></div><button type="button" class="chip" data-wnclose>Close</button></div>${months}</section>`;
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-whatsnew],[data-wnclose]'); if (!t) return;
+  if ('wnclose' in t.dataset) { S.whatsNew = false; REFOCUS = WN_FROM || '.vtag'; render(); return; }
+  if (t.classList.contains('vtag') && S.whatsNew) { S.whatsNew = false; REFOCUS = '.vtag'; render(); return; }
+  WN_FROM = t.classList.contains('vtag') ? '.vtag' : t.closest('#qlist') ? '#qlist [data-whatsnew]' : '.pane [data-whatsnew]';
+  S.whatsNew = true; S.pasteOpen = false; S.notesOpen = false; REFOCUS = '#whatsnew-h'; render();
+  const box = document.getElementById('whatsnew'); if (box) box.scrollIntoView({ block: 'start' });
+});
 const OVERLAYS = [
   () => S.all, () => S.lots && !tu(), () => S.astWheel && AST_DATA, () => S.decans, () => S.profRing && !tu(), () => S.antiscia, () => S.cring, () => S.apsides, () => S.alfonsine,
   () => S.perigee, () => S.pnodes, () => S.galactic, () => S.galactic && S.supergal, () => S.syzygy, () => S.astWheel && AST_DATA && S.tnoExtra
@@ -11843,7 +11886,7 @@ function chartRender(app) {
   if (S.tab !== 'guide' && S.tab !== 'notime') try { pane = noonNotes() + pane; } catch (e) { console.error(e); pane = '<p class="note noonnote" role="note">The note about missing birth times could not be worked out.</p>' + pane; }
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
   app.classList.toggle('places', places);
-  app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
+  app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.whatsNew ? whatsNewHTML() : ''}${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
   ${tu() ? `<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon's exact degree and nakshatra pada, the dasha periods and the fast divisional charts are unreliable without it, so the angles, houses and dasha dates are hidden and those charts are switched off. ${places || MOB() ? 'Open the ⋯ menu and choose Edit birth data to add the time.' : 'Press Edit to add the time.'}${S.tab === 'notime' ? '' : ' <button type="button" class="chip" data-notimeopen>What holds without a birth time</button>'}</div>` : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
   <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}${vargaCaution(S.layer) ? ' ' + vargaCaution(S.layer) : ''}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(chartName(L.partner.rec, 'partner')) : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
@@ -12109,6 +12152,7 @@ document.addEventListener('keydown', ev => {
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
   else if (S.rejAsk) { ev.preventDefault(); S.rejAsk = false; REFOCUS = '#rejget'; render(); }
   else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-cancel'); render(); }
+  else if (S.whatsNew) { ev.preventDefault(); S.whatsNew = false; REFOCUS = WN_FROM || '.vtag'; render(); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -12120,7 +12164,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.28.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <button type="button" class="vtag" data-whatsnew aria-expanded="${!!S.whatsNew}"${S.whatsNew ? ' aria-controls="whatsnew"' : ''} aria-label="What's new, version 1.29.0" title="What's new in Mazalot Orrery">v1.29.0</button></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 let CI = null;
@@ -12180,7 +12224,7 @@ const fmtLL = (lat, lng) => `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.a
 function formHTML() {
   const f = S.form || {}, v = k => esc(f[k] == null ? '' : f[k]), tuOn = !!f.tu;
   const hasPlace = f.lat !== '' && f.lat != null && f.lng !== '' && f.lng != null;
-  return `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
+  return `<header class="top">${headerHTML()}</header>${S.whatsNew ? whatsNewHTML() : ''}${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
   <p class="small intro">Enter the birth details; your charts stay on this device.</p>
   ${f.id || CHARTS.length ? '' : `<p class="lead">This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first.</p><p><button type="button" class="linkbtn" data-act="load-example">See an example chart</button></p>`}
   <form id="chartform" autocomplete="off" novalidate>
@@ -12388,10 +12432,10 @@ function triggerImportPicker() {
   f.click();
 }
 function actOn(act) {
-  if (act === 'new') { S.form = {}; S.pasteOpen = false; S.notesOpen = false; }
-  else if (act === 'edit' && CUR) { S.form = { id: CUR.id, name: CUR.name, date: CUR.date, time: CUR.time || '', tu: CUR.time == null, tz: CUR.tz, lat: CUR.lat, lng: CUR.lng, place: CUR.place || '', q: CUR.place || '' }; S.pasteOpen = false; S.notesOpen = false; }
+  if (act === 'new') { S.form = {}; S.pasteOpen = false; S.notesOpen = false; S.whatsNew = false; }
+  else if (act === 'edit' && CUR) { S.form = { id: CUR.id, name: CUR.name, date: CUR.date, time: CUR.time || '', tu: CUR.time == null, tz: CUR.tz, lat: CUR.lat, lng: CUR.lng, place: CUR.place || '', q: CUR.place || '' }; S.pasteOpen = false; S.notesOpen = false; S.whatsNew = false; }
   else if (act === 'cancel') S.form = null;
-  else if (act === 'notes') { S.notesOpen = !S.notesOpen; S.pasteOpen = false; }
+  else if (act === 'notes') { S.notesOpen = !S.notesOpen; S.pasteOpen = false; S.whatsNew = false; }
   else if (act === 'notes-close') { S.notesOpen = false; }
   else if (act === 'notes-save' && CUR) {
     const typed = [['nt-overview', 'overview'], ['nt-layer'], ['nt-pt'], ['nt-sealed', 'sealed']].map(([id, k]) => { const e = document.getElementById(id); return e && e.value !== e.defaultValue && [k || e.dataset.nkey, e.value.trim()]; }).filter(x => x && x[0]);
@@ -12402,7 +12446,7 @@ function actOn(act) {
   else if (act === 'export-full') { const prev = S.redact; S.redact = false; exportCurrent(false); S.redact = prev; S.msg = 'Exported Full. ' + EXPORT_HOLDS.full; }
   else if (act === 'import') { triggerImportPicker(); }
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
-  else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
+  else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; S.whatsNew = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
   else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; jyForget(); } // a message written before may hold a name, a kept sentence the latitude
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }

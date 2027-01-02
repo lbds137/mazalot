@@ -137,6 +137,7 @@ document.addEventListener('keydown', ev => {
   else if (S.delAsk) { ev.preventDefault(); S.delAsk = false; REFOCUS = '#menubtn'; render(); }
   else if (S.rejAsk) { ev.preventDefault(); S.rejAsk = false; REFOCUS = '#rejget'; render(); }
   else if (S.nameAsk && ev.target.closest && ev.target.closest('.nameask')) { ev.preventDefault(); actOn('name-cancel'); render(); }
+  else if (S.whatsNew) { ev.preventDefault(); S.whatsNew = false; REFOCUS = WN_FROM || '.vtag'; render(); }
 });
 document.addEventListener('focusout', ev => { // tabbing out of the open menu closes it (focus stays where the user went)
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
@@ -148,7 +149,7 @@ function headerHTML(places) {
   const sel = CHARTS.length ? `<select id="chartsel" aria-label="Saved charts">${CHARTS.map((c, i) => `<option value="${esc(c.id)}" ${CUR && c.id === CUR.id ? 'selected' : ''}>${esc(names[i])}</option>`).join('')}</select>` : '';
   const btn = (act, label, title, cls) => `<button type="button" class="chip ${cls || ''}" data-act="${act}" title="${esc(title)}">${label}</button>`;
   const bar = places ? sel + (mob ? `<button type="button" class="chip" data-findfold aria-expanded="${FIND_OPEN}">Find</button>` : quarterNav() + findBar()) + (CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : '') + menuHTML(true) : mob ? sel + menuHTML() : `${sel}${btn('new', 'New', 'Enter birth data for a new chart')}${CUR ? btn('edit', 'Edit', 'Edit this chart') : ''}${btn('import', 'Import', 'Load a chart file (or drop one on the page)')}${CUR ? S.redact ? btn('export', 'Export Public', EXPORT_HOLDS.pub) : btn('export', 'Export Full', EXPORT_HOLDS.full) : ''}${CUR && S.redact ? btn('redact', 'Exit Public mode', 'Public mode is on: names, the location and every note are hidden', 'on') : ''}${menuHTML()}${advSwitch()}`;
-  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <small class="vtag">v1.28.0</small></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
+  return `<div class="brand"><h1>Mazalot <span>Orrery</span> <button type="button" class="vtag" data-whatsnew aria-expanded="${!!S.whatsNew}"${S.whatsNew ? ' aria-controls="whatsnew"' : ''} aria-label="What's new, version 1.29.0" title="What's new in Mazalot Orrery">v1.29.0</button></h1><p>${CUR ? birthLine() : 'No chart loaded'}</p></div><div class="toggles chartbar">${bar}</div>${S.msg ? `<div class="msgrow"><div class="msgbar" role="status">${esc(S.msg)}</div></div>` : ''}${saveFailHTML()}${clockNoteHTML()}${S.delAsk && CUR ? delAskHTML() : ''}${nameAskHTML()}${rejectsHTML()}`;
 }
 // ---------- offline birthplace search (GeoNames cities, embedded in this page) ----------
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -211,7 +212,7 @@ const fmtLL = (lat, lng) => `${Math.abs(lat)}° ${lat < 0 ? 'S' : 'N'}, ${Math.a
 function formHTML() {
   const f = S.form || {}, v = k => esc(f[k] == null ? '' : f[k]), tuOn = !!f.tu;
   const hasPlace = f.lat !== '' && f.lat != null && f.lng !== '' && f.lng != null;
-  return `<header class="top">${headerHTML()}</header>${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
+  return `<header class="top">${headerHTML()}</header>${S.whatsNew ? whatsNewHTML() : ''}${S.pasteOpen ? pasteHTML() : ''}<div class="card formcard"><h2>${f.id ? 'Edit chart' : 'Birth details'}</h2>
   <p class="small intro">Enter the birth details; your charts stay on this device.</p>
   ${f.id || CHARTS.length ? '' : `<p class="lead">This page draws a birth chart — the sky of one moment: put in the details, or see a made-up example first.</p><p><button type="button" class="linkbtn" data-act="load-example">See an example chart</button></p>`}
   <form id="chartform" autocomplete="off" novalidate>
@@ -429,10 +430,10 @@ function triggerImportPicker() {
   f.click();
 }
 function actOn(act) {
-  if (act === 'new') { S.form = {}; S.pasteOpen = false; S.notesOpen = false; }
-  else if (act === 'edit' && CUR) { S.form = { id: CUR.id, name: CUR.name, date: CUR.date, time: CUR.time || '', tu: CUR.time == null, tz: CUR.tz, lat: CUR.lat, lng: CUR.lng, place: CUR.place || '', q: CUR.place || '' }; S.pasteOpen = false; S.notesOpen = false; }
+  if (act === 'new') { S.form = {}; S.pasteOpen = false; S.notesOpen = false; S.whatsNew = false; }
+  else if (act === 'edit' && CUR) { S.form = { id: CUR.id, name: CUR.name, date: CUR.date, time: CUR.time || '', tu: CUR.time == null, tz: CUR.tz, lat: CUR.lat, lng: CUR.lng, place: CUR.place || '', q: CUR.place || '' }; S.pasteOpen = false; S.notesOpen = false; S.whatsNew = false; }
   else if (act === 'cancel') S.form = null;
-  else if (act === 'notes') { S.notesOpen = !S.notesOpen; S.pasteOpen = false; }
+  else if (act === 'notes') { S.notesOpen = !S.notesOpen; S.pasteOpen = false; S.whatsNew = false; }
   else if (act === 'notes-close') { S.notesOpen = false; }
   else if (act === 'notes-save' && CUR) {
     // only a box that was typed in is written, as its own note, so a note saved in another tab while this editor was open stays
@@ -444,7 +445,7 @@ function actOn(act) {
   else if (act === 'export-full') { const prev = S.redact; S.redact = false; exportCurrent(false); S.redact = prev; S.msg = 'Exported Full. ' + EXPORT_HOLDS.full; }
   else if (act === 'import') { triggerImportPicker(); }
   else if (act === 'load-example') { importText(JSON.stringify(EXAMPLE_CHART)); REFOCUS = '.tabs [role="tab"][aria-selected="true"]'; }
-  else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
+  else if (act === 'paste') { S.pasteOpen = !S.pasteOpen; S.notesOpen = false; S.whatsNew = false; if (S.pasteOpen) REFOCUS = '#pastetxt'; }
   else if (act === 'paste-cancel') { S.pasteOpen = false; }
   else if (act === 'redact') { S.redact = !S.redact; S.msg = ''; CACHE = {}; jyForget(); } // a message written before may hold a name, a kept sentence the latitude
   else if (act === 'toggle-alf') { S.alfonsine = !S.alfonsine; if (S.alfonsine) S.threads.stars = true; }
