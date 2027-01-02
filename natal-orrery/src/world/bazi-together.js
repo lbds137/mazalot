@@ -160,27 +160,32 @@ function baziTogetherPane() {
   });
   const box1 = box('Pillars together', picker + lead + turnNote + cards + tsHTML + untimedNote + bztTable(['Person', 'Four pillars', 'Year & month Ten Gods', 'Tai Sui & empty'], summaryRows) + `<p class="tiny muted">Active year and month follow the date set in the Date control.</p>`);
 
-  // Box 2: Each person's year and month contacts
+  // Box 2: Each person's year and month contacts (folded per person, first open)
   const activeTargets = [{ label: `Year ${Y.Y}`, p: Y.yr }, { label: Y.curMonth.jie, p: Y.curMonth.p }];
-  const activeRows = [];
-  for (const p of people) {
+  let totalContacts = 0;
+  const personSections = people.map((p, idx) => {
     const pairs = BZ.comparePillars(p.pillars, activeTargets);
+    const rows = [];
     for (const x of pairs) {
-      const pCol = `<strong>${esc(p.name)}</strong>`;
       const nCol = `<strong>${esc(x.natalLabel)}</strong><br><span class="tiny">${bztPillarShort(x.natal)}</span>`;
       const tCol = `${esc(x.targetLabel)}<br><span class="tiny">${bztPillarShort(x.target)}</span>`;
       if (x.stemRel) {
         const note = x.stemRel.element ? `Combines toward ${x.stemRel.element}.` : 'Direct opposition between heavenly stems.';
-        activeRows.push([pCol, nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span><br><span class="tiny">${esc(note)}</span>`]);
+        rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span><br><span class="tiny">${esc(note)}</span>`]);
       }
       for (const r of x.branchRels) {
-        activeRows.push([pCol, nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span><br><span class="tiny">${esc(bzyBranchNote(r))}</span>`]);
+        rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span><br><span class="tiny">${esc(bzyBranchNote(r))}</span>`]);
       }
     }
-  }
+    totalContacts += rows.length;
+    const body = rows.length
+      ? bztTable(['Natal pillar', 'Active pillar', 'Relation & notes'], rows)
+      : `<p class="small muted">No direct stem or branch interactions with ${Y.Y} or ${esc(Y.curMonth.jie)}.</p>`;
+    return `<details class="bzt-person"${idx === 0 ? ' open' : ''}><summary><span>${esc(p.name)}</span><span class="tiny muted">${rows.length} ${rows.length === 1 ? 'contact' : 'contacts'}</span></summary>${body}</details>`;
+  });
   const box2 = box("Each person's year and month contacts",
-    activeRows.length
-      ? bztTable(['Person', 'Natal pillar', 'Active pillar', 'Relation & notes'], activeRows)
+    totalContacts
+      ? personSections.join('')
       : `<p class="small muted">No direct stem or branch interactions between these charts and ${Y.Y} or ${esc(Y.curMonth.jie)}.</p>`
   );
 

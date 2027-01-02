@@ -183,8 +183,20 @@ test('desktop and 390px phone: dark & light themes pass layout, overflow, picker
       await page.evaluate(() => { T.S.layer = 'synastry'; T.render(); });
       for (const theme of ['dark', 'light']) {
         await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
-        await page.evaluate(() => document.querySelectorAll('.pane details.jyguess, .pane details.bzt-pair').forEach(d => { d.open = true; }));
         const tag = `${vp.name} ${grp.length ? '3p' : '2p'} ${theme}`;
+        const personDetails = page.locator('.pane details.bzt-person');
+        const expectedPeople = grp.length ? 3 : 2;
+        await expect(personDetails, `${tag} person details count`).toHaveCount(expectedPeople);
+        if (theme === 'dark') {
+          await expect(personDetails.nth(0), `${tag} first person open`).toHaveAttribute('open', '');
+          for (let i = 1; i < expectedPeople; i++) {
+            await expect(personDetails.nth(i), `${tag} person ${i + 1} collapsed`).not.toHaveAttribute('open', '');
+            await expect(personDetails.nth(i).locator('summary'), `${tag} person ${i + 1} count`).toContainText(/contacts?$/);
+          }
+          await personDetails.nth(1).locator('summary').click();
+          await expect(personDetails.nth(1), `${tag} person 2 toggles open`).toHaveAttribute('open', '');
+        }
+        await page.evaluate(() => document.querySelectorAll('.pane details.jyguess, .pane details.bzt-pair, .pane details.bzt-person').forEach(d => { d.open = true; }));
         await expect(page.locator('.pane'), `${tag} no error`).not.toContainText('Something went wrong');
         await expect(page.locator('.pane .bzt-pair'), `${tag} pair details count`).toHaveCount(grp.length ? 3 : 0);
         expect(await faults(page), `${tag} faults`).toEqual([]);

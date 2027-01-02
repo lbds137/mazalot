@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-YSYwOp1W9kGsqUxi49Vuf5vp7TAFJYaw5t+IDzJvIRI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-2cqLT41YlXGAsB2XmnmvxeGSDxiMgTtPu6VYzbNPIXA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -397,8 +397,8 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .bzy-card{border:1px solid var(--line2); border-radius:8px; padding:10px; background:var(--panel2); text-align:center}
 .bzy-warn{border-left:3px solid var(--rose); padding:8px 11px; background:color-mix(in srgb, var(--rose) 6%, var(--panel)); border-radius:0 8px 8px 0; margin:10px 0}
 .bzy-pills{display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center}
-.bzt-pair{border:1px solid var(--line2); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel)}
-.bzt-pair > summary{cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.bzt-pair,.bzt-person{border:1px solid var(--line2); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel)}
+.bzt-pair > summary,.bzt-person > summary{cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
 .bzy-stack{container-type:inline-size}
 @container (max-width:560px){
   .bzy-stack .tw{overflow-x:visible}
@@ -11899,25 +11899,30 @@ function baziTogetherPane() {
   const box1 = box('Pillars together', picker + lead + turnNote + cards + tsHTML + untimedNote + bztTable(['Person', 'Four pillars', 'Year & month Ten Gods', 'Tai Sui & empty'], summaryRows) + `<p class="tiny muted">Active year and month follow the date set in the Date control.</p>`);
 
   const activeTargets = [{ label: `Year ${Y.Y}`, p: Y.yr }, { label: Y.curMonth.jie, p: Y.curMonth.p }];
-  const activeRows = [];
-  for (const p of people) {
+  let totalContacts = 0;
+  const personSections = people.map((p, idx) => {
     const pairs = BZ.comparePillars(p.pillars, activeTargets);
+    const rows = [];
     for (const x of pairs) {
-      const pCol = `<strong>${esc(p.name)}</strong>`;
       const nCol = `<strong>${esc(x.natalLabel)}</strong><br><span class="tiny">${bztPillarShort(x.natal)}</span>`;
       const tCol = `${esc(x.targetLabel)}<br><span class="tiny">${bztPillarShort(x.target)}</span>`;
       if (x.stemRel) {
         const note = x.stemRel.element ? `Combines toward ${x.stemRel.element}.` : 'Direct opposition between heavenly stems.';
-        activeRows.push([pCol, nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span><br><span class="tiny">${esc(note)}</span>`]);
+        rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(x.stemRel.label, x.stemRel.tone)} <span class="tiny muted">${x.stemRel.hanzi}</span></span><br><span class="tiny">${esc(note)}</span>`]);
       }
       for (const r of x.branchRels) {
-        activeRows.push([pCol, nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span><br><span class="tiny">${esc(bzyBranchNote(r))}</span>`]);
+        rows.push([nCol, tCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span><br><span class="tiny">${esc(bzyBranchNote(r))}</span>`]);
       }
     }
-  }
+    totalContacts += rows.length;
+    const body = rows.length
+      ? bztTable(['Natal pillar', 'Active pillar', 'Relation & notes'], rows)
+      : `<p class="small muted">No direct stem or branch interactions with ${Y.Y} or ${esc(Y.curMonth.jie)}.</p>`;
+    return `<details class="bzt-person"${idx === 0 ? ' open' : ''}><summary><span>${esc(p.name)}</span><span class="tiny muted">${rows.length} ${rows.length === 1 ? 'contact' : 'contacts'}</span></summary>${body}</details>`;
+  });
   const box2 = box("Each person's year and month contacts",
-    activeRows.length
-      ? bztTable(['Person', 'Natal pillar', 'Active pillar', 'Relation & notes'], activeRows)
+    totalContacts
+      ? personSections.join('')
       : `<p class="small muted">No direct stem or branch interactions between these charts and ${Y.Y} or ${esc(Y.curMonth.jie)}.</p>`
   );
 

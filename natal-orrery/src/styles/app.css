@@ -367,8 +367,8 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .bzy-card{border:1px solid var(--line2); border-radius:8px; padding:10px; background:var(--panel2); text-align:center}
 .bzy-warn{border-left:3px solid var(--rose); padding:8px 11px; background:color-mix(in srgb, var(--rose) 6%, var(--panel)); border-radius:0 8px 8px 0; margin:10px 0}
 .bzy-pills{display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center}
-.bzt-pair{border:1px solid var(--line2); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel)}
-.bzt-pair > summary{cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.bzt-pair,.bzt-person{border:1px solid var(--line2); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel)}
+.bzt-pair > summary,.bzt-person > summary{cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
 .bzy-stack{container-type:inline-size}
 @container (max-width:560px){
   .bzy-stack .tw{overflow-x:visible}
