@@ -144,7 +144,7 @@ document.addEventListener('focusout', ev => { // tabbing out of the open menu cl
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
   if (to && w && !w.contains(to)) setMenu(false, false);
 });
-const ORRERY_VER = '1.31.0';
+const ORRERY_VER = '1.32.0';
 function headerHTML(places) {
   const mob = MOB(), room = mob ? 18 : 32; // a long name is shortened here so the date after it always shows; the line under the title has it whole
   const names = chartLabels(CHARTS, room);
