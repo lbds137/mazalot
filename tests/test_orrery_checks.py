@@ -39,16 +39,14 @@ def _run_static_with_whats_new(tmp_path, mutate):
 
 def test_static_check_whats_new_rules(tmp_path):
     def move_to_quiet(wn, ver):
-        for month in wn["months"]:
-            month["entries"] = [e for e in month["entries"] if e["v"] != ver]
+        wn["entries"] = [e for e in wn["entries"] if e["v"] != ver]
         wn["quiet"].append(ver)
 
     ok = _run_static_with_whats_new(tmp_path, move_to_quiet)
     assert ok.returncode == 0, ok.stdout + ok.stderr
 
     def missing_from_both(wn, ver):
-        for month in wn["months"]:
-            month["entries"] = [e for e in month["entries"] if e["v"] != ver]
+        wn["entries"] = [e for e in wn["entries"] if e["v"] != ver]
         wn["quiet"] = [v for v in wn["quiet"] if v != ver]
 
     r = _run_static_with_whats_new(tmp_path, missing_from_both)
@@ -61,13 +59,37 @@ def test_static_check_whats_new_rules(tmp_path):
     assert r.returncode != 0 and "current version is listed in What's new or marked quiet" in r.stdout
 
     def dup_version(wn, ver):
-        wn["months"][0]["entries"].append({"v": ver, "items": [["Dup", "Duplicate entry."]]})
+        wn["entries"].append({"v": ver, "date": "2026-12-20", "items": [["Dup", "Duplicate entry."]]})
 
     r = _run_static_with_whats_new(tmp_path, dup_version)
     assert r.returncode != 0 and "dupes:" in r.stdout
 
     def bad_item_tag(wn, ver):
-        wn["months"][0]["entries"][0]["items"].append(["Bad", "Invalid tag.", "simple"])
+        wn["entries"][0]["items"].append(["Bad", "Invalid tag.", "simple"])
 
     r = _run_static_with_whats_new(tmp_path, bad_item_tag)
     assert r.returncode != 0 and "bad items:" in r.stdout
+
+    def bad_date(wn, ver):
+        wn["entries"][0]["date"] = "2027-02-30"
+
+    r = _run_static_with_whats_new(tmp_path, bad_date)
+    assert r.returncode != 0 and "bad dates:" in r.stdout
+
+    def bad_ver(wn, ver):
+        wn["entries"][1]["v"] = "1.28.O"
+
+    r = _run_static_with_whats_new(tmp_path, bad_ver)
+    assert r.returncode != 0 and "bad vers:" in r.stdout
+
+    def out_of_order(wn, ver):
+        wn["entries"][0], wn["entries"][1] = wn["entries"][1], wn["entries"][0]
+
+    r = _run_static_with_whats_new(tmp_path, out_of_order)
+    assert r.returncode != 0 and "order:" in r.stdout
+
+    def out_of_order_date(wn, ver):
+        wn["entries"][1]["date"] = "2027-01-02"
+
+    r = _run_static_with_whats_new(tmp_path, out_of_order_date)
+    assert r.returncode != 0 and "order:" in r.stdout

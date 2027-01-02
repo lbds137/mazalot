@@ -225,11 +225,23 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .wnhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px}
 .wnhead h2{margin:0; font-family:var(--serif); font-size:21px}
 .wnhead p{margin:4px 0 0}
-.wnmonth{border-top:1px solid var(--line2); padding-top:10px; margin-top:10px}
-.wnmonth h3{margin:0 0 6px; font-family:var(--serif); font-size:17px; color:var(--gold)}
-.wnlist{margin:0; padding-left:18px; max-width:74ch}
-.wnlist li{margin:6px 0; line-height:1.5}
-.wnlist .libtag{margin-left:4px}
+.wnyear{margin-top:18px}
+.wnyear + .wnyear{margin-top:24px}
+.wnyear-label{margin:0 0 8px; color:var(--gold); font-family:var(--mono); font-size:13px; font-weight:400; letter-spacing:.08em}
+.wnmonths{border-left:1px solid var(--line2); margin-left:5px}
+.wnmonth + .wnmonth{margin-top:14px}
+.wnmonth-label{position:relative; margin:0; padding:4px 0 2px 30px; color:var(--text); font-family:var(--mono); font-size:13px; font-weight:400; line-height:1.4; letter-spacing:.04em}
+.wnmonth-label::before,.wnmonth-label::after{content:''; position:absolute; top:13px}
+.wnmonth-label::before{left:0; width:22px; border-top:1px solid var(--line2)}
+.wnmonth-label::after{left:-5.5px; width:10px; height:10px; border:1px solid var(--gold); border-radius:50%; background:var(--panel); transform:translateY(-50%)}
+.wnday{padding:10px 0 4px 16px}
+.wnday + .wnday{padding-top:14px}
+.wnday-label{margin:0 0 6px; font-family:var(--mono); font-size:12px; font-weight:400; color:var(--muted)}
+.wnitems{list-style:none; margin:0; padding:0; max-width:68ch}
+.wnitems li + li{margin-top:12px}
+.wntitle{margin:0; font-family:var(--serif); font-size:20px; font-weight:600; line-height:1.25; color:var(--text)}
+.wntitle .libtag{font-family:var(--sans); font-weight:400; vertical-align:2px; margin-left:6px}
+.wndesc{margin:3px 0 0; color:var(--muted); font-size:14px; line-height:1.5}
 .wnlib{margin:8px 0 4px}
 .scrubber{background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; margin:0 0 10px}
 .scrow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px}

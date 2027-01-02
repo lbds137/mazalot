@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-Qwl38JfbQzQ2SOu4e6tcNYdg/cYu1oc1xBhbQJN5MKc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-FQ3g/jRgH4kwpA8W1Hg05080ZizqMZ/Pa3gBCszcuYQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -255,11 +255,23 @@ body.dropping::after{content:'Drop a chart file to import it'; position:fixed; i
 .wnhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px}
 .wnhead h2{margin:0; font-family:var(--serif); font-size:21px}
 .wnhead p{margin:4px 0 0}
-.wnmonth{border-top:1px solid var(--line2); padding-top:10px; margin-top:10px}
-.wnmonth h3{margin:0 0 6px; font-family:var(--serif); font-size:17px; color:var(--gold)}
-.wnlist{margin:0; padding-left:18px; max-width:74ch}
-.wnlist li{margin:6px 0; line-height:1.5}
-.wnlist .libtag{margin-left:4px}
+.wnyear{margin-top:18px}
+.wnyear + .wnyear{margin-top:24px}
+.wnyear-label{margin:0 0 8px; color:var(--gold); font-family:var(--mono); font-size:13px; font-weight:400; letter-spacing:.08em}
+.wnmonths{border-left:1px solid var(--line2); margin-left:5px}
+.wnmonth + .wnmonth{margin-top:14px}
+.wnmonth-label{position:relative; margin:0; padding:4px 0 2px 30px; color:var(--text); font-family:var(--mono); font-size:13px; font-weight:400; line-height:1.4; letter-spacing:.04em}
+.wnmonth-label::before,.wnmonth-label::after{content:''; position:absolute; top:13px}
+.wnmonth-label::before{left:0; width:22px; border-top:1px solid var(--line2)}
+.wnmonth-label::after{left:-5.5px; width:10px; height:10px; border:1px solid var(--gold); border-radius:50%; background:var(--panel); transform:translateY(-50%)}
+.wnday{padding:10px 0 4px 16px}
+.wnday + .wnday{padding-top:14px}
+.wnday-label{margin:0 0 6px; font-family:var(--mono); font-size:12px; font-weight:400; color:var(--muted)}
+.wnitems{list-style:none; margin:0; padding:0; max-width:68ch}
+.wnitems li + li{margin-top:12px}
+.wntitle{margin:0; font-family:var(--serif); font-size:20px; font-weight:600; line-height:1.25; color:var(--text)}
+.wntitle .libtag{font-family:var(--sans); font-weight:400; vertical-align:2px; margin-left:6px}
+.wndesc{margin:3px 0 0; color:var(--muted); font-size:14px; line-height:1.5}
 .wnlib{margin:8px 0 4px}
 .scrubber{background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:10px 12px; margin:0 0 10px}
 .scrow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px}
@@ -1848,25 +1860,25 @@ OXhuu74bIidnX68iryfopH3v2CqMazJUYh50+QyIfh8pHWebejPqzRh5i+txpVfghO2rO/L8RTsYxYiY
 Hx68rNrKRaXxlJVZJk0cRpBlW+3EbDBKpCVFo+1yo53XAprBE+pTAT41elXfdsPO5iQgU08tR3KU5nq8aytPEaCHKksSqXkKPq/rjWMIChJrVTCFnbZ6te9DW1EU3nxz0Vertrrumv2WjM+Lgvsu56C20LFzpjz+
 njZbvduHtqw0oWFIQethc12RUbMik55YaWi0pjLbmgbcH4cN+GhpK8ult5oB6/K2IGyGWEFHU/Z3+6brneJtmkUgORBs1Go66Yz5l0+HzVpf6d0s/H290VeafivNfSLG6a+7LpqmUp4knu72vZOyTZv0xrufPECZ
 Fhbe+nUXvSRD0skzfU1bIJfS8/y+unVnFEp8RjfmhDaoV+gN/ctN7VgAXGYBmee+UcNmBKbRj9tf3Ti+Gvn0Ni9sDjXtj981FjplwaB5unVRDqYpLYgu+2aj+1030lfTlFjLf/QaGrQpSHqg2kijb4INk+eihBJy
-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
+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
 `));
 const FOOT_METHOD = [
   ['Positions', 'Astronomy Engine (Don Cross), computed live in this page from the birth data you entered.'],
@@ -11790,13 +11802,36 @@ WS_SUBS.push(['ninestar', 'Nine Star Ki']); WS_PANE.ninestar = () => {
   h += GUESS_S('ninestar', 'The year turns when the Sun reaches 15° Aquarius, about 4 February, and the months at every 30° from there; the exact moment is used, not a fixed date. The row marked now follows the date in the controls. ¶One way for all¶The stars are counted the same way for everyone, as is usual in Japan. Some Chinese schools of feng shui count women the other way. ¶The third star¶It is a modern addition.');
   return box('Nine Star Ki', h);
 };
+// Timeline layout idea adapted from lbds137/blog (MIT): year label, vertical rule with open circle at each month, day heading, serif title and muted description.
 let WN_FROM = null;
+const WN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function wnDayLabel(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const w = WN_DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const suf = d % 100 >= 11 && d % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][d % 10] || 'th');
+  return `${w} the ${d}${suf}`;
+}
 function whatsNewHTML() {
-  const months = WHATS_NEW.months.map(m => {
-    const items = m.entries.flatMap(e => e.items.map(([lead, text, adv]) => `<li><b>${esc(lead)}:</b> ${esc(text)}${adv === 'adv' ? ' <span class="libtag">Advanced</span>' : ''}</li>`)).join('');
-    return `<section class="wnmonth"><h3>${esc(m.month)}</h3><ul class="wnlist">${items}</ul></section>`;
+  const years = [];
+  for (const e of WHATS_NEW.entries) {
+    const [y, m] = e.date.split('-'), mo = WN_MONTHS[+m - 1];
+    let yo = years[years.length - 1]; if (!yo || yo.y !== y) { yo = { y, months: [] }; years.push(yo); }
+    let moo = yo.months[yo.months.length - 1]; if (!moo || moo.mo !== mo) { moo = { mo, days: [] }; yo.months.push(moo); }
+    let dy = moo.days[moo.days.length - 1]; if (!dy || dy.date !== e.date) { dy = { date: e.date, items: [] }; moo.days.push(dy); }
+    for (const it of e.items) dy.items.push(it);
+  }
+  const body = years.map(yo => {
+    const ms = yo.months.map(moo => {
+      const ds = moo.days.map(dy => {
+        const lis = dy.items.map(([lead, text, adv]) => `<li><p class="wntitle">${esc(lead)}${adv === 'adv' ? ' <span class="libtag">Advanced</span>' : ''}</p><p class="wndesc">${esc(text)}</p></li>`).join('');
+        return `<section class="wnday"><h5 class="wnday-label"><time datetime="${esc(dy.date)}">${esc(wnDayLabel(dy.date))}</time></h5><ul class="wnitems">${lis}</ul></section>`;
+      }).join('');
+      return `<section class="wnmonth"><h4 class="wnmonth-label">${esc(moo.mo)}</h4>${ds}</section>`;
+    }).join('');
+    return `<section class="wnyear"><h3 class="wnyear-label">${esc(yo.y)}</h3><div class="wnmonths">${ms}</div></section>`;
   }).join('');
-  return `<section id="whatsnew" class="card whatsnew" aria-labelledby="whatsnew-h"><div class="wnhead"><div><h2 id="whatsnew-h" tabindex="-1">What's new</h2><p class="small muted">Changes you will notice in Mazalot Orrery, newest first. Smaller fixes and behind-the-scenes work are left out.</p></div><button type="button" class="chip" data-wnclose>Close</button></div>${months}</section>`;
+  return `<section id="whatsnew" class="card whatsnew" aria-labelledby="whatsnew-h"><div class="wnhead"><div><h2 id="whatsnew-h" tabindex="-1">What's new</h2><p class="small muted">Changes you will notice in Mazalot Orrery, newest first. Smaller fixes and behind-the-scenes work are left out.</p></div><button type="button" class="chip" data-wnclose>Close</button></div>${body}</section>`;
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest && ev.target.closest('[data-whatsnew],[data-wnclose]'); if (!t) return;

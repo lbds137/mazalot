@@ -147,17 +147,33 @@ const heads = [...fs.readFileSync(path.join(__dirname, '..', 'CHANGELOG.md'), 'u
 const inTitle = (/<title>Mazalot Orrery · v([^<]+)<\/title>/.exec(page) || [])[1], inHeader = (/const ORRERY_VER = '([^']+)';/.exec(page) || [])[1], bothUseVer = /class="vtag"[^>]*aria-label="What's new, version \$\{ORRERY_VER\}"[^>]*>v\$\{ORRERY_VER\}</.test(page);
 check('the version is the same in the title and the header' + (own ? ', and in the newest numbered changelog section' : ''), /^\d+\.\d+\.\d+$/.test(inTitle || '') && inTitle === inHeader && bothUseVer && (!own || inTitle === newest), `title ${inTitle}, header ${inHeader}, shared=${bothUseVer}${own ? ', changelog ' + newest : ''}`);
 
-// The current release version must appear either in WHATS_NEW.months (for visitor-visible changes) or in WHATS_NEW.quiet (nothing visible), not both.
+// The current release version must appear either in WHATS_NEW.entries (for visitor-visible changes) or in WHATS_NEW.quiet (nothing visible), not both.
+const wnVerOk = v => typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v);
+const wnCmpVer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return (x[0] - y[0]) || (x[1] - y[1]) || (x[2] - y[2]); };
+const wnDateOk = s => {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+};
 const validWnItem = it => Array.isArray(it) && (it.length === 2 || (it.length === 3 && it[2] === 'adv')) && typeof it[0] === 'string' && !!it[0].trim() && typeof it[1] === 'string' && !!it[1].trim();
 if (tablesText) {
   let wn = null; try { wn = JSON.parse(tablesText).WHATS_NEW; } catch (e) { /* checked below */ }
-  const months = wn && Array.isArray(wn.months) ? wn.months : [], quiet = wn && Array.isArray(wn.quiet) ? wn.quiet : [];
-  const listed = months.flatMap(m => (Array.isArray(m.entries) ? m.entries : []).map(e => e.v));
+  const entries = wn && Array.isArray(wn.entries) ? wn.entries : [], quiet = wn && Array.isArray(wn.quiet) ? wn.quiet : [];
+  const listed = entries.map(e => e && e.v);
+  const badQuiet = quiet.filter(v => !wnVerOk(v));
+  const badVers = entries.filter(e => !e || !wnVerOk(e.v)).map(e => e && e.v);
+  const badDates = entries.filter(e => !e || !wnDateOk(e.date)).map(e => e && e.v);
   const dupes = listed.filter((v, i) => listed.indexOf(v) !== i);
-  const badItems = months.flatMap(m => (Array.isArray(m.entries) ? m.entries : []).flatMap(e => (Array.isArray(e.items) && e.items.length ? e.items : [[]]).filter(it => !validWnItem(it)).map(() => e.v)));
-  const inMonths = listed.includes(inTitle), inQuiet = quiet.includes(inTitle);
-  check("current version is listed in What's new or marked quiet (not both)", !!wn && (inMonths !== inQuiet), `v${inTitle}: months=${inMonths}, quiet=${inQuiet}`);
-  check("What's new data has months, no duplicate versions, and valid items", months.length > 0 && !dupes.length && !badItems.length, `${months.length} month(s), ${listed.length} version(s)` + (dupes.length ? `, dupes: ${dupes.join(',')}` : '') + (badItems.length ? `, bad items: ${badItems.join(',')}` : ''));
+  const badItems = entries.filter(e => !e || !Array.isArray(e.items) || !e.items.length || !e.items.every(validWnItem)).map(e => e && e.v);
+  const outOfOrder = [];
+  for (let i = 1; i < entries.length; i++) {
+    const p = entries[i - 1], c = entries[i];
+    if (p && c && wnVerOk(p.v) && wnVerOk(c.v) && wnDateOk(p.date) && wnDateOk(c.date) && (wnCmpVer(p.v, c.v) <= 0 || p.date < c.date)) outOfOrder.push(`${p.v}>${c.v}`);
+  }
+  const inEntries = listed.includes(inTitle), inQuiet = quiet.includes(inTitle);
+  const okShape = entries.length > 0 && !badQuiet.length && !badVers.length && !badDates.length && !dupes.length && !badItems.length && !outOfOrder.length;
+  check("current version is listed in What's new or marked quiet (not both)", !!wn && (inEntries !== inQuiet), `v${inTitle}: entries=${inEntries}, quiet=${inQuiet}`);
+  check("What's new data has valid versions, dates, order, no duplicates, and valid items", okShape, `${entries.length} version(s)` + (badQuiet.length ? `, bad quiet: ${badQuiet.join(',')}` : '') + (badVers.length ? `, bad vers: ${badVers.join(',')}` : '') + (badDates.length ? `, bad dates: ${badDates.join(',')}` : '') + (dupes.length ? `, dupes: ${dupes.join(',')}` : '') + (badItems.length ? `, bad items: ${badItems.join(',')}` : '') + (outOfOrder.length ? `, order: ${outOfOrder.join(',')}` : ''));
 }
 
 // The page's content security policy (build.mjs) lets a script run only by its hash, and no script comes from a file.

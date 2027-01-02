@@ -77,23 +77,25 @@ test.describe('Four places Library', () => {
   });
 });
 
-test('content lists months newest first, marks Advanced items, and omits small fixes', async ({ page }) => {
+test('content groups entries by year, month and day newest first, marks Advanced items, and omits small fixes', async ({ page }) => {
   await knownVisitor(page);
   await openChart(page);
   await page.locator('.vtag').click();
   const wn = page.locator('#whatsnew');
   await expect(wn).toBeVisible();
-  const months = await wn.locator('.wnmonth h3').allTextContents();
-  expect(months.length).toBeGreaterThanOrEqual(2);
-  expect(months[0]).toBe('January 2027');
-  expect(months[1]).toBe('December 2026');
-  const leads = await wn.locator('.wnlist li b').allTextContents();
-  expect(leads.length).toBeGreaterThan(10);
-  expect(leads[0]).toBe("What's new:");
-  const horary = wn.locator('.wnlist li', { hasText: 'Horary:' });
+  expect(await wn.locator('.wnyear-label').allTextContents()).toEqual(['2027', '2026']);
+  expect(await wn.locator('.wnmonth-label').allTextContents()).toEqual(['January', 'December']);
+  const dayTimes = await wn.locator('.wnday-label time').evaluateAll(els => els.map(e => [e.getAttribute('datetime'), e.textContent.trim()]));
+  expect(dayTimes[0]).toEqual(['2027-01-01', 'Friday the 1st']);
+  expect(dayTimes[1]).toEqual(['2026-12-30', 'Wednesday the 30th']);
+  expect(new Set(dayTimes.map(d => d[0])).size).toBe(dayTimes.length);
+  const titles = await wn.locator('.wntitle').allTextContents();
+  expect(titles.length).toBeGreaterThan(10);
+  expect(titles[0].trim()).toBe("What's new");
+  const horary = wn.locator('.wnitems li', { has: page.locator('.wntitle', { hasText: /^Horary\b/ }) });
   await expect(horary).toContainText('Advanced');
-  await expect(wn.locator('.wnlist li', { hasText: 'Corrected Vedic results:' })).toBeVisible();
-  const hyleg = wn.locator('.wnlist li', { hasText: 'Hyleg & kadkhuda:' });
+  await expect(wn.locator('.wntitle', { hasText: /^Corrected Vedic results$/ })).toBeVisible();
+  const hyleg = wn.locator('.wnitems li', { has: page.locator('.wntitle', { hasText: /^Hyleg & kadkhuda\b/ }) });
   await expect(hyleg).toBeVisible();
   await expect(hyleg).toContainText('Advanced');
   const txt = await wn.innerText();
