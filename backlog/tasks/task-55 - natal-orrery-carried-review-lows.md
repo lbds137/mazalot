@@ -11,8 +11,6 @@ labels:
 dependencies: []
 priority: low
 ordinal: 55000
-field_updated_at:
-  content: '2026-12-28T16:11:30.336Z'
 ---
 
 ## Description
