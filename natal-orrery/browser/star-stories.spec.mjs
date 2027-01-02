@@ -1,4 +1,4 @@
-// The 27 Devi star (nakshatra) stories: labels (12 Traditional story / 15 Our own telling), filter chips, wheel card compact disclosure, Classical Vedic lens, public mode, unknown birth time, layout & AA contrast in dark and light themes.
+// The 27 Devi star (nakshatra) stories: labels (11 Traditional story / 16 Our own telling), filter chips, wheel card compact disclosure, Classical Vedic lens, public mode, unknown birth time, layout & AA contrast in dark and light themes.
 import { test, expect, openChart, openInside, openCtl, faults, lowContrast, lowText } from './helpers.mjs';
 
 const ANN = { id: 'a', name: 'Ann', date: '1991-01-01', time: '05:07', tz: 'Pacific/Auckland', place: 'Testville, Nowhere', lat: -36.9, lng: 174.8 };
@@ -36,21 +36,21 @@ for (const theme of ['dark', 'light']) {
     // Switch to All 27 stars
     await page.locator('.pane [data-v5="smView:all"]').click();
     await expect(page.locator('.pane .sstory')).toHaveCount(27);
-    expect(await page.locator('.pane .sstory .pill.m', { hasText: 'Traditional story' }).count()).toBe(12);
-    expect(await page.locator('.pane .sstory .pill.s.ssown', { hasText: 'Our own telling' }).count()).toBe(15);
+    expect(await page.locator('.pane .sstory .pill.m', { hasText: 'Traditional story' }).count()).toBe(11);
+    expect(await page.locator('.pane .sstory .pill.s.ssown', { hasText: 'Our own telling' }).count()).toBe(16);
     expect(await faults(page)).toEqual([]);
     expect((await lowText(page)).low).toEqual([]);
 
-    // Switch to Traditional (12)
+    // Switch to Traditional (11)
     await page.locator('.pane [data-v5="smView:trad"]').click();
-    await expect(page.locator('.pane .sstory')).toHaveCount(12);
-    expect(await page.locator('.pane .sstory .pill.m', { hasText: 'Traditional story' }).count()).toBe(12);
+    await expect(page.locator('.pane .sstory')).toHaveCount(11);
+    expect(await page.locator('.pane .sstory .pill.m', { hasText: 'Traditional story' }).count()).toBe(11);
     expect(await page.locator('.pane .sstory .pill.ssown').count()).toBe(0);
 
-    // Switch to Our own telling (15)
+    // Switch to Our own telling (16)
     await page.locator('.pane [data-v5="smView:own"]').click();
-    await expect(page.locator('.pane .sstory')).toHaveCount(15);
-    expect(await page.locator('.pane .sstory .pill.ssown', { hasText: 'Our own telling' }).count()).toBe(15);
+    await expect(page.locator('.pane .sstory')).toHaveCount(16);
+    expect(await page.locator('.pane .sstory .pill.ssown', { hasText: 'Our own telling' }).count()).toBe(16);
     expect(await page.locator('.pane .sstory .pill.m').count()).toBe(0);
   });
 }
@@ -79,6 +79,11 @@ test('wheel nakshatra ring card carries closed story disclosure that navigates t
   await det.locator('[data-openstarmyths]').click();
   await expect(page.locator('.pane h3').first()).toContainText('Star stories');
   await expect(page.locator('.pane .sstory').first()).toBeVisible();
+
+  // Ashwini (nak:0) wheel card shows exact 13°20′ span, not truncated 13°19′
+  await page.locator('[data-ring="nak:0"]').first().press('Enter');
+  await expect(page.locator('.pane')).toContainText('00°00′ Ari to 13°20′ Ari');
+  await expect(page.locator('.pane')).not.toContainText('13°19′');
 });
 
 test('Star stories supports Classical Vedic lens, public mode, and unknown birth times', async ({ page }) => {
@@ -99,7 +104,7 @@ test('Star stories supports Classical Vedic lens, public mode, and unknown birth
   expect(clsHtml).toContain('Classical Vedic lens is active');
   expect((clsHtml.match(/class="sstory"/g) || [])).toHaveLength(27);
 
-  // Public mode: renders cleanly and leaks no birthplace or coordinates
+  // Public mode: still renders chart stories and labels, and leaks no name, birthplace, or coordinates
   const pubHtml = await page.evaluate(() => {
     T.S.redact = true;
     T.V5.smView = 'chart';
@@ -110,23 +115,33 @@ test('Star stories supports Classical Vedic lens, public mode, and unknown birth
     return html;
   });
   expect(pubHtml).toContain('class="sstory"');
-  expect(pubHtml).not.toMatch(/Testville|174\.8/);
+  expect(pubHtml).toContain('Birth star');
+  expect(pubHtml).toContain('Moon (birth star)');
+  expect(pubHtml).toContain('In this chart:');
+  expect(pubHtml).not.toMatch(/Testville|174\.8|\bAnn\b/);
 
-  // Verify bundled table counts
+  // Verify bundled table counts and key provenance updates
   const counts = await page.evaluate(() => ({
     n: T.STAR_STORIES.length,
     trad: T.STAR_STORIES.filter(s => s.kind === 'trad').length,
-    own: T.STAR_STORIES.filter(s => s.kind === 'own').length
+    own: T.STAR_STORIES.filter(s => s.kind === 'own').length,
+    revati: T.STAR_STORIES[26].src,
+    hasta: T.STAR_STORIES[12].src,
+    pushyaKind: T.STAR_STORIES[7].kind
   }));
-  expect(counts).toEqual({ n: 27, trad: 12, own: 15 });
+  expect(counts.n).toBe(27);
+  expect(counts.trad).toBe(11);
+  expect(counts.own).toBe(16);
+  expect(counts.revati).toContain('Markandeya Purana 75');
+  expect(counts.hasta).toContain('Kaushitaki Brahmana');
+  expect(counts.pushyaKind).toBe('own');
 
-  // Unknown birth time: steady star vs boundary-crossing day
+  // Unknown birth time: steady star vs boundary-crossing day using starsNow()
   const pickDates = await page.evaluate(() => {
     let steady = null, cross = null;
-    const base = Date.UTC(1995, 0, 1, 12, 0, 0);
     for (let d = 0; d < 60 && (!steady || !cross); d++) {
-      const dt = new Date(base + d * 864e5);
-      const set = new Set([-12, -8, -4, 0, 4, 8, 12].map(h => T.E.nak(T.jySid('moon', new Date(dt.getTime() + h * 3600e3))).i));
+      const dt = new Date(Date.UTC(1995, 0, 1 + d, 12, 0, 0));
+      const set = new Set(T.starsNow(dt, 'UTC').map(n => n.i));
       const iso = dt.toISOString().slice(0, 10);
       if (set.size === 1 && !steady) steady = iso;
       if (set.size > 1 && !cross) cross = iso;
@@ -141,12 +156,15 @@ test('Star stories supports Classical Vedic lens, public mode, and unknown birth
   const steadyHtml = await page.evaluate(() => { T.V5.smView = 'chart'; T.clearCache(); return T.JY_EXTRA.starmyths(); });
   expect(steadyHtml).toContain('role="note"');
   expect(steadyHtml).toContain('stayed in');
+  expect(steadyHtml).toContain('>Birth star<');
+  expect(steadyHtml).not.toContain('Possible birth star');
   expect(steadyHtml).not.toContain('Lagna');
 
   await load(page, { ...UTC_REC, date: pickDates.cross, time: null });
   const crossHtml = await page.evaluate(() => { T.V5.smView = 'chart'; T.clearCache(); return T.JY_EXTRA.starmyths(); });
   expect(crossHtml).toContain('role="note"');
   expect(crossHtml).toContain('Moon crossed between');
+  expect(crossHtml).toContain('>Possible birth star<');
   expect(crossHtml).toContain('possible birth star');
   expect(crossHtml).not.toContain('Lagna');
 });

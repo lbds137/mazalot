@@ -9,7 +9,7 @@ const STAR_STORIES = [
     devi: 'Ashvini-Shakti',
     kind: 'trad',
     story: 'When the blaze of Surya grew too fierce for Saranyu to bear, she left a quiet double behind and fled in the shape of a swift mare. Surya followed her across the meadow in the form of a stallion, and from that wild meeting the twin Ashvins were born — bright horsemen carrying herbs and speed. Through Ashvini-Shakti the star remembers the Goddess who knows when to run for breath and how to come back bearing medicine. What begins at dawn in her pasture arrives fast, tender, and ready to mend what was hurt.',
-    src: 'Rigveda 10.17; Brihaddevata 6.162–7.7; Markandeya Purana 77 (retold through Ashvini-Shakti).'
+    src: 'Rigveda 10.17; Brihaddevata 6.162–7.7; Markandeya Purana 77 (myth of Ashwini’s Vedic deities, the Ashvins, retold through Ashvini-Shakti).'
   },
   {
     name: 'Bharani',
@@ -36,8 +36,8 @@ const STAR_STORIES = [
     name: 'Mrigashira',
     devi: 'Chandraghanta',
     kind: 'trad',
-    story: 'In the oldest sky-tale, the creator chased his own bright daughter of dawn when she took the form of a red doe, until the wild archer Rudra stepped forward and loosed a single arrow through the stag. Both creatures stayed fixed overhead — the deer’s head still turning, the arrow never falling away — as a warning against grasping what asks to be met cleanly. Under the Moon’s cool glow and Chandraghanta’s steady bell, the star turns restless pursuit into gentle curiosity that knows when to listen.',
-    src: 'Aitareya Brahmana 3.33; Shatapatha Brahmana 1.7.4 and 2.1.2 (retold under Soma’s crescent glow and Chandraghanta).'
+    story: 'In the oldest sky-tale, the creator took the shape of a stag to chase his own bright daughter of dawn when she fled as a red doe, until the wild archer Rudra stepped forward and loosed a single arrow through him. Both creatures stayed fixed overhead — the deer’s head still turning, the arrow never falling away — as a warning against grasping what asks to be met cleanly. Under the Moon’s cool glow and Chandraghanta’s steady bell, the star turns restless pursuit into gentle curiosity that knows when to listen.',
+    src: 'Aitareya Brahmana 3.33; Shatapatha Brahmana 1.7.4 and 2.1.2 (Mrigashira’s own sky-myth, retold under Soma’s crescent glow and Chandraghanta).'
   },
   {
     name: 'Ardra',
@@ -51,21 +51,21 @@ const STAR_STORIES = [
     devi: 'Aditi',
     kind: 'trad',
     story: 'Aditi, whose name means the Unbound, looked across an empty sky and cooked a simple pot of sacred rice, offering its steam to the four quarters so light might have sons to live in it. From the remainder she ate, she conceived the Adityas — the guardians who bring order, warmth, and open horizons back after every dark stretch. With a quiver of arrows slung over her shoulder, she remembers where every lost road leads home. Her star promises a second chance that arrives spacious, plain, and kind.',
-    src: 'Rigveda 10.72; Shatapatha Brahmana 3.2.3; Taittiriya Brahmana 1.5 (retold through Aditi).'
+    src: 'Rigveda 10.72; Shatapatha Brahmana 3.2.3; Taittiriya Brahmana 1.5 (myth of Punarvasu’s Vedic deity Aditi).'
   },
   {
     name: 'Pushya',
     devi: 'Tara',
-    kind: 'trad',
-    story: 'When Tara, wife of the gods’ teacher Brihaspati, was held by the Moon, heaven split into rival camps and neither side would yield. Called to judge her own child, Tara chose plain truth over pride and named the Moon as father of young Budha, ending the quarrel so the boy might shine cleanly between them. Beside the nourishing Shakta Tara, Pushya’s cow-udder symbol remembers how steady milk and honest speech feed a whole house. What she shelters grows calm, clear, and well-rooted.',
-    src: 'Vishnu Purana 4.6; Matsya Purana 23–24; Taittiriya Brahmana 1.5 (retold beside the nourishing Shakta Tara).'
+    kind: 'own',
+    story: 'When Brihaspati first arose among the gods, the old hymn says he joined himself to Tishya — the quiet star later called Pushya, the nourisher. In the clear hush before dawn, the compassionate Mahavidya Tara holds a steady lantern beside that cow-udder of plenty, guiding travellers across dark water without spilling a drop of warmth. She asks no grand vow, only the patient work of tending what is small until it can stand on its own. What rests inside Pushya’s shelter grows calm, well-fed, and sure of its footing.',
+    src: 'Our own telling, grounded in Brihaspati uniting with Tishya/Pushya (Taittiriya Brahmana 3.1.1), Pushya’s cow-udder symbol of nourishment (Taittiriya Brahmana 1.5), and the Shakta Mahavidya Tara (distinct from Brihaspati’s wife Tara in the Puranas).'
   },
   {
     name: 'Ashlesha',
     devi: 'Kundalini (Naga-Shakti)',
     kind: 'trad',
     story: 'Kadru, dark mother of the serpents, wagered with her sister over the colour of the sky’s white horse and told her coiled sons to darken its tail so she would win. Later the Nagas spilled the stolen bowl of nectar across sharp blades of kusha grass and licked them eagerly, splitting their tongues forever yet keeping the taste of endless renewal in their memory. Through Kundalini, the coiled Naga-Shakti at the spine’s root, Ashlesha honours both the sting and the wisdom of shedding old skin.',
-    src: 'Mahabharata, Adi Parva 16–34; Taittiriya Brahmana 1.5 (retold beside Kundalini / Naga-Shakti).'
+    src: 'Mahabharata, Adi Parva 16–34; Taittiriya Brahmana 1.5 (myth of Ashlesha’s Vedic deities, the serpents, retold beside Kundalini / Naga-Shakti).'
   },
   {
     name: 'Magha',
@@ -92,15 +92,15 @@ const STAR_STORIES = [
     name: 'Hasta',
     devi: 'Savitri',
     kind: 'trad',
-    story: 'Born after years of prayer to the solar Devi Savitri — radiant power of the golden-handed Savitr — Princess Savitri chose Satyavan even when she knew his span would end within a year. When the day arrived, she walked step for step beside Yama down the dark road, answering him with clear, gentle words until he granted her every wish save one, and finally released her husband’s breath. Hasta’s open hand remembers that fate bends most readily to steady craft, clear thought, and love that refuses to blink.',
-    src: 'Mahabharata, Vana Parva 293–299; Rigveda 1.35 (retold through the solar Devi Savitri).'
+    story: 'At the gods’ primordial sacrifice, the fierce offering-portion known as the prasitra was placed before the solar god Savitr, and its blazing force severed both of his hands. Rather than leave the giver of morning unarmed, the gods forged new hands for him out of pure gold, so he could stretch bright arms across dawn and rouse every living creature to its work. Through the solar Devi Savitri, Hasta’s open palm remembers that craft and blessing endure even after a scorching test. What is held cleanly in steady light turns ordinary labour into grace.',
+    src: 'Kaushitaki Brahmana 6.13; Shatapatha Brahmana 1.7.4; Rigveda 1.35 (Vedic myth of Hasta’s deity Savitr and his golden hands, retold through the solar Devi Savitri).'
   },
   {
     name: 'Chitra',
     devi: 'Srishtikartri',
     kind: 'trad',
     story: 'When his daughter Saranyu could no longer endure Surya’s scorching rays, the divine smith Tvashtar set the Sun gently on his lathe and pared away a bright sliver of his heat, sending golden shavings scattering across the sky. From that same forge-fire came the jewel-sharp weapons placed in the Devi’s many hands to defend the worlds against Mahisha. Through Srishtikartri, the Maker who shapes chaos into beauty, Chitra shows that every careful cut can leave a brighter, kinder light behind.',
-    src: 'Markandeya Purana 106; Devi Mahatmya 2.19–30 (retold through Srishtikartri, the Maker).'
+    src: 'Markandeya Purana 106; Devi Mahatmya 2.19–30 (myth of Chitra’s Vedic deity Tvashtar, retold through Srishtikartri, the Maker).'
   },
   {
     name: 'Swati',
@@ -128,7 +128,7 @@ const STAR_STORIES = [
     devi: 'Aindri & Jyeshtha Devi (Dhumavati)',
     kind: 'trad',
     story: 'When gods and demons churned the milk-ocean for nectar, the dark Elder Sister Jyeshtha Devi rose ahead of gleaming Lakshmi, wearing widow’s smoke and carrying a broom rather than gold. No one rushed to invite her inward, so she asked for her own honest seat at the threshold — promising to watch the gate and keep the household humble and safe. Read alongside Aindri’s bright thunder and Dhumavati’s austere grace, her star teaches that what comes first, even dressed in ash, deserves respect and a lamp.',
-    src: 'Linga Purana 2.6; Padma Purana, Brahma Khanda 9–10 (retold alongside Aindri and Dhumavati).'
+    src: 'Linga Purana 2.6; Padma Purana, Brahma Khanda 9–10 (myth of the namesake goddess Jyeshtha Devi, paired with this star alongside Indra’s Shakti Aindri and Dhumavati).'
   },
   {
     name: 'Mula',
@@ -163,7 +163,7 @@ const STAR_STORIES = [
     devi: 'Vasundhara',
     kind: 'trad',
     story: 'When the eight bright Vasus stole sage Vasishtha’s wish-granting cow, his curse bound them to walk as mortal men on earth. Pleading for mercy, they asked Goddess Ganga to bear them as her own sons and release seven swiftly back into the sky, leaving only the eighth to walk a long life of duty as Bhishma. Beside Vasundhara, the rich Earth who holds treasure inside stone and drumbeat, Dhanishta keeps rhythm between heavenly promise and the real weight of living it out.',
-    src: 'Mahabharata, Adi Parva 96–99; Taittiriya Brahmana 1.5 (retold alongside Vasundhara).'
+    src: 'Mahabharata, Adi Parva 96–99; Taittiriya Brahmana 1.5 (myth of Dhanishta’s Vedic deities, the eight Vasus, retold alongside Vasundhara).'
   },
   {
     name: 'Shatabhisha',
@@ -190,7 +190,7 @@ const STAR_STORIES = [
     name: 'Revati',
     devi: 'Annapurna',
     kind: 'trad',
-    story: 'When King Kakudmi travelled to Brahma’s court with his daughter Revati to ask who might be worthy to wed her, they listened to a brief song of heaven while twenty-seven ages swept quietly across the earth below. Returning to a smaller, gentler world, Revati bowed without regret, took Balarama’s hand, and stepped warmly into the new age. Beside Pushan who guides stray travellers home and Annapurna who keeps the hearth full, Revati ends the circle with safe passage and enough food for the next road.',
-    src: 'Bhagavata Purana 9.3; Vishnu Purana 4.1; Rigveda 1.42 (retold beside Pushan and Annapurna).'
+    story: 'When sage Ritavac’s only son was born at the close of Revati and grew cruel, he learned from sage Garga that the star had shaped the boy’s ruin, and in wrath cursed Revati to fall from the sky onto Mount Kumuda — afterwards called Raivataka. Where her radiance pooled into a lotus lake, a bright maiden arose; sage Pramuca raised her as Revati, and when King Durgama wed her, the star returned to her seat in heaven and their son became Raivata, the fifth Manu. Beside Pushan who guards stray travellers home and Annapurna who keeps the hearth full, Revati closes the circle with return and enough food for the next road.',
+    src: 'Markandeya Purana 75; Rigveda 1.42 (Revati’s own star-myth, retold beside Pushan and Annapurna).'
   }
 ];

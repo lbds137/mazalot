@@ -7,11 +7,8 @@ function starChartMap() {
   const occ = {}, add = (i, label) => { (occ[i] = occ[i] || []).push(label); }, moonNaks = [];
   if (NAT.moon) {
     if (tu() && BIRTH) {
-      const seen = new Set();
-      [-12, -8, -4, 0, 4, 8, 12].forEach(h => {
-        const i = E.nak(jySid('moon', new Date(BIRTH.date.getTime() + h * 3600e3))).i;
-        if (!seen.has(i)) { seen.add(i); moonNaks.push(i); }
-      });
+      starsNow().forEach(n => { if (!moonNaks.includes(n.i)) moonNaks.push(n.i); });
+      if (!moonNaks.length) moonNaks.push(E.nak(NAT.moon.sid).i);
       const mLab = moonNaks.length > 1 ? 'Moon (possible birth star)' : 'Moon (birth star)';
       moonNaks.forEach(i => add(i, mLab));
     } else {
@@ -31,12 +28,6 @@ function starChartMap() {
   return { occ, order, moonNaks };
 }
 
-// Exact 13°20′ (800′) sidereal span per star, avoiding floating-point 19′ rounding from posShort(i * 40 / 3).
-const ssSpan = i => {
-  const fmt = k => { const tot = k * 800, s = Math.floor(tot / 1800), rem = tot % 1800; return `${String(Math.floor(rem / 60)).padStart(2, '0')}°${String(rem % 60).padStart(2, '0')}′ ${SIGNS[s % 12].slice(0, 3)}`; };
-  return `${fmt(i)} to ${fmt(i + 1)}`;
-};
-
 function starStoryCard(i, opts = {}) {
   const st = STAR_STORIES[i]; if (!st) return '';
   const name = E.NAK[i], info = NAK_INFO[i] || ['', ''], pill = ssPill(st.kind);
@@ -45,8 +36,8 @@ function starStoryCard(i, opts = {}) {
     return `<details class="ssfold"><summary><span>Story through the Devi: <strong>${esc(st.devi)}</strong></span>${pill}</summary><div class="ssfoldbody"><p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p><p class="ssfoot"><button type="button" class="chip" data-openstarmyths>All 27 star stories</button></p></div></details>`;
   }
   const pts = opts.pts && opts.pts.length ? `<p class="sspts"><strong>In this chart:</strong> ${esc(opts.pts.join(', '))}</p>` : '';
-  const birthPill = opts.birth ? ' <span class="pill c">Birth star</span>' : '';
-  return `<article class="sstory" data-nak="${i}"><header class="sshead"><div class="sstitle"><span class="ssnum">${i + 1}</span><h4>${esc(name)}</h4><span class="ssdevi">${esc(st.devi)}</span></div><span class="sspills">${pill}${birthPill}</span></header><p class="ssmeta">Vedic deity: ${esc(info[0])} · Symbol: ${esc(info[1])} · Span: ${ssSpan(i)} (sidereal)</p>${pts}<p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p></article>`;
+  const birthPill = opts.birth ? ` <span class="pill c">${opts.possible ? 'Possible birth star' : 'Birth star'}</span>` : '';
+  return `<article class="sstory" data-nak="${i}"><header class="sshead"><div class="sstitle"><span class="ssnum">${i + 1}</span><h4>${esc(name)}</h4><span class="ssdevi">${esc(st.devi)}</span></div><span class="sspills">${pill}${birthPill}</span></header><p class="ssmeta">Vedic deity: ${esc(info[0])} · Symbol: ${esc(info[1])} · Span: ${nakSpanRange(i)} (sidereal)</p>${pts}<p class="ssbody">${esc(st.story)}</p><p class="sssrc"><strong>${srcLab}</strong> ${esc(st.src)}</p></article>`;
 }
 
 document.addEventListener('click', ev => {
@@ -78,8 +69,9 @@ function starStoriesPane() {
       : `Without a birth time the rising sign is left out. The Moon stayed in ${esc(E.NAK[moonNaks[0]] || 'one star')} across the whole birth day.`}</p>`;
   }
   const moonSet = new Set(moonNaks);
-  h += idxs.map(i => starStoryCard(i, { pts: occ[i] || [], birth: moonSet.has(i) })).join('') || '<p class="muted small">No stars match this filter.</p>';
-  h += GUESS_S('starmyths', 'Stars are the 27 equal Lahiri sidereal divisions of 13°20′ from 0° Ashwini. ¶Labels¶A card marked Traditional story retells a myth linked to that star or its Vedic deity in the cited classical text, in fresh prose written for this page. A card marked Our own telling was composed for this page where no single traditional star-story stands alone; it draws on the star’s Vedic deity, symbol, and Shakta Devi pairing. ¶Lens¶The Devi names match the page’s Shakta star pairings; each card also lists the classical Vedic deity and symbol.');
+  const possible = tu() && moonNaks.length > 1;
+  h += idxs.map(i => starStoryCard(i, { pts: occ[i] || [], birth: moonSet.has(i), possible })).join('') || '<p class="muted small">No stars match this filter.</p>';
+  h += GUESS_S('starmyths', `Stars are the 27 equal ${ayWord()} sidereal divisions of 13°20′ from 0° Ashwini. ¶Labels¶A card marked Traditional story retells a myth linked to that star, its Vedic deity, or its namesake goddess in the cited classical text, in fresh prose written for this page. A card marked Our own telling was composed for this page where no single traditional star-story stands alone; it draws on the star’s Vedic deity, symbol, and Shakta Devi pairing. ¶Lens¶The Devi names match the page’s Shakta star pairings; each card also lists the classical Vedic deity and symbol.`);
   return box('Star stories: the 27 stars through the Devi', h);
 }
 

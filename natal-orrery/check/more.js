@@ -96,8 +96,8 @@ check('the past-life chapters run from 3 to 111 without the 7th, and Punarvasu 3
   check('star stories: 27 entries matching E.NAK and SHAKTA_NAK_DEITY in order',
     Array.isArray(stories) && stories.length === 27 && stories.every((s, i) => s && s.name === E.NAK[i] && s.devi === deviMap[E.NAK[i]]),
     `count=${Array.isArray(stories) ? stories.length : -1}`);
-  check('star stories: 12 traditional and 15 our own telling, valid text, no duplicates, no "tab" word',
-    tradN === 12 && ownN === 15 &&
+  check('star stories: 11 traditional and 16 our own telling, valid text, no duplicates, no "tab" word',
+    tradN === 11 && ownN === 16 &&
     stories.every(s => (s.kind === 'trad' || s.kind === 'own') && typeof s.story === 'string' && s.story.length >= 140 && typeof s.src === 'string' && s.src.length >= 25 && !/\btabs?\b/i.test(s.story + ' ' + s.src)) &&
     new Set(stories.map(s => s.story)).size === 27,
     `trad=${tradN}, own=${ownN}`); }
