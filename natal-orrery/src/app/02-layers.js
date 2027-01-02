@@ -19,7 +19,7 @@ const LAYERS = {
   D24: { label: 'D24', group: 'Divisional', n: 24, desc: 'Siddhamsha: the chart of learning, mantra and spiritual attainment. Each 1°15′ has a deity (BPHS). The rising sign changes every few minutes of birth time.' },
   D27: { label: 'D27', group: 'Divisional', n: 27, desc: 'Bhamsha (nakshatramsha): the chart of innate strengths and weaknesses. Counted from Aries, Cancer, Libra or Capricorn by element.' },
   D30: { label: 'D30', group: 'Divisional', n: 30, desc: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, read Shakta-wise as parts of the Devi\'s body: Agni her eyes, Vayu her ears, Indra her waist, Kubera her nose, Varuna her shins.', descClassical: 'Trimshamsha: the chart of trials, hidden enemies and illness. Five unequal portions per sign, ruled by Agni, Vayu, Indra, Kubera and Varuna.' },
-  D32: { label: 'D32', group: 'Divisional', n: 32, from: 'own', desc: 'The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; even signs are counted backwards. The rising sign changes every few minutes of birth time.' },
+  D32: { label: 'D32', group: 'Divisional', n: 32, from: 'own', desc: 'The left-hand worship chart: hidden, tantric and left-hand practice, beside the orthodox worship of D20. Each 0°56′15″ has one of the eight Matrikas, following the counting direction. Movable signs start at Cancer, fixed at Pisces, dual at Scorpio; by default, fire and air count forward and earth and water backward. The rising sign changes every few minutes of birth time.' },
   D40: { label: 'D40', group: 'Divisional', n: 40, desc: 'Khavedamsha: the chart of what flows through the mother\'s line. The rising sign changes every few minutes of birth time.' },
   D45: { label: 'D45', group: 'Divisional', n: 45, desc: 'Akshavedamsha: the chart of character and the father\'s line. Its rising sign changes within seconds of birth time; the planets are steadier.' },
   D60: { label: 'D60', group: 'Divisional', n: 60, desc: 'Shashtiamsha: the chart of past karma. Each 30′ has a named deity (BPHS; translations differ on which are benefic). The rising sign changes about every two minutes of birth time, so only the planets are reliable.' },
@@ -44,7 +44,7 @@ const VARGA_FROM = {
   later: ['Divisional: other sources', 'Caution: this is not one of the sixteen divisional charts of Brihat Parashara Hora Shastra. It comes from other or later teaching, and schools differ on how it is cast and read.',
     (names, one) => `${names} ${one ? 'is' : 'are'} not among the sixteen divisional charts of Brihat Parashara Hora Shastra. ${one ? 'It comes' : 'They come'} from other or later teaching, and schools differ on how ${one ? 'it is' : 'they are'} cast and read.`, 'other sources'],
   own: ['Divisional: made for this page', 'Caution: this chart was made for this page. It is not one of the original divisional charts, and no classical text or tradition holds it.',
-    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'}.`, 'made for this page']
+    (names, one) => `${names} ${one ? 'was' : 'were'} made for this page, and no classical text or tradition holds ${one ? 'it' : 'them'} (counting version on screen: ${d32Full()}).`, 'made for this page']
 };
 // the divisions this page draws, by number
 const VARGA_NS = Object.values(LAYERS).filter(l => l.n).map(l => l.n);
@@ -56,7 +56,7 @@ const outsideNote = ns => {
   return says.length ? `<p class="note small vargacaution" role="note">Caution: ${says.join(' ')}</p>` : '';
 };
 const vargaRank = l => Object.keys(VARGA_FROM).indexOf(l.from) + 1; // the sixteen, then the other sources, then this page's own
-const vargaCaution = k => ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || '';
+const vargaCaution = k => { const c = ((VARGA_FROM[(LAYERS[k] || {}).from] || [])[1]) || ''; return k === 'D32' ? `${c} Counting version on screen: ${d32Full()}.` : c; };
 const cautionHTML = k => vargaCaution(k) ? `<p class="note small vargacaution" role="note">${vargaCaution(k)}</p>` : '';
 const vargaGroups = opt => [[undefined, 'Divisional']].concat(Object.entries(VARGA_FROM).map(([f, v]) => [f, v[0]])).map(([f, name]) => `<optgroup label="${name}">${Object.keys(LAYERS).filter(k => LAYERS[k].group === 'Divisional' && LAYERS[k].from === f).map(opt).join('')}</optgroup>`).join('');
 // The partner a relationship layer shows: the saved pick when it is still another chart,
@@ -134,8 +134,8 @@ function synastryCrossAspects(outerRing, innerRing, useSid) {
   }
   return res.sort((x, y) => x.orb - y.orb);
 }
-// D32 counts an even sign backwards, so the degree inside its sign runs backwards there too
-function vargaLon(sid, n) { const v = E.varga(sid, n), f = ((E.norm(sid) % 30) * n) % 30; return v.sign * 30 + (n === 32 && Math.floor(E.norm(sid) / 30) % 2 ? Math.min(30 - f, 29.9999) : f); }
+// D32 signs counted backwards run the degree inside their D32 sign backwards too, so part boundaries meet smoothly
+function vargaLon(sid, n) { const v = E.varga(sid, n), f = ((E.norm(sid) % 30) * n) % 30; return v.sign * 30 + (n === 32 && v.back ? Math.min(30 - f, 29.9999) : f); }
 function natalIds() {
   let out = S.all ? BASE.concat(EXTRA) : BASE.slice();
   if (S.lots && !tu()) out = out.concat(LOTS_IDS);
@@ -183,7 +183,7 @@ function noLagnaText(L) { return tu() ? ['No birth time, so no rising sign.', 'T
 const wholeCusps = asc => [...Array(12)].map((_, i) => ((Math.floor(E.norm(asc) / 30) + i) % 12) * 30);
 const natalJointFallback = (out, sid) => { out.inner = natalRing(sid ? 'sid' : 'trop'); out.asc = sid ? SID_ASC : NAT.asc.trop; out.cusps = sid ? wholeCusps(SID_ASC) : NAT_CUSPS; out.whole = sid || !!natalChart.wholeSign; };
 function layer() {
-  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.group.join(',') + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
+  const L = S.layer, key = (CUR ? CUR.id : '') + '|' + L + '|' + (L === 'D32' ? d32Dir() : '') + '|' + S.rectSec + '|' + S.shakta + '|' + S.partnerId + '|' + S.group.join(',') + '|' + S.synSid + '|' + S.all + '|' + S.lots + '|' + S.apsides + '|' + S.astWheel + '|' + dsKey() + '|' + S.redact + '|' + (S.date && S.date.getTime()) + '|' + S.place + '|' + S.srYear + '|' + (S.here ? S.here.lat : '');
   if (CACHE.key === key) return CACHE.val;
   const out = { name: L, inner: [], outer: null, cusps: null, whole: false, asc: null, sid: false, ay: natalChart.ayanamsa, aspects: [], caption: '' };
   if (L === 'tropical' || L === 'sidereal') {
@@ -204,7 +204,7 @@ function layer() {
     out.all = ids.map(id => { const v = E.varga(NAT[id].sid, n); return { id, key: 'n:' + id, lon: vargaLon(NAT[id].sid, n), sid: NAT[id].sid, name: nm(id), varga: v }; });
     out.inner = out.all.filter(p => !vargaOpen(p.id, n)); out.leftOff = out.all.filter(p => vargaOpen(p.id, n)).map(p => p.id);
     const lag = E.varga(SID_ASC, n).sign; out.asc = lag * 30 + 15; out.cusps = [...Array(12)].map((_, i) => ((lag + i) % 12) * 30); out.whole = true; out.vlag = lag;
-    out.caption = `${L} · whole sign from ${SIGNS[lag]}`;
+    out.caption = `${L === 'D32' ? `D32 · ${d32Short()}` : L} · whole sign from ${SIGNS[lag]}`;
     out.aspects = signAspects(out.inner);
   } else if (L === 'transits') {
     const p = place(), ch = E.chart(S.date, p.lat, p.lng);

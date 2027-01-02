@@ -146,7 +146,7 @@ function overview(L) {
       <div><b>Moon now</b><span>${ph.phase}, tithi ${ph.tithi}${S.shakta ? ` · Nitya ${esc(lensDeity('tithi', ph.tithi))}` : ''}</span></div>
       ${sysOn('vedic') ? `<div><b>${S.shakta ? 'Birth Nitya' : 'Birth tithi'}</b><span>${tithis.map(t => `tithi ${t} (${t <= 15 ? 'Shukla' : 'Krishna'} ${((t - 1) % 15) + 1})${S.shakta ? ` · ${esc(lensDeity('tithi', t))}, under Lalita as the sixteenth` : ''}`).join(' or ')}</span></div>
       <div><b>Birth star</b><span>${stars.map(s => `${esc(s)} · ${lensHead('nak')} ${esc(lensDeity('nak', s))}`).join(' or ')}</span></div>` : ''}
-      <div><b>This layer</b><span>${esc(layerGroup(L.name))} · ${esc(layerLabel(L))}</span></div>
+      <div><b>This layer</b><span>${esc(layerGroup(L.name))} · ${esc(layerLabel(L))}${L.name === 'D32' ? ' · ' + esc(d32Short()) : ''}</span></div>
     </div>
     <p class="muted small">${esc(layerDesc(L.name))} Select a point, a house number or an aspect line on the wheel.</p>`) + sealedHTML('overview') + (S.apsides ? mandoccaCard() : '') + galOverviewBox();
 }

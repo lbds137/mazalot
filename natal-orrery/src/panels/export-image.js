@@ -16,7 +16,7 @@ function exportSVGText(withFonts) {
   const PB = REL_LAYERS.includes(S.layer) ? partnerBundle() : null, others = layerBundles(PB, S.layer);
   // no name: the picture goes further than the page does
   const off = (layer().leftOff || []).map(nm); // the bodies this divisional chart leaves off, wrapped to the picture's width
-  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', tu() ? 'Birth time unknown: drawn for noon' : '', ...(off.length ? ['Bodies left off, their sign here depending on the hour:', ...andList(off).match(/\S.{0,69}(?=\s|$)/g)] : []), others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
+  for (const line of [(LAYERS[S.layer] || {}).from === 'own' ? S.layer + ': a chart made for this page, not from a classical text' : '', S.layer === 'D32' ? 'D32 count: ' + d32Full() : '', tu() ? 'Birth time unknown: drawn for noon' : '', ...(off.length ? ['Bodies left off, their sign here depending on the hour:', ...andList(off).match(/\S.{0,69}(?=\s|$)/g)] : []), others.some(b => b.tu) ? 'Another chart here has no birth time: drawn for noon' : ''].filter(Boolean)) {
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'), cs = getComputedStyle(document.body);
     t.textContent = line;
     for (const [k, v] of [['x', vb[0] + vb[2] / 2], ['y', vb[1] + vb[3] + 18], ['text-anchor', 'middle'], ['font-size', 16], ['style', 'fill:' + cs.color + ';font-family:' + cs.fontFamily]]) t.setAttribute(k, v);
@@ -29,7 +29,7 @@ function exportSVGText(withFonts) {
   return { text: '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone), w: vb[2], h: vb[3] };
 }
 function expDownload(blob, name) { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
-function expName(ext) { return `orrery-${['diamond', 'south', 'east'].includes(S.view) ? S.view : 'wheel'}-${S.layer}${(LAYERS[S.layer] || {}).from === 'own' ? '-made-for-this-page' : ''}.${ext}`; }
+function expName(ext) { return `orrery-${['diamond', 'south', 'east'].includes(S.view) ? S.view : 'wheel'}-${S.layer}${(LAYERS[S.layer] || {}).from === 'own' ? '-made-for-this-page' : ''}${S.layer === 'D32' ? d32Slug() : ''}.${ext}`; }
 function exportWheel(kind) {
   const r = exportSVGText(kind === 'png'); if (!r) { S.msg = 'Open the wheel or diamond view to export it.'; render(); return; }
   if (kind === 'svg') { expDownload(new Blob([r.text], { type: 'image/svg+xml' }), expName('svg')); return; }

@@ -6,6 +6,7 @@
 const WHATS_NEW = {
   quiet: [],
   entries: [
+    { v: '1.35.0', date: '2027-01-02', items: [['D32 counting direction', 'Adds Standard (default), Inverted, Full Widdershins, and Custom four-element direction switches for the D32 chart, aligning the eight Matrikas order and saving the choice with the chart.', 'adv']] },
     { v: '1.34.0', date: '2027-01-02', items: [['Selena, Waldemath Dark Moon, and 15 selectable asteroids', 'Adds Selena (White Moon) and the Waldemath Dark Moon under Advanced overlays, plus Ceres, Pallas, Juno, Vesta, and Pholus with individual wheel toggles for all 15 loaded asteroids and dwarf planets.', 'adv']] },
     { v: '1.33.0', date: '2027-01-02', items: [['Pillars together', 'Compares BaZi four pillars for two to eight people beside the current solar year and month, showing Day Master links, Tai Sui checks, pairwise contacts, and joint triad completions.', 'adv']] },
     { v: '1.32.0', date: '2027-01-02', items: [['The year and your pillars', 'Compares your BaZi four pillars with the current solar year and month, showing Ten Gods, hidden stems, empty branches, Tai Sui notes, harmonies, clashes, harms, punishments, and completion dates.', 'adv']] },

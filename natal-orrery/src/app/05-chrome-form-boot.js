@@ -144,7 +144,7 @@ document.addEventListener('focusout', ev => { // tabbing out of the open menu cl
   if (!menuOpen()) return; const to = ev.relatedTarget, w = document.querySelector('.menuwrap');
   if (to && w && !w.contains(to)) setMenu(false, false);
 });
-const ORRERY_VER = '1.34.0';
+const ORRERY_VER = '1.35.0';
 function headerHTML(places) {
   const mob = MOB(), room = mob ? 18 : 32; // a long name is shortened here so the date after it always shows; the line under the title has it whole
   const names = chartLabels(CHARTS, room);
@@ -276,7 +276,7 @@ function submitForm(form) {
   // an edit writes the form's fields onto the stored record and keeps its notes, which another tab may have changed since, and its
   // mark of having come from a public file
   rec.id = id; rec.clockOk = true; const mine = CHARTS.find(c => c.id === id); CUR = null;
-  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; }, mine), 'chart', rec), '', id);
+  savedMsg(chartsSave(chartEdit(id, c => { const { notes: n, redact, d32dir } = c; for (const k in c) delete c[k]; Object.assign(c, rec); if (n) c.notes = n; if (redact) c.redact = redact; if (d32dir) c.d32dir = d32dir; }, mine), 'chart', rec), '', id);
   S.form = null; loadChart(CHARTS.find(c => c.id === id) || rec); return true;
 }
 const FORM_FIELDS = ['name', 'date', 'time', 'tz', 'lat', 'lng', 'place', 'coords', 'q'];
