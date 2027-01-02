@@ -6,6 +6,7 @@
 const WHATS_NEW = {
   quiet: [],
   entries: [
+    { v: '1.31.0', date: '2027-01-02', items: [['Star stories', 'A new Vedic panel tells one short story for each of the 27 birth stars through the Devi, marking 11 traditional retellings and 16 of our own tellings.', 'adv']] },
     { v: '1.30.0', date: '2027-01-02', items: [['Past-life chapter stories', 'All 108 chapters of the Karma Vipaka Samhita are now retold in plain English with nothing cut, framed as what the book says behind a short warning and kept closed until opened.', 'adv']] },
     { v: '1.29.0', date: '2027-01-01', items: [['What\'s new', 'Press the version number at the top of the page, or the What\'s new button in the Library, to read a plain-language list of recent additions.']] },
     { v: '1.28.0', date: '2027-01-01', items: [['Horary', 'Switching house systems now tells you right beside the buttons what moved for your question, and explains what each house system does.', 'adv']] },

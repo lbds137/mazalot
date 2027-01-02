@@ -1,7 +1,7 @@
 ---
 id: TASK-133
 title: 'natal-orrery: 27 star stories told through the Devi'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-02T02:17:27Z'
 labels:
@@ -20,8 +20,8 @@ One short story for each of the 27 stars (nakshatras), told through the Devi, in
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 All 27 stars have a short story told through the Devi, in our own words
-- [ ] #2 Cleanly presented in dark and light themes at phone and desktop widths with made-up charts only
+- [x] #1 All 27 stars have a short story told through the Devi, in our own words
+- [x] #2 Cleanly presented in dark and light themes at phone and desktop widths with made-up charts only
 <!-- AC:END -->
 
 ## Implementation Notes
