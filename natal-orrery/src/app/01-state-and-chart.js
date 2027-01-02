@@ -25,7 +25,7 @@ const S = {
   redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
-  view: VIEWS.some(v => v.id === viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', 'chart'), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
+  view: VIEWS.some(v => v.id === viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', ''), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
   paranMin: 0, paStars: store.get('paStars', false), helio3d: store.get('helio3d', true), inner3d: store.get('inner3d', false), speed3d: speedKept && typeof speedKept === 'object' && !Array.isArray(speedKept) ? speedKept : {}, play3d: false,
   camAz: -32, camEl: 26, camZoom: 1,
   form: null, msg: ''

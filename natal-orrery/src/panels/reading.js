@@ -9,7 +9,9 @@ const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const RDX = () => C.READINGS || {};
 const MN = () => RDX().MEAN || {};
 const PL = id => ((MN().planet || {})[id] || [nm(id), nm(id)]);
-function dignity(id, sign) { if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return RULER[sign] === id ? 'exalted, and its own sign' : 'exalted'; if ((EXALT[id] + 6) % 12 === sign) return 'debilitated'; if (RULER[sign] === id) return 'in its own sign'; return ''; }
+const DIGNITY_TEXT = { both: 'exalted, and its own sign', exalted: 'exalted', debilitated: 'debilitated', own: 'in its own sign' };
+function dignityKey(id, sign) { if (!(id in EXALT)) return ''; if (EXALT[id] === sign) return RULER[sign] === id ? 'both' : 'exalted'; if ((EXALT[id] + 6) % 12 === sign) return 'debilitated'; if (RULER[sign] === id) return 'own'; return ''; }
+function dignity(id, sign) { return DIGNITY_TEXT[dignityKey(id, sign)] || ''; }
 function lordOf(id, lag) { if (!GRAHA.includes(id)) return []; const out = []; for (let s = 0; s < 12; s++) if (RULER[s] === id) out.push(((s - lag + 12) % 12) + 1); return out.sort((a, b) => a - b); }
 function houseMean(layerName, h) { const M = MN(), n = LAYERS[layerName] && LAYERS[layerName].n; const v = n && M.vhouse && M.vhouse[String(n)]; return (v ? v[h - 1] : (M.house || [])[h - 1]) || ''; }
 // one row per element of the chart
@@ -176,16 +178,21 @@ function synthesisReading() {
   h += box('Each point through every chart', `<p class="small muted">Sign and whole-sign house across systems; <span class="gold">★</span> marks vargottama (same sign as sidereal D1). ${toggleBtn}</p>` + outsideNote(vList) + table(['Point', 'Tropical', 'Sidereal', 'Draconic'].concat(vList.map(k => 'D' + k)), rows));
   return h;
 }
-// In Simple mode the tab opens with the plain-words reading (plainReading, TASK-127) above the written
-// one; in Advanced the picker also reaches it on its own, beside "Across all charts".
+// "In plain words" (plainReading, TASK-127) is its own panel in Simple and Advanced: it opens first
+// in Simple and sits first in the picker (and in Chart -> Basics in the four places).
+function readingSub() {
+  if (S.rsub === 'all') return S.advanced ? 'all' : 'plain';
+  if (S.rsub === 'plain' || S.rsub === 'chart') return S.rsub;
+  return S.advanced ? 'chart' : 'plain';
+}
 function readingPane(L) {
   if (tu()) return box('Reading', '<p class="note" role="note">The written readings are built around the rising sign and the houses, which need the birth time. Press Edit and add it to see them.</p>');
-  const sub = S.rsub || 'chart';
-  const nav = `<div class="subnav picker">${[['plain', 'In plain words'], ['chart', 'This chart: ' + layerLabel(L)]].concat(S.advanced ? [['all', 'Across all charts']] : []).map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div><p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>`;
-  if (sub === 'all' && S.advanced) return nav + synthesisReading();
-  if (sub === 'plain' && S.advanced) return nav + plainReading();
-  if (S.advanced) return nav + chartReading(L) + aiBox(L);
-  return plainReading() + chartReading(L);
+  const sub = readingSub();
+  const chips = [['plain', 'In plain words'], ['chart', 'This chart: ' + layerLabel(L)]].concat(S.advanced ? [['all', 'Across all charts']] : []);
+  const nav = `<div class="subnav picker">${chips.map(([k, v]) => `<button class="chip ${sub === k ? 'on' : ''}" data-rsub="${k}">${esc(v)}</button>`).join('')}</div>${sub === 'plain' ? '' : '<p class="tiny muted">Every layer above has its own reading: choose a layer to read it.</p>'}`;
+  if (sub === 'all') return nav + synthesisReading();
+  if (sub === 'plain') return nav + plainReading();
+  return nav + chartReading(L) + (S.advanced ? aiBox(L) : '');
 }
 function elementCard(sel, L) {
   if (tu()) return ''; // its text is built around the houses, which need the birth time (as readingPane says)

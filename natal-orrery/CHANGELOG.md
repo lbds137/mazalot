@@ -4,7 +4,7 @@ All versions are single offline HTML pages. Charts used in testing are made up.
 
 ## 1.26.0
 
-- The Reading tab now opens with "Your chart, in plain words": a whole-chart reading in plain language — a short summary of the whole person, the Sun, Moon and rising sign, the other planets, the strongest links between them, and what pulls against what — each part with a "Why does it say this?" note naming the method and the texts behind it. In Simple mode it sits at the top of the tab, above the existing written reading; in Advanced it is a choice of its own in the picker, next to "This chart" and "Across all charts", and in the Library.
+- "Your chart, in plain words" is now its own panel under Reading: a whole-chart reading in plain language — a short summary of the whole person, the Sun, Moon and rising sign, the other planets, the strongest links between them, and what pulls against what (squares and oppositions not already named above) — each part with a "Why does it say this?" note naming the method and the texts behind it. It leads Chart → Basics in the four-places layout, leads the Library's Basics list, and leads the Reading picker beside "This chart" (and, in Advanced, "Across all charts"); in Simple mode it opens first.
 
 ## 1.25.0
 
