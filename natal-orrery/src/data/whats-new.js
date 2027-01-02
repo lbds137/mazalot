@@ -30,11 +30,13 @@ const WHATS_NEW = {
           ['Tree of Life paths by sign', 'Paths on the Tree of Life can now be lit by signs as well as aspects, with Golden Dawn, Lurianic and Vilna Gaon layouts.', 'adv'],
           ['Older birth times', 'Births before 1970 and before standard time now use their own country\'s clock history and local solar time.']
         ] },
+        { v: '1.18.0', items: [['Corrected Vedic results', 'Tightened Vedic positions so the annual chart\'s rising sign changed in about one chart in twenty, Vimshottari dasha dates moved by up to a few days, and Kalachakra dates all changed for a Moon in Revati.']] },
         { v: '1.17.0', items: [['Per-system switches', 'Western, Vedic, World and Your layer can each be set to Off, Simple or Advanced on their own.']] },
         { v: '1.16.0', items: [['Two Moons matching', 'Kuta matching adds a Two Moons only view without traditional marriage scoring, and an opening note on who the old system was built for.']] },
         { v: '1.15.0', items: [['Western section, Prashna and Davison', 'Added Western panels (Transit dates, Dignities, Condition and Progressed Moon, plus Horary and more in Advanced), Vedic Prashna, Kuta matching and the Davison midpoint chart.']] },
         { v: '1.14.0', items: [['49 more Vedic dashas', 'Added a side-by-side table of 49 conditional, sign, planet and rare Vedic period systems.', 'adv']] },
         { v: '1.12.0', items: [['Whose you are', 'A new Vedic panel asks six Shakta-lens questions about which deity claims a chart.', 'adv']] },
+        { v: '1.11.0', items: [['Hyleg & kadkhuda', 'Added the classical length-of-life arithmetic of Ptolemy and Dorotheus under Timing, shown as historical arithmetic and not a forecast.', 'adv']] },
         { v: '1.10.0', items: [['House systems, ayanamsas and world calendars', 'Added page-wide choices of house system, ayanamsa and orbs, a Month of the Moon, Lunar returns, and Hebrew, Babylonian and Persian panels.']] },
         { v: '1.9.0', items: [['Hebrew names on the Tree of Life', 'The Tree of Life can now show sphere names in Hebrew with romanized readings.', 'adv']] },
         { v: '1.8.0', items: [['Mazalot Orrery', 'Renamed the page to Mazalot Orrery while keeping all saved charts and settings.']] },

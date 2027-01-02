@@ -74,10 +74,54 @@ test('content lists months newest first, marks Advanced items, and omits small f
   expect(leads[0]).toBe("What's new:");
   const horary = wn.locator('.wnlist li', { hasText: 'Horary:' });
   await expect(horary).toContainText('Advanced');
+  await expect(wn.locator('.wnlist li', { hasText: 'Corrected Vedic results:' })).toBeVisible();
+  const hyleg = wn.locator('.wnlist li', { hasText: 'Hyleg & kadkhuda:' });
+  await expect(hyleg).toBeVisible();
+  await expect(hyleg).toContainText('Advanced');
   const txt = await wn.innerText();
   expect(txt).not.toMatch(/Lila|Nevae|Lammy|PR #?\d+|TASK-\d+|check\/static|Playwright|CHANGELOG/i);
   expect(txt).not.toMatch(/\b1\.24\.1\b|\b1\.23\.1\b|\b1\.22\.4\b|\b1\.21\.11\b/);
   expect(await faults(page)).toEqual([]);
+  // Clicking the version button a second time toggles What's new closed
+  await page.locator('.vtag').click();
+  await expect(wn).toHaveCount(0);
+  await expect(page.locator('.vtag')).toBeFocused();
+});
+
+test('opening What\'s new preserves unsaved Notes and Paste JSON text, and Escape inside fields keeps it open', async ({ page }) => {
+  await openChart(page);
+  // Notes
+  await page.locator('#menubtn').click();
+  await page.locator('#menu [data-act=notes]').click();
+  await page.locator('#nt-overview').fill('Draft overview note');
+  await page.locator('.vtag').click();
+  await expect(page.locator('#whatsnew')).toBeVisible();
+  expect(await faults(page)).toEqual([]);
+  await page.locator('#nt-overview').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#whatsnew')).toBeVisible();
+  await page.locator('[data-wnclose]').click();
+  await expect(page.locator('#whatsnew')).toHaveCount(0);
+  await expect(page.locator('#nt-overview')).toHaveValue('Draft overview note');
+  await page.locator('[data-act=notes-save]').click();
+  await page.locator('#menubtn').click();
+  await page.locator('#menu [data-act=notes]').click();
+  await expect(page.locator('#nt-overview')).toHaveValue('Draft overview note');
+  await page.locator('[data-act=notes-close]').click();
+
+  // Paste JSON
+  await page.locator('#menubtn').click();
+  await page.locator('#menu [data-act=paste]').click();
+  await page.locator('#pastetxt').fill('{"format":"orrery-chart"');
+  await page.locator('.vtag').click();
+  await expect(page.locator('#whatsnew')).toBeVisible();
+  expect(await faults(page)).toEqual([]);
+  await page.locator('#pastetxt').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#whatsnew')).toBeVisible();
+  await page.locator('[data-wnclose]').click();
+  await expect(page.locator('#whatsnew')).toHaveCount(0);
+  await expect(page.locator('#pastetxt')).toHaveValue('{"format":"orrery-chart"');
 });
 
 for (const theme of ['dark', 'light']) {

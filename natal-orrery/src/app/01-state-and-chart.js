@@ -22,7 +22,7 @@ const S = {
   node: store.get('node', 'true') === 'mean' ? 'mean' : 'true', all: store.get('all', false), lots: store.get('lots', false), apsides: store.get('apsides', false), astWheel: store.get('astWheel', false), decans: store.get('decans', false), profRing: store.get('profRing', false), cring: store.get('cring', ''), antiscia: store.get('antiscia', false), alfonsine: store.get('alfonsine', false), alfSub: store.get('alfSub', 'hits'), alfZone: '', alfQ: '',
   shakta: lensStored(), vargaAll: store.get('vargaAll', false), rectSec: 0,
   partnerId: store.get('partnerId', ''), group: [].concat(store.get('group', []) || []).filter(x => typeof x === 'string'), synSid: store.get('synSid', false),
-  redact: store.get('redact', false), pasteOpen: false, notesOpen: false,
+  redact: store.get('redact', false), pasteOpen: false, notesOpen: false, whatsNew: false,
   place: store.get('place', 'birth'), here: null,
   date: null, srYear: null, sel: null, back: null,
   view: VIEWS.some(v => v.id === viewKept) ? viewKept : 'wheel', zoom: store.get('zoom', 1), station: null, rsub: store.get('rsub', ''), jsub: store.get('jsub', 'sudarsana'), ysub: store.get('ysub', 'gana'), yNodes: store.get('yNodes', true), yLilith: store.get('yLilith', true), yOuter: store.get('yOuter', false), yAst: store.get('yAst', true), coLords: store.get('coLords', 'jaimini'), advanced: ADV_START, sbcMotion: store.get('sbcMotion', false),
@@ -223,7 +223,7 @@ function commitRectSec() {
   savedMsg(ok, `Committed rectified birth time: ${CUR.date} ${CUR.time}.`, CUR.id);
 }
 function loadChart(rec) {
-  CUR = rec; S.rectSec = 0; S.paranMin = 0; store.set('last', rec.id);
+  CUR = rec; S.rectSec = 0; S.paranMin = 0; S.whatsNew = false; store.set('last', rec.id);
   RAW_BIRTH_UTC = utcOf(rec);
   buildChartStateFromDate(rec, RAW_BIRTH_UTC, true);
   S.date = new Date(); S.sel = null; S.station = null;
@@ -424,7 +424,7 @@ function chartIn(r) {
   S.msg = ''; if (!r.form) S.pasteOpen = false;
   if (old) { r.old = old.id; S.nameAsk = r; REFOCUS = '#nameboth'; return; }
   const gone = r.pick === 'replace' && r.old;
-  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false; CUR = null;
+  rec.clockOk = true; rec.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.form = S.nameAsk = null; S.pasteOpen = false; S.whatsNew = false; CUR = null;
   const file = { devmap: r.devmap, chakramap: r.chakramap, bzsex: r.bzsex }; // not all of r: a refused `own` waits with what it holds
   const own = list => chartSettings(gone, rec.id, file, list);
   own.file = ['devmap', 'chakramap'].some(k => file[k] && Object.keys(file[k]).length); // what saveFailHTML calls it if refused
