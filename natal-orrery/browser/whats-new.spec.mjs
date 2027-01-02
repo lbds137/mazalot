@@ -1,4 +1,5 @@
 // The curated "What's new" view: entry points, keyboard access, content rules, layout and contrast in both themes.
+import { readFile } from 'node:fs/promises';
 import { test, expect, openChart, knownVisitor, faults, lowContrast, lowText, isPhone, PAGE } from './helpers.mjs';
 
 test('header version button opens and closes What\'s new on the start screen and keeps typed form text', async ({ page }) => {
@@ -90,9 +91,12 @@ test('content groups entries by year, month and day newest first, marks Advanced
   expect(dayTimes[1]).toEqual(['2027-01-01', 'Friday the 1st']);
   expect(dayTimes[2]).toEqual(['2026-12-30', 'Wednesday the 30th']);
   expect(new Set(dayTimes.map(d => d[0])).size).toBe(dayTimes.length);
+  const wnSrc = await readFile(new URL('../src/data/whats-new.js', import.meta.url), 'utf8');
+  const wnData = new Function(`${wnSrc}\n;return WHATS_NEW;`)();
+  const expectedTitles = wnData.entries.flatMap(e => e.items.map(([lead, , adv]) => adv === 'adv' ? `${lead} Advanced` : lead));
   const titles = await wn.locator('.wntitle').allTextContents();
   expect(titles.length).toBeGreaterThan(10);
-  expect(titles[0].trim()).toBe('Past-life chapter stories Advanced');
+  expect(titles.map(t => t.trim())).toEqual(expectedTitles);
   await expect(wn.locator('.wntitle', { hasText: /^What's new$/ })).toBeVisible();
   await expect(wn.locator('.wntitle', { hasText: /^Example chart on the first screen$/ })).toBeVisible();
   const horary = wn.locator('.wnitems li', { has: page.locator('.wntitle', { hasText: /^Horary\b/ }) });
