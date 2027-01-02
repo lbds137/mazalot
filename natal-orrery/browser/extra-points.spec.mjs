@@ -64,6 +64,26 @@ test('Selena and Waldemath Dark Moon toggle independently under Advanced and sta
   await page.reload();
   await expect(page.locator('.wheelwrap svg [data-id="selena"]')).toHaveCount(1);
   await expect(page.locator('.wheelwrap svg [data-id="waldemath"]')).toHaveCount(1);
+
+  // Outer ring (Transits): Selena and Waldemath draw on the outer ring when on
+  await page.locator('[data-ctltoggle="layer"]').click();
+  const layerSel = page.locator('#layersel');
+  if (await layerSel.isVisible()) await layerSel.selectOption('transits');
+  else await page.locator('[data-layer="transits"]').click();
+  await expect(page.locator('.wheelwrap svg [data-id="selena"]')).toHaveCount(2);
+  await expect(page.locator('.wheelwrap svg [data-id="waldemath"]')).toHaveCount(2);
+
+  // Simple mode reads Selena and Waldemath as off while keeping their saved settings
+  const advOff = page.locator('[data-adv="0"]').first();
+  if (!await advOff.isVisible()) await page.locator('#menubtn').click();
+  await page.locator('[data-adv="0"]').first().click();
+  await expect(page.locator('.wheelwrap svg [data-id="selena"]')).toHaveCount(0);
+  await expect(page.locator('.wheelwrap svg [data-id="waldemath"]')).toHaveCount(0);
+  const advBack = page.locator('[data-adv="1"]').first();
+  if (!await advBack.isVisible()) await page.locator('#menubtn').click();
+  await page.locator('[data-adv="1"]').first().click();
+  await expect(page.locator('.wheelwrap svg [data-id="selena"]')).toHaveCount(2);
+  await expect(page.locator('.wheelwrap svg [data-id="waldemath"]')).toHaveCount(2);
   expect(await faults(page, isPhone(page))).toEqual([]);
 });
 
@@ -84,12 +104,15 @@ test('rebuilt asteroid file loads 15 bodies and individual asteroids are selecta
   await expect(page.locator('.wheelwrap svg [data-id="pholus"]')).toHaveCount(1);
   await expect(page.locator('.wheelwrap svg [data-id="juno"]')).toHaveCount(1);
   await expect(page.locator('.wheelwrap svg [data-id="orcus"]')).toHaveCount(0);
+  await expect(page.locator('.wheelwrap svg [data-id="quaoar"]')).toHaveCount(0);
 
-  // Toggle Juno off and Orcus on
+  // Toggle Juno off and Orcus on; Quaoar must stay off independently
   await page.locator('[data-astpick="juno"]').click();
   await page.locator('[data-astpick="orcus"]').click();
   await expect(page.locator('.wheelwrap svg [data-id="juno"]')).toHaveCount(0);
   await expect(page.locator('.wheelwrap svg [data-id="orcus"]')).toHaveCount(1);
+  await expect(page.locator('.wheelwrap svg [data-id="quaoar"]')).toHaveCount(0);
+  await expect(page.locator('[data-astpick="quaoar"]')).toHaveAttribute('aria-pressed', 'false');
 
   // Click Ceres in Positions / Wheel and verify house shows in both
   await page.locator('.tabs [data-tab=positions]').click();
@@ -108,6 +131,7 @@ test('rebuilt asteroid file loads 15 bodies and individual asteroids are selecta
   await expect(page.locator('.wheelwrap svg [data-id="ceres"]')).toHaveCount(1);
   await expect(page.locator('.wheelwrap svg [data-id="juno"]')).toHaveCount(0);
   await expect(page.locator('.wheelwrap svg [data-id="orcus"]')).toHaveCount(1);
+  await expect(page.locator('.wheelwrap svg [data-id="quaoar"]')).toHaveCount(0);
   expect(await faults(page, isPhone(page))).toEqual([]);
 });
 
@@ -121,9 +145,12 @@ test('asteroid fetch shows Fetching progress, Not now works in memory when stora
   await page.locator('.pane [data-astfetch]').click();
   await expect(page.locator('.pane [data-astfetch]')).toHaveText('Fetching…');
   await expect(page.locator('.pane [data-astfetch]')).toBeDisabled();
-  await expect(page.locator('.pane [role="status"]')).toContainText('Fetching asteroid data');
+  await expect(page.locator('.pane .astrow')).toContainText('Fetching asteroid data…');
+  await expect(page.locator('.pane .astrow [role="status"]')).toHaveCount(0);
+  await expect(page.locator('#ast-status')).toHaveText('Fetching asteroid data…');
   release();
   await expect(page.locator('.msgbar')).toContainText('Asteroid file fetched and kept');
+  await expect(page.locator('#ast-status')).toHaveText('');
 
   // 2. Older 10-body file prompts to update
   const raw = await readFile(ASTEROIDS, 'utf8');

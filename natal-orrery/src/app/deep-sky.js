@@ -32,10 +32,10 @@ const GAL_ORB = 1;
   // Advanced-mode switches, read as off in Simple mode like the other wheel extras
   const def = { galactic: false, pnodes: false, perigee: false, selena: false, waldemath: false, syzygy: false };
   for (const k in def) { S_RAW[k] = store.get(k, def[k]); Object.defineProperty(S, k, { get: () => (S.advanced ? S_RAW[k] : false), set: v => { S_RAW[k] = v; }, enumerable: true }); }
-  S.supergal = store.get('supergal', false); S.tnoExtra = store.get('tnoExtra', false);
+  S.supergal = store.get('supergal', false);
 })();
-function dsPersist() { ['galactic', 'pnodes', 'perigee', 'selena', 'waldemath', 'syzygy'].forEach(k => store.set(k, S_RAW[k])); store.set('supergal', S.supergal); store.set('tnoExtra', S.tnoExtra); astPersist(); }
-const dsKey = () => [S.galactic, S.supergal, S.pnodes, S.perigee, S.selena, S.waldemath, S.syzygy, S.tnoExtra].map(Number).join('') + '|' + astPickKey();
+function dsPersist() { ['galactic', 'pnodes', 'perigee', 'selena', 'waldemath', 'syzygy'].forEach(k => store.set(k, S_RAW[k])); store.set('supergal', S.supergal); astPersist(); }
+const dsKey = () => [S.galactic, S.supergal, S.pnodes, S.perigee, S.selena, S.waldemath, S.syzygy].map(Number).join('') + '|' + astPickKey();
 // the deep-sky ids drawn on the natal ring
 function dsIds() {
   let out = [];
@@ -95,7 +95,7 @@ function dsChips() {
   return s;
 }
 function dsToggle(k) {
-  if (k === 'supergal' || k === 'tnoExtra') { S[k] = !S[k]; AST_CACHE = {}; } else S[k] = !S[k];
+  if (k === 'supergal') { S[k] = !S[k]; AST_CACHE = {}; } else S[k] = !S[k];
   CACHE = {}; REFOCUS = `[data-dsky="${k}"]`;
 }
 // ---------- panels ----------

@@ -21,7 +21,7 @@ TASK-55; this file's pre-TASK-18 history is in git.)
   browser with no comparison against the published file, so an earlier visitor keeps an older file until they press
   Forget. The disk loader behaves the same way, so this is not new; a later task could compare the file's `version` or
   `tEnd` and offer the fetch when the site's copy is newer.
-  - _Partial (TASK-131 PR):_ when a stored file misses any body the page now expects (`astMissing()`), the Asteroids
+  - _Partial (PR #293, TASK-131):_ when a stored file misses any body the page now expects (`astMissing()`), the Asteroids
     panel prompts to fetch the updated file; comparing `version` or `tEnd` for newer builds of the same body set remains open.
 - PR #258 (cloud suite, check/all.sh): step0.md writes no suite-orrery.rc on setup failure; test_orrery_checks compares
   node commands only and slices ci.yml by job order; README row and CONTRIBUTING say every page check CI runs, but the
@@ -135,7 +135,7 @@ PR #119 3D caption width, cross-family review `91283f5..8c9c79b`) — moved to b
 TASK-55 so natal-orrery lows live in one place.)
 
 - PR #283 (asteroids Get-button, first two lows): "Fetching…" button label with `role="status"` progress text during fetch,
-  and in-memory parked flag (`AST_OFFER_OFF`) when storage refuses "Not now" — folded into the TASK-131 PR.
+  and in-memory parked flag (`AST_OFFER_OFF`) when storage refuses "Not now" — folded into PR #293 (TASK-131).
 - PR #281 (smooth list fold): `groupPress` now checks `sc.closest('.qside')` instead of `!sc.classList.contains('card')`
   (places.js:148) — folded into PR #284 (1.26.0).
 - PR #278 (all five, with the Zi Wei prompt line): folded into 1.23.1 with the #279 fix.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-JMD8KDd3yiDC+7UaXfFpHeyx1mjK6N1xZLCUMXH3o6g=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-WsK/5clqZ0jSLNSmbbe0dZGqsdRtAyQEnBDVgEsTom0='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-JMD8KDd3yiDC+7UaXfFpHeyx1mjK6N1xZLCUMXH3o6g=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-1DlCNp83rT/mDYpPWy/+sJwEJwlXMV3uXoIKBYe999M='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -2017,6 +2017,7 @@ const S = {
 const ADV_FLAGS = ['lots', 'astWheel', 'decans', 'profRing', 'cring', 'antiscia', 'apsides', 'alfonsine'], S_RAW = {};
 ADV_FLAGS.forEach(k => { S_RAW[k] = S[k]; Object.defineProperty(S, k, { get: () => (S.advanced ? S_RAW[k] : false), set: v => { S_RAW[k] = v; }, enumerable: true }); });
 const R = x => x;
+const signHouse = (lon, ascLon) => (Math.floor(E.norm(lon) / 30) - Math.floor(E.norm(ascLon) / 30) + 12) % 12 + 1;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SIGNS = E.SIGNS, SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 const ELEM = ['fire', 'earth', 'air', 'water'];
@@ -2135,11 +2136,11 @@ function buildChartStateFromDate(rec, effDate, fullReload) {
   PLACES = { birth: { name: 'Birthplace', lat: rec.lat, lng: rec.lng, tz: zoneOf(rec) } };
   if (S.place !== 'here') S.place = 'birth';
   natalChart = E.chart(effDate, rec.lat, rec.lng);
-  const ch = natalChart, ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon, ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
+  const ch = natalChart, ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon, ascLon = ch.pts.Ascendant.lon, ascSidLon = ch.pts.Ascendant.sid;
   NAT = {};
   const put = (id, lon, retro) => {
     const nmx = C.NAMES[id], sid = E.norm(lon - ay);
-    NAT[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro, data: { name: nmx.name, short: nmx.short } };
+    NAT[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: signHouse(lon, ascLon), vedicH: signHouse(sid, ascSidLon), color: nmx.color, retro: !!retro, data: { name: nmx.name, short: nmx.short } };
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
@@ -2543,11 +2544,11 @@ function bundleOf(rec) {
   const key = rec.id + '|' + rec.date + '|' + rec.time + '|' + rec.tz + '|' + rec.lat + '|' + rec.lng;
   if (PARTNER_CACHE.has(key)) return PARTNER_CACHE.get(key);
   const dt = utcOf(rec), ch = E.chart(dt, rec.lat, rec.lng), ay = ch.ayanamsa, nodeT = ch.pts['North Node'].lon;
-  const ascS = Math.floor(ch.pts.Ascendant.lon / 30), ascSid = Math.floor(ch.pts.Ascendant.sid / 30);
+  const ascLon = ch.pts.Ascendant.lon, ascSidLon = ch.pts.Ascendant.sid;
   const nat = {};
   const put = (id, lon, retro) => {
     const nmx = C.NAMES[id], sid = E.norm(lon - ay);
-    nat[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: (Math.floor(lon / 30) - ascS + 12) % 12 + 1, vedicH: (Math.floor(sid / 30) - ascSid + 12) % 12 + 1, color: nmx.color, retro: !!retro };
+    nat[id] = { id, name: nmx.name, trop: lon, sid, drac: E.norm(lon - nodeT), placH: E.houseOf(lon, ch.cusps), wsH: signHouse(lon, ascLon), vedicH: signHouse(sid, ascSidLon), color: nmx.color, retro: !!retro };
   };
   for (const k in ch.pts) { const id = ENGINE_ID[k]; if (id) put(id, ch.pts[k].lon, ch.pts[k].retro); }
   put('snode_mean', E.norm(ch.pts['Other Node'].lon + 180), false);
@@ -2802,10 +2803,10 @@ const GAL_ORB = 1;
   Object.assign(ENGINE_ID, { 'Galactic Center': 'gal_center', 'Galactic Anticenter': 'gal_anti', 'Super-Galactic Center': 'gal_super', 'Mean Perigee': 'peri_mean', 'Interp Perigee': 'peri_interp', 'Selena': 'selena', 'Dark Moon (Waldemath)': 'waldemath' });
   const def = { galactic: false, pnodes: false, perigee: false, selena: false, waldemath: false, syzygy: false };
   for (const k in def) { S_RAW[k] = store.get(k, def[k]); Object.defineProperty(S, k, { get: () => (S.advanced ? S_RAW[k] : false), set: v => { S_RAW[k] = v; }, enumerable: true }); }
-  S.supergal = store.get('supergal', false); S.tnoExtra = store.get('tnoExtra', false);
+  S.supergal = store.get('supergal', false);
 })();
-function dsPersist() { ['galactic', 'pnodes', 'perigee', 'selena', 'waldemath', 'syzygy'].forEach(k => store.set(k, S_RAW[k])); store.set('supergal', S.supergal); store.set('tnoExtra', S.tnoExtra); astPersist(); }
-const dsKey = () => [S.galactic, S.supergal, S.pnodes, S.perigee, S.selena, S.waldemath, S.syzygy, S.tnoExtra].map(Number).join('') + '|' + astPickKey();
+function dsPersist() { ['galactic', 'pnodes', 'perigee', 'selena', 'waldemath', 'syzygy'].forEach(k => store.set(k, S_RAW[k])); store.set('supergal', S.supergal); astPersist(); }
+const dsKey = () => [S.galactic, S.supergal, S.pnodes, S.perigee, S.selena, S.waldemath, S.syzygy].map(Number).join('') + '|' + astPickKey();
 function dsIds() {
   let out = [];
   if (S.galactic) out = out.concat(GAL_IDS, S.supergal ? [SGC_ID] : []);
@@ -2858,7 +2859,7 @@ function dsChips() {
   return s;
 }
 function dsToggle(k) {
-  if (k === 'supergal' || k === 'tnoExtra') { S[k] = !S[k]; AST_CACHE = {}; } else S[k] = !S[k];
+  if (k === 'supergal') { S[k] = !S[k]; AST_CACHE = {}; } else S[k] = !S[k];
   CACHE = {}; REFOCUS = `[data-dsky="${k}"]`;
 }
 const fdtUT = d => d.toISOString().slice(0, 16).replace('T', ' ') + ' UT';
@@ -5224,7 +5225,7 @@ function positions(L) {
     const either = !noon ? [nk] : own ? starsNow() : theirs ? starsNow(L.partner.date, L.partner.rec.tz) : joint ? joint.stars : wide ? [...new Set([-wide, 0, wide].map(w => E.nak(E.norm(p.sid + w)).i))].map(i => E.nak((i + 0.5) * 40 / 3)) : [nk];
     const half = !noon ? 0 : joint || wide ? Math.max(1, Math.round(joint ? joint.half : wide)) : Math.round(theirs ? moonHalf(L.partner.date, L.partner.rec.tz) : moonHalf());
     const or = f => either.map(f).join(' or ');
-    const house = tu() ? '—' : L.name === 'tropical' ? (NAT[p.id] ? `${NAT[p.id].placH}${NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : (() => { const ph = E.houseOf(p.lon, NAT_CUSPS), wsh = (Math.floor(E.norm(p.lon) / 30) - Math.floor(NAT.asc.trop / 30) + 12) % 12 + 1; return `${ph}${wsh !== ph ? ' (WS ' + wsh + ')' : ''}`; })()) : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : (Math.floor(E.norm(p.sid) / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1) : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
+    const house = tu() ? '—' : L.name === 'tropical' ? (NAT[p.id] ? `${NAT[p.id].placH}${NAT[p.id].wsH !== NAT[p.id].placH ? ' (WS ' + NAT[p.id].wsH + ')' : ''}` : (() => { const ph = E.houseOf(p.lon, NAT_CUSPS), wsh = signHouse(p.lon, NAT.asc.trop); return `${ph}${wsh !== ph ? ' (WS ' + wsh + ')' : ''}`; })()) : L.name === 'sidereal' ? (NAT[p.id] ? NAT[p.id].vedicH : signHouse(p.sid, SID_ASC)) : (p.house || E.houseOf(p.lon, L.cusps || NAT_CUSPS));
     rows.push(tr([glyphHTML(p.id) + ' ' + esc(p.name), pos(p.lon) + (p.retro ? ' ℞' : '') + (noon ? ` (about ±${half}°${joint && joint.flips ? ', or the far side' : ''})` : ''), house, `${or(x => x.name)} ${noon ? '(pada unknown)' : nk.pada}`, or(x => x.lord), or(x => esc(lensDeity('nak', x.name))), esc(lensDeity('graha', p.id)), E.gandanta(p.sid) ? '<span class="pill vs">knot</span>' : ''], `class="click" tabindex="${rows.length ? '-1' : '0'}" aria-describedby="kb-hint" data-key="${p.key}" data-id="${p.id}"`));
   }
   let extra = '';
@@ -6915,19 +6916,29 @@ document.addEventListener('input', ev => {
 const AST_KEYS = ['chiron', 'ceres', 'pallas', 'juno', 'vesta', 'pholus', 'ast_lilith', 'kaali', 'hekate', 'eris', 'sedna', 'haumea', 'makemake', 'orcus', 'quaoar'];
 const TNO_KEYS = ['eris', 'sedna', 'haumea', 'makemake', 'orcus', 'quaoar'], TNO_OPT = ['orcus', 'quaoar'];
 Object.assign(GLYPH, { ceres: '⚳', pallas: '⚴', juno: '⚵', vesta: '⚶', pholus: 'Ph', eris: 'Er', sedna: 'Se', haumea: 'Ha', makemake: 'Mk', orcus: 'Or', quaoar: 'Qu' });
-Object.assign(ID_NAME, { ceres: 'Ceres (1)', pallas: 'Pallas (2)', juno: 'Juno (3)', vesta: 'Vesta (4)', pholus: 'Pholus (5145)', eris: 'Eris (136199)', sedna: 'Sedna (90377)', haumea: 'Haumea (136108)', makemake: 'Makemake (136472)', orcus: 'Orcus (90482)', quaoar: 'Quaoar (50000)' });
-const AST_META = {
-  ceres: { name: 'Ceres (1)', short: 'Ce', color: '#e6c35c' }, pallas: { name: 'Pallas (2)', short: 'Pa', color: '#6fa8ff' },
-  juno: { name: 'Juno (3)', short: 'Ju', color: '#f472b6' }, vesta: { name: 'Vesta (4)', short: 'Ve', color: '#f07a5a' },
-  pholus: { name: 'Pholus (5145)', short: 'Ph', color: '#58d1c9' }, ast_lilith: { name: 'Lilith (1181)', short: 'Li', color: '#f0597a' },
-  kaali: { name: 'Kaali (4227)', short: 'Ka', color: '#c58cf5' }, hekate: { name: 'Hekate (100)', short: 'He', color: '#9aa7ff' },
-  eris: { name: 'Eris (136199)', short: 'Er', color: '#a0a2b9' }, sedna: { name: 'Sedna (90377)', short: 'Se', color: '#f07a5a' },
-  haumea: { name: 'Haumea (136108)', short: 'Ha', color: '#2fe0c0' }, makemake: { name: 'Makemake (136472)', short: 'Mk', color: '#c9b26a' },
-  orcus: { name: 'Orcus (90482)', short: 'Or', color: '#9aa7ff' }, quaoar: { name: 'Quaoar (50000)', short: 'Qu', color: '#c58cf5' }
+const AST_INFO = {
+  chiron: { name: 'Chiron', color: '#7dd3a8' },
+  ceres: { name: 'Ceres (1)', color: '#e6c35c' }, pallas: { name: 'Pallas (2)', color: '#6fa8ff' },
+  juno: { name: 'Juno (3)', color: '#f472b6' }, vesta: { name: 'Vesta (4)', color: '#f07a5a' },
+  pholus: { name: 'Pholus (5145)', color: '#58d1c9' }, ast_lilith: { name: 'Lilith (1181)', color: '#f0597a' },
+  kaali: { name: 'Kaali (4227)', color: '#c58cf5' }, hekate: { name: 'Hekate (100)', color: '#9aa7ff' },
+  eris: { name: 'Eris (136199)', color: '#a0a2b9' }, sedna: { name: 'Sedna (90377)', color: '#f07a5a' },
+  haumea: { name: 'Haumea (136108)', color: '#2fe0c0' }, makemake: { name: 'Makemake (136472)', color: '#c9b26a' },
+  orcus: { name: 'Orcus (90482)', color: '#9aa7ff' }, quaoar: { name: 'Quaoar (50000)', color: '#c58cf5' }
 };
-for (const k in AST_META) if (!C.NAMES[k]) C.NAMES[k] = AST_META[k];
-S.astPick = (() => { const v = store.get('astPick', null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })();
-const astWheelOn = k => (typeof S.astPick[k] === 'boolean' ? S.astPick[k] : (TNO_OPT.includes(k) ? !!S.tnoExtra : true));
+const AST3D_COL = {};
+for (const k of AST_KEYS) {
+  ID_NAME[k] = AST_INFO[k].name;
+  AST3D_COL[k] = AST_INFO[k].color;
+  if (!C.NAMES[k]) C.NAMES[k] = { name: AST_INFO[k].name, short: GLYPH[k] || k.slice(0, 2), color: AST_INFO[k].color };
+}
+S.astPick = (() => {
+  const v = store.get('astPick', null), p = v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, v) : {};
+  const legacy = !!store.get('tnoExtra', false);
+  for (const k of TNO_OPT) if (typeof p[k] !== 'boolean') p[k] = legacy;
+  return p;
+})();
+const astWheelOn = k => (typeof S.astPick[k] === 'boolean' ? S.astPick[k] : !TNO_OPT.includes(k));
 const astPickKey = () => AST_KEYS.map(k => (astWheelOn(k) ? '1' : '0')).join('');
 const astPersist = () => store.set('astPick', S.astPick);
 function astPickChipsHTML() {
@@ -7007,7 +7018,6 @@ function astOrbitRing(k, date, steps = 96) {
   if (Object.keys(AST_ORB).length > 40) AST_ORB = {};
   return (AST_ORB[ck] = pts);
 }
-const AST3D_COL = { chiron: '#7dd3a8', ceres: '#e6c35c', pallas: '#6fa8ff', juno: '#f472b6', vesta: '#f07a5a', pholus: '#58d1c9', ast_lilith: '#f0597a', kaali: '#c58cf5', hekate: '#9aa7ff' };
 function drawAst3D(ctx, cx, cy, R, dt, helio, inner) {
   if (!S.astWheel || !astHasHelio() || inner) return;
   if (astOut(dt)) return `Asteroids not shown: file covers ${astRangeTxt()}`; // a line for drawOrrery3D to write
@@ -7058,7 +7068,7 @@ const astOpen = (P, n) => tu() && new Set([...dayEnds(BIRTH.date, PLACES.birth.t
 function astCard(k) {
   const P = astNatal()[k]; if (!P) return '';
   const nk = E.nak(P.sid), dm = devMap()[k], open9 = astOpen(P, 9), pl = PL(k);
-  const houseH = tu() ? '' : `<div><b>House</b><span>H${E.houseOf(P.trop, NAT_CUSPS)} · Vedic H${(Math.floor(E.norm(P.sid) / 30) - Math.floor(SID_ASC / 30) + 12) % 12 + 1}</span></div>`;
+  const houseH = tu() ? '' : `<div><b>House</b><span>H${E.houseOf(P.trop, NAT_CUSPS)} · Vedic H${signHouse(P.sid, SID_ASC)}</span></div>`;
   const lead = (MN().planet || {})[k] ? `<p class="muted small">${esc(cap(pl[0]))}.</p>` : '';
   return box(`<span class="g">${GLYPH[k] || ''}</span> ${esc(nm(k))}`, `${lead}<div class="kv"><div><b>Tropical</b><span>${posShort(P.trop)}${P.retro ? ' ℞' : ''}</span></div><div><b>Sidereal</b><span>${posShort(P.sid)}</span></div>${houseH}<div><b>Nakshatra</b><span>${esc(nk.name)} ${open9 ? '(pada unknown)' : nk.pada}</span></div><div><b>Navamsha</b><span>${open9 ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign]}</span></div><div><b>Devata (map)</b><span>${dm ? esc(dm) : 'none assigned'}</span></div></div><p class="tiny muted">From the optional asteroid file (Swiss Ephemeris, AGPL). Devatas are set in the Extended reading of the ishta panel.</p>`);
 }
@@ -7072,14 +7082,17 @@ function astURLs() {
   if (og && og.content) { try { const u = new URL(AST_FILE, og.content).href; if (!out.includes(u)) out.push(u); } catch (e) { } }
   return out;
 }
+function astStatusSay(txt) { const el = document.getElementById('ast-status'); if (el) el.textContent = txt; }
 function astFetch(btn) {
   const urls = astURLs(); if (!urls.length || AST_FETCHING) return;
   AST_FETCHING = true; AST_ERR = ''; // the flag survives a re-render; btn alone does not
+  astStatusSay('Fetching asteroid data…');
   render();
   let parseErr = null; // a file that arrived but could not be read is named as such, not as a fetch failure
   const step = i => {
     if (i >= urls.length) {
       AST_FETCHING = false;
+      astStatusSay('');
       AST_ERR = parseErr ? `The asteroid file was fetched but could not be read (${parseErr.message}). Load it from disk instead: a copy saved earlier may be whole where the site's copy is not.` : 'The asteroid file could not be fetched from the project site. Load it from disk instead: the Load button still works offline.';
       render(); return;
     }
@@ -7087,13 +7100,14 @@ function astFetch(btn) {
       let saved;
       try { saved = astLoadText(txt); } catch (e) { parseErr = e; return step(i + 1); }
       AST_FETCHING = false;
+      astStatusSay('');
       S.msg = saved ? 'Asteroid file fetched and kept in this browser.' : 'Asteroid file fetched, but this browser could not save it, so a reload will not bring it back: load it again then.';
       render();
     }, () => step(i + 1)); // only the fetch is error-handled: a render() bug must surface as itself, not as "could not be fetched"
   };
   step(0);
 }
-const astFetchBtnHTML = () => `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">${AST_FETCHING ? 'Fetching…' : 'Get the asteroids'}</button>${AST_FETCHING ? ' <span class="tiny muted" role="status" aria-live="polite">Fetching asteroid data…</span>' : ''}`;
+const astFetchBtnHTML = () => `<button type="button" class="chip"${AST_FETCHING ? ' disabled' : ''} data-astfetch title="Fetches the file from the project site and keeps it in this browser; nothing is fetched until pressed">${AST_FETCHING ? 'Fetching…' : 'Get the asteroids'}</button>${AST_FETCHING ? ' <span class="tiny muted">Fetching asteroid data…</span>' : ''}`;
 const astErrHTML = () => AST_ERR ? `<p class="small rose">${esc(AST_ERR)}</p>` : '';
 function astLoaderHTML() {
   const needFetch = !AST_DATA || astMissing().length > 0;
@@ -7107,7 +7121,7 @@ function astPane() {
     return box('Chiron and asteroids', h);
   }
   const missing = astMissing();
-  if (missing.length) h += `<p class="note small" role="note">This stored asteroid file does not include ${esc(andList(missing.map(k => ID_NAME[k] || k)))}. Press <b>Get the asteroids</b> below to fetch the updated file.</p>`;
+  if (missing.length) h += `<p class="note small" role="note">This asteroid file does not include ${esc(andList(missing.map(k => ID_NAME[k] || k)))}. Press <b>Get the asteroids</b> below to fetch the updated file.</p>`;
   const T = astAt(S.date), N = astNatal(), shown = AST_KEYS.filter(k => AST_DATA.bodies[k]);
   const row = (k, P, birth, idx) => P ? tr([esc(astLabel(k)), `${posShort(P.trop)}${P.retro ? ' ℞' : ''}`, `${SIGNS[Math.floor(P.sid / 30)]} ${Math.floor(P.sid % 30)}°${String(Math.floor((P.sid % 1) * 60)).padStart(2, '0')}′`, `${esc(E.nak(P.sid).name)} ${birth && astOpen(P, 9) ? '(pada unknown)' : E.nak(P.sid).pada}`, birth && astOpen(P, 9) ? 'unknown' : SIGNS[E.varga(P.sid, 9).sign], `${P.speed >= 0 ? '+' : ''}${P.speed.toFixed(3)}°/day`], birth ? `class="click" tabindex="${idx === 0 ? '0' : '-1'}" aria-describedby="kb-hint" data-key="n:${k}" data-id="${k}"` : '') : tr([esc(astLabel(k)), '—', '—', '—', '—', 'outside 1800–2099']);
   const head = ['Point', 'Tropical', frameText('Sidereal (Lahiri)'), 'Nakshatra, pada', 'Navamsha', 'Daily motion'];
@@ -7126,10 +7140,9 @@ document.addEventListener('change', ev => {
 document.addEventListener('click', ev => {
   const pk = ev.target.closest && ev.target.closest('[data-astpick]');
   if (pk) {
-    const k = pk.dataset.astpick, on = !astWheelOn(k);
-    S.astPick[k] = on;
-    if (TNO_OPT.includes(k)) S.tnoExtra = TNO_OPT.some(t => astWheelOn(t));
-    astPersist(); store.set('tnoExtra', S.tnoExtra); CACHE = {}; REFOCUS = `[data-astpick="${k}"]`; render(); return;
+    const k = pk.dataset.astpick;
+    S.astPick[k] = !astWheelOn(k);
+    astPersist(); CACHE = {}; REFOCUS = `[data-astpick="${k}"]`; render(); return;
   }
   const g = ev.target.closest && ev.target.closest('[data-astfetch]'); if (g) { astFetch(g); return; }
   const off = ev.target.closest && ev.target.closest('[data-astoff]'); if (off) { AST_OFFER_OFF = true; store.set('astOfferOff', true); render(); return; } // the Overview offer only; the pane and guide offers stay
@@ -12688,5 +12701,6 @@ document.addEventListener('drop', ev => { document.body.classList.remove('droppi
 <span id="kb-hint" hidden>Press Enter or Space to select; the arrow keys, Home and End move between rows</span>
 <span id="kb-ring" hidden>Press Enter or Space to select; the arrow keys, Home and End move around this ring</span>
 <span id="kb-one" hidden>Press Enter or Space to select</span>
+<span id="ast-status" class="sr" role="status" aria-live="polite"></span>
 </body>
 </html>

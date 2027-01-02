@@ -37,27 +37,22 @@ const astRaw = fs.readFileSync(path.join(__dirname, '..', 'optional', 'Natal_Orr
 const AST_FILE = JSON.parse(astRaw.slice(astRaw.indexOf('{'), astRaw.lastIndexOf('}') + 1));
 const EXPECTED_AST = ['chiron', 'ceres', 'pallas', 'juno', 'vesta', 'pholus', 'ast_lilith', 'kaali', 'hekate', 'eris', 'sedna', 'haumea', 'makemake', 'orcus', 'quaoar'];
 check('asteroid file holds all 15 expected bodies', EXPECTED_AST.every(k => !!AST_FILE.bodies[k]), Object.keys(AST_FILE.bodies).length + ' bodies');
-function unpackAstBody(b) {
-  const buf = Buffer.from(b.d, 'base64'), n = buf.length >> 1, v = new Float64Array(n + 1);
-  let acc = +b.start; v[0] = acc / 3600;
-  for (let i = 0; i < n; i++) { acc += buf.readInt16LE(i * 2); v[i + 1] = acc / 3600; }
-  return { step: +b.step, v };
-}
-function interpAst(b, date) {
-  const jd = date.getTime() / 864e5 + 2440587.5, x = (jd - AST_FILE.t0) / b.step;
-  const i = Math.max(0, Math.min(b.v.length - 4, Math.floor(x) - 1)), u = x - i;
-  const w = [-(u - 1) * (u - 2) * (u - 3) / 6, u * (u - 2) * (u - 3) / 2, -u * (u - 1) * (u - 3) / 2, u * (u - 1) * (u - 2) / 6];
-  return E.norm(w.reduce((s, wk, j) => s + wk * b.v[i + j], 0));
-}
-const unpacked = Object.fromEntries(['ceres', 'pallas', 'juno', 'vesta', 'pholus'].map(k => [k, unpackAstBody(AST_FILE.bodies[k])]));
+// Load the page's own astParse and astLon so interpolation regressions fail here too.
+const astSrc = read('panels', 'asteroids.js');
+const astParseSrc = astSrc.match(/function astParse\(o\) \{[\s\S]*?\n\}/)[0];
+const astLonSrc = astSrc.match(/function astLon\(k, date\) \{[\s\S]*?\n\}/)[0];
+const { astParse, astLon, setAstData } = new Function('E', 'AST_KEYS',
+  'let AST_DATA = null;\n' + astParseSrc + '\n' + astLonSrc + '\nreturn { astParse, astLon, setAstData: d => { AST_DATA = d; } };'
+)(E, EXPECTED_AST);
+setAstData(astParse(AST_FILE));
 for (const [y, r] of Object.entries(HYP_SWISS)) {
   const d = new Date(Date.UTC(+y, 0, 1, 12)), t = A.MakeTime(d);
   const sel = E.selena(t), wal = E.waldemath(t), lil = E.meanLilith(t);
   check(`${y}: Selena matches Swiss Ephemeris seorbel.txt`, E.sep(sel, r.selena) < 0.001, `${sel.toFixed(4)} vs ${r.selena}`);
   check(`${y}: Waldemath Dark Moon matches Swiss Ephemeris seorbel.txt`, E.sep(wal, r.waldemath) < 0.002, `${wal.toFixed(4)} vs ${r.waldemath}`);
   check(`${y}: Waldemath Dark Moon is separate from Black Moon Lilith`, E.sep(wal, lil) > 1, `sep ${E.sep(wal, lil).toFixed(2)}°`);
-  const astOff = Object.keys(unpacked).filter(k => !(E.sep(interpAst(unpacked[k], d), r[k]) < 0.005));
-  check(`${y}: Ceres, Pallas, Juno, Vesta and Pholus match Swiss Ephemeris`, !astOff.length, astOff.map(k => `${k} ${interpAst(unpacked[k], d).toFixed(4)} vs ${r[k]}`).join('; '));
+  const astOff = ['ceres', 'pallas', 'juno', 'vesta', 'pholus'].filter(k => { const p = astLon(k, d); return !p || !(E.sep(p.lon, r[k]) < 0.005); });
+  check(`${y}: Ceres, Pallas, Juno, Vesta and Pholus match Swiss Ephemeris`, !astOff.length, astOff.map(k => { const p = astLon(k, d); return `${k} ${p ? p.lon.toFixed(4) : 'null'} vs ${r[k]}`; }).join('; '));
 }
 
 // Aspect figures, on made-up longitudes. Finding figures needs only E and SIGNS; the file also adds a click listener, stubbed here.
