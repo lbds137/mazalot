@@ -1,7 +1,7 @@
 ---
 id: TASK-128
 title: 'natal-orrery: What holds without a birth time, a Simple panel'
-status: To Do
+status: Done
 assignee: []
 created_date: '2027-01-01T20:09:52Z'
 labels:
@@ -20,8 +20,8 @@ Lammy build order place 5, shown in Simple: What holds without a birth time — 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The panel lists what holds all day and what is a guess, with no silent claim families
-- [ ] #2 Made-up charts only in fixtures, tests and prompts
+- [x] #1 The panel lists what holds all day and what is a guess, with no silent claim families
+- [x] #2 Made-up charts only in fixtures, tests and prompts
 <!-- AC:END -->
 
 ## Implementation Notes

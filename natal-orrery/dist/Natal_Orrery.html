@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-JfOdeVJ5FfsuvbYB1Wq4sYWNjQ+6T8ijv0r90LMZFTk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fh0/xHoqkbQOI9TLP9tlUnomLzeAGlhZqHHW9+W4tFU=' 'sha256-0bOrS4aqQJ94wPDZUWKoR0lsun6Tjrb0cSz5wcRfSi4=' 'sha256-XvreEiZ2eq/yExl7QjIObKRH+/OSvymLn/JxL792Xc4=' 'sha256-vDLfJXlcvn581H9oCavcxN4Nzwcu+2H1m4d/BOZDTQs=' 'sha256-PHaDlghmwz34dVmtwQsXK2bgQUE1i4AhzzgPNPxGnHs=' 'sha256-O2/d+h7jC1EtUPRRYm6rij+syI+lbkIiSP4RD7SenwI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=JSON.parse(localStorage.getItem("natal-orrery.theme")||"\"dark\"");if(t==="light")document.documentElement.setAttribute("data-theme","light");else if(t!=="system")document.documentElement.setAttribute("data-theme","dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
@@ -9547,7 +9547,10 @@ function ntSignText(b, useTrop, useSid) {
 function ntMoveLine(b, useTrop, useSid) {
   const name = b.id === 'moon' ? 'Your Moon' : `Your ${esc(nm(b.id))}`;
   const verb = b.id === 'moon' ? 'moved' : 'changed';
-  const tip = b.id === 'moon' ? 'Read both and see which fits.' : 'Check both to see which fits.';
+  const many = (useTrop && b.tropSigns.length > 2) || (useSid && b.sidSigns.length > 2);
+  const tip = b.id === 'moon'
+    ? (many ? 'Read each and see which fits.' : 'Read both and see which fits.')
+    : (many ? 'Check each to see which fits.' : 'Check both to see which fits.');
   if (useTrop && useSid) {
     if (!b.tropHold && !b.sidHold) {
       return `${name} ${verb} ${esc(ntFromTo(b.tropSigns))} during the day (sidereal ${esc(ntFromTo(b.sidSigns))}). ${tip}`;
@@ -9603,7 +9606,7 @@ function notimePane() {
 
   const hourLines = movingPlanets.map(b => `<li>${ntMoveLine(b, useTrop, useSid)}</li>`);
   if (vedicOn && !starOk) {
-    hourLines.push(`<li>Your birth star (nakshatra) changed ${esc(ntFromTo(D.stars))} during the day. Read both and see which fits.</li>`);
+    hourLines.push(`<li>Your birth star (nakshatra) changed ${esc(ntFromTo(D.stars))} during the day. ${D.stars.length > 2 ? 'Read each and see which fits.' : 'Read both and see which fits.'}</li>`);
   }
   if (vedicOn && !tithiOk) {
     hourLines.push(`<li>Your lunar day (tithi) changed ${esc(ntFromTo(D.tithis.map(ntTithiLabel)))} during the day.</li>`);
@@ -9620,16 +9623,23 @@ function notimePane() {
     hourLines.length ? `<ul class="list">${hourLines.join('')}</ul>` : `<p>${steadyNote}</p>`
   );
 
+  const isUntimed = tu();
   const needItems = [
-    '<strong>Rising sign, Midheaven and houses:</strong> these move through all twelve signs every day, so the page hides them without a time.',
+    `<strong>Rising sign, Midheaven and houses:</strong> these move through all twelve signs every day, ${isUntimed ? 'so the page hides them without a time.' : 'so they would be hidden without a time.'}`,
     `<strong>Exact Moon degree${vedicOn ? ' and star quarter (pada)' : ''}:</strong> on this birth day the Moon travelled about ${D.span}° (roughly ${D.half}° either side of noon), so Moon aspects${vedicOn ? ' and the quarter of your birth star' : ''} need the hour.`,
     '<strong>Day or night birth:</strong> whether you were born before or after sunrise or sunset changes several traditional chart rules.',
     '<strong>Timing periods and birthday charts:</strong> exact period dates, rising-sign periods and return charts need the birth time.',
-    '<strong>Written readings:</strong> the full written readings stay closed until a birth time is entered, so they do not guess your rising sign or houses.'
+    `<strong>Written readings:</strong> ${isUntimed ? 'the full written readings stay closed until a birth time is entered, so they do not guess your rising sign or houses.' : 'the full written readings would stay closed without a birth time, so they do not guess your rising sign or houses.'}`
   ];
+  const editHow = inPlaces() || MOB()
+    ? 'open the <strong>⋯</strong> menu at the top right and choose <strong>Edit birth data</strong>'
+    : 'press <strong>Edit</strong> at the top of the page';
+  const needClose = isUntimed
+    ? `<p>When you find your birth time, ${editHow} to add it.</p>`
+    : '<p>This chart already has a birth time entered, so those parts are open now.</p>';
   h += box('These need a birth time',
     `<ul class="list">${needItems.map(t => `<li>${t}</li>`).join('')}</ul>` +
-    '<p>When you find your birth time, press <strong>Edit</strong> at the top of the page to add it.</p>'
+    needClose
   );
 
   const bodyRows = D.bodies.map(b => {
@@ -9653,9 +9663,9 @@ function notimePane() {
     if (D.dasha.status === 'hold') specHold.push(`<strong>Running Vimshottari main period:</strong> ${esc(D.dasha.lord)} holds across the day for the wheel’s date (exact start and end dates still need the birth time).`);
     if (D.birds.length === 1) specHold.push(`<strong>Birth bird (Pancha Pakshi):</strong> ${esc(SX.BIRD[D.birds[0]])} holds all day.`);
   }
-  specHold.push('<strong>Non-Moon sky tools:</strong> midpoints, the 90° dial, harmonics, fixed-star hits, and prenatal syzygy or eclipses hold all day (exact orbs still shift slightly for fast inner planets).');
-  specHold.push('<strong>Day-level calendars &amp; fixed lists:</strong> Maya Tzolk’in, Haab’ and Long Count, Tibetan birth year, Nine Star Ki, Mahabote, BaZi year, month and day pillars (except near a solar-term or late-night Zi-hour edge), Dead Sea Scrolls 4Q318, and non-Moon sky lists (Manazil, Xiu, Egyptian decans, MUL.APIN, Solomon and Goetia decans).');
-  specHold.push('<strong>Question and choice tools:</strong> Horary, Prashna and Electional use the moment asked rather than the birth time.');
+  specHold.push('<strong>Non-Moon sky tools (in general):</strong> midpoints, the 90° dial, harmonics, fixed-star hits, and prenatal syzygy or eclipses usually hold all day (exact orbs still shift slightly for fast inner planets).');
+  specHold.push('<strong>Day-level calendars &amp; fixed lists (in general):</strong> Maya Tzolk’in, Haab’ and Long Count, Tibetan birth year, Nine Star Ki, Mahabote, BaZi year, month and day pillars (except near a solar-term or late-night Zi-hour edge), Dead Sea Scrolls 4Q318, and non-Moon sky lists (Manazil, Xiu, Egyptian decans, MUL.APIN, Solomon and Goetia decans) usually hold all day.');
+  specHold.push('<strong>Question and choice tools (in general):</strong> Horary, Prashna and Electional use the moment asked rather than the birth time.');
 
   const specNeed = [];
   if (vedicOn) {
@@ -9688,7 +9698,7 @@ function notimePane() {
       D.aspShift.length ? ntPill('Some shift', 's') : ntPill('Non-Moon hold', 'm'),
       'Non-Moon aspects that stay within orb all day, midpoints, dial, harmonics and fixed-star hits hold; Moon aspects and exact orbs shift.'],
     ['vargas', 'Divisional charts, soul planet & Ishta seat',
-      D.ishtaHolds && D.akSlots.length === 1 ? ntPill('Partial', 's') : ntPill('Needs a time', 'vs'),
+      D.ishtaHolds ? ntPill('Partial', 's') : ntPill('Needs a time', 'vs'),
       'D10–D150 are off. D2–D9 hide shifting bodies and have no lagna. Soul planet and Ishta seat hold only when unchanged across the day.'],
     ['vedic', 'Yogas, doshas, strength & states',
       ntPill('Mixed', 's'),
@@ -11784,7 +11794,7 @@ function chartRender(app) {
   if (!places) try { pane = pinRow(index) + pane; } catch (e) { console.error(e); }
   app.classList.toggle('places', places);
   app.innerHTML = `<header class="top">${headerHTML(places)}</header>${S.pasteOpen ? pasteHTML() : ''}${S.notesOpen && !S.redact ? notesEditorHTML() : ''}
-  ${tu() ? `<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon's exact degree and nakshatra pada, the dasha periods and the fast divisional charts are unreliable without it, so the angles, houses and dasha dates are hidden and those charts are switched off. Press Edit to add the time.${S.tab === 'notime' ? '' : ' <button type="button" class="chip" data-notimeopen>What holds without a birth time</button>'}</div>` : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
+  ${tu() ? `<div class="note tunote" role="note"><b>Birth time unknown.</b> This chart uses 12:00 local time. The rising sign, houses, Midheaven, the Moon's exact degree and nakshatra pada, the dasha periods and the fast divisional charts are unreliable without it, so the angles, houses and dasha dates are hidden and those charts are switched off. ${places || MOB() ? 'Open the ⋯ menu and choose Edit birth data to add the time.' : 'Press Edit to add the time.'}${S.tab === 'notime' ? '' : ' <button type="button" class="chip" data-notimeopen>What holds without a birth time</button>'}</div>` : ''}${MOB() && (!places || FIND_OPEN) ? findBar() : ''}${places && !wheelAway() && !wheelFolded() ? '' : flagBanner()}
   <div class="grid${places && WIDE() ? ` wide${listFolded() ? ' folded' : ''}` : ''}${wheelAway() ? ' away' : ''}">${places && WIDE() ? listColumn(index) : ''}${wheelAway() ? '' : `<div class="card wheelwrap${CTL_OPEN ? ' ctlon' : ''}">${places && MOB() && QUARTER !== 'chart' ? wheelLine() : ''}${wheelFolded() ? '' : `${controls}${chartView(L)}${places ? flagBanner() : ''}<div class="caption">${S.view === 'diamond' && lagS != null ? 'North Indian diamond · whole sign from ' + SIGNS[lagS] + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}${['south', 'east'].includes(S.view) ? (S.view === 'south' ? 'South' : 'East') + ' Indian chart · fixed signs' + (lagS == null ? '' : ', lagna in ' + SIGNS[lagS]) + (S.layer === 'sidereal' || LAYERS[S.layer].n ? '' : ' (tropical signs)') + ' · ' : ''}<span id="layercap">${esc(['diamond', 'south', 'east'].includes(S.view) && lagS != null ? captionNoLagna(L.caption) : L.caption)}</span> · <span class="muted">${esc(layerDesc(S.layer))}${vargaCaution(S.layer) ? ' ' + vargaCaution(S.layer) : ''}</span> <span class="lensbadge ${S.shakta ? 'shk' : 'cls'}" title="Deity names on this page follow the ${esc(lensName())}; the Shakta switch under Overlays (Advanced) changes the lens">${esc(lensName())}</span></div><div class="legend">${[["Conjunction", "conjunction"], ["Square", "square · opposition"], ["Trine", "trine"], ["Sextile", "sextile"]].map(([k, t]) => `<span><span style="color:${ASP_COLOR[k]}">━</span> ${t}</span>`).join("")}${L.outer ? `<span><span style="color:var(--${S.layer === 'synastry' ? 'violet' : 'blue'})">●</span> outer ring: ${S.layer === 'draconic' ? 'natal' : ['return', 'lunar'].includes(S.layer) ? 'natal' : S.layer === 'synastry' && L.partner ? esc(chartName(L.partner.rec, 'partner')) : LAYERS[S.layer].label.toLowerCase()}</span>` : ''}</div>`}</div>`}
   ${places ? `<div class="qmain">${wheelAway() ? `<div class="card wheelstrip">${wheelLine()}</div>` : ''}${WIDE() ? '' : listColumn(index)}<div class="card panel">${panelHead(index)}<div class="pane">${pane}</div></div></div></div>` : `<div class="card">${MOB() ? '' : findBar()}${sysBar()}<div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="pane">${pane}</div></div></div>`}
   ${chartFooter()}${places && MOB() ? quarterNav() : ''}`;

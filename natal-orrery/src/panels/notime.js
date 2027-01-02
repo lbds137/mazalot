@@ -75,7 +75,10 @@ function ntSignText(b, useTrop, useSid) {
 function ntMoveLine(b, useTrop, useSid) {
   const name = b.id === 'moon' ? 'Your Moon' : `Your ${esc(nm(b.id))}`;
   const verb = b.id === 'moon' ? 'moved' : 'changed';
-  const tip = b.id === 'moon' ? 'Read both and see which fits.' : 'Check both to see which fits.';
+  const many = (useTrop && b.tropSigns.length > 2) || (useSid && b.sidSigns.length > 2);
+  const tip = b.id === 'moon'
+    ? (many ? 'Read each and see which fits.' : 'Read both and see which fits.')
+    : (many ? 'Check each to see which fits.' : 'Check both to see which fits.');
   if (useTrop && useSid) {
     if (!b.tropHold && !b.sidHold) {
       return `${name} ${verb} ${esc(ntFromTo(b.tropSigns))} during the day (sidereal ${esc(ntFromTo(b.sidSigns))}). ${tip}`;
@@ -133,7 +136,7 @@ function notimePane() {
   // Box 2: These depend on the hour (only what actually changed on this birth date)
   const hourLines = movingPlanets.map(b => `<li>${ntMoveLine(b, useTrop, useSid)}</li>`);
   if (vedicOn && !starOk) {
-    hourLines.push(`<li>Your birth star (nakshatra) changed ${esc(ntFromTo(D.stars))} during the day. Read both and see which fits.</li>`);
+    hourLines.push(`<li>Your birth star (nakshatra) changed ${esc(ntFromTo(D.stars))} during the day. ${D.stars.length > 2 ? 'Read each and see which fits.' : 'Read both and see which fits.'}</li>`);
   }
   if (vedicOn && !tithiOk) {
     hourLines.push(`<li>Your lunar day (tithi) changed ${esc(ntFromTo(D.tithis.map(ntTithiLabel)))} during the day.</li>`);
@@ -151,16 +154,23 @@ function notimePane() {
   );
 
   // Box 3: These need a birth time (concise, active-system-aware, jargon-free)
+  const isUntimed = tu();
   const needItems = [
-    '<strong>Rising sign, Midheaven and houses:</strong> these move through all twelve signs every day, so the page hides them without a time.',
+    `<strong>Rising sign, Midheaven and houses:</strong> these move through all twelve signs every day, ${isUntimed ? 'so the page hides them without a time.' : 'so they would be hidden without a time.'}`,
     `<strong>Exact Moon degree${vedicOn ? ' and star quarter (pada)' : ''}:</strong> on this birth day the Moon travelled about ${D.span}° (roughly ${D.half}° either side of noon), so Moon aspects${vedicOn ? ' and the quarter of your birth star' : ''} need the hour.`,
     '<strong>Day or night birth:</strong> whether you were born before or after sunrise or sunset changes several traditional chart rules.',
     '<strong>Timing periods and birthday charts:</strong> exact period dates, rising-sign periods and return charts need the birth time.',
-    '<strong>Written readings:</strong> the full written readings stay closed until a birth time is entered, so they do not guess your rising sign or houses.'
+    `<strong>Written readings:</strong> ${isUntimed ? 'the full written readings stay closed until a birth time is entered, so they do not guess your rising sign or houses.' : 'the full written readings would stay closed without a birth time, so they do not guess your rising sign or houses.'}`
   ];
+  const editHow = inPlaces() || MOB()
+    ? 'open the <strong>⋯</strong> menu at the top right and choose <strong>Edit birth data</strong>'
+    : 'press <strong>Edit</strong> at the top of the page';
+  const needClose = isUntimed
+    ? `<p>When you find your birth time, ${editHow} to add it.</p>`
+    : '<p>This chart already has a birth time entered, so those parts are open now.</p>';
   h += box('These need a birth time',
     `<ul class="list">${needItems.map(t => `<li>${t}</li>`).join('')}</ul>` +
-    '<p>When you find your birth time, press <strong>Edit</strong> at the top of the page to add it.</p>'
+    needClose
   );
 
   // One level down: Full list (closed in Simple, open in Advanced)
@@ -185,9 +195,9 @@ function notimePane() {
     if (D.dasha.status === 'hold') specHold.push(`<strong>Running Vimshottari main period:</strong> ${esc(D.dasha.lord)} holds across the day for the wheel’s date (exact start and end dates still need the birth time).`);
     if (D.birds.length === 1) specHold.push(`<strong>Birth bird (Pancha Pakshi):</strong> ${esc(SX.BIRD[D.birds[0]])} holds all day.`);
   }
-  specHold.push('<strong>Non-Moon sky tools:</strong> midpoints, the 90° dial, harmonics, fixed-star hits, and prenatal syzygy or eclipses hold all day (exact orbs still shift slightly for fast inner planets).');
-  specHold.push('<strong>Day-level calendars &amp; fixed lists:</strong> Maya Tzolk’in, Haab’ and Long Count, Tibetan birth year, Nine Star Ki, Mahabote, BaZi year, month and day pillars (except near a solar-term or late-night Zi-hour edge), Dead Sea Scrolls 4Q318, and non-Moon sky lists (Manazil, Xiu, Egyptian decans, MUL.APIN, Solomon and Goetia decans).');
-  specHold.push('<strong>Question and choice tools:</strong> Horary, Prashna and Electional use the moment asked rather than the birth time.');
+  specHold.push('<strong>Non-Moon sky tools (in general):</strong> midpoints, the 90° dial, harmonics, fixed-star hits, and prenatal syzygy or eclipses usually hold all day (exact orbs still shift slightly for fast inner planets).');
+  specHold.push('<strong>Day-level calendars &amp; fixed lists (in general):</strong> Maya Tzolk’in, Haab’ and Long Count, Tibetan birth year, Nine Star Ki, Mahabote, BaZi year, month and day pillars (except near a solar-term or late-night Zi-hour edge), Dead Sea Scrolls 4Q318, and non-Moon sky lists (Manazil, Xiu, Egyptian decans, MUL.APIN, Solomon and Goetia decans) usually hold all day.');
+  specHold.push('<strong>Question and choice tools (in general):</strong> Horary, Prashna and Electional use the moment asked rather than the birth time.');
 
   const specNeed = [];
   if (vedicOn) {
@@ -220,7 +230,7 @@ function notimePane() {
       D.aspShift.length ? ntPill('Some shift', 's') : ntPill('Non-Moon hold', 'm'),
       'Non-Moon aspects that stay within orb all day, midpoints, dial, harmonics and fixed-star hits hold; Moon aspects and exact orbs shift.'],
     ['vargas', 'Divisional charts, soul planet & Ishta seat',
-      D.ishtaHolds && D.akSlots.length === 1 ? ntPill('Partial', 's') : ntPill('Needs a time', 'vs'),
+      D.ishtaHolds ? ntPill('Partial', 's') : ntPill('Needs a time', 'vs'),
       'D10–D150 are off. D2–D9 hide shifting bodies and have no lagna. Soul planet and Ishta seat hold only when unchanged across the day.'],
     ['vedic', 'Yogas, doshas, strength & states',
       ntPill('Mixed', 's'),
