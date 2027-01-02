@@ -1,16 +1,10 @@
 // ---------- v6.2 BaZi: four pillars with Nayin ----------
-const BZ_STEM = [['甲', 'Jia', 'Wood', 'Yang'], ['乙', 'Yi', 'Wood', 'Yin'], ['丙', 'Bing', 'Fire', 'Yang'], ['丁', 'Ding', 'Fire', 'Yin'], ['戊', 'Wu', 'Earth', 'Yang'], ['己', 'Ji', 'Earth', 'Yin'], ['庚', 'Geng', 'Metal', 'Yang'], ['辛', 'Xin', 'Metal', 'Yin'], ['壬', 'Ren', 'Water', 'Yang'], ['癸', 'Gui', 'Water', 'Yin']];
-const BZ_BRANCH = [['子', 'Zi', 'Rat', 'Water'], ['丑', 'Chou', 'Ox', 'Earth'], ['寅', 'Yin', 'Tiger', 'Wood'], ['卯', 'Mao', 'Rabbit', 'Wood'], ['辰', 'Chen', 'Dragon', 'Earth'], ['巳', 'Si', 'Snake', 'Fire'], ['午', 'Wu', 'Horse', 'Fire'], ['未', 'Wei', 'Goat', 'Earth'], ['申', 'Shen', 'Monkey', 'Metal'], ['酉', 'You', 'Rooster', 'Metal'], ['戌', 'Xu', 'Dog', 'Earth'], ['亥', 'Hai', 'Pig', 'Water']];
-const BZ_HIDDEN = [[9], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 4, 6], [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0]];
-const NAYIN = [['海中金', 'Gold in the Sea'], ['炉中火', 'Fire in the Furnace'], ['大林木', 'Wood of the Great Forest'], ['路旁土', 'Earth by the Roadside'], ['剑锋金', 'Gold of the Sword Blade'], ['山头火', 'Fire on the Mountain Top'], ['涧下水', 'Water in the Ravine'], ['城头土', 'Earth on the City Wall'], ['白蜡金', 'White Wax Gold'], ['杨柳木', 'Willow Wood'],
-  ['泉中水', 'Water in the Spring'], ['屋上土', 'Earth on the Roof'], ['霹雳火', 'Thunderbolt Fire'], ['松柏木', 'Pine and Cypress Wood'], ['长流水', 'Long-Flowing Water'], ['沙中金', 'Gold in the Sand'], ['山下火', 'Fire at the Foot of the Mountain'], ['平地木', 'Wood of the Plain'], ['壁上土', 'Earth on the Wall'], ['金箔金', 'Gold Leaf'],
-  ['覆灯火', 'Lamp Fire'], ['天河水', 'Water of the Heavenly River'], ['大驿土', 'Earth of the Great Post Road'], ['钗钏金', 'Hairpin and Bracelet Gold'], ['桑柘木', 'Mulberry Wood'], ['大溪水', 'Water of the Great Stream'], ['沙中土', 'Earth in the Sand'], ['天上火', 'Fire in the Sky'], ['石榴木', 'Pomegranate Wood'], ['大海水', 'Water of the Great Sea']];
+const BZ_STEM = BZ.STEMS, BZ_BRANCH = BZ.BRANCHES, BZ_HIDDEN = BZ.HIDDEN, NAYIN = BZ.NAYIN;
 const NAYIN_EL = n => NAYIN[n][1].match(/Gold|Fire|Wood|Earth|Water/)[0].replace('Gold', 'Metal');
 const BZ_COL = { Wood: 'var(--teal)', Fire: 'var(--rose)', Earth: 'var(--gold)', Metal: 'var(--muted)', Water: 'var(--blue)' };
-const pillar = idx => ({ idx, s: idx % 10, b: idx % 12, nayin: Math.floor(idx / 2) });
-const cycOf = (s, b) => { for (let i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; };
+const pillar = BZ.pillar, cycOf = BZ.cycOf;
 // Lichun (Sun at 315°) of a Gregorian year
-const lichun = y => E.A.SearchSunLongitude(315, E.A.MakeTime(new Date(Date.UTC(y, 0, 25))), 30).date;
+const lichun = y => BZ.lichunOf(E.A, y);
 function baziData() {
   return jyMemo('bazi', [V5.bzSolar, V5.bzZi].join(), () => {
     const d = BIRTH.date, sunLon = E.A.SunPosition(E.A.MakeTime(d)).elon;

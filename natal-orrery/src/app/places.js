@@ -16,7 +16,7 @@ const PLACE_LISTS = {
     ['Western periods', [['', ['timing:wperiods#Annual', 'timing:wperiods#Zodiacal Releasing', 'timing:wperiods#Persian Firdaria', 'western:wxdec', 'western:wxbound', 'western:wxbalb', 'western:wxhuber', 'timing:wperiods#Hyleg']]]],
     ['Vedic periods', [['', ['timing:periods#Vimshottari', 'timing:periods#Yogini', 'timing:periods#Jaimini Chara', 'jyotish:kalachakra', 'jyotish:ayurdaya', 'jyotish:dashas=All dashas']]]],
     ['Transits and progressions', [['', ['western:wxdates', 'western:wxmoon', 'western:wxprog', 'western:wxarc', 'western:wxconv', 'western:wxquot', 'pro:primary', 'timing:slow#Graphical ephemeris', 'jyotish:saturn', 'jyotish:kakshya', 'yours:flags', 'yours:eclipses']]]],
-    ['Years and returns', [['', ['pro:returns', 'western:wxkin', 'western:wxvenus', 'yours:bmclock', 'jyotish:varsha', 'jyotish:tithipravesha', 'jyotish:tripataki']]]],
+    ['Years and returns', [['', ['pro:returns', 'western:wxkin', 'western:wxvenus', 'yours:bmclock', 'jyotish:varsha', 'jyotish:tithipravesha', 'jyotish:tripataki', 'world:baziyear']]]],
     ['Moon and hours', [['', ['timing:moon#Planetary hours', 'timing:moon#A month of the Moon', 'timing:moon#Almanac', 'jyotish:pakshi']]]],
     ['Choose or ask', [['', ['timing:moon#Muhurta', 'western:wxelect', 'western:wxhor', 'jyotish:prashna']]]],
     // on purpose under Chart too: the same grid is read for the birth and for today

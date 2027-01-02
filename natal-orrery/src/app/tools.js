@@ -50,7 +50,7 @@ const TOOL_ROWS = [
     ['western:wxdates'], ['western:wxmoon'], ['western:wxprog'], ['western:wxarc'], ['western:wxconv'], ['western:wxquot'], ['pro:primary'],
     ['timing:slow#Graphical ephemeris', 'Graphical ephemeris', 'Draws the slow planets as lines across the months ahead.', 'retrograde loops slow sky'],
     ['jyotish:saturn'], ['jyotish:kakshya'], ['yours:flags'], ['yours:eclipses']]],
-  ['Timing', 'Years and returns', [['pro:returns'], ['western:wxkin'], ['western:wxvenus'], ['yours:bmclock'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki']]],
+  ['Timing', 'Years and returns', [['pro:returns'], ['western:wxkin'], ['western:wxvenus'], ['yours:bmclock'], ['jyotish:varsha'], ['jyotish:tithipravesha'], ['jyotish:tripataki'], ['world:baziyear']]],
   ['Timing', 'Moon and hours', [
     ['timing:moon#Planetary hours', 'Planetary hours', 'Shows which planet rules each hour of the day.', 'chaldean day ruler'],
     ['timing:moon#A month of the Moon', 'A month of the Moon', 'Shows the Moon\'s phase and sign for each day of a month, and when she is void of course.', 'calendar void of course'],
