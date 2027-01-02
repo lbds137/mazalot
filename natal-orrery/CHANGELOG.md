@@ -2,7 +2,7 @@
 
 All versions are single offline HTML pages. Charts used in testing are made up.
 
-## Unreleased
+## 1.32.0
 
 - Added **The year and your pillars** (`world:baziyear`, World · Advanced, under Timing → Years and returns): compares the natal four pillars with the running BaZi solar year and solar month — showing Ten Gods, hidden stems, empty branches (Kong Wang / Xun Kong), Tai Sui warnings (Zhi, Chong, Xing, Hai, Po), stem combinations/clashes, branch harmonies/alliances/clashes/harms/punishments/destructions, and completion dates for three-branch alliances and three-branch punishments with `Show on wheel` buttons — plus a live note comparing Lichun (the BaZi year turn, e.g. 4 Feb 2027 Beijing time) with the lunar New Year festival (e.g. 6 Feb 2027).
 

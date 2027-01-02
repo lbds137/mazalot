@@ -1,7 +1,7 @@
 ---
 id: TASK-124
 title: 'natal-orrery: panel idea, the year and your pillars (Chinese zodiac side)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2027-01-01T19:32:06Z'
 updated_date: '2027-01-01T20:55:02Z'
