@@ -9,6 +9,9 @@ const OX = { id: 'ox-made-up', name: 'Made-up Ox', place: 'Nowhere', date: '1997
 const HORSE = { id: 'horse-made-up', name: 'Made-up Horse', place: 'Nowhere', date: '2002-06-15', time: '14:00', tz: 'UTC', lat: 35, lng: 120 };
 // Made-up Tiger-year chart (1998-05-20) — adds a third person to trigger 3-person group mode
 const TIGER = { id: 'tiger-made-up', name: 'Made-up Tiger', place: 'Nowhere', date: '1998-05-20', time: '09:00', tz: 'UTC', lat: 31, lng: 121 };
+// Made-up Monkey-year + Rat-year charts — guarantee a dated Water Three Harmony (Chen month, Apr 2027)
+const MONKEY = { id: 'monkey-made-up', name: 'Made-up Monkey', place: 'Nowhere', date: '1992-05-15', time: '10:00', tz: 'UTC', lat: 30, lng: 115 };
+const RAT = { id: 'rat-made-up', name: 'Made-up Rat', place: 'Nowhere', date: '1996-05-15', time: '10:00', tz: 'UTC', lat: 32, lng: 118 };
 const UNTIMED_HORSE = { id: 'horse-untimed', name: 'Made-up untimed Horse', place: 'Nowhere', date: '2002-06-15', time: null, tz: 'UTC', lat: 35, lng: 120 };
 
 const loadTogether = async (page, charts, groupIds = [], isoDate = '2027-06-15T04:00:00Z') => {
@@ -91,13 +94,13 @@ test('pair view: Lichun/CNY note, Tai Sui warning + Harmony, Day Masters, single
   expect(txt).toContain('Day (spouse palace)');
   expect(txt).toContain('Joint alliances and completion dates');
 
-  // Show on wheel switches to transits if any dated joint alliance row is present
+  // Show on wheel switches to transits on a pair with a dated joint alliance (Shen + Zi -> Chen month 2027)
+  await loadTogether(page, [MONKEY, RAT], [], '2027-06-15T04:00:00Z');
   const btns = page.locator('.pane [data-wheel="transits"]');
-  if (await btns.count() > 0) {
-    await expect(btns.first()).toHaveText('Show on wheel');
-    await btns.first().click();
-    expect(await page.evaluate(() => T.S.layer)).toBe('transits');
-  }
+  expect(await btns.count()).toBeGreaterThan(0);
+  await expect(btns.first()).toHaveText('Show on wheel');
+  await btns.first().click();
+  expect(await page.evaluate(() => T.S.layer)).toBe('transits');
 
   // Single #partsel across Old tabs on all 4 layers
   await page.evaluate(() => { localStorage.setItem('natal-orrery.nav', JSON.stringify('tabs')); });
@@ -146,19 +149,21 @@ test('group of 3+: #groupadd works on synastry layer, pair overview + details re
 test('untimed chart omits only that person\'s Hour pillar and Public mode hides names & Show on wheel', async ({ page }, ti) => {
   once(ti);
   await openInside(page);
-  await loadTogether(page, [OX, UNTIMED_HORSE, TIGER], ['tiger-made-up'], '2027-06-15T04:00:00Z');
+  await loadTogether(page, [MONKEY, UNTIMED_HORSE, RAT], ['rat-made-up'], '2027-06-15T04:00:00Z');
   const txt = await page.locator('.pane').innerText();
   expect(txt).toContain('Without a birth time for Made-up untimed Horse');
   expect(txt).toContain('Hour: —');
   // Other two people still show their Hour pillars
   const hourMatches = (txt.match(/Hour: —/g) || []).length;
   expect(hourMatches).toBe(1);
+  // Ensure Show on wheel buttons exist before redaction so the count=0 assertion is non-vacuous
+  expect(await page.locator('.pane [data-wheel="transits"]').count()).toBeGreaterThan(0);
 
   await page.evaluate(() => { T.S.redact = true; T.render(); });
   const red = await page.locator('.pane').innerText();
-  expect(red).not.toContain('Made-up Ox');
+  expect(red).not.toContain('Made-up Monkey');
   expect(red).not.toContain('Made-up untimed Horse');
-  expect(red).not.toContain('Made-up Tiger');
+  expect(red).not.toContain('Made-up Rat');
   expect(red).toContain('Chart 1');
   expect(red).toContain('Chart 2');
   expect(red).toContain('Chart 3');

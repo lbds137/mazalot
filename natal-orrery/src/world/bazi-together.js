@@ -1,6 +1,6 @@
 // ---------- TASK-130: Pillars together (BaZi year & cross-chart pillars for 2+ people, Advanced) ----------
-// Container-responsive card stacking wrapper so 4-column tables never clip in narrow desktop panes or phones
-const bztTable = (heads, rows) => `<div class="bzt-stack">${bzyTable(heads, rows)}</div>`;
+// Reuse bzyTable directly; .bzy-stack is container-responsive for narrow desktop panes and phones
+const bztTable = bzyTable;
 
 const bztPillarShort = p => {
   const S = BZ.STEMS[p.s], B = BZ.BRANCHES[p.b];
@@ -85,7 +85,7 @@ function bztPairTable(A, B, cmp) {
       rows.push([aCol, bCol, `<span class="bzy-pills">${bzyPill(r.label, r.tone)} <span class="tiny muted">${r.hanzi}</span></span>`, esc(bzyBranchNote(r))]);
     }
   }
-  return bztTable([`${esc(A.name)} pillar`, `${esc(B.name)} pillar`, 'Relation', 'Notes'], rows);
+  return bztTable([`${A.name} pillar`, `${B.name} pillar`, 'Relation', 'Notes'], rows);
 }
 
 function baziTogetherPane() {
@@ -94,9 +94,9 @@ function baziTogetherPane() {
     return box('Pillars together', `<p>Only one chart (<strong>${esc(chartName(CUR, 'Unnamed'))}</strong>) is currently stored in this browser. Add or import a second chart to compare BaZi four pillars, Day Masters, Tai Sui contacts, and joint alliances across two or more people.</p><div class="controls"><button type="button" class="chip on" data-act="new">Enter partner birth data</button><button type="button" class="chip" data-act="import">Import partner .orrery.json</button><button type="button" class="chip" data-act="paste">Paste partner JSON</button></div>`);
   }
   const recs = [CUR, partnerRec(), ...groupRecs()].filter(Boolean);
-  const people = recs.map((rec, i) => {
+  const people = recs.map(rec => {
     const B = baziFor(rec);
-    return { rec, name: chartName(rec, 'Chart ' + 'ABCDEFGH'[i]), B, pillars: bzyPillarList(B), dayEmpty: BZ.emptyBranches(B.dy) };
+    return { rec, name: chartName(rec, chartNo(rec)), B, pillars: bzyPillarList(B), dayEmpty: BZ.emptyBranches(B.dy) };
   });
   const now = S.date || new Date();
   const Y = BZ.yearInfo(E.A, XC.lunarDate, now);
@@ -225,8 +225,7 @@ function baziTogetherPane() {
   const statusTxt = a => {
     if (a.status === 'joint-natal') return 'Formed across the charts';
     if (a.status === 'year') return `Completed by year ${Y.Y} (${BZ.BRANCHES[Y.yr.b][0]} ${BZ.BRANCHES[Y.yr.b][1]})`;
-    if (a.status === 'month-natal') return `Charts + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
-    return `Charts + ${Y.Y} year + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
+    return `Charts + ${a.month.jie} month (${BZ.BRANCHES[a.month.p.b][0]} ${BZ.BRANCHES[a.month.p.b][1]})`;
   };
   const aRows = alliances.map((a, idx) => {
     const cat = a.category === 'harmony3' ? 'Three Harmony' : a.category === 'meeting3' ? 'Seasonal Meeting' : 'Full Three Punishment';
