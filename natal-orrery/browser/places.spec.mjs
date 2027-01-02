@@ -14,7 +14,7 @@ test('every tab and every panel of the old tabs has a row in a place', async ({ 
   const missing = await page.evaluate(() => {
     const T = window.T, rows = new Set(['chart', 'timing', 'together'].flatMap(q => T.quarterRows(q).map(r => r.base)));
     // taken from the old tabs' own lists, not from the lists of the places
-    const panels = { jyotish: T.JY_SUBS, yours: T.YL_SUBS, world: T.WS_SUBS, pro: T.PRO_SUBS, western: T.WX_SUBS, timing: T.TIMING_GROUPS, alfonsine: [['hits'], ['parans'], ['stars'], ['consts']], reading: [['chart'], ['all']] };
+    const panels = { jyotish: T.JY_SUBS, yours: T.YL_SUBS, world: T.WS_SUBS, pro: T.PRO_SUBS, western: T.WX_SUBS, timing: T.TIMING_GROUPS, alfonsine: [['hits'], ['parans'], ['stars'], ['consts']], reading: [['plain'], ['chart'], ['all']] };
     return T.TABS.map(t => t[0]).filter(t => t !== 'library') // the Library is a place itself
       .flatMap(t => panels[t] ? panels[t].map(([k]) => `${t}:${k}`) : [t]).filter(id => !rows.has(id));
   });

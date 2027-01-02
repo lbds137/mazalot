@@ -106,7 +106,7 @@ const withPlainTab = (html, k) => { const here = pinHere() || '', tool = here.in
 const pinIds = k => { const L = store.get(k, []); return Array.isArray(L) ? L.filter(x => typeof x === 'string') : []; };
 let PINS = pinIds('pins'), RECENT = pinIds('recent');
 // the panel open inside a tab, null for a tab that has none
-const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : tab === 'yours' ? subPick('yours', YL_SUBS, S.ysub) : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? subPick('world', WS_SUBS, WSUB) : tab === 'western' ? wxSub() : tab === 'timing' ? timingGroup() : tab === 'alfonsine' ? alfSub() : tab === 'reading' ? (S.advanced && S.rsub === 'all' ? 'all' : S.rsub === 'plain' ? 'plain' : 'chart') : null;
+const pinSub = tab => tab === 'jyotish' ? subPick('jyotish', JY_SUBS, S.jsub) : tab === 'yours' ? subPick('yours', YL_SUBS, S.ysub) : tab === 'pro' ? (PRO_SUBS.some(x => x[0] === PRO.sub) ? PRO.sub : 'mid') : tab === 'world' ? subPick('world', WS_SUBS, WSUB) : tab === 'western' ? wxSub() : tab === 'timing' ? timingGroup() : tab === 'alfonsine' ? alfSub() : tab === 'reading' ? readingSub() : null;
 // what is open now; Start here and the Library lead to the tools and are none themselves
 function pinHere() {
   if (['guide', 'library'].includes(S.tab)) return null;

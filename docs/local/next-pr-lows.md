@@ -9,9 +9,6 @@ TASK-55; this file's pre-TASK-18 history is in git.)
 
 ## Open
 
-- PR #281 (smooth list fold): groupPress routes on the styling class `card` (places.js:148) where `sc.closest('.qside')`
-  says what is meant — folds into the first places.js PR. The wheel-bar cap half of this line is done: its sourcing
-  comment went in with PR #282 (the cap line itself has been on main since #281 merged, now app.css:505).
 - PR #282 (gana bar labels): the bar has no minimum-width floor for a very thin slice, unlike the lord bar, which hides
   its abbreviation entirely at ≤14px (app.css:81) — the gana count always shows. At current counts (~11) a one-point
   slice is ~25px on a 320px phone and "1" fits; it would clip if the counted set grows or a two-digit count lands in a
@@ -122,6 +119,8 @@ natal-orrery lines (PR #148 `ishtaSeat`, PR #75(a) lazy `galactic`/`planetNodes`
 PR #119 3D caption width, cross-family review `91283f5..8c9c79b`) — moved to backlog
 TASK-55 so natal-orrery lows live in one place.)
 
+- PR #281 (smooth list fold): `groupPress` now checks `sc.closest('.qside')` instead of `!sc.classList.contains('card')`
+  (places.js:148) — folded into PR #284 (1.26.0).
 - PR #278 (all five, with the Zi Wei prompt line): folded into 1.23.1 with the #279 fix.
 - PR #280 (the other five): `jointNoun(L)`/`jointCap(L)` in the pairNote, the missing-table message in
   `check/western.js`, the `¶` split in every dasha description and the three specs (the Zi Wei "other" prompt, the
